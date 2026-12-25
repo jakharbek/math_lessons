@@ -58,7 +58,7 @@
     uz: {
       fig: (n) => n + '-rasm',
       t1: 'Qo‘shma ildizlar juftligi va haqiqiy koeffitsiyentlar',
-      t2: '$\\mathbf{R}$ ustida keltirilmaydigan ko‘paytuvchilarga ajratish',
+      t2: '$\\mathbf{R}$ ustida keltirilmaydigan ko‘paytuvchilarga yoyish',
       aria1: 'Kompleks tekislik: kub polinomning c, α va β ildizlari',
       aria2: 'y = f(x) polinom grafigi va uning haqiqiy ildizlari',
       aria3: 'Polinomning barcha ildizlari kompleks tekislikda',
@@ -74,7 +74,7 @@
       freeOk: (tex) => '$\\beta = \\overline{\\alpha}$: koeffitsiyentlar haqiqiy bo‘ldi, $f = ' + tex + '$.',
       freeReal: (tex) => 'Uchala ildiz ham haqiqiy, koeffitsiyentlar ham: $f = ' + tex + '$.',
       fNote: (tex, n, r, m) => '$\\mathbf{R}$ ustida: $f = ' + tex + '$. Daraja $n = ' + n + '$: haqiqiy ildizlar $' + r + '$ ta, mavhum ildizlar $' + m + '$ ta ($' + m / 2 + '$ juft), $n = ' + r + ' + ' + m + '$.',
-      mult: ' $0$ ildiz ikki karrali: karraligi bilan haqiqiy ildizlar ikkita, har xili bitta.',
+      mult: ' $0$ ildiz ikki karrali: karraliligi bilan haqiqiy ildizlar ikkita, turlisi — bitta.',
       approx: ' Ko‘paytuvchilar koeffitsiyentlari mingdan birgacha yaxlitlangan.',
     },
   });

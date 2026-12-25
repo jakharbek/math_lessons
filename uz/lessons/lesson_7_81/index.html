@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.81">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.81 Maydonning murakkab algebraik kengaytmasi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n yettinchi bobining 3-§ «Maydonning murakkab algebraik kengaytmasi» paragrafi jumlama-jumla: chekli kengaytma va uning [𝓕 : 𝓟] darajasi, chekli kengaytmaning algebraikligi, minora haqidagi [𝓕 : 𝓟] = [𝓕 : 𝓛]·[𝓛 : 𝓟] teorema, murakkab algebraik kengaytma, γ = α + cβ primitiv element haqidagi teorema, algebraik sonlar maydoni va uning algebraik yopiqligi, barcha mashqlarning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_81/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">O‘tgan paragrafda maydonga bitta algebraik element biriktirilgan edi: $\mathscr{Q}(\sqrt{2})$, $\mathscr{Q}(\sqrt[3]{2})$. Agar birdaniga ikkitasini — $\sqrt{2}$ va $\sqrt{3}$ ni — biriktirsak-chi? $\mathscr{Q}(\sqrt{2}, \sqrt{3})$ maydon hosil bo‘ladi va tabiiy savollar tug‘iladi: u $\mathscr{Q}$ dan qanchalik «katta», uning barcha elementlari ratsional koeffitsiyentli polinomlarning ildizlarimi va uni <em>bitta</em> sonni biriktirish bilan hosil qilib bo‘lmaydimi. Bu paragrafning javoblari: maydonning qism maydon ustidagi kattaligi <span class="term">kengaytma darajasi</span> (degree of a field extension) $[\mathscr{F} : \mathscr{P}]$ bilan — vektor fazo sifatidagi o‘lcham bilan — o‘lchanadi; <span class="term">maydonlar minorasi</span>da (tower of fields) darajalar ko‘paytiriladi: $[\mathscr{F} : \mathscr{P}] = [\mathscr{F} : \mathscr{L}]\cdot[\mathscr{L} : \mathscr{P}]$; bir nechta algebraik sonni biriktirish chekli, demak, algebraik kengaytma beradi; son maydonlari uchun esa uni har doim bitta <span class="term">primitiv element</span>ni (primitive element) biriktirish bilan hosil qilish mumkin: $\mathscr{Q}(\sqrt{2}, \sqrt{3}) = \mathscr{Q}(\sqrt{2} + \sqrt{3})$. Bosh natija ham shundan kelib chiqadi: barcha algebraik sonlar maydon hosil qiladi va bu maydon <span class="term">algebraik yopiq</span> (algebraically closed).</p>
+  <p>Oldingi darslarga tayanamiz: vektor fazolar, bazis, o‘lcham va «$n$ o‘lchamli fazoning istalgan $n + 1$ ta vektori chiziqli bog‘liq» — <a data-lesson="7.35"></a>, <a data-lesson="7.37"></a>; maydonlar va qism maydonlar — <a data-lesson="7.22"></a>, $\mathrel{-\!\!\!\prec}$ belgisi («qism algebra, qism halqa, qism maydon bo‘lish») — <a data-lesson="7.14"></a>, <a data-lesson="7.16"></a>; maydon ustidagi polinomlar, qoldiqli bo‘lish, EKUB va Yevklid algoritmi — <a data-lesson="7.69"></a>; karrali ildizlar va hosila — <a data-lesson="7.71"></a>; kompleks sonlar maydonining algebraik yopiqligi — <a data-lesson="7.75"></a>; $\mathscr{P}(\alpha)$ sodda kengaytma, minimal polinom, 2.4- va 2.5-teoremalar — <a data-lesson="7.80"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>kriptografiya va kodlar</strong>: AES dagi bayt — $\mathrm{GF}(2^8)$ maydon elementi, ya’ni $\mathrm{GF}(2)$ maydon ustidagi 8 bitdan iborat vektor; kengaytmaning $8$ darajasi — aynan o‘sha «8 bit». Apparat realizatsiyalar hisoblashni $\mathrm{GF}(2) \subset \mathrm{GF}(2^4) \subset \mathrm{GF}(2^8)$ minorada bajaradi va $8 = 4\cdot 2$ — 3.3-teoremaning xususiy holi; Rid — Solomon kodlari (QR-kodlar, disklar) ham xuddi shu maydonlarda ishlaydi;</li>
+    <li><strong>kompyuter algebrasi</strong>: <code>sympy</code> dasturi $\mathscr{Q}(\sqrt{2}, \sqrt{3})$ maydonni bitta primitiv element orqali saqlaydi — <code>QQ.algebraic_field(sqrt(2), sqrt(3))</code> ekranga <code>QQ&lt;sqrt(2) + sqrt(3)&gt;</code> ko‘rinishida chiqadi, <code>primitive_element([sqrt(2), sqrt(3)], x)</code> esa <code>(x**4 - 10*x**2 + 1, [1, 1])</code> ni qaytaradi: $\gamma = 1\cdot\sqrt{2} + 1\cdot\sqrt{3}$ — aynan 3.7-teoremadagi $\gamma = \alpha + c\beta$ konstruksiya;</li>
+    <li><strong>aniq hisoblashlar</strong>: har qanday suzuvchi nuqtali son ratsional, demak, algebraik; kompyuter algebrasi sistemalari algebraik sonlarni aniq qo‘sha va ko‘paytira oladi, chunki natija yana algebraik bo‘ladi (3.8-teorema), — va ularni minimal polinom orqali ifodalaydi;</li>
+    <li><strong>sonlar «ichidagi» chiziqli algebra</strong>: $a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6}$ element $(a, b, c, d)$ vektor sifatida saqlanadi, tayinlangan elementga ko‘paytirish — $4 \times 4$ matritsa; shu tariqa 7-bobdagi vektor fazolar sonlar nazariyasining quroliga aylanadi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n yettinchi bobi «Ratsional sonlar maydoni ustidagi polinomlar va algebraik sonlar»ning 3-§ «Maydonning murakkab algebraik kengaytmasi» paragrafi bo‘yicha boradi, 532–538-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar va nuqsonlar qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikkita interaktiv rasm $\{\alpha_i\beta_k\}$ bazisli maydonlar minorasini (1-rasm) va $\gamma = \alpha + c\beta$ primitiv elementni tanlashni (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Maydon — $\mathscr{P} = \langle P, +, -, \cdot, 1\rangle$ algebra; qo‘lyozma harf — maydonning o‘zi, oddiy kursiv $P$ — uning elementlari to‘plami ($\mathscr{F}$ va $F$, $\mathscr{L}$ va $L$, $\mathscr{F}_1$ va $F_1$ ham shunday). $\mathscr{Q}$, $\mathscr{R}$, $\mathscr{C}$ — ratsional, haqiqiy va kompleks sonlar maydonlari, yarim qalin $\mathbf{Q}$, $\mathbf{C}$ — shu sonlarning to‘plamlari. $\mathscr{P}(\alpha)$ — sodda kengaytma ($P$ va $\alpha$ ni o‘z ichiga olgan eng kichik maydon), $\mathscr{P}[\alpha]$ — polinomlarning $f(\alpha)$ qiymatlari halqasi, $f \in P[x]$; algebraik $\alpha$ uchun ular ustma-ust tushadi (2.4-teorema (e), <a data-lesson="7.80"></a>). $\mathscr{P}(\alpha_1, \ldots, \alpha_k)$ — $P$ va $\alpha_1, \ldots, \alpha_k$ ni o‘z ichiga olgan eng kichik maydon. $\mathscr{L} \mathrel{-\!\!\!\prec} \mathscr{F}$ yozuvi — «$\mathscr{L}$ — $\mathscr{F}$ maydonning qism maydoni» (Kulikovda — ilgakli «$-\!\!\!\prec$» ga o‘xshash maxsus belgi). $[\mathscr{F} : \mathscr{P}]$ — kengaytma darajasi. Paragrafda formulalar raqamlari har safar yangidan boshlanadi: (1)–(6) — 3.3-teorema isbotida, (1) — murakkab algebraik kengaytma ta’rifidagi zanjir, (1)–(2) — 3.7-teorema isbotida; rim raqamli (I) — 3.3-teoremaning formulasi.</p>
+  </div>
+</section>
+
+<section id="finite">
+  <h2>Maydonning chekli kengaytmasi</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. MAYDONNING MURAKKAB ALGEBRAIK KENGAYTMASI</p>
+    <p class="reader-h">Maydonning chekli kengaytmasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532">$\mathscr{P}$ — $\mathscr{F}$ maydonning qism maydoni bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun bandning umumiy sharti: kattaroq $\mathscr{F}$ maydon va uning $\mathscr{P}$ qism maydoni bor — $P \subset F$ qism to‘plam qo‘shish, ayirish va ko‘paytirishga nisbatan yopiq, $1$ ni va noldan farqli elementlarning teskarilarini o‘z ichiga oladi (<a data-lesson="7.22"></a>). Bu holda $\mathscr{F}$ ni $\mathscr{P}$ maydonning <span class="term">kengaytmasi</span> (extension) deyishadi. Misollar: $\mathscr{Q} \subset \mathscr{R} \subset \mathscr{C}$; $\mathscr{Q} \subset \mathscr{Q}(\sqrt{2})$; $\mathrm{GF}(2) \subset \mathrm{GF}(2^8)$ — AES hisoblaydigan maydon.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="532–533">U holda biz $\mathscr{F}$ ni $\mathscr{P}$ ustidagi vektor fazo sifatida qarashimiz mumkin, ya’ni quyidagi vektor fazoni qaraymiz: $$\langle F,\ +,\ \{\omega_\lambda \mid \lambda \in P\}\rangle,$$ bu yerda $\omega_\lambda$ — $F$ ning elementlarini $\lambda \in P$ skalyarga ko‘paytirish amali.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh usuli: $F$ ning elementlarini o‘zaro ko‘paytirish mumkinligini unutamiz va faqat $F$ dagi qo‘shishni hamda $P$ dagi «sonlarga» ko‘paytirishni qoldiramiz. $\mathscr{P}$ maydon ustidagi vektor fazo — qo‘shish amali va unar $\omega_\lambda$ amallar («$\lambda$ ga ko‘paytirish») oilasi berilgan to‘plam, har bir $\lambda$ skalyarga bittadan amal (Kulikovda vektor fazo shunday ta’riflangan, <a data-lesson="7.35"></a>).</p>
+        <p>Aksiomalar nega bajariladi: $\langle F, +\rangle$ — abel gruppasi, $\lambda(a + b) = \lambda a + \lambda b$, $(\lambda + \mu)a = \lambda a + \mu a$, $(\lambda\mu)a = \lambda(\mu a)$, $1\cdot a = a$ esa — $\mathscr{F}$ maydonda distributivlik, ko‘paytirishning assotsiativligi va birlik element xossasining xususiy hollari (axir $\lambda, \mu \in P \subset F$).</p>
+        <p>Misollar: $\mathscr{R}$ ustidagi $\mathscr{C}$ — tekislik, $a + bi \leftrightarrow (a, b)$; $\mathscr{Q}$ ustidagi $\mathscr{Q}(\sqrt{2})$ — $a + b\sqrt{2}$ uchun $(a, b)$ juftlar; dasturlashda AES bayti — $\mathrm{GF}(2)$ ustidagi 8 bitdan iborat vektor, baytlarni qo‘shish — koordinatalar bo‘yicha XOR.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="Ta’rif (chekli kengaytma)">TA’RIF. $\mathscr{P}$ maydonning $\mathscr{F}$ kengaytmasi <em>chekli</em> deb ataladi, agar $\mathscr{F}$ maydon $\mathscr{P}$ ustidagi vektor fazo sifatida chekli o‘lchamga ega bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$\mathscr{P}$ maydonning $\mathscr{F}$ kengaytmasi» — $\mathscr{P}$ maydon $\mathscr{F}$ ning qism maydoni (<a href="#s1">№&nbsp;1</a>).</li>
+          <li>«$\mathscr{P}$ ustidagi vektor fazo sifatida» — <a href="#s2">№&nbsp;2</a> dagi amallar bilan.</li>
+          <li>«Chekli o‘lchamga ega» — $F$ da $P$ ustida chekli $e_1, \ldots, e_n$ bazis bor: $F$ ning har bir elementi $\lambda_1e_1 + \ldots + \lambda_ne_n$, $\lambda_i \in P$ ko‘rinishida bir qiymatli yoziladi (<a data-lesson="7.37"></a>).</li>
+          <li>«Chekli» so‘zi elementlar soniga emas, o‘lchamga tegishli: $\mathscr{Q}(\sqrt{2})$ cheksiz, lekin uning $\mathscr{Q}$ ustidagi o‘lchami $2$ ga teng.</li>
+        </ul>
+        <p>Misollar: (a) $\mathscr{R}$ ustidagi $\mathscr{C}$ — bazis $1, i$, o‘lcham $2$; $\mathscr{Q}$ ustidagi $\mathscr{Q}(\sqrt[3]{2})$ — bazis $1, \sqrt[3]{2}, \sqrt[3]{4}$; (b) hayotdan — ekrandagi rang uchta son (R, G, B) bilan beriladi: «ranglar fazosi» chekli o‘lchamli va istalgan rang — uchta bazis rangning kombinatsiyasi; (c) dasturlashda $\mathrm{GF}(2)$ ustidagi $\mathrm{GF}(2^8)$ — 8 bit, o‘lcham $8$; istalgan $\mathscr{P}$ maydonning o‘z ustidagi o‘lchami $1$ ga teng.</p>
+        <p><strong>Kontrmisollar.</strong> $\mathscr{Q}$ ustidagi $\mathscr{R}$ — chekli kengaytma emas: sanoqli $\mathbf{Q}$ ustidagi chekli o‘lchamli fazo sanoqli bo‘lar edi ($\lambda_1e_1 + \ldots + \lambda_ne_n$ ko‘rinishidagi elementlar sanoqli miqdorda), $\mathbf{R}$ esa sanoqsiz. $\mathscr{Q}$ ustidagi $\mathscr{Q}(\pi)$ ham chekli emas: $1, \pi, \pi^2, \ldots$ sonlari chiziqli erkli, chunki $\pi$ ratsional koeffitsiyentli hech bir noldan farqli polinomning ildizi emas (Lindeman teoremasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="Ta’rif (chekli kengaytma)">Bu o‘lcham $[\mathscr{F} : \mathscr{P}]$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>$[\mathscr{F} : \mathscr{P}]$ belgilash «$\mathscr{F}$ ning $\mathscr{P}$ ustidagi darajasi» (degree) deb o‘qiladi: $[\mathscr{C} : \mathscr{R}] = 2$, $[\mathscr{Q}(\sqrt[3]{2}) : \mathscr{Q}] = 3$, $[\mathscr{P} : \mathscr{P}] = 1$. Kvadrat qavs va ikki nuqta «$\mathscr{F}$ maydon $\mathscr{P}$ dan necha marta katta» degan savolni eslatadi — qism gruppaning $[G : H]$ indeksi kabi (<a data-lesson="7.50"></a>); 3.3-teorema minorada darajalar ham indekslar kabi ko‘paytirilishini ko‘rsatadi. «Daraja» so‘zining o‘zini Kulikov mashqlarda ishlatadi («$\mathscr{F}$ maydonning $\mathscr{P}$ maydon ustidagi darajasini toping»).</p>
+        <p>Muhim kuzatish: $[\mathscr{F} : \mathscr{P}] = 1$ shunda va faqat shunda o‘rinli, qachonki $\mathscr{F} = \mathscr{P}$ bo‘lsa. Haqiqatan ham, o‘lcham $1$ bo‘lsa, bazis — bitta noldan farqli element; $1$ ni olish mumkin (u $P$ da yotadi) va u holda $F$ ning har bir elementi $\lambda \cdot 1 = \lambda \in P$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.1-tasdiq">3.1-TASDIQ. <em>Agar $\alpha$ — $\mathscr{P}$ ustida $n$-darajali algebraik element bo‘lsa, u holda $[\mathscr{P}(\alpha)\colon \mathscr{P}] = n$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Algebraik element» — koeffitsiyentlari $P$ dan olingan noldan farqli polinomning ildizi; «$n$-darajali» — uning minimal polinomining darajasi ($\alpha$ ildizga ega eng kichik darajali normalangan polinom, <a data-lesson="7.80"></a>).</li>
+          <li>$\mathscr{P}(\alpha)$ — sodda kengaytma; $[\mathscr{P}(\alpha) : \mathscr{P}]$ — uning $\mathscr{P}$ ustidagi o‘lchami.</li>
+          <li>Tasdiq: ikki xil «daraja» ustma-ust tushadi — algebraik daraja (minimal polinom darajasi) va chiziqli daraja (o‘lcham).</li>
+        </ul>
+        <p>Misollar: (a) $\alpha = \sqrt[3]{2}$, minimal polinom $x^3 - 2$, shuning uchun $[\mathscr{Q}(\sqrt[3]{2}) : \mathscr{Q}] = 3$, bazis $1, \sqrt[3]{2}, \sqrt[3]{4}$; $\mathscr{R}$ ustida $\alpha = i$: $x^2 + 1$, $[\mathscr{C} : \mathscr{R}] = 2$; (b) hayotdan — elementni berish uchun nechta erkli son yozish kerak bo‘lsa, fazoning «erkinlik darajalari» shuncha: $\mathscr{Q}(\sqrt[3]{2})$ ning elementi $a + b\sqrt[3]{2} + c\sqrt[3]{4}$ yozuvida uchta $(a, b, c)$ kasr bilan beriladi, xonadagi nuqta uchta koordinata bilan berilgani kabi; tasdiq esa bu sonni bitta $x^3 - 2 = 0$ tenglamadan bilib olish mumkinligini aytadi; (c) <code>sympy.minimal_polynomial(2**Rational(1, 6), x)</code> natijasi <code>x**6 - 2</code>, demak, $[\mathscr{Q}(\sqrt[6]{2}) : \mathscr{Q}] = 6$.</p>
+        <p><strong>Tuzoq (noto‘g‘ri o‘qishga kontrmisol).</strong> «Daraja» — istalgan polinomning emas, <em>minimal</em> polinomning darajasi: $\sqrt{2}$ — $x^4 - 4$ ning ildizi, ammo $[\mathscr{Q}(\sqrt{2}) : \mathscr{Q}] = 2$, $4$ emas, chunki $x^4 - 4 = (x^2 - 2)(x^2 + 2)$ keltiriladigan polinom. Transsendent $\alpha$ (masalan, $\pi$) uchun esa tasdiq ma’nosini yo‘qotadi: $[\mathscr{Q}(\pi) : \mathscr{Q}]$ cheksiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.1-tasdiqning isboti">Bu tasdiq bevosita 2.5-teoremadan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>2.5-teorema (<a data-lesson="7.80"></a>): agar $\alpha$ — $\mathscr{P}$ ustida musbat $n$-darajali algebraik element bo‘lsa, u holda $\mathscr{P}(\alpha)$ maydonning istalgan elementi koeffitsiyentlari $P$ dan olingan $c_0 + c_1\alpha + \ldots + c_{n-1}\alpha^{n-1}$ chiziqli kombinatsiya ko‘rinishida <em>bir qiymatli</em> ifodalanadi. «Ifodalanadi» degani — $1, \alpha, \ldots, \alpha^{n-1}$ elementlar $\mathscr{P}(\alpha)$ ni yasaydi, «bir qiymatli» degani — ular chiziqli erkli (aks holda nolning ikkita ifodasi bo‘lar edi). Demak, bu — $n$ ta elementdan iborat bazis va o‘lcham $n$ ga teng.</p>
+        <div class="env note" data-label="Izoh">
+          <p>2.5-teorema «musbat darajali» element uchun, u tayanadigan 2.4-teorema esa $\alpha \notin P$ shartda ifodalangan. $\alpha \in P$ holi (daraja $1$, minimal polinom $x - \alpha$) trivial: $\mathscr{P}(\alpha) = \mathscr{P}$ va $[\mathscr{P} : \mathscr{P}] = 1 = n$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="Ta’rif (algebraik kengaytma)">TA’RIF. $\mathscr{P}$ maydonning $\mathscr{F}$ kengaytmasi <em>algebraik</em> deb ataladi, agar $F$ ning har bir elementi $\mathscr{P}$ ustida algebraik bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «$F$ ning har bir elementi» — istisnosiz; «$\mathscr{P}$ ustida algebraik» — koeffitsiyentlari $P$ dan olingan noldan farqli polinomning ildizi. $P$ ning o‘z elementlari har doim algebraik: $a$ — $x - a$ ning ildizi.</p>
+        <p>Misollar: (a) $\mathscr{R}$ ustidagi $\mathscr{C}$: $a + bi$ soni — haqiqiy koeffitsiyentli $x^2 - 2ax + (a^2 + b^2)$ ning ildizi; $\mathscr{Q}$ ustidagi $\mathscr{Q}(\sqrt{2})$: $a + b\sqrt{2}$ — $(x - a)^2 - 2b^2$ ning ildizi; (b) hayotdan — «shaharning har bir aholisi ro‘yxatdan o‘tgan» — ayrimlarning emas, hammaning xossasi; xossa buzilishi uchun bitta «ro‘yxatdan o‘tmagan» kifoya; (c) $\mathrm{GF}(2^8)$ da har bir $a$ bayt $a^{256} = a$ ni qanoatlantiradi, ya’ni $\mathrm{GF}(2)$ ustidagi $x^{256} - x$ polinomning ildizi bo‘ladi, — kengaytma algebraik.</p>
+        <p><strong>Kontrmisollar.</strong> $\mathscr{Q}$ ustidagi $\mathscr{R}$: $\pi$ soni ($e$ ham) transsendent, shuning uchun kengaytma algebraik emas, garchi $\mathbf{R}$ da algebraik sonlar ko‘p bo‘lsa ham ($\sqrt{2}$, $\sqrt[3]{5}$). $\mathscr{Q}$ ustidagi $\mathscr{Q}(\pi)$ — algebraik emas, garchi uni bitta element yasagan bo‘lsa ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.2-teorema">3.2-TEOREMA. <em>$\mathscr{P}$ maydonning istalgan chekli $\mathscr{F}$ kengaytmasi $\mathscr{P}$ ustida algebraikdir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shart — «chekli» (chekli o‘lcham, chiziqli algebra), xulosa — «algebraik» (har bir element — polinom ildizi, polinomlar algebrasi). Teorema — ular orasidagi ko‘prik: chekli o‘lchamlilikdan istalgan elementning darajalari ertami-kechmi chiziqli bog‘liq bo‘lib qolishi kelib chiqadi.</p>
+        <p>Misollar: (a) $[\mathscr{Q}(\sqrt{2}, \sqrt{3}) : \mathscr{Q}] = 4$ (1 (a) mashq), shuning uchun, masalan, $\sqrt{2} + \sqrt{3}$ — darajasi $4$ dan yuqori bo‘lmagan polinomning ildizi; bu $x^4 - 10x^2 + 1$; (b) hayotdan — xonada (uch o‘lchamli fazoda) istalgan to‘rtta yo‘nalish bog‘liq: ulardan biri — qolgan uchtasining kombinatsiyasi; $n$ o‘lchamli fazoda ham istalgan $n + 1$ ta vektor bog‘liq; (c) dasturlashda — $n \times n$ o‘lchamli istalgan kvadrat $A$ matritsa uchun $I, A, A^2, \ldots, A^{n^2}$ matritsalar chiziqli bog‘liq (o‘lchami $n^2$ bo‘lgan fazoda ular $n^2 + 1$ ta), shuning uchun $A$ — noldan farqli polinomning ildizi (aslida — $n$-darajali xarakteristik polinomning o‘ziniki, Gamilton — Keli teoremasi); bu — xuddi shu mulohaza.</p>
+        <p><strong>Teskarisi noto‘g‘ri.</strong> Barcha algebraik sonlar maydoni — $\mathscr{Q}$ ning algebraik kengaytmasi (ta’rif bo‘yicha, <a href="#s75">№&nbsp;75</a>), ammo chekli emas: unda minimal polinomi $x^n - 2$ bo‘lgan $\sqrt[n]{2}$ bor (Eyzenshteyn bo‘yicha keltirilmaydigan, <a data-lesson="7.79"></a>), shuning uchun $1, \sqrt[n]{2}, \ldots, \sqrt[n]{2}^{\,n-1}$ har bir $n$ uchun chiziqli erkli — qarang: <a href="#s15">№&nbsp;15</a>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.2-teoremaning isboti"><span class="sp">Isbot.</span> $n$ — $\mathscr{F}$ ning $\mathscr{P}$ ustidagi o‘lchami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$n = [\mathscr{F} : \mathscr{P}]$ deb belgilaymiz — shartga ko‘ra bu chekli son. O‘qilishi: «$n$ — $\mathscr{F}$ ning $\mathscr{P}$ ustidagi o‘lchami bo‘lsin».</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Rus matnida «$n$» bilan «razmernost» («o‘lcham») so‘zi orasida defis bosilgan («$n$-razmernost»), tire kerak edi: «Pust $n$ — razmernost $\mathscr{F}$ nad $\mathscr{P}$».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.2-teoremaning isboti">Agar $n = 0$ bo‘lsa, teorema, ravshanki, to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$0$ o‘lchamga faqat $\{0\}$ nol fazo ega va unda tekshiradigan narsa yo‘q.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Maydon uchun bu hol umuman mumkin emas: $F$ da $1 \neq 0$ bor va $1$ vektor chiziqli erkli, shuning uchun $n \geqslant 1$. Bu yerda trivial hol — $n = 1$: u holda $\mathscr{F} = \mathscr{P}$ (qarang: <a href="#s4">№&nbsp;4</a>) va har bir $a$ element — $x - a$ ning ildizi. Aytgancha, keyingi mulohaza $n = 1$ da ham ishlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.2-teoremaning isboti">$n &gt; 0$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Asosiy hol. Endi ixtiyoriy $\alpha \in F$ elementni olib, uning $\mathscr{P}$ ustida algebraik ekanini ko‘rsatish kerak.</p>
+        <div class="env note" data-label="Izoh">
+          <p>$\alpha$ element isbotda kiritilmagan: u birinchi marta <a href="#s13">№&nbsp;13</a> jumlada paydo bo‘ladi («$1, \alpha, \ldots, \alpha^n$ elementlar sistemasi»). «$\alpha$ — $F$ ning istalgan elementi bo‘lsin» degan qadam tushirib qoldirilgan; u bilan isbotning barcha tasdiqlari yozilganicha to‘g‘ri.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.2-teoremaning isboti">$F$ ning istalgan $n + 1$ ta elementi $\mathscr{P}$ ustida chiziqli bog‘liq.</summary>
+      <div class="sent-body">
+        <p>Chiziqli algebra fakti: $n$ o‘lchamli fazoda $n$ tadan ko‘p vektordan iborat har qanday sistema chiziqli bog‘liq (<a data-lesson="7.37"></a>). Bu yerda fazo — $P$ ustidagi $F$ (<a href="#s2">№&nbsp;2</a>). Misol: $\mathscr{R}$ ustidagi $\mathscr{C}$ da ($n = 2$) uchta $1$, $i$, $1 + i$ son bog‘liq: $1\cdot 1 + 1\cdot i - 1\cdot(1 + i) = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.2-teoremaning isboti">Xususan, $1, \alpha, \ldots, \alpha^n$ elementlar sistemasi chiziqli bog‘liq, ya’ni $P$ da hammasi bir vaqtda nolga teng bo‘lmagan shunday $c_0$, $c_1, \ldots, c_n$ elementlar mavjudki, $$c_0 \cdot 1 + c_{1\alpha} + \ldots + c_n\alpha^n = 0.$$</summary>
+      <div class="sent-body">
+        <p>$1, \alpha, \alpha^2, \ldots, \alpha^n$ sistema $F$ ning $n + 1$ ta elementini o‘z ichiga oladi (agar darajalar orasida ustma-ust tushadiganlari bo‘lsa, sistema yana ham bog‘liq: $\alpha^i - \alpha^j = 0$ — notrivial kombinatsiya). Chiziqli bog‘liqlik ta’rifga ko‘ra — $P$ dan olingan, hammasi bir vaqtda nol bo‘lmagan, $0$ ni beradigan koeffitsiyentlarning mavjudligi.</p>
+        <p>Misol: $\alpha = 1 + i \in \mathscr{C}$, $n = 2$: $\alpha^2 = 2i$ va $2\cdot 1 - 2\alpha + \alpha^2 = 2 - 2 - 2i + 2i = 0$ — koeffitsiyentlar $c_0 = 2$, $c_1 = -2$, $c_2 = 1$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ikkinchi qo‘shiluvchida indeks «$c_{1\alpha}$» deb terilgan — $\alpha$ harfi quyi indeksga tushib qolgan. $c_1\alpha$ bo‘lishi kerak: $c_0\cdot 1 + c_1\alpha + \ldots + c_n\alpha^n = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.2-teoremaning isboti">Demak, $\alpha$ element $\mathscr{P}$ ustida algebraikdir. □</summary>
+      <div class="sent-body">
+        <p>$\varphi = c_0 + c_1x + \ldots + c_nx^n \in P[x]$ polinom noldan farqli ($c_i$ larning hammasi bir vaqtda nol emas) va $\varphi(\alpha) = 0$ — algebraiklik ta’rifi aynan shu. Yo‘l-yo‘lakay baho ham olindi: $\alpha$ ning $\mathscr{P}$ ustidagi darajasi $n = [\mathscr{F} : \mathscr{P}]$ dan katta emas. Keyinroq ($\mathscr{P} \subset \mathscr{P}(\alpha) \subset \mathscr{F}$ uchun 3.3-teorema va 3.1-tasdiqqa ko‘ra) bundan ham ko‘prog‘i ma’lum bo‘ladi: $\alpha$ ning darajasi $[\mathscr{F} : \mathscr{P}]$ ni <em>bo‘ladi</em>. Masalan, $\mathscr{Q}(\sqrt{2}, \sqrt{3})$ da elementlarning $\mathscr{Q}$ ustidagi darajalari faqat $1$, $2$ yoki $4$ va $\sqrt[3]{2}$ u yerda yota olmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533">Maydonning chekli kengaytma bo‘lmagan algebraik kengaytmalari ham mavjudligini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>3.2-teoremaning teskarisi noto‘g‘ri va kitob bu haqda misolsiz, ammo halol ogohlantiradi. Misol: barcha algebraik sonlarning $\mathscr{A}$ maydoni (u <a href="#s87">№&nbsp;87</a> jumlada paydo bo‘ladi) — ta’rifga ko‘ra $\mathscr{Q}$ ning algebraik kengaytmasi. Agar $[\mathscr{A} : \mathscr{Q}] = N$ chekli bo‘lganida, har bir elementning darajasi $\leqslant N$ bo‘lar edi (<a href="#s14">№&nbsp;14</a>). Ammo $\sqrt[N+1]{2} \in A$ va uning $x^{N+1} - 2$ minimal polinomi ($p = 2$ bilan Eyzenshteyn mezoniga ko‘ra keltirilmaydigan, <a data-lesson="7.79"></a>) $N + 1$ darajaga ega. Ziddiyat. Yana bir misol: $\mathscr{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5}, \sqrt{7}, \ldots)$ — barcha tub sonlarning ildizlari biriktirilgan.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="composite">
+  <h2>Maydonning murakkab algebraik kengaytmasi</h2>
+  <div class="reader">
+    <p class="reader-h">Maydonning murakkab algebraik kengaytmasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="Ta’rif (murakkab kengaytma)">$\mathscr{P}$ maydonning $\mathscr{F}$ kengaytmasi <em>murakkab</em> deb ataladi, agar $\mathscr{F}$ maydon $\mathscr{L}_i$ qism maydonlarining shunday o‘suvchi zanjiri mavjud bo‘lsaki, $$\mathscr{P} = \mathscr{L}_0 \mathrel{-\!\!\!\prec} \mathscr{L}_1 \mathrel{-\!\!\!\prec} \ldots \mathrel{-\!\!\!\prec} \mathscr{L}_k = \mathscr{F} \text{ va } k &gt; 1.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Qism maydonlar zanjiri» — $\mathscr{L}_0, \mathscr{L}_1, \ldots, \mathscr{L}_k$ maydonlar, har biri — keyingisining qism maydoni ($\mathrel{-\!\!\!\prec}$ belgisi); «o‘suvchi» — qat’iy ma’noda tushuniladi: $\mathscr{L}_{i-1} \neq \mathscr{L}_i$.</li>
+          <li>Zanjirning boshi — $\mathscr{P}$, oxiri — $\mathscr{F}$: ular orasiga «oraliq qavatlar» qo‘yilgan.</li>
+          <li>$k$ — qadamlar (o‘tishlar) soni. $k &gt; 1$ sharti kamida bitta oraliq maydonni, ya’ni kamida ikki qadamni talab qiladi.</li>
+        </ul>
+        <p>Misollar: (a) $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt{2}) \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt{2}, \sqrt{3})$ — $k = 2$; $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{R} \mathrel{-\!\!\!\prec} \mathscr{C}$ — bunda ham $k = 2$; (b) hayotdan — bir necha qavatli uy: har bir keyingi qavatga oldingisidan ko‘tarilamiz; (c) kriptografiyada — AES S-blokining ixcham apparat realizatsiyalari foydalanadigan «minorali» $\mathrm{GF}(2) \subset \mathrm{GF}(2^2) \subset \mathrm{GF}(2^4) \subset \mathrm{GF}(2^8)$ ifoda ($k = 3$).</p>
+        <p><strong>Kontrmisollar.</strong> $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt{2})$ — $k = 1$ bo‘lgan zanjir; oraliq maydon umuman yo‘q ($2$ daraja — tub son, 3.3-teoremaga ko‘ra esa oraliq maydonning darajasi $2$ ni bo‘lar edi), shuning uchun bu ta’rif bo‘yicha kengaytma murakkab emas. $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt{2})$ zanjir yaramaydi: u qat’iy o‘smaydi.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Bu ta’rif o‘z-o‘zicha deyarli bo‘sh: kamida bitta oraliq maydoni bor istalgan kengaytmada bunday zanjir mavjud. Ma’no har bir qadami sodda algebraik kengaytma bo‘lgan keyingi ta’rifda (<a href="#s33">№&nbsp;33</a>) paydo bo‘ladi. $k &gt; 1$ sharti bir qadamli zanjirlarni istisno qiladi: oraliq maydonlari yo‘q kengaytma ($\mathscr{Q}$ ustidagi $\mathscr{Q}(\sqrt{2})$ kabi) murakkab hisoblanmaydi, garchi 3.5- va 3.7-teoremalarda $k = 1$ ni ham joiz deb hisoblash qulay bo‘lsa ham — qarang: <a href="#s42">№&nbsp;42</a>.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.3-teorema">3.3-TEOREMA. <em>$\mathscr{F}$ — $\mathscr{L}$ maydonning chekli kengaytmasi va $\mathscr{L}$ — $\mathscr{P}$ maydonning chekli kengaytmasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Minora haqidagi teoremaning sharti: uchta $\mathscr{P} \mathrel{-\!\!\!\prec} \mathscr{L} \mathrel{-\!\!\!\prec} \mathscr{F}$ maydon va ikkala «qavat» chekli: $[\mathscr{F} : \mathscr{L}] = n$, $[\mathscr{L} : \mathscr{P}] = m$ — chekli sonlar. Xulosa — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.3-teorema"><em>U holda $\mathscr{F}$ maydon $\mathscr{P}$ maydonning chekli kengaytmasi bo‘ladi va</em> $$\text{(I)}\quad [\mathscr{F} : \mathscr{P}] = [\mathscr{F} : \mathscr{L}] \cdot [\mathscr{L} : \mathscr{P}].$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Chekli ustidagi chekli — chekli», darajalar esa qism gruppalar indekslari kabi ($[G : K] = [G : H][H : K]$) yoki to‘g‘ri to‘rtburchak yuzi kabi ko‘paytiriladi: $\mathscr{L}$ ustida $n$ ta «ustun», har birida $\mathscr{P}$ ustida $m$ ta «katak».</p>
+        <p>Misollar: (a) $\mathscr{Q} \subset \mathscr{Q}(\sqrt{2}) \subset \mathscr{Q}(\sqrt{2}, \sqrt{3})$: $2 \cdot 2 = 4$; $\mathscr{Q} \subset \mathscr{Q}(\sqrt[3]{2}) \subset \mathscr{Q}(\sqrt[3]{2}, i)$: $3\cdot 2 = 6$ (2 (a) mashq); (b) hayotdan — uyda $m$ ta qavat, har birida $n$ ta xonadon: jami $nm$ ta xonadon, xonadon raqami esa (qavat, qavatdagi xonadon) jufti bilan bir qiymatli beriladi; (c) $\mathrm{GF}(2) \subset \mathrm{GF}(2^4) \subset \mathrm{GF}(2^8)$: $[\mathrm{GF}(2^8) : \mathrm{GF}(2)] = 2 \cdot 4 = 8$ — baytni $\mathrm{GF}(2^4)$ dan olingan ikkita «yarim bayt» jufti sifatida saqlash mumkin.</p>
+        <p><strong>Doimo foydalaniladigan natija:</strong> istalgan oraliq maydonning darajasi butun kengaytmaning darajasini bo‘ladi. Shuning uchun $\sqrt[3]{2} \notin \mathscr{Q}(\sqrt{2}, \sqrt{3})$: aks holda $3 = [\mathscr{Q}(\sqrt[3]{2}) : \mathscr{Q}]$ soni $4$ ni bo‘lar edi.</p>
+        <p><strong>Kontrmisol: ikkala qavatning chekliligi sharti zarur.</strong> $\mathscr{Q} \subset \mathscr{R} \subset \mathscr{C}$: $[\mathscr{C} : \mathscr{R}] = 2$, ammo $[\mathscr{R} : \mathscr{Q}]$ cheksiz va $\mathscr{Q}$ ustidagi $\mathscr{C}$ chekli emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.3-teoremaning isboti"><span class="sp">Isbot.</span> $$\text{(1)}\quad \alpha_1, \ldots, \alpha_m$$ — $\mathscr{L}$ maydonning $\mathscr{P}$ ustidagi bazisi (vektor fazo sifatida) va $$\text{(2)}\quad \beta_1, \ldots, \beta_n$$ — $\mathscr{F}$ maydonning $\mathscr{L}$ ustidagi bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bazislar mavjud, chunki ikkala kengaytma chekli (teorema sharti): $m = [\mathscr{L} : \mathscr{P}]$, $n = [\mathscr{F} : \mathscr{L}]$. «Sathlarga» e’tibor bering: $\alpha_i \in L$, ular oldidagi koeffitsiyentlar — $P$ dan; $\beta_k \in F$, ular oldidagi koeffitsiyentlar — $L$ dan. Reja: $mn$ ta $\alpha_i\beta_k$ ko‘paytma $\mathscr{F}$ ning $\mathscr{P}$ ustidagi bazisi ekanini isbotlash.</p>
+        <p>Butun isbot uchun misol: $\mathscr{P} = \mathscr{Q}$, $\mathscr{L} = \mathscr{Q}(\sqrt{2})$, $\mathscr{F} = \mathscr{Q}(\sqrt{2}, \sqrt{3})$; (1): $\alpha_1 = 1$, $\alpha_2 = \sqrt{2}$; (2): $\beta_1 = 1$, $\beta_2 = \sqrt{3}$ ($\sqrt{3} \notin \mathscr{Q}(\sqrt{2})$ va shuning uchun $1, \sqrt{3}$ — bazis ekani 1 (a) mashqda ko‘rsatilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="533" data-role="3.3-teoremaning isboti">$F$ ning istalgan $d$ elementini bazis orqali chiziqli ifodalash mumkin: $$\text{(3)}\quad d = l_1\beta_1 + \ldots + l_n\beta_n \quad (l_k \in L).$$</summary>
+      <div class="sent-body">
+        <p>Bu — (2) ning $\mathscr{L}$ ustidagi bazis ekanining ta’rifi: $l_k$ koeffitsiyentlar — $\mathscr{P}$ ning emas, $\mathscr{L}$ maydonning elementlari. Misolda: $d = (1 + \sqrt{2}) + (3 - 2\sqrt{2})\sqrt{3}$, ya’ni $l_1 = 1 + \sqrt{2}$, $l_2 = 3 - 2\sqrt{2}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">$l_k$ koeffitsiyentlarni (1) bazis orqali chiziqli ifodalash mumkin: $$\text{(4)}\quad l_k = p_{1k}\alpha_1 + \ldots + p_{mk}\alpha_m \quad (p_{ik} \in P).$$</summary>
+      <div class="sent-body">
+        <p>Har bir $l_k$ element $L$ da yotadi, (1) esa — $\mathscr{L}$ ning $\mathscr{P}$ ustidagi bazisi. Indekslar: $p_{ik}$ — $k$-koeffitsiyent $l_k$ yoyilmasida $\alpha_i$ oldidagi koeffitsiyent; $P$ dan olingan sonlarning $m \times n$ jadvali hosil bo‘ladi. Misolda: $l_1 = 1\cdot 1 + 1\cdot\sqrt{2}$ ($p_{11} = 1$, $p_{21} = 1$), $l_2 = 3\cdot 1 + (-2)\sqrt{2}$ ($p_{12} = 3$, $p_{22} = -2$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">$l_k$ koeffitsiyentlarning ifodalarini (3) ga qo‘yib, quyidagini hosil qilamiz: $$d = \sum_{\substack{i \in \{1, \ldots, m\} \\ k \in \{1, \ldots, n\}}} p_{ik}\alpha_i\beta_k.$$</summary>
+      <div class="sent-body">
+        <p>(4) ni (3) ga qo‘yish va $\mathscr{F}$ maydonda distributivlik bo‘yicha qavslarni ochish: $d = \sum_k \bigl(\sum_i p_{ik}\alpha_i\bigr)\beta_k = \sum_{i,k} p_{ik}\,\alpha_i\beta_k$. Misolda: $d = 1\cdot 1 + 1\cdot\sqrt{2} + 3\sqrt{3} - 2\sqrt{6}$ — to‘rtta $1, \sqrt{2}, \sqrt{3}, \sqrt{6}$ sonning ratsional koeffitsiyentli kombinatsiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">Shunday qilib, $\mathscr{F}$ maydonning har bir elementi $B$ to‘plam elementlarining chiziqli kombinatsiyasi ko‘rinishida ifodalanadi, bu yerda $$B = \{\alpha_i\beta_k \mid i \in \{1, \ldots, m\},\ k \in \{i, \ldots, n\}\}.$$</summary>
+      <div class="sent-body">
+        <p>Birinchi yarmining yakuni: $B$ to‘plam $P$ ustida $F$ ni yasaydi ($p_{ik}$ koeffitsiyentlar $P$ da yotadi). Chiziqli erklilikni isbotlash qoldi (<a href="#s26">№&nbsp;26</a>). $B$ ning tuzilishini jadvalda ko‘rish qulay: satrlar — $\alpha_i$, ustunlar — $\beta_k$, katakda — ko‘paytma (quyidagi 1-rasm).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Indekslarning ikkinchi to‘plamida $\{i, \ldots, n\}$ bosilgan — bir o‘rnida $i$ harfi. Yuqoridagi yig‘indidagi kabi $k \in \{1, \ldots, n\}$ bo‘lishi kerak: aks holda $k &lt; i$ bo‘lgan $\alpha_i\beta_k$ ko‘paytmalar (masalan, $\alpha_2\beta_1$) tushib qolar va $B$ to‘plam $F$ ni yasamas edi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">$B$ to‘plam $nm$ ta elementdan iborat ekanini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>$(i, k)$ juftlar roppa-rosa $mn$ ta. Ammo to‘plam elementlari $nm$ ta bo‘lishi uchun ko‘paytmalar juft-jufti bilan har xil bo‘lishi kerak.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Ko‘paytmalarning har xilligi bu yerda isbotlanmagan; u keyinroq isbotlanadigan chiziqli erklilikdan (<a href="#s29">№&nbsp;29</a>) kelib chiqadi: agar $(i, k) \neq (j, l)$ da $\alpha_i\beta_k = \alpha_j\beta_l$ bo‘lganida, $1\cdot\alpha_i\beta_k - 1\cdot\alpha_j\beta_l = 0$ kombinatsiya notrivial bo‘lar edi. Shuning uchun $mn$ ta elementdan iborat $(\alpha_i\beta_k)$ <em>sistema</em> haqida gapirish aniqroq — kitobning o‘zi ham <a href="#s26">№&nbsp;26</a> jumlada shunday qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">$B$ — $\mathscr{F}$ ning $\mathscr{P}$ maydon ustidagi bazisi ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Bazis = yasovchilar sistemasi + chiziqli erklilik (<a data-lesson="7.37"></a>). Birinchisi allaqachon bor (<a href="#s23">№&nbsp;23</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">Biz $B$ to‘plam elementlari sistemasining chiziqli erkli ekanini ko‘rsatishimiz kerak.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{P}$ ustidagi chiziqli erklilik: $c_{ik} \in P$ bo‘lgan $\sum c_{ik}\alpha_i\beta_k = 0$ dan barcha $c_{ik} = 0$ ekani kelib chiqadi. Isbot ikki bosqichda boradi: avval $\beta$ larning $\mathscr{L}$ ustidagi erkliligidan, keyin — $\alpha$ larning $\mathscr{P}$ ustidagi erkliligidan foydalanamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">Quyidagi tenglik o‘rinli bo‘lsin: $$\text{(5)}\quad \sum_{i,\ k} c_{ik}\alpha_i\beta_k = 0,$$ bu yerda $c_{ik} \in P$.</summary>
+      <div class="sent-body">
+        <p>$B$ elementlarining koeffitsiyentlari $P$ dan olingan, nolga teng ixtiyoriy chiziqli kombinatsiyasini olamiz. $\beta_k$ lar bo‘yicha guruhlaymiz: $\sum_k \bigl(c_{1k}\alpha_1 + \ldots + c_{mk}\alpha_m\bigr)\beta_k = 0$. Qavslar — $L$ ning elementlari, chunki $\alpha_i \in L$ va $c_{ik} \in P \subset L$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">(2) sistema $\mathscr{L}$ ustida chiziqli erkli bo‘lgani uchun (5) dan quyidagi tengliklar kelib chiqadi: $$\text{(6)}\quad c_{1k}\alpha_1 + \ldots + c_{mk}\alpha_m = 0 \quad (k = 1, \ldots, n).$$</summary>
+      <div class="sent-body">
+        <p>Guruhlangan (5) — $\beta_1, \ldots, \beta_n$ ning $L$ dan olingan koeffitsiyentli (qavslar) chiziqli kombinatsiyasi. (2) bazis $\mathscr{L}$ ustida erkli, demak, barcha qavs-koeffitsiyentlar nolga teng — bu aynan $n$ ta (6) tenglik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">$\alpha_1, \ldots, \alpha_m$ elementlar $\mathscr{P}$ ustida chiziqli erkli bo‘lgani uchun (6) dan quyidagi tengliklar kelib chiqadi: $$c_{1k} = 0,\ \ldots,\ c_{mk} = 0 \quad (k = 1, \ldots, n),$$ ular (5) dagi barcha koeffitsiyentlar nolga teng ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>(6) tengliklarning har biri — (1) bazisning koeffitsiyentlari $P$ dan olingan, nolga teng chiziqli kombinatsiyasi; bazis $\mathscr{P}$ ustida erkli, shuning uchun berilgan $k$ dagi barcha $c_{ik}$ lar nol. Barcha $k$ larni ko‘rib chiqib, $mn$ ta koeffitsiyentning hammasi nol ekanini hosil qilamiz.</p>
+        <p>Misol: ratsional $a, b, c, d$ li $a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6} = 0$ ni $(a + b\sqrt{2})\cdot 1 + (c + d\sqrt{2})\sqrt{3} = 0$ ko‘rinishida yozamiz; $1, \sqrt{3}$ sonlari $\mathscr{Q}(\sqrt{2})$ ustida erkli bo‘lgani uchun $a + b\sqrt{2} = 0$ va $c + d\sqrt{2} = 0$, $1, \sqrt{2}$ sonlari $\mathscr{Q}$ ustida erkli bo‘lgani uchun esa $a = b = c = d = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">Shunday qilib, $B$ elementlar sistemasi chiziqli erkli va $\mathscr{F}$ ning $\mathscr{P}$ ustidagi bazisidir.</summary>
+      <div class="sent-body">
+        <p>Ikki yarim birlashdi: $B$ to‘plam $F$ ni yasaydi (<a href="#s23">№&nbsp;23</a>) va erkli (<a href="#s29">№&nbsp;29</a>). Misolda $\mathscr{Q}(\sqrt{2}, \sqrt{3})$ ning $\mathscr{Q}$ ustidagi bazisi — $1, \sqrt{2}, \sqrt{3}, \sqrt{6}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">Shunday qilib, $[\mathscr{F}, \mathscr{P}] = nm = [\mathscr{F} : \mathscr{L}] \cdot [\mathscr{L} :\mathscr{P}]$ ekani aniqlandi.</summary>
+      <div class="sent-body">
+        <p>O‘lcham — bazis elementlari soni: $mn$, $m$ va $n$ esa qurilishiga ko‘ra — $[\mathscr{L} : \mathscr{P}]$ va $[\mathscr{F} : \mathscr{L}]$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Chap qismda ikki nuqta o‘rniga vergul bosilgan: «$[\mathscr{F}, \mathscr{P}]$». (I) formuladagi kabi $[\mathscr{F} : \mathscr{P}]$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.3-teoremaning isboti">Demak, $\mathscr{F}$ maydon $\mathscr{P}$ maydonning chekli kengaytmasi bo‘ladi va (I) formula o‘rinli. □</summary>
+      <div class="sent-body">
+        <p>Cheklilik — chekli $B$ bazis topilgani uchun; (I) formula — hozirgina olingan tenglik. Isbot yo‘l-yo‘lakay <em>oshkor</em> bazisni ham beradi: «bazislar ko‘paytmasi». 1-rasm aynan uni ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <div data-widget="tower" data-config='{"fig": 1, "ex": 0, "prim": false}'>
+      <p class="figcaption">1-rasm. To‘rtta misol uchun maydonlar minorasi («misol» almashtirgichi): $\mathscr{Q}(\sqrt{2}, \sqrt{3})$, $\mathscr{Q}(\sqrt{2}, \sqrt[3]{5})$ (1 (b) mashq), $\mathscr{Q}(\sqrt[3]{2}, i)$ (2 (a) mashq) va uch qavatli $\mathscr{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5})$. Yuqorida — minora sxemasi: nuqtalar — maydonlar (pastda $\mathscr{Q}$, sxemada — Q harfi), ko‘k kesmalar — chapida darajalari yozilgan qavatlar, o‘ngdagi to‘q sariq qavs — butun kengaytmaning darajasi, qavatlar darajalarining ko‘paytmasi. Sxema ostidagi jadvalda har bir qavat uchun — biriktiriladigan element, uning oldingi maydon ustidagi minimal polinomi, qavatning bazisi va darajasi; undan pastda — 3.3-teorema isbotidagi $B = \{\alpha_i\beta_k\}$ bazis «satr × ustun» jadvali ko‘rinishida. Tabloda — qavatlar darajalari ko‘paytmasi sifatida $[\mathscr{F} : \mathscr{Q}]$ daraja va $B$ ning elementlari soni. «primitiv elementni ko‘rsatish» bayroqchasi butun maydonni yasaydigan $\gamma$ sonni va uning $\mathscr{Q}$ ustidagi minimal polinomini qo‘shadi (3.7-teorema).</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="Ta’rif (murakkab algebraik kengaytma)">TA’RIF. $\mathscr{P}$ maydonning $\mathscr{F}$ kengaytmasi <em>murakkab algebraik</em> deb ataladi, agar $\mathscr{P}$ maydon qism maydonlarining shunday o‘suvchi $$\text{(1)}\quad \mathscr{P} = \mathscr{L}_0 \mathrel{-\!\!\!\prec} \mathscr{L}_1 \mathrel{-\!\!\!\prec} \ldots \mathrel{-\!\!\!\prec} \mathscr{L}_k = \mathscr{F} \quad (k &gt; 1)$$ zanjiri mavjud bo‘lib, unda $i = 1, \ldots, k$ da $\mathscr{L}_i$ maydon $\mathscr{L}_{i-1}$ maydonning sodda algebraik kengaytmasi bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>(1) zanjir — <a href="#s16">№&nbsp;16</a> jumladagi kabi, lekin <em>har bir</em> qadamga qo‘shimcha talab bilan.</li>
+          <li>«$\mathscr{L}_{i-1}$ maydonning sodda algebraik kengaytmasi» — $\mathscr{L}_{i-1}$ ustida algebraik bo‘lgan biror $\alpha_i$ uchun $\mathscr{L}_i = \mathscr{L}_{i-1}(\alpha_i)$ (<a data-lesson="7.80"></a>).</li>
+          <li>Yakun: $\mathscr{F}$ maydon $\mathscr{P}$ dan $k$ ta algebraik elementni navbatma-navbat biriktirish bilan hosil bo‘ladi: $\mathscr{F} = \mathscr{P}(\alpha_1)(\alpha_2)\ldots(\alpha_k) = \mathscr{P}(\alpha_1, \ldots, \alpha_k)$.</li>
+        </ul>
+        <p>Misollar: (a) $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt{2}) \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt{2})(\sqrt{3})$; $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt[3]{2}) \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt[3]{2})(i)$; misol emas — $\mathscr{R} \mathrel{-\!\!\!\prec} \mathscr{C} = \mathscr{R}(i)$: bu zanjir bir qadamli ($k = 1$), uzunligi $k &gt; 1$ bo‘lgan o‘suvchi zanjir esa umuman yo‘q (oraliq maydonning darajasi $[\mathscr{C} : \mathscr{R}] = 2$ tub sonni bo‘lar edi, 3.3-teorema), shuning uchun ta’rifning harfiga ko‘ra $\mathscr{C}$ — $\mathscr{R}$ ning sodda algebraik kengaytmasi, ammo murakkab emas; (b) hayotdan — masalliqlar bittadan qo‘shiladigan retsept, har biri — «chekli qo‘shimcha» (cheksiz bochka emas, bir qoshiq tuz); (c) sirkul va chizg‘ich bilan yasashlar (4-§, <a data-lesson="7.82"></a>): har bir qadam kvadrat ildizni biriktiradi va barcha yasaladigan sonlar $\mathscr{Q}$ ning kvadratik qadamlardan tuzilgan murakkab kengaytmalarida yotadi.</p>
+        <p><strong>Kontrmisollar.</strong> $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{Q}(\pi) \mathrel{-\!\!\!\prec} \mathscr{Q}(\pi, \sqrt{2})$ — birinchi qadam transsendent va kengaytma murakkab algebraik emas. $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{R} \mathrel{-\!\!\!\prec} \mathscr{C}$ — birinchi qadam sodda algebraik emas ($\mathscr{R}$ maydon $\mathscr{Q}$ ustida bitta element bilan yasalmaydi va algebraik emas).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\mathscr{P}$ maydon qism maydonlarining zanjiri» deb bosilgan; $\mathscr{L}_i$ qism maydonlar $\mathscr{P}$ va $\mathscr{F}$ orasida yotadi, ular — $\mathscr{F}$ maydonning qism maydonlari (<a href="#s16">№&nbsp;16</a> jumladagi kabi): $\mathscr{F}$ o‘rnida $\mathscr{P}$ harfi turibdi.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «rasshireniyem» («kengaytmasi») so‘zida ikkinchi «r» harfi («rasshi» dan keyin) to‘liq bosilmagan — halqasi uzilgan, harf pastga siljigan; «rasshi<span>ṛ</span>eniyem» deb o‘qiladi; rus tilidagi iqtibosda — to‘g‘ri harf.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="Ta’rif (zanjir uzunligi)">$k$ soni (1) <em>zanjirning uzunligi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Uzunlik — maydonlar soni (maydonlar $k + 1$ ta) emas, qadamlar, ya’ni biriktiriladigan elementlar soni. Uzunlik bir qiymatli tanlanmaydi: $\mathscr{Q}(\sqrt{2}, \sqrt{3})$ uzunligi $2$ bo‘lgan zanjir bilan ($\sqrt{2}$, keyin $\sqrt{3}$) ham, 3.7-teoremaga ko‘ra uzunligi $1$ bo‘lgan zanjir bilan ham (birdaniga $\sqrt{2} + \sqrt{3}$) hosil bo‘ladi. Dasturlashdan misol: zanjir uzunligi — «ichma-ich» <code>Ext(Ext(Q, √2), √3)</code> tiplarning chuqurligi kabi.</p>
+        <p><strong>Noto‘g‘ri o‘qishga kontrmisol.</strong> $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt{2}) \mathrel{-\!\!\!\prec} \mathscr{Q}(\sqrt{2}, \sqrt{3})$ zanjirda maydonlar uchta, ammo uzunlik $2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="534" data-role="3.4-natija">3.4-NATIJA. <em>$\mathscr{P}$ maydonning murakkab algebraik $\mathscr{F}$ kengaytmasi $\mathscr{P}$ maydonning chekli kengaytmasidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Har bir $\mathscr{L}_{i-1} \mathrel{-\!\!\!\prec} \mathscr{L}_{i-1}(\alpha_i)$ qadam 3.1-tasdiqqa ko‘ra chekli (qadam darajasi — $\alpha_i$ ning $\mathscr{L}_{i-1}$ ustidagi darajasi), 3.3-teorema esa ularni ko‘paytirishga imkon beradi: $[\mathscr{F} : \mathscr{P}] = d_1d_2\cdots d_k$, bu yerda $d_i = [\mathscr{L}_i : \mathscr{L}_{i-1}]$.</p>
+        <p>Misollar: (a) $[\mathscr{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5}) : \mathscr{Q}] = 2\cdot 2\cdot 2 = 8$ (8 ta $1, \sqrt{2}, \sqrt{3}, \sqrt{6}, \sqrt{5}, \sqrt{10}, \sqrt{15}, \sqrt{30}$ ko‘paytmadan iborat bazis); (b) hayotdan — har birida chekli sondagi variant bo‘lgan chekli sondagi qadam chekli sondagi yo‘l beradi; (c) <code>sympy.minimal_polynomial(sqrt(2) + sqrt(3) + sqrt(5), x)</code> — $8$-darajali polinom: <code>x**8 - 40*x**6 + 352*x**4 - 960*x**2 + 576</code>.</p>
+        <p><strong>Qadamlarning algebraikligisiz kontrmisol:</strong> $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{Q}(\pi)$ — sodda, ammo transsendent kengaytma, u chekli emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.4-natijaning isboti">Isbot 3.3-teorema asosida (1) zanjir uzunligi bo‘yicha induksiya bilan oson bajariladi.</summary>
+      <div class="sent-body">
+        <p>Uni bajaramiz. <b>Baza</b> $k = 1$: $\mathscr{F} = \mathscr{P}(\alpha_1)$, $\alpha_1$ element $\mathscr{P}$ ustida algebraik va 3.1-tasdiqqa ko‘ra $[\mathscr{F} : \mathscr{P}]$ soni $\alpha_1$ ning darajasiga teng — chekli. <b>Qadam</b>: uzunligi $k - 1$ bo‘lgan zanjirlar uchun tasdiq to‘g‘ri bo‘lsin. $\mathscr{L}_0 \mathrel{-\!\!\!\prec} \ldots \mathrel{-\!\!\!\prec} \mathscr{L}_{k-1}$ zanjirning uzunligi $k - 1$, shuning uchun $\mathscr{L}_{k-1}$ maydon $\mathscr{P}$ ustida chekli; oxirgi $\mathscr{L}_k = \mathscr{L}_{k-1}(\alpha_k)$ qadam 3.1-tasdiqqa ko‘ra chekli; $\mathscr{P} \mathrel{-\!\!\!\prec} \mathscr{L}_{k-1} \mathrel{-\!\!\!\prec} \mathscr{F}$ uchun 3.3-teoremaga ko‘ra $\mathscr{F}$ kengaytma $\mathscr{P}$ ustida chekli.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Induksiya $k = 1$ dan — ta’rif bo‘yicha (<a href="#s33">№&nbsp;33</a>, $k &gt; 1$) murakkab hisoblanmaydigan sodda kengaytmadan — boshlanadi; baza uchun 3.3-teorema emas, 3.1-tasdiq kerak. Kitob faqat 3.3-teoremani tilga oladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.5-teorema">3.5-TEOREMA. <em>$\alpha_1, \ldots, \alpha_k$ — $\mathscr{F}$ maydonning $\mathscr{P}$ maydon ustida algebraik bo‘lgan elementlari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: katta $\mathscr{F}$ maydonning bir nechta elementi, har biri — koeffitsiyentlari $P$ dan olingan noldan farqli polinomning ildizi. Masalan, $\mathscr{P} = \mathscr{Q}$ ustidagi $\mathscr{F} = \mathscr{C}$ da: $\alpha_1 = \sqrt{2}$, $\alpha_2 = i$, $\alpha_3 = \sqrt[3]{5}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.5-teorema"><em>U holda $\mathscr{P}(\alpha_1, \ldots, \alpha_k)$ maydon $\mathscr{P}$ maydonning chekli kengaytmasi bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\mathscr{P}(\alpha_1, \ldots, \alpha_k)$ — $\mathscr{F}$ ning $P$ ni va barcha $\alpha_i$ larni o‘z ichiga olgan eng kichik qism maydoni. Tasdiq: chekli sondagi algebraik elementni biriktirish chekli (demak, 3.2-teoremaga ko‘ra algebraik) kengaytma beradi. Bunda $[\mathscr{P}(\alpha_1, \ldots, \alpha_k) : \mathscr{P}] \leqslant n_1n_2\cdots n_k$, bu yerda $n_i$ — $\alpha_i$ ning $\mathscr{P}$ ustidagi darajasi (kattaroq maydon ustida daraja faqat kamayishi mumkin: $\mathscr{L}_{i-1}$ ustidagi minimal polinom $\mathscr{P}$ ustidagi minimal polinomni bo‘ladi).</p>
+        <p>Misollar: (a) $[\mathscr{Q}(\sqrt{2}, i, \sqrt[3]{5}) : \mathscr{Q}] = 2\cdot 2\cdot 3 = 12$; ammo $[\mathscr{Q}(\sqrt{2}, \sqrt{8}) : \mathscr{Q}] = 2 &lt; 2\cdot 2$, chunki $\sqrt{8} = 2\sqrt{2}$ allaqachon $\mathscr{Q}(\sqrt{2})$ da yotadi; (b) hayotdan — lug‘atga har biri chekli ibora bilan «ifodalanadigan» bir necha so‘z qo‘shsak, lug‘at avvalgidek chekli sondagi tayanch so‘zlar bilan tavsiflanaveradi; (c) aynan shuning uchun <code>sympy</code> da <code>QQ.algebraic_field(sqrt(2), I, cbrt(5))</code> maydon — $\mathbf{Q}$ ustidagi chekli o‘lchamli fazo va uning elementlari chekli koeffitsiyentlar vektorlari ko‘rinishida saqlanadi.</p>
+        <p><strong>Algebraiklik shartisiz kontrmisol:</strong> $\mathscr{Q}(\pi)$ — element bitta, ammo kengaytma cheksiz; elementlar soni chekli bo‘lishi shartisiz: $\mathscr{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5}, \ldots)$ (barcha tub sonlar) — cheksiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.5-teoremaning isboti"><span class="sp">Isbot.</span> Quyidagicha belgilaymiz: $$\mathscr{L}_0 = \mathscr{P},\ \mathscr{L}_1 = \mathscr{P}[\alpha_1],\ \mathscr{L}_2 = \mathscr{P}[\alpha_1,\ \alpha_2],\ \ldots,\ \mathscr{L}_k = \mathscr{P}[\alpha_1,\ \ldots,\ \alpha_k].$$</summary>
+      <div class="sent-body">
+        <p>Elementlarni bittadan biriktirib, zanjir quramiz. Kvadrat qavslar — polinomlar qiymatlari halqalari: $\mathscr{P}[\alpha_1, \alpha_2]$ — barcha $f(\alpha_1, \alpha_2)$ sonlar, $f \in P[x_1, x_2]$. Algebraik elementlar uchun halqa maydon bilan ustma-ust tushadi (qadamma-qadam qo‘llangan 2.4-teorema (e), <a data-lesson="7.80"></a>), shuning uchun $\mathscr{L}_k = \mathscr{P}(\alpha_1, \ldots, \alpha_k)$. Misol: $\mathscr{Q}[\sqrt{2}, \sqrt{3}] = \{a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6}\}$ — va bu allaqachon maydon: $\frac{1}{\sqrt{2} + \sqrt{3}} = \sqrt{3} - \sqrt{2}$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Formula «$\mathscr{L}_k =$» dan keyin ikkinchi satrga ko‘chirilgan va «$=$» belgisi ikkinchi satr boshida takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.5-teoremaning isboti">U holda $\mathscr{L}_1 = \mathscr{P}[\alpha_1]$ — $\mathscr{L}_0$ maydonning sodda algebraik kengaytmasi; $\mathscr{L}_2$ — $\mathscr{L}_1$ maydonning sodda algebraik kengaytmasi, chunki $$\mathscr{L}_2 = \mathscr{P}[\alpha_1,\ \alpha_2] = (\mathscr{P}[\alpha_1])[\alpha_2] = \mathscr{L}_1[\alpha_2] = \mathscr{L}_1(\alpha_2) \text{ va hokazo.}$$</summary>
+      <div class="sent-body">
+        <p>Tengliklar zanjirining tahlili: (1) ikki o‘zgaruvchili polinom — koeffitsiyentlari $x_1$ ning polinomlari bo‘lgan $x_2$ ning polinomi, shuning uchun $\mathscr{P}[\alpha_1, \alpha_2] = (\mathscr{P}[\alpha_1])[\alpha_2]$; (2) $\mathscr{P}[\alpha_1] = \mathscr{L}_1$; (3) $\alpha_2$ element $\mathscr{P}$ ustida algebraik, demak, kattaroq $\mathscr{L}_1$ maydon ustida ham algebraik (koeffitsiyentlari $P \subset L_1$ dan olingan o‘sha polinom) va 2.4-teorema (e) ga ko‘ra $\mathscr{L}_1[\alpha_2]$ halqa $\mathscr{L}_1(\alpha_2)$ maydon bilan ustma-ust tushadi. «Va hokazo» — har bir keyingi $i$ uchun ham shunday.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Alohida satrdagi formulaning birinchi «$=$» belgisi ($\mathscr{L}_2$ dan keyin) ikkala chizig‘i o‘rtasidan uzilgan holda bosilgan va «$==$» ga o‘xshaydi; eniga ko‘ra bu — satrning boshqa «$=$» lari kabi bitta belgi. Iqtibosda — bitta «$=$» belgisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.5-teoremaning isboti">Shunday qilib, $$\mathscr{P} = \mathscr{L}_0 \mathrel{-\!\!\!\prec} \mathscr{L}_1 \mathrel{-\!\!\!\prec} \ldots \mathrel{-\!\!\!\prec} \mathscr{L}_k = \mathscr{F},$$ bu yerda $i = 1, \ldots, k$ da $\mathscr{L}_i = \mathscr{L}_{i-1}(\alpha_i)$, ya’ni (2) zanjirning har bir hadi zanjirning oldingi hadining sodda algebraik kengaytmasi bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Har bir bo‘g‘ini oldingisining sodda algebraik kengaytmasi bo‘lgan zanjir hosil bo‘ldi — <a href="#s33">№&nbsp;33</a> jumladagi ta’rif talab qilganidek.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«(2) zanjir» — raqamsiz formulaga havola: yuqoridagi alohida satrda berilgan zanjir raqamlanmagan, bu isbotda esa (2) formula yo‘q. Hozirgina yozilgan zanjir nazarda tutiladi. Bundan tashqari, zanjir oxirida $\mathscr{L}_k = \mathscr{F}$ turibdi, holbuki teorema shartida $\mathscr{F}$ — qamrab oluvchi maydon, $\mathscr{L}_k = \mathscr{P}(\alpha_1, \ldots, \alpha_k)$ esa undan kichik bo‘lishi mumkin (masalan, $\mathscr{F} = \mathscr{C}$, $\mathscr{L}_1 = \mathscr{Q}(\sqrt{2})$). Bu yerda va <a href="#s42">№&nbsp;42</a>–<a href="#s43">43</a> jumlalarda $\mathscr{F}$ harfi bilan $\mathscr{P}(\alpha_1, \ldots, \alpha_k)$ maydon belgilangan.</p>
+        </div>
+        <div class="env note" data-label="Izoh">
+          <p>Zanjir har doim ham «o‘suvchi» emas: agar $\alpha_i \in L_{i-1}$ bo‘lsa (masalan, $\alpha_2 = 2\alpha_1$), u holda $\mathscr{L}_i = \mathscr{L}_{i-1}$. Bunday qadamlar shunchaki tashlab yuboriladi — bundan uzunlik kamayadi, cheklilikka esa zarar yetmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.5-teoremaning isboti">Demak, $\mathscr{F}$ maydon $\mathscr{P}$ maydonning murakkab algebraik kengaytmasidir.</summary>
+      <div class="sent-body">
+        <p><a href="#s33">№&nbsp;33</a> jumladagi ta’rif bo‘yicha xulosa ($\mathscr{F} = \mathscr{P}(\alpha_1, \ldots, \alpha_k)$ bilan, qarang: <a href="#s41">№&nbsp;41</a> jumladagi qayd).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Chekka hollarda bu xulosa <a href="#s33">№&nbsp;33</a> ta’rifning harfiga ko‘ra noto‘g‘ri: $k = 1$ da (va takrorlar tashlab yuborilgach — qarang: <a href="#s41">№&nbsp;41</a> jumladagi qayd — bitta qadam qolganda) zanjir uzunligi $1$ bo‘ladi, ta’rif esa $k &gt; 1$ ni va o‘suvchi zanjirni talab qiladi, — bunda $\mathscr{P}(\alpha_1)$ kengaytma murakkab emas, sodda. Bu 3.5-teoremaning tasdig‘iga ta’sir qilmaydi: bu holni 3.1-tasdiq (sodda algebraik kengaytma chekli) qoplaydi. Ta’rifda shunchaki $k \geqslant 1$ ga yo‘l qo‘yish ham mumkin — bundan paragrafning hech bir tasdig‘i o‘zgarmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.5-teoremaning isboti">Demak, 3.4-natijaga ko‘ra $\mathscr{F}$ maydon $\mathscr{P}$ maydonning chekli kengaytmasidir. □</summary>
+      <div class="sent-body">
+        <p>3.4-natija: murakkab algebraik kengaytma chekli. Misol: $[\mathscr{Q}(\sqrt{2}, \sqrt[3]{5}) : \mathscr{Q}] = 2\cdot 3 = 6$ (1 (b) mashq).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.6-natija">3.6-NATIJA. <em>Maydonning murakkab algebraik kengaytmasi shu maydonning algebraik kengaytmasidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Kitob isbotni keltirmaydi: u bir satrlik — murakkab algebraik kengaytma chekli (3.4-natija), chekli kengaytma esa algebraik (3.2-teorema).</p>
+        <p>Ma’nosi: algebraik sonlarni biriktirish bilan olingan maydonning <em>barcha</em> elementlari algebraik — faqat $\alpha_i$ larning o‘zi emas, ularning istalgan yig‘indisi, ko‘paytmasi, bo‘linmasi ham. Misollar: (a) $\sqrt{2} + \sqrt{3}$, $\sqrt{2}\cdot\sqrt[3]{5}$, $\frac{1}{1 + \sqrt[3]{2}}$ — algebraik, ularning minimal polinomlari $x^4 - 10x^2 + 1$, $x^6 - 200$, $x^3 - x^2 + x - \frac{1}{3}$; (b) hayotdan — «tekshirilgan detallardan tekshirilgan konstruksiya yig‘iladi»; (c) kompyuter algebrasida — shuning uchun ikkita <code>AlgebraicNumber</code> yig‘indisi yana minimal polinomga ega va uni topish mumkin (<code>minimal_polynomial</code>).</p>
+        <p><strong>Algebraikliksiz kontrmisol:</strong> $\mathscr{Q}(\pi)$ maydon $\mathscr{Q}$ ustida algebraik emas va $\pi + \sqrt{2}$ transsendent.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="primitive">
+  <h2>Maydon murakkab algebraik kengaytmasining soddaligi</h2>
+  <div class="reader">
+    <p class="reader-h">Maydon murakkab algebraik kengaytmasining soddaligi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.7-teorema">3.7-TEOREMA. <em>$\mathscr{F}$ son maydoni $\mathscr{P}$ maydonning murakkab algebraik kengaytmasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: $\mathscr{F}$ — <em>son</em> maydoni ($\mathscr{C}$ ning qism maydoni), demak, $\mathscr{P} \subset \mathscr{F}$ ham — son maydoni; u $\mathbf{Q}$ ni o‘z ichiga oladi va shuning uchun cheksiz. Bu ikki marta kerak bo‘ladi: $c$ sonni chekli to‘plamdan tashqarida tanlash uchun (<a href="#s52">№&nbsp;52</a>) va keltirilmaydigan polinomlarning karrali ildizlari bo‘lmasligi uchun (<a href="#s49">№&nbsp;49</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.7-teorema"><em>U holda $\mathscr{F}$ maydon $\mathscr{P}$ maydonning sodda algebraik kengaytmasi bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Sodda» — bitta element yasagan: $\mathscr{F} = \mathscr{P}(\gamma)$. Bunday $\gamma$ <span class="term">primitiv element</span> (primitive element) deb, teoremaning o‘zi esa primitiv element haqidagi teorema deb ataladi. Nechta algebraik son biriktirmaylik, bittasi ham kifoya qilar edi.</p>
+        <p>Misollar: (a) $\mathscr{Q}(\sqrt{2}, \sqrt{3}) = \mathscr{Q}(\sqrt{2} + \sqrt{3})$: agar $\gamma = \sqrt{2} + \sqrt{3}$ bo‘lsa, u holda $\sqrt{2} = \frac{\gamma^3 - 9\gamma}{2}$, $\sqrt{3} = \frac{11\gamma - \gamma^3}{2}$ (sympy da tekshirilgan); $\mathscr{Q}(\sqrt[3]{2}, i) = \mathscr{Q}(\sqrt[3]{2} + i)$, minimal polinom $x^6 + 3x^4 - 4x^3 + 3x^2 + 12x + 5$; (b) hayotdan — butun bir bog‘ kalitni bitta «master-kalit» bilan almashtirish mumkin; (c) dasturlashda — <code>sympy</code> maydonni xuddi shunday saqlaydi: <code>QQ.algebraic_field(sqrt(2), sqrt(3))</code> ekranga <code>QQ&lt;sqrt(2) + sqrt(3)&gt;</code> ko‘rinishida chiqadi va uning barcha elementlari — bitta $\gamma$ ning polinomlari.</p>
+        <p><strong>«Son» maydoni shartisiz kontrmisol:</strong> xarakteristikasi $p$ bo‘lgan maydonlar uchun teorema buzilishi mumkin. Klassik misol: $\mathrm{GF}(p)(s^p, t^p)$ qism maydon ustidagi $\mathscr{F} = \mathrm{GF}(p)(s, t)$ (ikki o‘zgaruvchili ratsional funksiyalar) — kengaytma chekli, $p^2$-darajali, ammo har bir $u$ element uchun $u^p \in$ qism maydon, shuning uchun darajasi $p$ dan katta sodda qism kengaytmalar yo‘q va primitiv element mavjud emas. Isbotda «keltirilmaydigan polinomning karrali ildizlari yo‘q» qadami buziladi (<a href="#s49">№&nbsp;49</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.7-teoremaning isboti"><span class="sp">Isbot.</span> $\mathscr{P} \mathrel{-\!\!\!\prec} \mathscr{L} \mathrel{-\!\!\!\prec} \mathscr{F}$ bo‘lsin, bunda $L = P(\alpha)$, $F = L(\beta)$ va, demak, $$F = P(\alpha,\ \beta).$$</summary>
+      <div class="sent-body">
+        <p>Uzunligi $2$ bo‘lgan zanjir qaraladi: ikkita biriktirish. $P(\alpha, \beta) = (P(\alpha))(\beta)$ — $P$, $\alpha$ va $\beta$ ni o‘z ichiga olgan eng kichik maydon. Misol: $\alpha = \sqrt{2}$, $\beta = \sqrt{3}$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Faqat uzunlik $2$ bo‘lgan hol isbotlanadi. Umumiy hol — uzunlik bo‘yicha induksiya: $\mathscr{P}(\alpha_1, \alpha_2, \ldots, \alpha_k) = \mathscr{P}(\gamma_2, \alpha_3, \ldots, \alpha_k)$, bu yerda $\gamma_2$ — $\mathscr{P}(\alpha_1, \alpha_2)$ uchun primitiv element, va hokazo; uzunlik har safar $1$ ga kamayadi. Uzunlik $1$ — bu allaqachon sodda kengaytma.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$L = P(\alpha)$» tengligi «$L =$» dan keyin navbatdagi satrga ko‘chirilgan va «$=$» belgisi satr boshida takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.7-teoremaning isboti">$f$ va $g$ — mos ravishda $\alpha$ va $\beta$ sonlarning $\mathscr{P}$ ustidagi minimal polinomlari va $\deg f = m$, $\deg g = n$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\alpha$ soni shartga ko‘ra $\mathscr{P}$ ustida algebraik. $\beta$ ning (faqat $\mathscr{L}$ ustida emas) $\mathscr{P}$ ustida algebraikligi 3.6-natijadan kelib chiqadi: $\beta \in F$, $\mathscr{F}$ esa — $\mathscr{P}$ ning murakkab algebraik kengaytmasi. Misolda: $f = x^2 - 2$, $g = x^2 - 3$, $m = n = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.7-teoremaning isboti">$f$ va $g$ polinomlar $\mathscr{P}$ ustida keltirilmaydi va, demak, kompleks sonlarning $\mathscr{C}$ maydonida karrali ildizlarga ega emas.</summary>
+      <div class="sent-body">
+        <p>Minimal polinomning keltirilmasligi — 2.4-teorema (a) (<a data-lesson="7.80"></a>). Karrali ildizlarning yo‘qligi — shu paragrafning 4-mashqi (<a href="#s108">№&nbsp;108</a>): son maydoni ustida keltirilmaydigan $f$ o‘zining $f' \neq 0$ hosilasi bilan o‘zaro tub ($f'$ ning darajasi kichikroq), karrali ildiz esa $f$ va $f'$ ning umumiy ildizi bo‘lar edi (<a data-lesson="7.71"></a>). «Son maydoni» ekanligi aynan shu yerda kerak: xarakteristikasi $p$ bo‘lgan maydon ustida keltirilmaydigan polinomning hosilasi nol bo‘lishi mumkin ($\mathrm{GF}(p)(t)$ ustidagi $x^p - t$ ning hosilasi $px^{p-1} = 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.7-teoremaning isboti">$$\alpha = \alpha_1,\ \ldots,\ \alpha_m \text{ — } f \text{ polinomning } \mathbf{C} \text{ dagi ildizlari va}$$ $$\beta = \beta_1,\ \ldots,\ \beta_n \text{ — } g \text{ polinomning } \mathbf{C} \text{ dagi ildizlari bo‘lsin}.$$</summary>
+      <div class="sent-body">
+        <p>Algebraning asosiy teoremasiga ko‘ra (<a data-lesson="7.75"></a>) $f$ ning karraliligi bilan hisoblanganda roppa-rosa $m$ ta kompleks ildizi bor, karrali ildizlari esa yo‘q — demak, $m$ ta har xil ildizi bor; ularni birinchisi $\alpha$ ning o‘zi bo‘ladigan qilib raqamlaymiz. $g$ uchun ham shunday. $\alpha_i$, $\beta_k$ ildizlar $\alpha$ va $\beta$ bilan <span class="term">qo‘shma</span> (conjugates) deb ataladi. Misol: $\alpha_1 = \sqrt{2}$, $\alpha_2 = -\sqrt{2}$; $\beta_1 = \sqrt{3}$, $\beta_2 = -\sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="535" data-role="3.7-teoremaning isboti">Chekli $M$ to‘plamni qaraymiz: $$M = \left\{\frac{\alpha_i - \alpha}{\beta - \beta_k} \,\middle|\, i \in \{1, \ldots, m\},\ k \in \{2,\ \ldots,\ n\}\right\}.$$</summary>
+      <div class="sent-body">
+        <p>Maxrajlar nol emas: $k \geqslant 2$ da $\beta_k \neq \beta$ ($g$ ning ildizlari har xil). Elementlar ko‘pi bilan $m(n - 1)$ ta. Bular — $c$ ning «taqiqlangan» qiymatlari: ularda $\alpha + c\beta$ biror «raqib» $\alpha_i + c\beta_k$ bilan ustma-ust tushadi (<a href="#s55">№&nbsp;55</a>). Misol: $\frac{\sqrt{2} - \sqrt{2}}{\sqrt{3} + \sqrt{3}} = 0$, $\frac{-\sqrt{2} - \sqrt{2}}{2\sqrt{3}} = -\frac{\sqrt{6}}{3}$, ya’ni $M = \bigl\{0, -\frac{\sqrt{6}}{3}\bigr\}$. $n \geqslant 2$ bo‘lsa, $0$ soni har doim $M$ da yotadi ($i = 1$ da); agar $n = 1$ bo‘lsa, $M$ bo‘sh va $\beta \in P$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">$\mathscr{P}$ son to‘plami (va, demak, cheksiz) bo‘lgani uchun $P$ da $M$ to‘plamning elementlaridan farqli $c$ son mavjud, $c \in P \setminus M$, $c \notin M$.</summary>
+      <div class="sent-body">
+        <p>Son maydoni $1$ ni, u bilan birga $1 + 1$, $1 + 1 + 1$, … larni — barcha natural sonlarni — o‘z ichiga oladi, shuning uchun cheksiz; chekli $M$ uni to‘liq qoplay olmaydi. Bundan tashqari, $1, 2, \ldots, |M| + 1$ sonlardan biriyoq yaraydi. Misolda $c = 1$ yaraydi ($0$ dan boshqa istalgan ratsional son ham). «$c \in P \setminus M$, $c \notin M$» yozuvi bir narsaning o‘zini ikki usulda takrorlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Quyidagicha bo‘lsin: $$\text{(1)}\quad \gamma = \alpha + c\beta.$$</summary>
+      <div class="sent-body">
+        <p>Primitiv elementlikka nomzod — $\alpha$ va $\beta$ ning «omadli» koeffitsiyentli chiziqli kombinatsiyasi. Ravshanki, $\gamma \in F$, shuning uchun $P(\gamma) \subset F$; butun ish — teskari kirishni isbotlash. Misol: $\gamma = \sqrt{2} + \sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">U holda quyidagi munosabatlar bajariladi: $$\text{(2)}\quad \gamma \neq \alpha_i + c\beta_k \quad (i \in \{1, \ldots, m\},\ k \in \{2, \ldots, n\}).$$</summary>
+      <div class="sent-body">
+        <p>Ma’nosi: $mn$ ta $\alpha_i + c\beta_k$ son orasida (bular — $f$ va $g$ dan hosil qilinadigan polinomning ildizlari, $\gamma$ bilan «qo‘shma» nomzodlar) $\gamma = \alpha_1 + c\beta_1$ soni $k \neq 1$ bo‘lgan hech bir son bilan ustma-ust tushmaydi. Misol: $\sqrt{2} + \sqrt{3} \neq \pm\sqrt{2} - \sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Haqiqatan ham, $\alpha + c\beta = \alpha_i + c\beta_k$ tenglik o‘rinli bo‘lganida, quyidagi kelib chiqar edi: $$c = \frac{\alpha_i - \alpha}{\beta - \beta_k} \in M,$$ bu esa $c$ sonning tanlanishiga zid bo‘lar edi.</summary>
+      <div class="sent-body">
+        <p>Hadlarni o‘tkazamiz: $c(\beta - \beta_k) = \alpha_i - \alpha$, $\beta - \beta_k \neq 0$ ga bo‘lish esa $M$ ning elementini beradi. Demak, $c \notin M$ (2) ni kafolatlaydi. Omadsiz tanlash misoli: $\alpha = 1 + \sqrt{2}$, $\beta = \sqrt{2}$ da $M = \{0, -1\}$ to‘plam va $c = -1$ da $\gamma = 1$ hosil bo‘ladi — bu ratsional son, shuning uchun $\mathscr{Q}(\sqrt{2})$ emas, faqat $\mathscr{Q}(\gamma) = \mathscr{Q}$ olinadi. 2-rasm buni slayderni surish bilan ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <div data-widget="primitive" data-config='{"fig": 2, "ex": 0, "c": 1}'>
+      <p class="figcaption">2-rasm. Kompleks tekislik: ko‘k nuqta — $\gamma = \alpha + c\beta$, to‘q sariq nuqtalar — $k \geqslant 2$ dagi «raqib» $\alpha_i + c\beta_k$ lar, matn rangidagi kichikroq nuqtalar — $i \geqslant 2$ dagi $\alpha_i + c\beta_1$ lar. «misol» almashtirgichi $(\alpha, \beta)$ juftni tanlaydi: $(\sqrt{2}, \sqrt{3})$, $(1 + \sqrt{2}, \sqrt{2})$ va $(\sqrt{2}, \sqrt[3]{2})$ ($\sqrt[3]{2}$ ning ikkita mavhum qo‘shmasi bor). «$c$» slayderi koeffitsiyentni $-3$ dan $3$ gacha $0{,}25$ qadam bilan o‘zgartiradi. Tabloda — $c$, $\gamma$ ning taqribiy qiymati va (2) shartning bajarilish-bajarilmasligi; tablo ostida — $M$ to‘plam. $c \in M$ bo‘lganda (masalan, $c = 0$, ikkinchi misolda esa $c = -1$ ham) ko‘k nuqta to‘q sariq nuqta bilan ustma-ust tushadi va (2) shart buziladi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">$\mathscr{F}_1 = \mathscr{P}(\gamma)$ va $\mathscr{F}_1[x]$ — $x$ ning polinomlari halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{F}_1$ — $\mathscr{F}$ ga tengligini isbotlamoqchi bo‘lgan maydonimiz. Keyingi qadamlarning maqsadi — $\beta \in F_1$ ekanini ko‘rsatish; u holda $\alpha = \gamma - c\beta \in F_1$ ham bo‘ladi. Usul: koeffitsiyentlari $F_1$ dan bo‘lib, $g$ bilan yagona umumiy ildizi $\beta$ bo‘ladigan polinomni topish va EKUBni olish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">$h = f(\gamma - cx)$ — $F_1[x]$ dan olingan polinom bo‘lsin $(\gamma,\ c \in P(\gamma) = F_1)$.</summary>
+      <div class="sent-body">
+        <p>$f$ da o‘zgaruvchi o‘rniga $\gamma - cx$ ifodani qo‘yamiz. $f$ ning koeffitsiyentlari $P \subset F_1$ dan olingan va $\gamma, c \in F_1$, shuning uchun qavslar ochilgach $h$ ning koeffitsiyentlari $F_1$ da yotadi. Misol: $h = (\gamma - x)^2 - 2 = x^2 - 2\gamma x + \gamma^2 - 2$, bu yerda $\gamma = \sqrt{2} + \sqrt{3}$; uning ildizlari — $x = \gamma \mp \sqrt{2}$, ya’ni $\sqrt{3}$ va $2\sqrt{2} + \sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">$x - \beta$ — $\mathscr{F}_1[x]$ halqada $h$ va $g$ polinomlarning eng katta umumiy bo‘luvchisi ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Reja: (a) $x - \beta$ — $\mathscr{C}[x]$ dagi umumiy bo‘luvchi; (b) boshqa umumiy ildiz yo‘q, shuning uchun $\mathscr{C}[x]$ da bu — EKUB; (c) EKUB qaysi maydonda hisoblanayotganiga bog‘liq emas, shuning uchun $x - \beta$ — $\mathscr{F}_1[x]$ da ham EKUB, demak, uning $-\beta$ koeffitsiyenti $F_1$ da yotadi. Misolda: $h$ va $g = x^2 - 3$ ning umumiy ildizi — faqat $\sqrt{3}$; sympy dagi <code>gcd</code> funksiyasi <code>QQ&lt;sqrt(2) + sqrt(3)&gt;</code> ustida <code>x - sqrt(3)</code> ni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">$g(\beta) = 0$ bo‘lgani uchun $x - \beta$ ikkihad $\mathscr{C}[x]$ da $g$ ni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Bezu teoremasi (<a data-lesson="7.69"></a>): $c$ polinomning ildizi shunda va faqat shunda bo‘ladi, qachonki $x - c$ uni bo‘lsa. $\mathscr{C}[x]$ da hisoblaymiz, chunki $\beta$ hozircha $F_1$ ning elementi sifatida emas, faqat kompleks son sifatida ma’lum.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">So‘ngra, (1) ga ko‘ra $$h(\beta) = f(\gamma - c\beta) = f(\alpha) = 0.$$</summary>
+      <div class="sent-body">
+        <p>(1) dan $\gamma - c\beta = \alpha$, $f(\alpha) = 0$ esa $f$ — $\alpha$ ning minimal polinomi bo‘lgani uchun. $h$ aynan shu tenglik uchun qurilgan edi. Misolda: $h(\sqrt{3}) = (\sqrt{2} + \sqrt{3} - \sqrt{3})^2 - 2 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Shuning uchun $x - \beta$ ikkihad $\mathscr{C}[x]$ da $h$ polinomni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Yana Bezu teoremasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Shunday qilib, $x - \beta$ ikkihad $\mathscr{C}[x]$ halqada $h$ va $g$ ning umumiy bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>Rejaning (a) bandi bajarildi. Bu <em>eng katta</em> umumiy bo‘luvchi ekanini ko‘rsatish qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">$g$ va $h$ ning $\mathbf{C}$ da $\beta$ dan farqli ildizlari yo‘qligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Gap <em>umumiy</em> ildizlar haqida: $g$ va $h$ ning istalgan umumiy ildizi $\beta$ bilan ustma-ust tushadi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Umumiy» so‘zi tushib qolgan (rus matnida kesim ham birlikda turibdi): «$g$ va $h$ ning $\mathbf{C}$ da $\beta$ dan farqli umumiy ildizlari yo‘q» bo‘lishi kerak. Alohida olganda $h$ ning boshqa ildizlari ham bor: $\gamma - cx = \alpha_i$ bo‘lganda $h(x) = 0$, ya’ni $x = \frac{\gamma - \alpha_i}{c}$ — misolda $2\sqrt{2} + \sqrt{3}$; $g$ ning esa $\beta_2, \ldots, \beta_n$ ildizlari bor. Kitobning keyingi jumlasi («ularning umumiy ildizi») aynan umumiy ildizlar nazarda tutilganini ko‘rsatadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Haqiqatan ham, $k \in \{2, \ldots, n\}$ bo‘lgan $\beta_k$ ularning umumiy ildizi deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>$g$ ning ildizlari — bular $\beta_1 = \beta, \beta_2, \ldots, \beta_n$; $\beta$ dan farqli umumiy ildiz faqat $k \geqslant 2$ dagi $\beta_k$ lardan biri bo‘lishi mumkin edi. Teskarisini faraz qilish yo‘li bilan isbot.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">U holda $h(\beta_k) = f(\gamma - c\beta_k) = 0$.</summary>
+      <div class="sent-body">
+        <p>$h$ ning ta’rifi va $\beta_k$ — $h$ ning ildizi degan faraz. Demak, $\gamma - c\beta_k$ soni — $f$ ning ildizi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Demak, shunday $i \in \{1, \ldots, m\}$ indeks topiladiki, $\gamma = \alpha_i + c\beta_k$ $(k &gt; 1)$, bu esa (2) ga zid.</summary>
+      <div class="sent-body">
+        <p>$f$ ning barcha ildizlari — bular $\alpha_1, \ldots, \alpha_m$, shuning uchun biror $i$ uchun $\gamma - c\beta_k = \alpha_i$. Ammo bunday tengliklar $c$ ning tanlanishi bilan istisno qilingan ((2) munosabatlar). Ziddiyat umumiy ildiz faqat bitta — $\beta$ ekanini isbotlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Shunga asoslanib, $x - \beta$ — $\mathscr{C}[x]$ da $g$ va $h$ ning eng katta umumiy bo‘luvchisi degan xulosaga kelamiz.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{C}$ ustida polinomlar chiziqli ko‘paytuvchilarga yoyiladi va normalangan EKUB — umumiy $z$ ildizlar bo‘yicha $(x - z)$ larning ko‘paytmasi (karraliliklarning eng kichigi bilan).</p>
+        <div class="env note" data-label="Izoh">
+          <p>Yana $\beta$ polinomlardan kamida bittasining <em>oddiy</em> ildizi bo‘lishi ham kerak, aks holda EKUB $(x - \beta)^2$ bo‘lib chiqishi mumkin edi. Bu shunday: $g$ ning karrali ildizlari yo‘q (<a href="#s49">№&nbsp;49</a>), shuning uchun $(x - \beta)^2$ ko‘phad $g$ ni bo‘lmaydi. Kitob bu qadamni aytib o‘tmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">$x - \beta$ — normalangan polinom bo‘lgani uchun bundan $x - \beta$ ning $\mathscr{F}_1[x]$ halqada $g$ va $h$ ning eng katta umumiy bo‘luvchisi ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Asosiy va eng nozik qadam. Ikki polinomning normalangan EKUBi u qidirilayotgan maydonga bog‘liq emas: Yevklid algoritmi (<a data-lesson="7.69"></a>) faqat qoldiqli bo‘lishlarni bajaradi va agar $g$, $h$ ning koeffitsiyentlari $F_1$ da yotsa, barcha qoldiqlar, ular bilan birga normalangan $d$ EKUB ham $F_1[x]$ da yotadi. Xuddi shu algoritm $\mathscr{C}[x]$ da aynan o‘sha amallarni bajaradi, shuning uchun $d$ — $\mathscr{C}[x]$ dagi EKUB ham; normalangan EKUB yagona, demak, $d = x - \beta$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Kitob faqat normalanganlikka tayanadi; «Yevklid algoritmi koeffitsiyentlar maydonidan tashqariga chiqmaydi» degan dalil tushirib qoldirilgan. Usiz $\mathscr{C}[x]$ dan $\mathscr{F}_1[x]$ ga o‘tish asoslanmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Shuning uchun $$(x - \beta) \in F_1[x] \text{ va } \beta \in F_1 = P(\gamma).$$</summary>
+      <div class="sent-body">
+        <p>$x - \beta$ polinom $F_1[x]$ da yotadi, demak, uning $-\beta$ ozod hadi, u bilan birga $\beta$ ham $F_1$ da yotadi. Misol uchun bu $\sqrt{3} \in \mathscr{Q}(\sqrt{2} + \sqrt{3})$ ekanini bildiradi; oshkor holda $\sqrt{3} = \frac{11\gamma - \gamma^3}{2}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Bundan tashqari, $\alpha = \gamma - c\beta \in F_1$.</summary>
+      <div class="sent-body">
+        <p>$\gamma, c, \beta \in F_1$ va maydon ayirish hamda ko‘paytirishga nisbatan yopiq. Misolda: $\sqrt{2} = \gamma - \sqrt{3} = \frac{\gamma^3 - 9\gamma}{2}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Shunday qilib, $$F = P(\alpha,\ \beta) \subset F_1,\ F_1 \subset F.$$</summary>
+      <div class="sent-body">
+        <p>$F_1$ — $P$, $\alpha$ va $\beta$ ni o‘z ichiga olgan maydon, $P(\alpha, \beta)$ esa — shundaylarning eng kichigi, birinchi kirish munosabati shundan. Ikkinchisi — $\gamma = \alpha + c\beta \in F$ bo‘lgani va $P(\gamma)$ — $P$ bilan $\gamma$ ni o‘z ichiga olgan eng kichik maydon bo‘lgani uchun. $\subset$ belgisi Kulikovda — qat’iy bo‘lmagan kirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">Demak, $F = P(\gamma)$.</summary>
+      <div class="sent-body">
+        <p>Ikki kirish munosabati to‘plamlar tengligini beradi, to‘plami va amallari bir xil maydonlar esa ustma-ust tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536" data-role="3.7-teoremaning isboti">So‘ngra, $\gamma$ ($F$ ning har qanday elementi kabi) $\mathscr{P}$ ustida algebraik element va $\mathscr{F} = \mathscr{P}(\gamma)$ bo‘lgani uchun $\mathscr{F} = \mathscr{P}(\gamma)$ maydon $\mathscr{P}$ maydonning izlanayotgan sodda algebraik kengaytmasidir. □</summary>
+      <div class="sent-body">
+        <p>$\gamma$ ning algebraikligi — 3.6-natijadan. Demak, $\mathscr{F}$ ni bitta algebraik element yasagan. Yo‘l-yo‘lakay: $\gamma$ ning $\mathscr{P}$ ustidagi darajasi $[\mathscr{F} : \mathscr{P}]$ ga teng (3.1-tasdiq); misolda — $4$, minimal polinom $x^4 - 10x^2 + 1$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\mathscr{F} = \mathscr{P}(\gamma)$» tengligi «$\mathscr{F} =$» dan keyin satr ko‘chirilishi bilan bo‘lingan, «$=$» belgisi keyingi satr boshida takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «prostim» («sodda») so‘zidagi «p» harfi ustida ortiqcha bo‘yoq chizig‘i bor (harf ustiga chiziqcha qo‘yilgan bosh harfga o‘xshaydi); rus tilidagi iqtibosda — to‘g‘ri harf.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="algebraic-numbers">
+  <h2>Algebraik sonlar maydoni</h2>
+  <div class="reader">
+    <p class="reader-h">Algebraik sonlar maydoni.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="536">Kompleks sonlar maydonining qism maydonlari sinfida eng muhimlaridan biri — algebraik sonlar maydoni.</summary>
+      <div class="sent-body">
+        <p>E’lon: son maydonlari ($\mathscr{Q}$, $\mathscr{Q}(\sqrt{2})$, $\mathscr{R}$, $\mathscr{C}$, …) orasida bittasi ajratilgan — «ratsional koeffitsiyentli tenglama bilan berish mumkin bo‘lgan» barcha sonlar. Avval ta’rif (<a href="#s75">№&nbsp;75</a>), so‘ngra bu haqiqatan ham maydon ekanining isboti (3.8-teorema) va uning bosh xossasi (3.9-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="Ta’rif (algebraik son)">TA’RIF. Ratsional koeffitsiyentli musbat darajali polinomning ildizi bo‘lgan kompleks son <em>algebraik son</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Kompleks son» — istalgan, haqiqiy bo‘lishi shart emas.</li>
+          <li>«Polinomning ildizi» — $f(z) = 0$.</li>
+          <li>«Musbat darajali» — konstantalarni istisno qiladi; ayniqsa, istalgan son ildizi bo‘ladigan nol polinomni.</li>
+          <li>«Ratsional koeffitsiyentli» — $f \in \mathbf{Q}[x]$; umumiy maxrajga ko‘paytirib, koeffitsiyentlarni butun deb hisoblash mumkin (5-mashq).</li>
+        </ul>
+        <p>Misollar: (a) $\sqrt{2}$ ($x^2 - 2$), $i$ ($x^2 + 1$), oltin kesim $\frac{1 + \sqrt{5}}{2}$ ($x^2 - x - 1$), $\cos\frac{2\pi}{7}$ ($8x^3 + 4x^2 - 4x - 1$, <code>minimal_polynomial</code> bilan tekshirilgan), birning ildizi $e^{2\pi i/5}$ ($x^4 + x^3 + x^2 + x + 1$); (b) hayotdan — tomoni $1$ bo‘lgan kvadratning diagonali ($\sqrt{2}$), muntazam beshburchak diagonalining tomoniga nisbati ($\frac{1 + \sqrt{5}}{2}$): «geometrik tenglamalar» bilan berilgan kattaliklar odatda algebraik; (c) dasturlashda — istalgan suzuvchi nuqtali son — ikkilik kasr, ya’ni ratsional, demak, algebraik son; <code>sympy</code> algebraik sonlar bilan <code>CRootOf</code> va <code>AlgebraicNumber</code> orqali aniq ishlaydi.</p>
+        <p><strong>Kontrmisollar.</strong> $\pi$ va $e$ — <span class="term">transsendent</span> sonlar (Lindeman, 1882; Ermit, 1873); Liuvill soni $\sum_{k \geqslant 1} 10^{-k!}$ transsendent (J. Liuvill, 1851); transsendent sonlarning eng birinchi misollarini Liuvill undan oldin, 1844-yilda qurgan, — bular transsendentligi isbotlangan birinchi sonlardir. Deyarli barcha haqiqiy sonlar transsendent: algebraik sonlar to‘plami sanoqli (butun koeffitsiyentli polinomlar sanoqli, har birining ildizlari chekli sonda).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537">Algebraik son — $\mathscr{Q}$ maydon ustida algebraik bo‘lgan istalgan kompleks son ekanini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>O‘tgan paragraf tili bilan bog‘lanish: «$\mathscr{P}$ ustida algebraik» — $P[x]$ dagi noldan farqli polinomning ildizi; $\mathscr{P} = \mathscr{Q}$ da bu aynan <a href="#s75">№&nbsp;75</a> jumladagi ta’rif (ildizga ega noldan farqli polinomning darajasi musbat). Demak, algebraik sonlarga 2-§ va 3-§ ning $\mathscr{P} = \mathscr{Q}$ dagi barcha teoremalari qo‘llanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537">Xususan, istalgan ratsional son algebraikdir.</summary>
+      <div class="sent-body">
+        <p>$r \in \mathbf{Q}$ — ratsional koeffitsiyentli birinchi darajali $x - r$ polinomning ildizi. Shunday qilib, $\mathbf{Q} \subset A$; va $A \neq \mathbf{Q}$, chunki $\sqrt{2} \in A$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.8-teorema">3.8-TEOREMA. <em>Barcha algebraik sonlarning $A$ to‘plami kompleks sonlarning $\mathscr{C} = \langle \mathbf{C},\ +,\ -,\ \cdot,\ 1\rangle$ halqasida yopiq.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Halqada yopiq» — halqaning bosh amallariga nisbatan yopiq: $a, b \in A \Rightarrow a + b,\ -a,\ ab \in A$ va $1 \in A$ (<a data-lesson="7.16"></a>). Bu trivial emas: $a$ va $b$ ning alohida tenglamalaridan $a + b$ ning tenglamasi ko‘rinmaydi.</p>
+        <p>Misollar: (a) $\sqrt{2} + \sqrt{3}$ — $x^4 - 10x^2 + 1$ ning ildizi; $\sqrt{2}\cdot\sqrt{3} = \sqrt{6}$ — $x^2 - 6$ ning ildizi; $\sqrt{2} + \sqrt[3]{3}$ — $x^6 - 6x^4 - 6x^3 + 12x^2 - 36x + 1$ ning ildizi (hammasi — sympy); (b) hayotdan — «to‘g‘ri chizmalardan to‘g‘ri chizmalar hosil bo‘ladi»: qo‘shish va ko‘paytirish sinfdan tashqariga olib chiqmaydi; (c) dasturlashda — <code>minimal_polynomial(a + b, x)</code> har doim yakunlanadi, chunki bunday polinom mavjud; amalda uni rezultant orqali topishadi (<a data-lesson="7.74"></a>): $\mathrm{Res}_y\bigl(f(y), g(x - y)\bigr)$ — ildizlari orasida $a + b$ bor polinom.</p>
+        <p><strong>Kontrmisol (transsendent sonlar uchun yopiqlik yo‘q):</strong> $\pi$ va $1 - \pi$ transsendent, ammo ularning $1$ ga teng yig‘indisi transsendent emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.8-teorema">$\mathscr{A} = \langle A,\ +,\ -,\ \cdot,\ 1\rangle$ <em>algebra</em> maydon, $\mathscr{C}$ maydonning qism maydoni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Teoremaning ikkinchi qismi: qo‘shish, ayirish va ko‘paytirishga nisbatan yopiqlik bilan birga noldan farqli elementlarning teskarilari ham bor: $a \neq 0$ algebraik $\Rightarrow \frac{1}{a}$ algebraik. Misol: agar $f(a) = 0$, $\deg f = n$ bo‘lsa, u holda $\frac{1}{a}$ — «ag‘darilgan» $x^nf\bigl(\frac{1}{x}\bigr)$ polinomning ildizi: $1 + \sqrt[3]{2}$ uchun (polinomi $(x - 1)^3 - 2$) teskari son $\frac{1 - \sqrt[3]{2} + \sqrt[3]{4}}{3}$ — $3x^3 - 3x^2 + 3x - 1$ ning ildizi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Teorema ifodasi faqat $\mathscr{A} = \langle A, +, -, \cdot, 1\rangle$ formulagacha kursivda terilgan; «maydon, $\mathscr{C}$ maydonning qism maydoni bo‘ladi» so‘zlari — to‘g‘ri shriftda. Iqtibosda kursiv kitobdagidek berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.8-teoremaning isboti"><span class="sp">Isbot.</span> $a$ va $b$ — $A$ ning istalgan elementlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Binar amallarga nisbatan yopiqlikni tekshirish uchun ikkita ixtiyoriy algebraik sonni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.8-teoremaning isboti">3.6-natijaga ko‘ra $\mathscr{Q}(a,\ b)$ maydon $\mathscr{Q}$ ustida algebraikdir.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{Q}(a, b)$ ikkita algebraik sonni biriktirish bilan hosil bo‘ladi — bu murakkab algebraik kengaytma (3.5-teorema isbotidagi kabi), u esa algebraik (3.6-natija). Paragrafning butun nazariyasi aynan shu yerda ishlaydi: $a + b$ uchun oshkor polinom o‘rniga — chiziqli algebra.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.8-teoremaning isboti">Shuning uchun $a + b$, $-a$, $ab$, $1$ sonlar algebraikdir, ya’ni $A$ to‘plamga tegishli.</summary>
+      <div class="sent-body">
+        <p>To‘rtala son $\mathscr{Q}(a, b)$ maydonda yotadi, algebraik kengaytmada esa <em>har bir</em> element $\mathscr{Q}$ ustida algebraik, ya’ni algebraik son bo‘ladi (<a href="#s76">№&nbsp;76</a>).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$-a$» dagi minus uzun chiziq bilan terilgan («— $a$»).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.8-teoremaning isboti">Shunday qilib, $A$ to‘plam $\mathscr{C}$ halqaning bosh amallariga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p>Halqaning bosh amallari — $+$, $-$ (unar minus), $\cdot$ va $1$ konstanta. Teoremaning birinchi jumlasi isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.8-teoremaning isboti">Shuning uchun $\mathscr{A}$ algebra — $\mathscr{C}$ halqaning qism halqasi — halqa bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Halqaning bosh amallarga nisbatan yopiq qism to‘plami — qism halqa, qism algebra esa barcha ayniyatlarni (assotsiativlik, kommutativlik, distributivlik) meros qilib oladi, shuning uchun halqa bo‘ladi (<a data-lesson="7.16"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.8-teoremaning isboti">Bundan tashqari, agar $a$ — $A$ ning noldan farqli elementi bo‘lsa, u holda $a^{-1} \in \mathbf{Q}(a,\ b)$ va shuning uchun $a^{-1}$ soni $A$ ga tegishli.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{Q}(a, b)$ — maydon, shuning uchun $a \neq 0$ bilan birga $a^{-1}$ ni ham o‘z ichiga oladi; uning barcha elementlari algebraik (<a href="#s81">№&nbsp;81</a>). $b$ soni bu yerda kerak emas — $\mathscr{Q}(a)$ kifoya qilar edi.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Bu yerda yarim qalin to‘g‘ri shriftdagi $\mathbf{Q}(a, b)$ — $\mathscr{Q}(a, b)$ maydon elementlari to‘plami — turibdi («qo‘lyozma harf — maydon, oddiy harf — uning to‘plami» qoidasi bo‘yicha), <a href="#s81">№&nbsp;81</a> jumlada esa — $\mathscr{Q}(a, b)$ maydonning o‘zi. Bu bosma xato emas: $\in$ belgisi o‘ngda to‘plam bo‘lishini talab qiladi, $\mathscr{Q}$ maydonning to‘plami esa Kulikovda — yarim qalin $\mathbf{Q}$ (<a href="#s47">№&nbsp;47</a> jumladagi $\mathscr{P}(\alpha, \beta)$ maydon uchun $F = P(\alpha, \beta)$ kabi). Ma’nosi bir xil.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.8-teoremaning isboti">Demak, $\mathscr{A}$ algebra maydon, $\mathscr{C}$ maydonning qism maydonidir. □</summary>
+      <div class="sent-body">
+        <p>Har bir noldan farqli elementi teskarilanuvchi bo‘lgan, $1 \neq 0$ birlik elementli kommutativ halqa — maydon; $A \subset \mathbf{C}$ va amallar o‘sha bo‘lgani uchun — $\mathscr{C}$ ning qism maydoni. Maydonlar zanjiri: $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{A} \mathrel{-\!\!\!\prec} \mathscr{C}$; bunda $\mathscr{A} \not\subset \mathscr{R}$ ($i \in A$) va $\mathscr{R} \not\subset \mathscr{A}$ ($\pi \notin A$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="Ta’rif (algebraik sonlar maydoni)">TA’RIF. <em>$\mathscr{A} = \langle A,\ +,\ -,\ \cdot,\ 1\rangle$ maydon algebraik sonlar maydoni deb ataladi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Nom 3.8-teoremadagi maydonga $\mathscr{A}$ harfini biriktirib qo‘yadi (hozirgi adabiyotda — $\overline{\mathbf{Q}}$, «$\mathbf{Q}$ ning algebraik yopilmasi»). Bu — $\mathscr{Q}$ ning algebraik, ammo chekli bo‘lmagan kengaytmasi (<a href="#s15">№&nbsp;15</a>), sanoqli maydon.</p>
+        <p>Elementlariga misollar: $\sqrt{2}$, $\sqrt[5]{3} + i$, $\cos\frac{2\pi}{7}$, $x^5 - x - 1$ ning ildizlari (ularni radikallar bilan ifodalab bo‘lmaydi, ammo ular algebraik); hayotdan — «butun koeffitsiyentli polinomial tenglamalarni yechib hisoblash mumkin bo‘lgan barcha uzunliklar»; dasturlashdan — kompyuter algebrasi sistemalari arifmetikani aniq bajaradigan sonlar to‘plami.</p>
+        <p><strong>Kontrmisollar.</strong> $\mathscr{R}$ va $\mathscr{C}$ — algebraik sonlar maydonlari emas ($\pi$ ni o‘z ichiga oladi); $\mathscr{Q}(\sqrt{2})$ — algebraik sonlardan iborat maydon, ammo <em>barcha</em> algebraik sonlarniki emas ($\sqrt[3]{2} \notin \mathscr{Q}(\sqrt{2})$).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="closure">
+  <h2>Algebraik sonlar maydonining algebraik yopiqligi</h2>
+  <div class="reader">
+    <p class="reader-h">Algebraik sonlar maydonining algebraik yopiqligi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teorema">3.9-TEOREMA. <em>Algebraik sonlar maydoni algebraik yopiq.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Maydon <span class="term">algebraik yopiq</span>, agar koeffitsiyentlari undan olingan istalgan musbat darajali polinomning unda ildizi bo‘lsa (<a data-lesson="7.75"></a>). Bu yerda koeffitsiyentlar endi ratsional emas, istalgan algebraik sonlar; teorema «ildizlarning ildizlari» $A$ chegarasidan tashqariga olib chiqmasligini aytadi: ikkinchi marta kengaytirish kerak emas.</p>
+        <p>Misollar: (a) $x^2 - \sqrt{2}$ — ildizi $\sqrt[4]{2}$, uning $\mathscr{Q}$ ustidagi minimal polinomi — $x^4 - 2$; $x^3 - (1 + \sqrt{2})$ — ildizi $\sqrt[3]{1 + \sqrt{2}}$, minimal polinomi $x^6 - 2x^3 - 1$; (b) hayotdan — lug‘atdagi so‘zlardan tuzilgan istalgan ta’rif uchun lug‘atning o‘zidan so‘z topiladigan lug‘at; (c) dasturlashda — <code>sympy.minimal_polynomial(cbrt(1 + sqrt(2)), x)</code> natijasi <code>x**6 - 2*x**3 - 1</code>: algebraik koeffitsiyentli tenglamaning ildizi yana butun koeffitsiyentli tenglama bilan beriladi.</p>
+        <p><strong>Kontrmisollar.</strong> $\mathscr{Q}$ algebraik yopiq emas ($x^2 - 2$), $\mathscr{R}$ ham ($x^2 + 1$); $\mathscr{Q}(\sqrt{2})$ ham emas ($x^2 - 3$, 1 (a) mashq). $\mathscr{C}$ yopiq, ammo transsendent sonlarni o‘z ichiga oladi: $\mathscr{A}$ — $\mathscr{Q}$ ni o‘z ichiga olgan «eng kichik» algebraik yopiq maydon.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti"><span class="sp">Isbot.</span> $\mathscr{A}[x]$ — algebraik sonlarning $\mathscr{A}$ maydoni ustidagi $x$ ning polinomlari halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Algebraik koeffitsiyentli polinomlarni qaraymiz, masalan, $x^2 - \sqrt{2}x + i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti">$$f = a_0 + a_1x + \ldots + a_nx^n \qquad (a_0,\ \ldots,\ a_n \in A)$$ — $A[x]$ dagi istalgan musbat darajali polinom bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ixtiyoriy polinom; $n \geqslant 1$, $a_n \neq 0$. Butun isbot uchun misol: $f = x^3 - (1 + \sqrt{2})$, $a_0 = -1 - \sqrt{2}$, $a_3 = 1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «Pust» («bo‘lsin») so‘zidagi «P» harfi uzilgan holda bosilgan (chap ustunchasi ko‘ndalang chizig‘idan ajralgan va «I» ga o‘xshaydi); rus tilidagi iqtibosda — to‘g‘ri harf.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti">Biz $f$ ning $A$ da ildizi borligini isbotlashimiz kerak.</summary>
+      <div class="sent-body">
+        <p>Bu — $\mathscr{A}$ maydon uchun algebraik yopiqlik ta’rifi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti">$f \in \mathbf{C}[x]$ va $\mathscr{C}$ maydon algebraik yopiq bo‘lgani uchun $f$ ning $\mathscr{C}$ da ildizi bor, ya’ni shunday $c$ kompleks son mavjudki, $f(c) = 0$.</summary>
+      <div class="sent-body">
+        <p>Algebraning asosiy teoremasi (<a data-lesson="7.75"></a>): $A \subset \mathbf{C}$, shuning uchun $f$ — kompleks koeffitsiyentli polinom va uning kompleks ildizi bor. Bu ildizning $\mathscr{Q}$ ustida algebraik ekanini isbotlash qoldi. Misolda $c = \sqrt[3]{1 + \sqrt{2}}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti">$\mathscr{L} = \mathscr{Q}(a_0,\ \ldots,\ a_n)$ va $\mathscr{L}(c)$ — $\mathscr{L}$ maydonning $c$ yordamidagi sodda algebraik kengaytmasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{L}$ — $f$ ning koeffitsiyentlari yasagan maydon; $c$ soni $\mathscr{L}$ ustida algebraik, chunki u noldan farqli $f \in L[x]$ polinomning ildizi. Misolda $\mathscr{L} = \mathscr{Q}(\sqrt{2})$, $\mathscr{L}(c) = \mathscr{Q}(\sqrt{2}, \sqrt[3]{1 + \sqrt{2}})$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti">U holda $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{L} \mathrel{-\!\!\!\prec} \mathscr{L}(c)$, $\mathscr{L}(c)$ — $\mathscr{L}$ maydonning chekli algebraik kengaytmasi.</summary>
+      <div class="sent-body">
+        <p>Cheklilik — 3.1-tasdiqqa ko‘ra: $[\mathscr{L}(c) : \mathscr{L}]$ soni $c$ ning $\mathscr{L}$ ustidagi darajasiga teng, u esa $n$ dan katta emas. Misolda $x^3 - (1 + \sqrt{2})$ polinom $\mathscr{Q}(\sqrt{2})$ ustida keltirilmaydi va qavat darajasi $3$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti">3.2-teoremaga ko‘ra $\mathscr{L}$ — $\mathscr{Q}$ maydonning chekli kengaytmasi.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{L} = \mathscr{Q}(a_0, \ldots, a_n)$ — chekli sondagi algebraik sonni biriktirish, shuning uchun u $\mathscr{Q}$ ustida chekli. Misolda $[\mathscr{L} : \mathscr{Q}] = 2$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«3.2-teoremaga ko‘ra» havolasi noto‘g‘ri: 3.2-teorema cheklilikdan algebraiklikni keltirib chiqaradi, bu yerda esa algebraik elementlar yasagan maydon uchun teskari yo‘nalish kerak — bu 3.5-teorema («$\mathscr{P}(\alpha_1, \ldots, \alpha_k)$ maydon $\mathscr{P}$ maydonning chekli kengaytmasi bo‘ladi»). Shunday bo‘lishi kerak: «3.5-teoremaga ko‘ra $\mathscr{L}$ — $\mathscr{Q}$ maydonning chekli kengaytmasi».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti">3.3-teoremaga ko‘ra $\mathscr{L}(c)$ maydon $\mathscr{Q}$ maydonning chekli kengaytmasidir.</summary>
+      <div class="sent-body">
+        <p>Ikkala qavati chekli $\mathscr{Q} \mathrel{-\!\!\!\prec} \mathscr{L} \mathrel{-\!\!\!\prec} \mathscr{L}(c)$ minora. Misolda $[\mathscr{L}(c) : \mathscr{Q}] = 3\cdot 2 = 6$ — $x^6 - 2x^3 - 1$ minimal polinomning darajasiga mos keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti">Bundan, 3.2-teoremaga ko‘ra, $\mathscr{L}(c)$ maydon $\mathscr{Q}$ maydonning algebraik kengaytmasi ekani va, demak, $c \in A$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bu yerda 3.2-teorema o‘rinli qo‘llangan: chekli kengaytma algebraik, shuning uchun uning barcha elementlari, xususan $c$ ham, — algebraik sonlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="537" data-role="3.9-teoremaning isboti">Shunday qilib, $A[x]$ dagi istalgan musbat darajali polinomning $A$ da ildizi bor, ya’ni $\mathscr{A}$ maydon algebraik yopiq. □</summary>
+      <div class="sent-body">
+        <p>$f$ polinom ixtiyoriy edi, ildiz $A$ da topildi. Bundan tashqari, $f$ ning <em>barcha</em> kompleks ildizlari $A$ da yotadi (mulohaza ularning istalganiga qo‘llanadi), shuning uchun $f$ polinom $\mathscr{A}$ ustida chiziqli ko‘paytuvchilarga yoyiladi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="1-mashq"><strong>1.</strong> $\mathscr{F}$ maydonning $\mathscr{P}$ maydon ustidagi darajasini toping, agar:</summary>
+      <div class="sent-body">
+        <p>(a)–(c) bandlarning umumiy sharti: $[\mathscr{F} : \mathscr{P}]$ ni topish. Qurollar: 3.1-tasdiq (sodda kengaytmaning darajasi — minimal polinom darajasi) va 3.3-teorema (minorada darajalar ko‘paytiriladi). Javoblar <code>sympy.minimal_polynomial</code> bilan tekshirilgan (jumladan, $\mathscr{Q}(\sqrt{2})$ ustida — <code>domain=QQ.algebraic_field(sqrt(2))</code> parametri bilan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="1-mashq (a)">(a) $\mathscr{F} = \mathscr{Q}(\sqrt{2}, \sqrt{3})$, $\mathscr{P} = \mathscr{Q}$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $\mathscr{Q} \subset \mathscr{Q}(\sqrt{2}) \subset \mathscr{Q}(\sqrt{2}, \sqrt{3})$ minora. Quyi qavat: $x^2 - 2$ polinom $\mathscr{Q}$ ustida keltirilmaydi ($\sqrt{2}$ irratsional), daraja $2$. Yuqori qavat: $x^2 - 3$ polinom $\mathscr{Q}(\sqrt{2})$ ustida keltirilmaydi, chunki $\sqrt{3} \notin \mathscr{Q}(\sqrt{2})$. Haqiqatan ham, $\sqrt{3} = a + b\sqrt{2}$, $a, b \in \mathbf{Q}$ bo‘lsin; u holda $3 = a^2 + 2b^2 + 2ab\sqrt{2}$ va $\sqrt{2}$ ning irratsionalligidan $ab = 0$ ni hosil qilamiz. $b = 0$ da: $\sqrt{3} = a \in \mathbf{Q}$ — mumkin emas; $a = 0$ da: $b^2 = \frac{3}{2}$, ya’ni $\sqrt{6} = 2b$ ratsional — mumkin emas. Demak, yuqori qavatning darajasi $2$.</p>
+        <p><b>Javob:</b> $[\mathscr{Q}(\sqrt{2}, \sqrt{3}) : \mathscr{Q}] = 2\cdot 2 = 4$, bazis $1, \sqrt{2}, \sqrt{3}, \sqrt{6}$. Tekshirish: $\sqrt{2} + \sqrt{3}$ primitiv elementning minimal polinomi — $x^4 - 10x^2 + 1$, darajasi $4$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="1-mashq (b)">(b) $\mathscr{F} = \mathscr{Q}(\sqrt{2}, \sqrt[3]{5})$, $\mathscr{P} = \mathscr{Q}(\sqrt{2})$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $\mathscr{F} = \mathscr{P}(\sqrt[3]{5})$, $\sqrt[3]{5}$ ning $\mathscr{Q}(\sqrt{2})$ ustidagi darajasini topish kerak. $x^3 - 5$ polinom kubik; u maydon ustida faqat shu maydonda ildizi bo‘lgandagina keltiriladi. $\mathscr{Q}(\sqrt{2})$ da ildiz bo‘lishi mumkin emas: agar $\sqrt[3]{5}$ (yoki boshqa ildiz) u yerda yotganida, $\mathscr{Q}(\sqrt[3]{5}) \subset \mathscr{Q}(\sqrt{2})$ bo‘lar va 3.3-teoremaga ko‘ra $3 = [\mathscr{Q}(\sqrt[3]{5}) : \mathscr{Q}]$ daraja ($x^3 - 5$ polinom $p = 5$ bilan Eyzenshteyn bo‘yicha $\mathscr{Q}$ ustida keltirilmaydi) $2$ ni bo‘lar edi; $x^3 - 5$ ning mavhum ildizlari esa $\mathscr{Q}(\sqrt{2}) \subset \mathbf{R}$ da yotmasligi yana ham ravshan.</p>
+        <p><b>Javob:</b> $[\mathscr{F} : \mathscr{P}] = 3$ ($\mathscr{Q}(\sqrt{2})$ ustidagi bazis $1, \sqrt[3]{5}, \sqrt[3]{25}$). Yo‘l-yo‘lakay $[\mathscr{F} : \mathscr{Q}] = 3\cdot 2 = 6$ va $\sqrt{2} + \sqrt[3]{5}$ ning $\mathscr{Q}$ ustidagi minimal polinomi — $x^6 - 6x^4 - 10x^3 + 12x^2 - 60x + 17$ (darajasi $6$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="1-mashq (c)">(c) $\mathscr{F} = \mathscr{R}$, $\mathscr{P} = \mathscr{R}$.</summary>
+      <div class="sent-body">
+        <p><b>Javob:</b> $[\mathscr{R} : \mathscr{R}] = 1$ — istalgan maydonning o‘z ustidagi bazisi $\{1\}$ (<a href="#s4">№&nbsp;4</a>). Band ta’rifning chekka holini eslatadi: «kengaytma» dastlabki maydon bilan ustma-ust tushishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="2-mashq"><strong>2.</strong> $\mathscr{F}$ maydonning $\mathscr{P}$ maydon ustidagi bazisi va darajasini toping, agar:</summary>
+      <div class="sent-body">
+        <p>(a)–(c) bandlarning umumiy sharti. Minora bazisini 3.3-teorema isbotidagi kabi quramiz: qavatlar bazislarining ko‘paytmalari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="2-mashq (a)">(a) $\mathscr{F} = \mathscr{Q}(i, \sqrt[3]{2})$, $\mathscr{P} = \mathscr{Q}$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $\mathscr{Q} \subset \mathscr{Q}(\sqrt[3]{2}) \subset \mathscr{Q}(\sqrt[3]{2}, i)$ minora. Quyi qavat: $x^3 - 2$ keltirilmaydi (Eyzenshteyn, $p = 2$), daraja $3$, bazis $1, \sqrt[3]{2}, \sqrt[3]{4}$. Yuqori qavat: $i \notin \mathscr{Q}(\sqrt[3]{2})$, chunki $\mathscr{Q}(\sqrt[3]{2}) \subset \mathbf{R}$; shuning uchun $x^2 + 1$ polinom $\mathscr{Q}(\sqrt[3]{2})$ ustida keltirilmaydi, daraja $2$, bazis $1, i$.</p>
+        <p><b>Javob:</b> daraja $3\cdot 2 = 6$, bazis $1,\ \sqrt[3]{2},\ \sqrt[3]{4},\ i,\ i\sqrt[3]{2},\ i\sqrt[3]{4}$. Tekshirish: $\sqrt[3]{2} + i$ ning minimal polinomi $x^6 + 3x^4 - 4x^3 + 3x^2 + 12x + 5$, darajasi $6$. (Minorani $\mathscr{Q}(i)$ orqali qurish ham mumkin edi: $2\cdot 3$ — o‘sha sonning o‘zi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="2-mashq (b)">(b) $\mathscr{F} = \mathscr{R}(-i)$, $\mathscr{P} = \mathscr{R}$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $-i$ — $\mathscr{R}$ ustida keltirilmaydigan (haqiqiy ildizlari yo‘q) $x^2 + 1$ ning ildizi, shuning uchun daraja $2$ va 2.5-teoremaga ko‘ra bazis $1, -i$. $\mathscr{R}(-i) = \mathscr{R}(i) = \mathscr{C}$ maydon: $-i$ va $i$ bir-biri orqali ifodalanadi.</p>
+        <p><b>Javob:</b> bazis $1, -i$ (yoki $1, i$), daraja $2$. Band yasovchi elementni tanlash maydonni o‘zgartirmasligini tekshiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="2-mashq (c)">(c) $\mathscr{F} = \mathscr{C}$, $\mathscr{P} = \mathscr{C}$.</summary>
+      <div class="sent-body">
+        <p><b>Javob:</b> bazis $\{1\}$ (istalgan noldan farqli element yaraydi), daraja $1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="3-mashq"><strong>3.</strong> $f$ va $g$ — ratsional sonlar maydoni ustidagi, umumiy haqiqiy ildizga ega polinomlar bo‘lsin. $f$ va $g$ ning ratsional koeffitsiyentli musbat darajali umumiy bo‘luvchisi borligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $r$ — umumiy ildiz bo‘lsin. Agar $f = 0$ bo‘lsa, $g \neq 0$ bo‘lganda umumiy bo‘luvchi — $g$ ($g$ ning ildizi bor, demak, $\deg g \geqslant 1$), $f = g = 0$ bo‘lganda esa $x$ yaraydi. $f \neq 0$ bo‘lsin. U holda $r$ — algebraik son; $p$ — uning $\mathscr{Q}$ ustidagi minimal polinomi bo‘lsin, $\deg p \geqslant 1$. 2.4-teorema (b) ga ko‘ra (<a data-lesson="7.80"></a>) $p$ polinom $\mathbf{Q}[x]$ dagi $r$ nuqtada nolga aylanadigan har bir polinomni bo‘ladi, — demak, $f$ va $g$ ni ham bo‘ladi. Ratsional koeffitsiyentli musbat darajali umumiy bo‘luvchi ana shu.</p>
+        <p>Ikkinchi yechim — EKUB orqali: $f$, $g$ polinomlarning $\mathbf{Q}[x]$ dagi normalangan $d$ EKUBi ularning $\mathbf{C}[x]$ dagi EKUBi bilan ustma-ust tushadi (Yevklid algoritmi, <a href="#s68">№&nbsp;68</a>), oxirgisi esa $x - r$ ga bo‘linadi; demak, $\deg d \geqslant 1$.</p>
+        <p>Shartdagi «haqiqiy» so‘zi ortiqcha: istalgan umumiy kompleks ildiz yaraydi. Misol: $f = x^3 - 2x$, $g = x^4 - 4$ ning umumiy ildizi $\sqrt{2}$, umumiy bo‘luvchisi $x^2 - 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="4-mashq"><strong>4.</strong> Son maydoni ustida keltirilmaydigan polinomning kompleks sonlar maydonida karrali ildizlari yo‘qligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $p$ polinom $\mathscr{P}$ son maydoni ustida keltirilmaydigan bo‘lsin, $\deg p = n \geqslant 1$. Uning $p'$ hosilasi $n - 1$ darajaga va $na_n \neq 0$ bosh koeffitsiyentga ega (son maydonida $n \neq 0$), shuning uchun $p' \neq 0$. $P[x]$ dagi $d = (p, p')$ EKUB keltirilmaydigan $p$ ni bo‘ladi, demak, $d = 1$ yoki $d$ polinom $p$ bilan assotsiatsiyalangan; ikkinchisi mumkin emas, chunki $d$ darajasi kichikroq, noldan farqli $p'$ ni bo‘ladi. Demak, biror $u, v \in P[x]$ uchun $up + vp' = 1$. Agar $c \in \mathbf{C}$ soni $p$ ning karrali ildizi bo‘lganida, $p(c) = p'(c) = 0$ bo‘lar (<a data-lesson="7.71"></a>) va o‘rniga qo‘yish $0 = 1$ ni berar edi.</p>
+        <p>«Son maydoni» sharti muhim: $\mathrm{GF}(p)(t)$ ustida $x^p - t$ polinom keltirilmaydi, ammo $(x^p - t)' = 0$ va o‘zining yoyilish maydonida u $(x - \sqrt[p]{t})^p$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="538" data-role="5-mashq"><strong>5.</strong> Kompleks son shunda va faqat shunda algebraik son bo‘lishini isbotlang, qachonki u butun koeffitsiyentli musbat darajali polinomning ildizi bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> «Shunda»: butun koeffitsiyentli polinom — ratsional koeffitsiyentli polinomning xususiy holi. «Faqat shunda»: agar $z$ — $f = \frac{b_0}{c_0} + \frac{b_1}{c_1}x + \ldots + \frac{b_n}{c_n}x^n$ ning ildizi bo‘lsa, u holda $z$ — $Nf$ ning ildizi, bu yerda $N = c_0c_1\cdots c_n$ (yoki maxrajlarning EKUKi); $Nf$ ning koeffitsiyentlari butun, darajasi esa o‘sha musbat daraja.</p>
+        <p>Misol: $\frac{1 + \sqrt{5}}{2}$ — $x^2 - x - 1$ ning ildizi; $\frac{1}{1 + \sqrt[3]{2}}$ — $x^3 - x^2 + x - \frac{1}{3}$ ning, demak, $3x^3 - 3x^2 + 3x - 1$ ning ham ildizi. (<em>Butun algebraik sonlar</em> — butun koeffitsiyentli <em>normalangan</em> polinomlarning ildizlari — bilan adashtirmang: $\frac{1}{2}$ algebraik son, ammo butun algebraik son emas.)</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Chekli kengaytma» bilan «chekli maydon»ni adashtirish">
+    <p>$\mathscr{Q}(\sqrt{2})$ cheksiz, ammo $[\mathscr{Q}(\sqrt{2}) : \mathscr{Q}] = 2$ — «chekli» so‘zi o‘lchamga tegishli.</p>
+  </div>
+  <div class="env warn" data-label="Elementning darajasi deb uning istalgan polinomi darajasini olish">
+    <p>$\sqrt{2}$ — $x^4 - 4$ ning ildizi, ammo uning darajasi $2$; daraja — bu <em>minimal</em> (keltirilmaydigan) polinomning darajasi.</p>
+  </div>
+  <div class="env warn" data-label="Minoradagi darajalarni ko‘paytirish o‘rniga qo‘shish">
+    <p>$[\mathscr{Q}(\sqrt{2}, \sqrt{3}) : \mathscr{Q}] = 2\cdot 2 = 4$, $2 + 2$ emas; bazis — $\alpha_i\beta_k$ ko‘paytmalar, bazislarning birlashmasi emas.</p>
+  </div>
+  <div class="env warn" data-label="Biriktiriladigan elementlarning $\mathscr{Q}$ ustidagi darajalarini ko‘paytirish">
+    <p>Qavat darajasi <em>oldingi</em> maydon ustida hisoblanadi: $[\mathscr{Q}(\sqrt{2}, \sqrt{8}) : \mathscr{Q}] = 2$, $4$ emas, chunki $\sqrt{8} = 2\sqrt{2}$ allaqachon $\mathscr{Q}(\sqrt{2})$ da yotadi.</p>
+  </div>
+  <div class="env warn" data-label="Algebraik kengaytma har doim chekli deb o‘ylash">
+    <p>Barcha algebraik sonlarning $\mathscr{A}$ maydoni $\mathscr{Q}$ ustida algebraik, ammo cheksiz o‘lchamli (<a href="#s15">№&nbsp;15</a>).</p>
+  </div>
+  <div class="env warn" data-label="3.7-teoremada istalgan $c$ ni olish">
+    <p>$\gamma = \alpha + c\beta$ faqat $c \notin M$ bo‘lganda primitiv element bo‘ladi: $\alpha = 1 + \sqrt{2}$, $\beta = \sqrt{2}$, $c = -1$ uchun $\gamma = 1$ hosil bo‘ladi (2-rasm). $\beta \notin \mathscr{P}(\alpha)$ bo‘lsa, $c = 0$ ham har doim «yomon».</p>
+  </div>
+  <div class="env warn" data-label="Primitiv element haqidagi teoremani istalgan maydonlarga ko‘chirish">
+    <p>Isbot $P$ ning cheksizligidan va keltirilmaydigan polinomlarning karrali ildizlari yo‘qligidan foydalanadi; xarakteristikasi $p$ bo‘lgan maydonlar ustida primitiv element bo‘lmasligi mumkin (<a href="#s46">№&nbsp;46</a>).</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar, noaniqliklar va nuqsonlar">
+    <p>Kitobdagi bosma xatolar: «$n$-razmernost» da tire o‘rniga defis (<a href="#s9">№&nbsp;9</a>); $c_1\alpha$ o‘rniga «$c_{1\alpha}$» (<a href="#s13">№&nbsp;13</a>); $\{1, \ldots, n\}$ o‘rniga $k \in \{i, \ldots, n\}$ (<a href="#s23">№&nbsp;23</a>); $[\mathscr{F} : \mathscr{P}]$ o‘rniga $[\mathscr{F}, \mathscr{P}]$ (<a href="#s31">№&nbsp;31</a>); «$\mathscr{F}$ maydon» o‘rniga «$\mathscr{P}$ maydon qism maydonlarining» (<a href="#s33">№&nbsp;33</a>); 3.5-teorema o‘rniga 3.2-teoremaga havola (<a href="#s95">№&nbsp;95</a>). Kitobdagi noaniqliklar: raqamlanmagan «(2) zanjir»ga havola va $\mathscr{P}(\alpha_1, \ldots, \alpha_k)$ maydon uchun $\mathscr{F}$ harfi (<a href="#s41">№&nbsp;41</a>); «$\beta$ dan farqli ildizlari yo‘q» da «umumiy» so‘zi tushib qolgan (<a href="#s63">№&nbsp;63</a>); «murakkab algebraik kengaytma» xulosasi $k = 1$ da ta’rifning harfiga ko‘ra noto‘g‘ri (<a href="#s42">№&nbsp;42</a>). Tushirib qoldirilgan qadamlar («Izoh» belgisi): 3.2-teorema isbotida $\alpha$ element kiritilmagan (<a href="#s11">№&nbsp;11</a>); 3.1-tasdiqda $\alpha \in P$ holi (<a href="#s6">№&nbsp;6</a>); $\alpha_i\beta_k$ elementlarning har xilligi (<a href="#s24">№&nbsp;24</a>); 3.4-natijada induksiya bazasi (<a href="#s36">№&nbsp;36</a>); 3.7-teoremada faqat uzunlik $2$ bo‘lgan hol isbotlangan (<a href="#s47">№&nbsp;47</a>), $\beta$ — $g$ ning oddiy ildizi ekani (<a href="#s67">№&nbsp;67</a>) va EKUB maydonga bog‘liq emasligi (<a href="#s68">№&nbsp;68</a>) aytilmagan. Tushuntirishlar (bular ham «Izoh», kitobda xato yo‘q): maydon uchun mumkin bo‘lmagan $n = 0$ holi (<a href="#s10">№&nbsp;10</a>); $k &gt; 1$ shartining ma’nosi (<a href="#s16">№&nbsp;16</a>); zanjirning o‘smaydigan qadamlari (<a href="#s41">№&nbsp;41</a>); yarim qalin $\mathbf{Q}(a, b)$ — $\mathscr{Q}(a, b)$ maydon elementlari to‘plami (<a href="#s85">№&nbsp;85</a>). Bosma nuqsonlari: ruscha «rasshireniyem» so‘zidagi to‘liq bosilmagan ikkinchi «r» (<a href="#s33">№&nbsp;33</a>), $\mathscr{L}_2$ dan keyingi uzilgan «$=$» belgisi (<a href="#s40">№&nbsp;40</a>), «prostim» so‘zidagi «p» ustidagi ortiqcha chiziq (<a href="#s73">№&nbsp;73</a>), «Pust» so‘zidagi uzilgan «P» (<a href="#s90">№&nbsp;90</a>). Terishning o‘ziga xosliklari: satr ko‘chirilgan joyda takrorlangan «$=$» belgisi (<a href="#s39">№&nbsp;39</a>, <a href="#s47">№&nbsp;47</a>, <a href="#s73">№&nbsp;73</a>); 3.8-teorema ifodasining oxiri to‘g‘ri shriftda (<a href="#s79">№&nbsp;79</a>); uzun chiziq bilan terilgan minus (<a href="#s82">№&nbsp;82</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Chekli kengaytma</strong>: $\mathscr{F}$ maydon $\mathscr{P}$ qism maydon ustidagi vektor fazo sifatida chekli o‘lchamli; o‘lcham — $[\mathscr{F} : \mathscr{P}]$ <strong>daraja</strong>. <strong>3.1-tasdiq</strong>: $[\mathscr{P}(\alpha) : \mathscr{P}]$ = $\alpha$ ning minimal polinomi darajasi.</li>
+      <li><strong>3.2-teorema</strong>: chekli kengaytma algebraik ($1, \alpha, \ldots, \alpha^n$ bog‘liq). Teskarisi noto‘g‘ri: $\mathscr{Q}$ ustidagi $\mathscr{A}$.</li>
+      <li><strong>3.3-teorema (minora haqida)</strong>: $[\mathscr{F} : \mathscr{P}] = [\mathscr{F} : \mathscr{L}]\cdot[\mathscr{L} : \mathscr{P}]$, bazis — $\alpha_i\beta_k$ ko‘paytmalar. Oraliq maydonning darajasi butun kengaytmaning darajasini bo‘ladi.</li>
+      <li><strong>Murakkab algebraik kengaytma</strong> — sodda algebraik kengaytmalar zanjiri; u chekli (<strong>3.4-natija</strong>) va algebraik (<strong>3.6-natija</strong>). <strong>3.5-teorema</strong>: algebraik $\alpha_i$ lar bilan $\mathscr{P}(\alpha_1, \ldots, \alpha_k)$ maydon $\mathscr{P}$ ustida chekli.</li>
+      <li><strong>3.7-teorema (primitiv element haqida)</strong>: son maydoni bo‘lgan murakkab algebraik kengaytma soddadir; $c \notin M$ da $\gamma = \alpha + c\beta$. Misol: $\mathscr{Q}(\sqrt{2}, \sqrt{3}) = \mathscr{Q}(\sqrt{2} + \sqrt{3})$.</li>
+      <li><strong>Algebraik sonlar</strong> — ratsional (teng kuchli ravishda — butun) koeffitsiyentli musbat darajali polinomlarning ildizlari; ular $\mathscr{A}$ maydonni hosil qiladi (<strong>3.8-teorema</strong>) va bu maydon algebraik yopiq (<strong>3.9-teorema</strong>).</li>
+      <li>Mashqlarning javoblari: 1 (a) $4$; (b) $3$; (c) $1$; 2 (a) $6$, bazis $1, \sqrt[3]{2}, \sqrt[3]{4}, i, i\sqrt[3]{2}, i\sqrt[3]{4}$; (b) $2$, bazis $1, -i$; (c) $1$, bazis $\{1\}$; 3 — umumiy bo‘luvchi — umumiy ildizning minimal polinomi; 4 — $(p, p') = 1$; 5 — umumiy maxrajga ko‘paytirish.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$[\\mathscr{Q}(\\sqrt[3]{2}) : \\mathscr{Q}]$ nimaga teng?", "options": ["$2$", "$3$", "$6$", "cheksizlikka"], "answer": 1, "explain": "$x^3 - 2$ minimal polinomning darajasi $3$ (3.1-tasdiq); bazis $1, \\sqrt[3]{2}, \\sqrt[3]{4}$."},
+      {"q": "Qaysi kengaytma chekli emas?", "options": ["$\\mathscr{R}$ ustidagi $\\mathscr{C}$", "$\\mathscr{Q}$ ustidagi $\\mathscr{Q}(\\sqrt{2}, i)$", "$\\mathscr{Q}$ ustidagi $\\mathscr{R}$", "$\\mathscr{R}$ ustidagi $\\mathscr{R}$"], "answer": 2, "explain": "Sanoqli $\\mathbf{Q}$ ustidagi chekli o‘lchamli fazo sanoqli, $\\mathbf{R}$ esa sanoqsiz; bundan tashqari, $\\pi$ transsendent."},
+      {"q": "Nega $n$-darajali chekli kengaytmada har bir $\\alpha$ element algebraik?", "options": ["$\\alpha^n = 1$", "$n + 1$ ta $1, \\alpha, \\ldots, \\alpha^n$ element chiziqli bog‘liq", "$\\alpha$ element $P$ da yotadi", "algebraning asosiy teoremasiga ko‘ra"], "answer": 1, "explain": "$c_0 + c_1\\alpha + \\ldots + c_n\\alpha^n = 0$ chiziqli bog‘liqlik ildizi $\\alpha$ bo‘lgan noldan farqli polinomni beradi (3.2-teorema)."},
+      {"q": "$[\\mathscr{Q}(\\sqrt{2}, \\sqrt[3]{5}) : \\mathscr{Q}]$ nimaga teng?", "options": ["$5$", "$6$", "$3$", "$2$"], "answer": 1, "explain": "3.3-teoremaga ko‘ra: $[\\mathscr{F} : \\mathscr{Q}(\\sqrt{2})]\\cdot[\\mathscr{Q}(\\sqrt{2}) : \\mathscr{Q}] = 3\\cdot 2 = 6$ (1 (b) mashq)."},
+      {"q": "Qaysi majmua — $\\mathscr{Q}(\\sqrt{2}, \\sqrt{3})$ ning $\\mathscr{Q}$ ustidagi bazisi?", "options": ["$1, \\sqrt{2}, \\sqrt{3}$", "$1, \\sqrt{2}, \\sqrt{3}, \\sqrt{6}$", "$\\sqrt{2}, \\sqrt{3}$", "$1, \\sqrt{6}$"], "answer": 1, "explain": "3.3-teorema isbotidagi $\\{1, \\sqrt{2}\\}$ va $\\{1, \\sqrt{3}\\}$ bazislarning ko‘paytmalari."},
+      {"q": "$\\sqrt[3]{2}$ soni $\\mathscr{Q}$ ustida $4$-darajali maydonda yotishi mumkinmi?", "options": ["ha, har doim", "ha, agar maydon $\\sqrt{2}$ ni o‘z ichiga olsa", "yo‘q: $3$ soni $4$ ni bo‘lmaydi", "yo‘q: $\\sqrt[3]{2}$ transsendent"], "answer": 2, "explain": "Aks holda $\\mathscr{Q} \\subset \\mathscr{Q}(\\sqrt[3]{2}) \\subset \\mathscr{F}$ va 3.3-teoremaga ko‘ra $3$ daraja $4$ ni bo‘lar edi."},
+      {"q": "Sonlardan qaysi biri — $\\mathscr{Q}(\\sqrt{2}, \\sqrt{3})$ maydonning primitiv elementi?", "options": ["$\\sqrt{2}$", "$\\sqrt{6}$", "$\\sqrt{2} + \\sqrt{3}$", "$\\sqrt{2}\\cdot\\sqrt{2}$"], "answer": 2, "explain": "$\\sqrt{2} + \\sqrt{3}$ ning minimal polinomi — $x^4 - 10x^2 + 1$, darajasi $4$; $\\sqrt{2}$ va $\\sqrt{6}$ sonlari esa $2$-darajali maydonlarni yasaydi."},
+      {"q": "$\\alpha = 1 + \\sqrt{2}$, $\\beta = \\sqrt{2}$ uchun qaysi ratsional $c \\neq 0$ da $\\alpha + c\\beta$ soni $\\mathscr{Q}(\\sqrt{2})$ ni yasamaydi?", "options": ["$c = 1$", "$c = -1$", "$c = 2$", "barcha $c \\neq 0$ da yasaydi"], "answer": 1, "explain": "$M = \\{0, -1\\}$; $c = -1$ da $\\gamma = 1$ hosil bo‘ladi va $\\mathscr{Q}(1) = \\mathscr{Q}$."},
+      {"q": "Qaysi son algebraik emas?", "options": ["$\\sqrt[5]{3} + i$", "$\\cos\\frac{2\\pi}{7}$", "$\\pi$", "$\\frac{1 + \\sqrt{5}}{2}$"], "answer": 2, "explain": "$\\pi$ transsendent (Lindeman); $\\cos\\frac{2\\pi}{7}$ — $8x^3 + 4x^2 - 4x - 1$ ning ildizi."},
+      {"q": "$x^2 = \\sqrt{2}$ tenglamaning ildizi ($\\sqrt[4]{2}$) $\\mathscr{Q}$ ustida algebraik. Uning minimal polinomi qaysi?", "options": ["$x^2 - \\sqrt{2}$", "$x^4 - 2$", "$x^4 - 4$", "$x^8 - 4$"], "answer": 1, "explain": "$x^4 - 2$ Eyzenshteyn bo‘yicha keltirilmaydi ($p = 2$); bu — 3.9-teoremaning xususiy holi: algebraik koeffitsiyentli polinomlarning ildizlari algebraik."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

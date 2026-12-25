@@ -24,7 +24,7 @@ test('программа: у каждой части и каждого урок�
     for (const l of course.lessons) {
       const t = tr.lessons[l.id];
       assert.ok(t && t.title && t.summary, L + ': урок ' + l.id);
-      if (l.status === 'ready' && !l.ruOnly) {
+      if (l.status === 'ready' && course.hasLang(l, L)) {
         assert.ok(t.subtitle && t.short, L + ': подзаголовок урока ' + l.id);
         assert.equal((t.objectives || []).length, l.objectives.length, L + ': цели урока ' + l.id);
         const dollars = (s) => (s.match(/\$/g) || []).length;
@@ -91,9 +91,9 @@ test('главные страницы en/ и uz/: язык, перевод бе�
 });
 
 test('уроки en/ и uz/: есть для каждого готового урока и совпадают с русскими по структуре', () => {
-  for (const l of ready.filter((x) => !x.ruOnly)) {
+  for (const l of ready) {
     const ru = read('lessons/' + l.folder + '/index.html');
-    for (const L of LANGS) {
+    for (const L of LANGS.filter((x) => course.hasLang(l, x))) {
       const rel = L + '/lessons/' + l.folder + '/index.html';
       assert.ok(fs.existsSync(path.join(ROOT, rel)), 'нет перевода ' + rel);
       const html = read(rel);
@@ -103,7 +103,14 @@ test('уроки en/ и uz/: есть для каждого готового у�
       for (const s of ((/data-scripts="([^"]*)"/.exec(html) || [])[1] || '').split(',').map((x) => x.trim()).filter(Boolean)) {
         assert.ok(fs.existsSync(path.join(ROOT, L, 'lessons', l.folder, s)), where + 'нет скрипта ' + s);
       }
-      for (const a of ['id', 'data-widget', 'data-config', 'data-lesson', 'data-stars']) assert.deepEqual(attrs(html, a), attrs(ru, a), where + a);
+      // в data-config перевод меняет только слова (подпись, ссылка-пример), остальное — как в русском
+      const cfg = (h) => attrs(h, 'data-config').concat(Array.from(h.matchAll(/data-config='([^']*)'/g), (m) => m[1])).map((c) => Object.entries(JSON.parse(c.replace(/&quot;/g, '"'))).map(([k, v]) => (typeof v === 'string' && /[А-Яа-яЁё]/.test(v) ? [k, 'text'] : [k, v])));
+      const cr = cfg(ru);
+      assert.deepEqual(cfg(html).map((o, i) => o.map(([k, v], j) => (cr[i] && cr[i][j] && cr[i][j][1] === 'text' ? [k, 'text'] : [k, v]))), cr, where + 'data-config');
+      for (const a of ['id', 'data-widget', 'data-lesson', 'data-stars', 'data-page', 'data-kind']) assert.deepEqual(attrs(html, a), attrs(ru, a), where + a);
+      // порядок ссылок внутри фразы в переводе может быть другим
+      const links = (h) => attrs(h, 'href').map((x) => x.replace(/^(\.\.\/)+assets/, 'assets')).sort();
+      if (l.book) assert.deepEqual(links(html), links(ru), where + 'ссылки');
       assert.equal(dollars(html), dollars(ru), where + 'число $ (формулы)');
       const qa = quizzes(html);
       const qr = quizzes(ru);
@@ -116,7 +123,7 @@ test('уроки en/ и uz/: есть для каждого готового у�
     }
   }
   for (const L of LANGS) {
-    for (const dir of fs.readdirSync(path.join(ROOT, L, 'lessons'))) assert.ok(ready.some((l) => l.folder === dir && !l.ruOnly), L + '/lessons/' + dir + ': урок не отмечен в course.js как готовый');
+    for (const dir of fs.readdirSync(path.join(ROOT, L, 'lessons'))) assert.ok(ready.some((l) => l.folder === dir && course.hasLang(l, L)), L + '/lessons/' + dir + ': урок не отмечен в course.js как готовый');
   }
 });
 
@@ -128,5 +135,25 @@ test('страницы: разметка не экранирована — те�
     const body = read(f).replace(/<(pre|code|script)\b[\s\S]*?<\/\1>/g, '');
     const m = body.match(/&lt;\/?(div|section|main|p|table|thead|tbody|tr|t[dh]|h[1-6]|ul|ol|li|strong|em|a|span|details|summary)\b[^&]{0,80}(&gt;|=")/);
     assert.equal(m && m[0], null, f);
+  }
+});
+
+test('оглавление учебника: перевод полон — столько же глав, параграфов и подпараграфов', () => {
+  for (const [L, books] of Object.entries(course.tocTranslations)) {
+    for (const [id, t] of Object.entries(books)) {
+      const toc = course.books[id].toc;
+      assert.ok(t.cite, L + ': ссылка на книгу');
+      assert.equal(t.front.length, toc.front.length);
+      assert.equal(t.back.length, toc.back.length);
+      assert.equal(t.chapters.length, toc.chapters.length);
+      toc.chapters.forEach((c, i) => {
+        assert.equal(t.chapters[i].paragraphs.length, c.paragraphs.length, L + ': глава ' + c.n);
+        c.paragraphs.forEach((p, j) => {
+          const row = t.chapters[i].paragraphs[j];
+          assert.equal(row.length, p.subs.length + 1, L + ': гл. ' + c.n + ' § ' + p.n);
+          assert.ok(row.every((x) => x && !/[А-Яа-яЁё]/.test(x)), L + ': гл. ' + c.n + ' § ' + p.n + ': пусто или кириллица');
+        });
+      });
+    }
   }
 });

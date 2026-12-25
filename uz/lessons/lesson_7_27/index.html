@@ -1,0 +1,1782 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.27">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.27 Chiziqli tenglamalar sistemalari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi beshinchi bobining «Chiziqli tenglamalar sistemalari» nomli 2-§ i jumlama-jumla: natijalar va sistemalarning teng kuchliligi, elementar almashtirishlar, satr va ustun ranglarining tengligi, Kroneker — Kapelli teoremasi, bir jinsli bo‘lmagan va bir jinsli sistemalar yechimlari orasidagi bog‘lanish, natijalar haqidagi teoremalar va barcha o‘n uchta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_27/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Chiziqli tenglamalar sistemasi — amaliy matematikaning eng ko‘p uchraydigan masalasi: $x_1, \ldots, x_n$ noma’lumlar orasidagi $m$ ta chiziqli munosabat ma’lum bo‘lsa, shu noma’lumlarni topish. Bu paragraf sistemani hali yechmasdan turib, u haqidagi uchta bosh savolga javob beradi: <em>yechim qachon mavjud</em> (Kroneker — Kapelli teoremasi: asosiy matritsaning rangi kengaytirilgan matritsaning rangiga teng), <em>barcha yechimlar to‘plami qanday tuzilgan</em> (bitta xususiy yechim plyus bir jinsli sistemaning barcha yechimlari) va <em>sistemadan qanday tenglamalar kelib chiqadi</em> (birgalikdagi sistemada — aynan uning tenglamalarining chiziqli kombinatsiyalari).</p>
+  <p>Hammasi 1-§ tushunchalari asosida quriladi: chiziqli kombinatsiya, $L(\ldots)$ chiziqli qobiq, chiziqli bog‘liqlik va erklilik, ekvivalent vektorlar sistemalari, bazis va rang (<a data-lesson="7.26"></a>). Mantiqiy til — predikatlar, konyunksiya, teng kuchlilik — <a data-lesson="7.2"></a> dan <a data-lesson="7.6"></a> gacha bo‘lgan darslardan; munosabatlar, ekvivalentlik va oldtartib — <a data-lesson="7.8" data-case="gen"></a>, <a data-lesson="7.10" data-case="gen"></a> va <a data-lesson="7.11" data-case="gen"></a> dan; maydon — <a data-lesson="7.22" data-case="gen"></a> dan olingan. Gauss usuli va pog‘onali matritsalar — keyingi paragraf, <a data-lesson="7.28"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>chiziqli regressiya</strong>: $X^{\mathsf T}X\,w = X^{\mathsf T}y$ normal tenglamalar — $w$ vaznlarga nisbatan chiziqli tenglamalar sistemasi; agar belgilar chiziqli bog‘liq bo‘lsa, $X$ ning rangi belgilar sonidan kichik va yechim yagona emas (2.17-teorema);</li>
+    <li><strong>yomon shartlanganlik va multikollinearlik</strong> — bu belgilar matritsasining rangi haqidagi savol; satr rangi ustun rangiga teng (2.9-teorema), shuning uchun «belgilar bog‘liqligi» va «obyektlar bog‘liqligi» bitta son bilan o‘lchanadi;</li>
+    <li><code>numpy.linalg.solve</code>, <code>lstsq</code>, <code>matrix_rank</code> <strong>yechuvchi funksiyalari</strong> aynan o‘sha elementar almashtirishlarni bajaradi (2.5-teorema) va birgalikdalik mezonini tekshiradi;</li>
+    <li>optimallashtirish va chiziqli dasturlashdagi <strong>tenglik ko‘rinishidagi cheklovlar</strong>: $A x = b$ joiz nuqtalar to‘plami — siljitilgan qism fazo $\boldsymbol{c} + L$ (2.17-teorema).</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) beshinchi bobi «Arifmetik vektor fazolar va chiziqli tenglamalar sistemalari»ning 2-§ «Chiziqli tenglamalar sistemalari» paragrafi bo‘yicha boradi, 185–198-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar va noaniqliklar tahlilda belgilab o‘tilgan. Ikkita interaktiv rasm sistemaning elementar almashtirishlarini qadamma-qadam va ikki tenglamali sistemaning tekislikdagi yechimlarini ko‘rsatadi. Oxirida — barcha o‘n uchta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Qo‘lyozma $\mathscr{F}$ — maydon ($\langle F, +, -, \cdot, 1\rangle$ algebra), tik $F$ — uning asosiy to‘plami; $F^n$ — $\mathscr{F}$ ustidagi $n$ o‘lchamli arifmetik vektorlar (uzunligi $n$ bo‘lgan satrlar) to‘plami. Yunoncha $\alpha_{ik}$, $\beta_i$, $\gamma$, $\delta$, $\lambda$, $\xi$ — skalyarlar ($F$ ning elementlari); $\alpha_{ik}$ dagi birinchi indeks — tenglama (satr) raqami, ikkinchisi — o‘zgaruvchi (ustun) raqami. $A_i$ — $A$ matritsaning $i$-satri, $A^k$ (yuqoridagi indeks, bu daraja emas!) — uning $k$-ustuni; $r(A)$ — satr rangi, $\rho(A)$ — ustun rangi, ${}^tA$ — transponirlangan matritsa. Qalin $\boldsymbol{b}$, $\boldsymbol{c}$, $\boldsymbol{d}$, $\boldsymbol{l}$, $\boldsymbol{0}$ — vektorlar. (1), (2)… formula raqamlari kitobda deyarli har bir kichik paragraf va isbotda qaytadan boshlanadi, shuning uchun turli joylardagi «(1) sistema» — turli sistemalar; tahlilda biz har safar aynan qaysi biri nazarda tutilganini aytamiz.</p>
+  </div>
+</section>
+
+<section id="consequences">
+  <h2>Chiziqli tenglamalar sistemasining natijalari</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. CHIZIQLI TENGLAMALAR SISTEMALARI</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="185">Quyida hamma joyda $\mathscr{F}$ — maydon, skalyarlar maydoni.</summary>
+      <div class="sent-body">
+        <p>Butun paragraf uchun kelishuv: koeffitsiyentlar, ozod hadlar va o‘zgaruvchilarning qiymatlari bitta $\mathscr{F}$ maydondan olinadi (<a data-lesson="7.22"></a>). «Skalyar» (scalar) so‘zi — vektordan farqli ravishda maydon elementi. Maydon noldan farqli skalyarga bo‘lish mumkin bo‘lishi uchun kerak: busiz (α) elementar almashtirish ham, 2.5-teorema isbotidagi teskari yo‘l ham ishlamaydi.</p>
+        <div class="env example" data-name="skalyarlar maydonlari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$ — son maydonlari; $\mathbf{Z}_2 = \{0, 1\}$ va $\mathbf{Z}_5$ — chegirmalarning chekli maydonlari.</p>
+          <p><b>(b) Hayotdan.</b> So‘m va tiyindagi narxlarni $\mathbf{Q}$ da hisoblash qulay: noldan farqli songa bo‘lish har doim shu turdagi sonni beradi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>float</code> — $\mathbf{R}$ ning yaqinlashishi; Python dagi <code>fractions</code> moduli — aniq $\mathbf{Q}$ maydon; kodlash nazariyasida (Xemming kodlari) sistemalar $\mathbf{Z}_2$ ustida yechiladi.</p>
+        </div>
+        <div class="env warn" data-label="Maydon emas">
+          <p>$\mathbf{Z}$ — maydon emas: $2x = 1$ tenglama «odatdagidek», ammo uning $\mathbf{Z}$ da yechimi yo‘q, uni $2^{-1}$ ga ko‘paytirib ham bo‘lmaydi. Bu paragraf nazariyasi $\mathbf{Z}$ halqa ustida ishlamaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="185" data-role="Ta’rif (chiziqli tenglamalar sistemasi)">TA’RIF. <em>$\mathscr{F}$ maydon ustidagi $x_1, \ldots, x_n$ o‘zgaruvchili chiziqli tenglamalar sistemasi</em> deb quyidagi ko‘rinishdagi sistemaga aytiladi: $$\begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = \beta_1,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n = \beta_m,\end{array}$$ bu yerda $\alpha_{ik}$, $\beta_i \in F$.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh ta’rifi. Uni mayda detallarigacha tahlil qilamiz.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$\mathscr{F}$ maydon ustidagi»</summary><div class="bone-body"><p>Yozuvdagi barcha sonlar — $F$ dan. $\mathbf{Q}$ ustida va $\mathbf{Z}_2$ ustida «aynan bir xil» $x + y = 1$ yozuv — yechimlar to‘plamlari har xil bo‘lgan turli sistemalar.</p></div></details>
+          <details class="bone" open><summary>«$x_1, \ldots, x_n$ o‘zgaruvchili»</summary><div class="bone-body"><p>O‘zgaruvchilar — o‘rniga maydon elementlari qo‘yiladigan simvollar. Ularning soni $n$ tayinlangan: o‘zgaruvchi nol koeffitsiyent bilan kirishi mumkin, lekin baribir hisobga olinadi.</p></div></details>
+          <details class="bone" open><summary>«$\alpha_{ik}$» — koeffitsiyentlar</summary><div class="bone-body"><p>$\alpha_{ik}$ $i$-tenglamada $k$-o‘zgaruvchi oldida turadi. Hammasi bo‘lib $m$ ta tenglama va $mn$ ta koeffitsiyent.</p></div></details>
+          <details class="bone" open><summary>«$\beta_i$» — ozod hadlar</summary><div class="bone-body"><p>O‘ng tomonlar: $\beta_i$ — $i$-tenglamaning ozod hadi, $i = 1, \ldots, m$; hammasi bo‘lib $m$ ta ozod had. Xuddi shu $i$ indeks — (1) yozuvda va yechim ta’rifida ham.</p><div class="env note" data-label="Bosma nuqsoni"><p>Bu joyda indeksdagi $i$ ning nuqtasi chiziqcha bilan qo‘shilib ketgan va sahifadagi harf $l$ ga o‘xshaydi. Kattalashtirilganda 188-betdagi $A_i$ va yechim ta’rifidagi $\beta_i$ dagi shaklning o‘zi ko‘rinadi: yo‘g‘onlashgan nuqta, ingichka bog‘lam, dumchali chiziq. Bosilgani — $\beta_i$. Belgi mayda, skan bo‘yicha uni $l$ deb ham o‘qish mumkin — bu joyni qog‘oz kitobdan solishtirib ko‘rgan ma’qul; ma’nosiga ko‘ra har qanday holda $\beta_i$.</p></div></div></details>
+          <details class="bone" open><summary>«chiziqli»</summary><div class="bone-body"><p>Har bir o‘zgaruvchi birinchi darajada, skalyarga ko‘paytirilgan holda kiradi; $x_1x_2$ ko‘paytmalar, kvadratlar, $\sin x$ va shu kabilar yo‘q.</p></div></details>
+        </div>
+        <div class="env example" data-name="chiziqli tenglamalar sistemalari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}$ ustida, $m = 2$, $n = 2$: $x_1 + x_2 = 3$, $x_1 - x_2 = 1$. Bu yerda $\alpha_{11} = \alpha_{12} = \alpha_{21} = 1$, $\alpha_{22} = -1$, $\beta_1 = 3$, $\beta_2 = 1$.</p>
+          <p><b>(b) Hayotdan.</b> «Qahva va bulochka $250$ so‘m turadi, ikkita qahva va bulochka — $400$»: $x + y = 250$, $2x + y = 400$, bundan qahva $x = 150$, bulochka $y = 100$.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $y = w_1 x + w_2$ modelning $w_1, w_2$ vaznlarini $(1; 3)$ va $(2; 5)$ nuqtalardan aniq o‘tadigan qilib tanlash: $w_1 + w_2 = 3$, $2w_1 + w_2 = 5$; yechim — $w_1 = 2$, $w_2 = 1$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$x_1 x_2 = 1$ va $x_1^2 + x_2 = 0$ — chiziqli tenglamalar emas. $\sqrt2\,x = 1$ — $\mathbf{R}$ ustida chiziqli tenglama, $\mathbf{Q}$ ustida esa emas: koeffitsiyent $\sqrt2 \notin \mathbf{Q}$. $x_1 + x_2 \leqslant 3$ tengsizlik — tenglama emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="185">Bu $m$ ta chiziqli tenglama sistemasini qisqacha quyidagi ko‘rinishda yozamiz: $$(1)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = \beta_i \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>Qisqartirilgan yozuv: «yuguruvchi» $i$ indeksli bitta satr $m$ ta satr o‘rnini bosadi. $i = 1, 2, \ldots, m$ ni qo‘yib, barcha tenglamalarni hosil qilamiz. Paragrafning davomida (1) raqami deyarli har doim «dastlabki sistema»ni bildiradi.</p>
+        <div class="env example" data-name="qisqa yozuv">
+          <p><b>(a) Sonlarda.</b> $x_1 + x_2 = 3$, $x_1 - x_2 = 1$ sistema — bu $\alpha_{i1}x_1 + \alpha_{i2}x_2 = \beta_i$ $(i = 1, 2)$, bunda $\alpha_{11} = 1$, $\alpha_{12} = 1$, $\alpha_{21} = 1$, $\alpha_{22} = -1$, $\beta_1 = 3$, $\beta_2 = 1$.</p>
+          <p><b>(b) Hayotdan.</b> «$m$ xaridorning har biri $\beta_i$ to‘ladi» — $m$ ta chek ro‘yxati o‘rniga bitta ibora.</p>
+          <p><b>(c) Dasturlashda.</b> <code>for i in range(m): assert sum(a[i][k]*x[k] for k in range(n)) == b[i]</code> sikli — aynan shu yozuv.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="185">Chiziqli tenglamalarning (1) sistemasi $n$ ta $x_1, \ldots, x_n$ erkin o‘zgaruvchili predikatdir (shartdir).</summary>
+      <div class="sent-body">
+        <p>1-bobdagi mantiq bilan bog‘lanish (<a data-lesson="7.4"></a>): predikat — o‘zgaruvchili ifoda bo‘lib, o‘zgaruvchilar o‘rniga qiymatlar qo‘yilganda rost yoki yolg‘on mulohazaga aylanadi. (1) sistema — aynan shunday ifoda: $x_1 = 2$, $x_2 = 1$ bo‘lganda $x_1 + x_2 = 3$, $x_1 - x_2 = 1$ sistema rost, $x_1 = x_2 = 0$ bo‘lganda — yolg‘on. «Erkin» — $\forall$, $\exists$ kvantorlar bilan bog‘lanmagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="185">Quyida hamma joyda erkin o‘zgaruvchilarning joiz qiymatlari deb $\mathscr{F}$ skalyarlar maydonining elementlari hisoblanadi.</summary>
+      <div class="sent-body">
+        <p>O‘zgaruvchilarning qiymatlar sohasi — koeffitsiyentlar olingan $F$ maydonning o‘zi. Bu muhim: $x_1 + x_1 = 1$, ya’ni $2x_1 = 1$, $\mathbf{Q}$ da $x_1 = \frac12$ yechimga ega, ammo $\mathbf{Z}_2$ da $2x_1 = 1$ tenglama — bu $0 = 1$, yechim yo‘q. Maydon kengaytirilganda nima yuz berishini 11-mashq so‘raydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="185">Bu $n$ o‘rinli predikat $m$ ta soddaroq $n$ o‘rinli predikatning konyunksiyasidir, ularning har biri (1) sistema tenglamalaridan biri bilan aniqlanadi.</summary>
+      <div class="sent-body">
+        <p>Sistema — bu «1-tenglama <em>va</em> 2-tenglama <em>va</em> … <em>va</em> $m$-tenglama»: $\wedge$ konyunksiya (<a data-lesson="7.2"></a>). Shuning uchun sistemaning yechimlar to‘plami — alohida tenglamalar yechimlari to‘plamlarining <em>kesishmasi</em>. Bundan darhol: tenglama qo‘shib yozish yechimlar to‘plamini faqat toraytirishi, olib tashlash esa faqat kengaytirishi mumkin.</p>
+        <div class="env example" data-name="sistema konyunksiya sifatida">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$ — tekislikdagi to‘g‘ri chiziq, $x - y = 1$ — boshqa to‘g‘ri chiziq; sistema — ularning kesishmasi, $(2; 1)$ nuqta.</p>
+          <p><b>(b) Hayotdan.</b> Internet-do‘kondagi «narx $= 100$ <em>va</em> og‘irlik $= 2$» filtri ikki ro‘yxatning kesishmasini qoldiradi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>all(eq(x) for eq in system)</code> — barcha tenglamalar bo‘yicha tekshirishlarning konyunksiyasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="185" data-role="Ta’rif (tenglamalar sistemasining yechimi)">TA’RIF. $F^n$ dan olingan $(\xi_1, \ldots, \xi_n)$ vektor (1) <em>tenglamalar sistemasining yechimi</em> deb ataladi, agar quyidagi tengliklar to‘g‘ri bo‘lsa: $$\alpha_{i1}\xi_1 + \ldots + \alpha_{in}\xi_n = \beta_i \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«$F^n$ dan olingan $(\xi_1, \ldots, \xi_n)$ vektor»</summary><div class="bone-body"><p>Yechim — alohida son emas, balki har bir o‘zgaruvchiga bittadan bo‘lgan $n$ ta skalyarning tartiblangan majmuasi: $x_k$ o‘rniga $\xi_k$ qo‘yiladi. Tartib muhim: $(2, 1)$ va $(1, 2)$ — turli vektorlar.</p></div></details>
+          <details class="bone" open><summary>«agar … tengliklar to‘g‘ri bo‘lsa: … $(i = 1, \ldots, m)$»</summary><div class="bone-body"><p>O‘rniga qo‘yilgandan keyin $m$ ta tenglamaning <em>barchasi</em> maydondagi to‘g‘ri tenglikka aylanishi kerak. Vektor yechim bo‘lmasligi uchun bitta noto‘g‘ri tenglik yetarli.</p></div></details>
+        </div>
+        <div class="env example" data-name="yechimlar">
+          <p><b>(a) Sonlarda.</b> $x_1 + x_2 = 3$, $x_1 - x_2 = 1$ uchun $(2, 1)$ — yechim ($2 + 1 = 3$, $2 - 1 = 1$). $\mathbf{Z}_2$ ustida $x_1 + x_2 = 1$, $x_1 = 1$ sistema $(1, 0)$ yechimga ega: $1 + 0 = 1$.</p>
+          <p><b>(b) Hayotdan.</b> «Qahva $150$, bulochka $100$» — qahva haqidagi masalaning yechimi: $150 + 100 = 250$, $2 \cdot 150 + 100 = 400$.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.allclose(A @ x, b)</code> <code>x</code> vektor yechim ekanini tekshiradi (yaxlitlash aniqligida).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$(3, 0)$ — $x_1 + x_2 = 3$, $x_1 - x_2 = 1$ sistemaning yechimi emas: birinchi tenglik to‘g‘ri, ikkinchisi ($3 = 1$) — yo‘q. $2$ soni — yechim emas: $F^2$ dan olingan vektor kerak. $(\sqrt2, 3 - \sqrt2)$ vektor $\mathbf{Q}$ ustidagi sistemaning yechimi bo‘la olmaydi: u $\mathbf{Q}^2$ dan emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186" data-role="Ta’rif (birgalikdagi sistema)">TA’RIF. Chiziqli tenglamalar sistemasi, agar u kamida bitta yechimga ega bo‘lsa, <em>birgalikda</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«birgalikda»</summary><div class="bone-body"><p>Tenglamalar «birga yashay oladi» (consistent system): hammasi uchun umumiy vektor bor.</p></div></details>
+          <details class="bone" open><summary>«kamida bitta yechim»</summary><div class="bone-body"><p>Bitta, ikkita yoki cheksiz ko‘p — ahamiyati yo‘q; birgalikdalik yagonalik haqida hech narsa demaydi.</p></div></details>
+        </div>
+        <div class="env example" data-name="birgalikdagi sistemalar">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$, $x - y = 1$ (yechim bitta); $x + y = 2$, $2x + 2y = 4$ (yechimlar $(t, 2 - t)$ — $\mathbf{R}$ ustida cheksiz ko‘p). Istalgan bir jinsli sistema (barcha $\beta_i = 0$) birgalikda: uning nol yechimi bor.</p>
+          <p><b>(b) Hayotdan.</b> «Uchrashuv seshanba kuni» va «uchrashuv tushdan keyin» talablari birgalikda: seshanba, 15:00 to‘g‘ri keladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Agar ma’lumot nuqtalari soni parametrlar sonidan ortiq bo‘lmasa va ular «umumiy holatda» joylashgan bo‘lsa, model barcha nuqtalardan aniq o‘tadi — sistema birgalikda (sof ko‘rinishdagi ortiqcha moslashish — overfitting).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x + y = 1$, $x + y = 2$ — birgalikda emas: chap tomonlar bir xil, $1 \ne 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186" data-role="Ta’rif (birgalikda bo‘lmagan sistema)">Chiziqli tenglamalar sistemasi, agar u yechimga ega bo‘lmasa, ya’ni uning barcha yechimlari to‘plami bo‘sh bo‘lsa, <em>birgalikda bo‘lmagan</em> sistema deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Oldingi ta’rifning inkori: birgalikda bo‘lmagan = birgalikda emas. Ikki ta’riflash teng kuchli: «birorta ham yechim yo‘q» va «yechimlar to‘plami $= \varnothing$».</p>
+        <div class="env example" data-name="birgalikda bo‘lmagan sistemalar">
+          <p><b>(a) Sonlarda.</b> $x + y = 1$, $x + y = 2$; bitta $0x_1 + 0x_2 = 5$ tenglama; $\mathbf{Z}_2$ ustida — $x + x = 1$ tenglama (chap tomonda har doim $0$).</p>
+          <p><b>(b) Hayotdan.</b> «Uchrashuv seshanba kuni» va «uchrashuv chorshanba kuni» (uchrashuv bitta) — birgalikda bo‘lmagan talablar.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $(0; 0)$, $(1; 1)$, $(2; 3)$ uchta nuqta bitta to‘g‘ri chiziqda yotmaydi: $w_2 = 0$, $w_1 + w_2 = 1$, $2w_1 + w_2 = 3$ sistema birgalikda emas. Shuning uchun regressiya aniq yechimni emas, eng kichik kvadratlarni izlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x + y = 1$, $2x + 2y = 2$ — birgalikda bo‘lmagan sistema emas, garchi «o‘xshasa» ham: ikkinchi tenglama — birinchisining ikkilangani, yechimlar cheksiz ko‘p.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186">(1) sistema bilan bir qatorda ($\mathscr{F}$ ustidagi) quyidagi sistemani qaraymiz: $$(2)\quad \gamma_{i1}x_1 + \ldots + \gamma_{in}x_n = \delta_i \quad (i = 1, \ldots, s).$$</summary>
+      <div class="sent-body">
+        <p>O‘sha $x_1, \ldots, x_n$ o‘zgaruvchili, lekin, ehtimol, tenglamalari soni $s$ boshqacha bo‘lgan va o‘z $\gamma_{ik}$ koeffitsiyentlari, $\delta_i$ ozod hadlariga ega ikkinchi sistema. Endi sistemalarni o‘zaro solishtirish kerak — ikkinchisi shuning uchun kiritiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186">Ta’kidlaymizki, chiziqli tenglamalar sistemasi bitta tenglamadan iborat bo‘lishi mumkin.</summary>
+      <div class="sent-body">
+        <p>$s = 1$ (yoki $m = 1$) hol istisno qilinmaydi. Bu natija ta’rifi uchun muhim: bitta tenglama ham «sistemaning natijasi» bo‘lishi mumkin va oxirgi kichik paragrafda gap aynan shunday natijalar haqida boradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186" data-role="Ta’rif (tenglamalar sistemasining natijasi)">TA’RIF. (2) tenglamalar sistemasi (1) <em>tenglamalar sistemasining natijasi</em> deb ataladi, agar (1) sistemaning har bir yechimi (2) sistemaning ham yechimi bo‘lsa.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«(1) sistemaning har bir yechimi»</summary><div class="bone-body"><p>Umumiylik kvantori: $\forall \boldsymbol{x} \in F^n$ (agar $\boldsymbol{x}$ — (1) ning yechimi bo‘lsa, u holda …). Agar (1) ning yechimlari bo‘lmasa, shart «bo‘sh» bajariladi — bu ikki jumladan keyin asqatadi.</p></div></details>
+          <details class="bone" open><summary>«(2) sistemaning ham yechimi bo‘lsa»</summary><div class="bone-body"><p>Mantiqan: (1) predikatdan (2) predikat kelib chiqadi, ya’ni o‘zgaruvchilarning barcha qiymatlarida $(1) \Rightarrow (2)$ (<a data-lesson="7.4"></a>).</p></div></details>
+        </div>
+        <div class="env example" data-name="natijalar">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$, $x - y = 1$ dan $2x = 4$ (tenglamalarni qo‘shdik) va $x = 2$ kelib chiqadi; $(2, 1)$ yechim ikkalasini ham qanoatlantiradi.</p>
+          <p><b>(b) Hayotdan.</b> «Qahva va bulochka — $250$, ikkita qahva va bulochka — $400$» dan «qahva — $150$» kelib chiqadi: cheklar ayirmasi.</p>
+          <p><b>(c) Dasturlashda.</b> Funksiya o‘rtasida <code>assert</code> tekshiradigan invariant — dastlabki shartlarning natijasi: agar kirish to‘g‘ri bo‘lsa, invariant bajariladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x + y = 3$ tenglama $x - y = 1$ sistemaning natijasi emas: $(1, 0)$ vektor $x - y = 1$ ning yechimi, ammo $1 + 0 \ne 3$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186">(1) $\Longrightarrow$ (2) yozuv (2) sistema (1) sistemaning natijasi ekanini bildiradi.</summary>
+      <div class="sent-body">
+        <p>«Natija bo‘lish» munosabati uchun belgi: mantiqiy kelib chiqishdagi kabi strelka. «(1) dan (2) kelib chiqadi» deb o‘qiladi. Teskarisi umumiy holda noto‘g‘ri: $x = 2$ dan $x + y = 3$, $x - y = 1$ sistema kelib chiqmaydi ($(2, 0)$ vektor).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186">$n$ o‘zgaruvchili ($\mathscr{F}$ ustidagi) istalgan chiziqli tenglamalar sistemasi xuddi shu o‘zgaruvchili ($\mathscr{F}$ ustidagi) birgalikda bo‘lmagan tenglamalar sistemasining natijasidir.</summary>
+      <div class="sent-body">
+        <p>Asoslash: birgalikda bo‘lmagan sistemaning yechimlari yo‘q, shuning uchun «uning har bir yechimi boshqa sistemaning yechimi» degan tasdiq bo‘sh rostdir («bu xonadagi barcha ajdarholar yashil» kabi; <a data-lesson="7.5"></a>). Mantiqan: yolg‘ondan istalgan narsa kelib chiqadi.</p>
+        <div class="env example" data-name="birgalikda bo‘lmagan sistemaning natijalari">
+          <p><b>(a) Sonlarda.</b> $x = 0$, $x = 1$ dan $x = 5$ ham, $y = 7$ ham, $0 = 1$ ham «kelib chiqadi».</p>
+          <p><b>(b) Hayotdan.</b> Buyurtmachining ziddiyatli talablaridan istalgan talabni «keltirib chiqarish» mumkin — shuning uchun ziddiyatlar ish boshlanishidan oldin izlanadi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>if x == 0 and x == 1:</code> tarmog‘iga hech qachon yetib borilmaydi: uning ichida istalgan narsani «isbotlash» mumkin — statik analizatorlar aynan shunday qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186">Chiziqli tenglamalarning (2) sistemasi (1) tenglamalar sistemasining natijasi bo‘ladi shunda va faqat shunda, qachonki (1) sistema barcha yechimlarining to‘plami (2) sistema barcha yechimlari to‘plamining qism to‘plami bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning to‘plamlar tiliga tarjimasi (<a data-lesson="7.7"></a>): agar $M_1$, $M_2$ — yechimlar to‘plamlari bo‘lsa, $(1) \Rightarrow (2)$ sharti $M_1 \subseteq M_2$ ga teng kuchli. Bu shunchaki kirish munosabatining ta’rifi: $M_1$ ning har bir elementi $M_2$ da yotadi. Natija sistemadan «kuchsizroq»: shartlari kamroq yoki qat’iyroq emas, yechimlari shuncha yoki ko‘proq.</p>
+        <div class="env example" data-name="yechimlar to‘plamlarining kirishi">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$, $x - y = 1$ uchun $M_1 = \{(2, 1)\}$; $x = 2$ uchun $M_2 = \{(2, t) \mid t \in \mathbf{R}\}$; $M_1 \subseteq M_2$.</p>
+          <p><b>(b) Hayotdan.</b> Barcha a’lochilar — o‘zlashtiruvchi o‘quvchilar: «a’lochi» $\Rightarrow$ «o‘zlashtiruvchi».</p>
+          <p><b>(c) Dasturlashda.</b> <code>WHERE a = 1 AND b = 2</code> filtri <code>WHERE a = 1</code> filtri qaytaradigan satrlarning qism to‘plamini qaytaradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186">($\mathscr{F}$ ustidagi) chiziqli tenglamalar sistemalari to‘plamidagi kelib chiqish binar munosabati refleksiv va tranzitiv, ya’ni oldtartib ekaniga ishonch hosil qilish oson.</summary>
+      <div class="sent-body">
+        <p>Tekshiramiz (yechimlar to‘plamlari orqali, oldingi jumla). <b>Refleksivlik:</b> $M_1 \subseteq M_1$, demak, $(1) \Rightarrow (1)$. <b>Tranzitivlik:</b> agar $(1) \Rightarrow (2)$ va $(2) \Rightarrow (3)$ bo‘lsa, $M_1 \subseteq M_2 \subseteq M_3$, demak, $M_1 \subseteq M_3$ va $(1) \Rightarrow (3)$. Oldtartib — refleksiv va tranzitiv munosabat (<a data-lesson="7.11"></a>).</p>
+        <div class="env note" data-label="Nega tartib emas">
+          <p>Antisimmetriklik yo‘q: $x = 1$ va $2x = 2$ — turli sistemalar, ammo ularning har biri ikkinchisining natijasi. Simmetriklik ham yo‘q: $x = 2$ tenglama $x + y = 3$, $x - y = 1$ sistemadan kelib chiqadi, aksincha emas. Shuning uchun bu aynan oldtartib, «bir-biridan kelib chiqish» esa endi ekvivalentlikdir (teng kuchlilik, keyingi kichik paragraf).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186" data-role="Ta’rif (sistema tenglamalarining chiziqli kombinatsiyasi)">TA’RIF. $$(\lambda_1\alpha_{11} + \ldots + \lambda_m\alpha_{m1})\,x_1 + \ldots + (\lambda_1\alpha_{1n} + \ldots + \lambda_m\alpha_{mn})\,x_n = \lambda_1\beta_1 + \ldots + \lambda_m\beta_m,$$ chiziqli tenglama, bu yerda $\lambda_1, \ldots, \lambda_m$ — $\mathscr{F}$ maydonning ixtiyoriy elementlari, (1) <em>sistema tenglamalarining $\lambda_1, \ldots, \lambda_m$ koeffitsiyentli chiziqli kombinatsiyasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Kitobda formula ikkala satrda «$=$» belgisi bilan ko‘chirilgan; bu yerda u bitta satrda terilgan, tenglik belgisi — bitta.</p>
+        <div class="bones">
+          <details class="bone" open><summary>Tenglamalar bilan nima qilamiz</summary><div class="bone-body"><p>$i$-tenglamani (ikkala tomonini) $\lambda_i$ ga ko‘paytiramiz va barcha natijalarni qo‘shamiz. $x_k$ oldidagi koeffitsiyent — $\lambda_1\alpha_{1k} + \ldots + \lambda_m\alpha_{mk}$ yig‘indi, o‘ng tomon — $\lambda_1\beta_1 + \ldots + \lambda_m\beta_m$.</p></div></details>
+          <details class="bone" open><summary>Satrlar tilida</summary><div class="bone-body"><p>Agar $i$-tenglamani $(\alpha_{i1}, \ldots, \alpha_{in}, \beta_i) \in F^{n+1}$ satr bilan yozsak, tenglamalarning chiziqli kombinatsiyasi — shu satrlarning 1-§ ma’nosidagi chiziqli kombinatsiyasi (<a data-lesson="7.26"></a>). Bu fikr quyidagi barcha isbotlarda ishlaydi.</p></div></details>
+          <details class="bone" open><summary>«maydonning ixtiyoriy elementlari»</summary><div class="bone-body"><p>Jumladan, nollar ham: $\lambda = (1, 0, \ldots, 0)$ bo‘lganda kombinatsiya — birinchi tenglamaning o‘zi; barcha $\lambda_i = 0$ bo‘lganda — $0x_1 + \ldots + 0x_n = 0$ tenglama.</p></div></details>
+        </div>
+        <div class="env example" data-name="tenglamalarning chiziqli kombinatsiyalari">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$, $x - y = 1$ sistema, $\lambda = (2, 1)$: $(2 + 1)x + (2 - 1)y = 6 + 1$, ya’ni $3x + y = 7$. $\lambda = (1, -1)$ bilan: $2y = 2$.</p>
+          <p><b>(b) Hayotdan.</b> Ikkita chek: «qahva + bulochka = 250» va «2 qahva + bulochka = 400». Ikkinchisidan birinchisini ayirsak ($\lambda = (-1, 1)$) — «qahva = 150».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $Ax = b$ matritsaviy yozuvda $\lambda$ koeffitsiyentli kombinatsiya — bu $(\lambda^{\mathsf T}A)\,x = \lambda^{\mathsf T}b$ tenglama; ikkilanma masalalar va Lagranj ko‘paytuvchilari shunga asoslangan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$xy = 3$ (tenglamalar ko‘paytmasi) va $x^2 + y^2 = 10$ (kvadratlar yig‘indisi) — chiziqli kombinatsiyalar emas. $x + y = 4$ tenglama $x + y = 3$, $x - y = 1$ sistemaning chiziqli kombinatsiyasi emas: koeffitsiyentlarning mos kelishidan $\lambda_1 + \lambda_2 = 1$, $\lambda_1 - \lambda_2 = 1$, bundan $\lambda = (1, 0)$ ni topamiz, u holda esa o‘ng tomon $3 \ne 4$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186" data-role="2.1-tasdiq">2.1-TASDIQ. <em>(1) tenglamalar sistemasi chiziqli tenglamalarining istalgan chiziqli kombinatsiyasi shu sistemaning natijasidir.</em></summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>Nima tasdiqlanadi</summary><div class="bone-body"><p>Qanday $\lambda_1, \ldots, \lambda_m$ olinmasin, kombinatsiya-tenglama (1) ning har bir yechimida bajariladi. Demak, tenglamalarni kombinatsiyalash hech qachon yechimlarni «yo‘qotmaydi».</p></div></details>
+          <details class="bone" open><summary>Nima tasdiqlanmaydi</summary><div class="bone-body"><p>Teskarisi: istalgan natija kombinatsiya ekani. Bu bir jinsli sistemalar va birgalikdagi sistemalar uchun to‘g‘ri (2.20-, 2.22-teoremalar), birgalikda bo‘lmaganlari uchun esa noto‘g‘ri.</p></div></details>
+        </div>
+        <div class="env example" data-name="2.1-tasdiq">
+          <p><b>(a) Sonlarda.</b> $3x + y = 7$ — $x + y = 3$, $x - y = 1$ sistemaning kombinatsiyasi; $(2, 1)$ yechimda: $6 + 1 = 7$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki to‘g‘ri chekning yig‘indisi — to‘g‘ri «ikki kishilik chek».</p>
+          <p><b>(c) Dasturlashda.</b> Agar <code>A @ x == b</code> bo‘lsa, istalgan <code>lam</code> vektor uchun <code>lam @ A @ x == lam @ b</code> to‘g‘ri — bu 2.1-tasdiqning o‘zi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186" data-role="2.1-tasdiqning isboti">Bu tasdiqning isboti o‘quvchiga havola qilinadi.</summary>
+      <div class="sent-body">
+        <p>Uni o‘tkazamiz. $(\xi_1, \ldots, \xi_n)$ — (1) ning yechimi bo‘lsin: barcha $i$ uchun $\sum_k \alpha_{ik}\xi_k = \beta_i$. $\xi$ ni kombinatsiyaning chap tomoniga qo‘yamiz:</p>
+        <div class="eq nonum plain">$$\sum_{k=1}^n\Bigl(\sum_{i=1}^m \lambda_i\alpha_{ik}\Bigr)\xi_k = \sum_{i=1}^m \lambda_i\Bigl(\sum_{k=1}^n \alpha_{ik}\xi_k\Bigr) = \sum_{i=1}^m \lambda_i\beta_i.$$</div>
+        <p>Birinchi tenglik — chekli yig‘indilar o‘rnini almashtirish (maydonda distributivlik, qo‘shishning kommutativligi va assotsiativligi), ikkinchisi — (1) tenglamalar. Kombinatsiyaning o‘ng tomoni hosil bo‘ldi, demak, $\xi$ — uning yechimi. $\square$</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+
+<section id="equivalent">
+  <h2>Teng kuchli chiziqli tenglamalar sistemalari va sistemaning elementar almashtirishlari</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186">Quyida $\mathscr{F}$ maydon ustidagi $n$ ta $x_1, \ldots, x_n$ o‘zgaruvchili chiziqli tenglamalar sistemalari qaraladi.</summary>
+      <div class="sent-body">
+        <p>Faqat maydoni bir xil va o‘zgaruvchilar majmuasi bir xil bo‘lgan sistemalarni solishtirish ma’noga ega: ikkalasining yechimlari bitta $F^n$ da yotadi. Solishtirilayotgan sistemalardagi tenglamalar soni har xil bo‘lishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="186" data-role="Ta’rif (teng kuchli sistemalar)">TA’RIF. Ikki chiziqli tenglamalar sistemasi <em>teng kuchli</em> deb ataladi, agar bu sistemalardan istalgan birining har bir yechimi ikkinchi sistemaning ham yechimi bo‘lsa.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«bu sistemalardan istalgan birining har bir yechimi»</summary><div class="bone-body"><p>Shart ikki tomonga tekshiriladi: birinchisining yechimlari — ikkinchisining yechimlari, <em>va</em> ikkinchisining yechimlari — birinchisining yechimlari.</p></div></details>
+          <details class="bone" open><summary>«teng kuchli»</summary><div class="bone-body"><p>Inglizcha equivalent systems. Teng kuchli sistemalar butunlay boshqacha ko‘rinishi va turlicha sondagi tenglamalardan iborat bo‘lishi mumkin — faqat yechimlar muhim.</p></div></details>
+        </div>
+        <div class="env example" data-name="teng kuchli sistemalar">
+          <p><b>(a) Sonlarda.</b> $\{x + y = 3,\ x - y = 1\}$ va $\{x = 2,\ y = 1\}$ — teng kuchli: ikkalasining ham yagona yechimi $(2, 1)$. $\{x + y = 1\}$ va $\{x + y = 1,\ 2x + 2y = 2\}$ ham shunday.</p>
+          <p><b>(b) Hayotdan.</b> «Qahva + bulochka = 250, 2 qahva + bulochka = 400» va «qahva = 150, bulochka = 100» — ikki shakldagi bitta bilim.</p>
+          <p><b>(c) Dasturlashda.</b> SQL optimizatori <code>WHERE</code> shartini unga teng kuchli, tezroq shart bilan almashtiradi: qaytariladigan satrlar majmuasi o‘zgarmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\{x + y = 3\}$ va $\{x + y = 3,\ x - y = 1\}$ teng kuchli emas: $(3, 0)$ birinchisining yechimi, ikkinchisiniki emas. $\mathbf{R}$ ustida $\{x = 1\}$ va $\{x^2 = 1\}$ teng kuchli emas (ikkinchisi chiziqli ham emas).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="187">Quyidagi tasdiqlar teng kuchlilikning xossalarini ifodalaydi; bu xossalar teng kuchlilik ta’rifidan hamda sistemalar kelib chiqishining yuqorida qayd etilgan xossalaridan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: keyingisi — teng kuchlilikning uchta qayta ta’riflanishi: kelib chiqish orqali, yechimlar to‘plamlari orqali va predikatlar orqali. Uchalasi ham ta’riflardan bir satrda isbotlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="187" data-role="2.2-tasdiq">2.2-TASDIQ. <em>Ikki chiziqli tenglamalar sistemasi teng kuchli bo‘ladi shunda va faqat shunda, qachonki bu sistemalarning har biri ikkinchi sistemaning natijasi bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> «(1) ning har bir yechimi — (2) ning yechimi» — bu $(1) \Rightarrow (2)$; «(2) ning har bir yechimi — (1) ning yechimi» — bu $(2) \Rightarrow (1)$. Teng kuchlilik ta’rifi — shu ikki iboraning konyunksiyasi. Isbot — ta’riflarni so‘zma-so‘z solishtirish. Bundan: teng kuchlilik — ekvivalentlik munosabati (kelib chiqish oldtartibining simmetriklashtirilgani).</p>
+        <div class="env example" data-name="2.2-tasdiq">
+          <p><b>(a) Sonlarda.</b> $x = 1 \Rightarrow 2x = 2$ va $2x = 2 \Rightarrow x = 1$ ($\frac12$ ga ko‘paytirish) — sistemalar teng kuchli. $x = 1 \Rightarrow x \cdot 0 = 0$, ammo teskarisi emas.</p>
+          <p><b>(b) Hayotdan.</b> «Uchburchak teng tomonli» va «uchburchakning barcha burchaklari $60°$ dan» bir-biridan kelib chiqadi — teng kuchli tavsiflar.</p>
+          <p><b>(c) Dasturlashda.</b> Agar barcha kirishlarda <code>p(x) &lt;= q(x)</code> va <code>q(x) &lt;= p(x)</code> bo‘lsa, ikki predikat-funksiya teng kuchli (ikki tomonga implikatsiya).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="187" data-role="2.3-tasdiq">2.3-TASDIQ. <em>Ikki chiziqli tenglamalar sistemasi teng kuchli bo‘ladi shunda va faqat shunda, qachonki bir sistema barcha yechimlarining to‘plami ikkinchi sistema barcha yechimlarining to‘plami bilan ustma-ust tushsa.</em></summary>
+      <div class="sent-body">
+        <p><b>Isbot.</b> 2.2-tasdiq va kelib chiqishning to‘plamlar orqali alomatiga ko‘ra: teng kuchlilik $\Leftrightarrow$ $M_1 \subseteq M_2$ va $M_2 \subseteq M_1$ $\Leftrightarrow$ $M_1 = M_2$ (ikki to‘plamning har biri ikkinchisining ichida bo‘lsa, ular teng, <a data-lesson="7.7"></a>).</p>
+        <div class="env example" data-name="2.3-tasdiq">
+          <p><b>(a) Sonlarda.</b> $x_1, \ldots, x_n$ o‘zgaruvchili birgalikda bo‘lmagan barcha sistemalar bir-biriga teng kuchli: hammasida $M = \varnothing$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki retseptlar kitobidan aynan bir xil taomlar to‘plami chiqsa, ular «teng kuchli».</p>
+          <p><b>(c) Dasturlashda.</b> Agar barcha ma’lumotlar uchun <code>set(filter(p, data)) == set(filter(q, data))</code> bo‘lsa, ikki filtr teng kuchli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="187" data-role="2.4-tasdiq">2.4-TASDIQ. <em>Ikki chiziqli tenglamalar sistemasi shu holda va faqat shu holda teng kuchli bo‘ladi, agar bu sistemalar aniqlaydigan predikatlar teng kuchli bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> $P(x_1, \ldots, x_n)$ va $Q(x_1, \ldots, x_n)$ predikatlar teng kuchli (<a data-lesson="7.4"></a>), agar o‘zgaruvchilarning $F$ dan olingan istalgan qiymatlarida ular bir vaqtda rost yoki bir vaqtda yolg‘on bo‘lsa, ya’ni ularning rostlik to‘plamlari ustma-ust tushsa. Predikat-sistemaning rostlik to‘plami — uning yechimlari to‘plami. Demak, bu 2.3-tasdiqning qayta ta’riflanishi.</p>
+        <div class="env example" data-name="2.4-tasdiq">
+          <p><b>(a) Sonlarda.</b> «$x + y = 3 \wedge x - y = 1$» va «$x = 2 \wedge y = 1$» predikatlar aynan $(2, 1)$ da rost.</p>
+          <p><b>(b) Hayotdan.</b> «Bugun dam olish kuni» va «bugun shanba yoki yakshanba» — teng kuchli shartlar (agar bayramlar bo‘lmasa).</p>
+          <p><b>(c) Dasturlashda.</b> Ikki shartning teng kuchliligini SAT/SMT yechuvchisi orqali tekshirish — $P \leftrightarrow Q$ barcha qiymatlarda rost ekanini tekshirishdir.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="187" data-role="Ta’rif (chiziqli tenglamalar sistemasining elementar almashtirishlari)">TA’RIF. <em>Chiziqli tenglamalar sistemasining elementar almashtirishlari</em> deb quyidagi almashtirishlarga aytiladi:<br>(α) sistemaning biror tenglamasi ikkala tomonini noldan farqli skalyarga ko‘paytirish;<br>(β) sistemaning biror tenglamasi ikkala tomoniga sistema boshqa tenglamasining skalyarga ko‘paytirilgan mos tomonlarini qo‘shish (ulardan ayirish);<br>(γ) nol koeffitsiyentli va nol ozod hadli chiziqli tenglamani sistemadan chiqarib tashlash yoki sistemaga kiritish.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>(α) «noldan farqli skalyarga»</summary><div class="bone-body"><p>$\lambda \ne 0$ shart hal qiluvchi: $0$ ga ko‘paytirish tenglamani $0 = 0$ ga aylantiradi va axborotni yo‘qotadi. $\lambda \ne 0$ bo‘lganda almashtirish teskarilanuvchi — $\lambda^{-1}$ ga ko‘paytirish bilan (bu yerda maydon kerak).</p></div></details>
+          <details class="bone" open><summary>(β) «boshqa tenglamasining»</summary><div class="bone-body"><p>$i$-tenglamaga $j$-tenglamani $\lambda$ marta qo‘shamiz, bunda $j \ne i$; $j$-tenglama o‘z holicha qoladi. Teskari almashtirish — $j$-tenglamani $\lambda$ marta ayirish. $\lambda$ skalyar istalgan bo‘lishi mumkin, hatto $0$ ham (u holda hech narsa o‘zgarmaydi). Tenglamani «o‘ziga o‘zini» qo‘shish mumkin emas: $x = 1$ plyus $(-1)\cdot(x = 1)$ $0 = 0$ ni bergan va yechim «yo‘qolgan» bo‘lardi.</p></div></details>
+          <details class="bone" open><summary>(γ) «nol koeffitsiyentli va nol ozod hadli»</summary><div class="bone-body"><p>$0x_1 + \ldots + 0x_n = 0$ tenglama o‘zgaruvchilarning istalgan qiymatlarida to‘g‘ri — u hech narsa talab qilmaydi. Uni olib tashlash yoki yozib qo‘yish mumkin. $0x_1 + \ldots + 0x_n = 5$ tenglamani esa olib tashlab bo‘lmaydi: u sistemani birgalikda bo‘lmagan qiladi.</p></div></details>
+        </div>
+        <div class="env example" data-name="elementar almashtirishlar">
+          <p><b>(a) Sonlarda.</b> $\{x + y = 3,\ x - y = 1\}$ $\xrightarrow{(β):\ 2\text{-si} - 1\text{-si}}$ $\{x + y = 3,\ -2y = -2\}$ $\xrightarrow{(α):\ \cdot(-\frac12)}$ $\{x + y = 3,\ y = 1\}$ $\xrightarrow{(β):\ 1\text{-si} - 2\text{-si}}$ $\{x = 2,\ y = 1\}$.</p>
+          <p><b>(b) Hayotdan.</b> «2 qahva + bulochka = 400» chekidan «qahva + bulochka = 250» chekini ayirsak, «qahva = 150» hosil bo‘ladi; hech narsa yo‘qolmagan, dastlabki cheklar teskari amal bilan tiklanadi.</p>
+          <p><b>(c) Dasturlashda.</b> Gauss usuli siklining har bir satri (<code>A[i] -= f * A[j]</code>, <code>A[i] /= A[i][i]</code>) — kengaytirilgan matritsa satrlari ustidagi (β) yoki (α) almashtirish (quyidagi 1-rasm).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Tenglamani $0$ ga ko‘paytirish — elementar almashtirish emas. Ikkala tomonni kvadratga ko‘tarish ham shunday. Sistemadan $x + y = 3$ tenglamani olib tashlash — elementar almashtirish emas (u yechimlarni o‘zgartiradi). Ikki tenglamaning o‘rnini almashtirish ro‘yxatda yo‘q, lekin (α) va (β) zanjiri bilan hosil qilinadi: $E_1, E_2 \to E_1 + E_2, E_2 \to E_1 + E_2, -E_1 \to E_2, -E_1 \to E_2, E_1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="187" data-role="2.5-teorema">2.5-TEOREMA. <em>Agar bir chiziqli tenglamalar sistemasi ikkinchi chiziqli tenglamalar sistemasidan elementar almashtirishlar zanjiri natijasida hosil bo‘lsa, bu ikki sistema teng kuchlidir.</em></summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«elementar almashtirishlar zanjiri»</summary><div class="bone-body"><p>(α), (β), (γ) qadamlarning istalgan tartib va miqdordagi chekli ketma-ketligi, jumladan, bo‘shi ham.</p></div></details>
+          <details class="bone" open><summary>«teng kuchlidir»</summary><div class="bone-body"><p>Yechimlar to‘plami o‘zgarmaydi. Bu maktabdagi butun «qo‘shish usuli»ning va Gauss usulining asosi: almashtirilgan sistema soddaroq, yechimlari esa o‘sha.</p></div></details>
+        </div>
+        <div class="env example" data-name="2.5-teorema">
+          <p><b>(a) Sonlarda.</b> Yuqoridagi misoldagi zanjir $\{x + y = 3,\ x - y = 1\}$ ni $\{x = 2,\ y = 1\}$ ga o‘tkazadi; teoremaga ko‘ra yechimlar bir xil, va dastlabki sistemaning yechimi shundoq o‘qiladi: $(2, 1)$.</p>
+          <p><b>(b) Hayotdan.</b> Narxlarni so‘mdan tiyinga o‘tkazish (barcha tenglamalarni $100$ ga ko‘paytirish) masalaning javobini o‘zgartirmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>scipy.linalg.lu_factor</code> dagi LU-yoyilma (β) almashtirishlar zanjirini saqlaydi, so‘ng teng kuchli uchburchakli sistemani yechadi.</p>
+        </div>
+        <div class="env warn" data-label="Teskarisi noto‘g‘ri">
+          <p>Teng kuchli sistemalar har doim ham elementar almashtirishlar bilan bir-biriga o‘tavermaydi: $\{x = 0,\ x = 1\}$ va $\{y = 0,\ y = 1\}$ (o‘zgaruvchilar $x, y$) ikkalasi ham birgalikda emas, demak, teng kuchli. Ammo birinchi sistema tenglamalarining istalgan kombinatsiyasi $(\lambda_1 + \lambda_2)x = \lambda_2$ ko‘rinishga ega va unda $y$ yo‘q. Birgalikdagi sistemalar uchun teskarisi to‘g‘ri — bu 2.22-teoremadan kelib chiqadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="187" data-role="2.5-teoremaning isboti"><span class="sp">Isbot</span>. Quyidagi sistema berilgan bo‘lsin: $$(1)\quad \begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = \beta_1,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n = \beta_m.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Reja: <em>bitta</em> elementar almashtirish teng kuchli sistemani berishini tekshirish, so‘ng tranzitivlikka tayanish. (α) dan boshlaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="187" data-role="2.5-teoremaning isboti">Agar uning tenglamalaridan birini, masalan birinchisini, noldan farqli $\lambda$ skalyarga ko‘paytirsak, quyidagi sistemani hosil qilamiz: $$(2)\quad \begin{array}{l}\lambda\alpha_{11}x_1 + \ldots + \lambda\alpha_{1n}x_n = \lambda\beta_1,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n = \beta_m.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>«Masalan birinchisini» — umumiylikka zarar yetkazmasdan: tenglama raqamining ahamiyati yo‘q, $i$-tenglama uchun mulohaza xuddi shunday. Birinchisidan boshqa barcha tenglamalar o‘zgarmadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="187" data-role="2.5-teoremaning isboti">(1) sistemaning har bir yechimi (2) sistemaning ham yechimidir.</summary>
+      <div class="sent-body">
+        <p>Nega: agar $\sum_k \alpha_{1k}\xi_k = \beta_1$ bo‘lsa, bu tenglikni $\lambda$ ga ko‘paytirib va qavslarni ochib (distributivlik), $\sum_k \lambda\alpha_{1k}\xi_k = \lambda\beta_1$ ni hosil qilamiz. Qolgan tenglamalar sistemalarda umumiy. Bu 2.1-tasdiqning xususiy holi: yangi birinchi tenglama — $(\lambda, 0, \ldots, 0)$ koeffitsiyentli kombinatsiya. Bu yerda $\lambda \ne 0$ hali kerak emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188" data-role="2.5-teoremaning isboti">Aksincha: agar $(\xi_1, \ldots, \xi_n)$ — (2) sistemaning istalgan yechimi, ya’ni $$\begin{array}{l}\lambda\alpha_{11}\xi_1 + \ldots + \lambda\alpha_{1n}\xi_n = \lambda\beta_1,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}\xi_1 + \ldots + \alpha_{mn}\xi_n = \beta_m,\end{array}$$ bo‘lsa, birinchi tenglikni $\lambda^{-1}$ ga ko‘paytirib va keyingi tengliklarni o‘zgartirmasdan, $(\xi_1, \ldots, \xi_n)$ vektor (1) sistemaning yechimi ekanini ko‘rsatuvchi tengliklarni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Mana shu yerda $\lambda \ne 0$ va $\mathscr{F}$ ning maydon ekani kerak: $\lambda^{-1}$ mavjud, va $\lambda^{-1}(\lambda\alpha_{1k}) = \alpha_{1k}$, $\lambda^{-1}(\lambda\beta_1) = \beta_1$ (ko‘paytirishning assotsiativligi). Ruscha matnda «lyuboye» («istalgan») so‘zi oldidagi tire skanda suv belgisi ostida turadi va kalta bosilgan; ma’nosiga va butun kitobning terilishiga ko‘ra bu tire.</p>
+        <div class="env example" data-name="nega λ ≠ 0">
+          <p>$x = 1$ ni $\lambda = 0$ ga ko‘paytiramiz: $0x = 0$ hosil bo‘ladi, uni $x = 5$ ham qanoatlantiradi. Teskari yo‘l mumkin emas: $0^{-1}$ mavjud emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188" data-role="2.5-teoremaning isboti">Demak, (2) sistema dastlabki (1) sistemaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>Yechimlar to‘plamlarining ikkala kirishi isbotlandi — ta’rifga (yoki 2.3-tasdiqqa) ko‘ra sistemalar teng kuchli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188" data-role="2.5-teoremaning isboti">(1) sistemaga (β) yoki (γ) elementar almashtirishni bir marta qo‘llash dastlabki (1) sistemaga teng kuchli sistemaga olib kelishini ham xuddi shunday oson tekshirish mumkin.</summary>
+      <div class="sent-body">
+        <p>Tekshiramiz. <b>(β).</b> Birinchi tenglamaga $\lambda$ ga ko‘paytirilgan ikkinchisi qo‘shilgan bo‘lsin: yangi birinchi tenglama — $\sum_k(\alpha_{1k} + \lambda\alpha_{2k})x_k = \beta_1 + \lambda\beta_2$, qolganlari avvalgidek. Agar $\xi$ (1) ning yechimi bo‘lsa, $\sum\alpha_{1k}\xi_k = \beta_1$ va $\lambda\sum\alpha_{2k}\xi_k = \lambda\beta_2$ to‘g‘ri tengliklarning yig‘indisi ham to‘g‘ri. Aksincha, agar $\xi$ yangi sistemaning yechimi bo‘lsa, unda eski ikkinchi tenglama bor; yangi birinchisidan ikkinchisini $\lambda$ marta ayirib, eski birinchisini hosil qilamiz. Bu yerda ikkinchi tenglama <em>boshqa</em> ekani va saqlanib qolgani muhim. <b>(γ).</b> $0x_1 + \ldots + 0x_n = 0$ tenglamani istalgan vektor qanoatlantiradi, shuning uchun uni kiritish yoki olib tashlash yechimlar to‘plamlarining kesishmasini o‘zgartirmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188" data-role="2.5-teoremaning isboti">Teng kuchlilik munosabati tranzitiv bo‘lgani uchun elementar almashtirishlarni ko‘p marta qo‘llash dastlabki (1) sistemaga teng kuchli tenglamalar sistemasiga olib keladi. $\square$</summary>
+      <div class="sent-body">
+        <p>Zanjir uzunligi bo‘yicha induksiya: agar $S_0 \sim S_1$, $S_1 \sim S_2$, …, $S_{k-1} \sim S_k$ bo‘lsa, u holda $S_0 \sim S_k$. Teng kuchlilikning tranzitivligi — 2.3-tasdiqdan: yechimlar to‘plamlarining tengligi tranzitiv. $\square$ belgisi — isbotning oxiri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188" data-role="2.6-natija">2.6-NATIJA. <em>Agar chiziqli tenglamalar sistemasining tenglamalaridan biriga sistemaning boshqa tenglamalarining chiziqli kombinatsiyasi qo‘shilsa, dastlabki sistemaga teng kuchli tenglamalar sistemasi hosil bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><b>Isbot.</b> $E_1$ ga $\lambda_2E_2 + \ldots + \lambda_mE_m$ ni qo‘shish — zanjir: $\lambda_2E_2$ ni qo‘shish, so‘ng $\lambda_3E_3$ ni qo‘shish, … — har bir qadam (β), $E_2, \ldots, E_m$ tenglamalar esa o‘zgarmaydi. 2.5-teoremaga ko‘ra natija dastlabki sistemaga teng kuchli.</p>
+        <div class="env example" data-name="2.6-natija">
+          <p><b>(a) Sonlarda.</b> $\{x + y + z = 6,\ x - y = 0,\ y - z = 0\}$: birinchisiga $(-1)\cdot$ikkinchi $+ 2\cdot$uchinchi kombinatsiyani qo‘shamiz: $x + y + z - x + y + 2y - 2z = 6$, ya’ni $4y - z = 6$; $(2, 2, 2)$ yechim saqlanadi: $8 - 2 = 6$.</p>
+          <p><b>(b) Hayotdan.</b> Buxgalteriya balansiga boshqa to‘g‘ri yozuvlarning kombinatsiyasini qo‘shish mumkin — balans to‘g‘riligicha qoladi, va aksincha.</p>
+          <p><b>(c) Dasturlashda.</b> Gauss — Jordan usulida satrga birdaniga bir nechta tayanch satrning kombinatsiyasi qo‘shiladi; bu 2.6-natija.</p>
+        </div>
+        <div class="env warn" data-label="Muhimi: «boshqa»">
+          <p>Agar kombinatsiyaga o‘zgartirilayotgan tenglamaning o‘zi $-1$ koeffitsiyent bilan kirsa, $0 = 0$ hosil bo‘lib, tenglama yo‘qolishi mumkin: $\{x = 1\}$ sistema $\{0 = 0\}$ ga aylanadi va yechimlar o‘zgaradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188" data-role="2.7-natija">2.7-NATIJA. <em>Agar chiziqli tenglamalar sistemasidan sistemaning boshqa tenglamalarining chiziqli kombinatsiyasi bo‘lgan tenglama chiqarib tashlansa yoki sistemaga shunday tenglama kiritilsa, dastlabki sistemaga teng kuchli tenglamalar sistemasi hosil bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><b>Isbot.</b> $E_m = \lambda_1E_1 + \ldots + \lambda_{m-1}E_{m-1}$ bo‘lsin. $E_m$ dan bu kombinatsiyani ayiramiz (2.6-natija) — $0x_1 + \ldots + 0x_n = 0$ hosil bo‘ladi, uni (γ) bo‘yicha chiqarib tashlaymiz. Kiritish — xuddi shu qadamlar teskari tartibda: nol tenglamani kiritish (γ), unga kombinatsiyani qo‘shish (2.6-natija).</p>
+        <div class="env example" data-name="2.7-natija">
+          <p><b>(a) Sonlarda.</b> $\{x + y = 3,\ x - y = 1,\ 3x + y = 7\}$: uchinchisi $= 2\cdot$birinchi $+$ ikkinchi, uni olib tashlash mumkin.</p>
+          <p><b>(b) Hayotdan.</b> Takroriy (yoki «ikkitasining yig‘indisi» bo‘lgan) chek narxlar haqida hech qanday yangilik bermaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Ma’lumotlarning takrorlangan yoki chiziqli ifodalangan satrlari aniq yechimlar to‘plamini o‘zgartirmaydi; chiziqli dasturlashda ortiqcha cheklovlarni tashlab yuborish shunday ishlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Qolganlarining kombinatsiyasi bo‘lmagan tenglamani olib tashlab bo‘lmaydi: $\{x + y = 3,\ x - y = 1\}$ dan ikkinchisini olib tashlasak, $x + y = 3$ qoladi — yechimlar ko‘paydi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div data-widget="gauss-steps" data-config='{"fig": 1, "preset": "unique"}'>
+    <p class="figcaption">Sistemani tanlang: «bitta yechim», «cheksiz ko‘p», «yechim yo‘q» yoki «bir jinsli». «Qadam» tugmasi kengaytirilgan matritsa satrlari ustida navbatdagi elementar almashtirishni bajaradi, «Orqaga» uni bekor qiladi, «Boshidan» dastlabki sistemani qaytaradi. Jadval ostida — qaysi almashtirish bajarilgani; tabloda $r(A)$ va $r(B)$ ranglar hamda Kroneker — Kapelli teoremasi bo‘yicha xulosa ko‘rsatiladi. Barcha oraliq sistemalar dastlabkisiga teng kuchli (2.5-teorema).</p>
+  </div>
+</section>
+
+<section id="ranks">
+  <h2>Matritsaning satr va ustun ranglari tengligi</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188">$\mathscr{F}$ — maydon bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Yangi kichik paragraf maydonni eslatishdan boshlanadi: quyidagi matritsalarning elementlari — $F$ dan, ranglar esa $\mathscr{F}$ ustidagi arifmetik vektor fazolarda hisoblanadi (<a data-lesson="7.26"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188" data-role="Ta’rif (matritsa)">Quyidagi ko‘rinishdagi jadval $$(1)\qquad A = \begin{bmatrix}\alpha_{11} \ldots \alpha_{1n}\\ \cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\\ \alpha_{m1} \ldots \alpha_{mn}\end{bmatrix},$$ bu yerda $\alpha_{ik} \in F$, $\mathscr{F}$ maydon ustidagi <em>matritsa</em> yoki $\mathscr{F}$ ustidagi $m \times n$-matritsa deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«Jadval»</summary><div class="bone-body"><p>To‘g‘ri to‘rtburchakli: $m$ ta satr, har birida aynan $n$ ta element; $\alpha_{ik}$ $i$-satr va $k$-ustun kesishgan joyda turadi. Formal jihatdan matritsa — $\{1, \ldots, m\} \times \{1, \ldots, n\} \to F$, $(i, k) \mapsto \alpha_{ik}$ funksiya (<a data-lesson="7.9"></a>).</p></div></details>
+          <details class="bone" open><summary>«$m \times n$-matritsa»</summary><div class="bone-body"><p>O‘lcham «satrlar × ustunlar» tarzida yoziladi: $2 \times 3$-matritsada 2 ta satr va 3 ta ustun bor. Ikki matritsa teng, agar o‘lchamlari bir xil va bir xil joylardagi barcha elementlari teng bo‘lsa.</p></div></details>
+        </div>
+        <div class="env example" data-name="matritsalar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\end{bmatrix}$ — $\mathbf{Q}$ ustidagi $2 \times 3$-matritsa; $\alpha_{12} = 2$, $\alpha_{21} = 4$. $\mathbf{Z}_2$ ustida: $\begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> «Kunlar × darslar» jadvali, «do‘konlar × mahsulotlar» savdo jadvali — kataklarida sonlar bo‘lsa, matritsalar.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> <code>(n_samples, n_features)</code> shaklidagi $X$ ma’lumotlar matritsasi: satr — obyekt, ustun — belgi. $28 \times 28$ oq-qora tasvir — yorqinliklar matritsasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Satrlari har xil uzunlikdagi «jadval» (masalan, kunlar bo‘yicha xaridlar ro‘yxati) — matritsa emas. «Ma’lumot yo‘q» degan katakli jadval bo‘sh joy son bilan to‘ldirilmaguncha $\mathbf{R}$ ustidagi matritsa emas. $\sqrt2$ elementli matritsa — $\mathbf{R}$ ustidagi matritsa, lekin $\mathbf{Q}$ ustidagi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188">Matritsaning satrlari va ustunlari uchun quyidagi belgilashlarni kiritamiz: matritsaning $i$-satri $A_i$ bilan belgilanadi, $A_i = [\alpha_{i1}, \ldots, \alpha_{in}]$; matritsaning $k$-ustuni $A^k$ bilan belgilanadi: $$A^k = \begin{bmatrix}\alpha_{1k}\\ \vdots\\ \alpha_{mk}\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Quyi indeks — satr, yuqori indeks — ustun. Bu yerda yuqori indeks daraja ko‘rsatkichi emas: $A^2$ — ikkinchi ustun, $A \cdot A$ emas. $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\end{bmatrix}$ matritsa uchun: $A_2 = [4, 5, 6]$, $A^3 = \begin{bmatrix}3\\ 6\end{bmatrix}$. NumPy da bular <code>A[1, :]</code> va <code>A[:, 2]</code> (raqamlash noldan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="188–189">$A$ matritsaning satrlarini $\mathscr{F}$ ustidagi $n$ o‘lchamli arifmetik vektorlar deb qarash mumkin.</summary>
+      <div class="sent-body">
+        <p>Satrda maydonning $n$ ta elementi bor — bu 1-§ dagi $F^n$ fazoning vektori: satrlarni qo‘shish, skalyarga ko‘paytirish, ularning chiziqli bog‘liqligi, chiziqli qobig‘i va rangi haqida gapirish mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="189">$A$ matritsaning ustunlarini $\mathscr{F}$ ustidagi $m$ o‘lchamli vektorlar deb qarash mumkin.</summary>
+      <div class="sent-body">
+        <p>Ustunda $m$ ta element bor (har bir satrdan bittadan) — bu $F^m$ dagi vektor, faqat tik yozilgan. Satrlar va ustunlar <em>turli</em> fazolarda ($F^n$ va $F^m$) yashaydi, shuning uchun ularning ranglari tengligi (2.9-teorema) — trivial bo‘lmagan fakt.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="189" data-role="Ta’rif (matritsaning satr rangi)">TA’RIF. <em>$A$ matritsaning satr rangi</em> deb uning $\mathscr{F}$ ustidagi $n$ o‘lchamli vektorlar deb qaraladigan $A_1, \ldots, A_m$ satrlari sistemasining rangiga aytiladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«satrlari sistemasining rangi»</summary><div class="bone-body"><p>Chekli vektorlar sistemasining rangi (1-§) — uning istalgan bazisidagi vektorlar soni, ya’ni chiziqli erkli satrlarning maksimal soni. Nol sistemaning rangi $0$ ga teng.</p></div></details>
+          <details class="bone" open><summary>«$\mathscr{F}$ ustidagi $n$ o‘lchamli vektorlar deb»</summary><div class="bone-body"><p>Chiziqli erklilik skalyarlar maydoniga bog‘liq: $[1, \sqrt2]$ va $[\sqrt2, 2]$ satrlar $\mathbf{R}$ ustida bog‘liq (ikkinchisi $= \sqrt2 \cdot$birinchisi), $\mathbf{Q}$ ustida esa bunday matritsa umuman qaralmaydi.</p></div></details>
+        </div>
+        <div class="env example" data-name="satr rangi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\\ 1 &amp; 0 &amp; 1\end{bmatrix}$: ikkinchi satr $= 2\cdot$birinchi, birinchi va uchinchi satrlar erkli — satr rangi $2$. $3 \times 3$ birlik matritsaning rangi $3$, nol matritsaniki — $0$.</p>
+          <p><b>(b) Hayotdan.</b> Satrlar — retseptlar (un, shakar, yog‘ grammlari). Agar pechenye retsepti pirog retseptining ikkilangani bo‘lsa, u «yangi yo‘nalish» qo‘shmaydi: rang faqat mohiyatan har xil retseptlarni sanaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Ma’lumotlar matritsasining satrlar bo‘yicha rangi — chiziqli ma’noda nechta obyekt «chinakam har xil» ekani; <code>np.linalg.matrix_rank(X)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Rang — nolmas satrlar soni emas: $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\\ 3 &amp; 6\end{bmatrix}$ da uchta nolmas satr bor, rang esa $1$ (barcha satrlar $[1, 2]$ ga karrali).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="189" data-role="Ta’rif (matritsaning ustun rangi)"><em>$A$ matritsaning ustun rangi</em> deb uning $\mathscr{F}$ ustidagi $m$ o‘lchamli vektorlar deb qaraladigan $A^1, \ldots, A^n$ ustunlari sistemasining rangiga aytiladi.</summary>
+      <div class="sent-body">
+        <p>Ustunlar uchun xuddi shu ta’rif: chiziqli erkli ustunlarning maksimal soni.</p>
+        <div class="env example" data-name="ustun rangi">
+          <p><b>(a) Sonlarda.</b> Xuddi o‘sha $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\\ 1 &amp; 0 &amp; 1\end{bmatrix}$ matritsada $A^1 = (1, 2, 1)$, $A^2 = (2, 4, 0)$ ustunlar erkli, $A^3 = A^1 + A^2$ esa — ustun rangi $2$, satr rangi kabi.</p>
+          <p><b>(b) Hayotdan.</b> Ustunlar — retseptlar bo‘yicha masalliqlar. Agar «yog‘» har bir retseptda «un» va «shakar» yig‘indisi bo‘lsa, bu ustun ortiqcha.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Ustun rangi belgilar sonidan kichik — bu multikollinearlik: «so‘mdagi narx» va «tiyindagi narx» belgilari ikkita proporsional ustun beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Rang har doim $= \min(m, n)$» — noto‘g‘ri: $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ $2 \times 2$-matritsaning rangi $1$. Faqat $\rho(A) \leqslant \min(m, n)$ to‘g‘ri (2-mashq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="189">$A$ matritsaning satr rangi $r(A)$ bilan belgilanadi, $A$ matritsaning ustun rangini $\rho(A)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$r$ — lotincha, $\rho$ — yunoncha «ro» harfi. 2.9-teoremadan keyin ularni farqlash kerak emas va shunchaki «rang» deb yoziladi: $\operatorname{rank} A$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="189" data-role="Ta’rif (transponirlangan matritsa)">$A$ matritsadan uning satrlarini mos ustunlar bilan almashtirish natijasida hosil bo‘ladigan matritsa $A$ ga nisbatan <em>transponirlangan</em> matritsa deb ataladi va ${}^tA$ bilan belgilanadi, $${}^tA = \begin{bmatrix}\alpha_{11} \ldots \alpha_{m1}\\ \cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\\ \alpha_{1n} \ldots \alpha_{mn}\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«satrlarini mos ustunlar bilan almashtirish»</summary><div class="bone-body"><p>${}^tA$ ning $i$-satri — bu $A$ ning gorizontal yozilgan $i$-ustuni. ${}^tA$ ning $(i, k)$ joydagi elementi $\alpha_{ki}$ ga teng; $m \times n$-matritsa $n \times m$-matritsaga aylanadi.</p></div></details>
+          <details class="bone" open><summary>«${}^tA$»</summary><div class="bone-body"><p>Kulikov $t$ ni chap yuqoriga qo‘yadi; ko‘pincha $A^{\mathsf T}$ yoki $A'$ deb yoziladi. Kulikovda $t$ o‘ng yuqoriga qo‘yilmaydi, chunki u yerda allaqachon $A^k$ ustun raqami turadi.</p></div></details>
+        </div>
+        <div class="env example" data-name="transponirlash">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\end{bmatrix}$, ${}^tA = \begin{bmatrix}1 &amp; 4\\ 2 &amp; 5\\ 3 &amp; 6\end{bmatrix}$; ${}^t({}^tA) = A$.</p>
+          <p><b>(b) Hayotdan.</b> «Talabalar × fanlar» jadvali va o‘sha jadvalning «fanlar × talabalar» ko‘rinishi — diagonal bo‘yicha $90°$ ga ag‘darilgan bitta axborot.</p>
+          <p><b>(c) Dasturlashda.</b> NumPy da <code>A.T</code>, sof Python da <code>zip(*rows)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Jadvalni $90°$ ga burish — transponirlash emas: $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$ ni soat mili bo‘yicha burish $\begin{bmatrix}3 &amp; 1\\ 4 &amp; 2\end{bmatrix}$ ni beradi, ${}^tA = \begin{bmatrix}1 &amp; 3\\ 2 &amp; 4\end{bmatrix}$ esa boshqa.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="189">$r({}^tA)$ va $\rho({}^tA)$ simvollar bilan mos ravishda ${}^tA$ matritsaning satr va ustun ranglari belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Darhol ko‘rinadi: ${}^tA$ ning satrlari — $A$ ning ustunlari, shuning uchun $r({}^tA) = \rho(A)$, va shunga o‘xshash $\rho({}^tA) = r(A)$. Bu 2.9-teorema isbotining oxirida kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="189">$$(1)\quad \begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n = 0\end{array}$$ — bir jinsli chiziqli tenglamalar sistemasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bir jinsli (homogeneous) — barcha ozod hadlar nolga teng. Bunday sistema har doim birgalikda: $(0, \ldots, 0)$ nol vektor — yechim. Qizig‘i — uning <em>nolmas</em> yechimlari bormi; ma’lum bo‘lishicha, bu ustunlarning chiziqli bog‘liqligi haqidagi savol (2.11-natija).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="189" data-role="Ta’rif (tenglamalar sistemasining matritsasi, tenglamalar sistemasining asosiy matritsasi)">$A$ matritsa $$A = \begin{bmatrix}\alpha_{11} \ldots \alpha_{1n}\\ \cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\\ \alpha_{m1} \ldots \alpha_{mn}\end{bmatrix}$$ (1) <em>tenglamalar sistemasining matritsasi</em> yoki <em>asosiy matritsasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Koeffitsiyentlar matritsasi: $i$-satr — $i$-tenglamaning koeffitsiyentlari, $k$-ustun — barcha tenglamalarda $x_k$ oldidagi koeffitsiyentlar. Bir jinsli sistema o‘z matritsasi bilan to‘liq beriladi.</p>
+        <div class="env example" data-name="asosiy matritsa">
+          <p><b>(a) Sonlarda.</b> $x + 2y = 0$, $3x - y = 0$ sistemaning matritsasi $\begin{bmatrix}1 &amp; 2\\ 3 &amp; -1\end{bmatrix}$; $x + 0y + 2z = 0$ sistemaniki — $[1\ 0\ 2]$.</p>
+          <p><b>(b) Hayotdan.</b> «Retseptlar × masalliqlar» jadvali — «har bir retseptdan nechta porsiya tayyorlash kerak» sistemasining asosiy matritsasi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.linalg.solve(A, b)</code> dagi <code>A</code> argument — asosiy matritsa.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x + 2y = 0$, $3x - y = 0$ uchun $\begin{bmatrix}1 &amp; 3\\ 2 &amp; -1\end{bmatrix}$ matritsa — asosiy matritsa emas (bu ${}^tA$: satrlar va ustunlar almashib ketgan). Tushirib qoldirilgan o‘zgaruvchini nol bilan hisobga olish kerak: $x + 2z = 0$ (o‘zgaruvchilar $x, y, z$) ning matritsasi $[1\ 2]$ emas, balki $[1\ 0\ 2]$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="189–190" data-role="2.8-teorema">2.8-TEOREMA. <em>Agar $\mathscr{F}$ maydon ustidagi</em> $$(1)\quad \begin{array}{l}\alpha_{11}\lambda_1 + \ldots + \alpha_{1n}\lambda_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{k1}\lambda_1 + \ldots + \alpha_{kn}\lambda_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}\lambda_1 + \ldots + \alpha_{mn}\lambda_n = 0\end{array}$$ <em>$\lambda_1, \ldots, \lambda_n$ o‘zgaruvchili bir jinsli chiziqli tenglamalar sistemasi shu</em> (1) <em>sistemaning birinchi $k$ ta tenglamasidan iborat</em> $$(2)\quad \begin{array}{l}\alpha_{11}\lambda_1 + \ldots + \alpha_{1n}\lambda_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{k1}\lambda_1 + \ldots + \alpha_{kn}\lambda_n = 0,\end{array}$$ <em>sistemaga teng kuchli bo‘lsa, bu sistemalar asosiy matritsalarining ustun ranglari teng bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«$\lambda_1, \ldots, \lambda_n$ o‘zgaruvchili»</summary><div class="bone-body"><p>O‘zgaruvchilar atayin $\lambda$ deb nomlangan: bir jinsli sistemaning $(\lambda_1, \ldots, \lambda_n)$ yechimi — $\lambda_1A^1 + \ldots + \lambda_nA^n = \boldsymbol{0}$ bo‘ladigan koeffitsiyentlar majmuasi. Bir jinsli sistemaning yechimlari — aynan uning matritsasi ustunlari orasidagi chiziqli munosabatlar.</p></div></details>
+          <details class="bone" open><summary>«… birinchi $k$ ta tenglamasidan iborat … sistemaga teng kuchli»</summary><div class="bone-body"><p>Qolgan $m - k$ ta tenglama hech narsa qo‘shmaydi. U holda $A$ matritsa ($m \times n$) va uning yuqori qismi $\bar A$ ($k \times n$) ustunlari orasidagi chiziqli munosabatlar bir xil.</p></div></details>
+          <details class="bone" open><summary>«ustun ranglari teng»</summary><div class="bone-body"><p>Ustunlar rangi ustunlarning qaysi majmualari erkli ekani, ya’ni ular orasida qanday chiziqli munosabatlar borligi bilan aniqlanadi. Munosabatlar bir xil — rang ham bir xil. Isbotning ikki og‘iz so‘zdagi mazmuni shu.</p></div></details>
+        </div>
+        <div class="env example" data-name="2.8-teorema">
+          <p><b>(a) Sonlarda.</b> $\lambda_1 + \lambda_2 = 0$, $2\lambda_1 + 2\lambda_2 = 0$ sistema birinchi tenglamaga teng kuchli ($k = 1$). $A = \begin{bmatrix}1 &amp; 1\\ 2 &amp; 2\end{bmatrix}$, $\bar A = [1\ 1]$; $\rho(A) = \rho(\bar A) = 1$.</p>
+          <p><b>(b) Hayotdan.</b> Agar uchinchi guvoh faqat birinchi ikkitasini takrorlasa, uning ko‘rsatmalari voqealarning qaysi versiyalari joiz ekanini o‘zgartirmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Boshqa satrlarning chiziqli kombinatsiyasi bo‘lgan obyekt-satrlarni olib tashlash belgilar (ustunlar) rangini o‘zgartirmaydi — o‘qitish tanlanmasini chiziqli axborotni yo‘qotmasdan siqish shunga asoslangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti"><span class="sp">Isbot</span>. $A$ va $\bar{A}$ — mos ravishda (1) va (2) tenglamalar sistemalarining asosiy matritsalari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$A$ — butun $m \times n$-matritsa, $\bar A$ — uning birinchi $k$ ta satri. Ustunlar: $A^s \in F^m$, $\bar A^s \in F^k$, va $\bar A^s$ — $A^s$ ustunning boshi (birinchi $k$ ta koordinatasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti">Agar $\bar{A}$ matritsa nol matritsa bo‘lsa, $F^n$ dan olingan har qanday vektor (2) sistemaning yechimidir.</summary>
+      <div class="sent-body">
+        <p>(2) ning barcha tenglamalari $0\lambda_1 + \ldots + 0\lambda_n = 0$ ko‘rinishida — istalgan qiymatlarda to‘g‘ri. Avval shu aynigan hol ko‘rib chiqiladi, chunki nol matritsada ustunlar bazisi yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti">(1) va (2) sistemalarning teng kuchliligiga ko‘ra, bundan $F^n$ dan olingan har qanday vektor (1) sistemaning yechimi ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Teng kuchli sistemalarning yechimlar to‘plamlari ustma-ust tushadi (2.3-tasdiq), demak, (1) ning yechimlar to‘plami ham butun $F^n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti">Demak, $A$ matritsa — nol matritsa va uning rangi nolga teng.</summary>
+      <div class="sent-body">
+        <p>Nega $A$ nol: (1) ga $e_s = (0, \ldots, 1, \ldots, 0)$ birlik vektorni qo‘yamiz ($s$-o‘rinda $1$). $i$-tenglama $\alpha_{is} = 0$ ni beradi. Barcha $i$ va $s$ uchun shunday. Nol vektorlar sistemasining rangi — ta’rifga ko‘ra $0$, $\bar A$ da ham shunday; ranglar teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti">Endi faraz qilaylik, $\bar{A}$ — nolmas matritsa va $$(3)\quad \bar{A}^1, \ldots, \bar{A}^r$$ — $\bar{A}$ matritsa ustunlari sistemasining bazisi.</summary>
+      <div class="sent-body">
+        <p>Nolmas vektorlar sistemasining bazisi bor (1-§ dagi 1.9-teorema). Kitob izohsiz ravishda bazisni <em>birinchi</em> $r$ ta ustun tashkil qiladi deb hisoblaydi. Bu umumiylikni cheklamaydi: ikkala sistemada $\lambda_s$ o‘zgaruvchilarni (ular bilan birga ustunlarni ham) bir xil qayta raqamlaymiz — teng kuchlilik va ranglar bundan o‘zgarmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti">U holda (1) va (2) sistemalarning teng kuchliligiga ko‘ra, $A$ matritsaning birinchi $r$ ta ustunidan iborat $A^1, \ldots, A^r$ sistema chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>Hal qiluvchi qadam. $\mu_1A^1 + \ldots + \mu_rA^r = \boldsymbol{0}$ bo‘lsin. Koordinatalar bo‘yicha bu $(\mu_1, \ldots, \mu_r, 0, \ldots, 0) \in F^n$ vektor (1) sistemaning yechimi ekanini bildiradi (yig‘indining har bir koordinatasi — bitta tenglamaning chap tomoni). Teng kuchlilikka ko‘ra u (2) ning yechimi, ya’ni $\mu_1\bar A^1 + \ldots + \mu_r\bar A^r = \boldsymbol{0}$. (3) — bazis bo‘lgani uchun u chiziqli erkli va barcha $\mu_j = 0$. Demak, $A^1, \ldots, A^r$ chiziqli erkli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti">Agar $r &lt; s \leqslant n$ bo‘lsa, $A^1, \ldots, A^r, A^s$ ustunlar sistemasi chiziqli bog‘liq.</summary>
+      <div class="sent-body">
+        <p>Birorta ham «ortiqcha» $A^s$ ustun ($s$ — birinchi $r$ tasidan emas) erkli sistemani kengaytirmasligi tasdiqlanadi. Asoslash — keyingi jumlada, teskarisini faraz qilish yo‘li bilan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti">Aks holda (1) va (2) ning teng kuchliligiga ko‘ra $\bar{A}$ matritsa ustunlarining $\bar{A}^1, \ldots, \bar{A}^r, \bar{A}^s$ sistemasi chiziqli erkli bo‘lar edi, bu esa (3) farazga zid bo‘lardi.</summary>
+      <div class="sent-body">
+        <p>Xuddi shu usul teskari tomonga: $\mu_1\bar A^1 + \ldots + \mu_r\bar A^r + \mu_s\bar A^s = \boldsymbol{0}$ munosabat birinchi o‘rinlardagi koordinatalari $\mu_1, \ldots, \mu_r$, $s$-o‘rindagisi $\mu_s$ va qolganlari nol bo‘lgan vektor (2) ning, demak, (1) ning ham yechimi ekanini, ya’ni xuddi shu munosabat $A$ ning ustunlari uchun ham to‘g‘ri ekanini bildiradi; $A^1, \ldots, A^r, A^s$ ning erkliligidan barcha $\mu = 0$. Ammo (3) bazisda allaqachon $r$ ta ustun bor, $= \rho(\bar A)$, va 1-§ dagi 1.14-tasdiqqa ko‘ra $\bar A$ ning istalgan $r + 1$ ta ustuni chiziqli bog‘liq — ziddiyat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti">Shunday qilib, $A^1, \ldots, A^r$ sistema $A$ matritsa ustunlari sistemasining bazisidir.</summary>
+      <div class="sent-body">
+        <p>Erkliligini yo‘qotmasdan birorta ham ustun qo‘shib bo‘lmaydigan erkli qism sistema — bazis: har bir $A^s$ $A^1, \ldots, A^r$ orqali ifodalanadi (trivial bo‘lmagan munosabatda $\mu_s \ne 0$ bo‘lsa; $\mu_s = 0$ esa birinchi $r$ tasining erkliligi tufayli mumkin emas). Demak, $A^1, \ldots, A^r$ sistema barcha ustunlar sistemasiga ekvivalent.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.8-teoremaning isboti">Demak, $A$ va $\bar{A}$ matritsalarning ustun ranglari teng. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikkala bazisda ham $r$ tadan vektor bor: $\rho(A) = r = \rho(\bar A)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.9-teorema">2.9-TEOREMA. <em>Matritsaning satr rangi uning ustun rangiga teng.</em></summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>Nima solishtiriladi</summary><div class="bone-body"><p>$r(A)$ — $F^n$ dagi erkli satrlarning maksimal soni, $\rho(A)$ — $F^m$ dagi erkli ustunlarning maksimal soni. Fazolar har xil, o‘lchamlar har xil, sonlar esa teng: maydon ustidagi istalgan matritsa uchun $r(A) = \rho(A)$.</p></div></details>
+          <details class="bone" open><summary>Nega bu ajablanarli</summary><div class="bone-body"><p>$3 \times 100$-matritsada ustunlar yuzta, ammo ularning erklilari ko‘pi bilan uchta — erkli satrlar qancha bo‘lsa, shuncha. Aniqlashtirishsiz aytiladigan «matritsaning rangi» aynan shu.</p></div></details>
+        </div>
+        <div class="env example" data-name="2.9-teorema">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\\ 1 &amp; 0 &amp; 1\end{bmatrix}$: $r = 2$ va $\rho = 2$ (yuqoriga qarang). $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\end{bmatrix}$: satrlar erkli, $r = 2$; $F^2$ da uchta ustun bor, erklilari ko‘pi bilan ikkita, $A^1$, $A^2$ esa erkli — $\rho = 2$.</p>
+          <p><b>(b) Hayotdan.</b> $30$ talabaning $5$ fandan baholari: agar hammasi ikkita «qobiliyat» (gumanitar va texnik) bilan aniqlansa, talabalar orasida ham atigi ikkita «erkli profil», fanlar orasida ham ikkita topiladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Kichik rangli yaqinlashishlar (SVD, tavsiya tizimlari, neyron tarmoqlarni qo‘shimcha o‘qitish uchun LoRA) matritsaning rangi bitta ekaniga tayanadi: tor $U$ ($m \times k$) va $V$ ($k \times n$) li $W \approx UV$ ning rangi satrlar bo‘yicha ham, ustunlar bo‘yicha ham $k$ dan katta emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.9-teoremaning isboti"><span class="sp">Isbot</span>. Teorema nol matritsalar uchun, ravshanki, to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Nol matritsaning barcha satrlari va barcha ustunlari nol, ikkala rang ham $0$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.9-teoremaning isboti">Faraz qilaylik, $A = \|\alpha_{ik}\|$ — $\mathscr{F}$ maydon ustidagi nolmas matritsa va birinchi $r$ ta satr shu matritsa satrlari sistemasining bazisini tashkil qiladi.</summary>
+      <div class="sent-body">
+        <p>$\|\alpha_{ik}\|$ — elementlari $\alpha_{ik}$ bo‘lgan matritsaning qisqa belgisi. Yana «birinchi» — umumiylikka zarar yetkazmasdan: satrlar o‘rnini almashtirish satr rangini ham (sistema o‘sha), ustun rangini ham (barcha ustunlarda koordinatalar bir xil almashinadi, ustunlar orasidagi chiziqli munosabatlar saqlanadi) o‘zgartirmaydi. Shunday qilib, $r = r(A)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.9-teoremaning isboti">$\mathscr{F}$ ustidagi $\lambda_1, \ldots, \lambda_n$ o‘zgaruvchilarga nisbatan quyidagi bir jinsli chiziqli tenglamalar sistemasini qaraymiz: $$\begin{array}{l}\alpha_{11}\lambda_1 + \ldots + \alpha_{1n}\lambda_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ (1)\ \ \alpha_{r1}\lambda_1 + \ldots + \alpha_{rn}\lambda_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}\lambda_1 + \ldots + \alpha_{mn}\lambda_n = 0\end{array}$$ uning asosiy matritsasi — $A$.</summary>
+      <div class="sent-body">
+        <p>G‘oya: matritsaning ranglari haqidagi savolni sistema haqidagi savolga aylantirib, 2.8-teoremani qo‘llash. Kitobda (1) raqami $r$-tenglama satri yonida turadi — u sistemaning balandligi bo‘yicha shunday tekislangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190" data-role="2.9-teoremaning isboti">(1) sistemaning birinchi $r$ ta tenglamasidan iborat quyidagi bir jinsli sistemani ham qaraymiz: $$(2)\quad \begin{array}{l}\alpha_{11}\lambda_1 + \ldots + \alpha_{1n}\lambda_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{r1}\lambda_1 + \ldots + \alpha_{rn}\lambda_n = 0,\end{array}$$ uning asosiy matritsasini $\bar{A}$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$\bar A$ — $A_1, \ldots, A_r$ bazis satrlardan iborat $r \times n$-matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="190–191" data-role="2.9-teoremaning isboti">$A$ matritsaning birinchi $r$ ta satri uning satrlari sistemasining bazisini tashkil qilgani uchun (1) sistemaning har bir tenglamasi (2) sistema tenglamalarining chiziqli kombinatsiyasidir.</summary>
+      <div class="sent-body">
+        <p>Har bir satr $A_i = \mu_1A_1 + \ldots + \mu_rA_r$. Bir jinsli sistemaning tenglamasi — uning koeffitsiyentlar satri (o‘ng tomon $0$, kombinatsiyaniki ham $0$), shuning uchun $i$-tenglama — birinchi $r$ tasining xuddi shu $\mu$ li kombinatsiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="2.9-teoremaning isboti">Demak, (1) va (2) tenglamalar sistemalari teng kuchli.</summary>
+      <div class="sent-body">
+        <p>(1) sistema (2) dan (2) tenglamalarining kombinatsiyalari bo‘lgan tenglamalarni kiritish bilan hosil qilinadi; 2.7-natijaga ko‘ra bu yechimlarni o‘zgartirmaydi. (Yoki bevosita: (1) ning yechimi uning qismi (2) ning ham yechimi; (2) ning yechimi 2.1-tasdiqqa ko‘ra barcha kombinatsiyalarning, ya’ni (1) ning barcha tenglamalarining yechimi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="2.9-teoremaning isboti">2.8-teoremaga ko‘ra, (1) va (2) sistemalarning teng kuchliligidan bu sistemalar asosiy matritsalarining ustun ranglari tengligi kelib chiqadi, ya’ni $$(3)\quad \rho(A) = \rho(\bar{A}).$$</summary>
+      <div class="sent-body">
+        <p>2.8-teoremaning sharti aniq bajarilgan: (2) — (1) ning birinchi $r$ ta tenglamasi, va sistemalar teng kuchli (u yerda tenglamalar soni $k$ bilan belgilangan, bu yerda $k = r$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="2.9-teoremaning isboti">$\bar{A}$ matritsaning ustunlari $\mathscr{F}$ maydon ustidagi $r$ o‘lchamli vektorlar bo‘lgani uchun, 1.6-natijaga ko‘ra, $\rho(\bar{A}) \leqslant r = r(A)$.</summary>
+      <div class="sent-body">
+        <p>$\bar A$ da atigi $r$ ta satr bor, shuning uchun uning ustunlari $F^r$ da yotadi, $r$ o‘lchamli fazo istalgan vektorlar sistemasining rangi esa $r$ dan katta emas.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>1-§ da 1.6-natija yo‘q: u yerda 1.6 raqami ostida <em>teorema</em> turadi — «Ikki vektorlar sistemasi ekvivalent bo‘ladi shunda va faqat shunda, qachonki ularning chiziqli qobiqlari teng bo‘lsa». Bu yerda kerak bo‘lgan tasdiq — <b>1.13-tasdiq</b> («$n$ o‘lchamli arifmetik vektor fazo istalgan chekli vektorlar sistemasining rangi $n$ dan katta emas»); u 1.5-natijaga tayanadi ($n$ o‘lchamli fazoda istalgan $n + 1$ ta vektor chiziqli bog‘liq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="2.9-teoremaning isboti">Demak, (3) ga ko‘ra $$(4)\quad \rho(A) \leqslant r(A).$$</summary>
+      <div class="sent-body">
+        <p>$\rho(A) = \rho(\bar A) \leqslant r(A)$. Teoremaning yarmi <em>istalgan</em> matritsa uchun isbotlandi: ustun rangi satr rangidan katta emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="2.9-teoremaning isboti">Shunga o‘xshash tengsizlik ${}^tA$ transponirlangan matritsa uchun ham to‘g‘ri, ya’ni $$(5)\quad \rho({}^tA) \leqslant r({}^tA).$$</summary>
+      <div class="sent-body">
+        <p>(4) tengsizlik ixtiyoriy nolmas matritsa uchun isbotlangan, ${}^tA$ ham matritsa ($A$ nolmas bo‘lgani uchun u ham nolmas). Uni shunga qo‘llaymiz — mulohazalarning hech qanday simmetriyasi kerak emas, bu shunchaki o‘rniga qo‘yish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="2.9-teoremaning isboti">$\rho({}^tA) = r(A)$, $r({}^tA) = \rho(A)$ ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>${}^tA$ ning ustunlari — bu $A$ ning satrlari (skalyarlar majmualari sifatida), ${}^tA$ ning satrlari — $A$ ning ustunlari. Vektorlar sistemasining rangi ularni gorizontal yoki tik yozishimizga bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="2.9-teoremaning isboti">Bundan (5) ga ko‘ra quyidagini hosil qilamiz: $$(6)\quad r(A) \leqslant \rho(A).$$</summary>
+      <div class="sent-body">
+        <p>Oldingi jumladagi tengliklarni (5) ga qo‘ydik: $r(A) = \rho({}^tA) \leqslant r({}^tA) = \rho(A)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="2.9-teoremaning isboti">(4) va (6) asosida $r(A) = \rho(A)$ degan xulosaga kelamiz. $\square$</summary>
+      <div class="sent-body">
+        <p>Turli tomonga yo‘nalgan ikki tengsizlik — tenglik (natural sonlarda $\leqslant$ ning antisimmetrikligi).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="consistency">
+  <h2>Chiziqli tenglamalar sistemasining birgalikdalik mezoni</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191">$\mathscr{F}$ maydon ustidagi chiziqli tenglamalar sistemasini qaraymiz: $$(1)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = \beta_i \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>Endi sistema umumiy ko‘rinishda — $\beta_i$ ozod hadlar istalgan. Kichik paragrafning maqsadi — faqat ikki matritsaning ranglariga qarab, sistema birgalikdami yoki yo‘qligini bilish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="Ta’rif (asosiy matritsa, kengaytirilgan matritsa)">$$A = \begin{bmatrix}\alpha_{11} \ldots \alpha_{1n}\\ \cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\\ \alpha_{m1} \ldots \alpha_{mn}\end{bmatrix} \quad \text{va} \quad B = \begin{bmatrix}\alpha_{11} \ldots \alpha_{1n}\beta_1\\ \cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\\ \alpha_{m1} \ldots \alpha_{mn}\beta_m\end{bmatrix}$$ matritsalar mos ravishda (1) tenglamalar sistemasining <em>asosiy</em> va <em>kengaytirilgan matritsalari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«asosiy»</summary><div class="bone-body"><p>$A$ — faqat o‘zgaruvchilar oldidagi koeffitsiyentlar, $m \times n$.</p></div></details>
+          <details class="bone" open><summary>«kengaytirilgan»</summary><div class="bone-body"><p>$B$ — o‘ng tomoniga ozod hadlar ustuni qo‘shib yozilgan $A$, $m \times (n + 1)$. $B_i = (\alpha_{i1}, \ldots, \alpha_{in}, \beta_i)$ satr $i$-tenglamani to‘liq saqlaydi; ko‘pincha u vertikal chiziq bilan yoziladi: $[A \mid \boldsymbol{b}]$.</p></div></details>
+        </div>
+        <div class="env example" data-name="asosiy va kengaytirilgan matritsalar">
+          <p><b>(a) Sonlarda.</b> $x + 2y = 3$, $2x + 4y = 7$: $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$, $B = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 7\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> «Xaridlar × mahsulotlar» jadvali — asosiy matritsa; o‘sha jadvalning «chek jami» ustuni qo‘shilgani — kengaytirilgan.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.hstack([A, b[:, None]])</code> kengaytirilgan matritsani tuzadi; Gauss usuli aynan uni qayta ishlaydi (1-rasm).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ozod hadlar ustunini chapdan qo‘shib yozish yoki koeffitsiyentlar ustunlari orasiga qo‘yish — bu ham «jadval», lekin ta’rifga ko‘ra kengaytirilgan matritsa emas: Kulikovda u oxirgi ustun. (Ustunlar o‘rnini almashtirishdan ranglar o‘zgarmaydi, tenglamalarning o‘qilishi esa o‘zgaradi.)</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191" data-role="Ta’rif (ozod hadlar ustuni)">$\boldsymbol{b}$ vektor $$\boldsymbol{b} = \begin{bmatrix}\beta_1\\ \vdots\\ \beta_m\end{bmatrix}$$ <em>ozod hadlar ustuni</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Kengaytirilgan matritsaning oxirgi ustuni, $F^m$ dan olingan, tik yozilgan vektor. Sistema aynan $\boldsymbol{b} = \boldsymbol{0}$ bo‘lgandagina bir jinsli bo‘ladi.</p>
+        <div class="env example" data-name="ozod hadlar ustuni">
+          <p><b>(a) Sonlarda.</b> $x + 2y = 3$, $2x + 4y = 7$ uchun: $\boldsymbol{b} = \begin{bmatrix}3\\ 7\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Cheklardagi «jami» ustuni.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Regressiyadagi $y$ maqsad qiymatlari vektori: $Xw = y$ sistema.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x + 2y - 3 = 0$ tenglamada Kulikov ma’nosidagi ozod had — $-3$ emas, balki $3$: ta’rif ozod had o‘ngda turadigan $\ldots = \beta_i$ yozuvga tegishli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="191">($\mathscr{F}$ maydon ustidagi) quyidagi tenglamani qaraymiz: $$(2)\quad x_1A^1 + \ldots + x_nA^n = \boldsymbol{b},$$ bu yerda $A^1, \ldots, A^n$ — $A$ matritsaning vektor-ustuni.</summary>
+      <div class="sent-body">
+        <p>Bitta <em>vektor</em> tenglama: noma’lum $x_1, \ldots, x_n$ skalyarlar — $\boldsymbol{b}$ ni hosil qilish uchun $A$ ning ustunlarini qo‘shishda olinadigan koeffitsiyentlar. «Sistemani yechish» savoli «$\boldsymbol{b}$ ni ustunlar orqali ifodalash» savoliga aylanadi — bu 1-§ tili.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$A^1, \ldots, A^n$ — vektor-ustuni» — ma’nosiga ko‘ra ko‘plik: «$A$ matritsaning vektor-ustunlari».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.10-teorema">2.10-TEOREMA. (2) <em>tenglama</em> (1) <em>tenglamalar sistemasiga teng kuchli.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> $F^m$ dagi vektor tenglik — bu koordinatalarning $m$ ta tengligi. (2) chap tomonining $i$-koordinatasi $\alpha_{i1}x_1 + \ldots + \alpha_{in}x_n$ ga, o‘ng tomoniniki — $\beta_i$ ga teng. Demak, (2) — bitta vektorga «joylangan» o‘sha sistema; yechimlar to‘plamlari ustma-ust tushadi.</p>
+        <div class="env example" data-name="2.10-teorema">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$, $x - y = 1$ $\Leftrightarrow$ $x\begin{bmatrix}1\\ 1\end{bmatrix} + y\begin{bmatrix}1\\ -1\end{bmatrix} = \begin{bmatrix}3\\ 1\end{bmatrix}$; $x = 2$, $y = 1$ bo‘lganda: $\begin{bmatrix}2\\ 2\end{bmatrix} + \begin{bmatrix}1\\ -1\end{bmatrix} = \begin{bmatrix}3\\ 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> «Kerakli $\boldsymbol{b}$ tarkibni (oqsillar, yog‘lar) hosil qilish uchun $A^1$ aralashmadan va $A^2$ aralashmadan nechta paket olish kerak?» — ratsion haqidagi masalaning vektor shakli.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli modelning $Xw = w_1X^1 + \ldots + w_nX^n$ bashorati — ustun-belgilarning $w_k$ vaznli chiziqli kombinatsiyasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.10-teoremaning isboti"><span class="sp">Isbot</span>. $(\xi_1, \ldots, \xi_n)$ — (1) sistemaning istalgan yechimi bo‘lsin, ya’ni $$(3)\quad \alpha_{i1}\xi_1 + \ldots + \alpha_{in}\xi_n = \beta_i \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>Birinchi yarmi: sistemaning yechimi — vektor tenglamaning yechimi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.10-teoremaning isboti">$$(4)\quad \xi_1A^1 + \ldots + \xi_nA^n = \begin{bmatrix}\alpha_{11}\xi_1 + \ldots + \alpha_{1n}\xi_n\\ \cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\;\cdot\\ \alpha_{m1}\xi_1 + \ldots + \alpha_{mn}\xi_n\end{bmatrix},$$ ekanini hisobga olib, (3) tengliklarni bitta tenglik ko‘rinishida yozish mumkin: $$(2')\quad \xi_1A^1 + \ldots + \xi_nA^n = \boldsymbol{b}.$$</summary>
+      <div class="sent-body">
+        <p>(4) formula — $F^m$ dagi amallarning ta’rifi (1-§): vektorni skalyarga ko‘paytirish va vektorlarni qo‘shish koordinatalar bo‘yicha bajariladi, shuning uchun $\xi_1A^1 + \ldots + \xi_nA^n$ ning $i$-koordinatasi $\xi_1\alpha_{i1} + \ldots + \xi_n\alpha_{in}$ ga teng. Ikki vektor barcha koordinatalari teng bo‘lganda teng — bu (3) tengliklarning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.10-teoremaning isboti">Aksincha: faraz qilaylik, $(\xi_1, \ldots, \xi_n)$ vektor (2) tenglamaning yechimi, ya’ni (2′) tenglik o‘rinli.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi yarmi: vektor tenglamaning yechimi — sistemaning yechimi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.10-teoremaning isboti">U holda (4) ga ko‘ra (2′) dan (3) tengliklar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(2′) ning chap tomonini (4) bo‘yicha ochamiz va koordinatalarni $\beta_1, \ldots, \beta_m$ ga tenglashtiramiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.10-teoremaning isboti">Shunday qilib, (2) tenglamaning istalgan yechimi (1) sistemaning yechimidir.</summary>
+      <div class="sent-body">
+        <p>(3) tengliklar — ta’rifga ko‘ra $\xi$ vektor (1) sistemaning yechimi ekanining o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.10-teoremaning isboti">Demak, (2) tenglama (1) tenglamalar sistemasiga teng kuchli. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikki tomonga kirish — teng kuchlilik (ta’rif va 2.2-tasdiq). (2) tenglama bu yerda — $F^m$ ustidagi «bitta tenglamadan iborat sistema»; teng kuchlilik $F^n$ dagi yechimlar to‘plamlarining ustma-ust tushishi deb tushuniladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.11-natija">2.11-NATIJA. <em>Ushbu</em> $$\alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = 0 \quad (i = 1, \ldots, m)$$ <em>bir jinsli chiziqli tenglamalar sistemasi quyidagi tenglamaga teng kuchli:</em> $$x_1A^1 + \ldots + x_nA^n = \boldsymbol{0},$$ <em>bu yerda $\boldsymbol{0}$ — $m$ o‘lchamli nol vektor-ustun.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> 2.10-teoremaning $\boldsymbol{b} = \boldsymbol{0}$ bo‘lgandagi xususiy holi. Ma’nosi: bir jinsli sistemaning nolmas yechimlari — aynan ustunlar orasidagi trivial bo‘lmagan chiziqli munosabatlar. Shuning uchun: <em>bir jinsli sistema nolmas yechimga ega $\Leftrightarrow$ uning matritsasi ustunlari chiziqli bog‘liq $\Leftrightarrow$ $\rho(A) &lt; n$</em>.</p>
+        <div class="env example" data-name="2.11-natija">
+          <p><b>(a) Sonlarda.</b> $x + 2y = 0$, $2x + 4y = 0$: $A^2 = 2A^1$, ya’ni $2A^1 - A^2 = \boldsymbol{0}$, va $(2, -1)$ — nolmas yechim. $x + y = 0$, $x - y = 0$ da esa ustunlar erkli — faqat nol yechim.</p>
+          <p><b>(b) Hayotdan.</b> Agar $A^3$ aralashmani $A^1$ va $A^2$ aralashmalardan tuzish mumkin bo‘lsa, «$A^1$ va $A^2$ ni olib, $A^3$ ni qaytarish» nol natija beradi — bu bir jinsli sistemaning nolmas yechimi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $Xv = 0$ ning nolmas yechimi — vaznlar fazosidagi shunday $v$ yo‘nalishki, u bo‘ylab bashoratlar o‘zgarmaydi: vaznlar bir qiymatli aniqlanmagan (multikollinearlik).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="Ta’rif (chiziqli tenglamalar sistemasi yozishning vektor shakli)">(2) tenglama (1) <em>chiziqli tenglamalar sistemasi yozishning vektor shakli</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>$x_1A^1 + \ldots + x_nA^n = \boldsymbol{b}$ shakl uchun atama. Shu sistemaning boshqa shakllari: koordinatali (1) va matritsali $A\boldsymbol{x} = \boldsymbol{b}$ (matritsalarni ko‘paytirish keyinroq paydo bo‘ladi).</p>
+        <div class="env example" data-name="vektor shakl">
+          <p><b>(a) Sonlarda.</b> $2x - z = 1$, $y + 3z = 0$ vektor shaklda: $x\begin{bmatrix}2\\ 0\end{bmatrix} + y\begin{bmatrix}0\\ 1\end{bmatrix} + z\begin{bmatrix}-1\\ 3\end{bmatrix} = \begin{bmatrix}1\\ 0\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> «$1$, $2$ va $5$ so‘mlik tangalardan nechtadan olinsa, $17$ so‘m va $6$ ta tanga chiqadi» — $(1, 1)$, $(2, 1)$, $(5, 1)$ vektorlar va $(17, 6)$ maqsad.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sum(x[k] * A[:, k] for k in range(n))</code> — chap tomonning vektor shakli.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$A_i$ <em>satrlar</em> bilan yozilgan $x_1A_1 + \ldots + x_mA_m = \ldots$ — (1) sistemaning vektor shakli emas: satrlar o‘zgaruvchilarga emas, tenglamalarga mos keladi; bunday yozuv ${}^tA$ matritsali sistemani beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.12-teorema">2.12-TEOREMA. <em>$A$ va $B$ — mos ravishda (1) chiziqli tenglamalar sistemasining asosiy va kengaytirilgan matritsalari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning asosi: (1) sistemani va uning ikki matritsasini tayinlaymiz. Teoremaning o‘zi — keyingi jumlada: to‘rtta teng kuchli tasdiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.12-teorema"><em>Quyidagi tasdiqlar teng kuchli:</em><br>I. <em>(1) chiziqli tenglamalar sistemasi birgalikda.</em><br>II. <em>(2) tenglama ($\mathscr{F}$ maydon ustida) yechimga ega.</em><br>III. <em>$\boldsymbol{b}$ vektor $A$ matritsa ustunlarining chiziqli kombinatsiyasidir,</em> ya’ni $\boldsymbol{b} \in L(A^1, \ldots, A^n)$.<br>IV. <em>$A$ va $B$ matritsalarning ustun</em> (<em>satr</em>) <em>ranglari teng,</em> $r(A) = r(B)$.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>I va II</summary><div class="bone-body"><p>Ikki tildagi — koordinatalar va vektorlar tilidagi — aynan bitta narsa (2.10-teorema).</p></div></details>
+          <details class="bone" open><summary>III</summary><div class="bone-body"><p>Chiziqli qobiq tili (1-§): $\boldsymbol{b}$ vektor $L(A^1, \ldots, A^n)$ da — ustunlarning barcha kombinatsiyalari to‘plamida yotadi. Bu II ning qayta ta’riflanishi: yechim — kombinatsiya koeffitsiyentlari majmuasi.</p></div></details>
+          <details class="bone" open><summary>IV</summary><div class="bone-body"><p>Eng amaliysi: ranglar — sonlar, ularni hisoblash mumkin (Gauss usuli bilan). $\boldsymbol{b}$ ustunni qo‘shib yozish rangni aynan $\boldsymbol{b}$ qolgan ustunlar orqali ifodalangandagina oshirmaydi. «Ustun (satr) ranglari» — 2.9-teoremaga ko‘ra qaysi biri bo‘lishining farqi yo‘q.</p></div></details>
+          <details class="bone" open><summary>«teng kuchli»</summary><div class="bone-body"><p>Har biridan har biri kelib chiqadi; I $\Rightarrow$ II $\Rightarrow$ III $\Rightarrow$ IV $\Rightarrow$ I sikl bilan isbotlanadi.</p></div></details>
+        </div>
+        <div class="env example" data-name="2.12-teorema">
+          <p><b>(a) Sonlarda.</b> $x + 2y = 3$, $2x + 4y = 7$: $r(A) = 1$, $B = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 7\end{bmatrix}$ ning rangi esa $2$ (satrlar proporsional emas: $7 \ne 2 \cdot 3$). IV yolg‘on — sistema birgalikda emas; haqiqatan ham, ikkilangan birinchi tenglama $2x + 4y = 6 \ne 7$ ni beradi. O‘ng tomonda $7$ o‘rniga $6$ bo‘lsa, ranglar $1$ ga teng, sistema birgalikda: $(3, 0)$.</p>
+          <p><b>(b) Hayotdan.</b> Mavjud bo‘yoqlardan kerakli rangni aralashtirib hosil qilish mumkinmi? Ha, agar maqsad rang bo‘yoqlarning «qobig‘i»da yotsa (III): uni palitraga qo‘shish «yangi yo‘nalish» bermaydi (IV).</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $y$ maqsad vektori chiziqli model bilan aniq takrorlanadi ⇔ $y$ vektor $X$ ning ustunlar fazosida yotadi ⇔ $\operatorname{rank}[X \mid y] = \operatorname{rank} X$. Aks holda nolmas qoldiq qoladi va regressiya uni minimallashtiradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192" data-role="2.12-teoremaning isboti"><span class="sp">Isbot</span>. 2.10-teoremaga ko‘ra I tasdiqdan II tasdiq kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(1) sistemaning yechimi — (2) tenglamaning yechimi, chunki ular teng kuchli. (Aslida darhol I $\Leftrightarrow$ II.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="192–193" data-role="2.12-teoremaning isboti">Agar (2) tenglama yechimga ega bo‘lsa, $\boldsymbol{b}$ vektorni $A$ matritsa ustunlarining (koeffitsiyentlari $\mathscr{F}$ maydondan olingan) chiziqli kombinatsiyasi ko‘rinishida ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>$(\xi_1, \ldots, \xi_n)$ yechim $\boldsymbol{b} = \xi_1A^1 + \ldots + \xi_nA^n$ ni beradi — bu $\xi_k \in F$ koeffitsiyentli kombinatsiyaning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">Demak, II dan III kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$L(A^1, \ldots, A^n)$ chiziqli qobiqning — barcha shunday kombinatsiyalar to‘plamining — ta’rifiga ko‘ra.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">Agar $\boldsymbol{b} \in L(A^1, \ldots, A^n)$ bo‘lsa, $A$ matritsa ustunlarining $A^1, \ldots, A^n$ sistemasi $B$ matritsa ustunlarining $A^1, \ldots, A^n$, $b$ sistemasiga ekvivalent.</summary>
+      <div class="sent-body">
+        <p>Vektorlar sistemalarining ekvivalentligi (1-§): bir sistemaning har bir nolmas vektori — ikkinchisi vektorlarining kombinatsiyasi. $A^k$ ustunlar ikkala sistemaga ham kiradi; $\boldsymbol{b}$ — shartga ko‘ra $A^1, \ldots, A^n$ ning kombinatsiyasi. Teskari yo‘nalish ravshan: $A^k = 1 \cdot A^k$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda oxirgi ustun, matnning qolgan hamma joyidagi kabi qalin $\boldsymbol{b}$ bilan emas, oddiy kursiv $b$ bilan terilgan; gap o‘sha $\boldsymbol{b}$ vektor haqida.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">1.12-tasdiqqa ko‘ra, bundan $A$ va $B$ matritsalarning ustun ranglari tengligi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>1-§ dagi 1.12-tasdiq: «Ekvivalent chekli vektorlar sistemalari aynan bir xil rangga ega».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">Demak, III tasdiqdan IV kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$\rho(A) = \rho(B)$, 2.9-teoremaga ko‘ra esa $r(A) = r(B)$ ham — IV ning ta’riflanishi ikkala turdagi rangga yo‘l qo‘yadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">Faraz qilaylik, $A$ va $B$ matritsalarning ustun ranglari teng.</summary>
+      <div class="sent-body">
+        <p>Siklning oxirgi bo‘g‘ini: IV $\Rightarrow$ I.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">U holda $A$ matritsa ustunlari sistemasining bazisi $B$ matritsa ustunlari sistemasining ham bazisi bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>$A$ ustunlarining bazisi — $r$ ta vektor bo‘lsin, $r = \rho(A) = \rho(B)$. Ular chiziqli erkli va $B$ ning ustunlari sistemasiga kiradi. $B$ ning istalgan ustuni ular bilan birga rangi $r$ bo‘lgan sistemada $r + 1$ ta vektor beradi — 1.14-tasdiqqa ko‘ra ular chiziqli bog‘liq va qo‘shilgan ustun bazis ustunlari orqali ifodalanadi (1-§ dagi 1.4-xossa). Demak, bu $B$ uchun ham bazis. $r = 0$ hol: bunda $B$ ning barcha ustunlari, jumladan $\boldsymbol{b}$ ham, nol, va $\boldsymbol{b} = 0A^1 + \ldots + 0A^n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">Demak, $\boldsymbol{b} \in L(A^1, \ldots, A^n)$, ya’ni shunday $\lambda_1, \ldots, \lambda_n \in F$ skalyarlar mavjudki, $\lambda_1A^1 + \ldots + \lambda_nA^n = \boldsymbol{b}$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{b}$ — $B$ ning ustuni, demak, bazis ustunlarining kombinatsiyasi, ular esa — $A$ ning ustunlari; $A$ ning qolgan ustunlariga $0$ koeffitsiyent beramiz. (Bu mohiyatan 1-§ dagi 1.15-tasdiq.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">Oxirgi tenglik $(\lambda_1, \ldots, \lambda_n)$ vektor (2) tenglamaning yechimi va 2.10-teoremaga ko‘ra (1) tenglamalar sistemasining yechimi ekanini bildiradi.</summary>
+      <div class="sent-body">
+        <p>$x_k = \lambda_k$ ni qo‘yish (2) ni to‘g‘ri tenglikka aylantiradi; teng kuchlilik (2.10-teorema) yechimni sistemaga ko‘chiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">Shunday qilib, IV tasdiqdan I tasdiq kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Yechim topildi — sistema birgalikda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.12-teoremaning isboti">Demak, I, II, III va IV tasdiqlar teng kuchli. $\square$</summary>
+      <div class="sent-body">
+        <p>I $\Rightarrow$ II $\Rightarrow$ III $\Rightarrow$ IV $\Rightarrow$ I implikatsiyalar sikli yopildi; implikatsiyaning tranzitivligiga ko‘ra istalgan tasdiqdan istalgani kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.13-teorema">2.13-TEOREMA (KRONEKER — KAPELLI). <em>Chiziqli tenglamalar sistemasi birgalikda bo‘ladi shunda va faqat shunda, qachonki sistema asosiy matritsasining rangi kengaytirilgan matritsasining rangiga teng bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«Kroneker — Kapelli»</summary><div class="bone-body"><p>Leopold Kroneker (1823–1891) va Alfredo Kapelli (1855–1910); boshqa mamlakatlarda teorema turlicha ataladi (Rushe — Kapelli, Rushe — Frobenius teoremasi).</p></div></details>
+          <details class="bone" open><summary>«asosiy matritsasining rangi kengaytirilgan matritsasining rangiga teng»</summary><div class="bone-body"><p>$\operatorname{rank}A = \operatorname{rank}B$. Har doim $\operatorname{rank}A \leqslant \operatorname{rank}B \leqslant \operatorname{rank}A + 1$ (4- va 8 (c)-mashqlar), shuning uchun ikki variant bor: tenglik (birgalikda) yoki $\operatorname{rank}B = \operatorname{rank}A + 1$ (birgalikda emas).</p></div></details>
+        </div>
+        <div class="env example" data-name="Kroneker — Kapelli teoremasi">
+          <p><b>(a) Sonlarda.</b> $x + y + z = 3$, $x - y + 2z = 2$, $2x + 3z = 5$: uchinchi tenglama — birinchi ikkitasining yig‘indisi, $\operatorname{rank}A = \operatorname{rank}B = 2$ — birgalikda (masalan, $(1, 1, 1)$). Uchinchisining o‘ng tomonida $6$ bo‘lsa: $\operatorname{rank}A = 2$, $\operatorname{rank}B = 3$ — birgalikda emas. 1-rasmda tekshirib ko‘ring.</p>
+          <p><b>(b) Hayotdan.</b> Agar uch bo‘lim hisobotlaridagi yakunlar «kelishilgan» bo‘lsa (uchinchi hisobot = ikkitasining yig‘indisi), ma’lumotlar ziddiyatsiz; agar yakun to‘g‘ri chiqmasa — qayerdadir xato bor.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.linalg.matrix_rank(A) == np.linalg.matrix_rank(np.c_[A, b])</code> — birgalikdalikni tekshirish (suzuvchi nuqtali hisob xatoligini hisobga olgan holda).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.13-teoremaning isboti">Bu teorema bevosita oldingi teoremadan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bu 2.12-teoremadagi I $\Leftrightarrow$ IV ekvivalentligi; «rang» — 2.9-teoremaga ko‘ra satrlar va ustunlar uchun umumiy.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.14-natija">2.14-NATIJA. <em>Agar chiziqli tenglamalar sistemasi asosiy matritsasining rangi sistema tenglamalari soniga teng bo‘lsa, tenglamalar sistemasi birgalikda.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Rang $m$ tenglamalar soniga teng — demak, $A$ ning satrlari chiziqli erkli: birorta ham tenglama boshqalarining kombinatsiyasi emas, «ziddiyat chiqadigan joy yo‘q». Shart yetarli, ammo zarur emas.</p>
+        <div class="env example" data-name="2.14-natija">
+          <p><b>(a) Sonlarda.</b> $x + y + z = 1$, $x - y = 0$: rang $A = 2 = m$ — birgalikda, masalan $(\frac12, \frac12, 0)$.</p>
+          <p><b>(b) Hayotdan.</b> Bitta mahsulotga qo‘yilgan erkli (har xil, bir-biridan kelib chiqmaydigan) talablarni erkinlik darajalari yetarli bo‘lsa, har doim qanoatlantirish mumkin.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Agar obyektlar soni belgilar sonidan ortiq bo‘lmasa va $X$ ning satrlari erkli bo‘lsa, chiziqli model barcha nuqtalardan aniq o‘ta oladi — interpolyatsiya (va ortiqcha moslashish xavfi).</p>
+        </div>
+        <div class="env warn" data-label="Teskarisi noto‘g‘ri">
+          <p>$x + y = 2$, $2x + 2y = 4$ birgalikda, garchi rang $1 &lt; 2$ bo‘lsa ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.14-natijaning isboti"><span class="sp">Isbot</span>. $A$ va $B$ — mos ravishda $n$ ta o‘zgaruvchili $m$ ta chiziqli tenglama sistemasining asosiy va kengaytirilgan matritsalari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$A$ — $m \times n$, $B$ — $m \times (n + 1)$; shartga ko‘ra $\rho(A) = m$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.14-natijaning isboti">U holda $\rho(B) \geqslant \rho(A) = m$.</summary>
+      <div class="sent-body">
+        <p>$A$ ning ustunlari — $B$ ustunlarining qism sistemasi, qism sistemaning rangi esa butun sistemaning rangidan katta emas (1-§ dagi 1.11-tasdiq).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.14-natijaning isboti">Ikkinchi tomondan, $\rho(B) \leqslant m$, chunki $B$ matritsada $m$ ta satr bor.</summary>
+      <div class="sent-body">
+        <p>$B$ ning ustunlari — $F^m$ dagi vektorlar, $m$ o‘lchamli fazo istalgan vektorlar sistemasining rangi esa $m$ dan katta emas (1-§ dagi 1.13-tasdiq).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.14-natijaning isboti">Shuning uchun $\rho(B) = \rho(A)$.</summary>
+      <div class="sent-body">
+        <p>$m \leqslant \rho(B) \leqslant m$, demak, $\rho(B) = m = \rho(A)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="2.14-natijaning isboti">Demak, 2.13-teoremaga ko‘ra, qaralayotgan chiziqli tenglamalar sistemasi birgalikda. $\square$</summary>
+      <div class="sent-body">
+        <p>Asosiy va kengaytirilgan matritsalarning ranglari teng — Kroneker — Kapelli mezoni bajarilgan.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="inhomogeneous">
+  <h2>Bir jinsli bo‘lmagan chiziqli sistema yechimlari bilan unga assotsiatsiyalangan bir jinsli sistema yechimlari orasidagi bog‘lanish</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193">$\mathscr{F}$ maydon ustida quyidagi bir jinsli bo‘lmagan chiziqli sistema berilgan bo‘lsin: $$(1)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = \beta_i \quad (i = 1, \ldots, m)$$</summary>
+      <div class="sent-body">
+        <p>«Bir jinsli bo‘lmagan» bu yerda «bir jinsli bo‘lishi shart emas» degani: $\beta_i$ ozod hadlar ixtiyoriy (nol bo‘lib chiqishi ham mumkin — u holda quyida aytilganlarning hammasi ham to‘g‘ri, faqat trivial).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193" data-role="Ta’rif (sistema bilan assotsiatsiyalangan bir jinsli sistema)">$$(2)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = 0 \quad (i = 1, \ldots, m)$$ chiziqli tenglamalar sistemasi (1) sistema bilan assotsiatsiyalangan <em>bir jinsli sistema</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«bir jinsli»</summary><div class="bone-body"><p>Chap tomonlar o‘sha, barcha o‘ng tomonlar nollar bilan almashtirilgan.</p></div></details>
+          <details class="bone" open><summary>«(1) sistema bilan assotsiatsiyalangan»</summary><div class="bone-body"><p>(1) ga bog‘langan: har bir sistemaning aynan bitta assotsiatsiyalangan bir jinsli sistemasi bor, ularning asosiy matritsasi umumiy — $A$.</p></div></details>
+        </div>
+        <div class="env example" data-name="assotsiatsiyalangan bir jinsli sistema">
+          <p><b>(a) Sonlarda.</b> $x + y + z = 3$ uchun — bu $x + y + z = 0$; $x + y = 3$, $x - y = 1$ uchun — bu $x + y = 0$, $x - y = 0$.</p>
+          <p><b>(b) Hayotdan.</b> «Tangalar bilan $17$ so‘m yig‘ish» masalasi va «tangalarni summa o‘zgarmaydigan qilib almashtirish» (yakun $0$) masalasi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $Xw = y$ va $Xw = 0$: ikkinchisining yechimlari — vaznlarni bashoratlarni o‘zgartirmasdan o‘zgartirish mumkin bo‘lgan yo‘nalishlar (matritsaning yadrosi, null space).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x + y = 0$, $x - y = 3$ — $x + y = 3$, $x - y = 1$ uchun assotsiatsiyalangan bir jinsli sistema emas: nollar <em>barcha</em> o‘ng tomonlarda turishi kerak. $2x + 2y = 0$, $x - y = 0$ ham — formal jihatdan boshqa sistema (garchi teng kuchli bo‘lsa ham); assotsiatsiyalangani xuddi o‘sha koeffitsiyentlar bilan olinadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193">$L$ — (2) bir jinsli sistemaning barcha yechimlari to‘plami va $\boldsymbol{c}$ — (1) sistemaning biror yechimi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning bosh teoremasi uchun belgilashlar. Har doim $L \ne \varnothing$ (unda $\boldsymbol{0}$ bor); $\boldsymbol{c}$ esa faqat birgalikdagi (1) sistemada mavjud — bu keyingi hamma narsaning oshkor aytilmagan farazi. $L$ harfi tasodifiy emas: bir jinsli sistemaning yechimlar to‘plami, chiziqli qobiq kabi, qo‘shish va skalyarga ko‘paytirishga nisbatan yopiq (keyinroq — «yechimlar qism fazosi»).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="193–194">$\{\boldsymbol{c} + \boldsymbol{d} \mid \boldsymbol{d} \in L\}$ to‘plamni $\boldsymbol{c} + L$ bilan belgilaymiz: $$\boldsymbol{c} + L = \{\boldsymbol{c} + \boldsymbol{d} \mid \boldsymbol{d} \in L\}.$$</summary>
+      <div class="sent-body">
+        <p>$L$ to‘plamni $\boldsymbol{c}$ vektorga siljitish: $L$ ning har bir elementiga $\boldsymbol{c}$ ni qo‘shamiz. Geometrik jihatdan — parallel ko‘chirish. Agar $L$ — koordinata boshidan o‘tuvchi to‘g‘ri chiziq bo‘lsa, $\boldsymbol{c} + L$ — unga parallel, $\boldsymbol{c}$ nuqtadan o‘tuvchi to‘g‘ri chiziq (2-rasm).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.15-tasdiq">2.15-TASDIQ. <em>Agar bir jinsli bo‘lmagan</em> (1) <em>sistemaning yechimi bir jinsli</em> (2) <em>sistemaning yechimi bilan qo‘shilsa, (1) sistemaning yechimi hosil bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> «Qo‘shish» — koordinatalar bo‘yicha, $F^n$ da. Xususiy yechim plyus bir jinsli sistemaning yechimi — yana yechim: bir jinsli qism har bir o‘ng tomonga «nol qo‘shadi».</p>
+        <div class="env example" data-name="2.15-tasdiq">
+          <p><b>(a) Sonlarda.</b> $x + y + z = 3$: $(1, 1, 1)$ — yechim, $(1, -1, 0)$ — $x + y + z = 0$ ning yechimi; yig‘indi $(2, 0, 1)$: $2 + 0 + 1 = 3$.</p>
+          <p><b>(b) Hayotdan.</b> $17$ so‘m to‘landi: $5 + 5 + 5 + 2$. $-2 + 1 + 1$ «almashtirish» (summasi $0$) boshqa usulni beradi: $5 + 5 + 5 + 1 + 1$.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Agar $Xw = y$ va $Xv = 0$ bo‘lsa, $X(w + v) = y$: multikollinearlikda $w + tv$ vaznlar xuddi shu bashoratlarni beradi — shuning uchun regulyarizatsiya kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.15-tasdiqning isboti"><span class="sp">Isbot</span>. $(\gamma_1, \ldots, \gamma_n)$ — (1) sistemaning yechimi va $(\delta_1, \ldots, \delta_n)$ — (2) sistemaning yechimi bo‘lsin, ya’ni $$\begin{array}{ll}\alpha_{i1}\gamma_1 + \ldots + \alpha_{in}\gamma_n = \beta_i &amp; (i = 1, \ldots, m);\\ \alpha_{i1}\delta_1 + \ldots + \alpha_{in}\delta_n = 0 &amp; (i = 1, \ldots, m).\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Shartlarning yozuvi: $\gamma$ ni (1) ga va $\delta$ ni (2) ga qo‘yish to‘g‘ri tengliklarni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.15-tasdiqning isboti">Bu tengliklarni hadma-had qo‘shib, $$\alpha_{i1}(\gamma_1 + \delta_1) + \ldots + \alpha_{in}(\gamma_n + \delta_n) = \beta_i \quad (i = 1, \ldots, m),$$ tengliklarni hosil qilamiz; ular $(\gamma_1 + \delta_1, \ldots, \gamma_n + \delta_n)$ vektor (1) sistemaning yechimi ekanini ko‘rsatadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Har bir $i$ uchun birinchi guruhning $i$-tengligini ikkinchisining $i$-tengligi bilan qo‘shamiz: o‘ngda $\beta_i + 0 = \beta_i$, chapda distributivlikka ko‘ra $\alpha_{ik}\gamma_k + \alpha_{ik}\delta_k = \alpha_{ik}(\gamma_k + \delta_k)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.16-tasdiq">2.16-TASDIQ. <em>Bir jinsli bo‘lmagan chiziqli tenglamalar sistemasining istalgan ikki yechimi ayirmasi u bilan assotsiatsiyalangan bir jinsli sistemaning yechimidir.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Ikki yechim bir-biridan bir jinsli sistemaning yechimiga farq qiladi. 2.15 bilan birga: «(1) ning yechimlari» va «$\boldsymbol{c}$ + (2) ning yechimlari» — aynan bitta narsa (2.17-teorema).</p>
+        <div class="env example" data-name="2.16-tasdiq">
+          <p><b>(a) Sonlarda.</b> $(2, 0, 1)$ va $(0, 3, 0)$ — $x + y + z = 3$ ning yechimlari; ayirma $(2, -3, 1)$: $2 - 3 + 1 = 0$.</p>
+          <p><b>(b) Hayotdan.</b> $17$ so‘m to‘lashning ikki usuli summasi nol bo‘lgan «almashtirish»ga farq qiladi.</p>
+          <p><b>(c) Dasturlashda.</b> Bir xil bashoratli ikki vaznlar vektorining ayirmasi $X$ ning yadrosida yotadi: <code>np.allclose(X @ (w1 - w2), 0)</code>.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.16-tasdiqning isboti"><span class="sp">Isbot</span>. $(\gamma_1, \ldots, \gamma_n)$ va $(\gamma'_1, \ldots, \gamma'_n)$ — bir jinsli bo‘lmagan (1) tenglamalar sistemasining yechimlari bo‘lsin, ya’ni $$\begin{array}{ll}\alpha_{i1}\gamma_1 + \ldots + \alpha_{in}\gamma_n = \beta_i &amp; (i = 1, \ldots, m),\\ \alpha_{i1}\gamma'_1 + \ldots + \alpha_{in}\gamma'_n = \beta_i &amp; (i = 1, \ldots, m).\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Aynan bitta (1) sistemaning ikki yechimi; shtrix — shunchaki ikkinchi nom.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.16-tasdiqning isboti">Hadma-had ayirish quyidagi tengliklarga olib keladi: $$\alpha_{i1}(\gamma_1 - \gamma'_1) + \ldots + \alpha_{in}(\gamma_n - \gamma'_n) = 0 \quad (i = 1, \ldots, m),$$ ular $(\gamma_1 - \gamma'_1, \ldots, \gamma_n - \gamma'_n)$ vektor <em>(2) bir jinsli tenglamalar sistemasining yechimi</em> ekanini ko‘rsatadi. $\square$</summary>
+      <div class="sent-body">
+        <p>O‘ngda $\beta_i - \beta_i = 0$, chapda distributivlik: $\alpha_{ik}\gamma_k - \alpha_{ik}\gamma'_k = \alpha_{ik}(\gamma_k - \gamma'_k)$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «bir jinsli tenglamalar sistemasining yechimi» so‘zlari kursiv bilan terilgan, garchi bu ta’rif emas, isbot matni bo‘lsa ham; kursiv saqlangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.17-teorema">2.17-TEOREMA. <em>$\boldsymbol{c}$ — bir jinsli bo‘lmagan</em> (1) <em>chiziqli tenglamalar sistemasining yechimi va $L$ — (1) sistema bilan assotsiatsiyalangan bir jinsli</em> (2) <em>sistemaning barcha yechimlari to‘plami bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Asos: sistema birgalikda, $\boldsymbol{c}$ — uning bitta (istalgan) yechimi, «xususiy yechim».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.17-teorema"><em>U holda (1) sistemaning barcha yechimlari to‘plami $\boldsymbol{c} + L$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«$\boldsymbol{c} + L$»</summary><div class="bone-body"><p>Umumiy yechim = xususiy yechim + bir jinsli sistemaning umumiy yechimi. Xuddi shu sxema — chiziqli differensial tenglamalarda va rekurrent munosabatlarda.</p></div></details>
+          <details class="bone" open><summary>«barcha yechimlari to‘plami»</summary><div class="bone-body"><p>To‘plamlar tengligi: $\boldsymbol{c} + \boldsymbol{d}$ ko‘rinishidagi har bir vektor — yechim, va har bir yechim shu ko‘rinishda. $\boldsymbol{c}$ ni tanlash muhim emas: boshqa $\boldsymbol{c}'$ xususiy yechim ham xuddi shu to‘plamni beradi ($\boldsymbol{c}' - \boldsymbol{c} \in L$).</p></div></details>
+        </div>
+        <div class="env example" data-name="2.17-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}$ ustida $x + y + z = 3$: $\boldsymbol{c} = (1, 1, 1)$, $L = \{(a, b, -a - b) \mid a, b \in \mathbf{R}\}$ — $0$ dan o‘tuvchi tekislik; barcha yechimlar — $\{(1 + a, 1 + b, 1 - a - b)\}$, $(1, 1, 1)$ dan o‘tuvchi parallel tekislik. $\mathbf{Z}_2$ ustida: $x + y = 1$, $\boldsymbol{c} = (1, 0)$, $L = \{(0, 0), (1, 1)\}$, yechimlar $\{(1, 0), (0, 1)\}$.</p>
+          <p><b>(b) Hayotdan.</b> A dan B ga berilgan umumiy siljishli barcha marshrutlar = bitta marshrut + siljishi nol bo‘lgan istalgan «halqa yo‘llar».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Agar $X$ ning yadrosi trivial bo‘lmasa, $Xw = y$ ning barcha aniq yechimlari $w_0 + \ker X$ ni hosil qiladi; <code>np.linalg.pinv</code> psevdoteskari matritsasi bu to‘plamdan uzunligi eng kichik yechimni tanlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bir jinsli bo‘lmagan sistemaning yechimlar to‘plami — qism fazo emas: $\{(t, 2 - t)\}$ da ($x + y = 2$ ning yechimlari) nol yo‘q, yechimlar yig‘indisi $(2, 0) + (0, 2) = (2, 2)$ ham endi yechim emas ($4 \ne 2$). Agar $\boldsymbol{b} \ne \boldsymbol{0}$ bo‘lsa, «(1) ning yechimlari $= L$» — noto‘g‘ri.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.17-teoremaning isboti"><span class="sp">Isbot</span>. $M$ — (1) sistemaning barcha yechimlari to‘plami va $\boldsymbol{c} \in M$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Reja — ikki kirishni isbotlash: $\boldsymbol{c} + L \subseteq M$ va $M \subseteq \boldsymbol{c} + L$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.17-teoremaning isboti">$\boldsymbol{c} + L$ to‘plamning har bir elementini $\boldsymbol{c} + \boldsymbol{l}$ yig‘indi ko‘rinishida ifodalash mumkin, bu yerda $\boldsymbol{l} \in L$.</summary>
+      <div class="sent-body">
+        <p>Bu $\boldsymbol{c} + L$ to‘plamning ta’rifi; $\boldsymbol{d}$ o‘rnini $\boldsymbol{l}$ harfi egalladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.17-teoremaning isboti">2.15-tasdiqqa ko‘ra $\boldsymbol{c} + \boldsymbol{l} \in M$.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{c}$ — (1) ning yechimi, $\boldsymbol{l}$ — (2) ning yechimi, ularning yig‘indisi — (1) ning yechimi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="194" data-role="2.17-teoremaning isboti">Demak, $$(3)\quad \boldsymbol{c} + L \subset M.$$</summary>
+      <div class="sent-body">
+        <p>Kulikovda $\subset$ belgisi — qat’iy bo‘lmagan kirish (ko‘pincha $\subseteq$ deb yoziladigani); tenglik istisno qilinmaydi — aynan u kelib chiqadi ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195" data-role="2.17-teoremaning isboti">Teskari kirish ham to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>E’lon: $M \subset \boldsymbol{c} + L$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195" data-role="2.17-teoremaning isboti">Haqiqatan ham, agar $\boldsymbol{d}$ — (1) sistemaning istalgan yechimi, $\boldsymbol{c} \in M$ bo‘lsa, u holda 2.16-tasdiqqa ko‘ra $\boldsymbol{d} - \boldsymbol{c} \in L$.</summary>
+      <div class="sent-body">
+        <p>Bu yerda $\boldsymbol{d}$ — endi bir jinsli bo‘lmagan sistemaning yechimi (harf qayta ishlatilgan). (1) ning ikki yechimi — ularning ayirmasi (2) ning yechimi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195" data-role="2.17-teoremaning isboti">Shuning uchun $\boldsymbol{d} \in \boldsymbol{c} + L$; demak, $$(4)\quad M \subset \boldsymbol{c} + L.$$</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{d} = \boldsymbol{c} + (\boldsymbol{d} - \boldsymbol{c})$, ikkinchi qo‘shiluvchi esa $L$ da yotadi. Istalgan $\boldsymbol{d} \in M$ uchun shunday.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195" data-role="2.17-teoremaning isboti">(3) va (4) asosida $M = \boldsymbol{c} + L$ degan xulosaga kelamiz. $\square$</summary>
+      <div class="sent-body">
+        <p>Turli tomonga yo‘nalgan ikki kirish — to‘plamlar tengligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195" data-role="2.18-natija">2.18-NATIJA. <em>Birgalikdagi bir jinsli bo‘lmagan chiziqli tenglamalar sistemasi yagona yechimga ega bo‘ladi shunda va faqat shunda, qachonki u bilan assotsiatsiyalangan bir jinsli tenglamalar sistemasi yagona (nol) yechimga ega bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni"><p>Ruscha matnning ikkinchi satridagi «yedinstvennoye» («yagona») so‘zida («resheniye (nulevoye)» — «yechim (nol)» oldida) oxiridagi kursiv «e»ning halqasi bosilmagan va harf ruscha «g»ga o‘xshaydi («yedinstvennog»). Bu boshqa harf emas, o‘sha «e»; tarjimada — «yagona».</p></div>
+        <p><b>Isbot</b> (kitobda keltirilmagan). 2.17-teoremaga ko‘ra $M = \boldsymbol{c} + L$, siljitish esa — $L \to M$, $\boldsymbol{d} \mapsto \boldsymbol{c} + \boldsymbol{d}$ o‘zaro bir qiymatli akslantirish (teskarisi — $\boldsymbol{c}$ ni ayirish). Shuning uchun $|M| = 1 \Leftrightarrow |L| = 1 \Leftrightarrow L = \{\boldsymbol{0}\}$. 2.11-natijaga ko‘ra oxirgisi $A$ ning ustunlari chiziqli erkli, ya’ni $\operatorname{rank}A = n$ ekanini bildiradi.</p>
+        <div class="env example" data-name="2.18-natija">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$, $x - y = 1$: bir jinsli $x + y = 0$, $x - y = 0$ sistema faqat $(0, 0)$ yechimga ega — $(2, 1)$ yechim yagona. $x + y = 2$ da esa bir jinsli $x + y = 0$ tenglama $(1, -1)$ yechimga ega — yechimlar cheksiz ko‘p.</p>
+          <p><b>(b) Hayotdan.</b> Birorta ham chekni o‘zgartirmaydigan «nol almashtirish» bo‘lmasa, narxlar cheklardan bir qiymatli tiklanadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli regressiya vaznlari bir qiymatli aniqlangan ⇔ $X$ ning yadrosi trivial ⇔ belgilar chiziqli erkli.</p>
+        </div>
+        <div class="env warn" data-label="«Birgalikdagi» so‘zi kerak">
+          <p>$x = 1$, $x = 2$ (bitta o‘zgaruvchi): bir jinsli $x = 0$, $x = 0$ yagona $0$ yechimga ega, sistemaning esa umuman yechimi yo‘q — «yagona» emas, birorta ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195" data-role="2.19-natija">2.19-NATIJA. <em>Agar ($\mathscr{F}$ maydon ustidagi) $n$ ta $x_1, \ldots, x_n$ o‘zgaruvchili ikkita bir jinsli bo‘lmagan chiziqli tenglamalar sistemasi birgalikda va teng kuchli bo‘lsa, ular bilan assotsiatsiyalangan bir jinsli tenglamalar sistemalari teng kuchlidir.</em></summary>
+      <div class="sent-body">
+        <p><b>Isbot</b> (kitobda keltirilmagan). $M$ — umumiy yechimlar to‘plami (2.3-tasdiq), $\boldsymbol{c} \in M$ (birgalikdalik) bo‘lsin. 2.17-teoremaga ko‘ra $M = \boldsymbol{c} + L_1$ va $M = \boldsymbol{c} + L_2$, bundan $L_1 = \{\boldsymbol{m} - \boldsymbol{c} \mid \boldsymbol{m} \in M\} = L_2$. Bir jinsli sistemalarning yechimlar to‘plamlari ustma-ust tushdi — ular teng kuchli.</p>
+        <div class="env example" data-name="2.19-natija">
+          <p><b>(a) Sonlarda.</b> $\{x + y = 3,\ x - y = 1\}$ va $\{x = 2,\ y = 1\}$ teng kuchli; bir jinsli $\{x + y = 0,\ x - y = 0\}$ va $\{x = 0,\ y = 0\}$ ham (yechim $(0, 0)$).</p>
+          <p><b>(b) Hayotdan.</b> Bitta marshrutning ikki kelishilgan tavsifi bir xil «halqa yo‘llar»ga yo‘l qo‘yadi.</p>
+          <p><b>(c) Dasturlashda.</b> Agar ikki $A_1x = b_1$ va $A_2x = b_2$ cheklovlar majmuasi aynan bitta bo‘sh bo‘lmagan to‘plamni bersa, $A_1$ va $A_2$ ning yadrosi bitta.</p>
+        </div>
+        <div class="env warn" data-label="«Birgalikda» so‘zi kerak">
+          <p>$\{x = 0,\ x = 1\}$ va $\{y = 0,\ y = 1\}$ (o‘zgaruvchilar $x, y$) teng kuchli — ikkalasi ham birgalikda emas; bir jinsli $\{x = 0\}$ va $\{y = 0\}$ esa — yo‘q: $(0, 1)$ birinchisining yechimi, ikkinchisiniki emas.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div data-widget="lines-2d" data-config='{"fig": 2, "preset": "inf"}'>
+    <p class="figcaption">Ko‘k to‘g‘ri chiziq — birinchi $x + y = 2$ tenglama, to‘q sariq — koeffitsiyentlari $a_2$, $b_2$, $c_2$ slayderlarda beriladigan ikkinchi $a_2x + b_2y = c_2$ tenglama. «Bitta yechim», «cheksiz ko‘p», «yechim yo‘q» tugmalari tayyor misollarni qo‘yadi. «Bir jinsli sistema» belgisi assotsiatsiyalangan bir jinsli sistemaning koordinata boshidan o‘tuvchi to‘g‘ri chiziqlarini punktir bilan qo‘shadi. Tablo: $r(A)$, $r(B)$ ranglar va yechimlar soni. «Cheksiz ko‘p» rejimida yechimlar to‘plami — bir jinsli sistema yechimlarining $L$ to‘g‘ri chizig‘iga parallel $\boldsymbol{c} + L$ to‘g‘ri chiziq ekani ko‘rinadi (2.17-teorema).</p>
+  </div>
+</section>
+
+<section id="consequence-theorems">
+  <h2>Chiziqli tenglamalar sistemasining natijalari haqidagi teoremalar</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195">$\mathscr{F}$ maydon ustidagi quyidagi chiziqli tenglamalar sistemasini qaraymiz: $$(\mathrm{I})\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = \beta_i \quad (i = 1, \ldots, m)$$</summary>
+      <div class="sent-body">
+        <p>Bu kichik paragrafda dastlabki sistema va natija-tenglama rim raqamlari (I), (II) bilan belgilangan, teoremalar isbotlari ichida esa — yana arab raqamlari (1)–(5). Bunga e’tibor bering: 2.22-teorema isbotida kitob ba’zi joylarda (I) va (1) ni chalkashtiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195" data-role="Ta’rif (sistemaning natijasi)">$$(\mathrm{II})\quad \gamma_1x_1 + \ldots + \gamma_nx_n = \beta,$$ chiziqli tenglama, bu yerda $\gamma_1, \ldots, \gamma_n \in F$, (I) <em>sistemaning natijasi</em> deb ataladi, agar (I) sistemaning har bir yechimi shu tenglamaning yechimi bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Birinchi kichik paragrafdagi ta’rifning xususiy holi: bitta tenglamadan iborat «natija-sistema».</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$\gamma_1x_1 + \ldots + \gamma_nx_n = \beta$»</summary><div class="bone-body"><p>O‘sha o‘zgaruvchili bitta tenglama; indekssiz $\beta$ — uning ozod hadi (sistemaning $\beta_i$ lari bilan adashtirmang).</p></div></details>
+          <details class="bone" open><summary>«(I) sistemaning har bir yechimi shu tenglamaning yechimi»</summary><div class="bone-body"><p>$M_{\mathrm I} \subseteq M_{\mathrm{II}}$: sistema qayerda bajarilsa, tenglama ham hamma o‘sha yerda bajariladi.</p></div></details>
+        </div>
+        <div class="env example" data-name="sistemaning natijalari">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$, $x - y = 1$ uchun natijalar: $x = 2$, $y = 1$, $5x - y = 9$, $0x + 0y = 0$.</p>
+          <p><b>(b) Hayotdan.</b> «Qahva + bulochka = 250» va «2 qahva + bulochka = 400» dan «3 qahva + 2 bulochka = 650» kelib chiqadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $w_1 + w_2 = 1$, $w_1 - w_2 = 0$ cheklovlardan (ansambl vaznlari) $w_1 = 0{,}5$ kelib chiqadi — uni alohida tekshirmasa ham bo‘ladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x + 2y = 3$ — $x + y = 3$, $x - y = 1$ sistemaning natijasi emas: uning $(2, 1)$ yechimida $4 \ne 3$ chiqadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195">2.1-tasdiqqa ko‘ra, (I) sistema tenglamalarining (koeffitsiyentlari $\mathscr{F}$ maydondan olingan) istalgan chiziqli kombinatsiyasi shu sistemaning natijasidir.</summary>
+      <div class="sent-body">
+        <p>Eslatma: «kombinatsiya $\Rightarrow$ natija» allaqachon isbotlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195">Teskari tasdiq to‘g‘rimi?</summary>
+      <div class="sent-body">
+        <p>Savol: har qanday natija tenglamalarning chiziqli kombinatsiyasimi? Agar shunday bo‘lsa, sistemadagi barcha «bilimlar» tenglamalarni koeffitsiyentlar bilan qo‘shish orqali hosil qilinadi — boshqacha mulohaza yuritish kerak emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195">Bu savolga quyidagi teoremalar javob beradi.</summary>
+      <div class="sent-body">
+        <p>Javob: bir jinsli sistemalar uchun (2.20-teorema) va birgalikdagi sistemalar uchun (2.22-teorema) — ha; birgalikda bo‘lmaganlari uchun — yo‘q (quyidagi $\{x = 0,\ x = 1\} \Rightarrow y = 5$ misol).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195" data-role="2.20-teorema">2.20-TEOREMA. <em>Quyidagi</em> $$(1)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = 0 \quad (i = 1, \ldots, m),$$ <em>bir jinsli tenglamalar sistemasining natijasi bo‘lgan</em> $$(2)\quad \gamma_1x_1 + \ldots + \gamma_nx_n = 0,$$ <em>chiziqli tenglama shu sistema tenglamalarining chiziqli kombinatsiyasidir.</em></summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni"><p>Ruscha matndagi «Lineynoye» («chiziqli») va «yavlyayusheyesya» («bo‘lgan») so‘zlarida kursiv «e»ning halqasi bosilmagan va harf ruscha «g»ga o‘xshaydi («Lineynog», «yavlyayushgesya»). Bular boshqa harflar emas, o‘sha «e»; tarjimada nazarda tutilgan so‘zlar berilgan.</p></div>
+        <div class="bones">
+          <details class="bone" open><summary>«bir jinsli tenglamalar sistemasining»</summary><div class="bone-body"><p>Barcha o‘ng tomonlar — nollar, natija-tenglamaning o‘ng tomoni ham $0$.</p></div></details>
+          <details class="bone" open><summary>«chiziqli kombinatsiyasidir»</summary><div class="bone-body"><p>Barcha $k$ uchun $\gamma_k = \lambda_1\alpha_{1k} + \ldots + \lambda_m\alpha_{mk}$ bo‘ladigan $\lambda_1, \ldots, \lambda_m$ topiladi; satrlar tilida: $(\gamma_1, \ldots, \gamma_n) \in L(A_1, \ldots, A_m)$.</p></div></details>
+        </div>
+        <div class="env example" data-name="2.20-teorema">
+          <p><b>(a) Sonlarda.</b> $x + y + z = 0$, $z = 0$ dan $x + y = 0$ kelib chiqadi; haqiqatan ham, $x + y = 0$ — bu birinchisi minus ikkinchisi ($\lambda = (1, -1)$).</p>
+          <p><b>(b) Hayotdan.</b> Agar balans qoidalari (barcha yig‘indilar nol) biror munosabatni kafolatlasa, uni qoidalarning o‘zini koeffitsiyentlar bilan qo‘shib hosil qilish mumkin.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $X$ ning butun yadrosida nolga aylanadigan chiziqli funksional — $X$ satrlarining chiziqli kombinatsiyasi (satrlar yadroga ortogonal bo‘lgan hamma narsani «yasaydi»).</p>
+        </div>
+        <div class="env warn" data-label="Bir jinslilik bo‘lmasa, noto‘g‘ri">
+          <p>Birgalikda bo‘lmagan $x = 0$, $x = 1$ sistemadan (o‘zgaruvchilar $x, y$) istalgan narsa, masalan $y = 5$ kelib chiqadi. Ammo uning tenglamalarining kombinatsiyasi — $(\lambda_1 + \lambda_2)x = \lambda_2$, unda $y$ yo‘q. Bir jinsli sistemalarda bunday bo‘lmaydi: ular har doim birgalikda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195" data-role="2.20-teoremaning isboti"><span class="sp">Isbot</span>. Shartga ko‘ra, (2) tenglama (1) sistemaning natijasidir.</summary>
+      <div class="sent-body">
+        <p>Boshlang‘ich nuqta; keyin hammasi ranglar tiliga o‘giriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="195–196" data-role="2.20-teoremaning isboti">Demak, $$(3)\quad \begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n = 0,\\ \quad\gamma_1x_1 + \ldots + \gamma_nx_n = 0\end{array}$$ sistema (1) sistemaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>(3) sistema — bu (1) plyus (2) tenglama. (3) ning har bir yechimi uning qismi (1) ning yechimi; (1) ning har bir yechimi (2) ning yechimi (natija) — demak, butun (3) ning ham. Yechimlar to‘plamlari ustma-ust tushdi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.20-teoremaning isboti">2.8- va 2.9-teoremalarga ko‘ra, bundan (1) sistema $A$ matritsasining rangi (3) sistema $\bar{A}$ matritsasining rangiga teng ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(1) — (3) sistemaning birinchi $m$ ta tenglamasi, va ular teng kuchli: 2.8-teoremaga ko‘ra $A$ va $\bar A$ ning ustun ranglari teng, 2.9-teoremaga ko‘ra esa ustun rangi — shunchaki rang (satr rangi ham o‘zi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.20-teoremaning isboti">Shuning uchun, agar $\boldsymbol{c} = (\gamma_1, \ldots, \gamma_n)$ bo‘lsa, $$\text{rang } \{A_1, \ldots, A_m, \boldsymbol{c}\} = \text{rang } \{A_1, \ldots, A_m\},$$ bu yerda $A_i$ — $A$ matritsaning $i$-satri.</summary>
+      <div class="sent-body">
+        <p>$\bar A$ ning satrlari — bu $A$ ning satrlari va yana (2) tenglama koeffitsiyentlarining $\boldsymbol{c}$ satri. Satr ranglari teng — shu yozilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.20-teoremaning isboti">Bu tenglik asosida $c$ — $A$ matritsa $A_1, \ldots, A_m$ satrlarining chiziqli kombinatsiyasi, degan xulosaga kelamiz.</summary>
+      <div class="sent-body">
+        <p>Bu 1-§ dagi 1.15-tasdiq: agar $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ sistemaning rangi $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m, \boldsymbol{b}$ sistemaning rangiga teng bo‘lsa, $\boldsymbol{b}$ — $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ ning kombinatsiyasi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda vektor oldingi jumladagi kabi qalin $\boldsymbol{c}$ bilan emas, oddiy kursiv $c$ bilan terilgan; gap o‘sha $\boldsymbol{c} = (\gamma_1, \ldots, \gamma_n)$ vektor haqida.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.20-teoremaning isboti">Demak, (2) tenglama (1) sistema tenglamalarining chiziqli kombinatsiyasidir. $\square$</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{c} = \lambda_1A_1 + \ldots + \lambda_mA_m$ tenglik $\gamma_k = \sum_i\lambda_i\alpha_{ik}$ ni bildiradi; o‘ng tomonlar: $0 = \sum_i\lambda_i \cdot 0$. Demak, (2) — (1) tenglamalarning $\lambda_i$ koeffitsiyentli kombinatsiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.21-teorema">2.21-TEOREMA. <em>$\mathscr{F}$ maydon ustidagi $n$ ta $x_1, \ldots, x_n$ o‘zgaruvchili ikki bir jinsli chiziqli tenglamalar sistemasi teng kuchli bo‘ladi shunda va faqat shunda, qachonki bu sistemalarning matritsalari satr bo‘yicha ekvivalent bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«satr bo‘yicha ekvivalent»</summary><div class="bone-body"><p>Bu atama faqat 3-§ da ta’riflanadi (198-bet, <a data-lesson="7.28"></a>): ikki matritsadan biri ikkinchisidan satrlar ustidagi elementar almashtirishlar zanjiri bilan hosil qilinsa, ular satr bo‘yicha ekvivalent. Bu yerda uni shunday tushunish qulay: ikki matritsaning satrlar sistemalari ekvivalent (birining har bir satri — ikkinchisi satrlarining kombinatsiyasi); 7-mashqqa ko‘ra bu aynan bitta narsa.</p></div></details>
+          <details class="bone" open><summary>«bir jinsli»</summary><div class="bone-body"><p>Bir jinsli sistema o‘z matritsasi bilan beriladi; teorema uning yechimlar to‘plami aynan satrlarning chiziqli qobig‘i bilan aniqlanishini aytadi.</p></div></details>
+        </div>
+        <div class="env example" data-name="2.21-teorema">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}$ va $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix}$ satr bo‘yicha ekvivalent; ikkala sistema — $x + y = 0$, $x - y = 0$ va $x = 0$, $y = 0$ — faqat nol yechimga ega. $[1\ 1]$ va $[1\ -1]$ esa — yo‘q: $(1, -1)$ birinchisining yechimi, ikkinchisiniki emas.</p>
+          <p><b>(b) Hayotdan.</b> «Yopilmasi» (ulardan kelib chiqadigan hamma narsa) bir xil bo‘lgan ikki qoidalar majmuasi aynan bir xil narsani taqiqlaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Keltirilgan pog‘onali ko‘rinish (<code>sympy.Matrix.rref()</code>) satr bo‘yicha ekvivalent matritsalarda bir xil — ikki sistema aynan bitta yechimlar fazosini berishi shunday tekshiriladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.21-teoremaning isboti">Bu teorema 2.20-teoremadan oson kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Isbotni o‘tkazamiz. <b>$\Rightarrow$.</b> Agar $A$ va $A'$ matritsali sistemalar teng kuchli bo‘lsa, ikkinchisining har bir tenglamasi — birinchisining natijasi, 2.20-teoremaga ko‘ra — uning tenglamalarining kombinatsiyasi: $A'$ ning har bir satri $L(A_1, \ldots, A_m)$ da yotadi; va aksincha. Demak, satrlar sistemalari ekvivalent va (7-mashq) $A$ va $A'$ satr bo‘yicha ekvivalent. <b>$\Leftarrow$.</b> Bir jinsli sistema matritsasi satrlarining elementar almashtirishlari — sistemaning o‘zining (α), (β), (γ) almashtirishlari (nol satr — $0 = 0$ tenglama); 2.5-teoremaga ko‘ra sistemalar teng kuchli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.22-teorema">2.22-TEOREMA. <em>Birgalikdagi chiziqli tenglamalar sistemasining natijasi bo‘lgan chiziqli tenglama shu sistema tenglamalarining chiziqli kombinatsiyasidir.</em></summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni"><p>Ruscha matndagi «Lineynoye» («chiziqli») so‘zining oxiridagi kursiv «e»ning halqasi bosilmagan va harf ruscha «g»ga o‘xshaydi («Lineynog»); oxirgi satrdagi «sistemi» («sistemaning») so‘zida kursiv «e» uzilib bosilgan va ruscha «z»ga o‘xshaydi. Bu o‘sha «e»; tarjimada nazarda tutilgan so‘zlar berilgan.</p></div>
+        <div class="bones">
+          <details class="bone" open><summary>«birgalikda»</summary><div class="bone-body"><p>Bosh shart: usiz teorema noto‘g‘ri ($\{x = 0,\ x = 1\} \Rightarrow y = 5$ misol).</p></div></details>
+          <details class="bone" open><summary>Ikki teoremaning yakuni</summary><div class="bone-body"><p>Birgalikdagi sistema uchun: «natija» $\Leftrightarrow$ «tenglamalarning chiziqli kombinatsiyasi» (2.1-tasdiq bilan birga). Demak, birgalikdagi sistemalar teng kuchli ⇔ ular kengaytirilgan matritsalarining satrlari ekvivalent.</p></div></details>
+        </div>
+        <div class="env example" data-name="2.22-teorema">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$, $x - y = 1$ dan $5x - y = 9$ kelib chiqadi. $\lambda$ ni izlaymiz: $\lambda_1 + \lambda_2 = 5$, $\lambda_1 - \lambda_2 = -1$ — $\lambda = (2, 3)$; o‘ng tomon $2 \cdot 3 + 3 \cdot 1 = 9$ — teorema va’da qilganidek, mos keldi.</p>
+          <p><b>(b) Hayotdan.</b> Kelishilgan cheklardan narxlar haqida bilib olish mumkin bo‘lgan hamma narsa «cheklarni kombinatsiyalash» bilan hosil qilinadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Farkash lemmasi va chiziqli dasturlashdagi ikkilanganlik — bu teoremaning tengsizliklarga umumlashmalari: cheklovlar sistemasining istalgan natijasi — cheklovlarning nomanfiy kombinatsiyasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.22-teoremaning isboti"><span class="sp">Isbot</span>. Faraz qilaylik, (II) tenglama birgalikdagi (I) sistemaning natijasi.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar — kichik paragraf boshidan: (I) — sistema, (II) — $\gamma_1x_1 + \ldots + \gamma_nx_n = \beta$ tenglama.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.22-teoremaning isboti">U holda $$(3)\quad \begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = \beta_1,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n = \beta_m,\\ \quad\gamma_1x_1 + \ldots + \gamma_nx_n = \beta\end{array}$$ tenglamalar sistemasi birgalikda va (I) sistemaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>2.20-teorema isbotidagi kabi: natijani kiritish yechimlarni o‘zgartirmaydi. (I) ning yechimlari bor — demak, (3) ning ham bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.22-teoremaning isboti">2.19-natijaga ko‘ra, bundan mos bir jinsli sistemalarning teng kuchliligi kelib chiqadi, ya’ni $$4)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = 0 \quad (i = 1, \ldots, m)$$ tenglamalar sistemasi quyidagi tenglamalar sistemasiga teng kuchli: $$(5)\quad \begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n = 0,\\ \quad\gamma_1x_1 + \ldots + \gamma_nx_n = 0.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>2.19-natijaning shartlari bajarilgan: (I) va (3) birgalikda va teng kuchli. Assotsiatsiyalangan bir jinsli sistemalar — (4) va (5).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Formula raqamining ochuvchi qavsi yo‘q: «(4)» o‘rniga «4)» bosilgan; matnda pastroqda — «(4) sistemaning».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.22-teoremaning isboti">2.8- va 2.9-teoremalarga ko‘ra (4) sistema $A$ asosiy matritsasining rangi (5) sistema $\bar{A}$ asosiy matritsasining rangiga teng.</summary>
+      <div class="sent-body">
+        <p>(4) — (5) ning birinchi $m$ ta tenglamasi, sistemalar teng kuchli — 2.8-teorema, so‘ng 2.9. Mohiyatan bu 2.20-teorema isbotining takrori: undan darhol $(\gamma_1, \ldots, \gamma_n)$ satr $A$ satrlarining kombinatsiyasi ekani kelib chiqadi. $\beta$ o‘ng tomonni hal qilish qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196" data-role="2.22-teoremaning isboti">Demak, (1) va (3) sistemalar asosiy matritsalarining ranglari teng.</summary>
+      <div class="sent-body">
+        <p>(4) ning asosiy matritsasi dastlabki sistemaniki kabi $A$, (5) niki esa (3) niki kabi $\bar A$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Dastlabki sistema bu kichik paragrafda rim raqami bilan (I) deb belgilangan, bu yerda va keyingi jumlada esa arabcha «(1)» bosilgan (skanda rim raqami I emas, bayroqchali arab raqami). Shunday o‘qish kerak: «(I) va (3) sistemalar», «(I) va (3) sistemalar birgalikda», «(I) sistemaning $B$ matritsasi».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="196–197" data-role="2.22-teoremaning isboti">(1) va (3) sistemalar birgalikda bo‘lgani uchun, birgalikdalik mezoniga ko‘ra, bundan (1) sistema $B$ kengaytirilgan matritsasining satr rangi (3) sistema $\bar{B}$ kengaytirilgan matritsasining satr rangiga teng ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Kroneker — Kapelliga ko‘ra: $r(B) = r(A)$ ((I) birgalikda) va $r(\bar B) = r(\bar A)$ ((3) birgalikda); $r(A) = r(\bar A)$ bilan birga $r(B) = r(\bar B)$ ni hosil qilamiz. Birgalikdalik aynan shu yerda kerak. («(1)» — «(I)» o‘rnidagi bosma xato, yuqoriga qarang.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="2.22-teoremaning isboti">Bu ranglarning tengligi asosida $\bar{B}$ matritsaning oxirgi satri $B$ matritsa satrlarining chiziqli kombinatsiyasi ekani haqida xulosa qilamiz, ya’ni $$(\gamma_1, \ldots, \gamma_n, \beta) \in L(B_1, \ldots, B_n).$$</summary>
+      <div class="sent-body">
+        <p>$\bar B$ ning satrlari — $B$ ning satrlari va yana $(\gamma_1, \ldots, \gamma_n, \beta)$ satr; ranglar teng — 1.15-tasdiqqa ko‘ra bu satr — $B$ satrlarining kombinatsiyasi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$L(B_1, \ldots, B_n)$ bosilgan, ammo $B$ ning satrlari tenglamalar qancha bo‘lsa, shuncha — $m$ ta. $L(B_1, \ldots, B_m)$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="2.22-teoremaning isboti">Demak, (II) tenglama (I) sistema tenglamalarining chiziqli kombinatsiyasidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Kengaytirilgan matritsaning satri — bu butun tenglama (koeffitsiyentlar va ozod had), shuning uchun $(\gamma_1, \ldots, \gamma_n, \beta) = \sum\lambda_iB_i$ tengligi «(II) $= \sum\lambda_i \cdot$((I) ning $i$-tenglamasi)» ning o‘zi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="1-mashq"><strong>1.</strong> $A$ — satrlari chiziqli erkli bo‘lgan $n \times m$-matritsa bo‘lsin. $m \geqslant n$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p>E’tibor bering: bu yerda $n$ — satrlar soni, $m$ — ustunlar soni (paragraf matnidagiga nisbatan aksincha).</p>
+        <p><strong>Yechim.</strong> $A_1, \ldots, A_n$ satrlar — $F^m$ dagi vektorlar. Ular chiziqli erkli, demak, o‘zlari o‘z sistemasining bazisini tashkil qiladi va uning rangi $n$ ga teng. 1-§ dagi 1.13-tasdiqqa ko‘ra $m$ o‘lchamli fazo istalgan vektorlar sistemasining rangi $m$ dan katta emas. Shunday qilib, $n \leqslant m$. (Boshqacha: 1.5-natijaga ko‘ra $F^m$ ning istalgan $m + 1$ ta vektori bog‘liq, shuning uchun erkli satrlar ko‘pi bilan $m$ ta.)</p>
+        <p><b>Misol.</b> $\begin{bmatrix}1 &amp; 0 &amp; 2\\ 0 &amp; 1 &amp; 3\end{bmatrix}$: $n = 2$ ta erkli satr, $m = 3 \geqslant 2$. $3 \times 2$-matritsaning esa $F^2$ dagi uchta satri erkli bo‘la olmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="2-mashq"><strong>2.</strong> $m \times n$-matritsaning $r$ rangi $m$ va $n$ dan katta emasligini, ya’ni $r \leqslant \min(m, n)$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni"><p>Ruscha matndagi «Dokajite» («isbotlang») so‘zida «t» harfi ustki chizig‘ining chap yarmi bosilmagan va harf nuqtasiz «ı» ga o‘xshaydi («Dokajiıe»). Bu o‘sha «t»; tarjimada — «isbotlang».</p></div>
+        <p><strong>Yechim.</strong> $r = r(A)$ — $m$ ta satr sistemasining rangi; bazis — qism sistema, shuning uchun unda ko‘pi bilan $m$ ta vektor bor: $r \leqslant m$. Satrlar $F^n$ da yotadi, 1.13-tasdiqqa ko‘ra $r \leqslant n$. Ikkala tengsizlik birgalikda — $r \leqslant \min(m, n)$. (2.9-teoremaga ko‘ra ustun rangi uchun ham xuddi shunday.)</p>
+        <p><b>Misol.</b> $2 \times 5$-matritsaning rangi $2$ dan katta emas, garchi ustunlar beshta bo‘lsa ham; $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ ning rangi $1 &lt; \min(2, 2)$ — tengsizlik qat’iy bo‘lishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="3-mashq"><strong>3.</strong> Matritsaning bitta satrini (ustunini) o‘chirish uning rangini shunda va faqat shunda o‘zgartirmasligini isbotlang, qachonki o‘chirilgan satr (ustun) qolgan satrlar (ustunlar) orqali chiziqli ifodalansa.</summary>
+      <div class="sent-body">
+        <p>Satrlar uchun <strong>yechim</strong>; ustunlar uchun ham xuddi shunday (yoki natijani ${}^tA$ ga va 2.9-teoremani qo‘llash kerak). $\boldsymbol{v}$ — o‘chirilgan satr, $S$ — qolgan satrlar bo‘lsin.</p>
+        <p><b>Yetarlilik.</b> Agar $\boldsymbol{v} \in L(S)$ bo‘lsa, $S$ va $S, \boldsymbol{v}$ sistemalar ekvivalent (birining har bir vektori — ikkinchisi vektorlarining kombinatsiyasi) va 1.12-tasdiqqa ko‘ra ularning ranglari teng.</p>
+        <p><b>Zaruriylik.</b> Agar $S$ va $S, \boldsymbol{v}$ ning ranglari teng bo‘lsa, 1.15-tasdiqqa ko‘ra $\boldsymbol{v}$ — $S$ vektorlarining kombinatsiyasi.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\\ 0 &amp; 1\end{bmatrix}$, rang $2$. Ikkinchi satrni ($= 2\cdot$birinchi) o‘chiramiz — rang $2$; uchinchisini o‘chiramiz — rangi $1$ bo‘lgan $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ qoladi: uchinchi satr qolganlari orqali ifodalanmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="4-mashq"><strong>4.</strong> Matritsaga bitta satr (yoki bitta ustun) qo‘shib yozish matritsa rangini yo o‘zgartirmasligini, yo bittaga oshirishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim</strong> (satr uchun; ustun uchun — transponirlash va 2.9-teorema orqali). $A$ satrlarining rangi $r$ va bazisi $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_r$ bo‘lsin, $\boldsymbol{v}$ satr qo‘shib yozilgan. Rang kamaymaydi (eski sistema — yangisining qism sistemasi, 1.11-tasdiq). Agar $\boldsymbol{v} \in L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_r)$ bo‘lsa, rang o‘zgarmaydi (3-mashq). Aks holda $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_r, \boldsymbol{v}$ sistema chiziqli erkli: trivial bo‘lmagan munosabatda $\boldsymbol{v}$ oldidagi koeffitsiyent nol bo‘la olmas edi ($\boldsymbol{a}_j$ larning erkliligi), u holda esa $\boldsymbol{v}$ satr $\boldsymbol{a}_j$ lar orqali ifodalangan bo‘lardi. Yangi matritsaning har bir satri shu sistema orqali ifodalanadi — bu $r + 1$ ta vektorli bazis. ($r = 0$ bo‘lganda: rang $0$ yoki $1$ bo‘ladi.)</p>
+        <p><b>Misol.</b> $[1\ 2]$ ga (rang $1$) $[2\ 4]$ ni qo‘shib yozamiz — rang $1$; $[0\ 1]$ ni qo‘shib yozamiz — rang $2$. Bitta satr bilan rangni $2$ ga oshirib bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="5-mashq"><strong>5.</strong> Agar $A$ matritsaning rangi unga satrlari soni xuddi shunday bo‘lgan $B$ matritsaning istalgan ustunini qo‘shib yozishdan o‘zgarmasa, u $A$ matritsaga $B$ matritsaning barcha ustunlarini qo‘shib yozishdan ham o‘zgarmasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $B^1, \ldots, B^p$ — $B$ ning ustunlari bo‘lsin. Shartga ko‘ra har bir $j$ uchun $A^1, \ldots, A^n, B^j$ sistemaning rangi $A^1, \ldots, A^n$ ning rangiga teng; 1.15-tasdiqqa ko‘ra $B^j \in L(A^1, \ldots, A^n)$. U holda $A^1, \ldots, A^n, B^1, \ldots, B^p$ sistema $A^1, \ldots, A^n$ sistemaga ekvivalent va 1.12-tasdiqqa ko‘ra ularning ranglari teng.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$ (rang $2$), $B$ ning ustunlari: $(1, 1, 0)$ va $(2, 3, 0)$. Ularning har biri alohida rangni o‘zgartirmaydi, ikkalasi birgalikda ham: rang $2$.</p>
+        <p><b>Bu nima uchun kerak.</b> Umumiy matritsali bir nechta $A\boldsymbol{x} = \boldsymbol{b}_j$ sistemaning birgalikdaligi bir yo‘la shunday tekshiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="6-mashq"><strong>6.</strong> $B$ matritsa $A$ matritsadan satrlar ustidagi maxsus bo‘lmagan chiziqli almashtirishlar zanjiri natijasida hosil bo‘lsin. $A$ matritsaning satrlari chiziqli erkli bo‘ladi shunda va faqat shunda, qachonki $B$ matritsaning satrlari chiziqli erkli bo‘lsa. Shuni isbotlang.</summary>
+      <div class="sent-body">
+        <p>«Maxsus bo‘lmagan» almashtirishlar (1-§, 181-bet) — bular (α) satrni nolmas skalyarga ko‘paytirish va (β) satrga skalyarga ko‘paytirilgan boshqa satrni qo‘shish; maxsusi (γ) — nol satrni chiqarib tashlash yoki kiritish.</p>
+        <p><strong>Yechim.</strong> 1-§ dagi 1.8-teoremaga ko‘ra $B$ ning satrlar sistemasi $A$ ning satrlar sistemasiga ekvivalent va 1.12-tasdiqqa ko‘ra ularning ranglari teng. (α) va (β) almashtirishlar satrlar sonini o‘zgartirmaydi: $A$ va $B$ da $m$ tadan satr bor. Satrlar chiziqli erkli ⇔ rang ularning $m$ soniga teng. Demak, «rang $A = m$» ⇔ «rang $B = m$».</p>
+        <div class="env warn" data-label="Nega «maxsus bo‘lmagan»">
+          <p>(γ) bilan tasdiq yolg‘on: $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$ ning satrlari bog‘liq (nol satr bor), uni chiqarib tashlagandan keyin esa erkli $[1\ 0]$ satr qoladi. Rang saqlanadi, satrlar soni — yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="7-mashq"><strong>7.</strong> $A$ va $B$ — $n$ ta ustunli matritsalar bo‘lsin. $A$ matritsa satrlarining chiziqli qobig‘i $B$ matritsa satrlarining chiziqli qobig‘i bilan ustma-ust tushganda $A$ va $B$ matritsalar satr bo‘yicha ekvivalent ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p>«Satr bo‘yicha ekvivalent» — 3-§ dagi (198-bet) ta’rifga ko‘ra: bir matritsa ikkinchisidan satrlarning (α), (β), (γ) elementar almashtirishlari zanjiri bilan hosil qilinadi. Ikki tomonga isbotlaymiz.</p>
+        <p><strong>Yechim.</strong> <b>Agar matritsalar satr bo‘yicha ekvivalent bo‘lsa,</b> 1.8-teoremaga ko‘ra ular satrlarining sistemalari ekvivalent, 1.6-teoremaga ko‘ra esa ularning chiziqli qobiqlari teng.</p>
+        <p><b>Agar qobiqlar teng bo‘lsa,</b> $A$ dan (satrlari $A_1, \ldots, A_m$) $B$ ga (satrlari $B_1, \ldots, B_p$) zanjir quramiz. (γ): $A$ ga pastdan $p$ ta nol satr qo‘shib yozamiz. (β): har bir $B_j \in L(A_1, \ldots, A_m)$, $B_j = \sum_i\mu_{ji}A_i$; $(m + j)$-nol satrga $\mu_{j1}A_1$, …, $\mu_{jm}A_m$ ni qo‘shib, shu joyda $B_j$ ni hosil qilamiz. Endi har bir $A_i \in L(B_1, \ldots, B_p)$ — $A_i$ dan pastki satrlarning kerakli karralilarini ayirib (β), uni nol satrga aylantiramiz va chiqarib tashlaymiz (γ). $B_1, \ldots, B_p$ satrlar kerakli tartibda qoldi — bu $B$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«… ustma-ust tushganda … satr bo‘yicha ekvivalent» degan ta’riflash «agar» deb o‘qiladi; ma’nosiga ko‘ra (va 2.21-teorema isbotida ham) «shunda va faqat shunda, qachonki» kerak — yuqorida aynan shu isbotlandi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="8-mashq"><strong>8.</strong> $A$ — $m \times n$-matritsa va $B$ — $A$ matritsaga $k$ ta yangi ustun qo‘shib yozish natijasida hosil bo‘ladigan $m \times (n + k)$-matritsa bo‘lsin. Quyidagilarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>Har bir $B_i$ satr — bu $k$ ta yangi koordinata bilan davom ettirilgan $A_i$ satr. Barcha bandlar uchun hal qiluvchi kuzatuv: agar $\sum\lambda_iB_i = \boldsymbol{0}$ bo‘lsa, oxirgi $k$ ta koordinatani tashlab, $\sum\lambda_iA_i = \boldsymbol{0}$ ni hosil qilamiz ($F^{n+k}$ dagi amallar koordinatalar bo‘yicha).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="8-mashq (a)">(a) agar $B$ matritsaning satrlari chiziqli bog‘liq bo‘lsa, $A$ matritsaning satrlari chiziqli bog‘liq;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\sum\lambda_iB_i = \boldsymbol{0}$ bo‘ladigan, hammasi bir vaqtda nol bo‘lmagan $\lambda_1, \ldots, \lambda_m$ bor. Yuqoridagi kuzatuvga ko‘ra o‘sha (hammasi bir vaqtda nol bo‘lmagan) koeffitsiyentlar bilan $\sum\lambda_iA_i = \boldsymbol{0}$ — $A$ ning satrlari bog‘liq.</p>
+        <p><b>Teskarisi noto‘g‘ri:</b> $A = \begin{bmatrix}1\\ 1\end{bmatrix}$ — satrlar bog‘liq, $B = \begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$ da esa — erkli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="8-mashq (b)">(b) agar $A$ matritsaning satrlari chiziqli erkli bo‘lsa, $B$ matritsaning satrlari chiziqli erkli;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bu (a) bandning kontrapozitsiyasi: agar $B$ ning satrlari bog‘liq bo‘lganida, (a) ga ko‘ra $A$ ning satrlari ham bog‘liq bo‘lardi (<a data-lesson="7.2"></a>: $P \Rightarrow Q$ formula $\neg Q \Rightarrow \neg P$ ga teng kuchli).</p>
+        <p><b>Misol.</b> Erkli $[1\ 0]$, $[0\ 1]$ satrlar istalgan ustun qo‘shib yozilgandan keyin ham erkli bo‘lib qoladi: $[1\ 0\ 5]$, $[0\ 1\ 7]$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="8-mashq (c)">(c) $A$ matritsaning rangi $B$ matritsaning rangidan oshmaydi.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Ustunlar orqali: $A$ ning ustunlari — $B$ ustunlarining qism sistemasi, 1.11-tasdiqqa ko‘ra $\rho(A) \leqslant \rho(B)$, 2.9-teoremaga ko‘ra esa bular ranglarning o‘zi. (Satrlar orqali: agar $A_{i_1}, \ldots, A_{i_r}$ satrlar — $A$ satrlarining bazisi bo‘lsa, (b) ga ko‘ra $B_{i_1}, \ldots, B_{i_r}$ satrlar erkli va $r(B) \geqslant r$.)</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ (rang $1$), $B = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 7\end{bmatrix}$ (rang $2$) — bular 2.12-teoremadagi birgalikda bo‘lmagan sistemaning asosiy va kengaytirilgan matritsalari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="9-mashq"><strong>9.</strong> Bir jinsli chiziqli tenglamalar sistemasi asosiy matritsasining rangi o‘zgaruvchilar sonidan bitta kam. Bu sistemaning istalgan ikki yechimi proporsional (ya’ni faqat skalyar ko‘paytuvchi bilan farq qiladi) ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A^1, \ldots, A^n$ ustunlarning rangi $n - 1$ ga teng. O‘zgaruvchilarni $A^1, \ldots, A^{n-1}$ bazis bo‘ladigan qilib qayta raqamlaymiz; u holda $A^n = \mu_1A^1 + \ldots + \mu_{n-1}A^{n-1}$. 2.11-natijaga ko‘ra $\boldsymbol{x}$ vektor — yechim ⇔ $x_1A^1 + \ldots + x_nA^n = \boldsymbol{0}$ ⇔ $\sum_{k&lt;n}(x_k + x_n\mu_k)A^k = \boldsymbol{0}$ ⇔ (bazisning erkliligi) barcha $k &lt; n$ uchun $x_k = -\mu_kx_n$. Demak, istalgan yechim $x_n\boldsymbol{w}$ ko‘rinishga ega, bu yerda $\boldsymbol{w} = (-\mu_1, \ldots, -\mu_{n-1}, 1)$. $\boldsymbol{u} = a\boldsymbol{w}$, $\boldsymbol{v} = b\boldsymbol{w}$ ikki yechim uchun: $a \ne 0$ bo‘lganda $\boldsymbol{v} = \frac{b}{a}\boldsymbol{u}$, $a = 0$ bo‘lganda $\boldsymbol{u} = \boldsymbol{0} = 0 \cdot \boldsymbol{v}$.</p>
+        <p><b>Misol.</b> $x + y + z = 0$, $x - y = 0$ ($n = 3$, rang $2$): barcha yechimlar $t(1, 1, -2)$ — koordinata boshidan o‘tuvchi to‘g‘ri chiziq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="10-mashq"><strong>10.</strong> Bir jinsli chiziqli tenglamalar sistemasining istalgan yechimida $k$-o‘zgaruvchi nolga teng bo‘ladigan shartlarni toping.</summary>
+      <div class="sent-body">
+        <p><strong>Javob.</strong> Teng kuchli shartlar: (1) $A^k$ ustun qolgan ustunlarning chiziqli kombinatsiyasi emas; (2) $k$-ustunni o‘chirish matritsaning rangini (bittaga) kamaytiradi; (3) $\boldsymbol{e}_k = (0, \ldots, 1, \ldots, 0)$ birlik satr $A$ satrlarining chiziqli qobig‘ida yotadi.</p>
+        <p><strong>Yechim.</strong> Agar $x_k \ne 0$ bo‘lgan yechim bo‘lsa, $\sum_jx_jA^j = \boldsymbol{0}$ dan (2.11-natija) $A^k = -x_k^{-1}\sum_{j \ne k}x_jA^j$ — qolganlarining kombinatsiyasi. Aksincha, agar $A^k = \sum_{j \ne k}\mu_jA^j$ bo‘lsa, $x_k = 1$, $x_j = -\mu_j$ li vektor — $x_k \ne 0$ bo‘lgan yechim. Bu (1); (1) ⇔ (2) — 3-mashq. (3) shart: «barcha yechimlarda $x_k = 0$» degani $x_k = 0$ tenglama — sistemaning natijasi; 2.1-tasdiq va 2.20-teoremaga ko‘ra bu ⇔ u tenglamalarning kombinatsiyasi, ya’ni $\boldsymbol{e}_k \in L(A_1, \ldots, A_m)$.</p>
+        <p><b>Misol.</b> $x_1 + x_2 = 0$, $x_3 = 0$: $A^3 = (0, 1)$ $A^1 = A^2 = (1, 0)$ orqali ifodalanmaydi — barcha yechimlarda $x_3 = 0$. $A^1 = A^2$ bo‘lgani uchun esa $x_1$ nolmas bo‘lishi mumkin: $(1, -1, 0)$ yechim.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="11-mashq"><strong>11.</strong> Agar $\mathscr{Q}$ ratsional sonlar maydoni ustidagi chiziqli tenglamalar sistemasi $\mathscr{Q}$ da yechimga ega bo‘lmasa, uning hech bir son maydonida yechimi yo‘qligini isbotlang.</summary>
+      <div class="sent-body">
+        <p>Son maydoni — $\mathbf{C}$ ning qism maydoni; har biri $\mathbf{Q}$ ni o‘z ichiga oladi (<a data-lesson="7.24"></a>), shuning uchun ratsional koeffitsiyentli sistema — uning ustidagi sistema ham.</p>
+        <p><strong>Yechim.</strong> $\mathbf{Q}$ ustida Kroneker — Kapelli teoremasiga ko‘ra: $r(A) &lt; r(B)$. $A_{i_1}, \ldots, A_{i_r}$ — $\mathbf{Q}$ ustida $A$ satrlarining bazisi bo‘lsin. Agar $B$ ning barcha satrlari $B_{i_1}, \ldots, B_{i_r}$ orqali ifodalanganida, $r(B) = r$ bo‘lardi. Demak, $B_j \notin L(B_{i_1}, \ldots, B_{i_r})$ satr bor. Ammo ratsional $\lambda_s$ lar bilan $A_j = \sum_s\lambda_sA_{i_s}$, shuning uchun $B_j - \sum_s\lambda_sB_{i_s} = (0, \ldots, 0, c)$ va $c \ne 0$ (aks holda $B_j$ ifodalangan bo‘lardi). Shunday qilib, $0x_1 + \ldots + 0x_n = c$, $c \ne 0$ tenglama — sistema tenglamalarining ratsional koeffitsiyentli chiziqli kombinatsiyasi. Istalgan $K \supseteq \mathbf{Q}$ son maydoni ustida ham bu kombinatsiya va 2.1-tasdiqqa ko‘ra — natija: $K$ dagi istalgan yechim $0 = c$ ni qanoatlantirgan bo‘lardi. Yechimlar yo‘q.</p>
+        <p><b>Misol.</b> $x + 2y = 3$, $2x + 4y = 7$: $(-2)\cdot$birinchi $+$ ikkinchi kombinatsiya $0 = 1$ ni beradi — $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$ ustida birgalikda emas. $\mathbf{Z}_2$ ustida esa xulosani qo‘llab bo‘lmaydi: bu son maydoni emas (u yerda $2 = 0$ va sistema $x = 1$, $0 = 1$ ga aylanadi — bu ham birgalikda emas, ammo boshqa sababga ko‘ra).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="197" data-role="12-mashq"><strong>12.</strong> Nolmas yechimlarga ega bo‘lgan ($\mathscr{Q}$ ratsional sonlar maydoni ustidagi) bir jinsli (1) chiziqli tenglamalar sistemasi berilgan bo‘lsin. (1) sistema yechimlarining $\mathscr{Q}$ ustidagi istalgan fundamental sistemasi istalgan son maydoni ustida ham fundamental sistemadir.</summary>
+      <div class="sent-body">
+        <p>Yechimlarning fundamental sistemasi (YFS) — bir jinsli sistema barcha yechimlari to‘plamining bazisi; bu tushuncha va «YFS da aynan $n - r$ ta vektor bor» degan fakt — 3-§ dan (<a data-lesson="7.28"></a>). Tasdiq «isbotlang» so‘zisiz berilgan, ammo bu isbotlashga oid mashq.</p>
+        <p><strong>Yechim.</strong> $K$ — son maydoni, $r$ — $A$ matritsaning $\mathbf{Q}$ ustidagi rangi bo‘lsin. (1) Ratsional matritsaning $K$ ustidagi rangi ham o‘sha: Gauss usuli (3-§) $A$ ni ratsional koeffitsiyentli elementar almashtirishlar bilan pog‘onali ko‘rinishga keltiradi; xuddi shu almashtirishlar $K$ ustida ham joiz, pog‘onali matritsaning rangi esa — uning nolmas satrlari soni — maydonga bog‘liq emas. (2) $\boldsymbol{u}_1, \ldots, \boldsymbol{u}_{n-r}$ — $\mathbf{Q}$ ustidagi YFS bo‘lsin. Ular $K$ ustida ham yechimlar. Ular $K$ ustida chiziqli erkli: satrlari $\boldsymbol{u}_j$ bo‘lgan matritsaning $\mathbf{Q}$ ustidagi rangi $n - r$, (1) ga ko‘ra — $K$ ustida ham. (3) $K$ ustida ham YFS $n - r$ ta vektordan iborat, ya’ni $K$ ustidagi barcha yechimlar sistemasining rangi $n - r$ ga teng, va $n - r$ ta erkli yechim — uning bazisi (1-§ dagi 1.14-tasdiq va 1.4-xossa). Demak, $\boldsymbol{u}_1, \ldots, \boldsymbol{u}_{n-r}$ — $K$ ustidagi YFS.</p>
+        <p><b>Misol.</b> $\mathbf{Q}$ ustida $x + y + z = 0$: YFS $(1, -1, 0)$, $(1, 0, -1)$. $\mathbf{C}$ ustida $(i, \sqrt2, -i - \sqrt2) = -\sqrt2\,(1, -1, 0) + (i + \sqrt2)(1, 0, -1)$ yechim — tekshirib ko‘ring: birinchi koordinata $-\sqrt2 + i + \sqrt2 = i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="198" data-role="13-mashq"><strong>13.</strong> $$(1)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = 0 \quad (i = 1, \ldots, m)$$ — ($\mathscr{F}$ maydon ustidagi) bir jinsli chiziqli tenglamalar sistemasi bo‘lsin. $$\beta_1x_1 + \ldots + \beta_nx_n = 0$$ tenglama (1) sistemaning natijasi bo‘ladi shunda va faqat shunda, qachonki u (1) tenglamalarning chiziqli kombinatsiyasi bo‘lsa. Shuni isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «Agar kombinatsiya bo‘lsa, natija bo‘ladi» — 2.1-tasdiq. «Agar natija bo‘lsa, kombinatsiya bo‘ladi» — 2.20-teorema (tenglama bir jinsli, sistema bir jinsli). Birgalikda — «shunda va faqat shunda».</p>
+        <p><b>Misol.</b> $x + y + z = 0$, $z = 0$ uchun: $x + y = 0$ tenglama — natija va kombinatsiya (birinchisi minus ikkinchisi); $x = 0$ tenglama — kombinatsiya emas ($\lambda_1(x + y + z) + \lambda_2z$ da $x$ oldidagi koeffitsiyent $\lambda_1 = 1$ ni, $y$ oldidagisi esa $\lambda_1 = 0$ ni talab qiladi: ziddiyat) va natija ham emas: $(1, -1, 0)$ — sistemaning yechimi, lekin $x = 0$ ning yechimi emas.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Rang — bu nolmas satrlar soni»">
+    <p>Faqat pog‘onali matritsada. $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ da ikkita nolmas satr bor, rang esa $1$.</p>
+  </div>
+  <div class="env warn" data-label="Tenglamani nolga ko‘paytirish">
+    <p>(α) almashtirish $\lambda \ne 0$ skalyarni talab qiladi. $0$ ga ko‘paytirish (yoki tenglamadan uning o‘zini ayirish) tenglamani «yo‘qotadi» va yechimlar to‘plamini kengaytiradi.</p>
+  </div>
+  <div class="env warn" data-label="Noto‘g‘ri birgalikdalik mezoni">
+    <p>Asosiy matritsaning rangi tenglamalar yoki o‘zgaruvchilar soni bilan emas, <em>kengaytirilgan</em> matritsaning rangi bilan solishtiriladi. Rangning tenglamalar soniga tengligi — faqat yetarli shart (2.14-natija).</p>
+  </div>
+  <div class="env warn" data-label="«Bir jinsli sistema birgalikda bo‘lmasligi mumkin»">
+    <p>Hech qachon: nol vektor — har doim yechim. Bir jinsli sistema uchun savol — <em>nolmas</em> yechimlar bormi (ular bor ⇔ $\operatorname{rank}A &lt; n$).</p>
+  </div>
+  <div class="env warn" data-label="«Sistemaning yechimlari qism fazo hosil qiladi»">
+    <p>Faqat bir jinsli sistemada. Bir jinsli bo‘lmaganida — $\boldsymbol{c} + L$ siljitilgan to‘plam: $A\boldsymbol{x} = \boldsymbol{b}$ ning ikki yechimi yig‘indisi $A\boldsymbol{x} = 2\boldsymbol{b}$ ning yechimi.</p>
+  </div>
+  <div class="env warn" data-label="«Istalgan natija — tenglamalar kombinatsiyasi»">
+    <p>Faqat birgalikdagi (xususan, bir jinsli) sistemalar uchun. Birgalikda bo‘lmagan $\{x = 0,\ x = 1\}$ sistemadan $y = 5$ «kelib chiqadi», ammo bu kombinatsiya emas.</p>
+  </div>
+  <div class="env warn" data-label="$A^k$ — daraja emas">
+    <p>Kulikovda yuqori indeks — ustun raqami, quyisi — satr raqami; transponirlash — ${}^tA$ (chap yuqorida).</p>
+  </div>
+  <div class="env warn" data-label="Kitobdagi noaniqliklar">
+    <p>2.9-teorema isbotidagi «1.6-natijaga ko‘ra» havolasi — 1.13-tasdiq kerak; 2.22-teorema isbotida «(4)» o‘rniga «4)», «(I)» o‘rniga «(1)» va $L(B_1, \ldots, B_m)$ o‘rniga $L(B_1, \ldots, B_n)$.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\mathscr{F}$ maydon ustidagi <strong>chiziqli tenglamalar sistemasi</strong> — $m$ ta chiziqli tenglamaning konyunksiyasi; yechim — $F^n$ dan olingan vektor; yechim bo‘lsa, sistema birgalikda. <strong>Natija</strong>: $M_1 \subseteq M_2$; kelib chiqish — oldtartib; <strong>teng kuchlilik</strong>: $M_1 = M_2$ (2.2–2.4-tasdiqlar).</li>
+      <li><strong>Tenglamalarning chiziqli kombinatsiyasi</strong> — har doim natija (2.1-tasdiq). <strong>Elementar almashtirishlar</strong> — (α) $\lambda \ne 0$ ga ko‘paytirish, (β) <em>boshqa</em> tenglamaning karralisini qo‘shish, (γ) $0 = 0$ ni chiqarib tashlash yoki kiritish — teng kuchli sistemani beradi (2.5-teorema, 2.6-, 2.7-natijalar).</li>
+      <li><strong>Matritsa</strong>, $A_i$ satrlar, $A^k$ ustunlar, transponirlangan ${}^tA$; <strong>satr rangi ustun rangiga teng</strong>: $r(A) = \rho(A)$ (2.9-teorema, bir jinsli sistemalar haqidagi 2.8-teorema orqali).</li>
+      <li><strong>Vektor shakl</strong> $x_1A^1 + \ldots + x_nA^n = \boldsymbol{b}$ sistemaga teng kuchli (2.10-teorema); bir jinsli sistema nolmas yechimga ega ⇔ ustunlar bog‘liq (2.11-natija).</li>
+      <li><strong>Kroneker — Kapelli teoremasi</strong>: sistema birgalikda ⇔ $\operatorname{rank}A = \operatorname{rank}B$ ⇔ $\boldsymbol{b} \in L(A^1, \ldots, A^n)$ (2.12-, 2.13-teoremalar); agar $A$ ning rangi tenglamalar soniga teng bo‘lsa, sistema birgalikda (2.14-natija).</li>
+      <li>Birgalikdagi sistemaning <strong>barcha yechimlari</strong> — $\boldsymbol{c} + L$: xususiy yechim plyus assotsiatsiyalangan bir jinsli sistemaning yechimlari (2.15-, 2.16-tasdiqlar, 2.17-teorema); yechim yagona ⇔ bir jinslisida faqat nol yechim bor (2.18-natija).</li>
+      <li>Bir jinsli yoki birgalikdagi sistemaning <strong>natijalari</strong> — aynan uning tenglamalarining chiziqli kombinatsiyalari (2.20-, 2.22-teoremalar); bir jinsli sistemalar teng kuchli ⇔ ularning matritsalari satr bo‘yicha ekvivalent (2.21-teorema).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi almashtirish sistemaning elementar almashtirishi EMAS?", "options": ["tenglamani $-3$ ga ko‘paytirish", "birinchi tenglamaga $0{,}5$ ga ko‘paytirilgan ikkinchisini qo‘shish", "tenglamani $0$ ga ko‘paytirish", "$0x_1 + 0x_2 = 0$ tenglamani olib tashlash"], "answer": 2, "explain": "(α) da skalyar nolmas bo‘lishi kerak: $0$ ga ko‘paytirilgandan keyin tenglama $0 = 0$ ga aylanadi va yechimlar o‘zgarishi mumkin."},
+      {"q": "$x + 2y = 3$, $2x + 4y = c$ sistema qachon birgalikda?", "options": ["istalgan $c$ da", "faqat $c = 6$ da", "faqat $c = 7$ da", "hech qanday $c$ da"], "answer": 1, "explain": "$\\operatorname{rank}A = 1$; $\\operatorname{rank}B = 1$ faqat $(2, 4, c)$ satr $(1, 2, 3)$ satrga proporsional bo‘lganda, ya’ni $c = 6$ da (Kroneker — Kapelli teoremasi)."},
+      {"q": "$\\begin{bmatrix}1 & 2 & 3\\\\ 2 & 4 & 6\\\\ 1 & 0 & 1\\end{bmatrix}$ matritsaning rangi nechaga teng?", "options": ["$1$", "$2$", "$3$", "satr rangi $2$, ustun rangi $3$"], "answer": 1, "explain": "Ikkinchi satr — birinchisining ikkilangani, birinchi va uchinchi satrlar erkli. Ustun rangi ham o‘sha: $A^3 = A^1 + A^2$ (2.9-teorema)."},
+      {"q": "Birgalikda bo‘lmagan $x = 0$, $x = 1$ sistemadan (o‘zgaruvchilar $x, y$) $y = 5$ tenglama kelib chiqadi. Nega bu 2.22-teoremaga zid emas?", "options": ["$y = 5$ — tenglamalarning chiziqli kombinatsiyasi", "2.22-teorema sistemaning birgalikda bo‘lishini talab qiladi", "$y = 5$ natija emas", "2.22-teorema faqat bir jinsli sistemalar uchun"], "answer": 1, "explain": "Birgalikda bo‘lmagan sistemaning natijasi — istalgan tenglama (bo‘sh rost), ammo uning tenglamalari kombinatsiyalarida $y$ yo‘q. 2.22-teorema birgalikdagi sistemalar haqida."},
+      {"q": "$\\boldsymbol{c} = (1, 1, 1)$ — $x + y + z = 3$ ning yechimi. Barcha yechimlar qaysi to‘plam?", "options": ["$\\{(1, 1, 1)\\}$", "$\\{(1 + a, 1 + b, 1 - a - b) \\mid a, b \\in \\mathbf{R}\\}$", "$\\{(a, b, -a - b)\\}$", "$\\mathbf{R}^3$"], "answer": 1, "explain": "2.17-teorema: $\\boldsymbol{c} + L$, bu yerda $L = \\{(a, b, -a - b)\\}$ — $x + y + z = 0$ ning yechimlari. c) variant — bu $L$ ning o‘zi."},
+      {"q": "Matritsasining rangi $r$ bo‘lgan $n$ ta o‘zgaruvchili bir jinsli sistema nolmas yechimga ega bo‘lishi uchun qaysi shart zarur va yetarli?", "options": ["$r = n$", "$r &lt; n$", "$r &lt; m$", "har doim"], "answer": 1, "explain": "2.11-natijaga ko‘ra nolmas yechim — $n$ ta ustun orasidagi trivial bo‘lmagan munosabat; u bor ⇔ ustunlar bog‘liq ⇔ $\\rho(A) &lt; n$."},
+      {"q": "$5$ ta o‘zgaruvchili $3$ ta tenglama sistemasi asosiy matritsasining rangi $3$ ga teng. Nima deyish mumkin?", "options": ["sistema birgalikda emas", "sistema birgalikda", "yechim yagona", "hech narsa"], "answer": 1, "explain": "2.14-natija: rang tenglamalar soniga teng — sistema birgalikda. Yechim yagona emas: bir jinsli sistemaning nolmas yechimlari bor ($3 &lt; 5$)."},
+      {"q": "Kitobda 2.9-teorema isbotida qanday xato bor?", "options": ["1.13-tasdiq o‘rniga «1.6-natijaga ko‘ra» havolasi", "$\\rho({}^tA) = r(A)$ noto‘g‘ri", "nol matritsa holi tushirib qoldirilgan", "xatolar yo‘q"], "answer": 0, "explain": "1-§ da 1.6-natija yo‘q (u yerda chiziqli qobiqlar haqidagi 1.6-teorema); kerakli «$r$ o‘lchamli fazo vektorlar sistemasining rangi $r$ dan katta emas» tasdig‘i — 1.13-tasdiq."},
+      {"q": "$x_1, \\ldots, x_n$ o‘zgaruvchili ikki birgalikdagi sistema teng kuchli. Assotsiatsiyalangan bir jinsli sistemalar uchun nima to‘g‘ri?", "options": ["ular teng kuchli", "ular birgalikda emas", "ularning ranglari har xil", "aniq hech narsa deyish mumkin emas"], "answer": 0, "explain": "2.19-natija: $M = \\boldsymbol{c} + L_1 = \\boldsymbol{c} + L_2$, bundan $L_1 = L_2$. Birgalikdalik bo‘lmasa, noto‘g‘ri."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

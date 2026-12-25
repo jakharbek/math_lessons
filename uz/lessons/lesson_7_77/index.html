@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.77">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.77 Uchinchi va to‘rtinchi darajali tenglamalar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n oltinchi bobining 3-§ «Uchinchi va to‘rtinchi darajali tenglamalar» paragrafi jumlama-jumla: x = u + v o‘rniga qo‘yish, hal qiluvchi tenglama, Kardano formulasi, Δ = q²/4 + p³/27 ishorasi bo‘yicha haqiqiy ildizlar soni, keltirilmaydigan hol, Ferrari usuli va barcha mashqlarning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_77/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Kvadrat tenglamani hammaga ma’lum formula yechadi. Uchinchi darajali tenglama uchun ham shunday formula bormi? Ha: XVI asrda uni italyan matematiklari topgan (del Ferro, Tartalya; Kardano e’lon qilgan), Kardanoning shogirdi Ferrari esa to‘rtinchi darajali tenglamani uchinchi darajali tenglamaga keltirgan. Bu paragrafda Kulikov ikkala qurilmani ham keltirib chiqaradi. $x^3 + px + q = 0$ kubik tenglama uchun $x = u + v$ o‘rniga qo‘yish bitta tenglamani $u^3$ va $v^3$ ga nisbatan sistemaga aylantiradi, bu sonlar esa oddiy kvadrat tenglamaning ildizlaridir. Natijada <span class="term">Kardano formulasi</span> (Cardano formula) hosil bo‘ladi. $\Delta = \frac{q^2}{4} + \frac{p^3}{27}$ sonning ishorasi haqiqiy koeffitsiyentli tenglama nechta haqiqiy ildizga ega ekanini darhol aytadi. Eng ajablanarlisi $\Delta &lt; 0$ bo‘lganda yuz beradi: uchala ildiz ham haqiqiy, formula esa mavhum sonlar orqali o‘tadi. Kompleks sonlar shu tariqa ilk bor shunchaki «g‘alati» emas, balki zarur bo‘lib qoldi. To‘rtinchi darajali tenglama uchun <span class="term">Ferrari usuli</span> (Ferrari’s method) ikkala tomonni to‘la kvadratgacha to‘ldiradi, buning uchun esa yordamchi kubik tenglamaning — <span class="term">rezolventaning</span> (resolvent) — ildizi kerak bo‘ladi.</p>
+  <p>Oldingi darslarga tayanamiz: kompleks sonlar, qo‘shmasiga o‘tish, modul — <a data-lesson="7.24"></a>; trigonometrik shakl, kompleks sondan olingan $n$-darajali ildizlar va birning ildizlari — <a data-lesson="7.25"></a>; polinomlar halqasi, Bezu teoremasi, ildizlar va ularning karraliligi — <a data-lesson="7.68"></a>, <a data-lesson="7.69"></a>, <a data-lesson="7.70"></a>; Viyet formulalari — <a data-lesson="7.73"></a>; algebraning asosiy teoremasi — <a data-lesson="7.75"></a>; haqiqiy koeffitsiyentli polinomning mavhum ildizlari qo‘shma juftlar bo‘lib kelishi — <a data-lesson="7.76"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>sonli hisoblash kutubxonalari</strong>: kompyuter grafikasida (nurning kubik egri chiziq yoki sirt bilan kesishishi, Bezye egri chizig‘igacha masofa) uchinchi va to‘rtinchi darajali tenglamalar «yopiq shaklda» — Kardano va Ferrari formulalari bo‘yicha, iteratsiyalarsiz — yechiladi; <code>numpy.roots</code> esa xuddi shuni yo‘ldosh matritsaning xos qiymatlari orqali bajaradi;</li>
+    <li><strong>kompyuter algebrasi</strong>: <code>sympy.roots(x**3 + x + 1)</code> ildizlarni radikallarda beradi — o‘sha Kardano formulasi bo‘yicha (<code>x**3 + 6*x - 20</code> uchun esa sympy $2$ ratsional ildizni darhol topadi va $2$, $-1 \pm 3i$ deb javob beradi); $5$ va undan yuqori daraja uchun umumiy holda bunday formula yo‘q (Abel — Ruffini teoremasi), umumiy holda ildizlar sonli usullar bilan izlanishining sababi ham shu;</li>
+    <li><strong>optimallashtirish</strong>: to‘rtinchi darajali ko‘phadning (masalan, $w^4$ hadli yo‘qotish funksiyasining) kritik nuqtalari — $L'(w) = 0$ kubik tenglamaning ildizlari; $\Delta$ ning ishorasi funksiyada bitta minimum bormi yoki ikkita minimum va bitta maksimum bormi — darhol aytadi;</li>
+    <li><strong>hisoblashlarning turg‘unligi</strong>: «keltirilmaydigan hol»da ($\Delta &lt; 0$) Kardano formulasi haqiqiy sonlar doirasida ishlamaydi, kompleks kub ildizlar yoki trigonometrik shakl kerak — «aniq formula» har doim ham eng yaxshi algoritm bo‘lavermasligiga yaxshi misol.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n oltinchi bobi «Kompleks sonlar maydoni va haqiqiy sonlar maydoni ustidagi polinomlar»ning 3-§ «Uchinchi va to‘rtinchi darajali tenglamalar» paragrafi bo‘yicha boradi, 515–521-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar va bosma nuqsonlari qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikkita interaktiv rasm $x^3 + px + q$ grafigini, $\Delta$ ishorasini va Kardano formulasi bo‘yicha ildizlarni (1-rasm) hamda Ferrari usulini qadamma-qadam (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathbf{C}$ (yarim qalin tik harf) — kompleks sonlar to‘plami. Bu paragrafda (1), (2), … formula raqamlari bir necha marta boshidan boshlanadi: Kardano formulasini keltirib chiqarishda, 3.1-teorema isbotida, 3.3-teoremada va uning uchinchi holida, Ferrari usulida. Shuning uchun «(1)» deyarli hamma joyda $x^3 + px + q = 0$ tenglamaning o‘zi, lekin 3.3-teorema isbotining uchinchi holida (1)–(7) — yangi formulalar. (I), (II) rim raqamlari va (*) yulduzcha — 3.1-teorema va 3.2-natija formulalari, keyin ularga havola qilinadi. $\varepsilon$ — birning uchinchi darajali mavhum ildizi ($\varepsilon^3 = 1$, $\varepsilon \neq 1$), $\bar{u}$ — $u$ ga qo‘shma son. $(z_1)^{1/3}$ yozuv — $z_1$ haqiqiy sondan olingan haqiqiy kub ildiz.</p>
+  </div>
+</section>
+
+<section id="cubic">
+  <h2>Uchinchi darajali tenglamalar</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. UCHINCHI VA TO‘RTINCHI DARAJALI TENGLAMALAR</p>
+    <p class="reader-h">Uchinchi darajali tenglamalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515" data-role="Ta’rif (to‘liqsiz kubik tenglama)">$$\text{(1)}\quad x^3 + px + q = 0 \qquad (p,\ q \in \mathbf{C})$$ tenglama <em>to‘liqsiz kubik tenglama</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Kubik» — eng yuqori daraja $3$, $x^3$ oldidagi koeffitsiyent $1$ ga teng.</li>
+          <li>«To‘liqsiz» — $x^2$ li had yo‘q: uning koeffitsiyenti nolga teng. Faqat $x^3$, birinchi darajali $px$ had va $q$ ozod had bor.</li>
+          <li>$p$, $q$ — istalgan kompleks sonlar (jumladan, nollar ham). $\mathbf{C}$ harfi — kompleks sonlar to‘plami (<a data-lesson="7.24"></a>).</li>
+        </ul>
+        <p>Nega faqat shunday tenglamalarni o‘rganish yetarli? Istalgan $x^3 + ax^2 + bx + c = 0$ tenglama $x = t - \frac{a}{3}$ o‘rniga qo‘yish yordamida to‘liqsiz tenglamaga keltiriladi: $(t - \frac{a}{3})^3 = t^3 - at^2 + \ldots$ ni yoyganda $-at^2$ had $a\,(t - \frac{a}{3})^2 = at^2 - \ldots$ bilan qisqaradi. $a_0 \neq 0$ bo‘lgan $a_0x^3 + \ldots = 0$ tenglamani esa $a_0$ ga bo‘lamiz. Misol: $x^3 + 3x^2 - 4 = 0$, $x = t - 1$: $(t - 1)^3 + 3(t - 1)^2 - 4 = t^3 - 3t - 2$. $t = 2$, $t = -1$ (ikki karrali) ildizlar $x = 1$, $x = -2$ (ikki karrali) ni beradi; haqiqatan ham, $x^3 + 3x^2 - 4 = (x - 1)(x + 2)^2$.</p>
+        <p>Misollar: (a) $x^3 + 6x - 20 = 0$ ($p = 6$, $q = -20$) va $x^3 - 7x + 6 = 0$ ($p = -7$, $q = 6$); (b) hayotdan — qirrasi $x$ bo‘lgan kub hajmining $p\,x$ «plastina» hajmiga orttirilgani berilgan $-q$ songa teng bo‘lishi kerak: $x^3 + px = -q$ — Tartalya va Kardano «kub va narsalar songa teng» masalasini aynan shu shaklda yozishgan; (c) mashinaviy o‘qitishda — $L(w) = \frac{w^4}{4} + \frac{p\,w^2}{2} + qw$ ning minimum nuqtasi $L'(w) = w^3 + pw + q = 0$ ni qanoatlantiradi.</p>
+        <p><strong>Kontrmisollar.</strong> $x^3 + x^2 + 1 = 0$ — kubik, lekin to‘liqsiz emas ($x^2$ bor). $2x^3 + 6x - 4 = 0$ — shakli bo‘yicha mos emas ($x^3$ oldidagi koeffitsiyent $1$ emas), garchi $2$ ga bo‘lingandan keyin to‘liqsiz bo‘lsa ham. $x^2 + px + q = 0$ — umuman kubik emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">(1) tenglamada $x = u + v$ deb olamiz, ya’ni bitta o‘zgaruvchi o‘rniga ikkita o‘zgaruvchi kiritamiz.</summary>
+      <div class="sent-body">
+        <p>Keltirib chiqarishning bosh g‘oyasi. Noma’lumlar ikkita bo‘ladi, tenglama esa bitta, shuning uchun bizda <em>erkinlik</em> paydo bo‘ladi: $u$ va $v$ ga o‘zimizga qulay yana bitta shart qo‘yish mumkin. Matematikada ko‘pincha shunday qilinadi: noma’lumlar soni oshiriladi, keyin ular orasidagi masalani soddalashtiradigan bog‘lanish tanlanadi.</p>
+        <p>Hayotdan misol: $x$ yig‘indini ikki qo‘shiluvchiga cheksiz ko‘p usulda ajratish mumkin ($10 = 3 + 7 = 4 + 6 = \ldots$); «qulay» ajratishni tanlaganda hech narsa yo‘qotmaymiz. Dasturlashda o‘xshash usul — o‘zgaruvchini almashtirish (reparametrization): optimallashtirish qulay bo‘lishi uchun $w$ o‘rniga $w = u + v$ ni o‘qitish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">Quyidagini hosil qilamiz: $$(u + v)^3 + p\,(u + v) + q = 0,$$ yoki $$\text{(2)}\quad u^3 + v^3 + q + (3uv + p)(u + v) = 0.$$</summary>
+      <div class="sent-body">
+        <p>$x = u + v$ ni o‘rniga qo‘ydik va yig‘indining kubini yoydik: $(u + v)^3 = u^3 + 3u^2v + 3uv^2 + v^3 = u^3 + v^3 + 3uv\,(u + v)$. $3uv\,(u + v)$ va $p\,(u + v)$ qo‘shiluvchilar umumiy $u + v$ ko‘paytuvchiga ega, ularni birlashtirdik: $(3uv + p)(u + v)$. Ikki yozuvning tengligi qavslarni ochish bilan tekshirilgan (sympy: ayirma $0$ ga teng).</p>
+        <p>Misol: $u = 1$, $v = 2$, $p = -7$, $q = 6$: $(1 + 2)^3 - 7\cdot 3 + 6 = 27 - 21 + 6 = 12$ va $1 + 8 + 6 + (6 - 7)\cdot 3 = 15 - 3 = 12$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">$3uv + p = 0$ shart, ya’ni $uv = -p/3$ shart bajarilishini talab qilamiz.</summary>
+      <div class="sent-body">
+        <p><a href="#s2">№&nbsp;2</a> dagi erkinlikdan foydalanamiz: $u$ va $v$ ni (2) dagi $(3uv + p)$ qavs nolga aylanadigan qilib tanlaymiz. Shunda $(u + v)$ ga ko‘paytirilgan noqulay qo‘shiluvchi yo‘qoladi va (2) da faqat $u^3 + v^3 + q = 0$ qoladi — $u$ va $v$ faqat kub ko‘rinishida qatnashadigan tenglama.</p>
+        <p>Misol: $x^3 + 6x - 20 = 0$ uchun shart $uv = -6/3 = -2$; $x^3 - 7x + 6 = 0$ uchun shart $uv = 7/3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">Bu shart bajarilganda $u$ va $v$ sonlar quyidagi sistemani qanoatlantiradi: $$\text{(3)}\quad u^3 + v^3 = -q,\quad uv = -p/3.$$</summary>
+      <div class="sent-body">
+        <p>Birinchi tenglama — bu $3uv + p = 0$ bo‘lgandagi (2); ikkinchisi — qo‘yilgan shartning o‘zi. (3) sistema — eng muhimi: keyinroq (3) ning yechimlari (1) ning barcha ildizlarini berishi isbotlanadi.</p>
+        <p>Misol: $x^3 + 6x - 20 = 0$ uchun sistema $u^3 + v^3 = 20$, $uv = -2$. $u = 1 + \sqrt{3}$, $v = 1 - \sqrt{3}$ mos keladi: $uv = 1 - 3 = -2$, $u^3 = 10 + 6\sqrt{3}$, $v^3 = 10 - 6\sqrt{3}$, yig‘indisi $20$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">(3), (2) va (1) asosida quyidagi xulosaga kelamiz: agar $(u, v)$ juft (3) sistemaning yechimi bo‘lsa, u holda $u + v$ yig‘indi (1) tenglamaning yechimi bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Zanjir: (3) dan $3uv + p = 0$ va $u^3 + v^3 + q = 0$, demak, (2) ning chap tomoni $0 + 0\cdot(u + v) = 0$ ga teng; (2) ning chap tomoni esa — aynan $(u + v)^3 + p\,(u + v) + q$, ya’ni $x = u + v$ bo‘lgandagi (1) ning chap tomoni. Demak, $x = u + v$ — (1) ning ildizi.</p>
+        <p>Misol: <a href="#s5">№&nbsp;5</a> jumla tahlilidagi $u = 1 + \sqrt{3}$, $v = 1 - \sqrt{3}$ sonlar $x = 2$ ni beradi va $8 + 12 - 20 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">Teskari tasdiq ham to‘g‘ri ekanini ko‘rsatamiz: agar $x$ soni (1) tenglamaning ildizi bo‘lsa, u holda (3) sistemaning shunday $(u, v)$ yechimi mavjudki, $x = u + v$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Teskari tasdiq ildizlarni <em>yo‘qotib qo‘ymaslik</em> uchun kerak: usiz biz faqat $u + v$ yig‘indilar ildiz ekanini bilgan bo‘lardik, lekin <em>barcha</em> ildizlar shu yo‘l bilan hosil bo‘lishini bilmasdik. To‘g‘ri va teskari tasdiqlar birgalikda: (1) ning ildizlari to‘plami (3) ning yechimlari bo‘yicha olingan $u + v$ yig‘indilar to‘plami bilan ustma-ust tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">Haqiqatan ham, $x$ — (1) tenglamaning ildizi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Teskari tasdiq isbotining boshlanishi: ixtiyoriy $x$ ildizni tayinlaymiz (u algebraning asosiy teoremasiga ko‘ra mavjud, <a data-lesson="7.75"></a>, lekin bu yerda bu muhim emas — mulohaza berilgan istalgan ildiz uchun yuritiladi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">Quyidagi tenglamani qaraymiz: $$y^2 - xy - p/3 = 0.$$</summary>
+      <div class="sent-body">
+        <p>Bu yerda $x$ — endi ma’lum son ((1) ning ildizi), noma’lum esa — $y$. Tenglama shunday tanlanganki, Viyet formulalariga ko‘ra ildizlarining yig‘indisi $x$, ko‘paytmasi esa $-p/3$ bo‘ladi: $y^2 + By + C = 0$ uchun ildizlar yig‘indisi $-B$, ko‘paytmasi $C$ (<a data-lesson="7.73"></a>).</p>
+        <p>Misol: $p = -7$, $x = 2$: $y^2 - 2y + 7/3 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">$u$, $v$ — uning kompleks ildizlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\mathbf{C}$ ustidagi kvadrat tenglama karraliligi bilan hisoblaganda doim ikkita ildizga ega (diskriminantdan $\mathbf{C}$ da ildiz chiqarish mumkin, <a data-lesson="7.25"></a>). Shuning uchun $u$, $v$ mavjud, lekin $x$ va $p$ haqiqiy bo‘lgan taqdirda ham ular mavhum bo‘lishi mumkin.</p>
+        <p>Misol: $y^2 - 2y + 7/3 = 0$ ning ildizlari $u, v = 1 \pm \frac{2}{\sqrt{3}}\,i$ — mavhum, garchi $x = 2$ haqiqiy bo‘lsa ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">U holda Viyet formulalariga ko‘ra $$x = u + v,\quad uv = -p/3.$$</summary>
+      <div class="sent-body">
+        <p>$y^2 - xy - p/3 = (y - u)(y - v)$ uchun Viyet formulalari: koeffitsiyentlarni taqqoslasak, $-(u + v) = -x$ va $uv = -p/3$.</p>
+        <p>Misolda tekshirish: $(1 + \frac{2}{\sqrt{3}}i) + (1 - \frac{2}{\sqrt{3}}i) = 2$, $(1 + \frac{2}{\sqrt{3}}i)(1 - \frac{2}{\sqrt{3}}i) = 1 + \frac{4}{3} = \frac{7}{3} = -\frac{-7}{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">$x$ soni (1) tenglamaning ildizi bo‘lgani uchun $(u, v)$ juft (2) ning yechimi va, demak, (3) sistemaning yechimidir.</summary>
+      <div class="sent-body">
+        <p>(2) ning chap tomoni $x = u + v$ bo‘lgandagi (1) ning chap tomoniga, ya’ni $0$ ga teng. $3uv + p = 0$ bo‘lgani uchun (2) dan $u^3 + v^3 + q = 0$ qoladi — bu (3) ning birinchi tenglamasi; (3) ning ikkinchi tenglamasi esa bizda allaqachon bor. Teskari tasdiq isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515">Shunday qilib, (3) sistemaning yechimlarini bilgan holda (1) tenglamaning barcha ildizlarini topish mumkin.</summary>
+      <div class="sent-body">
+        <p>To‘g‘ri (<a href="#s6">№&nbsp;6</a>) va teskari (<a href="#s7">№&nbsp;7</a>–<a href="#s12">№&nbsp;12</a>) tasdiqlarning yakuni: «kubik tenglamani yechish» masalasi «(3) sistemani yechish» masalasiga keltirildi. Endi sistemani yechamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="515–516">Ravshanki, $$\text{(4)}\quad u^3 + v^3 = -q,\quad u^3v^3 = -p^3/27,$$ tenglamalar sistemasi (3) sistemaning natijasidir.</summary>
+      <div class="sent-body">
+        <p>(4) ning ikkinchi tenglamasi $uv = -p/3$ ni kubga oshirish bilan hosil qilingan: $u^3v^3 = -p^3/27$. «Natija» degani: (3) ning har qanday yechimi — (4) ning yechimi. Teskarisi noto‘g‘ri: $u^3v^3 = -p^3/27$ dan faqat $uv$ — $-p^3/27$ dan olingan <em>uchta kub ildizdan biri</em> ekani, ya’ni $uv = -\frac{p}{3}$, $-\frac{p}{3}\varepsilon$ yoki $-\frac{p}{3}\varepsilon^2$ ekani kelib chiqadi. Shuning uchun keyin (4) ning yechimlari orasidan (3) ning yechimlarini ajratib olishga to‘g‘ri keladi.</p>
+        <p>Foydasi: (4) da noma’lumlar faqat $u^3$ va $v^3$ ko‘rinishida qatnashadi — ularning yig‘indisi va ko‘paytmasi ma’lum.</p>
+        <p>Misol: $p = -3$, $q = -2$ bo‘lganda $u = 1$, $v = \varepsilon$ ($u^3 + v^3 = 2 = -q$): $uv = \varepsilon \neq 1 = -p/3$, lekin $u^3v^3 = 1 = -(-3)^3/27$ — bu (4) ning (3) ga yechim bo‘lmagan yechimi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">$u$, $v$ sonlar (4) ni shunda va faqat shunda qanoatlantiradi, qachonki $u^3$, $v^3$ sonlar quyidagi kvadrat tenglamaning ildizlari bo‘lsa: $$\text{(5)}\quad z^2 + qz - p^3/27 = 0.$$</summary>
+      <div class="sent-body">
+        <p>Bu Viyet teoremasi va unga teskari teorema: $z_1$, $z_2$ sonlar shunda va faqat shunda $z^2 + qz - p^3/27 = (z - z_1)(z - z_2)$ ning ildizlari bo‘ladi, qachonki $z_1 + z_2 = -q$ va $z_1z_2 = -p^3/27$ bo‘lsa (koeffitsiyentlarni taqqoslash). Bu yerda $z_1 = u^3$, $z_2 = v^3$. «Ildizlari bo‘lsa» karralilik bilan tushuniladi: $u^3 = v^3$ bo‘lganda bu ikki karrali ildiz.</p>
+        <p>Misol: $x^3 + 6x - 20 = 0$: $z^2 - 20z - 8 = 0$; $z = 10 \pm \sqrt{108} = 10 \pm 6\sqrt{3}$ — bular aynan <a href="#s5">№&nbsp;5</a> jumla tahlilidagi $u^3$ va $v^3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516" data-role="Ta’rif (hal qiluvchi tenglama)">Bu tenglama (1) <em>tenglama uchun hal qiluvchi tenglama</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Bu tenglama» — koeffitsiyentlari $p$ va $q$ bo‘yicha tuzilgan (5) $z^2 + qz - p^3/27 = 0$ kvadrat tenglama. «Hal qiluvchi» — chunki uni yechib, kubik tenglamani «hal qilamiz» (yechamiz): uning ildizlari — $u^3$, $v^3$ kublar. Boshqa kitoblarda u kubik tenglamaning <span class="term">kvadrat rezolventasi</span> (resolvent) deb ataladi.</p>
+        <p>Misollar: (a) $x^3 - 3x + 2 = 0$ uchun hal qiluvchi tenglama $z^2 + 2z + 1 = 0$ (ildizi $z = -1$, ikki karrali); $x^3 - 7x + 6 = 0$ uchun — $z^2 + 6z + \frac{343}{27} = 0$; (b) hayotdan — «yordamchi masala»: ikki sonni yig‘indisi va ko‘paytmasi bo‘yicha topish uchun kvadrat tenglama yechiladi, bu yerda esa o‘sha sonlar — kublar; (c) dasturlashda — masalani soddaroq masalaga keltirish (reduction): <code>solve_cubic</code> funksiya $z^2 + qz - p^3/27$ uchun <code>solve_quadratic</code> ni chaqiradi, keyin kub ildizlarni chiqaradi.</p>
+        <p><strong>Kontrmisol.</strong> <a href="#s9">№&nbsp;9</a> jumladagi $y^2 - xy - p/3 = 0$ tenglama — hal qiluvchi emas: unda noma’lum $x$ ildiz qatnashadi, uni koeffitsiyentlar bo‘yicha oldindan tuzib bo‘lmaydi. $z^2 - qz - p^3/27 = 0$ ham hal qiluvchi emas ($q$ oldidagi ishora boshqa): uning ildizlari — $-u^3$, $-v^3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">Uning diskriminantini $\Delta$ bilan belgilaymiz: $$\Delta = \frac{q^2}{4} + \frac{p^3}{27}.$$</summary>
+      <div class="sent-body">
+        <p>$z^2 + Bz + C = 0$ keltirilgan kvadrat tenglama uchun ildizlar $z = -\frac{B}{2} \pm \sqrt{\frac{B^2}{4} - C}$. Bu yerda $B = q$, $C = -p^3/27$ va ildiz ostida $\frac{q^2}{4} + \frac{p^3}{27} = \Delta$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>(5) tenglamaning odatdagi diskriminanti — $B^2 - 4C = q^2 + \frac{4p^3}{27} = 4\Delta$. Kulikov uning choragini diskriminant deb ataydi — bu ildizlarning «koeffitsiyent yarmi orqali» yozilgan formulasi uchun «diskriminant». $\Delta$ va $4\Delta$ ning ishorasi bir xil, keyin esa faqat ishora muhim. Yana bir yaqin son — kubik tenglamaning o‘zining diskriminanti $-4p^3 - 27q^2 = -108\Delta$ (3-mashq).</p>
+        </div>
+        <p>Misollar (hisoblab tekshirilgan): $x^3 + 6x - 20$: $\Delta = 100 + 8 = 108$; $x^3 - 3x + 2$: $\Delta = 1 - 1 = 0$; $x^3 - 7x + 6$: $\Delta = 9 - \frac{343}{27} = -\frac{100}{27}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">(5) tenglamaning $z_1$, $z_2$ ildizlari quyidagi formulalar bilan ifodalanadi: $$\text{(6)}\quad z_1 = u^3 = -q/2 + \sqrt{\Delta},\quad z_2 = v^3 = -q/2 - \sqrt{\Delta}.$$</summary>
+      <div class="sent-body">
+        <p>Kvadrat tenglama ildizlari formulasi. $\sqrt{\Delta}$ — $\Delta$ dan $\mathbf{C}$ da olingan kvadrat ildizning ikki qiymatidan biri (istalgani); ikkinchi qiymat faqat $z_1$ va $z_2$ ning o‘rnini almashtiradi. $z_1 = u^3$, $z_2 = v^3$ yozuvning ma’nosi: $u$ ni $z_1$ dan, $v$ ni esa $z_2$ dan olingan kub ildiz sifatida izlaymiz.</p>
+        <p>Bundan klassik <strong>Kardano formulasi</strong> kelib chiqadi:</p>
+        <div class="eq nonum plain">$$x = \sqrt[3]{-\frac{q}{2} + \sqrt{\Delta}} + \sqrt[3]{-\frac{q}{2} - \sqrt{\Delta}},$$</div>
+        <p>bunda kub ildizlar moslashtirib olinadi: ularning ko‘paytmasi $-p/3$ bo‘lishi kerak.</p>
+        <p>Misol: $x^3 + 6x - 20$: $z_{1,2} = 10 \pm 6\sqrt{3}$, $u = 1 + \sqrt{3}$, $v = 1 - \sqrt{3}$, $x = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">Bundan (4) sistemaning to‘qqizta yechimini topamiz.</summary>
+      <div class="sent-body">
+        <p>Nolmas kompleks sonning roppa-rosa uchta kub ildizi bor (<a data-lesson="7.25"></a>): agar $u$ — ulardan biri bo‘lsa, qolganlari $u\varepsilon$, $u\varepsilon^2$. $u$ ning uchta qiymati ($u^3 = z_1$) va $v$ ning uchta qiymati ($v^3 = z_2$) $3 \cdot 3 = 9$ ta $(u, v)$ juftni beradi.</p>
+        <div class="env note" data-label="Izoh">
+          <p>«To‘qqizta» — $z_1 \neq 0$ va $z_2 \neq 0$ bo‘lganda hamda (6) dagi $u^3 = z_1$, $v^3 = z_2$ kelishuvi bilan. Agar $z_1 = 0$ bo‘lsa, $u$ ning qiymati bitta ($u = 0$) va juftlar kamroq bo‘ladi. Agar $u^3 = z_2$, $v^3 = z_1$ ga ham yo‘l qo‘yilsa, $z_1 \neq z_2$ bo‘lganda (4) ning yana to‘qqizta yechimi paydo bo‘ladi: ular $u \leftrightarrow v$ o‘rin almashtirish bilan hosil bo‘ladi va o‘sha $u + v$ yig‘indilarni beradi. Ildizlarni keltirib chiqarish uchun bu ahamiyatsiz.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">(4) sistemaning ular orasidagi faqat $uv = -p/3$ shartni qanoatlantiradigan $(u, v)$ yechimlarini ajratib olib, (3) sistemaning barcha yechimlarini hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>(3) sistema «(4) va $uv = -p/3$» sistemaga teng kuchli, chunki $uv = -p/3$ dan $u^3v^3 = -p^3/27$ kelib chiqadi. Shuning uchun (3) ning yechimlari — aynan (4) ning ajratib olingan yechimlari.</p>
+        <p>Misol: $x^3 + 6x - 20$: to‘qqizta juftdan faqat uchtasi mos keladi: $(1 + \sqrt{3},\ 1 - \sqrt{3})$, $((1 + \sqrt{3})\varepsilon,\ (1 - \sqrt{3})\varepsilon^2)$, $((1 + \sqrt{3})\varepsilon^2,\ (1 - \sqrt{3})\varepsilon)$; qolgan oltitasida $uv = -2\varepsilon$ yoki $-2\varepsilon^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">(3) sistema kamida bitta yechimga ega.</summary>
+      <div class="sent-body">
+        <p>Mavjudlik haqidagi tasdiq. U ravshan emas: <a href="#s20">№&nbsp;20</a> jumladagi ajratib olish bo‘sh to‘plam qoldirishi ham mumkin edi. Hozir $u^3 = z_1$ bo‘lgan istalgan $u$, $v$ juft uchun $v$ ni $\varepsilon$ yoki $\varepsilon^2$ ko‘paytuvchi bilan «to‘g‘rilab olish» mumkinligi ko‘rsatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">Haqiqatan ham, $(u_1, v_1)$ — (4) sistemaning biror yechimi bo‘lsin, u holda $u_1^3v_1^3 = -p^3/27$.</summary>
+      <div class="sent-body">
+        <p>(4) ning yechimi mavjud: (5) tenglamaning $z_1$, $z_2$ ildizlari $\mathbf{C}$ da bor, har bir kompleks sondan esa kub ildiz chiqariladi. (4) ning ikkinchi tenglamasi $u_1^3v_1^3 = -p^3/27$ tenglikni, ya’ni $(u_1v_1)^3 = (-p/3)^3$ ni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">Demak, $$u_1v_1 = -\frac{p}{3},\quad\text{yoki}\quad u_1v_1 = -\frac{p}{3}\cdot\varepsilon,\quad\text{yoki}\quad u_1v_1 = -\frac{p}{3}\cdot\varepsilon^2,\quad\text{bunda}\ \ \varepsilon^3 = 1;$$ shuning uchun $$u_1v_1 = -\frac{p}{3},\quad\text{yoki}\quad u_1(v_1\varepsilon^2) = -\frac{p}{3},\quad\text{yoki}\quad u_1(v_1\varepsilon) = -\frac{p}{3}.$$</summary>
+      <div class="sent-body">
+        <p>Agar $a^3 = b^3$ va $b \neq 0$ bo‘lsa, u holda $(a/b)^3 = 1$, ya’ni $a/b$ — birning kub ildizi: $1$, $\varepsilon$ yoki $\varepsilon^2$. Demak, $a = b$, $b\varepsilon$ yoki $b\varepsilon^2$ ($b = 0$ bo‘lganda $a = 0$ ham bo‘ladi va uchala variant ustma-ust tushadi). Bu yerda $a = u_1v_1$, $b = -p/3$.</p>
+        <p>Ikkinchi satr: $\varepsilon^3 = 1$ dan foydalanib, $\varepsilon^2$ yoki $\varepsilon$ ga ko‘paytiramiz: $u_1v_1 = -\frac{p}{3}\varepsilon$ dan $u_1v_1\varepsilon^2 = -\frac{p}{3}\varepsilon^3 = -\frac{p}{3}$ kelib chiqadi; $u_1v_1 = -\frac{p}{3}\varepsilon^2$ dan — $u_1v_1\varepsilon = -\frac{p}{3}$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Bu yerda $\varepsilon$ — $\varepsilon^3 = 1$ ning istalgan ildizi emas, balki <em>mavhum</em> (boshlang‘ich) ildizi: $\varepsilon = -\frac{1}{2} \pm i\frac{\sqrt{3}}{2}$. $\varepsilon = 1$ bo‘lganda uch hol bittaga birlashib ketar va mulohaza to‘liq bo‘lmas edi. 3.1-teoremada (<a href="#s30">№&nbsp;30</a>) $\varepsilon$ aynan shunday aniqlangan.</p>
+        </div>
+        <p>Misol: $u_1 = 1 + \sqrt{3}$, $v_1 = (1 - \sqrt{3})\varepsilon$ — (4) ning $x^3 + 6x - 20$ uchun yechimi, $u_1v_1 = -2\varepsilon$; to‘g‘rilangan $(u_1, v_1\varepsilon^2) = (1 + \sqrt{3},\ 1 - \sqrt{3})$ juft — (3) ning yechimi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">Demak, $z_1$ dan olingan uchinchi darajali ildizning istalgan $u$ qiymati uchun $z_2$ dan olingan uchinchi darajali ildizning shunday $v$ qiymati mavjudki, $uv = -p/3$ bo‘ladi, ya’ni $(u, v)$ juft (3) sistemaning yechimi bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>$u^3 = z_1$ bo‘lgan istalgan $u$ ni va $v_1^3 = z_2$ bo‘lgan istalgan $v_1$ ni olamiz; <a href="#s23">№&nbsp;23</a> jumlaga ko‘ra $v_1$, $v_1\varepsilon^2$, $v_1\varepsilon$ sonlardan biri $v$ sifatida yaraydi. Uchalasi ham $z_2$ dan olingan kub ildiz, chunki $\varepsilon^3 = 1$. Demak, (3) sistema yechimga ega — <a href="#s21">№&nbsp;21</a> isbotlandi. Amalda: agar $u \neq 0$ bo‘lsa, $v = -\frac{p}{3u}$ bir qiymatli topiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">Agar $u$, $u\varepsilon$, $u\varepsilon^2$ — $z_1$ dan olingan uchinchi darajali ildizning qiymatlari bo‘lsa, u holda ularga $v$, $v\varepsilon^2$, $v\varepsilon$ — $z_2$ dan olingan uchinchi darajali ildizning qiymatlari mos keladi.</summary>
+      <div class="sent-body">
+        <p>Agar $uv = -p/3$ bo‘lsa, u holda $(u\varepsilon)(v\varepsilon^2) = uv\varepsilon^3 = -p/3$ va $(u\varepsilon^2)(v\varepsilon) = -p/3$. $\varepsilon$ va $\varepsilon^2$ ko‘paytuvchilar bir-birini «so‘ndiradi», shuning uchun $u\varepsilon$ ga juft bo‘lib $v\varepsilon$ emas, $v\varepsilon^2$ keladi.</p>
+        <p>Misol: $p = -7$: $u = 1 + \frac{2}{\sqrt{3}}i$, $v = \bar{u}$, $uv = \frac{7}{3}$; u holda $(u\varepsilon)(v\varepsilon^2) = \frac{7}{3}$, lekin $(u\varepsilon)(v\varepsilon) = \frac{7}{3}\varepsilon^2 \neq \frac{7}{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">Shunday qilib, agar $(u, v)$ — (3) sistemaning biror yechimi bo‘lsa, u holda $(u, v)$, $(u\varepsilon, v\varepsilon^2)$, $(u\varepsilon^2, v\varepsilon)$ — (3) sistemaning barcha yechimlari majmuasi: (3) sistema uchta har xil yechimga ega.</summary>
+      <div class="sent-body">
+        <p>Bu yerda ham, <a href="#s19">№&nbsp;19</a>–<a href="#s25">№&nbsp;25</a> jumlalardagi kabi, (6) kelishuvi amal qiladi: $u^3 = z_1$, $v^3 = z_2$. Nega bu shartni qanoatlantiradigan boshqa yechimlar yo‘q: birinchi koordinata — $z_1$ dan olingan $u$, $u\varepsilon$, $u\varepsilon^2$ kub ildizlarning biri, $u' \neq 0$ bo‘lganda esa ikkinchisi bir qiymatli aniqlanadi: $v' = -p/(3u')$. Nega uchta har xil: $u \neq 0$ bo‘lganda $u$, $u\varepsilon$, $u\varepsilon^2$ sonlar har xil; $u = 0$ bo‘lganda (bu holda $z_1 = 0$ va $p = 0$) ikkinchi koordinatalar — $v$, $v\varepsilon^2$, $v\varepsilon$ — har xil, agar $v \neq 0$ bo‘lsa.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>So‘zma-so‘z olganda tasdiq ikki joyda noto‘g‘ri. (1) Agar $p = q = 0$ bo‘lsa, u holda $z_1 = z_2 = 0$, $u = v = 0$ va uchala juft $(0, 0)$ bilan ustma-ust tushadi: yechim bitta. Bu holni kitob 3.3-teorema isbotida alohida ko‘rib chiqadi (<a href="#s57">№&nbsp;57</a>–<a href="#s59">№&nbsp;59</a>). (2) (3) sistema $u$ va $v$ ga nisbatan simmetrik: $(u, v)$ bilan birga $(v, u)$ ham uning yechimi. Shuning uchun $z_1 \neq z_2$ bo‘lganda (3) sistemaning oltita yechimi bor — uchtasida $u^3 = z_1$, uchtasida $u^3 = z_2$ ($p = q = 1$ uchun sympy roppa-rosa oltita yechim topadi), «uchta har xil yechim» esa faqat (6) dagi $u^3 = z_1$, $v^3 = z_2$ kelishuvi bilan to‘g‘ri. Ildizlarga bu ta’sir qilmaydi: o‘rni almashtirilgan juftlar o‘sha $u + v$ yig‘indilarni beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516">Xulosa qilamizki, (1) tenglama quyidagi yechimlarga ega: $$\text{(7)}\quad x_1 = u + v,\quad x_2 = u\varepsilon + v\varepsilon^2,\quad x_3 = u\varepsilon^2 + v\varepsilon.$$</summary>
+      <div class="sent-body">
+        <p><a href="#s26">№&nbsp;26</a> jumladagi har bir juft yig‘indini beradi va bu yig‘indi <a href="#s6">№&nbsp;6</a> jumlaga ko‘ra (1) ning ildizi; <a href="#s7">№&nbsp;7</a>–<a href="#s12">№&nbsp;12</a> jumlalarga ko‘ra esa boshqa ildizlar yo‘q. Kardano formulasining to‘liq ko‘rinishi — uchala ildiz bilan — aynan shu.</p>
+        <p>Misol: $x^3 + 6x - 20$, $u = 1 + \sqrt{3}$, $v = 1 - \sqrt{3}$, $\varepsilon = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$: $x_1 = 2$, $x_2 = -1 + 3i$, $x_3 = -1 - 3i$. Tekshirish: $x^3 + 6x - 20 = (x - 2)(x^2 + 2x + 10)$, $x^2 + 2x + 10$ ning ildizlari esa $-1 \pm 3i$ ga teng (sympy, numpy.roots).</p>
+        <p>«$x_1$, $x_2$, $x_3$ ustma-ust tushmaydimi» va «bular karraliligi bilan hisoblangan barcha ildizlarmi» degan savollarni 3.1-teorema hal qiladi: u $x^3 + px + q = (x - x_1)(x - x_2)(x - x_3)$ yoyilmani isbotlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="516" data-role="3.1-teorema">3.1-TEOREMA. <em>Quyidagi tenglama berilgan bo‘lsin:</em> $$\text{(1)}\quad x^3 + px + q = 0.$$</summary>
+      <div class="sent-body">
+        <p>3.1-teorema bayonining boshlanishi: shart — $p$, $q$ kompleks koeffitsiyentli to‘liqsiz kubik tenglama (<a href="#s1">№&nbsp;1</a> jumladagi kabi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.1-teorema">$z_1$ va $z_2$ <em>—</em> $z^2 + qz - p^3/27 = 0$ <em>hal qiluvchi tenglamaning ildizlari bo‘lsin</em>.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi shart: $z_1$, $z_2$ — (5) ning ildizlari (agar ildiz ikki karrali bo‘lsa, $z_1 = z_2$).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$z^2 + qz - p^3/27 = 0$ formula minus belgisidan keyin satr ko‘chirilishi bilan uzilgan va minus keyingi satr boshida takrorlangan («$z^2 + qz$ — // — $p^3/27 = 0$»). Iqtibosda belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.1-teorema">(1) <em>tenglamaning ildizlari</em> $$\text{(I)}\quad x_1 = u + v,\quad x_2 = u\varepsilon + v\varepsilon^2,\quad x_3 = u\varepsilon^2 + v\varepsilon,$$ <em>formulalar bilan ifodalanadi,</em> <em>bunda $u$ va $v$ —</em> $$(*)\quad u^3 = z_1,\quad v^3 = z_2,\quad uv = -p/3,$$ <em>shartlarni qanoatlantiradigan sonlar, $\varepsilon$ esa — birning uchinchi darajali mavhum ildizi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«(1) tenglamaning ildizlari» — karraliligi bilan hisoblangan <em>barcha</em> ildizlar: isbotda $x^3 + px + q = (x - x_1)(x - x_2)(x - x_3)$ hosil bo‘ladi.</li>
+          <li>(*): $u$ — $z_1$ dan, $v$ — $z_2$ dan olingan kub ildiz va ular moslashtirilgan: $uv = -p/3$. Bunday $u$, $v$ mavjud (<a href="#s24">№&nbsp;24</a>).</li>
+          <li>$\varepsilon$ — birning uchinchi darajali mavhum ildizi: $\varepsilon = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$ yoki $\varepsilon = -\frac{1}{2} - i\frac{\sqrt{3}}{2}$. Ikkisidan qaysi biri tanlanishi faqat $x_2$ va $x_3$ ning o‘rnini almashtiradi.</li>
+        </ul>
+        <p>Misollar (o‘rniga qo‘yish va numpy.roots bilan tekshirilgan): (a) $x^3 - 7x + 6$: $u = 1 + \frac{2}{\sqrt{3}}i$, $v = \bar{u}$; $x_1 = 2$, $x_2 = -3$, $x_3 = 1$ ($\varepsilon = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$ bo‘lganda) — uchta haqiqiy ildiz, $u$, $v$ esa mavhum; (b) hayotdan — kvadrat tenglama ildizlari formulasi kabi, $x^3 + px + q = 0$ ko‘rinishidagi barcha tenglamalar uchun birdaniga ishlaydigan «retsept»; (c) dasturlashda — iteratsion usul o‘rniga yopiq formula (closed form): <code>numpy.roots([1, 0, -7, 6])</code> buyrug‘i $-3, 2, 1$ ni beradi — o‘sha sonlarning o‘zi.</p>
+        <p><strong>Shart qayerda muhim.</strong> $uv = -p/3$ moslashtirishsiz formulalar noto‘g‘ri javob beradi: $x^3 + 6x - 20$ uchun $u = 1 + \sqrt{3}$, $v = (1 - \sqrt{3})\varepsilon$ juft (bu yerda ham $u^3 = z_1$, $v^3 = z_2$; $\varepsilon = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$ olingan) $u + v = \frac{1 + 3\sqrt{3}}{2} + \frac{\sqrt{3} - 3}{2}\,i \approx 3{,}098 - 0{,}634\,i$ ni beradi va bu ildiz emas: undagi $x^3 + 6x - 20$ ning qiymati $\approx 24{,}59 - 21{,}80\,i$. $\varepsilon = 1$ bo‘lganda esa uchala formula bitta $u + v$ sonni bergan bo‘lardi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.1-teoremaning isboti"><span class="sp">Isbot.</span> Bevosita tekshirish ko‘rsatadiki, $x^3 + px + q$ polinom $x - x_1$ ga bo‘linadi, bunda bo‘linma $x^2 + x_1x + x_1^2 + p$ ga teng; demak, $$\text{(2)}\quad x^3 + px + q = (x - x_1)(x^2 + x_1x + x_1^2 + p).$$</summary>
+      <div class="sent-body">
+        <p>Yoyamiz: $(x - x_1)(x^2 + x_1x + x_1^2 + p) = x^3 + px - x_1^3 - px_1$. Bu $x^3 + px + q$ ga faqat va faqat $x_1^3 + px_1 + q = 0$ bo‘lganda, ya’ni $x_1$ soni (1) ning ildizi bo‘lganda teng. (Bu Bezu teoremasining xususiy holi, <a data-lesson="7.68"></a>.)</p>
+        <div class="env note" data-label="Izoh">
+          <p>«Bevosita tekshirish» $x_1 = u + v$ soni (1) ning ildizi ekaniga tayanadi. Bu (*) dan <a href="#s6">№&nbsp;6</a> jumladagi kabi kelib chiqadi: $u^3 + v^3 = z_1 + z_2 = -q$ ((5) uchun Viyet teoremasi) va $3uv + p = 0$, shuning uchun 515-betdagi (2) ayniyatga ko‘ra $(u + v)^3 + p\,(u + v) + q = 0$. Kitob bu qadamni takrorlamaydi.</p>
+        </div>
+        <p>Misol: $x^3 - 7x + 6$, $x_1 = 2$: $(x - 2)(x^2 + 2x + 4 - 7) = (x - 2)(x^2 + 2x - 3)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.1-teoremaning isboti">So‘ngra, quyidagiga egamiz: $$\text{(3)}\quad (x - x_2)(x - x_3) = x^2 - (x_2 + x_3)\,x + x_2x_3.$$</summary>
+      <div class="sent-body">
+        <p>Shunchaki qavslarni ochish. Reja: (3) ning o‘ng tomoni (2) dagi kvadrat ko‘paytuvchi bilan ustma-ust tushishini ko‘rsatish. Buning uchun $x_2 + x_3$ va $x_2x_3$ kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.1-teoremaning isboti">Viyet formulalariga ko‘ra $$\text{(4)}\quad 1 + \varepsilon + \varepsilon^2 = 0\quad\text{va}\quad \varepsilon + \varepsilon^2 = -1.$$</summary>
+      <div class="sent-body">
+        <p>$x^3 - 1 = (x - 1)(x^2 + x + 1)$, birning $\varepsilon$ va $\varepsilon^2$ ($= \bar{\varepsilon}$) mavhum ildizlari esa — $x^2 + x + 1$ ning ildizlari. Viyet teoremasiga ko‘ra ularning yig‘indisi $-1$ ga teng: $\varepsilon + \varepsilon^2 = -1$. Boshqacha (bu ham Viyet): $x^3 - 1$ ning uchala ildizi yig‘indisi — $x^2$ oldidagi koeffitsiyentning teskari ishoralisi, ya’ni $0$: $1 + \varepsilon + \varepsilon^2 = 0$.</p>
+        <p>Tekshirish: $\left(-\frac{1}{2} + i\frac{\sqrt{3}}{2}\right) + \left(-\frac{1}{2} - i\frac{\sqrt{3}}{2}\right) = -1$. Geometrik jihatdan: birlik aylanadagi muntazam uchburchakning uch uchi, ularning «og‘irlik markazi» — $0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.1-teoremaning isboti">Bundan va (I) formulalardan quyidagi kelib chiqadi: $$\text{(5)}\quad x_1 + x_2 + x_3 = 0,\ -(x_2 + x_3) = x_1.$$</summary>
+      <div class="sent-body">
+        <p>$x_1 + x_2 + x_3 = u\,(1 + \varepsilon + \varepsilon^2) + v\,(1 + \varepsilon^2 + \varepsilon) = 0$. $x_2 + x_3$ ni o‘tkazsak: $-(x_2 + x_3) = x_1$. Bu kubik tenglama uchun Viyet formulalariga mos: (1) da $x^2$ oldidagi koeffitsiyent nol.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.1-teoremaning isboti">(I), (*) va (4) formulalarga ko‘ra quyidagini hosil qilamiz: $$x_2x_3 = (u\varepsilon + v\varepsilon^2)(u\varepsilon^2 + v\varepsilon) = u^2 + v^2 + uv\,(\varepsilon^2 + \varepsilon) = u^2 + v^2 - uv = (u + v)^2 - 3uv = x_1^2 + p,$$ ya’ni $$\text{(6)}\quad x_2x_3 = x_1^2 + p.$$</summary>
+      <div class="sent-body">
+        <p>Qadamma-qadam:</p>
+        <ul>
+          <li>Yoyish: $u^2\varepsilon^3 + uv\varepsilon^2 + uv\varepsilon^4 + v^2\varepsilon^3$; $\varepsilon^3 = 1$ va $\varepsilon^4 = \varepsilon$ bo‘lgani uchun $u^2 + v^2 + uv\,(\varepsilon^2 + \varepsilon)$ hosil bo‘ladi.</li>
+          <li>(4) ga ko‘ra $\varepsilon^2 + \varepsilon = -1$: $u^2 + v^2 - uv$.</li>
+          <li>$u^2 + v^2 - uv = (u + v)^2 - 3uv$ — yig‘indining kvadratini ajratdik.</li>
+          <li>(I) ga ko‘ra $u + v = x_1$, (*) ga ko‘ra $3uv = -p$: $x_1^2 + p$.</li>
+        </ul>
+        <p>Misol: $x^3 - 7x + 6$: $x_2x_3 = (-3)\cdot 1 = -3$ va $x_1^2 + p = 4 - 7 = -3$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Uzun tengliklar zanjiri ikkinchi satrga ko‘chirilgan va «$=$» belgisi birinchi satr oxirida ham, ikkinchi satr boshida ham takrorlangan. Iqtibosda u bir marta berilgan, formula — bitta satrda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.1-teoremaning isboti">(5) va (6) ga ko‘ra (3) formulani quyidagi ko‘rinishda yozish mumkin: $$\text{(7)}\quad (x - x_2)(x - x_3) = x^2 + x_1x + x_1^2 + p.$$</summary>
+      <div class="sent-body">
+        <p>(3) ga (5) dan $-(x_2 + x_3) = x_1$ ni va (6) dan $x_2x_3 = x_1^2 + p$ ni qo‘ydik. Aynan (2) dagi kvadrat ko‘paytuvchi hosil bo‘ldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.1-teoremaning isboti">(2) va (7) asosida quyidagi xulosaga kelamiz: $$x^3 + px + q = (x - x_1)(x - x_2)(x - x_3).$$ □</summary>
+      <div class="sent-body">
+        <p>(2) dagi kvadrat ko‘paytuvchini (7) bo‘yicha almashtirdik. Chiziqli ko‘paytuvchilarga yoyilma shuni bildiradi: $x_1$, $x_2$, $x_3$ — (1) ning ildizlari va boshqa ildizlar yo‘q; karrali ildiz ro‘yxatda karraliligi qancha bo‘lsa, shuncha marta uchraydi (<a data-lesson="7.70"></a>). Teorema isbotlandi.</p>
+        <p>Misol: $x^3 - 3x + 2$: $z_1 = z_2 = -1$, $u = v = -1$, $x_1 = -2$, $x_2 = x_3 = -(\varepsilon + \varepsilon^2) = 1$; $(x + 2)(x - 1)^2 = x^3 - 3x + 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="517" data-role="3.2-natija">3.2-NATIJA. (1) <em>tenglamaning ildizlari</em> $$\text{(II)}\quad x_1 = u + v;\ \ x_2 = -\frac{1}{2}(u + v) + i\,\frac{\sqrt{3}}{2}(u - v);\quad x_3 = -\frac{1}{2}(u + v) - i\,\frac{\sqrt{3}}{2}(u - v),$$ <em>formulalar bilan ifodalanadi, bunda $u$ va $v$ —</em> (*) <em>shartlarni qanoatlantiradigan sonlar.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> (I) dagi ildizlarning o‘zi, lekin $\varepsilon$ siz: $\varepsilon$ ning aniq qiymati qo‘yilgan va ildizlar $-\frac{1}{2}(u + v)$ «haqiqiy qism» hamda $\pm i\frac{\sqrt{3}}{2}(u - v)$ «mavhum qo‘shimcha»ga ajratilgan. Qulayligi: ildizlar qachon haqiqiy ekani darhol ko‘rinadi (3.3-teorema).</p>
+        <p>Misollar: (a) $x^3 + 6x - 20$: $u + v = 2$, $u - v = 2\sqrt{3}$; $x_{2,3} = -1 \pm i\frac{\sqrt{3}}{2}\cdot 2\sqrt{3} = -1 \pm 3i$; (b) hayotdan — «markaz va tarqoqlik»: oxirgi ikki ildiz $-\frac{1}{2}x_1$ nuqtaga nisbatan simmetrik; (c) dasturlashda — $u$, $v$ haqiqiy bo‘lganda ildizlar kompleks arifmetikasiz shunday hisoblanadi: <code>re = -(u + v) / 2; im = sqrt(3) / 2 * (u - v)</code>.</p>
+        <p><strong>Shart qayerda muhim.</strong> Agar $u$ va $v$ sonlar $uv = -p/3$ shart bilan bog‘lanmagan bo‘lsa, (II) formulalar ildiz bo‘lmagan sonlarni beradi (<a href="#s30">№&nbsp;30</a> jumla tahliliga qarang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.2-natijaning isboti"><span class="sp">Isbot.</span> Agar $\varepsilon = -\frac{1}{2} - i\,\frac{\sqrt{3}}{2}$ deb olinsa, (II) formulalar (I) formulalardan hosil bo‘ladi. □</summary>
+      <div class="sent-body">
+        <p>$\varepsilon = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$ ni qo‘yamiz, u holda $\varepsilon^2 = \bar{\varepsilon} = -\frac{1}{2} - i\frac{\sqrt{3}}{2}$ va $x_2 = u\varepsilon + v\varepsilon^2 = -\frac{1}{2}(u + v) + i\frac{\sqrt{3}}{2}(u - v)$, $x_3 = u\varepsilon^2 + v\varepsilon = -\frac{1}{2}(u + v) - i\frac{\sqrt{3}}{2}(u - v)$ — aynan (II).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$\varepsilon = -\frac{1}{2} - i\frac{\sqrt{3}}{2}$ bosilgan, $\varepsilon = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$ bo‘lishi kerak: $i\frac{\sqrt{3}}{2}$ oldidagi ishora noto‘g‘ri. Bosilgan qiymat bilan (I) formulalar $x_2 = -\frac{1}{2}(u + v) - i\frac{\sqrt{3}}{2}(u - v)$ va $x_3 = -\frac{1}{2}(u + v) + i\frac{\sqrt{3}}{2}(u - v)$ ni beradi — bu (II) emas, balki $x_2$ va $x_3$ ning o‘rni almashtirilgan (II) (sympy bilan tekshirilgan); (II) formulalar harfma-harf faqat «$+$» ishorasi bilan hosil bo‘ladi. Ildizlar to‘plami bundan o‘zgarmaydi, shuning uchun natijaning o‘zi to‘g‘ri. Iqtibos — qanday bosilgan bo‘lsa, shunday.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="real-coefficients">
+  <h2>Haqiqiy koeffitsiyentli uchinchi darajali tenglama ildizlarini tekshirish</h2>
+  <div class="reader">
+    <p class="reader-h">Haqiqiy koeffitsiyentli uchinchi darajali tenglama ildizlarini tekshirish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518">Quyidagi teorema uchinchi darajali tenglamaning haqiqiy va mavhum ildizlari sonini aniqlash imkonini beradi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: endi $p$, $q$ — haqiqiy sonlar. Bunday tenglamaning mavhum ildizlari qo‘shma juftlar bo‘lib keladi (<a data-lesson="7.76"></a>), shuning uchun bor-yo‘g‘i ikki variant bor: uchta haqiqiy ildiz yoki bitta haqiqiy va ikkita qo‘shma mavhum ildiz. Qaysi variant yuz berishini $\Delta$ ning ishorasi hal qiladi va buning uchun ildizlarni izlash shart emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teorema">3.3-TEOREMA. $$\text{(1)}\quad x^3 + px + q = 0$$ <em>— haqiqiy koeffitsiyentli tenglama va</em> $\Delta = \frac{q^2}{4} + \frac{p^3}{27}$ <em>bo‘lsin</em>.</summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: $p, q \in \mathbf{R}$; u holda $\Delta$ ham haqiqiy son va uning ishorasi bor.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\Delta = \frac{q^2}{4} + \frac{p^3}{27}$ tenglik «$=$» belgisidan keyin ko‘chirilgan va belgi keyingi satr boshida takrorlangan. Iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teorema"><em>U holda:</em><br>(a) <em>agar</em> $\Delta &gt; 0$ <em>bo‘lsa,</em> (1) <em>tenglama bitta haqiqiy ildizga va ikkita qo‘shma mavhum ildizga ega</em>;<br>(b) <em>agar</em> $\Delta = 0$ <em>bo‘lsa,</em> (1) <em>tenglamaning ildizlari haqiqiy va ulardan kamida bittasi karrali</em>;<br>(c) <em>agar</em> $\Delta &lt; 0$ <em>bo‘lsa,</em> (1) <em>tenglamaning barcha ildizlari haqiqiy va har xil.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>(a) $\Delta &gt; 0$: roppa-rosa bitta haqiqiy ildiz, qolgan ikkitasi — mavhum va qo‘shma ($a \pm bi$, $b \neq 0$).</li>
+          <li>(b) $\Delta = 0$: barcha ildizlar haqiqiy va ustma-ust tushadiganlari bor: yo $x_1 = 2u$, $x_2 = x_3 = -u$ ($q \neq 0$), yo $x_1 = x_2 = x_3 = 0$ ($p = q = 0$).</li>
+          <li>(c) $\Delta &lt; 0$: uchta har xil haqiqiy ildiz.</li>
+        </ul>
+        <p>$\Delta = -\frac{1}{108}(-4p^3 - 27q^2)$ bo‘lgani uchun $\Delta$ ning ishorasi kubik tenglamaning $D = -4p^3 - 27q^2$ diskriminanti ishorasiga qarama-qarshi (3-mashq). $(p, q)$ tekislikda $\Delta = 0$ chegara — $27q^2 = -4p^3$ egri chiziq (uchi koordinatalar boshida bo‘lgan «tumshuq», 1-rasm); uchta ildiz — «tumshuq» ichida ($p &lt; 0$, $|q|$ kichik).</p>
+        <p>Misollar (numpy.roots bilan tekshirilgan): (a) $x^3 + 6x - 20$, $\Delta = 108 &gt; 0$: ildizlar $2$, $-1 \pm 3i$; $x^3 - 3x + 2$, $\Delta = 0$: $1, 1, -2$; $x^3 - 7x + 6$, $\Delta = -\frac{100}{27} &lt; 0$: $1, 2, -3$; (b) hayotdan — $y = x^3 + px + q$ grafigi: $p \geqslant 0$ bo‘lganda u monoton va o‘qni bir marta kesib o‘tadi; $p &lt; 0$ bo‘lganda «do‘nglik» va «chuqurlik» bor va $q$ moduli bo‘yicha juda katta bo‘lmasa, o‘q uch marta kesib o‘tiladi — $\Delta$ aynan shuni o‘lchaydi; (c) mashinaviy o‘qitishda — $L(w) = \frac{w^4}{4} + \frac{p\,w^2}{2} + qw$ da $\Delta &lt; 0$ bo‘lganda ikkita chuqur (ikkita lokal minimum va ular orasida maksimum), $\Delta &gt; 0$ bo‘lganda esa bitta chuqur bor: $\Delta &lt; 0$ bo‘lganda gradiyent tushish boshqa chuqurda qolib ketishi mumkin.</p>
+        <p><strong>Shart qayerda muhim.</strong> Kompleks koeffitsiyentlar uchun ishora yo‘q va teorema ma’nosini yo‘qotadi: $x^3 + 3x - 2i = 0$ (1-mashq (d)) uchun $\Delta = (-2i)^2/4 + 1 = 0$, lekin ildizlar $i, i, -2i$ — mavhum, bu «(b)» ga zid.</p>
+      </div>
+    </details>
+
+    <div data-widget="cubic" data-config='{"fig": 1, "p": -7, "q": 6}'>
+      <p class="figcaption">1-rasm. Yuqorida — $y = x^3 + px + q$ grafigi va uning haqiqiy ildizlari (ko‘k nuqtalar); pastda — $(p, q)$ tekislik va joriy $(p, q)$ nuqta: to‘q sariq $\Delta = 0$ egri chiziq, «tumshuq» ichida $\Delta &lt; 0$ (uchta har xil haqiqiy ildiz), tashqarisida $\Delta &gt; 0$ (bitta). «$p$» va «$q$» slayderlari $(p, q)$ nuqtani siljitadi; tabloda — $\Delta$, Kardano formulasining $u$, $v$ sonlari ($\Delta &lt; 0$ bo‘lganda — qo‘shma mavhum) va (II) formulalar bo‘yicha uchta ildiz. «$\Delta &gt; 0$», «$\Delta = 0$», «$\Delta &lt; 0$» tugmalari dars misollarini qo‘yadi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti"><span class="sp">Isbot.</span> Birinchi hol: $\Delta &gt; 0$.</summary>
+      <div class="sent-body">
+        <p>Isbot, teorema bayonidagi kabi, $\Delta$ ishorasi bo‘yicha uch holni ko‘rib chiqadi. Birinchisi — $\Delta &gt; 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">Bu holda hal qiluvchi tenglamaning $z_1$ va $z_2$ ildizlari haqiqiy va har xil.</summary>
+      <div class="sent-body">
+        <p>(6) ga ko‘ra $z_{1,2} = -q/2 \pm \sqrt{\Delta}$ va $\Delta &gt; 0$ bo‘lganda $\sqrt{\Delta}$ ildiz — musbat haqiqiy son. Demak, $z_1$, $z_2$ haqiqiy va $z_1 - z_2 = 2\sqrt{\Delta} \neq 0$.</p>
+        <p>Misol: $x^3 + 6x - 20$: $z_{1,2} = 10 \pm 6\sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">Demak, ulardan kamida bittasi, masalan $z_1$, noldan farqli.</summary>
+      <div class="sent-body">
+        <p>Ikki har xil sonning ikkalasi ham nolga teng bo‘la olmaydi. Bizga nolmas $z_1$ kerak: shunda $u \neq 0$ ni olib, $v = -p/(3u)$ ni ifodalaymiz. Agar nolga teng bo‘lgani $z_1$ bo‘lib chiqsa, belgilashlarni almashtiramiz: $z_1 \leftrightarrow z_2$ («masalan $z_1$»). Misol: $x^3 - 8 = 0$ ($p = 0$, $q = -8$): $z^2 - 8z = 0$, $z_1 = 8$, $z_2 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">$u = (z_1)^{1/3}$ — $z_1$ dan olingan arifmetik ildiz bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$z_1$ haqiqiy sondan olingan yagona <em>haqiqiy</em> kub ildizni olamiz: $t \mapsto t^3$ funksiya — $\mathbf{R} \to \mathbf{R}$ o‘suvchi biyeksiya, shuning uchun bunday ildiz mavjud va yagona. U holda $u \neq 0$, $u^3 = z_1$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Maktabdagi ma’noda nomanfiy sondan olingan nomanfiy ildiz «arifmetik» deb ataladi. Agar $z_1 &lt; 0$ bo‘lsa, bu yerda haqiqiy kub ildiz nazarda tutiladi (u manfiy): $(-8)^{1/3} = -2$. $\Delta = 0$ holida ham shunday (<a href="#s53">№&nbsp;53</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">$v$ son ham haqiqiy sondir, chunki $uv = -p/3$.</summary>
+      <div class="sent-body">
+        <p>$v = -\frac{p}{3u}$ deb olamiz — haqiqiy sonlarning bo‘linmasi, $u \neq 0$. U holda $(u, v)$ juft (*) ni qanoatlantiradi: $uv = -p/3$ — tuzilishiga ko‘ra, $v^3 = -\frac{p^3}{27u^3} = -\frac{p^3}{27z_1} = z_2$ — chunki $z_1z_2 = -p^3/27$ ((5) uchun Viyet teoremasi).</p>
+        <p>Misol: $x^3 + 6x - 20$: $u = \sqrt[3]{10 + 6\sqrt{3}} = 1 + \sqrt{3}$, $v = -\frac{2}{1 + \sqrt{3}} = 1 - \sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">$z_1 \neq z_2$ va, demak, $u^3 \neq v^3$ bo‘lgani uchun $u \neq v$.</summary>
+      <div class="sent-body">
+        <p>$u^3 = z_1 \neq z_2 = v^3$; agar $u = v$ bo‘lganida, kublar ham teng bo‘lar edi. Misol: $1 + \sqrt{3} \neq 1 - \sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">3.2-natijaga ko‘ra $$\text{(II)}\quad x_1 = u + v,\ \ x_2 = -\frac{1}{2}(u + v) + i\,\frac{\sqrt{3}}{2}(u - v),\quad x_3 = -\frac{1}{2}(u + v) - i\,\frac{\sqrt{3}}{2}(u - v).$$</summary>
+      <div class="sent-body">
+        <p>$(u, v)$ juft (*) shartlarni qanoatlantiradi (<a href="#s47">№&nbsp;47</a>), shuning uchun unga 3.2-natijani qo‘llash mumkin. Bu yerda (II) formulalar takrorlangan (kitobda ular <a href="#s38">№&nbsp;38</a> jumladagi kabi nuqtali vergul bilan emas, vergul bilan ajratilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">$u$ va $v$ har xil haqiqiy sonlar bo‘lgani uchun (II) formulalardan $x_1$ — haqiqiy ildiz, $x_2$ va $x_3$ esa — qo‘shma mavhum ildizlar ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$x_1 = u + v \in \mathbf{R}$. $x_2$ va $x_3$ ning haqiqiy qismi $-\frac{1}{2}(u + v)$, mavhum qismlari $\pm\frac{\sqrt{3}}{2}(u - v) \neq 0$, chunki $u \neq v$. Demak, $x_2$, $x_3$ mavhum va $x_3 = \bar{x}_2$. (a) hol isbotlandi.</p>
+        <p>Misol: $u - v = 2\sqrt{3}$, mavhum qism $\frac{\sqrt{3}}{2}\cdot 2\sqrt{3} = 3$: ildizlar $-1 \pm 3i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">Ikkinchi hol: $\Delta = 0$.</summary>
+      <div class="sent-body">
+        <p>Chegaraviy hol: (5) hal qiluvchi tenglama ikki karrali $z_1 = z_2 = -q/2$ ildizga ega. U ikki kichik holga bo‘linadi: $q \neq 0$ va $q = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">Agar $\Delta = 0$ va $q \neq 0$ bo‘lsa, u holda $z_1 = z_2 = -q/2 \neq 0$.</summary>
+      <div class="sent-body">
+        <p>$\sqrt{\Delta} = 0$ bo‘lganda (6) ga ko‘ra. Misol: $x^3 - 3x + 2$: $q = 2$, $z_1 = z_2 = -1$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$z_1 = z_2 = -q/2$ zanjir ikkinchi «$=$» belgisidan keyin ko‘chirilgan va belgi keyingi satr boshida takrorlangan. Iqtibosda belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">$u = (-q/2)^{1/3}$ — $-q/2$ sonidan olingan arifmetik ildiz bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Haqiqiy kub ildiz (<a href="#s46">№&nbsp;46</a> jumlaga berilgan izohga qarang); $u \neq 0$, $u^3 = z_1$. Misol: $u = (-1)^{1/3} = -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">$uv = p/3$ haqiqiy son bo‘lgani uchun $v = (-q/2)^{1/3}$, ya’ni $u = v \neq 0$.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$uv = p/3$ bosilgan, $uv = -p/3$ bo‘lishi kerak — bu (*) sharti (minus belgisi tushib qolgan; quyida, 519-betdagi (3) da yana to‘g‘ri yozilgan: $uv = -p/3$).</p>
+        </div>
+        <p>Qadamning mantig‘i: $v = -\frac{p}{3u}$ — haqiqiy son va $v^3 = -\frac{p^3}{27u^3} = \frac{z_1z_2}{z_1} = z_2 = -q/2$. $-q/2$ dan olingan haqiqiy kub ildiz yagona, shuning uchun $v = (-q/2)^{1/3} = u$.</p>
+        <p>Misol: $x^3 - 3x + 2$: $v = -\frac{-3}{3\cdot(-1)} = -1 = u$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">(II) formulalarga ko‘ra bundan quyidagi kelib chiqadi: $$x_1 = 2u \neq 0,\ x_2 = x_3 = -u.$$</summary>
+      <div class="sent-body">
+        <p>$u = v$ bo‘lganda: $x_1 = 2u$, $\pm i\frac{\sqrt{3}}{2}(u - v)$ mavhum qo‘shimchalar nolga aylanadi va $x_2 = x_3 = -\frac{1}{2}\cdot 2u = -u$. Misol: $x^3 - 3x + 2$: $x_1 = -2$, $x_2 = x_3 = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="518" data-role="3.3-teoremaning isboti">Shunday qilib, $q \neq 0$ bo‘lganda (I) tenglama uchta haqiqiy ildizga ega, bunda ulardan biri ikki karrali.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(I) tenglama» deb bosilgan — 3.1-teoremadagi (I) formulalarning raqami kabi, rim raqami bilan; gap esa $x^3 + px + q = 0$ ko‘rinishidagi (1) tenglama haqida: «(1) tenglama» bo‘lishi kerak. Skanning kattalashtirilgan parchasida belgining yuqorisida ham, pastida ham simmetrik kertiklar bor, 1 raqamiga xos ilmoqcha yo‘q (o‘sha betdagi 3.3-teorema bayonidagi «(1)» bilan solishtiring). Iqtibos — qanday bosilgan bo‘lsa, shunday.</p>
+        </div>
+        <p>$u \neq 0$ bo‘lgani uchun $2u \neq -u$; demak, $-u$ ildiz roppa-rosa ikki karrali, $2u$ esa — oddiy. Shunday qilib, $x^3 + px + q = (x - 2u)(x + u)^2$; koeffitsiyentlarni taqqoslasak: $p = -3u^2$, $q = -2u^3$ — va haqiqatan ham $\frac{q^2}{4} + \frac{p^3}{27} = u^6 - u^6 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">Agar $\Delta = 0$ va $q = 0$ bo‘lsa, u holda $p = 0$ ham bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>$\Delta = \frac{p^3}{27} = 0$ dan $p = 0$ kelib chiqadi ($\mathbf{R}$ da $p^3 = 0$ dan $p = 0$ kelib chiqadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">Bu holda (1) tenglama $x^3 = 0$ ko‘rinishga ega.</summary>
+      <div class="sent-body">
+        <p>$x^3 + px + q = 0$ ga $p = q = 0$ ni qo‘ydik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">Demak, $x_1 = x_2 = x_3 = 0$.</summary>
+      <div class="sent-body">
+        <p>Yagona ildiz $0$, uch karrali: $x^3 = (x - 0)^3$. Ildizlar haqiqiy va karrali ildiz bor — (b) hol to‘liq isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">Uchinchi hol: $\Delta &lt; 0$.</summary>
+      <div class="sent-body">
+        <p>Eng qizig‘i — <span class="term">keltirilmaydigan hol</span> (casus irreducibilis): ildizlar haqiqiy bo‘ladi, lekin Kardano formulasi mavhum sonlar orqali o‘tadi. Keyinroq (XIX asrda) bu holda mavhum sonlarsiz ildizlarni radikallarda umuman ifodalab bo‘lmasligi isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">Bu holda $z_1 = -q/2 + \sqrt{\Delta}$, $z_2 = -q/2 - \sqrt{\Delta}$.</summary>
+      <div class="sent-body">
+        <p>(6) formulalar, bunda $\sqrt{\Delta} = i\sqrt{|\Delta|}$ — sof mavhum son. Misol: $x^3 - 7x + 6$: $\sqrt{\Delta} = \sqrt{-\frac{100}{27}} = \frac{10}{3\sqrt{3}}\,i = \frac{10\sqrt{3}}{9}\,i$, $z_{1,2} = -3 \pm \frac{10\sqrt{3}}{9}\,i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">Demak, $z_1$ va $z_2$ — qo‘shma mavhum sonlar, shuning uchun $$\text{(1)}\quad |z_1| = |z_2| \neq 0$$ va $$\text{(2)}\quad z_1 \neq z_2.$$</summary>
+      <div class="sent-body">
+        <p>$z_{1,2} = -\frac{q}{2} \pm i\sqrt{|\Delta|}$: haqiqiy qism umumiy, mavhum qismlar qarama-qarshi va nolga teng emas. Qo‘shma sonlarning modullari teng (<a data-lesson="7.24"></a>) va nolmas, chunki mavhum qismi nolmas son $0$ ga teng emas. Sonlar har xil, chunki ularning mavhum qismlari har xil.</p>
+        <p>Bu yerda formulalar raqamlanishi boshidan boshlanadi: quyidagi (1)–(7) — uchinchi holning formulalari, «(1) tenglama» esa — avvalgidek $x^3 + px + q = 0$.</p>
+        <p>Misol: $|z_1|^2 = 9 + \frac{100}{27} = \frac{343}{27}$, $|z_1| = \left(\frac{7}{3}\right)^{3/2}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">3.1-teoremaga ko‘ra shunday $u$ va $v$ sonlar mavjudki, $$\text{(3)}\quad u^3 = z_1,\ uv = -p/3,\ v^3 = z_2.$$</summary>
+      <div class="sent-body">
+        <p>(*) ni qanoatlantiradigan juftning mavjudligi 3.1-teoremadan oldin isbotlangan (<a href="#s24">№&nbsp;24</a>); 3.1-teorema shunday juftdan foydalanadi. Endi $u$, $v$ — kompleks sonlar.</p>
+        <p>Misol: $x^3 - 7x + 6$: $u = 1 + \frac{2\sqrt{3}}{3}\,i$ ($u^3 = -3 + \frac{10\sqrt{3}}{9}\,i$, tekshirilgan), $v = 1 - \frac{2\sqrt{3}}{3}\,i$, $uv = 1 + \frac{4}{3} = \frac{7}{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">(1) va (3) dan $|u|^3 = |v|^3 \neq 0$ ekani va, demak, quyidagi kelib chiqadi: $$\text{(4)}\quad |u| = |v| \neq 0.$$</summary>
+      <div class="sent-body">
+        <p>$|u|^3 = |u^3| = |z_1| = |z_2| = |v^3| = |v|^3$ (ko‘paytmaning moduli modullar ko‘paytmasiga teng). Modullar — nomanfiy haqiqiy sonlar, nomanfiy sonlar uchun esa kublarning tengligidan sonlarning o‘zlari teng ekani kelib chiqadi: $|u| = |v|$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha «i, znachit» («va, demak») dan keyin vergul o‘rniga nuqta bosilgan: jumla (4) formula bilan davom etadi. Iqtibos — qanday bosilgan bo‘lsa, shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">So‘ngra, (2) ga ko‘ra $$\text{(5)}\quad u \neq v.$$</summary>
+      <div class="sent-body">
+        <p>Agar $u = v$ bo‘lganida, (2) ga zid ravishda $z_1 = u^3 = v^3 = z_2$ bo‘lar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">(3) va (4) asosida quyidagi xulosaga kelamiz: $$\text{(6)}\quad -\frac{p}{3\,|u|^2} = 1.$$</summary>
+      <div class="sent-body">
+        <p>(3) dan: $|uv| = |p|/3$; (4) dan: $|uv| = |u|\,|v| = |u|^2$. Demak, $|u|^2 = |p|/3$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Aynan $-\frac{p}{3|u|^2} = 1$ ni hosil qilish uchun yana $p &lt; 0$ ham kerak (shunda $|p| = -p$). Kitob bu qadamni tushirib qoldirgan. U to‘g‘ri: $\Delta &lt; 0$ bo‘lganda $\frac{p^3}{27} &lt; -\frac{q^2}{4} \leqslant 0$ ga egamiz, bundan $p^3 &lt; 0$ va $p &lt; 0$.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «zaklyuchayem» («xulosa qilamiz») so‘zi oldidagi «(4)» havolada yopuvchi qavs chala bosilgan (faqat pastki qismi ko‘rinadi). Bir ma’noda o‘qiladi — «(4)».</p>
+        </div>
+        <p>Misol: $p = -7$, $|u|^2 = 1 + \frac{4}{3} = \frac{7}{3}$, $-\frac{-7}{3\cdot 7/3} = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">(3) va (6) asosida quyidagini hosil qilamiz: $$\text{(7)}\quad v = -\frac{p}{3u} = -\frac{p}{3u\bar{u}}\cdot\bar{u} = -\frac{p}{3\,|u|^2}\cdot\bar{u} = \bar{u}.$$</summary>
+      <div class="sent-body">
+        <p>Qadamlar: $uv = -p/3$ va $u \neq 0$ dan — $v = -\frac{p}{3u}$; surat va maxrajni $\bar{u}$ ga ko‘paytirdik; $u\bar{u} = |u|^2$ (<a data-lesson="7.24"></a>); (6) ga ko‘ra ko‘paytuvchi $1$ ga teng. Shunday qilib, $v$ son $u$ ga qo‘shma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">(5) va (7) dan $u$ va $v$ — qo‘shma mavhum sonlar ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Agar $u$ haqiqiy bo‘lganida, $\bar{u} = u$ va (7) ga ko‘ra $v = u$ bo‘lar edi — bu (5) ga zid. Demak, $u$ mavhum, $v = \bar{u}$ ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">3.2-natijaga ko‘ra quyidagiga egamiz: $$\begin{array}{ll} &amp; x_1 = u + v;\\[4pt] \text{(II)}\quad &amp; x_2 = -\dfrac{1}{2}(u + v) + i\,\dfrac{\sqrt{3}}{2}(u - v);\\[4pt] &amp; x_3 = -\dfrac{1}{2}(u + v) - i\,\dfrac{\sqrt{3}}{2}(u - v).\end{array}$$</summary>
+      <div class="sent-body">
+        <p>O‘sha (II) formulalar, ustun qilib yozilgan (kitobda (II) raqami o‘rtadagi satr yonida turadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">$\bar{u} = v$ va $u \neq v$ bo‘lgani uchun bu formulalardan barcha $x_1$, $x_2$ va $x_3$ ildizlar haqiqiy ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$u = a + bi$, $v = a - bi$, $b \neq 0$ bo‘lsin. U holda $u + v = 2a$ — haqiqiy, $u - v = 2bi$ va $i\frac{\sqrt{3}}{2}(u - v) = i\frac{\sqrt{3}}{2}\cdot 2bi = -\sqrt{3}\,b$ — bu ham haqiqiy. $x_1 = 2a$, $x_{2,3} = -a \mp \sqrt{3}\,b$ ni hosil qilamiz.</p>
+        <p>Misol: $a = 1$, $b = \frac{2}{\sqrt{3}}$: $x_1 = 2$, $x_2 = -1 - 2 = -3$, $x_3 = -1 + 2 = 1$. Mavhum $u$, $v$ sonlar uchta haqiqiy ildiz berdi — keltirilmaydigan holning paradoksi ham shunda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">Bundan tashqari, ular juft-jufti bilan har xil.</summary>
+      <div class="sent-body">
+        <p>(c) ning ikkinchi yarmini isbotlash qoldi: hech qanday ikki ildiz ustma-ust tushmaydi. Uchta juft: $x_2$ va $x_3$, $x_1$ va $x_2$, $x_1$ va $x_3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">Haqiqatan ham, (II) formulalarga ko‘ra $x_2 \neq x_3$.</summary>
+      <div class="sent-body">
+        <p>(5) ga ko‘ra $x_2 - x_3 = i\sqrt{3}\,(u - v) \neq 0$. <a href="#s70">№&nbsp;70</a> jumla tahlilidagi belgilashlarda: $x_3 - x_2 = 2\sqrt{3}\,b \neq 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">$x_1 = x_2$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Teskarisini faraz qilish yo‘li bilan isbot.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">U holda (I) formulalarga ko‘ra $u + v = u\varepsilon + v\varepsilon^2$, bundan $u(1 - \varepsilon) = v(\varepsilon^2 - 1)$; shuning uchun $u = v\varepsilon^2$.</summary>
+      <div class="sent-body">
+        <p>Ko‘chirdik: $u - u\varepsilon = v\varepsilon^2 - v$. So‘ngra $\varepsilon^2 - 1 = (\varepsilon - 1)(\varepsilon + 1)$ va $1 - \varepsilon \neq 0$ ga bo‘lgandan keyin: $u = -v\,(\varepsilon + 1) = v\varepsilon^2$, chunki 3.1-teorema isbotidagi (4) ga ko‘ra $-(1 + \varepsilon) = \varepsilon^2$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$u = v\varepsilon^2$ tenglik «$=$» dan keyin satr ko‘chirilishi bilan uzilgan, belgi satr boshida takrorlangan. Iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="519" data-role="3.3-teoremaning isboti">Bundan $z_1 = z_2$ va $\Delta = 0$ tengliklar kelib chiqadi; biroq oxirgi tenglik $\Delta &lt; 0$ shartga zid.</summary>
+      <div class="sent-body">
+        <p>$z_1 = u^3 = v^3\varepsilon^6 = v^3 = z_2$. $z_1 - z_2 = 2\sqrt{\Delta}$ bo‘lgani uchun esa $\sqrt{\Delta} = 0$ va $\Delta = 0$. Ziddiyat: demak, $x_1 \neq x_2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520" data-role="3.3-teoremaning isboti">Xuddi shunga o‘xshash $x_1 \neq x_3$ ekaniga ishonch hosil qilamiz. □</summary>
+      <div class="sent-body">
+        <p>Agar $x_1 = x_3$ bo‘lsa, u holda $u + v = u\varepsilon^2 + v\varepsilon$, $u(1 - \varepsilon^2) = v(\varepsilon - 1)$, $1 - \varepsilon$ ga bo‘lgandan keyin: $u(1 + \varepsilon) = -v$, ya’ni $-u\varepsilon^2 = -v$, $v = u\varepsilon^2$; yana $z_2 = v^3 = u^3 = z_1$ va $\Delta = 0$. (c) hol va butun teorema isbotlandi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="quartic">
+  <h2>To‘rtinchi darajali tenglamalar</h2>
+  <div class="reader">
+    <p class="reader-h">To‘rtinchi darajali tenglamalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">Ferrari usuliga ko‘ra to‘rtinchi darajali tenglamani yechish biror yordamchi uchinchi darajali tenglamani yechishga keltiriladi.</summary>
+      <div class="sent-body">
+        <p>Kardanoning shogirdi Lodoviko Ferrari (1522–1565) bu usulni 1540-yilda topgan; u Kardanoning «Buyuk san’at» (Ars Magna) kitobida, 1545-yilda e’lon qilingan. G‘oya: to‘rtinchi darajali tenglamani «kvadrat = kvadrat» ko‘rinishida yozish. Buning uchun $y$ parametr kerak, mos keladigan $y$ esa — kubik tenglamaning ildizi (uni Kardano formulasi bo‘yicha yechamiz). Shundan keyin ikkita kvadrat tenglama qoladi.</p>
+        <p>Sxema: $4$-daraja → (kubik rezolventa) $3$-daraja → (hal qiluvchi tenglama) $2$-daraja → ikkita kvadrat tenglama. Shu tariqa darajasi $\leqslant 4$ bo‘lgan barcha tenglamalar radikallarda yechiladi; $5$-daraja uchun umumiy formula yo‘q (Abel, Ruffini, Galua).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">Ferrari usuli quyidagidan iborat.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: bundan keyin — qadamma-qadam keltirib chiqarish. Parallel ravishda $x^4 - 2x^2 + 8x - 3 = 0$ ($a = 0$, $b = -2$, $c = 8$, $d = -3$) misolini ko‘rib boramiz; barcha oraliq sonlar sympy bilan tekshirilgan. Usulni qadamma-qadam 2-rasm ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">Kompleks koeffitsiyentli berilgan $$\text{(1)}\quad x^4 + ax^3 + bx^2 + cx + d = 0$$ to‘rtinchi darajali tenglamani $x^4 + ax^3 = -bx^2 - cx - d$ ko‘rinishda yozamiz.</summary>
+      <div class="sent-body">
+        <p>Tenglama keltirilgan (bosh koeffitsiyenti $1$; aks holda unga bo‘lamiz), koeffitsiyentlar $a, b, c, d \in \mathbf{C}$. Yuqori darajali hadlarni chapda qoldirdik — ulardan to‘la kvadrat tuzamiz. Misol: $x^4 = 2x^2 - 8x + 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">Tenglamaning ikkala tomoniga $a^2x^2/4$ ni qo‘shib, quyidagini hosil qilamiz: $$\left(x^2 + \frac{ax}{2}\right)^2 = \left(\frac{a^2}{4} - b\right)x^2 - cx - d.$$</summary>
+      <div class="sent-body">
+        <p>$\left(x^2 + \frac{ax}{2}\right)^2 = x^4 + ax^3 + \frac{a^2x^2}{4}$ — maktabdagi «to‘la kvadratni ajratish», kvadrat tenglama ildizlari formulasini keltirib chiqarishdagi kabi. O‘ng tomonga $\frac{a^2}{4}x^2$ qo‘shildi.</p>
+        <p>Misol ($a = 0$): $(x^2)^2 = 2x^2 - 8x + 3$. O‘ng tomon to‘la kvadrat emas ($64 - 4\cdot 2\cdot 3 \neq 0$), shuning uchun keyingi qadam kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">So‘ngra, tenglamaning ikkala tomoniga $$\left(x^2 + \frac{ax}{2}\right)y + \frac{y^2}{4},$$ yig‘indini qo‘shib, tenglamaning chap tomonida to‘la kvadrat hosil qilamiz: $$\text{(2)}\quad \left(x^2 + \frac{ax}{2} + \frac{y}{2}\right)^2 = \left(\frac{a^2}{4} - b + y\right)x^2 + \left(\frac{ay}{2} - c\right)x + \frac{y^2}{4} - d.$$</summary>
+      <div class="sent-body">
+        <p>Chapda: $T^2 + Ty + \frac{y^2}{4} = \left(T + \frac{y}{2}\right)^2$, bunda $T = x^2 + \frac{ax}{2}$. O‘ngda $yx^2 + \frac{ay}{2}x + \frac{y^2}{4}$ ni qo‘shdik va $x$ ning darajalari bo‘yicha guruhladik. $y$ son hozircha istalgan — bu erkin parametr. (2) ayniyat sympy bilan tekshirilgan: chap va o‘ng tomonlar ayirmasi (1) ning chap tomoniga teng.</p>
+        <p>Misol: $\left(x^2 + \frac{y}{2}\right)^2 = (y + 2)x^2 - 8x + \frac{y^2}{4} + 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">O‘ngdagi uchhad $y$ parametrga bog‘liq.</summary>
+      <div class="sent-body">
+        <p>(2) ning o‘ng tomoni — $x$ ga nisbatan kvadrat uchhad, uning $A = \frac{a^2}{4} - b + y$, $B = \frac{ay}{2} - c$, $C = \frac{y^2}{4} - d$ koeffitsiyentlari $y$ ga bog‘liq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">$y$ parametrni shunday tanlaymizki, bu uchhad $x$ ga nisbatan birinchi darajali ikkihadning kvadrati bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Maqsad: «kvadrat = kvadrat», $P^2 = Q^2$, bu esa $P = Q$ yoki $P = -Q$ ga — ikkita kvadrat tenglamaga ajraladi. Solishtiring: $x^2 = 9$ ni $x = \pm 3$ deb yechamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">$Ax^2 + Bx + C$ uchhad $x$ ga nisbatan chiziqli ikkihadning kvadrati bo‘lishi uchun $B^2 - 4AC = 0$ bo‘lishi yetarli.</summary>
+      <div class="sent-body">
+        <p>Mezon: diskriminant nolga teng. $\mathbf{C}$ ustida bu shart zarur ham: $(mx + n)^2 = m^2x^2 + 2mnx + n^2$ va $B^2 - 4AC = 4m^2n^2 - 4m^2n^2 = 0$. Misol: $4x^2 - 12x + 9$: $144 - 144 = 0$ va $4x^2 - 12x + 9 = (2x - 3)^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">Haqiqatan ham, bu shart bajarilganda quyidagini hosil qilamiz: $$Ax^2 + Bx + C = Ax^2 + 2\sqrt{AC}\,x + C = (\sqrt{A}\,x + \sqrt{C})^2.$$</summary>
+      <div class="sent-body">
+        <p>$B^2 = 4AC$ dan $B = \pm 2\sqrt{AC}$ kelib chiqadi, $(\sqrt{A}\,x + \sqrt{C})^2 = Ax^2 + 2\sqrt{A}\sqrt{C}\,x + C$ esa — yoyish.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Bu yerda ildizlarni moslashtirib tanlash kerak: $\sqrt{A}$ va $\sqrt{C}$ ning qiymatlari $2\sqrt{A}\sqrt{C} = B$ bo‘ladigan qilib olinadi (har bir ildizning ikki qiymati bor va ulardan birining ishorasi tanlanadi). «Avtomatik» musbat ildizlar bilan $-B$ hosil bo‘lib qolishi mumkin: $4x^2 - 12x + 9$ uchun $(2x + 3)^2 \neq 4x^2 - 12x + 9$ bo‘lar edi. Bu Ferrari usulida muhim (<a href="#s89">№&nbsp;89</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">Demak, (2) ning o‘ng tomonida $y$ ni shunday tanlash kerakki, $$\left(\frac{ay}{2} - c\right)^2 - 4\left(\frac{a^2}{4} - b + y\right)\left(\frac{y^2}{4} - d\right) = 0,$$ shart bajarilsin; uni quyidagi ko‘rinishda yozish mumkin: $$\text{(3)}\quad y^3 - by^2 + (ac - 4d)\,y - [c^2 + d\,(a^2 - 4b)] = 0.$$</summary>
+      <div class="sent-body">
+        <p><a href="#s82">№&nbsp;82</a> jumla tahlilidagi koeffitsiyentlar uchun $B^2 - 4AC = 0$ shart. Yoyamiz: $\left(\frac{ay}{2} - c\right)^2 = \frac{a^2y^2}{4} - acy + c^2$, $4\left(\frac{a^2}{4} - b + y\right)\left(\frac{y^2}{4} - d\right) = y^3 + \frac{a^2y^2}{4} - by^2 - 4dy - a^2d + 4bd$. Ayirma: $-y^3 + by^2 - (ac - 4d)\,y + c^2 + d\,(a^2 - 4b)$; $-1$ ga ko‘paytirib, (3) ni hosil qilamiz (sympy bilan tekshirilgan).</p>
+        <p>(3) tenglama — (1) tenglamaning <span class="term">kubik rezolventasi</span> (resolvent cubic). Misol: $b = -2$, $ac - 4d = 12$, $c^2 + d(a^2 - 4b) = 64 - 24 = 40$: $y^3 + 2y^2 + 12y - 40 = 0$, $= (y - 2)(y^2 + 4y + 20)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">Bu shart bajarilganda (2) tenglamaning o‘ng tomoni $x$ ga nisbatan chiziqli ikkihadning kvadrati bo‘ladi.</summary>
+      <div class="sent-body">
+        <p><a href="#s84">№&nbsp;84</a>–<a href="#s85">№&nbsp;85</a> jumlalarga ko‘ra. Misol: $y = 2$ bo‘lganda o‘ng tomon $4x^2 - 8x + 4 = (2x - 2)^2$. Agar bunda $A = 0$ bo‘lsa, $B = 0$ bo‘ladi va o‘ng tomon — $C = (\sqrt{C})^2$ o‘zgarmas («ikkihad» $0\cdot x + \sqrt{C}$; 2-mashqning (a) bandida shunday).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520">(3) yordamchi tenglamani yechib, uning ildizlaridan biri — $y_0$ ni topamiz.</summary>
+      <div class="sent-body">
+        <p>Bitta ildiz kerak — istalgani. (3) kubik tenglama Kardano formulasi bo‘yicha yechiladi (avval $y = t + b/3$ o‘rniga qo‘yish bilan $y^2$ li hadni yo‘qotamiz), amalda esa ko‘pincha ratsional ildiz — ozod hadning bo‘luvchisi — bor. Misol: $y_0 = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="520–521">Keyin shunday $m$ va $n$ sonlarni topamizki, $mx + n$ ikkihadning kvadrati (2) tenglikning o‘ng tomoniga teng bo‘lsin, u holda $$\text{(4)}\quad \left(x^2 + \frac{ax}{2} + \frac{y_0}{2}\right)^2 = (mx + n)^2,$$ bunda $m = \sqrt{\frac{a^2}{4} - b + y_0}$, $n = \sqrt{\frac{y_0^2}{4} - d}$.</summary>
+      <div class="sent-body">
+        <p>$y = y_0$ bo‘lganda $m^2 = A$, $n^2 = C$; (4) tenglama — $y = y_0$ bo‘lgandagi (2). Misol: $m^2 = 0 + 2 + 2 = 4$, $n^2 = 1 + 3 = 4$ va $2mn = B = -8$ bo‘lishi kerak: $m = 2$, $n = -2$. $(x^2 + 1)^2 = (2x - 2)^2$ ni hosil qilamiz.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$m = \sqrt{\ldots}$, $n = \sqrt{\ldots}$ formulalar $m$ va $n$ ni faqat ishora aniqligida aniqlaydi, holbuki yana $2mn = \frac{ay_0}{2} - c$ shart ham kerak ($x$ oldidagi koeffitsiyent). Agar ikkala ildiz «musbat» qilib olinsa, (4) tenglik bajarilmasligi mumkin: misolda $m = n = 2$ olinsa, $(2x + 2)^2 = 4x^2 + 8x + 4$ chiqadi, kerakligi esa $4x^2 - 8x + 4$. 2-mashqning (b) va (c) bandlarida ham shunday. To‘g‘risi: $m = \sqrt{\frac{a^2}{4} - b + y_0}$ va, agar $m \neq 0$ bo‘lsa, $n = \frac{1}{2m}\left(\frac{ay_0}{2} - c\right)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521">(4) tenglamani yechish quyidagi ikki kvadrat tenglama majmuasini yechishga keltiriladi: $$x^2 + \frac{ax}{2} + \frac{y_0}{2} = mx + n,\quad x^2 + \frac{ax}{2} + \frac{y_0}{2} = -mx - n.$$</summary>
+      <div class="sent-body">
+        <p>$P^2 = Q^2 \iff (P - Q)(P + Q) = 0 \iff P = Q$ yoki $P = -Q$ (maydonda nolning bo‘luvchilari yo‘q). «Majmua» — ildizlar birlashtiriladi (umumiy yechimlar izlanadigan sistemadan farqli o‘laroq).</p>
+        <p>Misol: $x^2 + 1 = 2x - 2$, ya’ni $x^2 - 2x + 3 = 0$, va $x^2 + 1 = -2x + 2$, ya’ni $x^2 + 2x - 1 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521">Bu ikki tenglamani yechib, dastlabki (1) tenglamaning to‘rtala ildizini topamiz.</summary>
+      <div class="sent-body">
+        <p>Har bir kvadrat tenglama (karraliligi bilan) ikkita ildiz beradi; birgalikda — to‘rtta: (1) tenglama (4) ga, ya’ni quyidagi tenglamaga teng kuchli:</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$\left(x^2 + \frac{ax}{2} + \frac{y_0}{2} - mx - n\right)\left(x^2 + \frac{ax}{2} + \frac{y_0}{2} + mx + n\right) = 0,$$</div></div>
+        <p>uning chap tomoni esa — ikkita kvadrat ko‘paytuvchiga yoyilgan $x^4 + ax^3 + bx^2 + cx + d$.</p>
+        <p>Misol: $x = 1 \pm i\sqrt{2}$ va $x = -1 \pm \sqrt{2}$; tekshirish: $(x^2 - 2x + 3)(x^2 + 2x - 1) = x^4 - 2x^2 + 8x - 3$ (sympy, numpy.roots).</p>
+      </div>
+    </details>
+
+    <div data-widget="ferrari" data-config='{"fig": 2, "eq": 0}'>
+      <p class="figcaption">2-rasm. Dars misolidagi tenglama va 2-mashqning (a)–(c) bandlari tenglamalari uchun Ferrari usuli qadamma-qadam («tenglama» almashtirgichi). «Qadam» tugmasi keltirib chiqarishning navbatdagi satrini qo‘shadi: (2) yozuv, (3) rezolventa va uning $y_0$ ildizi, ishoralari moslashtirilgan $m$, $n$ sonlar ($2mn$ = $x$ oldidagi koeffitsiyent), ikkita kvadrat tenglama va ildizlar; «Qaytadan» dastlabki tenglamaga qaytaradi. Grafikda — $y = f(x)$ (matn rangida) va uning haqiqiy ildizlari; oxirgi qadamlarda — $x^2 + \frac{ax}{2} + \frac{y_0}{2}$ parabola (ko‘k) va $\pm(mx + n)$ to‘g‘ri chiziqlar (to‘q sariq): parabolaning to‘g‘ri chiziqlar bilan kesishish nuqtalari haqiqiy ildizlar ustida yotadi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="1-mashq"><strong>1.</strong> Quyidagi uchinchi darajali tenglamalarni yeching:</summary>
+      <div class="sent-body">
+        <p>Umumiy reja: $\Delta = \frac{q^2}{4} + \frac{p^3}{27}$ ni, hal qiluvchi tenglamaning $z_{1,2} = -\frac{q}{2} \pm \sqrt{\Delta}$ ildizlarini, moslashtirilgan $u$, $v$ kub ildizlarni ($uv = -p/3$) va (I) yoki (II) bo‘yicha ildizlarni topish. Barcha javoblar o‘rniga qo‘yish (sympy) va <code>numpy.roots</code> bilan tekshirilgan.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «stepeni» («darajali») so‘zidan keyingi ikki nuqta bo‘yoq yoyilib bosilgan: ikkala nuqta vertikal chiziqchaga qo‘shilib ketgan (2-mashqda ikki nuqta aniqroq bosilgan). Ikki nuqta deb o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="1-mashq (a)">(a) $x^3 - 3x + 2 = 0$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $p = -3$, $q = 2$, $\Delta = 1 - 1 = 0$: 3.3-teoremaning (b) holi. $z_1 = z_2 = -1$, $u = v = (-1)^{1/3} = -1$ ($uv = 1 = -p/3$). (II) bo‘yicha: $x_1 = 2u = -2$, $x_2 = x_3 = -u = 1$.</p>
+        <p><b>Tekshirish:</b> $(x + 2)(x - 1)^2 = (x + 2)(x^2 - 2x + 1) = x^3 - 3x + 2$.</p>
+        <p><b>Javob:</b> $-2$; $1$ (ikki karrali).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="1-mashq (b)">(b) $x^3 - 6x + 4 = 0$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $p = -6$, $q = 4$, $\Delta = 4 - 8 = -4 &lt; 0$: keltirilmaydigan hol, uchta har xil haqiqiy ildiz. $z_{1,2} = -2 \pm 2i$. Kub ildiz: $(1 + i)^3 = 1 + 3i - 3 - i = -2 + 2i$, demak, $u = 1 + i$, $v = \bar{u} = 1 - i$, $uv = 2 = -p/3$ ✓.</p>
+        <p>(II) bo‘yicha: $x_1 = u + v = 2$; $u - v = 2i$, $i\frac{\sqrt{3}}{2}\cdot 2i = -\sqrt{3}$; $x_2 = -1 - \sqrt{3}$, $x_3 = -1 + \sqrt{3}$.</p>
+        <p><b>Tekshirish:</b> $(x - 2)(x^2 + 2x - 2) = x^3 - 6x + 4$, $x^2 + 2x - 2 = 0$ esa $x = -1 \pm \sqrt{3}$ bo‘lganda bajariladi.</p>
+        <p><b>Javob:</b> $2$, $-1 + \sqrt{3}$, $-1 - \sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="1-mashq (c)">(c) $x^3 + 3x - x + 4 = 0$;</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Shunday bosilgan: birinchi darajali ikkita had, $3x - x$. Katta ehtimol bilan $x^3 + 3x^2 - x + 4 = 0$ mo‘ljallangan, lekin skanning kattalashtirilgan parchasida «$3x$» ustida daraja ko‘rsatkichining hech qanday izi yo‘q — bu chala bosilgan ikki emas, balki terishdagi xato. Kitob matniga ko‘ra tenglama $x^3 + 2x + 4 = 0$ ga — to‘liqsiz kubik tenglamaga — teng kuchli. Bosilganini yechamiz; quyida $x^3 + 3x^2 - x + 4 = 0$ varianti uchun ham ildizlar berilgan.</p>
+        </div>
+        <p><b>Yechim.</b> $x^3 + 2x + 4 = 0$: $p = 2$, $q = 4$, $\Delta = 4 + \frac{8}{27} = \frac{116}{27} &gt; 0$ — bitta haqiqiy ildiz va ikkita qo‘shma mavhum ildiz. $\sqrt{\Delta} = \frac{2\sqrt{87}}{9}$, $z_{1,2} = -2 \pm \frac{2\sqrt{87}}{9}$. Haqiqiy kub ildizlar ($uv = -\frac{2}{3}$, tekshirilgan):</p>
+        <div class="eq nonum plain">$$x_1 = \sqrt[3]{-2 + \frac{2\sqrt{87}}{9}} + \sqrt[3]{-2 - \frac{2\sqrt{87}}{9}} \approx 0{,}41746 - 1{,}59697 = -1{,}17951,$$</div>
+        <p>$x_{2,3} = -\frac{1}{2}x_1 \pm i\frac{\sqrt{3}}{2}(u - v) \approx 0{,}58975 \pm 1{,}74454\,i$.</p>
+        <p><b>Javob:</b> $x_1 = \sqrt[3]{-2 + \frac{2\sqrt{87}}{9}} + \sqrt[3]{-2 - \frac{2\sqrt{87}}{9}} \approx -1{,}1795$, $x_{2,3} \approx 0{,}5898 \pm 1{,}7445\,i$ (<code>numpy.roots([1, 0, 2, 4])</code> ham shuni beradi). $x^3 + 3x^2 - x + 4 = 0$ varianti uchun ($x = t - 1$ dan keyin: $t^3 - 4t + 7 = 0$, $\Delta = \frac{49}{4} - \frac{64}{27} &gt; 0$) ildizlar $\approx -3{,}5891$ va $0{,}2946 \pm 1{,}0138\,i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="1-mashq (d)">(d) $x^3 + 3x - 2i = 0$.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Koeffitsiyentlar kompleks: $p = 3$, $q = -2i$. 3.3-teoremani qo‘llab bo‘lmaydi, lekin (I) formulalar ishlaydi. $\Delta = \frac{(-2i)^2}{4} + \frac{27}{27} = -1 + 1 = 0$, $z_1 = z_2 = -\frac{q}{2} = i$. $i$ dan olingan kub ildiz: $(-i)^3 = i$, $u = -i$ ni olamiz; u holda $v = -\frac{p}{3u} = -\frac{1}{-i} = -i$ va $v^3 = i = z_2$ ✓.</p>
+        <p>(I) bo‘yicha: $x_1 = u + v = -2i$, $x_2 = u\varepsilon + v\varepsilon^2 = -i(\varepsilon + \varepsilon^2) = i$, $x_3 = i$.</p>
+        <p><b>Tekshirish:</b> $(x + 2i)(x - i)^2 = (x + 2i)(x^2 - 2ix - 1) = x^3 + 3x - 2i$.</p>
+        <p><b>Javob:</b> $-2i$; $i$ (ikki karrali). <a href="#s42">№&nbsp;42</a> jumla tahliliga misol: $\Delta = 0$, lekin ildizlar mavhum — koeffitsiyentlar haqiqiy bo‘lmasa, 3.3-teorema noto‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="2-mashq"><strong>2.</strong> Quyidagi to‘rtinchi darajali tenglamalarni yeching:</summary>
+      <div class="sent-body">
+        <p>Ferrari bo‘yicha reja: $a$, $b$, $c$, $d$ ni yozib olish; (3) $y^3 - by^2 + (ac - 4d)\,y - [c^2 + d(a^2 - 4b)] = 0$ rezolventani tuzish; uning $y_0$ ildizini topish (uchala tenglamada u butun); $m^2 = \frac{a^2}{4} - b + y_0$, $n^2 = \frac{y_0^2}{4} - d$ va $2mn = \frac{ay_0}{2} - c$ bo‘lgan $m$, $n$ ni topish; ikkita kvadrat tenglamani yechish. Javoblar o‘rniga qo‘yish (sympy, aniq) va <code>numpy.roots</code> bilan tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="2-mashq (a)">(a) $x^4 + 2x^3 + 2x^2 + x - 7 = 0$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $a = 2$, $b = 2$, $c = 1$, $d = -7$. Rezolventa: $ac - 4d = 2 + 28 = 30$, $c^2 + d(a^2 - 4b) = 1 + 28 = 29$: $y^3 - 2y^2 + 30y - 29 = 0$, $= (y - 1)(y^2 - y + 29)$, $y_0 = 1$.</p>
+        <p>$m^2 = 1 - 2 + 1 = 0$, $n^2 = \frac{1}{4} + 7 = \frac{29}{4}$, $2mn = 1 - 1 = 0$ ✓: $m = 0$, $n = \frac{\sqrt{29}}{2}$. (4) tenglama: $\left(x^2 + x + \frac{1}{2}\right)^2 = \frac{29}{4}$.</p>
+        <p>$x^2 + x + \frac{1 - \sqrt{29}}{2} = 0$ va $x^2 + x + \frac{1 + \sqrt{29}}{2} = 0$.</p>
+        <p><b>Javob:</b> $x = \frac{-1 \pm \sqrt{2\sqrt{29} - 1}}{2}$ ($\approx 1{,}0629$ va $-2{,}0629$), $x = \frac{-1 \pm i\sqrt{2\sqrt{29} + 1}}{2}$ ($\approx -0{,}5 \pm 1{,}7154\,i$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="2-mashq (b)">(b) $x^4 - x^3 - x^2 + 2x - 2 = 0$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $a = -1$, $b = -1$, $c = 2$, $d = -2$. $ac - 4d = -2 + 8 = 6$, $c^2 + d(a^2 - 4b) = 4 - 2\cdot 5 = -6$: rezolventa $y^3 + y^2 + 6y + 6 = (y + 1)(y^2 + 6) = 0$, $y_0 = -1$.</p>
+        <p>$m^2 = \frac{1}{4} + 1 - 1 = \frac{1}{4}$, $n^2 = \frac{1}{4} + 2 = \frac{9}{4}$, $2mn = \frac{1}{2} - 2 = -\frac{3}{2}$: $m = \frac{1}{2}$, $n = -\frac{3}{2}$ ($+\frac{3}{2}$ emas! — <a href="#s89">№&nbsp;89</a> ga qarang). (4): $\left(x^2 - \frac{x}{2} - \frac{1}{2}\right)^2 = \left(\frac{x}{2} - \frac{3}{2}\right)^2$.</p>
+        <p>$x^2 - \frac{x}{2} - \frac{1}{2} = \frac{x}{2} - \frac{3}{2}$ ⇒ $x^2 - x + 1 = 0$; $x^2 - \frac{x}{2} - \frac{1}{2} = -\frac{x}{2} + \frac{3}{2}$ ⇒ $x^2 = 2$.</p>
+        <p><b>Tekshirish:</b> $(x^2 - 2)(x^2 - x + 1) = x^4 - x^3 - x^2 + 2x - 2$.</p>
+        <p><b>Javob:</b> $\pm\sqrt{2}$, $\frac{1 \pm i\sqrt{3}}{2}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="2-mashq (c)">(c) $x^4 + 12x + 3 = 0$.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $a = b = 0$, $c = 12$, $d = 3$. $ac - 4d = -12$, $c^2 + d(a^2 - 4b) = 144$: $y^3 - 12y - 144 = (y - 6)(y^2 + 6y + 24) = 0$, $y_0 = 6$.</p>
+        <p>$m^2 = 6$, $n^2 = 9 - 3 = 6$, $2mn = -12$: $m = \sqrt{6}$, $n = -\sqrt{6}$. (4): $(x^2 + 3)^2 = 6(x - 1)^2$.</p>
+        <p>$x^2 - \sqrt{6}\,x + 3 + \sqrt{6} = 0$ (diskriminant $-6 - 4\sqrt{6} &lt; 0$) va $x^2 + \sqrt{6}\,x + 3 - \sqrt{6} = 0$ (diskriminant $4\sqrt{6} - 6 &gt; 0$).</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$x = \frac{-\sqrt{6} \pm \sqrt{4\sqrt{6} - 6}}{2}\ (\approx -0{,}2503;\ -2{,}1992),\qquad x = \frac{\sqrt{6} \pm i\sqrt{6 + 4\sqrt{6}}}{2}\ (\approx 1{,}2247 \pm 1{,}9873\,i).$$</div></div>
+        <p><b>Javob:</b> yuqoridagidek, ikkita haqiqiy va ikkita qo‘shma mavhum ildiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="521" data-role="3-mashq"><strong>3.</strong> $(x_1 - x_2)^2(x_1 - x_3)^2(x_2 - x_3)^2 = -4p^3 - 27q^2$ ekanini isbotlang, bunda $x_1$, $x_2$, $x_3$ — $x^3 + px + q = 0$ tenglamaning ildizlari.</summary>
+      <div class="sent-body">
+        <p><b>Isbot</b> ((I) formulalar bo‘yicha). Ildizlar ayirmalari:</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$x_1 - x_2 = u(1 - \varepsilon) + v(1 - \varepsilon^2),\quad x_1 - x_3 = u(1 - \varepsilon^2) + v(1 - \varepsilon),\quad x_2 - x_3 = (\varepsilon - \varepsilon^2)(u - v).$$</div></div>
+        <p>$\varepsilon^3 = 1$ va $1 + \varepsilon + \varepsilon^2 = 0$ dan foydalanib, dastlabki ikkitasini ko‘paytiramiz: $(1 - \varepsilon)(1 - \varepsilon^2) = 2 - \varepsilon - \varepsilon^2 = 3$, $(1 - \varepsilon)^2 + (1 - \varepsilon^2)^2 = 2 - \varepsilon - \varepsilon^2 = 3$, shuning uchun $(x_1 - x_2)(x_1 - x_3) = 3(u^2 + uv + v^2)$. So‘ngra $(\varepsilon - \varepsilon^2)^2 = \varepsilon^2 - 2 + \varepsilon = -3$, shuning uchun $(x_2 - x_3)^2 = -3(u - v)^2$.</p>
+        <p>Natijada $D = 9(u^2 + uv + v^2)^2\cdot(-3)(u - v)^2 = -27\big[(u - v)(u^2 + uv + v^2)\big]^2 = -27(u^3 - v^3)^2$. $(u^3 - v^3)^2 = (z_1 - z_2)^2 = (u^3 + v^3)^2 - 4u^3v^3 = q^2 + \frac{4p^3}{27}$ bo‘lgani uchun esa $D = -27q^2 - 4p^3$. □ (Har bir tenglik sympy bilan tekshirilgan; <code>sympy.discriminant(x**3 + p*x + q, x)</code> buyrug‘i $-4p^3 - 27q^2$ ni beradi.)</p>
+        <p><b>Natijalar.</b> $D = -108\Delta$: $\Delta &lt; 0$ bo‘lganda barcha ayirmalar haqiqiy va nolmas, $D &gt; 0$; $\Delta = 0$ bo‘lganda karrali ildiz bor, $D = 0$; $\Delta &gt; 0$ bo‘lganda $(x_2 - x_3)^2 &lt; 0$ (qo‘shma mavhum sonlarning ayirmasi — sof mavhum), $D &lt; 0$. Bu 3.3-teoremaning yana bir isboti. Misollar: $x^3 - 7x + 6$: $D = (2 - 1)^2(2 + 3)^2(1 + 3)^2 = 400 = -4(-343) - 27\cdot 36$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Kardano formulasi to‘liq tenglamaga qo‘llanadi">
+    <p>(I), (II) formulalar — $x^3 + px + q = 0$ uchun. $x^3 + ax^2 + bx + c = 0$ tenglama avval $x = t - \frac{a}{3}$ o‘rniga qo‘yish bilan keltiriladi, bosh koeffitsiyenti $a_0 \neq 1$ bo‘lgan tenglama esa $a_0$ ga bo‘linadi.</p>
+  </div>
+  <div class="env warn" data-label="$u$ va $v$ kub ildizlar bir-biridan mustaqil olinadi">
+    <p>$u$ va $v$ sonlar $uv = -p/3$ shartni qanoatlantirishi shart. $u^3 = z_1$, $v^3 = z_2$ bo‘lgan to‘qqizta $(u, v)$ juftdan faqat uchtasi yaraydi. Ishonchli yo‘l: istalgan $u \neq 0$ ni tanlab, $v = -\frac{p}{3u}$ deb olish.</p>
+  </div>
+  <div class="env warn" data-label="$u\varepsilon$ ga juft qilib $v\varepsilon$ olinadi">
+    <p>$u\varepsilon$ ga $v\varepsilon^2$, $u\varepsilon^2$ ga — $v\varepsilon$ juft bo‘ladi: ko‘paytma $-p/3$ bo‘lib qolishi kerak. Bundan tashqari, $\varepsilon$ — birning mavhum ildizi, $1$ emas.</p>
+  </div>
+  <div class="env warn" data-label="$\Delta &lt; 0$ bo‘lganda ildizlar «haqiqiy sonlarda» izlanadi">
+    <p>Keltirilmaydigan holda $z_1$, $z_2$ mavhum va ulardan olingan haqiqiy kub ildizlar yo‘q; javob (uchta haqiqiy ildiz) faqat qo‘shma mavhum $u$, $v$ sonlar orqali hosil bo‘ladi. Kub ildizni faqat haqiqiy sonlardan chiqaradigan kalkulyator bu yerda ojiz.</p>
+  </div>
+  <div class="env warn" data-label="$\Delta$ ishorasi diskriminant ishorasi bilan adashtiriladi">
+    <p>$\Delta = \frac{q^2}{4} + \frac{p^3}{27}$ va kubik tenglamaning $D = -4p^3 - 27q^2$ diskriminanti quyidagicha bog‘langan: $D = -108\Delta$. Uchta haqiqiy ildiz — $\Delta &lt; 0$ bo‘lganda, ya’ni $D &gt; 0$ bo‘lganda. 3.3-teorema esa faqat haqiqiy $p$, $q$ uchun.</p>
+  </div>
+  <div class="env warn" data-label="Ferrari usulida $m$ va $n$ ning ikkalasi ham musbat olinadi">
+    <p>$2mn = \frac{ay_0}{2} - c$ bo‘lishi kerak. 2-mashqning (b) va (c) bandlarida «musbat» $m$ va $n$ noto‘g‘ri (4) tenglikni beradi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar, noaniqliklar va nuqsonlar">
+    <p>Bosma xatolar: 3.2-natija isbotida $\varepsilon = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$ o‘rniga $\varepsilon = -\frac{1}{2} - i\frac{\sqrt{3}}{2}$ — bosilgan ishora bilan (II) formulalar $x_2$, $x_3$ ning o‘rni almashgan holda hosil bo‘ladi (<a href="#s39">№&nbsp;39</a>); $uv = -p/3$ o‘rniga $uv = p/3$ (<a href="#s54">№&nbsp;54</a>); «(1) tenglama» o‘rniga «(I) tenglama» (<a href="#s56">№&nbsp;56</a>); ruscha «i, znachit» («va, demak») dan keyin vergul o‘rniga nuqta (<a href="#s64">№&nbsp;64</a>); 1-mashqning (c) bandida $3x - x$ — ehtimol, $3x^2 - x$ o‘rniga (<a href="#s95">№&nbsp;95</a>). Noaniqliklar: (3) sistemaning «uchta har xil yechimi» haqidagi gap $p = q = 0$ bo‘lganda noto‘g‘ri va faqat $u^3 = z_1$, $v^3 = z_2$ kelishuvi bilan to‘g‘ri — aks holda $z_1 \neq z_2$ bo‘lganda yechimlar oltita (<a href="#s26">№&nbsp;26</a>); Ferrari usulida $m$ va $n$ ning ishoralari $x$ oldidagi koeffitsiyent bilan moslashtirilmagan (<a href="#s89">№&nbsp;89</a>). Bosma nuqsonlari: «(4)» dagi chala bosilgan qavs (<a href="#s66">№&nbsp;66</a>); 1-mashq shartidagi qo‘shilib ketgan ikki nuqta (<a href="#s92">№&nbsp;92</a>). Terishning o‘ziga xosliklari — satr ko‘chirilganda takrorlangan belgi (<a href="#s29">№&nbsp;29</a>, <a href="#s35">№&nbsp;35</a>, <a href="#s41">№&nbsp;41</a>, <a href="#s52">№&nbsp;52</a>, <a href="#s74">№&nbsp;74</a>). Tushirib qoldirilgan qadamlar va belgilashlarga izohlar: $\Delta$ «diskriminant» — odatdagisining choragi (<a href="#s17">№&nbsp;17</a>); «to‘qqizta yechim» (<a href="#s19">№&nbsp;19</a>); $\varepsilon$ — mavhum ildiz (<a href="#s23">№&nbsp;23</a>); $x_1$ — ildiz (<a href="#s31">№&nbsp;31</a>); «arifmetik» kub ildiz (<a href="#s46">№&nbsp;46</a>); $\Delta &lt; 0$ bo‘lganda $p &lt; 0$ (<a href="#s66">№&nbsp;66</a>); $\sqrt{A}$, $\sqrt{C}$ ildizlarni moslashtirish (<a href="#s85">№&nbsp;85</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>To‘liqsiz kubik tenglama</strong> $x^3 + px + q = 0$; istalgan kubik tenglama unga keltiriladi ($x = t - \frac{a}{3}$).</li>
+      <li>$uv = -p/3$ shartli $x = u + v$ o‘rniga qo‘yish $u^3 + v^3 = -q$, $u^3v^3 = -p^3/27$ sistemani beradi: $u^3$, $v^3$ — $z^2 + qz - p^3/27 = 0$ <strong>hal qiluvchi tenglamaning</strong> ildizlari, $z_{1,2} = -\frac{q}{2} \pm \sqrt{\Delta}$, $\Delta = \frac{q^2}{4} + \frac{p^3}{27}$.</li>
+      <li><strong>3.1-teorema</strong> (Kardano formulasi): ildizlar $x_1 = u + v$, $x_2 = u\varepsilon + v\varepsilon^2$, $x_3 = u\varepsilon^2 + v\varepsilon$, bunda $u^3 = z_1$, $v^3 = z_2$, $uv = -p/3$, $\varepsilon$ — birning mavhum ildizi. <strong>3.2-natija</strong>: $x_{2,3} = -\frac{1}{2}(u + v) \pm i\frac{\sqrt{3}}{2}(u - v)$.</li>
+      <li><strong>3.3-teorema</strong> ($p, q \in \mathbf{R}$): $\Delta &gt; 0$ — bitta haqiqiy va ikkita qo‘shma mavhum ildiz; $\Delta = 0$ — hammasi haqiqiy, karrali ildiz bor; $\Delta &lt; 0$ — uchta har xil haqiqiy ildiz (keltirilmaydigan hol: $u$, $v$ — qo‘shma mavhum sonlar).</li>
+      <li><strong>Ferrari usuli</strong>: $\left(x^2 + \frac{ax}{2} + \frac{y}{2}\right)^2 = Ax^2 + Bx + C$; $y_0$ — $y^3 - by^2 + (ac - 4d)y - [c^2 + d(a^2 - 4b)] = 0$ kubik rezolventaning ildizi, u holda o‘ngda $2mn = B$ shartli $(mx + n)^2$ turadi va tenglama ikkita kvadrat tenglamaga ajraladi.</li>
+      <li>Javoblar: 1 (a) $-2$, $1$, $1$; (b) $2$, $-1 \pm \sqrt{3}$; (c) $\approx -1{,}1795$, $0{,}5898 \pm 1{,}7445\,i$; (d) $-2i$, $i$, $i$; 2 (a) $\frac{-1 \pm \sqrt{2\sqrt{29} - 1}}{2}$, $\frac{-1 \pm i\sqrt{2\sqrt{29} + 1}}{2}$; (b) $\pm\sqrt{2}$, $\frac{1 \pm i\sqrt{3}}{2}$; (c) $\frac{-\sqrt{6} \pm \sqrt{4\sqrt{6} - 6}}{2}$, $\frac{\sqrt{6} \pm i\sqrt{6 + 4\sqrt{6}}}{2}$; 3 — $D = -27(z_1 - z_2)^2 = -4p^3 - 27q^2 = -108\Delta$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$x^3 + px + q = 0$ ga $x = u + v$ qo‘yilgandan keyin $u$ va $v$ ga qanday shart qo‘yiladi?", "options": ["$u + v = -q$", "$uv = -p/3$", "$u^3v^3 = q$", "$u = v$"], "answer": 1, "explain": "$(3uv + p)(u + v)$ qo‘shiluvchi yo‘qolishi uchun $3uv + p = 0$ bo‘lishini talab qilamiz; $u^3 + v^3 = -q$ qoladi."},
+      {"q": "$x^3 + px + q = 0$ uchun hal qiluvchi tenglama — bu", "options": ["$z^2 + qz - p^3/27 = 0$", "$z^2 - qz + p^3/27 = 0$", "$z^2 + pz + q = 0$", "$z^3 + qz - p = 0$"], "answer": 0, "explain": "$u^3 + v^3 = -q$, $u^3v^3 = -p^3/27$, shuning uchun Viyet teoremasiga ko‘ra $u^3$, $v^3$ — $z^2 + qz - p^3/27 = 0$ ning ildizlari."},
+      {"q": "$x^3 + 6x - 20 = 0$ uchun $\\Delta$ nimaga teng?", "options": ["$-108$", "$108$", "$0$", "$-4$"], "answer": 1, "explain": "$\\Delta = \\frac{400}{4} + \\frac{216}{27} = 100 + 8 = 108$; $u = 1 + \\sqrt{3}$, $v = 1 - \\sqrt{3}$, $x_1 = 2$."},
+      {"q": "$x^3 - 7x + 6 = 0$ tenglamaning nechta haqiqiy ildizi bor?", "options": ["bitta", "ikkita", "uchta har xil", "uchta, ulardan biri karrali"], "answer": 2, "explain": "$\\Delta = 9 - \\frac{343}{27} = -\\frac{100}{27} &lt; 0$ — uchta har xil haqiqiy ildiz: $1$, $2$, $-3$."},
+      {"q": "Agar $u$ — $z_1$ dan olingan kub ildizning qiymati bo‘lsa, $u\\varepsilon$ ga qaysi qiymat juft bo‘ladi?", "options": ["$v$", "$v\\varepsilon$", "$v\\varepsilon^2$", "$-v$"], "answer": 2, "explain": "$(u\\varepsilon)(v\\varepsilon^2) = uv\\varepsilon^3 = uv = -p/3$."},
+      {"q": "Keltirilmaydigan $\\Delta &lt; 0$ holda (koeffitsiyentlar haqiqiy) nima to‘g‘ri?", "options": ["$u$ va $v$ haqiqiy va har xil", "$u$ va $v$ — qo‘shma mavhum sonlar, ildizlar esa haqiqiy", "barcha ildizlar mavhum", "$u = v$"], "answer": 1, "explain": "Isbotlangan: $v = \\bar u$, $u \\neq v$; u holda $x_1 = 2\\,\\mathrm{Re}\\,u$, $x_{2,3} = -\\mathrm{Re}\\,u \\mp \\sqrt{3}\\,\\mathrm{Im}\\,u$ — haqiqiy."},
+      {"q": "$x^3 - 3x + 2 = 0$ ning ildizlari:", "options": ["$1, 1, -2$", "$-1, -1, 2$", "$1, 2, -3$", "$2, -1 \\pm i$"], "answer": 0, "explain": "$\\Delta = 0$, $u = v = -1$, $x_1 = 2u = -2$, $x_2 = x_3 = -u = 1$; $(x + 2)(x - 1)^2$."},
+      {"q": "$x^4 + 12x + 3 = 0$ uchun Ferrarining kubik rezolventasi:", "options": ["$y^3 - 12y - 144 = 0$", "$y^3 + 12y + 144 = 0$", "$y^3 - 12y + 3 = 0$", "$y^3 - 144 = 0$"], "answer": 0, "explain": "$a = b = 0$, $c = 12$, $d = 3$: $y^3 - 0 + (0 - 12)y - [144 + 0] = 0$; ildizi $y_0 = 6$."},
+      {"q": "Ferrari usulida $m$ va $n$ ning ishoralari qanday tanlanadi?", "options": ["ikkalasi ham musbat", "$2mn = \\frac{ay_0}{2} - c$ bo‘ladigan qilib", "$m = n$ bo‘ladigan qilib", "ishoralar muhim emas"], "answer": 1, "explain": "$(mx + n)^2 = m^2x^2 + 2mnx + n^2$ ifoda (2) ning $x$ oldidagi koeffitsiyenti $\\frac{ay_0}{2} - c$ ga teng bo‘lgan o‘ng tomoni bilan ustma-ust tushishi kerak. 2-mashqning (b) bandida: $m = \\frac{1}{2}$, $n = -\\frac{3}{2}$."},
+      {"q": "$\\Delta$ va $x^3 + px + q = 0$ tenglamaning $D = (x_1 - x_2)^2(x_1 - x_3)^2(x_2 - x_3)^2$ diskriminanti qanday bog‘langan?", "options": ["$D = \\Delta$", "$D = 4\\Delta$", "$D = -108\\Delta$", "$D = 27\\Delta$"], "answer": 2, "explain": "$D = -4p^3 - 27q^2 = -108\\left(\\frac{q^2}{4} + \\frac{p^3}{27}\\right)$ (3-mashq)."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

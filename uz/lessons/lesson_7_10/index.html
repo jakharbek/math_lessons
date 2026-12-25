@@ -1,0 +1,1634 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.10">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.10 Ekvivalentlik munosabati — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikov darsligi (2-bob, 4-§) bo‘yicha ekvivalentlik munosabati jumlama-jumla: paragraf matni ketma-ket, har bir jumlada — tahlil, qadamning isboti va misollar. Refleksivlik, antirefleksivlik, tranzitivlik, simmetriklik, antisimmetriklik, bog‘langanlik; sinflar, faktor-to‘plam, bo‘laklashlar, 4.1-, 4.3-, 4.4-teoremalar, tengobrazlilik munosabati va barcha 12 ta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_10/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Biz turli narsalarni doimo bir xil deb hisoblaymiz: «10:00 va 22:00 — siferblatda bu o‘n», «Moskva va moskva — bitta so‘zning o‘zi», «$\tfrac12$ va $\tfrac24$ — bitta kasr», «bu ikki mijoz bitta segmentdan». Har safar biz «kerakli ma’noda bir xil» deymiz va obyektlarni xayolan qutilarga ajratamiz. Matematikada bu aynan <span class="term">ekvivalentlik munosabati</span> (equivalence relation) va uning <span class="term">sinflari</span>dir.</p>
+  <p>Bu dars — L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida, 65–71-betlar) ikkinchi bobining «Ekvivalentlik munosabati» nomli 4-§ i, <strong>jumlama-jumla o‘qib chiqilgan holda</strong>. Har bir jumla to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: mayda detallarigacha tushuntirish, qadamning isboti, sonlarda, hayotdan hamda dasturlash yoki mashinaviy o‘qitishdan misollar, har bir ta’rif uchun esa — kontrmisol.</p>
+  <p>Bu keyinchalik qayerda asqatadi. $a/R$ sinflar va $A/R$ faktor-to‘plam — <a data-lesson="7.13" data-case="gen"></a> ning asosi: u yerda amal elementlardan sinflarga ko‘chiriladi. Antisimmetriklik va tranzitivlik — <a data-lesson="7.11" data-case="gen"></a> ning asosi. Dasturlashda ekvivalentlik — bu <code>equals</code>/<code>__eq__</code> metodi va xesh-jadvallarning shartnomasi (kontrakti), <code>GROUP BY</code> guruhlashi, «kesishmaydigan to‘plamlar sistemasi» tuzilmasi (union-find); mashinaviy o‘qitishda — klasterlar, tanlanmani foldlarga bo‘lish, qaror daraxtining barglari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p><a data-lesson="7.7" data-case="gen"></a>, <a data-lesson="7.8" data-case="gen"></a> va <a data-lesson="7.9" data-case="gen"></a> dagi tushunchalar kerak bo‘ladi. Kitobdagi belgilashlarni eslatamiz.</p>
+    <ul>
+      <li>$\langle x, y\rangle$ — tartiblangan juft; $xRy$ yozuvi $\langle x, y\rangle \in R$ ekanini bildiradi.</li>
+      <li><strong>Kulikovda $A \subset B$ — qat’iy bo‘lmagan kirish munosabati:</strong> $A$ ning har bir elementi $B$ da yotadi va $A = B$ tenglik ham mumkin. Tushuntirishlarimizda xuddi shuni $A \subseteq B$ deb yozamiz. Qat’iy kirish (tengliksiz) darsda uchramaydi.</li>
+      <li>$\mathrm{Dom}\,R$ — aniqlanish sohasi (juftlarning birinchi komponentlari), $\mathrm{Im}\,R$ — qiymatlar sohasi (ikkinchi komponentlari). <strong>Munosabat sohasi</strong> — $\mathrm{Dom}\,R \cup \mathrm{Im}\,R$ (Kulikov, 50-bet).</li>
+      <li>$R \subseteq A \times A$ bo‘lsa, $R$ — <strong>$A$ to‘plamdagi munosabat</strong>.</li>
+      <li>$R^{\smile} = \{\langle x, y\rangle \mid \langle y, x\rangle \in R\}$ — <strong>inversiya</strong> (kitobda — $R$ ustidagi yoycha; boshqa kitoblarda $R^{-1}$).</li>
+      <li>$R \cdot S$ (mashqlarda $R \circ S$ ham) — <strong>kompozitsiya</strong>: $R \cdot S = \{\langle x, y\rangle \mid \exists z\,(xSz \wedge zRy)\}$, avval $S$, keyin $R$, funksiyalardagidek. Xususan, $R \cdot R = \{\langle x, z\rangle \mid \exists y\,(xRy \wedge yRz)\}$.</li>
+      <li>$i_A = \{\langle x, x\rangle \mid x \in A\}$ — $A$ dagi <strong>ayniyat munosabati</strong> (diagonal).</li>
+      <li>$f^{\smile}(b) = \{x \mid f(x) = b\}$ — $f$ akslantirishda $b$ elementning <strong>to‘la proobrazi</strong>.</li>
+    </ul>
+  </div>
+  <p>$A$ dagi $R$ munosabatning grafi bunday chiziladi: uchlari — $A$ ning elementlari, $x \to y$ strelka — har bir $\langle x, y\rangle \in R$ juft uchun, $\langle x, x\rangle$ juft esa — <span class="term">sirtmoq</span>. Agar $R$ da $\langle x, y\rangle$ va $\langle y, x\rangle$ juftlarning ikkalasi ham bo‘lsa, ikkita qarama-qarshi strelka uchliksiz bitta chiziq — <span class="term">yo‘naltirilmagan qirra</span> bilan chiziladi. Darsdagi barcha graflarni birinchi bo‘lim oxiridagi 1-rasmda qurish mumkin.</p>
+</section>
+
+<section id="kinds">
+  <h2>Binar munosabatlarning ba’zi turlari</h2>
+  <div class="reader">
+    <p class="reader-h">Binar munosabatlarning ba’zi turlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="65">Ba’zi muhim xossalariga ko‘ra binar munosabatlar turlarga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>Paragrafning kirish jumlasi. Undan keyin oltita ta’rif keladi: refleksivlik, antirefleksivlik, tranzitivlik, simmetriklik, antisimmetriklik, bog‘langanlik. Har birida sxema bir xil: ta’rif → munosabatlar ustidagi amallar tilida mezon ($i_A$, $\cap$, $\cdot$, ${}^{\smile}$) → graf qanday ko‘rinishda bo‘ladi → misollar.</p>
+        <p>Buncha ko‘p xossa nima uchun kerak: ulardan, xuddi detallardan yig‘gandek, munosabatlarning asosiy tiplari yig‘iladi. Refleksivlik + simmetriklik + tranzitivlik = ekvivalentlik (shu dars); tranzitivlik + antisimmetriklik = tartib (<a data-lesson="7.11"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="65" data-role="Ta’rif (refleksiv munosabat)">TA’RIF. $A$ to‘plamdagi $R$ binar munosabat $A$ da <em>refleksiv</em> deyiladi, agar $A$ dagi har bir $x$ uchun $xRx$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Har bir element o‘zi bilan munosabatda». Formal ravishda:</p>
+        <div class="eq" id="eq-refl">$$\forall x \in A \;\; xRx.$$</div>
+        <dl class="legend">
+          <dt>$\forall x \in A$</dt><dd>$A$ ning <em>barcha</em> elementlarini tekshiramiz; xossa buzilishi uchun $\langle x, x\rangle$ jufti bo‘lmagan bitta $x$ yetarli</dd>
+          <dt>$xRx$</dt><dd>$\langle x, x\rangle$ juft $R$ da yotadi — grafda $x$ uchda sirtmoq, matritsada diagonalda bir</dd>
+          <dt>«$A$ da»</dt><dd>xossa $A$ ga bog‘liq: juftlarning ayni bir to‘plami bitta to‘plamda refleksiv bo‘lib, undan kattasida refleksiv bo‘lmasligi mumkin</dd>
+        </dl>
+        <div class="env warn" data-label="Nozik joy">
+          <p>$R = \{\langle 1, 1\rangle, \langle 2, 2\rangle\}$ munosabat $A = \{1, 2\}$ da refleksiv, ammo $\{1, 2, 3\}$ da refleksiv emas: $\langle 3, 3\rangle$ juft yo‘q. Shuning uchun ta’rifdagi «$A$ da» so‘zlari majburiy. Bo‘sh munosabat bo‘sh bo‘lmagan $A$ da refleksiv emas, $A = \varnothing$ da esa — refleksiv (tekshiradigan narsa yo‘q).</p>
+        </div>
+        <div class="env example" data-name="sonlarda: $\leqslant$ va juft-toqlik bo‘yicha taqqoslama">
+          <p>$\mathbb{R}$ da $\leqslant$ munosabati refleksiv: har bir $x$ uchun $x \leqslant x$. $\mathbb{Z}$ da «$x - y$ — juft son» munosabati refleksiv: $x - x = 0 = 2 \cdot 0$. $\{1, 2, 3\}$ da $R = \{\langle 1,1\rangle, \langle 2,2\rangle, \langle 3,3\rangle, \langle 1,2\rangle\}$ munosabat refleksiv — butun diagonal joyida, ortiqcha $\langle 1, 2\rangle$ juft xalaqit bermaydi.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: «… bilan bir shaharda yashaydi»">
+          <p>Har bir odam o‘zi bilan bir shaharda yashaydi — munosabat odamlar to‘plamida refleksiv. «… bilan bo‘yi teng», «… bilan haftaning bir xil kunida tug‘ilgan» munosabatlari ham xuddi shunday refleksiv.</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: tenglik va NaN">
+          <p>Java dagi <code>equals</code> (va Python dagi <code>__eq__</code>) metodining shartnomasi refleksivlikni talab qiladi: <code>x.equals(x)</code> rost. Xesh-jadvallar shunga tayanadi: to‘plamga solingan obyekt undan topilishi kerak. IEEE 754 standarti qo‘zg‘aluvchan nuqtali sonlar uchun buni buzadi: <code>NaN == NaN</code> yolg‘on, shuning uchun <code>float</code> tipida <code>==</code> <em>refleksiv emas</em> — va, masalan, Python da <code>float('nan') in [float('nan')]</code> ifoda <code>False</code> beradi.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: $&lt;$ va «ota yoki ona bo‘lish»">
+          <p>$\mathbb{R}$ da $&lt;$ refleksiv emas: $1 &lt; 1$ yolg‘on (bunday $x$ ning bittasi yetarli). «$x$ — $y$ ning otasi yoki onasi» refleksiv emas: hech kim o‘ziga ota yoki ona emas. $\{1, 2, 3\}$ dagi $\{\langle 1, 1\rangle, \langle 2, 2\rangle\}$ munosabat refleksiv emas: $3$ da sirtmoq yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="65">$R$ munosabat $A$ da shunda va faqat shunda refleksiv bo‘ladi, qachonki $i_A \subset R$ bo‘lsa, bu yerda $i_A = \{\langle x, x\rangle \mid x \in A\}$.</summary>
+      <div class="sent-body">
+        <p>Ma’nosi: «$R$ butun diagonalni o‘z ichiga oladi». $i_A$ — $A$ dagi eng kichik refleksiv munosabat, refleksiv munosabatlar esa — aynan uni o‘z ichiga oladiganlar. Bu yerdagi $\subset$ belgisi qat’iy emas: $R = i_A$ ham refleksiv. (Xuddi shu tasdiq — 3-mashqning (a) bandi.)</p>
+        <details class="proof"><summary>Refleksivlik mezonining isboti — qadam-baqadam</summary><div class="proof-body">
+          <p><strong>(⇒)</strong> $R$ munosabat $A$ da refleksiv bo‘lsin. $i_A$ dan istalgan juftni olamiz; $i_A$ ning ta’rifiga ko‘ra u $\langle x, x\rangle$ ko‘rinishida, bunda $x \in A$. Refleksivlikka ko‘ra $xRx$, ya’ni $\langle x, x\rangle \in R$. $i_A$ ning har bir jufti $R$ da yotadi — demak, $i_A \subseteq R$.</p>
+          <p><strong>(⇐)</strong> $i_A \subseteq R$ va $x \in A$ bo‘lsin. U holda $\langle x, x\rangle \in i_A \subseteq R$, ya’ni $xRx$. $x$ istalgan bo‘lgani uchun $R$ refleksiv.</p>
+        </div></details>
+        <div class="env example" data-name="mezon amalda">
+          <ul>
+            <li><em>Sonlar:</em> $A = \{1, 2\}$ da diagonal $i_A = \{\langle 1,1\rangle, \langle 2,2\rangle\}$; $A$ dagi $\leqslant$ munosabati — bu $\{\langle 1,1\rangle, \langle 1,2\rangle, \langle 2,2\rangle\} \supseteq i_A$, demak, u refleksiv.</li>
+            <li><em>Hayot:</em> odamlarning diagonalida «o‘zi bilan mos» deb yozilgan «moslik jadvali» refleksiv munosabatni beradi — faqat diagonalni tekshirish kerak.</li>
+            <li><em>Kod:</em> munosabatning <code>M</code> matritsasi (NumPy) uchun refleksivlik — bu <code>M.diagonal().all()</code>: $i_A \subseteq R$ mezoni bitta satrga aylanadi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="65">Agar $R$ munosabat refleksiv bo‘lsa, uning grafining har bir uchi sirtmoqqa ega.</summary>
+      <div class="sent-body">
+        <p>Bu o‘sha mezonning rasmga o‘girilgani: $x$ uchdagi sirtmoq — bu $i_A$ diagonalning $\langle x, x\rangle$ jufti. «$i_A \subseteq R$» = «barcha uchlarda sirtmoq bor».</p>
+        <div class="env example" data-name="grafdagi sirtmoqlar">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2, 3\}$ dagi $\leqslant$ ning grafi — uchta sirtmoq hamda $1 \to 2$, $1 \to 3$, $2 \to 3$ strelkalar.</li>
+            <li><em>Hayot:</em> «kim kimga ishonadi» sxemasida sirtmoq «o‘ziga ishonadi» degani; agar sirtmoqlar hammada bo‘lsa — munosabat refleksiv.</li>
+            <li><em>Kod:</em> NetworkX kutubxonasida sirtmoqlarni <code>nx.number_of_selfloops(G)</code> sanaydi; refleksivlik — bu son uchlar soniga teng bo‘lganda.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="65">Aksincha: har bir uchi sirtmoqqa ega bo‘lgan graf biror refleksiv munosabatni tasvirlaydi.</summary>
+      <div class="sent-body">
+        <p>Teskari tasdiq: rasmga qarab xossa haqida hukm chiqarish mumkin. Oldingi jumla bilan birga «shunda va faqat shunda»ni olamiz: munosabat refleksiv $\iff$ uning grafining barcha uchlarida sirtmoq bor. Qolgan strelkalar bunga ta’sir qilmaydi.</p>
+        <div class="env example" data-name="rasmga qarab hukm chiqaramiz">
+          <p>1-rasmda $n = 3$ bo‘lganda uchta sirtmoq va istalgan strelkalarni chizing — tablo «refleksiv: ha» deb ko‘rsatadi. Bitta sirtmoqni olib tashlang — «yo‘q».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="65–66">Refleksiv munosabatlarga misol sifatida tekislikdagi to‘g‘ri chiziqlar to‘plamidagi parallellik munosabatini, sonlarning biror to‘plamidagi tenglik munosabatini va butun sonlarning biror majmuasidagi bo‘linish munosabatini ko‘rsatish mumkin.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>Parallellik</summary><div class="bone-body"><p>Faqat kitobdagi kelishuv bilan refleksiv: ustma-ust tushuvchi to‘g‘ri chiziqlar parallel hisoblanadi. Bu kelishuvsiz to‘g‘ri chiziq o‘ziga parallel bo‘lmas edi.</p></div></details>
+          <details class="bone"><summary>Tenglik</summary><div class="bone-body"><p>istalgan son uchun $x = x$: $A$ dagi tenglik — bu aynan $i_A$, eng kichik refleksiv munosabat.</p></div></details>
+          <details class="bone"><summary>Bo‘linish</summary><div class="bone-body"><p>$a = a \cdot 1$, shuning uchun har bir butun $a$ uchun $a \mid a$, jumladan $0 = 0 \cdot 1$, demak, $0$ ham $0$ ni bo‘ladi.</p></div></details>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66" data-role="Ta’rif (antirefleksiv munosabat)">TA’RIF. $A$ to‘plamdagi $R$ binar munosabat $A$ da <em>antirefleksiv</em> deyiladi, agar $A$ dagi har bir $x$ uchun $\langle x, x\rangle \notin R$ bo‘lsa, ya’ni $A$ dagi har bir $x$ uchun $xRx$ sharti bajarilmasa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Hech bir element o‘zi bilan munosabatda emas»: $\forall x \in A \;\; \neg\, xRx$. Boshqa kitoblarda — <span class="term">irrefleksiv</span> (irreflexive) munosabat. Grafda birorta ham sirtmoq yo‘q, matritsada diagonal nollardan iborat.</p>
+        <div class="env warn" data-label="Antirefleksiv ≠ refleksiv emas">
+          <p>«Refleksiv emas» degani: <em>kamida bitta</em> $x$ da sirtmoq yo‘q. «Antirefleksiv» — <em>hech bir</em> $x$ da sirtmoq yo‘q. $\{1, 2\}$ dagi $\{\langle 1, 1\rangle\}$ munosabat refleksiv ham emas ($\langle 2, 2\rangle$ yo‘q), antirefleksiv ham emas ($\langle 1, 1\rangle$ bor). Bo‘sh bo‘lmagan $A$ da munosabat bir vaqtda ham refleksiv, ham antirefleksiv bo‘la olmaydi.</p>
+        </div>
+        <div class="env example" data-name="sonlarda: $&lt;$, «$y = x + 1$», «$x + y = 1$»">
+          <p>$\mathbb{R}$ da $&lt;$ antirefleksiv: $x &lt; x$ hech qachon bo‘lmaydi. $\mathbb{Z}$ dagi «$y = x + 1$»: $x = x + 1$ mumkin emas. $\mathbb{Z}$ dagi «$x + y = 1$»: $2x = 1$ butun yechimlarga ega emas, shuning uchun sirtmoqlar yo‘q (bu — 1-mashqning (g) bandi).</p>
+        </div>
+        <div class="env example" data-name="hayotdan: «yoshi kattaroq», «otasi yoki onasi», «o‘yindagi raqibi»">
+          <p>Hech kim o‘zidan katta emas, hech kim o‘ziga ota yoki ona emas, hech kim o‘zi bilan o‘yin o‘ynamaydi — uchala munosabat ham antirefleksiv.</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: bog‘liqliklar grafi">
+          <p>Rejalashtirgichdagi (Make, Airflow, paketlarni yig‘ish) «$x$ vazifa $y$ vazifaning tugashini kutadi» munosabati antirefleksiv bo‘lishi shart: sirtmoq vazifa o‘zini o‘zi kutishini, ya’ni o‘zaro bloklanishni bildirar edi. «Sirtmoqlar yo‘q» tekshiruvi — grafning asiklikligini tekshirishning birinchi qadami. $k$ ta eng yaqin qo‘shnilar usulida «$y$ — $x$ ning eng yaqin qo‘shnilaridan biri» munosabati odatda $x$ nuqtaning o‘zini chiqarib tashlab, antirefleksiv qilinadi.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: bo‘linish va $\leqslant$">
+          <p>$\mathbb{Z}$ da bo‘linish antirefleksiv emas: $2 \mid 2$. $\leqslant$ munosabati ham: $0 \leqslant 0$. $\{1, 2\}$ dagi $\{\langle 1, 1\rangle, \langle 1, 2\rangle\}$ esa — refleksiv ham emas, antirefleksiv ham emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">$R$ munosabat $A$ da shunda va faqat shunda antirefleksiv bo‘ladi, qachonki $i_A \cap R = \varnothing$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Ma’nosi: «$R$ diagonalga tegmaydi». $i_A$ bilan kesishma — bu aynan munosabatning sirtmoqlari; ulardan birortasi ham bo‘lmasligi kerak.</p>
+        <details class="proof"><summary>Antirefleksivlik mezonining isboti — qadam-baqadam</summary><div class="proof-body">
+          <p>Juft $i_A \cap R$ da aynan u $x \in A$ bo‘lgan $\langle x, x\rangle$ ko‘rinishida bo‘lib, $R$ da yotganda, ya’ni $x \in A$ va $xRx$ bo‘lganda yotadi.</p>
+          <p><strong>(⇒)</strong> Agar $R$ antirefleksiv bo‘lsa, hech bir $x \in A$ uchun $xRx$ bajarilmaydi, demak, $i_A \cap R$ da birorta ham juft yo‘q: $i_A \cap R = \varnothing$.</p>
+          <p><strong>(⇐)</strong> Agar $i_A \cap R = \varnothing$ va $x \in A$ bo‘lsa, u holda $\langle x, x\rangle \in i_A$, shuning uchun $\langle x, x\rangle \notin R$ — aks holda juft bo‘sh kesishmaga tushib qolar edi.</p>
+        </div></details>
+        <div class="env example" data-name="mezon amalda">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2, 3\}$ dagi $&lt;$ uchun: $R = \{\langle 1,2\rangle, \langle 1,3\rangle, \langle 2,3\rangle\}$, $i_A \cap R = \varnothing$.</li>
+            <li><em>Hayot:</em> turnir jadvalida diagonal kataklari («o‘zi bilan o‘yin») bo‘yab qo‘yilgan — bu aynan $i_A \cap R = \varnothing$.</li>
+            <li><em>Kod:</em> <code>M</code> matritsa uchun — <code>not M.diagonal().any()</code>; oddiy grafning qo‘shnilik matritsasida diagonal nollardan iborat.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Agar $R$ munosabat antirefleksiv bo‘lsa, uning grafining birorta ham uchi sirtmoqqa ega emas.</summary>
+      <div class="sent-body">
+        <p>$i_A \cap R = \varnothing$ mezonining rasm tiliga tarjimasi: sirtmoq — $i_A \cap R$ kesishmaning elementi.</p>
+        <div class="env example" data-name="sirtmoqsiz graflar">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2, 3\}$ dagi $\ne$ ning grafi — uchta yo‘naltirilmagan qirra, sirtmoqsiz «uchburchak».</li>
+            <li><em>Hayot:</em> shajara daraxti («otasi yoki onasi») — sirtmoqlar yo‘q.</li>
+            <li><em>Kod:</em> graflar nazariyasida oddiy graf ta’rifga ko‘ra sirtmoqlarga ega emas; uning qo‘shnilik munosabati antirefleksiv.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Aksincha: agar grafning birorta ham uchi sirtmoqqa ega bo‘lmasa, graf antirefleksiv munosabatni tasvirlaydi.</summary>
+      <div class="sent-body">
+        <p>Oldingi jumla bilan birga: munosabat antirefleksiv $\iff$ uning grafida sirtmoqlar yo‘q. Refleksivlik bilan solishtiring: u yerda «sirtmoqlar <em>hammada</em> bor», bu yerda «sirtmoq <em>hech kimda</em> yo‘q»; oraliq hol — unisi ham, bunisi ham emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Masalan, sonlarning biror to‘plamidagi tengsizlik munosabati ($\ne$) va tekislikdagi to‘g‘ri chiziqlar to‘plamidagi perpendikulyarlik munosabati antirefleksivdir.</summary>
+      <div class="sent-body">
+        <p>$x \ne x$ hech qachon bo‘lmaydi. To‘g‘ri chiziq o‘ziga perpendikulyar emas (u bilan o‘zi orasidagi burchak — nol). E’tibor bering: bunda perpendikulyarlik simmetrik — bu xossalar bir-biriga bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66" data-role="Ta’rif (tranzitiv munosabat)">TA’RIF. ($A$ dagi) $R$ binar munosabat ($A$ da) <em>tranzitiv</em> deyiladi, agar $R$ munosabat sohasidagi ($A$ dagi) istalgan $x$, $y$, $z$ uchun $xRy$ va $yRz$ dan $xRz$ kelib chiqsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Munosabat zanjir bo‘ylab uzatiladi»: agar $x$ element $y$ bilan, $y$ esa $z$ bilan bog‘langan bo‘lsa, u holda $x$ element $z$ bilan bog‘langan.</p>
+        <div class="eq" id="eq-trans">$$\forall x, y, z \;\; \bigl(xRy \wedge yRz\bigr) \Rightarrow xRz.$$</div>
+        <dl class="legend">
+          <dt>$y$</dt><dd>zanjirning «oraliq bo‘g‘ini»; u ikkala asosda ham aynan bitta bo‘lishi kerak</dd>
+          <dt>$x, y, z$</dt><dd>turlicha bo‘lishi shart emas: $x = z$ bo‘lganda $xRy$ va $yRx$ dan $xRx$ kelib chiqishi kerak — ko‘p uchraydigan tuzoq</dd>
+          <dt>«munosabat sohasidagi»</dt><dd>elementlarni $\mathrm{Dom}\,R \cup \mathrm{Im}\,R$ dan olamiz; qolganlari uchun $xRy$ yolg‘on va shart o‘z-o‘zidan bajariladi. Shuning uchun, refleksivlikdan farqli o‘laroq, tranzitivlik $R$ qaysi $A$ da qaralayotganiga bog‘liq emas</dd>
+        </dl>
+        <div class="env warn" data-label="Bo‘sh rostlik">
+          <p>Agar $xRy$, $yRz$ zanjirlar umuman bo‘lmasa, munosabat tranzitiv: implikatsiyaning asosi yolg‘on. Masalan, $\varnothing$ va $\{\langle 1, 2\rangle\}$ tranzitiv. Tranzitivlikning buzilishi — bu doimo $xRy$, $yRz$ bajarilib, $xRz$ bajarilmaydigan aniq $x, y, z$ uchlik.</p>
+        </div>
+        <div class="env example" data-name="sonlarda: $&lt;$, $\leqslant$, $\subseteq$">
+          <p>$x &lt; y$ va $y &lt; z$ dan $x &lt; z$ hosil bo‘ladi. Kirish: $X \subseteq Y \subseteq Z$ dan $X \subseteq Z$ hosil bo‘ladi ($X$ ning har bir elementi $Y$ da, demak, $Z$ da ham yotadi). $\{1, 2, 3\}$ dagi $\{\langle 1, 2\rangle, \langle 2, 3\rangle, \langle 1, 3\rangle\}$ munosabat tranzitiv: yagona $1 \to 2 \to 3$ zanjir $1 \to 3$ qirra bilan yopilgan.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: «ajdod» — ha, «ota-ona» va «do‘st» — yo‘q">
+          <p>«Ajdodimning ajdodi — mening ajdodim»: «ajdod» munosabati tranzitiv. «Ota yoki onamning otasi yoki onasi» esa ota yoki ona emas, balki bobo yoki buvi: «otasi yoki onasi» tranzitiv emas. «Do‘stimning do‘sti» — mening do‘stim bo‘lishi shart emas.</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: tranzitiv bog‘liqliklar va vorislik">
+          <p>Agar $x$ paket $y$ ni, $y$ esa $z$ ni talab qilsa, paketlar menejeri $z$ ni ham o‘rnatadi — u «talab qiladi» munosabatining <span class="term">tranzitiv yopilmasi</span>ni (transitive closure) hisoblaydi. Sinflar vorisligi tranzitiv: agar <code>C</code> — <code>B</code> ning qism sinfi, <code>B</code> esa <code>A</code> ning qism sinfi bo‘lsa, <code>issubclass(C, A)</code> rost. Saralash taqqoslashning tranzitivligiga tayanadi: uni buzadigan komparator algoritmni ishdan chiqaradi (bunday holda Java «Comparison method violates its general contract» istisnosini chiqarishi mumkin).</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: «1 ga farq qilish» va «tosh — qaychi — qog‘oz»">
+          <p>$\mathbb{Z}$ dagi «$|x - y| = 1$»: $1 \mathrel{R} 2$, $2 \mathrel{R} 3$, ammo $|1 - 3| = 2$. «Tosh — qaychi — qog‘oz» o‘yinidagi «yengadi»: tosh qaychini, qaychi qog‘ozni yengadi, ammo tosh qog‘ozni yengmaydi. To‘g‘ri chiziqlarning perpendikulyarligi: $a \perp b$, $b \perp c$ dan $a \perp c$ emas, balki $a \parallel c$ hosil bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">$R$ munosabat shunda va faqat shunda tranzitiv bo‘ladi, qachonki $R \cdot R \subset R$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Ma’nosi: $R \cdot R$ kompozitsiya — bu ikki qadamli zanjir bilan tutashtirilgan barcha juftlar. Tranzitivlik shunday deydi: «ikki qadamli juftlar bir qadamlilar orasida allaqachon bor». (Xuddi shuning o‘zi — 3-mashqning (c) bandi.)</p>
+        <details class="proof"><summary>Tranzitivlik mezonining isboti — qadam-baqadam</summary><div class="proof-body">
+          <p>Kompozitsiya ta’rifiga ko‘ra (Kulikov, 50-bet) $\langle x, z\rangle \in R \cdot R \iff \exists y\,(xRy \wedge yRz)$.</p>
+          <p><strong>(⇒)</strong> $R$ tranzitiv va $\langle x, z\rangle \in R \cdot R$ bo‘lsin. U holda $xRy$ va $yRz$ bo‘ladigan $y$ bor; tranzitivlikka ko‘ra $xRz$. $R \cdot R$ dagi har bir juft $R$ da yotadi: $R \cdot R \subseteq R$.</p>
+          <p><strong>(⇐)</strong> $R \cdot R \subseteq R$, $xRy$ va $yRz$ bo‘lsin. $y$ element $\langle x, z\rangle \in R \cdot R \subseteq R$ ekaniga, ya’ni $xRz$ ekaniga guvohlik beradi.</p>
+        </div></details>
+        <div class="env example" data-name="mezon amalda">
+          <ul>
+            <li><em>Sonlar:</em> $R = \{\langle 1,2\rangle, \langle 2,3\rangle\}$: $R \cdot R = \{\langle 1,3\rangle\} \not\subseteq R$ — tranzitiv emas. $\langle 1,3\rangle$ ni qo‘shamiz: endi $R \cdot R = \{\langle 1,3\rangle\} \subseteq R$.</li>
+            <li><em>Hayot:</em> «otasi yoki onasi» $\cdot$ «otasi yoki onasi» = «bobosi yoki buvisi» — bu juftlar «otasi yoki onasi» munosabatida yotmaydi, shuning uchun u tranzitiv emas.</li>
+            <li><em>Kod:</em> <code>M</code> bul matritsasi uchun <code>(M @ M) &gt; 0</code> ko‘paytma — $R \cdot R$ ning matritsasi; tranzitivlik — <code>((M @ M &gt; 0) &lt;= M).all()</code>. Uorshell algoritmi tranzitiv yopilmani shu kirish bajarilguncha quradi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Agar $R$ munosabat tranzitiv bo‘lsa, uning grafi quyidagi xossaga ega: har bir $\langle x, y\rangle$ va $\langle y, z\rangle$ qirralar jufti uchun yopuvchi $\langle x, z\rangle$ qirra mavjud, va aksincha.</summary>
+      <div class="sent-body">
+        <p>$R \cdot R \subseteq R$ mezoniga rasm: ikki qirrali yo‘l — $R \cdot R$ dagi juft, yopuvchi qirra — o‘sha juftning $R$ dagisi. «Va aksincha»: shu xossaga ega graf tranzitiv munosabatni tasvirlaydi. Agar $x = z$ bo‘lsa, «yopuvchi qirra» — sirtmoq: qarama-qarshi $x \rightleftarrows y$ strelkalar ikkala uchda ham sirtmoq bo‘lishini talab qiladi.</p>
+        <div class="env example" data-name="yopuvchi qirralar">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2, 3, 4\}$ dagi $&lt;$ ning grafi — «oldinga» yo‘nalgan oltala strelka; istalgan yo‘l yopilgan.</li>
+            <li><em>Hayot:</em> «ajdodlar shajarasi»da har bir odamdan strelkalar faqat ota-onasiga emas, barcha ajdodlariga boradi.</li>
+            <li><em>Kod:</em> 1-rasmda yetishmayotgan yopuvchi qirralar to‘q sariq punktir bilan ajratib ko‘rsatilgan.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Masalan, butun sonlar to‘plamidagi bo‘linish munosabati tranzitivdir.</summary>
+      <div class="sent-body">
+        <p>Agar $x \mid y$ va $y \mid z$ bo‘lsa, butun $k, l$ sonlar bilan $y = xk$, $z = yl$ bo‘ladi, bundan $z = x(kl)$, ya’ni $x \mid z$.</p>
+        <div class="env example" data-name="bo‘linish zanjirlari">
+          <p>$2 \mid 6$, $6 \mid 18$ — va $2 \mid 18$. $3 \mid 0$ va $0 \mid 0$ — va $3 \mid 0$. $-1 \mid 5$, $5 \mid 10$ — va $-1 \mid 10$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Tengsizlik munosabati ($\ne$) tranzitiv emas.</summary>
+      <div class="sent-body">
+        <p>Kontrmisol $x = z$ holdan foydalanadi: $1 \ne 2$ va $2 \ne 1$, ammo $1 \ne 1$ yolg‘on. Uchta har xil son bilan ham bo‘ladimi? Yo‘q: agar $x, y, z$ turlicha bo‘lsa, $x \ne z$ to‘g‘ri; buzilishni faqat boshlang‘ich nuqtaga «qaytish» beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66" data-role="Ta’rif (simmetrik munosabat)">TA’RIF. ($A$ dagi) $R$ binar munosabat ($A$ da) <em>simmetrik</em> deyiladi, agar $R$ munosabat sohasidagi ($A$ dagi) istalgan $x$, $y$ uchun $xRy$ dan $yRx$ kelib chiqsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Bog‘lanish doimo ikki tomonlama»: $\forall x, y \;\; xRy \Rightarrow yRx$. Munosabat matritsasi bosh diagonalga nisbatan simmetrik; grafda har bir strelkaga qarama-qarshisi hamroh. Tranzitivlik kabi simmetriklik ham — juftlar to‘plamining o‘ziga xos xossa, u $A$ ga bog‘liq emas.</p>
+        <div class="env example" data-name="sonlarda: $\ne$, «$|x - y| \leqslant 1$», «$x + y$ — juft son»">
+          <p>$x \ne y \Rightarrow y \ne x$. $|x - y| = |y - x|$, shuning uchun «$|x - y| \leqslant 1$» simmetrik. $x + y = y + x$, shuning uchun «$x + y$ — juft son» simmetrik. Umumiy usul: $x$ va $y$ ga nisbatan simmetrik formula bilan berilgan munosabat simmetrik.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: «qarindosh», «partadosh» va «obuna bo‘lgan»">
+          <p>«Qarindosh bo‘lish», «bir partada o‘tirish», do‘stlik o‘zaro bo‘lgan ijtimoiy tarmoqda «do‘stlashish» — simmetrik. Obunali tarmoqdagi «obuna bo‘lgan» esa simmetrik emas: mashhur odamga millionlab kishi obuna bo‘lgan, u esa ularga — yo‘q.</p>
+        </div>
+        <div class="env example" data-name="ML va dasturlashda: simmetrik matritsalar">
+          <p>Yo‘naltirilmagan grafning qo‘shnilik matritsasi simmetrik: $a_{ij} = a_{ji}$. Tayanch vektorlar usulida $d(x_i, x_j)$ masofalar matritsasi va $K(x_i, x_j)$ yadro matritsasi simmetrik — shuning uchun ular «yarimtasigacha», faqat diagonaldan yuqorida saqlanadi va hisoblanadi. DBSCAN algoritmidagi «masofa $\varepsilon$ dan kichik» munosabati simmetrik.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: $\leqslant$, «sevadi», «bo‘ladi»">
+          <p>$1 \leqslant 2$, ammo $2 \leqslant 1$ yolg‘on. «Sevadi» javobsiz ham bo‘ladi. $2 \mid 4$, ammo $4 \nmid 2$. $\{\langle 1, 2\rangle\}$ munosabat simmetrik emas; $\{\langle 1, 2\rangle, \langle 2, 1\rangle\}$ esa — simmetrik (va, qanchalik g‘alati bo‘lmasin, tranzitiv emas: $\langle 1, 1\rangle$ yo‘q).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">$R$ munosabat shunda va faqat shunda simmetrik bo‘ladi, qachonki $R^{\smile} = R$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Ma’nosi: «barcha juftlarni ag‘darsak — hech narsa o‘zgarmaydi». 3-mashqning (b) bandi aniqlashtiradi: hatto $R^{\smile} \subseteq R$ kirishning o‘zi yetarli.</p>
+        <details class="proof"><summary>Simmetriklik mezonining isboti — qadam-baqadam</summary><div class="proof-body">
+          <p>Eslatamiz: $\langle x, y\rangle \in R^{\smile} \iff yRx$.</p>
+          <p><strong>(⇒)</strong> $R$ simmetrik bo‘lsin. Agar $\langle x, y\rangle \in R^{\smile}$ bo‘lsa, u holda $yRx$, simmetriklikka ko‘ra $xRy$: demak, $R^{\smile} \subseteq R$. Agar $\langle x, y\rangle \in R$ bo‘lsa, simmetriklikka ko‘ra $yRx$, ya’ni $\langle x, y\rangle \in R^{\smile}$: demak, $R \subseteq R^{\smile}$. Ikki kirish tenglikni beradi.</p>
+          <p><strong>(⇐)</strong> $R^{\smile} = R$ va $xRy$ bo‘lsin. U holda $\langle y, x\rangle \in R^{\smile}$ ($\langle x, y\rangle \in R$ juftni ag‘daramiz), $R^{\smile} = R$ bo‘lgani uchun esa $yRx$.</p>
+        </div></details>
+        <div class="env example" data-name="mezon amalda">
+          <ul>
+            <li><em>Sonlar:</em> $R = \{\langle 1,2\rangle, \langle 2,1\rangle, \langle 3,3\rangle\}$: $R^{\smile} = \{\langle 2,1\rangle, \langle 1,2\rangle, \langle 3,3\rangle\} = R$.</li>
+            <li><em>Hayot:</em> ikki tomonga ham yozilgan «kim kim bilan bir partada o‘tiradi» ro‘yxati ustunlar o‘rni almashtirilganda o‘zgarmaydi.</li>
+            <li><em>Kod:</em> <code>M</code> matritsa uchun simmetriklik — <code>(M == M.T).all()</code>: matritsani transponirlash aynan munosabatning inversiyasidir.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Agar $R$ munosabat simmetrik bo‘lsa, uning grafining har bir qirrasi yo‘naltirilmagan.</summary>
+      <div class="sent-body">
+        <p>Har bir $x \to y$ strelkaga qarama-qarshi $y \to x$ strelka hamroh, qarama-qarshi strelkalar jufti esa uchliksiz bitta chiziq bilan chiziladi. Sirtmoqlar ham mumkin — sirtmoq «o‘ziga o‘zi qarama-qarshi».</p>
+        <div class="env example" data-name="yo‘naltirilmagan qirralar">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2, 3, 4\}$ dagi «$|x - y| = 1$» ning grafi — strelkalarsiz $1 - 2 - 3 - 4$ «zanjir».</li>
+            <li><em>Hayot:</em> ikki tomonlama harakatli yo‘llar xaritasi — yo‘naltirilmagan graf.</li>
+            <li><em>Kod:</em> <code>nx.Graph</code> (<code>nx.DiGraph</code> dan farqli o‘laroq) aynan simmetrik munosabatlarni saqlaydi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Aksincha: qirralari yo‘naltirilmagan graf biror simmetrik binar munosabatni tasvirlaydi.</summary>
+      <div class="sent-body">
+        <p>Yo‘naltirilmagan qirra — bu birdaniga ikkita $\langle x, y\rangle$ va $\langle y, x\rangle$ juft. Agar boshqa qirralar bo‘lmasa, $R$ dagi har bir juftning ag‘darilgani topiladi. Oldingi jumla bilan birga: simmetrik $\iff$ barcha qirralar yo‘naltirilmagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Masalan, to‘g‘ri chiziqlarning parallellik munosabati, to‘g‘ri chiziqlarning perpendikulyarlik munosabati va tenglik munosabati simmetrikdir.</summary>
+      <div class="sent-body">
+        <p>Uchala holda ham ta’rif tartibni farqlamaydi: «$a \parallel b$» va «$b \parallel a$» — ayni bir tasdiq; $\perp$ va $=$ bilan ham shunday. Perpendikulyarlik — simmetrik, lekin antirefleksiv va tranzitiv bo‘lmagan munosabatga misol.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66" data-role="Ta’rif (antisimmetrik munosabat)">TA’RIF. ($A$ dagi) $R$ binar munosabat ($A$ da) <em>antisimmetrik</em> deyiladi, agar $R$ munosabat sohasidagi ($A$ dagi) istalgan $x$, $y$ uchun $xRy$ va $yRx$ dan $x = y$ kelib chiqsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Ikki tomonlama bog‘lanish faqat elementning o‘zi bilan bo‘ladi». Teng kuchli shakli (kontrapozitsiya): <em>agar $x \ne y$ va $xRy$ bo‘lsa, $yRx$ bajarilmaydi</em>. Sirtmoqlarga ruxsat bor, har xil uchlar orasidagi qarama-qarshi strelkalarga — yo‘q.</p>
+        <div class="env warn" data-label="Antisimmetrik ≠ simmetrik emas">
+          <p>Munosabat ham simmetrik, ham antisimmetrik bo‘lishi mumkin: $i_A$ va $\varnothing$ (umuman — istalgan $R \subseteq i_A$, va faqat shundaylar; 4-mashq yechimiga qarang). Unisi ham, bunisi ham bo‘lmasligi ham mumkin: $\{\langle 1, 2\rangle, \langle 2, 1\rangle, \langle 1, 3\rangle\}$ simmetrik emas ($\langle 3, 1\rangle$ yo‘q) va antisimmetrik emas ($1 \ne 2$, bog‘lanish esa ikki tomonlama).</p>
+        </div>
+        <div class="env example" data-name="sonlarda: $\leqslant$ va $\mathbb{N}$ da bo‘linish">
+          <p>$x \leqslant y$ va $y \leqslant x$ dan $x = y$ hosil bo‘ladi. $\mathbb{N}$ da bo‘linish: agar $x, y &gt; 0$ bo‘lganda $y = xk$ va $x = yl$ bo‘lsa, u holda $x = xkl$, $kl = 1$, $k = l = 1$, $x = y$; nolli hol: $0 \mid y$ dan $y = 0$ kelib chiqadi. $\mathbb{Z}$ da esa bo‘linish antisimmetrik <em>emas</em>: $2 \mid -2$ va $-2 \mid 2$.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: iyerarxiyadagi bo‘ysunish">
+          <p>«$x$ — bu $y$ ning o‘zi yoki $y$ ning (bevosita yoki boshliqlar zanjiri orqali) bo‘ysunuvchisi» munosabati normal tashkilotda antisimmetrik: agar $x$ kishi $y$ ga, $y$ esa $x$ ga bo‘ysunsa, bu — bitta odam. Bo‘ysunish sikli tuzilmadagi xato bo‘lar edi. Odamlar to‘plamidagi «vazni … dan ortiq emas» esa antisimmetrik emas: ikki xil odamning vazni bir xil bo‘lishi mumkin.</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: versiyalar va asiklik graflar">
+          <p>Versiya raqamlaridagi «$x$ versiya $y$ versiyadan yangiroq emas» munosabati antisimmetrik — shuning uchun raqam tarixdagi o‘rinni bir qiymatli belgilaydi. Yo‘naltirilgan asiklik grafdagi (DAG) — masalan, git kommitlari grafidagi yoki neyron tarmoqning hisoblash grafidagi — yetib boruvchanlik antisimmetrik; aynan shuning uchun uchlarni tartiblash mumkin (topologik saralash). Antisimmetriklik — tartibning asosiy xossasi, qarang: <a data-lesson="7.11"></a>.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: «$|x| \leqslant |y|$»">
+          <p>$\mathbb{Z}$ da: $|1| \leqslant |-1|$ va $|-1| \leqslant |1|$, ammo $1 \ne -1$. Odamlardagi «bo‘yi teng yoki pastroq», ikki va undan ortiq elementli istalgan to‘plamdagi $\ne$ ham shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">$R$ munosabat $A$ da shunda va faqat shunda antisimmetrik bo‘ladi, qachonki $R \cap R^{\smile} \subset i_A$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Ma’nosi: $R \cap R^{\smile}$ — barcha ikki tomonlama bog‘lanishlar; ular faqat diagonalda bo‘lishi mumkin.</p>
+        <details class="proof"><summary>Antisimmetriklik mezonining isboti — qadam-baqadam</summary><div class="proof-body">
+          <p>$\langle x, y\rangle$ juft $R \cap R^{\smile}$ da aynan $xRy$ va $yRx$ bo‘lganda yotadi — ya’ni bular ikki tomonlama bog‘lanishlardir.</p>
+          <p><strong>(⇒)</strong> $R$ antisimmetrik va $\langle x, y\rangle \in R \cap R^{\smile}$ bo‘lsin. U holda $xRy$, $yRx$, antisimmetriklikka ko‘ra $x = y$. Bundan tashqari, $R \subseteq A \times A$ bo‘lgani uchun $x \in A$. Demak, $\langle x, y\rangle = \langle x, x\rangle \in i_A$.</p>
+          <p><strong>(⇐)</strong> $R \cap R^{\smile} \subseteq i_A$, $xRy$ va $yRx$ bo‘lsin. U holda $\langle x, y\rangle \in R \cap R^{\smile} \subseteq i_A$, $i_A$ dagi juftlarning esa komponentlari teng: $x = y$.</p>
+        </div></details>
+        <div class="env example" data-name="mezon amalda">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2\}$ dagi $\leqslant$ uchun: $R = \{\langle 1,1\rangle, \langle 1,2\rangle, \langle 2,2\rangle\}$, $R^{\smile} = \{\langle 1,1\rangle, \langle 2,1\rangle, \langle 2,2\rangle\}$, $R \cap R^{\smile} = i_A$.</li>
+            <li><em>Hayot:</em> turnirdagi «$x$ o‘yinchi $y$ ni yengdi» munosabatida o‘zaro g‘alabalar bo‘lmaydi — $R \cap R^{\smile} = \varnothing \subseteq i_A$.</li>
+            <li><em>Kod:</em> <code>M</code> matritsa uchun: <code>(M &amp; M.T)</code> diagonaldan tashqarida birlarga ega bo‘lmasligi kerak.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="66">Antisimmetrik munosabatning grafi yo‘naltirilmagan qirralarga ega emas, ammo sirtmoqlarga ega bo‘lishi mumkin.</summary>
+      <div class="sent-body">
+        <p>Har xil $x$ va $y$ orasidagi yo‘naltirilmagan qirra — bu $x \ne y$ bo‘lganda $xRy$ va $yRx$, aynan taqiqlangan narsa. Sirtmoq — elementning o‘zi bilan ikki tomonlama bog‘lanishi, unga ruxsat bor.</p>
+        <div class="env example" data-name="antisimmetrik munosabatlarning graflari">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2, 3\}$ dagi $\leqslant$ ning grafi: sirtmoqlar va faqat «oldinga» yo‘nalgan strelkalar.</li>
+            <li><em>Hayot:</em> bo‘ysunish sxemasi: strelkalar bo‘ysunuvchilardan boshliqlarga boradi, qarama-qarshilari yo‘q.</li>
+            <li><em>Kod:</em> git kommitlari grafi — strelkalar faqat ajdodlarga boradi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67">Masalan, to‘plamlarning biror majmuasidagi $\subset$ kirish munosabati antisimmetrikdir.</summary>
+      <div class="sent-body">
+        <p>Agar $X \subseteq Y$ va $Y \subseteq X$ bo‘lsa, $X = Y$ — bu to‘plamlar tengligining ikki kirish orqali ta’rifidir. (67-betning birinchi satridagi belgini skanning suv belgisi to‘sib qo‘ygan; ma’nosiga ko‘ra bu — kirish belgisi.)</p>
+        <div class="env example" data-name="kirish munosabati">
+          <p>$\{1\} \subseteq \{1, 2\}$, ammo aksincha emas. $\{1, 2\} \subseteq \{2, 1\}$ va $\{2, 1\} \subseteq \{1, 2\}$ — va bu bitta to‘plam.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="Ta’rif (bog‘langan munosabat)">TA’RIF. $A$ to‘plamdagi $R$ binar munosabat $A$ <em>da bog‘langan</em> deyiladi, agar $A$ to‘plamning istalgan $x$, $y$ elementlari uchun $x \ne y$ dan $xRy \vee yRx$ kelib chiqsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Istalgan ikkita har xil element taqqoslanuvchi — kamida bir tomonga». $\vee$ — mantiqiy «yoki» (istisno qilmaydigan: ikkalasi ham bajarilishi mumkin). Xossa refleksivlik kabi $A$ ga bog‘liq. Boshqa kitoblarda — <span class="term">bog‘lamli</span> yoki <span class="term">to‘la</span> (connected, total) munosabat. $\langle x, x\rangle$ juftlar haqida ta’rif hech narsa demaydi.</p>
+        <div class="env example" data-name="sonlarda: $\leqslant$, $\ne$, «$x \leqslant y + 1$»">
+          <p>$\mathbb{R}$ da $\leqslant$ bog‘langan. $\ne$ bog‘langan: $x \ne y$ bo‘lganda $x \ne y$ bajarilgan. $\mathbb{Z}$ dagi «$x \leqslant y + 1$» bog‘langan: agar $x \leqslant y + 1$ bajarilmasa, $x \geqslant y + 2$, u holda esa $y \leqslant x - 2 \leqslant x + 1$.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: davra turniri">
+          <p>Durangsiz davra turnirida har ikki ishtirokchi o‘zaro o‘ynagan va «$x$ o‘yinchi $y$ ni yengdi» munosabati bog‘langan: istalgan ikki xil o‘yinchidan biri ikkinchisini yenggan. (Bunda u tranzitiv bo‘lishi shart emas.)</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: saralash va ranjirlash">
+          <p>Faqat bog‘langan taqqoslash bo‘yicha saralash mumkin: istalgan ikki xil kalit uchun qaysi biri oldin kelishi ma’lum bo‘lishi kerak. Shuning uchun kortejlar leksikografik taqqoslanadi, kalitida <code>None</code> yoki <code>NaN</code> bo‘lganda esa saralash ishdan chiqadi. Ranjirlash masalalarida (learning to rank) model mohiyatan «$x$ hujjat $y$ dan relevantroq» degan bog‘langan munosabatni quradi.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: bo‘linish va kirish">
+          <p>$\{2, 3\}$ da bo‘linish: $2 \mid 3$ ham, $3 \mid 2$ ham bajarilmaydi. $P(\{1, 2\})$ da kirish: $\{1\} \not\subseteq \{2\}$ va $\{2\} \not\subseteq \{1\}$. $\{1, 2, 3\}$ dagi $\{\langle 1, 2\rangle\}$ munosabat: $1, 3$ jufti tutashtirilmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67">$R$ munosabat $A$ da shunda va faqat shunda bog‘langan bo‘ladi, qachonki $A \times A \setminus i_A \subset R \cup R^{\smile}$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>$A \times A \setminus i_A$ — $x, y \in A$ va $x \ne y$ bo‘lgan barcha $\langle x, y\rangle$ juftlar. $\langle x, y\rangle \in R \cup R^{\smile}$ esa $xRy$ yoki $yRx$ ekanini bildiradi. Demak, kirish so‘zma-so‘z shunday deydi: «$A$ dagi istalgan $x \ne y$ uchun $xRy \vee yRx$ bajarilgan» — bu esa amallar orqali qayta yozilgan ta’rifning o‘zi.</p>
+        <div class="env example" data-name="mezon amalda">
+          <ul>
+            <li><em>Sonlar:</em> $A = \{1, 2, 3\}$, $R = {&lt;}$: $R \cup R^{\smile} = {&lt;} \cup {&gt;} = {\ne} = A \times A \setminus i_A$.</li>
+            <li><em>Hayot:</em> turnir jadvalida diagonaldan tashqaridagi har bir katak u yoki bu tomon foydasiga to‘ldirilgan.</li>
+            <li><em>Kod:</em> <code>M</code> matritsa uchun: <code>(M | M.T)</code> diagonaldan tashqarida hamma joyda birlarga ega bo‘lishi kerak.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67">$A$ dagi $R$ binar munosabat $A$ da shunda va faqat shunda bog‘langan bo‘ladi, qachonki $A$ dagi istalgan $x$, $y$ uchun <em>yo</em> $x = y$, <em>yo</em> $xRy$, <em>yo</em> $yRx$ bo‘lsa, ya’ni $A \times A = i_A \cup R \cup R^{\smile}$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Bu yerda «yo … yo … yo» «uchtadan kamida bittasi» degani — variantlar bir vaqtda bajarilishi mumkin ($x = y$ va $xRx$).</p>
+        <details class="proof"><summary>Ikkinchi mezonning isboti — qadam-baqadam</summary><div class="proof-body">
+          <p><strong>(⇒)</strong> Agar $R$ bog‘langan bo‘lsa, birinchi mezonga ko‘ra $A \times A = i_A \cup (A \times A \setminus i_A) \subseteq i_A \cup R \cup R^{\smile}$. Teskari kirish doimo to‘g‘ri, chunki $R \subseteq A \times A$, demak, $R^{\smile} \subseteq A \times A$ ham, $i_A \subseteq A \times A$ ham o‘rinli.</p>
+          <p><strong>(⇐)</strong> Agar $A \times A = i_A \cup R \cup R^{\smile}$ bo‘lsa, $x \ne y$ bo‘lgan $\langle x, y\rangle$ juft $i_A$ da yotmaydi va shuning uchun $R \cup R^{\smile}$ da yotadi — birinchi mezon bajarilgan.</p>
+        </div></details>
+        <div class="env example" data-name="uch hol">
+          <p>$\mathbb{Z}$ dagi $&lt;$ uchun bu — trixotomiya qonuni: istalgan $x, y$ uchun yo $x = y$, yo $x &lt; y$, yo $y &lt; x$. Turnirdagi «$x$ o‘yinchi $y$ ni yengdi» uchun: yo bu bitta o‘yinchi, yo ikkitadan biri yenggan. Saralashda kalitlarni taqqoslash uchun: <code>cmp</code> funksiyasi $0$, $-1$ yoki $1$ qaytaradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67">Bog‘langan munosabatning grafi quyidagi xossaga ega: grafning istalgan ikkita (har xil) uchi qirra bilan tutashtirilgan.</summary>
+      <div class="sent-body">
+        <p>Qirra — qaysidir tomonga yo‘nalgan (yoki yo‘naltirilmagan). Sirtmoqlar talab qilinmaydi.</p>
+        <div class="env example" data-name="bog‘langan munosabatlarning graflari">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2, 3, 4\}$ dagi $&lt;$ ning grafi — uchlarning barcha $6$ ta jufti strelka bilan tutashtirilgan.</li>
+            <li><em>Hayot:</em> $n$ ta jamoaning davra turniri — $\tfrac{n(n-1)}{2}$ ta qirrali graf (graflar nazariyasidagi «turnir»).</li>
+            <li><em>Kod:</em> <code>nx.complete_graph(n)</code> to‘la graf bog‘langan $\ne$ munosabatni tasvirlaydi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67">Teskarisi ham to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Agar grafda istalgan ikkita har xil uch qirra bilan tutashtirilgan bo‘lsa, munosabat bog‘langan: $x$ va $y$ orasidagi qirra — bu $xRy$ yoki $yRx$. Qolgan besh xossadagi kabi «shunda va faqat shunda»ni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67">Masalan, sonlarning biror majmuasidagi odatdagi «kichik» munosabati ($&lt;$) bog‘langandir.</summary>
+      <div class="sent-body">
+        <p>Ikki xil sondan biri ikkinchisidan kichik. E’tibor bering: «sonlarning istalgan majmuasida» — haqiqiy sonlar uchun; kompleks sonlarda «kichik» aniqlanmagan.</p>
+      </div>
+    </details>
+
+
+
+
+
+
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Xossa</th><th>Formula</th><th>Kulikov mezoni</th><th>Graf</th></tr></thead>
+        <tbody>
+          <tr><td>refleksiv</td><td>$\forall x \in A\; xRx$</td><td>$i_A \subset R$</td><td>har bir uchda sirtmoq</td></tr>
+          <tr><td>antirefleksiv</td><td>$\forall x \in A\; \neg xRx$</td><td>$i_A \cap R = \varnothing$</td><td>birorta ham sirtmoq yo‘q</td></tr>
+          <tr><td>tranzitiv</td><td>$xRy \wedge yRz \Rightarrow xRz$</td><td>$R \cdot R \subset R$</td><td>ikki qirrali har bir yo‘lning yopuvchi qirrasi bor</td></tr>
+          <tr><td>simmetrik</td><td>$xRy \Rightarrow yRx$</td><td>$R^{\smile} = R$</td><td>barcha qirralar yo‘naltirilmagan</td></tr>
+          <tr><td>antisimmetrik</td><td>$xRy \wedge yRx \Rightarrow x = y$</td><td>$R \cap R^{\smile} \subset i_A$</td><td>yo‘naltirilmagan qirralar yo‘q (sirtmoqlar mumkin)</td></tr>
+          <tr><td>bog‘langan</td><td>$x \ne y \Rightarrow xRy \vee yRx$</td><td>$A \times A = i_A \cup R \cup R^{\smile}$</td><td>istalgan ikkita uch tutashtirilgan</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div data-widget="relation-lab">
+      <p class="figcaption">$A = \{1, \dots, n\}$ dagi $R$ munosabat. Matritsa katagini bosing ($x$ — satr, $y$ — ustun) — $\langle x, y\rangle$ juft qo‘shiladi yoki yo‘qoladi; xuddi shuning o‘zi — grafning ikki uchini bosish bilan (bittasini ikki marta bossangiz — sirtmoq). Tablo oltita xossani ko‘rsatadi. Graf yetishmayotgan juftlarni to‘q sariq punktir bilan ko‘rsatadi: sirtmoq, qarama-qarshi strelka, yopuvchi qirra. $R$ ekvivalentlik bo‘lganda bitta sinfning uchlari yonma-yon turadi, pastda esa $A/R$ faktor-to‘plam paydo bo‘ladi. «Ekvivalentlikkacha to‘ldirish» tugmasi ekvivalentlik hosil bo‘lishi uchun eng kam sondagi juftlarni qo‘shadi. Turli $m$ larda $\equiv \pmod m$ ni, so‘ng «bo‘ladi» va $\ne$ ni sinab ko‘ring.</p>
+    </div>
+  </div>
+</section>
+
+<section id="equivalence">
+  <h2>Ekvivalentlik munosabati</h2>
+  <div class="reader">
+    <p class="reader-h">Ekvivalentlik munosabati.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67">Binar munosabatning muhim turi ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh ta’rifiga bog‘lovchi jumla. Oldingi bo‘limdagi olti xossadan hozir uchtasi kerak bo‘ladi: refleksivlik, simmetriklik, tranzitivlik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="Ta’rif (ekvivalentlik munosabati)">TA’RIF. $A$ to‘plamdagi binar munosabat $A$ da <em>ekvivalentlik munosabati</em> deyiladi, agar u ($A$ da) refleksiv, simmetrik va tranzitiv bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Uchta talab — «bir xil» so‘zining uchta intuitiv xossasi:</p>
+        <div class="bones">
+          <details class="bone" open><summary>Refleksivlik: barcha $x \in A$ uchun $xRx$</summary><div class="bone-body"><p>«Har narsa o‘zi bilan bir xil». Usiz ba’zi elementlarning o‘z sinfi bo‘lmas edi — 4.1-teoremaga qarang, u yerda $a \in a/R$ aynan refleksivlikka tayanadi.</p></div></details>
+          <details class="bone"><summary>Simmetriklik: $xRy \Rightarrow yRx$</summary><div class="bone-body"><p>«Agar $x$ xuddi $y$ kabi bo‘lsa, $y$ ham xuddi $x$ kabi». Usiz «bitta sinfda bo‘lish» tartibga bog‘liq bo‘lib qolar edi.</p></div></details>
+          <details class="bone"><summary>Tranzitivlik: $xRy \wedge yRz \Rightarrow xRz$</summary><div class="bone-body"><p>«Bir xilga bir xil bo‘lgan — bir xil». Usiz sinflar «yoyilib ketadi» va kesisha boshlaydi: $1 \approx 2$, $2 \approx 3$, ammo $1 \not\approx 3$ — $2$ ni qayerga qo‘yamiz?</p></div></details>
+        </div>
+        <p>Uchala xossa bir-biriga bog‘liq emas: 2-mashq va quyidagi kontrmisollar istalgan ikkita xossaga ega, lekin uchinchisiga ega bo‘lmagan munosabatlarni ko‘rsatadi. Shuning uchun ta’rifdagi birorta ham talabni tashlab yuborib bo‘lmaydi. Ekvivalentlikni 1-rasmda tekshirish qulay: tablo «refleksiv», «simmetrik», «tranzitiv» satrlarida «ha» deb ko‘rsatishi kerak.</p>
+        <div class="env example" data-name="sonlarda: juft-toqlik, modul, oxirgi raqam">
+          <p>$\mathbb{Z}$ da: «$x$ va $y$ ning juft-toqligi bir xil» (bu — $2$ modul bo‘yicha taqqoslama); «$|x| = |y|$»; «$x$ va $y$ bir xil raqam bilan tugaydi» (bu — nomanfiy sonlar uchun «$x \bmod 10 = y \bmod 10$»). Uchalasi ham «$f(x) = f(y)$» ko‘rinishida, shuning uchun o‘z-o‘zidan refleksiv, simmetrik va tranzitiv (quyidagi 4.4-teorema).</p>
+        </div>
+        <div class="env example" data-name="hayotdan: tug‘ilgan oy, qon guruhi, rang">
+          <p>«Bir oyda tug‘ilgan», «qon guruhi bir xil», «rangi bir xil» — odamlar yoki buyumlar to‘plamidagi ekvivalentliklar. Har biri uni «qutilarga» ajratadi: 12 ta oy, AB0 tizimi bo‘yicha 4 ta qon guruhi.</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: harf registrini hisobga olmay taqqoslash va kasrlar">
+          <p>Satrlarni harf registrini hisobga olmay taqqoslash <code>a.casefold() == b.casefold()</code> — ekvivalentlik. $\tfrac{a}{b}$ va $\tfrac{c}{d}$ kasrlar $ad = bc$ bo‘lganda ($b, d \ne 0$) teng hisoblanadi — bu ham butun sonlar juftlaridagi ekvivalentlik; bu yerda tranzitivlik ravshan emas va $b, d \ne 0$ ekanidan foydalanadi. Grafning bog‘lamlilik komponentlari: yo‘naltirilmagan grafdagi «$x$ dan $y$ ga yo‘l bor» — ekvivalentlik ($x$ dan $x$ ga yo‘l — bo‘sh yo‘l).</p>
+        </div>
+        <div class="env example" data-name="1-kontrmisol: $\leqslant$ — simmetriklik yo‘q">
+          <p>$\mathbb{R}$ dagi $\leqslant$ refleksiv va tranzitiv, ammo simmetrik emas ($1 \leqslant 2$, lekin $2 \leqslant 1$ emas). Bu — tartib, ekvivalentlik emas.</p>
+        </div>
+        <div class="env example" data-name="2-kontrmisol: «deyarli teng» — tranzitivlik yo‘q">
+          <p>«$|x - y| \leqslant 0{,}1$» refleksiv va simmetrik, ammo tranzitiv emas: $0 \approx 0{,}1$, $0{,}1 \approx 0{,}2$, lekin $|0 - 0{,}2| = 0{,}2$. Bu — qo‘zg‘aluvchan nuqtali sonlarni «yo‘l qo‘yiladigan farq bilan» taqqoslashdagi klassik tuzoq: <code>math.isclose</code> — ekvivalentlik emas va u bo‘yicha guruhlab bo‘lmaydi.</p>
+        </div>
+        <div class="env example" data-name="3-kontrmisol: «$xy &gt; 0$» — refleksivlik yo‘q">
+          <p>$\mathbb{Z}$ da «$xy &gt; 0$» munosabati (qat’iy bir xil ishorali) simmetrik va tranzitiv (agar $xy &gt; 0$ va $yz &gt; 0$ bo‘lsa, $y \ne 0$ va $xz = \tfrac{(xy)(yz)}{y^2} &gt; 0$), ammo refleksiv emas: $0 \cdot 0 = 0$. Bu — 2-mashq (b) bandining javobi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67">Ekvivalentlik munosabati ko‘pincha $\sim$, $\approx$ yoki $\equiv$ belgilari bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>$xRy$ o‘rniga $x \sim y$, $x \approx y$, $x \equiv y$ deb yoziladi. $\equiv$ belgisi odatda modul bo‘yicha taqqoslamalar uchun qoldiriladi ($x \equiv y \pmod m$), $\approx$ esa amaliy matnlarda ko‘pincha «taqriban teng» degani — bu ekvivalentlik <em>emas</em> (yuqoridagi 2-kontrmisol), shuning uchun belgini kontekstga qarab tushunish kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="1-misol"><span class="sp">Misollar</span>. 1. $A$ — bo‘sh bo‘lmagan to‘plam va $i_A = \{\langle x, x\rangle \mid x \in A\}$ — $A$ to‘plamdagi ayniyat munosabati bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ayniyat munosabati — «aynan o‘sha element bo‘lish»: unda faqat komponentlari bir xil juftlar bor. Bu eng «mayda» ekvivalentlik: hech narsani hech narsa bilan yopishtirmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="1-misol">$i_A$ munosabat $A$ da ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <details class="proof"><summary>Tekshirish: $i_A$ — ekvivalentlik</summary><div class="proof-body">
+          <p>Refleksivlik: $i_A$ ning ta’rifiga ko‘ra $\langle x, x\rangle \in i_A$. Simmetriklik: agar $\langle x, y\rangle \in i_A$ bo‘lsa, u holda $x = y$ va $\langle y, x\rangle = \langle x, x\rangle \in i_A$. Tranzitivlik: agar $\langle x, y\rangle, \langle y, z\rangle \in i_A$ bo‘lsa, u holda $x = y = z$ va $\langle x, z\rangle = \langle x, x\rangle \in i_A$.</p>
+        </div></details>
+        <div class="env example" data-name="ayniyat">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2, 3\}$ da $i_A = \{\langle 1,1\rangle, \langle 2,2\rangle, \langle 3,3\rangle\}$ — 1-rasmda bu uchta sirtmoq.</li>
+            <li><em>Hayot:</em> «bu aynan bitta odam» — har kim faqat o‘zi bilan bir xil bo‘lgan ekvivalentlik.</li>
+            <li><em>Kod:</em> Python dagi <code>x is y</code> — <code>==</code> dan farqli o‘laroq, obyektlarning aynanligi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="2-misol">2. $A$ — tekislikdagi to‘g‘ri chiziqlar to‘plami va $$R = \{\langle x, y\rangle \mid x, y \in A \text{ va } x \text{ to‘g‘ri chiziq } y \text{ ga parallel}\}$$ — parallellik munosabati bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Munosabat to‘g‘ri chiziqlar juftining xossasi bilan berilgan; refleksivlikka oid misollardagi kabi, ustma-ust tushuvchi to‘g‘ri chiziqlar parallel hisoblanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="2-misol">Parallellik munosabati $A$ da ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <details class="proof"><summary>Tekshirish: parallellik — ekvivalentlik</summary><div class="proof-body">
+          <p>Refleksivlik — ustma-ust tushuvchi to‘g‘ri chiziqlar haqidagi kelishuvga ko‘ra. Simmetriklik — agar $x \parallel y$ bo‘lsa, u holda $y \parallel x$ (parallellikning ta’rifi tartibni farqlamaydi). Tranzitivlik — agar $x \parallel y$ va $y \parallel z$ bo‘lsa, u holda $x \parallel z$: bitta to‘g‘ri chiziqqa parallel to‘g‘ri chiziqlarning yo‘nalishi bir xil (analitik tilda — yo‘naltiruvchi vektorlari proporsional; maktab geometriyasida — parallel to‘g‘ri chiziqlar aksiomasining natijasi). Ustma-ust tushuvchi to‘g‘ri chiziqlar haqidagi kelishuvsiz refleksivlik ham, tranzitivlik ham buzilar edi: $x \parallel y$, $y \parallel x$, ammo $x \parallel x$ emas.</p>
+        </div></details>
+        <div class="env example" data-name="parallellik">
+          <ul>
+            <li><em>Sonlar:</em> $y = 2x$, $y = 2x + 1$, $y = 2x - 5$ to‘g‘ri chiziqlar juft-juft parallel (burchak koeffitsiyenti $2$), $y = 3x$ esa — ularning birortasiga ham parallel emas.</li>
+            <li><em>Hayot:</em> relslar, chiziqli daftarning chiziqlari, yo‘l qoplamasidagi belgi chiziqlar.</li>
+            <li><em>Kod:</em> to‘g‘ri chiziqning yo‘nalishi ishorasi tayinlangan birlik vektorgacha normallashtiriladi — bu sinf vakilini tanlashdir.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="3-misol">3. $\mathbf{Z}$ — barcha butun sonlar to‘plami va $m$ — noldan farqli butun son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifga tayyorgarlik. $m \ne 0$ sharti «$m$ ga bo‘linadi» iborasi odatdagi ma’noga ega bo‘lishi uchun kerak; $m = 0$ bo‘lganda «$0$ ga bo‘linadi» «$0$ ga teng» degani bo‘lar va shunchaki tenglik hosil bo‘lar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="3-misol">$$R = \{\langle x, y\rangle \mid x, y \in \mathbf{Z} \text{ va } x - y \text{ ayirma } m \text{ ga bo‘linadi}\}$$ munosabat <em>$m$ modul bo‘yicha taqqoslama munosabati</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>$x \equiv y \pmod m$ deb yoziladi. «$x - y$ ayirma $m$ ga bo‘linadi» degani: biror butun $k$ uchun $x - y = mk$. Manfiy $m$ aynan $|m|$ beradigan munosabatni beradi.</p>
+        <div class="env example" data-name="taqqoslamalar">
+          <ul>
+            <li><em>Sonlar:</em> $17 \equiv 2 \pmod 5$ ($17 - 2 = 15$); $-1 \equiv 4 \pmod 5$; $7 \not\equiv 1 \pmod 4$.</li>
+            <li><em>Hayot:</em> soat: soat $22$ va soat $10$ siferblatda ustma-ust tushadi — $22 \equiv 10 \pmod{12}$; hafta kunlari — $7$ modul bo‘yicha.</li>
+            <li><em>Kod:</em> <code>x % m == y % m</code> (Python da $m &gt; 0$ bo‘lganda qoldiq nomanfiy, shuning uchun manfiy $x$ lar uchun ham ishlaydi).</li>
+          </ul>
+        </div>
+        <div class="env example" data-name="kontrmisol: taqqoslama emas">
+          <p>«$x - y$ ayirma $m$ ga bo‘linadi»ni «$x + y$ yig‘indi $m$ ga bo‘linadi» bilan almashtirib bo‘lmaydi: $m = 3$ bo‘lganda $1 + 1 = 2$ soni $3$ ga bo‘linmaydi — refleksivlik yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="3-misol">Bu munosabat $\mathbf{Z}$ da ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <details class="proof"><summary>Tekshirish: $m$ modul bo‘yicha taqqoslama — ekvivalentlik</summary><div class="proof-body">
+          <p><strong>Refleksivlik:</strong> $x - x = 0 = m \cdot 0$. <strong>Simmetriklik:</strong> agar $x - y = mk$ bo‘lsa, u holda $y - x = m(-k)$. <strong>Tranzitivlik:</strong> agar $x - y = mk$ va $y - z = ml$ bo‘lsa, u holda $x - z = (x - y) + (y - z) = m(k + l)$.</p>
+        </div></details>
+        <p>Bu munosabat darsning bosh misoli bo‘ladi: uning sinflari — qoldiqlar, faktor-to‘plami esa (12-mashq) aynan $|m|$ ta elementdan iborat. Uni 1-rasmda «$\equiv \pmod m$» tugmasi bilan hosil qiling.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="4-misol">4. $A$ — berilgan tekislikdagi yo‘naltirilgan kesmalar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Yo‘naltirilgan $\overrightarrow{AB}$ kesma — boshi $A$ va oxiri $B$ ko‘rsatilgan kesma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="4-misol">Yo‘naltirilgan kesmalarning ekvipollentlik munosabati $A$ da ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <p>$\overrightarrow{AB}$ va $\overrightarrow{CD}$ kesmalar bir xil yo‘nalgan va uzunliklari teng bo‘lsa, <span class="term">ekvipollent</span> deyiladi; koordinatalarda — agar $B - A = D - C$ bo‘lsa. (Rus tilidagi kitobda bu so‘z bitta «l» bilan bosilgan: «ekvipolentnosti»; odatda «ll» bilan yoziladi: «ekvipollentnost», ya’ni «ekvipollentlik».)</p>
+        <details class="proof"><summary>Tekshirish: ekvipollentlik — ekvivalentlik</summary><div class="proof-body">
+          <p>Koordinatalarda eng qulay: agar $B - A = D - C$ bo‘lsa (oxiri va boshi koordinatalarining ayirmalari bir xil bo‘lsa), $\overrightarrow{AB}$ kesma $\overrightarrow{CD}$ ga ekvipollent. Bu $f(\overrightarrow{AB}) = B - A$ bo‘lgan «$f(x) = f(y)$» ko‘rinishidagi munosabat, bunday munosabatlar esa doimo ekvivalentliklardir — bu quyidagi 4.4-teorema. Bevosita tekshirish: $B - A = B - A$; tenglik simmetrik; $B - A = D - C$ va $D - C = F - E$ dan $B - A = F - E$ kelib chiqadi.</p>
+        </div></details>
+        <div class="env example" data-name="ekvipollent kesmalar">
+          <ul>
+            <li><em>Sonlar:</em> $(0; 0)$ dan $(1; 2)$ ga va $(3; 1)$ dan $(4; 3)$ ga — ayni bir $(1; 2)$ ayirma.</li>
+            <li><em>Hayot:</em> «shimolga ikki kvartal yurish» — qayerdan boshlamang, ayni bir ko‘chish.</li>
+            <li><em>Kod:</em> kompyuter grafikasida siljish (translation) boshi bor kesma sifatida emas, bitta sonlar jufti sifatida saqlanadi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67" data-role="5-misol">5. Berilgan tekislikdagi uchburchaklar to‘plamidagi o‘xshashlik munosabati ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <p>Tekshirish: uchburchak o‘ziga o‘xshash (koeffitsiyent $1$); agar $k$ koeffitsiyent bilan $\triangle_1 \sim \triangle_2$ bo‘lsa, u holda $1/k$ koeffitsiyent bilan $\triangle_2 \sim \triangle_1$; $k$ va $l$ koeffitsiyentli o‘xshashliklar $kl$ koeffitsiyentli o‘xshashlikni beradi.</p>
+        <div class="env example" data-name="o‘xshashlik">
+          <ul>
+            <li><em>Sonlar:</em> tomonlari $3, 4, 5$ va $6, 8, 10$ bo‘lgan uchburchaklar o‘xshash ($k = 2$); $3, 4, 5$ va $5, 5, 5$ — yo‘q.</li>
+            <li><em>Hayot:</em> xarita va joy, fotosurat va uning kichraytirilgan nusxasi.</li>
+            <li><em>Kod:</em> tasvir masshtablanganda obyektlarning shakli saqlanadi — «masshtab aniqligida» tanib olish o‘xshashlik sinflari bilan ishlaydi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="67–68" data-role="6-misol">6. Agar bir to‘plamni ikkinchi to‘plam ustiga inyektiv akslantirish mavjud bo‘lsa, ikki to‘plam <em>teng quvvatli</em> deyiladi.</summary>
+      <div class="sent-body">
+        <p>«Ustiga inyektiv akslantirish» — bu biyeksiya (<a data-lesson="7.9"></a>): har xil elementlar har xil elementlarga o‘tadi va ikkinchi to‘plamning har bir elementi — obraz. Teng quvvatli to‘plamlar, hatto cheksiz bo‘lsa ham, «bir xil katta».</p>
+        <div class="env example" data-name="teng quvvatlilik">
+          <ul>
+            <li><em>Sonlar:</em> $\{1, 2, 3\}$ va $\{a, b, c\}$ teng quvvatli; $\mathbb{N}$ va juft nomanfiy sonlar to‘plami teng quvvatli: $n \mapsto 2n$.</li>
+            <li><em>Hayot:</em> agar zaldagi har bir stul band va hech kim tik turmagan bo‘lsa, odamlar soni stullar soniga teng — sanash shart emas.</li>
+            <li><em>Kod:</em> ikkala tomonda ham qoldiqsiz <code>zip(a, b)</code> — ro‘yxatlar uzunligi bir xil ekanining belgisi.</li>
+          </ul>
+        </div>
+        <div class="env example" data-name="kontrmisol">
+          <p>$\{1, 2\}$ va $\{1, 2, 3\}$ teng quvvatli emas: birinchisini ikkinchisiga istalgan akslantirish kamida bitta elementni qoldirib ketadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="6-misol">To‘plamlarning berilgan istalgan majmuasidagi teng quvvatlilik munosabati ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <details class="proof"><summary>Tekshirish: teng quvvatlilik — ekvivalentlik</summary><div class="proof-body">
+          <p><strong>Refleksivlik:</strong> $X \to X$ ayniy akslantirish — biyeksiya. <strong>Simmetriklik:</strong> agar $f\colon X \to Y$ — biyeksiya bo‘lsa, teskari $f^{\smile}\colon Y \to X$ akslantirish ham — biyeksiya. <strong>Tranzitivlik:</strong> agar $f\colon X \to Y$ va $g\colon Y \to Z$ — biyeksiyalar bo‘lsa, $g \circ f\colon X \to Z$ kompozitsiya — biyeksiya (<a data-lesson="7.9"></a>).</p>
+          <p>Nega «barcha to‘plamlar to‘plamida» emas, balki «to‘plamlarning berilgan majmuasida»: «barcha to‘plamlar to‘plami» paradokslarga (Rassel, Kantor) olib keladi, shuning uchun munosabat oldindan berilgan majmuada qaraladi.</p>
+        </div></details>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="Ta’rif (ekvivalentlik sinfi)">TA’RIF. $R$ — $A$ to‘plamdagi ekvivalentlik munosabati va $a \in A$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning shartlari: sinf faqat $R$ <em>ekvivalentlik</em> bo‘lganda va $A$ ning o‘zidan olingan $a$ element uchun quriladi. Keyingi jumla terminning o‘zini kiritadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="Ta’rif (ekvivalentlik sinfi)"><em>$a$ element yasagan ekvivalentlik sinfi</em> deb $\{x \in A \mid xRa\}$ to‘plamga, ya’ni $A$ dagi $\langle x, a\rangle \in R$ bo‘ladigan barcha $x$ lar to‘plamiga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $a$ ning sinfi — «$a$ ga ekvivalent bo‘lganlarning hammasi». Nega $aRx$ emas, balki $xRa$ deb yozilishi muhim emas: $R$ simmetrik. Ayni bir sinfni turli elementlar yasashi mumkin: $3$ modul bo‘yicha taqqoslama uchun $1/R = 4/R$.</p>
+        <div class="env example" data-name="sonlarda: 3 modul bo‘yicha chegirmalar va modul">
+          <p>$\mathbb{Z}$ dagi $\equiv \pmod 3$ uchun: $1/R = \{\dots, -5, -2, 1, 4, 7, \dots\}$, $0/R = 3\mathbb{Z}$. $\mathbb{Z}$ dagi «$|x| = |y|$» uchun: $3/R = \{-3, 3\}$, $0/R = \{0\}$. $A = \{1, \dots, 6\}$ dagi $\equiv \pmod 3$ uchun: $1/R = \{1, 4\}$ — bu 1-rasmning boshlang‘ich holati.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: «martda tug‘ilganlar»">
+          <p>«Bir oyda tug‘ilgan» munosabati uchun 8-martda tug‘ilgan odamning sinfi — martda tug‘ilganlarning hammasi.</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: lug‘at savatlari">
+          <p>Har bir obyekt kaliti bo‘yicha <code>groups[key(x)].append(x)</code> bilan solinadigan <code>groups = defaultdict(list)</code> lug‘ati aynan «kaliti bir xil» ekvivalentlik sinflarini saqlaydi: <code>groups[key(a)]</code> — bu $a/R$.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: ekvivalentlik bo‘lmagan munosabat «sinfi»">
+          <p>$\mathbb{Z}$ dagi «$|x - y| \leqslant 1$» uchun $1$ ning «sinfi» — $\{0, 1, 2\}$, $2$ ning «sinfi» — $\{1, 2, 3\}$: ular har xil, ammo kesishadi: $2$ ikkalasida ham yotadi. Ta’rif $R$ ning ekvivalentlik bo‘lishini talab qiladi — aks holda «sinflar» to‘plamni qismlarga ajratmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">$a$ element yasagan ekvivalentlik sinfi $a/R$ yoki $[a]_R$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <div class="eq" id="eq-class">$$a/R = \{x \in A \mid xRa\}, \qquad A/R = \{a/R \mid a \in A\}.$$</div>
+        <dl class="legend">
+          <dt>$a$</dt><dd>sinfni «yasaydigan» element; sinf — bu $a$ ga ekvivalent bo‘lganlarning hammasi</dd>
+          <dt>$a/R$</dt><dd>«$R$ bo‘yicha $a$» deb o‘qiladi: $A$ ning qism to‘plami, son ham, juft ham emas</dd>
+          <dt>$A/R$</dt><dd>«$R$ bo‘yicha $A$»: <em>elementlari sinflar bo‘lgan</em> to‘plam, ya’ni $P(A)$ ning qism to‘plami (keyingi jumla)</dd>
+        </dl>
+        <p>Boshqa kitoblarda $[a]$, $\bar a$ yoki $[a]_\sim$ deb yoziladi. Masalan, $7/{\equiv_3} = [7]_{\equiv_3} = \{\dots, 1, 4, 7, \dots\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">$A$ to‘plamdagi $R$ munosabatning barcha ekvivalentlik sinflari majmuasi $A/R$ yoki $[A]_R$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>$A/R = \{a/R \mid a \in A\}$ da bir xil sinflar bir marta hisoblanadi — to‘plamda takrorlar bo‘lmaydi. Bu majmua sal quyiroqda «faktor-to‘plam» degan nom oladi.</p>
+        <div class="env example" data-name="sinflar majmuasi">
+          <ul>
+            <li><em>Sonlar:</em> $\mathbb{Z}$ dagi $\equiv \pmod 3$ uchun: $A/R = \{0/R, 1/R, 2/R\}$ — uchta element, garchi $a$ cheksiz ko‘p sonlarni qabul qilsa ham. $\{1, \dots, 6\}$ da: $A/R = \{\{1, 4\}, \{2, 5\}, \{3, 6\}\}$.</li>
+            <li><em>Hayot:</em> «bir oyda tug‘ilgan» uchun — 12 ta guruh («martdagilar», «apreldagilar», …), agar odamlar orasida har bir oyda tug‘ilganlar bo‘lsa.</li>
+            <li><em>Kod:</em> oldingi misoldagi <code>groups.values()</code> — bu $A/R$.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="Ta’rif (vakil, vakillarning to‘la sistemasi)">TA’RIF. Ekvivalentlik sinfining istalgan elementi shu sinfning vakili deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Vakil — «qutidagi istalgan narsa»: agar $b \in a/R$ bo‘lsa, u holda $b$ — $a/R$ sinfning vakili va (quyidagi 4.2-natijaga ko‘ra) $b/R = a/R$. Sinfni uning istalgan elementi bilan atash mumkin.</p>
+        <div class="env example" data-name="vakillar">
+          <ul>
+            <li><em>Sonlar:</em> $3$ modul bo‘yicha $\{\dots, -1, 2, 5, 8, \dots\}$ sinfga $2$ ham, $-1$ ham, $8$ ham vakil bo‘ladi.</li>
+            <li><em>Hayot:</em> suhbatda guruhning istalgan talabasi guruhga «vakil» bo‘lishi mumkin: «Anyaning guruhi».</li>
+            <li><em>Kod:</em> union-find da har bir sinfning ildizi — ajratilgan vakili bor, uni <code>find(x)</code> qaytaradi.</li>
+          </ul>
+        </div>
+        <div class="env example" data-name="kontrmisol">
+          <p>$3$ — $3$ modul bo‘yicha $\{\dots, -1, 2, 5, \dots\}$ sinfning vakili emas: $3 - 2 = 1$ soni $3$ ga bo‘linmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="Ta’rif (vakil, vakillarning to‘la sistemasi)"><em>Ekvivalentlik sinflari vakillarining to‘la sistemasi</em> deb barcha sinflarning har biridan bittadan olingan vakillari to‘plamiga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Vakillarning to‘la sistemasi $T \subseteq A$ — har bir sinf bilan aynan bitta umumiy elementga ega bo‘lgan to‘plam: <em>barcha</em> sinflarning vakili bor va <em>hech birining</em> vakili ikkita emas. Uning elementlari sinflar bilan o‘zaro bir qiymatli moslikda.</p>
+        <div class="env example" data-name="sonlarda: chegirmalar sistemalari">
+          <p>$\equiv \pmod 3$ uchun vakillarning to‘la sistemalari: $\{0, 1, 2\}$ (eng kichik nomanfiy chegirmalar), $\{-1, 0, 1\}$ (absolut eng kichik chegirmalar), $\{3, 7, -1\}$ ($3 \equiv 0$, $7 \equiv 1$, $-1 \equiv 2$). $\mathbb{Z}$ dagi «$|x| = |y|$» uchun — nomanfiy sonlarning $\mathbb{N}$ to‘plami.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: guruh sardorlari">
+          <p>Agar talabalar guruhlarga bo‘lingan bo‘lsa, sardorlar kengashi — vakillarning to‘la sistemasi: har bir guruhdan aynan bittadan odam. Bitta guruhdan ikki odam bo‘lsa yoki biror guruh qolib ketsa — bu endi to‘la sistema emas.</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: kanonik shakl">
+          <p>Vakil tanlash — bu normallashtirish: maxraji musbat qisqarmas kasr teng kasrlar sinfiga ($\tfrac{2}{4} \mapsto \tfrac12$), kichik harflardagi satr — harf registrini hisobga olmaganda teng satrlar sinfiga, saralangan kortej — o‘rin almashtirishlar sinfiga vakil bo‘ladi. Shundan so‘ng sinflarni vakillar bo‘yicha oddiy <code>==</code> bilan taqqoslash mumkin.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: to‘la bo‘lmagan sistema">
+          <p>$\equiv \pmod 3$ uchun $\{0, 3, 1\}$ to‘plam — to‘la sistema emas: $0$ va $3$ bitta sinfdan, $2/R$ sinfning esa vakili yo‘q. $\{0, 1, 2, 4\}$ to‘plam ham to‘la sistema emas: $1$ va $4$ bitta sinfdan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">1-misolda ekvivalentlik sinflari $A$ ning bir elementli qism to‘plamlaridir.</summary>
+      <div class="sent-body">
+        <p>$a/i_A = \{x \mid x = a\} = \{a\}$. $A/i_A = \{\{a\} \mid a \in A\}$ faktor-to‘plamda elementlar soni $A$ dagi bilan bir xil; vakillarning yagona to‘la sistemasi — $A$ ning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">2-misolda ekvivalentlik sinflari <em>parallel to‘g‘ri chiziqlar dastalari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Dasta — bir xil yo‘nalishdagi barcha to‘g‘ri chiziqlar. Mohiyatan dasta — tekislikdagi «yo‘nalish»ning o‘zi: to‘g‘ri chiziqlar «bir xil yo‘nalgan» belgisi bo‘yicha yopishtirilgan. Vakillarning to‘la sistemasi — masalan, koordinatalar boshidan o‘tuvchi barcha to‘g‘ri chiziqlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">3-misolda ekvivalentlik sinflari <em>$m$ modul bo‘yicha chegirmalar sinflari</em> deb ataladi va har bir sinf $m$ ga bo‘linganda ayni bir qoldiqni beradigan barcha sonlardan iborat.</summary>
+      <div class="sent-body">
+        <p>Nega sinf — bu «bir xil qoldiq»: agar $x = qm + r$ va $y = q'm + r$ bo‘lsa, u holda $x - y = (q - q')m$; aksincha, agar $x - y$ ayirma $m$ ga bo‘linsa, qoldiqlar bir xil (batafsil — 12-mashqning yechimida).</p>
+        <div class="env example" data-name="chegirmalar sinflari">
+          <ul>
+            <li><em>Sonlar:</em> $4$ modul bo‘yicha: $\{\dots, -4, 0, 4, 8, \dots\}$, $\{\dots, -3, 1, 5, \dots\}$, $\{\dots, -2, 2, 6, \dots\}$, $\{\dots, -1, 3, 7, \dots\}$.</li>
+            <li><em>Hayot:</em> oy kunlari $7$ modul bo‘yicha — hafta kunlari: 1-, 8-, 15-, 22-, 29-sanalar — haftaning bir xil kuni.</li>
+            <li><em>Kod:</em> <code>user_id % N</code> bo‘yicha shardlash: chegirmalar sinfi — bitta serverning foydalanuvchilari.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">4-misolda ekvivalentlik sinflari tekislikning <em>vektorlari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Vektor — ekvipollent (teng va bir xil yo‘nalgan) kesmalar sinfi; kesma — vektorning vakili («$A$ nuqtadan qo‘yilgan vektor»).</p>
+        <div class="env note" data-label="Nega «vektor — bu sinf»">
+          <p>4-misol asosiy usulni ko‘rsatadi: yangi tushuncha («vektor») eski obyektlar («kesmalar») sinfi sifatida, «kerakli ma’noda bir xil» bo‘lganlarini yopishtirish yo‘li bilan aniqlanadi. Ratsional sonlar (kasrlar sinflari), yo‘nalishlar (to‘g‘ri chiziqlar sinflari), qoldiqlar (butun sonlar sinflari), quvvatlar (to‘plamlar sinflari) ham xuddi shunday aniqlanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">5-misolda ekvivalentlik sinflari juft-jufti bilan o‘xshash uchburchaklar to‘plamlaridan iborat.</summary>
+      <div class="sent-body">
+        <p>O‘xshashlik sinfini uchburchakning «shakli» deb atash mumkin: burchaklari $30^\circ$, $60^\circ$, $90^\circ$ bo‘lgan barcha uchburchaklar — bitta sinf. Vakili — masalan, shu shakldagi eng katta tomoni $1$ bo‘lgan uchburchak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">6-misolda ekvivalentlik sinflari teng quvvatli to‘plamlar sinflaridir.</summary>
+      <div class="sent-body">
+        <p>Bu sinflardan quvvat («elementlar miqdori») tushunchasi o‘sib chiqadi: berilgan majmuadagi barcha uch elementli to‘plamlar — bitta sinf, uning umumiy tavsifi esa — $3$ soni.</p>
+      </div>
+    </details>
+
+
+
+
+  </div>
+</section>
+
+<section id="quotient">
+  <h2>Faktor-to‘plam</h2>
+  <div class="reader">
+    <p class="reader-h">Faktor-to‘plam.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">$A$ — bo‘sh bo‘lmagan to‘plam bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bu — butun bandga tegishli kelishuv: bundan keyin $A$ hamma joyda bo‘sh emas. Bu shart bo‘laklashlar uchun kerak: bo‘sh to‘plamning yagona bo‘laklashi — bo‘sh oila, va bu aynigan holni darhol chiqarib tashlash qulayroq. Shuning uchun 4.1-teoremada «(bo‘sh bo‘lmagan)» so‘zlari qavs ichida turadi — ular faqat shu kelishuvni eslatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="Ta’rif (faktor-to‘plam)">TA’RIF. <em>$A$ to‘plamning $R$ ekvivalentlik munosabati bo‘yicha faktor-to‘plami</em> deb barcha ekvivalentlik sinflarining $A/R$ to‘plamiga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Faktor-to‘plam (quotient set) — bu «$R$ aniqligida ko‘rilgan» $A$: har bir sinf bitta nuqtaga siqilgan. Uning elementlari — to‘plamlar. «Faktor» so‘zi — bo‘lishdan: $A/R$ yozuvi $A$ sinflarga «bo‘linishini» eslatadi. $|A/R|$ quvvat — sinflar soni.</p>
+        <div class="env example" data-name="sonlarda: $\mathbb{Z}/{\equiv_3}$ va juft-toqlik">
+          <p>$3$ modul bo‘yicha taqqoslamaga nisbatan $\mathbb{Z}$: $\{0/R, 1/R, 2/R\}$ — uchta element ($m = 3$ uchun 12-mashq). «Juft-toqligi bir xil» bo‘yicha $\{1, \dots, 6\}$: $\{\{1, 3, 5\}, \{2, 4, 6\}\}$. $i_A$ bo‘yicha $A$: $\{\{a\} \mid a \in A\}$ — elementlar soni $A$ dagi bilan bir xil. $A \times A$ bo‘yicha $A$: $\{A\}$ — bitta element.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: sinflarga bo‘lingan maktab">
+          <p>O‘quvchilar to‘plamidagi «bitta sinfda o‘qiydi» munosabati. Faktor-to‘plam — bu maktab sinflarining ro‘yxati: 1-«A», 1-«B», … Faktor-to‘plamning har bir elementi — bola emas, bolalar guruhi.</p>
+        </div>
+        <div class="env example" data-name="SQL va ML da: GROUP BY va klasterlar">
+          <p><code>SELECT dept, COUNT(*) FROM staff GROUP BY dept</code> xodimlarning «bitta bo‘lim» munosabati bo‘yicha faktor-to‘plamini quradi va sinflarning quvvatlarini hisoblaydi. Klasterlash natijasi (masalan, $k$ ta o‘rtacha usuli) — tanlanmaning «bitta klaster» munosabati bo‘yicha faktor-to‘plami.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: $A/R$ ≠ vakillarning to‘la sistemasi">
+          <p>$\{0, 1, 2\}$ — $\mathbb{Z}/{\equiv_3}$ faktor-to‘plam emas, balki vakillarning to‘la sistemasi: $A/R$ ning elementlari — sonlar emas, cheksiz $0/R$, $1/R$, $2/R$ to‘plamlar.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="Ta’rif (bo‘laklash)">TA’RIF. <em>$A$ to‘plamning bo‘laklashi</em> deb uning bo‘sh bo‘lmagan qism to‘plamlarining shunday oilasiga aytiladiki, $A$ to‘plamning har bir elementi oilaning aynan bitta a’zosiga kiradi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «$A$ ni qutilarga joylash»: qutilar bo‘sh emas va har bir element — aynan bitta qutida. «Aynan bittasiga» = «kamida bittasiga» (hech narsa yo‘qolmagan) + «ko‘pi bilan bittasiga» (hech narsa ikkilanmagan).</p>
+        <div class="env example" data-name="sonlarda: $\{1, \dots, 6\}$ va $\mathbb{Z}$ ning bo‘laklashlari">
+          <p>$\{\{1, 4\}, \{2, 5\}, \{3, 6\}\}$ — $\{1, \dots, 6\}$ ning bo‘laklashi. $\{2\mathbb{Z}, 2\mathbb{Z} + 1\}$ (juft va toq sonlar) — $\mathbb{Z}$ ning bo‘laklashi. $\{\{0\}, \mathbb{Z}_{&gt;0}, \mathbb{Z}_{&lt;0}\}$ — $\mathbb{Z}$ ning ishora bo‘yicha bo‘laklashi.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: stollarga o‘tqazish">
+          <p>To‘y mehmonlari stollarga o‘tqazilgan: har bir mehmon aynan bitta stolda, rejada bo‘sh stollar yo‘q. O‘tqazish rejasi — mehmonlar to‘plamining bo‘laklashi.</p>
+        </div>
+        <div class="env example" data-name="ML da: o‘qitish, validatsiya va test tanlanmalari">
+          <p>Ma’lumotlarni train/validation/test ga bo‘lish bo‘laklash bo‘lishi kerak: har bir obyekt aynan bitta qismda. Qismlarning kesishishi — «ma’lumotlar sizib chiqishi» (data leakage), bunda sifat bahosi oshirib yuboriladi. $k$ karrali kross-validatsiyaning foldlari ham — tanlanmani $k$ ta qismga bo‘laklash.</p>
+        </div>
+        <div class="env example" data-name="kontrmisollar: bo‘laklash bo‘lmaslikning uch usuli">
+          <p>$A = \{1, 2, 3\}$ uchun: $\{\{1, 2\}, \{2, 3\}\}$ — a’zolari kesishadi (2 ikkita a’zoda); $\{\{1\}, \{2\}\}$ — $A$ ni qoplamaydi (3 hech qayerda yo‘q); $\{\varnothing, \{1, 2, 3\}\}$ — bo‘sh a’zosi bor.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68">Boshqacha aytganda, $A$ to‘plamning bo‘laklashi — uning bo‘sh bo‘lmagan qism to‘plamlarining shunday oilasiki, ularning birlashmasi $A$ to‘plam bilan ustma-ust tushadi, istalgan ikkitasining kesishmasi esa bo‘sh.</summary>
+      <div class="sent-body">
+        <p>O‘sha ta’rifning o‘zi formulalar ko‘rinishida:</p>
+        <div class="eq" id="eq-partition">$$S \subseteq P(A),\quad \varnothing \notin S,\quad \bigcup_{X \in S} X = A,\quad X, Y \in S,\ X \ne Y \;\Rightarrow\; X \cap Y = \varnothing.$$</div>
+        <dl class="legend">
+          <dt>$\varnothing \notin S$</dt><dd>a’zolar bo‘sh emas — «bo‘sh qutilar» yo‘q</dd>
+          <dt>$\bigcup X = A$</dt><dd>«kamida bittasiga»: har bir element qayerdadir yotadi</dd>
+          <dt>$X \cap Y = \varnothing$</dt><dd>«ko‘pi bilan bittasiga»: qutilar kesishmaydi. Oldingisi bilan birga — «aynan bittasiga»</dd>
+        </dl>
+        <div class="env warn" data-label="Kitobdagi noaniqlik">
+          <p>Kitobda «istalgan ikkitasining kesishmasi bo‘sh» deb yozilgan; buni «istalgan ikkita <em>har xil</em> a’zosining kesishmasi» deb tushunish kerak — a’zoning o‘zi bilan kesishmasi uning o‘ziga teng va bo‘sh emas.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato"><p>Rus tilidagi kitobda «obyedineniye» («birlashma») so‘zi «b» harfisiz — «oyedineniye» deb bosilgan; tarjimada to‘g‘ri ma’nosi — «birlashma» turibdi.</p></div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="4.1-teorema">4.1-TEOREMA. <em>$R$ — (bo‘sh bo‘lmagan) $A$ to‘plamdagi ekvivalentlik munosabati bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: $R$ — ekvivalentlik, $A$ bo‘sh emas (bo‘sh to‘plamda bo‘laklash haqida gapirish qiziq emas: uning yagona bo‘laklashi — bo‘sh oila). Xulosasi — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="4.1-teorema"><em>U holda $A/R$ faktor-to‘plam $A$ to‘plamning bo‘laklashi bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Ekvivalentlik $A$ ni qutilarga joylaydi»: sinflar bo‘sh emas, $A$ ni qoplaydi va kesishmaydi. Eng muhimi — <em>ikki sinf yo ustma-ust tushadi, yo kesishmaydi</em>; oraliq variantlar yo‘q. Kitobdagi isbot quyida jumlama-jumla tahlil qilingan.</p>
+        <div class="env example" data-name="sonlarda: $\{1, \dots, 6\}$ da tekshirish">
+          <p>$\{1, \dots, 6\}$ dagi $\equiv \pmod 3$ uchun: $1/R = 4/R = \{1, 4\}$, $2/R = 5/R = \{2, 5\}$, $3/R = 6/R = \{3, 6\}$. Oltita $a$ element faqat uchta har xil sinf yasaydi va bu uch sinf — bo‘laklash. 1-rasmda bu grafda ham ko‘rinadi: sinflar — sirtmoqli «klikalar», sinflar orasida qirralar yo‘q.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: soat mintaqalari">
+          <p>«Bitta soat mintaqasida joylashgan» — shaharlar to‘plamidagi ekvivalentlik. 4.1-teorema shunday deydi: har bir shahar aynan bitta mintaqada; umumiy shahri bor ikki mintaqa — ayni bir mintaqa.</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: union-find">
+          <p>«Kesishmaydigan to‘plamlar sistemasi» (union-find) tuzilmasi bo‘laklashni saqlaydi: har bir elementga — uning sinfi vakiliga havola. <code>union(a, b)</code> amali $\langle a, b\rangle$ juftni qo‘shadi va uni o‘z ichiga olgan eng kichik ekvivalentlikni quradi (1-rasmdagi «Ekvivalentlikkacha to‘ldirish» tugmasi shunday ishlaydi), 4.1-teorema esa natija avvalgidek bo‘laklash bo‘lib qolishini kafolatlaydi. Kruskal algoritmi va bog‘lamlilik komponentlarini izlash shunga qurilgan.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: tranzitivliksiz teorema noto‘g‘ri">
+          <p>$\{1, 2, 3\}$ dagi «$|x - y| \leqslant 1$» uchun $\{1, 2\}$, $\{1, 2, 3\}$, $\{2, 3\}$ «sinflar» juft-jufti bilan kesishadi va har xil — bo‘laklash yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68" data-role="4.1-teoremaning isboti"><span class="sp">Isbot</span>. $A$ to‘plamning har bir $a$ elementi $a/R$ ekvivalentlik sinfiga tegishli.</summary>
+      <div class="sent-body">
+        <p><strong>1-qadam.</strong> Refleksivlikka ko‘ra $aRa$ — bu esa $x = a$ ning $a/R = \{x \in A \mid xRa\}$ ga tushish shartining o‘zi. Bundan darhol bo‘laklash ta’rifining ikki bandi kelib chiqadi: har bir sinf <em>bo‘sh emas</em> ($a/R$ da $a$ bor) va sinflar $A$ ni <em>qoplaydi</em> (har bir $a$ element $a/R \in A/R$ da yotadi). Sinflar $A$ ning qism to‘plamlari ekani sinf ta’rifidan kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="68–69" data-role="4.1-teoremaning isboti">$A$ to‘plamning har bir elementi $A/R$ oilaning aynan bitta a’zosiga tegishli ekanini isbotlash kerak.</summary>
+      <div class="sent-body">
+        <p><strong>2-qadam.</strong> «Kamida bittasida» allaqachon bor (1-qadam), demak, «ko‘pi bilan bittasida» kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.1-teoremaning isboti">Buning uchun kamida bitta umumiy elementga ega bo‘lgan ekvivalentlik sinflari ustma-ust tushishini ko‘rsatish yetarli.</summary>
+      <div class="sent-body">
+        <p><strong>Keltirish.</strong> Agar element ikki sinfda yotsa, bu sinflarning umumiy elementi bor; agar bunday sinflar ustma-ust tushishi shart bo‘lsa, bu — bitta sinf, va element «ikkitasida» faqat rasman yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.1-teoremaning isboti">$a/R$ va $b/R$ — umumiy $c$ elementga ega bo‘lgan ekvivalentlik sinflari, $x$ — $a/R$ ning istalgan elementi bo‘lsin, u holda $xRa$, $aRc$, $cRb$ va $R$ munosabatning tranzitivligiga ko‘ra $xRb$.</summary>
+      <div class="sent-body">
+        <p><strong>3-qadam batafsil.</strong> $c \in a/R$ dan $cRa$, $c \in b/R$ dan $cRb$ ga egamiz. $x \in a/R$ dan — $xRa$. Simmetriklikka ko‘ra $cRa$ dan $aRc$ ni olamiz — <em>kitobda bu qadam nazarda tutiladi</em>: u yerda darhol «$xRa$, $aRc$, $cRb$» deb yozilgan. $xRa$, $aRc$ zanjir tranzitivlikka ko‘ra $xRc$ ni beradi; $cRb$ bilan birga — yana tranzitivlikka ko‘ra — $xRb$.</p>
+        <div class="env example" data-name="qadam sonlarda">
+          <p>$\equiv \pmod 3$, $a = 1$, $b = 7$, umumiy element $c = 4$, $x = -2$: $-2 \equiv 1$, $1 \equiv 4$, $4 \equiv 7$, demak, $-2 \equiv 7$ ($-2 - 7 = -9$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.1-teoremaning isboti">Shunday qilib, $a/R \subset b/R$.</summary>
+      <div class="sent-body">
+        <p>$xRb$ yozuvi $x \in b/R$ ekanini bildiradi, $x$ esa $a/R$ ning istalgan elementi edi. Demak, $a/R$ ning har bir elementi $b/R$ da yotadi — kirish (Kulikovda doimgidek, qat’iy bo‘lmagan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.1-teoremaning isboti">$b/R \subset a/R$ ekani ham shunga o‘xshash isbotlanadi.</summary>
+      <div class="sent-body">
+        <p><strong>4-qadam.</strong> $a$ va $b$ ning rollarini almashtiramiz: umumiy $c$ element shartga simmetrik kiradi, shuning uchun xuddi shu mushohada $b/R \subseteq a/R$ ni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.1-teoremaning isboti">Demak, $a/R = b/R$.</summary>
+      <div class="sent-body">
+        <p>Ikki kirish — bu to‘plamlar tengligi (1-bo‘limdagi kirishning antisimmetrikligi). Umumiy elementi bor sinflar ustma-ust tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.1-teoremaning isboti">Shunday qilib, $A/R$ faktor-to‘plam $A$ to‘plamning bo‘laklashi ekani aniqlandi. $\square$</summary>
+      <div class="sent-body">
+        <p><strong>Yakun.</strong> Sinflar bo‘sh emas, $A$ ni qoplaydi, har xil sinflar esa kesishmaydi (aks holda 3–4-qadamlarga ko‘ra ular ustma-ust tushar edi). Bu aynan bo‘laklashning ta’rifi. Har bir xossa qayerda ishladi: refleksivlik — 1-qadam, simmetriklik va tranzitivlik — 3-qadam.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.2-natija">4.2-NATIJA. <em>$R$ — $A$ to‘plamdagi ekvivalentlik munosabati bo‘lsin, u holda</em></summary>
+      <div class="sent-body">
+        <p>Natija 4.1-teoremada amalda isbotlangan narsalarni to‘rtta bandga to‘playdi; bular — sinflar haqidagi keyingi barcha mushohadalarning ish qurollari (ayniqsa <a data-lesson="7.13" data-case="prep"></a> da). Har bir band — quyida alohida jumla.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.2-natija">(1) <em>$A$ dagi istalgan $a$ uchun $a \in a/R$;</em></summary>
+      <div class="sent-body">
+        <p>«Har kim o‘z sinfida». Bu 4.1-teorema isbotining 1-qadami, ya’ni refleksivlik.</p>
+        <div class="env example" data-name="(1) bandga: uchta illyustratsiya">
+          <ul>
+            <li><em>Sonlar:</em> $7 \in 7/{\equiv_3} = \{\dots, 1, 4, 7, 10, \dots\}$.</li>
+            <li><em>Hayot:</em> odam doimo «u tug‘ilgan oyda tug‘ilganlar» guruhiga kiradi.</li>
+            <li><em>Kod:</em> <code>groups[key(x)].append(x)</code> dan keyin <code>x</code> element o‘z savatida yotadi — shuning uchun <code>x in groups[key(x)]</code> qidiruvi uni topadi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.2-natija">(2) <em>$A$ dagi istalgan $a$, $b$ uchun shunda va faqat shunda $a/R = b/R$ bo‘ladi, qachonki $aRb$ bo‘lsa;</em></summary>
+      <div class="sent-body">
+        <p>Asosiy ish quroli: <em>sinflar tengligi bitta juftni tekshirishga keltiriladi.</em></p>
+        <details class="proof"><summary>(2) bandning isboti — qadam-baqadam</summary><div class="proof-body">
+          <p><strong>(⇒)</strong> $a/R = b/R$ bo‘lsin. (1) bandga ko‘ra $a \in a/R = b/R$, $a \in b/R$ esa sinfning ta’rifiga ko‘ra $aRb$ degani.</p>
+          <p><strong>(⇐)</strong> $aRb$ bo‘lsin. U holda $a \in b/R$; yana (1) ga ko‘ra $a \in a/R$. $a/R$ va $b/R$ sinflar umumiy $a$ elementga ega va 4.1-teorema isbotining 3–4-qadamlariga ko‘ra ustma-ust tushadi.</p>
+        </div></details>
+        <div class="env example" data-name="(2) bandga: uchta illyustratsiya">
+          <ul>
+            <li><em>Sonlar:</em> $5/{\equiv_3} = 11/{\equiv_3}$, chunki $11 - 5 = 6 = 3 \cdot 2$; $5/{\equiv_3} \ne 6/{\equiv_3}$ esa — chunki $6 - 5 = 1$ soni $3$ ga bo‘linmaydi. Cheksiz to‘plamlarni taqqoslash kerak emas — bitta ayirma yetarli.</li>
+            <li><em>Hayot:</em> «Anyaning guruhi = Boryaning guruhi» aynan Anya va Borya bitta guruhda o‘qiganda bajariladi.</li>
+            <li><em>Kod:</em> union-find dagi <code>find(a) == find(b)</code> ikki vakilni taqqoslash orqali $a/R = b/R$ ni, ya’ni $aRb$ ni tekshiradi. Bu — <a data-lesson="7.13" data-case="gen"></a> ning asosi: u yerda (2) band har bir isbotda qo‘llanadi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.2-natija">(3) <em>shunda va faqat shunda $a/R \ne b/R$ bo‘ladi, qachonki $a/R \cap b/R = \varnothing$ bo‘lsa;</em></summary>
+      <div class="sent-body">
+        <p>«Sinflar yo ustma-ust tushadi, yo kesishmaydi».</p>
+        <details class="proof"><summary>(3) bandning isboti — qadam-baqadam</summary><div class="proof-body">
+          <p><strong>(⇒)</strong> Agar $a/R \ne b/R$ bo‘lsa, u holda $a/R \cap b/R = \varnothing$: aks holda umumiy element sinflarni teng qilib qo‘yar edi (4.1-teoremaning 3–4-qadamlari).</p>
+          <p><strong>(⇐)</strong> Agar $a/R \cap b/R = \varnothing$ bo‘lsa, sinflar har xil: $a/R$ sinf bo‘sh emas (unda $a$ bor), teng to‘plamlarning kesishmasi esa ularning o‘ziga teng, $a/R \cap a/R = a/R \ne \varnothing$.</p>
+        </div></details>
+        <div class="env example" data-name="(3) bandga: uchta illyustratsiya">
+          <ul>
+            <li><em>Sonlar:</em> $0/{\equiv_2}$ (juft sonlar) va $1/{\equiv_2}$ (toq sonlar) har xil va kesishmaydi; $|x - y| \leqslant 0{,}1$ «deyarli tenglik» uchun $\{x \mid |x - 0| \leqslant 0{,}1\}$ va $\{x \mid |x - 0{,}1| \leqslant 0{,}1\}$ «sinflar» har xil, ammo kesishadi — bu munosabat ekvivalentlik emasligining alomati.</li>
+            <li><em>Hayot:</em> ikki xil qon guruhining umumiy odamlari yo‘q.</li>
+            <li><em>ML:</em> qat’iy klasterlashda har xil klasterlar kesishmaydi; «yumshoq» klasterlashda (taqsimotlar aralashmalari) obyekt bir necha klasterga ehtimolliklar bilan tegishli bo‘ladi — bu endi bo‘laklash ham, ekvivalentlik ham emas.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.2-natija">(4) <em>$A = \bigcup\limits_{x \in A} x/R$.</em></summary>
+      <div class="sent-body">
+        <p>«Sinflar butun $A$ ni qoplaydi»: $\supseteq$ kirish — sinflar $A$ ning qism to‘plamlari bo‘lgani uchun, $\subseteq$ kirish — (1) bandga ko‘ra.</p>
+        <div class="env example" data-name="(4) bandga: uchta illyustratsiya">
+          <ul>
+            <li><em>Sonlar:</em> $\mathbb{Z} = 0/{\equiv_3} \cup 1/{\equiv_3} \cup 2/{\equiv_3}$: barcha $x \in \mathbb{Z}$ bo‘yicha birlashmada har bir sinf cheksiz ko‘p marta takrorlanadi, ammo birlashma takrorlarni sezmaydi.</li>
+            <li><em>Hayot:</em> fakultetning barcha guruhlari ro‘yxatlarini birlashtirsak, barcha talabalarni olamiz.</li>
+            <li><em>Kod:</em> <code>sum(len(g) for g in groups.values()) == len(data)</code> — guruhlash hech narsani yo‘qotmaganini (va (3) bandga ko‘ra hech narsani ikkilantirmaganini) tekshirish.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.2-natijaning isboti">Bu natija bevosita 4.1-teoremadan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(1) band — isbotning 1-qadami, (3) va (4) — bo‘laklashning xossalari, (2) — (1) ning 3–4-qadamlar bilan birikmasi. Batafsil keltirib chiqarishlar — yuqoridagi bandlarning tahlillarida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69">$S$ — bo‘sh bo‘lmagan $A$ to‘plamning bo‘laklashi, $R_S$ esa — quyidagicha aniqlanadigan binar munosabat bo‘lsin: shunda va faqat shunda $\langle x, y\rangle \in R_S$ bo‘ladi, qachonki $x$ va $y$ elementlar $S$ oilaning ayni bir a’zosiga tegishli bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Endi teskari yo‘l: bo‘laklashdan munosabatga. $R_S$ — «bitta qutida yotish».</p>
+        <div class="env example" data-name="sonlarda: $S = \{\{1, 2\}, \{3\}\}$">
+          <p>$R_S = \{\langle 1,1\rangle, \langle 1,2\rangle, \langle 2,1\rangle, \langle 2,2\rangle, \langle 3,3\rangle\}$ — besh juft: har bir a’zoga $|X|^2$ tadan juft ($4 + 1$). Bu munosabatni 1-rasmda $n = 3$ bo‘lganda hosil qiling.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: «bitta kvartirada yashaydi»">
+          <p>Uydagi kvartiralar yashovchilar to‘plamini bo‘laklaydi (bo‘sh kvartiralarni hisoblamasak). «Bitta kvartirada yashaydi» munosabati — bu $R_S$.</p>
+        </div>
+        <div class="env example" data-name="ML da: klaster yorliqlari">
+          <p>Klasterlash algoritmi yorliqlarning <code>labels</code> vektorini beradi. «<code>labels[i] == labels[j]</code>» munosabati — bu klasterlarga bo‘laklash uchun $R_S$. Klasterlashlarni taqqoslash metrikalari (masalan, Rend indeksi, Rand index) aynan $R_S$ munosabatlarni taqqoslaydi: obyektlarning har bir jufti uchun ular ikkala bo‘laklashda ham birgami yoki yo‘qmi, shuni qaraydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.3-teorema">4.3-TEOREMA. <em>Bo‘sh bo‘lmagan $A$ to‘plamning $S$ bo‘laklashiga mos keluvchi $R_S$ munosabat $A$ da ekvivalentlik munosabatidir, bunda $A/R_S$ faktor-to‘plam $S$ bo‘laklash bilan ustma-ust tushadi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 4.1- va 4.3-teoremalar birgalikda shunday deydi: <em>$A$ dagi ekvivalentliklar va $A$ ning bo‘laklashlari — ikki tomondan ko‘rilgan bitta narsa</em>. Ekvivalentlik $R \mapsto$ bo‘laklash $A/R$; bo‘laklash $S \mapsto$ ekvivalentlik $R_S$; bu o‘tishlar esa o‘zaro teskari (11-mashq).</p>
+        <details class="proof"><summary>4.3-teoremaning isboti — qadam-baqadam</summary><div class="proof-body">
+          <p>$x \in A$ uchun $S$ ning $x$ tegishli bo‘lgan yagona a’zosini $S(x)$ bilan belgilaymiz (u bo‘laklash ta’rifiga ko‘ra mavjud va yagona). U holda $xR_Sy \iff S(x) = S(y)$: agar $x, y \in X \in S$ bo‘lsa, $X = S(x) = S(y)$; aksincha, agar $S(x) = S(y)$ bo‘lsa, ikkalasi ham shu a’zoda yotadi.</p>
+          <p><strong>1-qadam. $R_S$ — ekvivalentlik.</strong> «$S(x) = S(y)$» ko‘rinishidagi munosabat refleksiv ($S(x) = S(x)$), simmetrik (tenglik simmetrik) va tranzitiv (tenglik tranzitiv). $S$ funksiyasiz tranzitivlik bunday ko‘rinadi: agar $x, y \in X$ va $y, z \in Y$ ($X, Y \in S$) bo‘lsa, u holda $y \in X \cap Y$; $y$ element aynan bitta a’zoga kiradi, demak, $X = Y$ va $x, z \in X$, ya’ni $xR_Sz$. Bu yerda aynan «ko‘pi bilan bitta a’zoga» ishlaydi.</p>
+          <p><strong>2-qadam. Elementning sinfi — uning bo‘laklashdagi a’zosi: $a/R_S = S(a)$.</strong> $x \in a/R_S \iff xR_Sa \iff S(x) = S(a) \iff x \in S(a)$ (oxirgisi — $x$ ni o‘z ichiga olgan a’zo yagona bo‘lgani uchun).</p>
+          <p><strong>3-qadam. $A/R_S = S$.</strong> ($\subseteq$) Har bir sinf $a/R_S = S(a) \in S$. ($\supseteq$) $X \in S$ bo‘lsin. U bo‘sh emas — $a \in X$ ni olamiz; u holda $S(a) = X$ va $X = a/R_S \in A/R_S$. Bu yerda «bo‘laklash a’zolari bo‘sh emas» sharti ishlatiladi: bo‘sh a’zo hech kimning sinfi bo‘lmas edi.</p>
+        </div></details>
+        <div class="env example" data-name="uchta illyustratsiya">
+          <ul>
+            <li><em>Sonlar:</em> $S = \{\{1, 2\}, \{3\}\}$ uchun $R_S$ ning sinflari: $1/R_S = 2/R_S = \{1, 2\}$, $3/R_S = \{3\}$ — yana $S$.</li>
+            <li><em>Hayot:</em> «bitta kvartirada yashaydi» munosabatining sinflari — aynan (bo‘sh bo‘lmagan) kvartiralar.</li>
+            <li><em>Kod:</em> klaster yorliqlari bo‘yicha <code>groupby</code> o‘sha klasterlarning o‘zini qaytaradi: $A/R_S = S$.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.3-teoremaning isboti">Teoremaning isboti qiyinchilik tug‘dirmaydi va o‘quvchiga mashq sifatida taklif etiladi.</summary>
+      <div class="sent-body">
+        <p>Biz uni to‘liq keltirdik — yuqorida, 4.3-teoremaning tahlilida. Avval o‘zingiz urinib ko‘ring: $R_S$ ning uchta xossasini hamda $A/R_S \subseteq S$, $S \subseteq A/R_S$ kirishlarni tekshirish kerak.</p>
+      </div>
+    </details>
+
+
+  </div>
+</section>
+
+<section id="kernel">
+  <h2>Akslantirishning tengobrazlilik munosabati</h2>
+  <div class="reader">
+    <p class="reader-h">Akslantirishning tengobrazlilik munosabati.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69">$f$ — $A$ to‘plamni $B$ ga akslantirish bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ekvivalentliklarning uchinchi manbasi boshlanadi: «ekvivalentlik → bo‘laklash» va «bo‘laklash → ekvivalentlik»dan keyin «akslantirish → ekvivalentlik» keladi. Eslatamiz: $A$ ni $B$ ga akslantirish $A$ ning har bir elementi uchun aniqlangan (<a data-lesson="7.9"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69">$A$ dagi shunday $R$ binar munosabatni qaraymizki, shunda va faqat shunda $xRy$ bo‘ladi, qachonki $f(x) = f(y)$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Ma’nosi: «$f$ ularni farqlamaydi». Munosabat elementlarning o‘zini emas, ularning bitta $f$ tavsifini taqqoslaydi: qoldig‘i, moduli, tug‘ilgan oyi, xeshi bo‘yicha. Kitobning keyingi jumlasi buni ta’rif sifatida rasmiylashtiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="Ta’rif (akslantirishning tengobrazlilik munosabati)">TA’RIF. $f$ — $A$ to‘plamni $B$ ga akslantirish <em>bo‘lsin</em>.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning sharti kichik paragraf boshini takrorlaydi: $f$ butun $A$ da aniqlangan va $B$ da qiymatlar qabul qiladi. Terminni keyingi jumla kiritadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="Ta’rif (akslantirishning tengobrazlilik munosabati)"><em>$R$ binar munosabat,</em> $$R = \{\langle x, y\rangle \mid f(x) = f(y),\ x, y \in A\},$$ <em>$f$ akslantirishning tengobrazlilik munosabati</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Tengobrazli» — obrazlari teng bo‘lgan. Zamonaviy kitoblarda bu munosabat <span class="term">akslantirish yadrosi</span> (kernel of a map) deb ataladi va $\ker f$ yoki $\sim_f$ bilan belgilanadi.</p>
+        <div class="env example" data-name="sonlarda: qoldiq, kvadrat, $x^2 + x$">
+          <p>$f(x) = $ $x$ ni $m$ ga bo‘lishdagi qoldiq ($m &gt; 0$): tengobrazlilik — $m$ modul bo‘yicha taqqoslama (3-misol — xususiy hol). $\mathbb{Z}$ dagi $f(x) = x^2$: tengobrazlilik — «$x^2 = y^2$», ya’ni «$|x| = |y|$» (1-mashqning (b), (c) bandlari). $f(x) = x^2 + x$: tengobrazlilik — 1-mashqning (k) bandi, uning sinflari $\{x, -1 - x\}$, chunki $x^2 + x = y^2 + y \iff (x - y)(x + y + 1) = 0$.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: pasport ma’lumotlari">
+          <p>$f(\text{odam}) = $ tug‘ilgan oyi; $f(\text{shahar}) = $ mamlakati; $f(\text{talaba}) = $ guruhining raqami. Tengobrazlilik — «belgining qiymati bir xil».</p>
+        </div>
+        <div class="env example" data-name="ML da: qaror daraxtining barglari va belgilarni binarlash">
+          <p>Qaror daraxti — bu $\mathrm{leaf}\colon X \to \{\text{barglar}\}$ akslantirish. «Ikki obyekt bitta bargga tushdi» munosabati — shu akslantirishning yadrosi, uning sinflari esa — barglar; model har bir sinfga bitta sonni bashorat qiladi. Belgini binarlashda (LightGBM, XGBoost dagi gistogrammalar) belgining qiymatlari «savat raqami» akslantirishi bo‘yicha yopishtiriladi — yana yadro sinflari.</p>
+        </div>
+        <div class="env example" data-name="kontrmisol: «$f(x) \leqslant f(y)$» va «$|f(x) - f(y)| \leqslant 1$»">
+          <p>Tenglikni tengsizlikka almashtirish endi tengobrazlilikni bermaydi: «$f(x) \leqslant f(y)$» simmetrik emas, «$|f(x) - f(y)| \leqslant 1$» tranzitiv emas. Umuman, «$f(x) \mathrel{\rho} f(y)$» munosabati $B$ dagi $\rho$ munosabatning refleksivligi, simmetrikligi va tranzitivligini meros qilib oladi, antisimmetrikligini esa — shart emas: $f(x) = |x|$ va $\rho = {\leqslant}$ uchun $1 \ne -1$ bo‘lgani holda $1 \mathrel{R} -1$ va $-1 \mathrel{R} 1$ ga egamiz.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.4-teorema">4.4-TEOREMA. <em>$f$ — istalgan akslantirish va $A = \mathrm{Dom}\, f$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: $f$ — ixtiyoriy akslantirish, hech qanday talab (inyektivlik, syuryektivlik) yo‘q; $A$ — uning aniqlanish sohasi, munosabat aynan shu yerda qaraladi. Xulosasi — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.4-teorema"><em>$f$ akslantirishning tengobrazlilik munosabati $A$ to‘plamda ekvivalentlik munosabatidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Uchala xossa ham $B$ dagi tenglikdan ko‘chadi: tenglik — ekvivalentlik, «$f(x) = f(y)$» esa uni meros qilib oladi. Amaliy xulosa: <em>istalgan «belgining qiymati bir xil» munosabati — ekvivalentlik, hech narsani tekshirish kerak emas.</em> Kitobdagi isbot — keyingi besh jumla.</p>
+        <div class="env example" data-name="teorema amalda">
+          <ul>
+            <li><em>Sonlar:</em> $\mathbb{N}$ dagi «$x$ va $y$ ning raqamlari yig‘indisi bir xil» — ekvivalentlik ($f$ = raqamlar yig‘indisi).</li>
+            <li><em>Hayot:</em> «bir shahardan» — «odam $\mapsto$ shahar» akslantirishining yadrosi.</li>
+            <li><em>Kod:</em> istalgan <code>key</code> funksiyasi uchun <code>key(a) == key(b)</code> — ekvivalentlik; shuning uchun <code>sorted(..., key=…)</code> va <code>groupby</code> to‘g‘ri ishlaydi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.4-teoremaning isboti"><span class="sp">Isbot</span>. $R$ — $f$ akslantirishning tengobrazlilik munosabati bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: bundan keyin kitob uchta xossani navbat bilan tekshiradi — refleksivlik, tranzitivlik, simmetriklik (shu tartibda).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69" data-role="4.4-teoremaning isboti">$R$ munosabat $A$ da refleksiv, chunki $A$ dagi istalgan $x$ uchun $f(x) = f(x)$.</summary>
+      <div class="sent-body">
+        <p>Bu yerda $A = \mathrm{Dom}\, f$ ekani muhim: $f(x)$ qiymat har bir $x \in A$ uchun aniqlangan. Agar $f$ funksiya $A$ ning hamma joyida ham aniqlangan bo‘lmaganda, qiymati yo‘q element o‘zi bilan munosabatda bo‘lmas edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="69–70" data-role="4.4-teoremaning isboti">$R$ munosabat tranzitiv, chunki istalgan $x$, $y$, $z$ uchun $f(x) = f(y)$ va $f(y) = f(z)$ dan $f(x) = f(z)$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bu — $B$ dagi tenglikning tranzitivligi: ikkala qiymat ham ayni bir $f(y)$ ga teng. Misol: $f(x) = x \bmod 3$ uchun $f(1) = f(4)$ va $f(4) = f(7)$ dan $f(1) = f(7)$ kelib chiqadi — uchalasi ham $1$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="4.4-teoremaning isboti">$R$ munosabat simmetrik, chunki istalgan $x$, $y$ uchun $f(x) = f(y)$ dan $f(y) = f(x)$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Tenglikning simmetrikligi: «$f(x) = f(y)$» va «$f(y) = f(x)$» — ayni bir tasdiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="4.4-teoremaning isboti">Demak, $R$ munosabat $A$ to‘plamda ekvivalentlik munosabatidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Uchala xossa tekshirildi — ekvivalentlikning ta’rifiga ko‘ra teorema isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70">Agar $a \in A = \mathrm{Dom}\, f$, $f(a) = b$ va $R$ — $f$ akslantirishning tengobrazlilik munosabati bo‘lsa, u holda $a$ element yasagan ekvivalentlik sinfi $f^{\smile}(b)$ dir.</summary>
+      <div class="sent-body">
+        <p>Elementning sinfi — <em>uning qiymatining to‘la proobrazi</em>: $f$ ning qiymati xuddi shunday bo‘lganlarning hammasi.</p>
+        <details class="proof"><summary>Isbot — teng kuchliliklarning bitta zanjiri</summary><div class="proof-body">
+          <p>$x \in a/R \iff xRa \iff f(x) = f(a) = b \iff x \in f^{\smile}(b)$.</p>
+        </div></details>
+        <div class="env example" data-name="sinflar proobrazlar sifatida">
+          <ul>
+            <li><em>Sonlar:</em> $\{-4, \dots, 4\}$ dagi $f(x) = x^2$: $f(3) = 9$, $3/R = f^{\smile}(9) = \{-3, 3\}$.</li>
+            <li><em>Hayot:</em> $f(\text{xat}) = $ pochta indeksi. Xatning sinfi — indeksi xuddi shunday bo‘lgan barcha xatlar, ya’ni shu bo‘lim uchun mo‘ljallangan qop.</li>
+            <li><em>Kod:</em> xesh-jadvalning savati — <code>hash(x) % size</code> funksiyasi yadrosining sinfi: savat raqamining proobrazi.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70">$\{f^{\smile}(x) \mid x \in \mathrm{Im}\, f\}$ to‘plam $A$ to‘plamning $R$ ekvivalentlik munosabati bo‘yicha faktor-to‘plamidir, ya’ni $A/R = \{f^{\smile}(x) \mid x \in \mathrm{Im}\, f\}$.</summary>
+      <div class="sent-body">
+        <details class="proof"><summary>Isbot — qadam-baqadam</summary><div class="proof-body">
+          <p>($\subseteq$) Har bir sinf $a/R = f^{\smile}(f(a))$, bunda $f(a) \in \mathrm{Im}\, f$. ($\supseteq$) Agar $b \in \mathrm{Im}\, f$ bo‘lsa, biror $a \in A$ uchun $b = f(a)$ va $f^{\smile}(b) = a/R$. $b$ ni aynan $\mathrm{Im}\, f$ dan olish muhim: $b \notin \mathrm{Im}\, f$ uchun proobraz bo‘sh, bo‘sh to‘plam esa sinf emas.</p>
+          <p><strong>Natija:</strong> $b \mapsto f^{\smile}(b)$ akslantirish — $\mathrm{Im}\, f \to A/R$ biyeksiya (har xil $b$ lar kesishmaydigan, bo‘sh bo‘lmagan proobrazlarni beradi), shuning uchun sinflar soni qiymatlar soniga teng: $|A/R| = |\mathrm{Im}\, f|$.</p>
+        </div></details>
+        <div class="env example" data-name="sonlarda: $\{-4, \dots, 4\}$ dagi $x^2$">
+          <p>$\mathrm{Im}\, f = \{0, 1, 4, 9, 16\}$, $A/R = \{\{0\}, \{-1, 1\}, \{-2, 2\},$ $\{-3, 3\}, \{-4, 4\}\}$ — besh sinf, qiymatlar ham beshta.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: pochtani indeks bo‘yicha saralash">
+          <p>Qoplar soni mavjud indekslar soniga emas, balki uchragan har xil indekslar soniga ($\mathrm{Im}\, f$) teng.</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: groupby">
+          <p><code>{k: list(g) for k, g in groupby(sorted(data, key=f), key=f)}</code> «qiymat $\mapsto$ to‘la proobraz» lug‘atini quradi: kalitlari — $\mathrm{Im}\, f$, qiymatlari — $A/R$ ning sinflari.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="kernel">
+      <p class="figcaption">$A = \{-4, \dots, 4\}$, strelkalar $x \mapsto f(x)$ bo‘yicha boradi. Akslantirishni va $a$ elementni tanlang: $a/R = f^{\smile}(f(a))$ sinf va $f(a)$ qiymat ko‘k rang bilan ajratib ko‘rsatilgan. «$A$ ni sinflar bo‘yicha guruhlash» katakchasi yuqori qatorni sinflar ketma-ket keladigan qilib qayta joylashtiradi — $A/R$ bo‘laklash hosil bo‘ladi va strelkalar kesishmay qoladi. $x^2$ va $|x|$ ni solishtiring: akslantirishlar har xil, faktor-to‘plamlar esa bir xil. Sinflar soni doimo $|\mathrm{Im}\, f|$ ga teng.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70">$A$ to‘plamdagi istalgan $R_1$ ekvivalentlik munosabatini $A$ to‘plamning biror akslantirishining tengobrazlilik munosabati deb qarash mumkin.</summary>
+      <div class="sent-body">
+        <p>4.4-teoremaning teskarisi ham o‘rinli: faqat akslantirish yadrosi ekvivalentlik bo‘lib qolmay, har bir ekvivalentlik ham mos akslantirishning yadrosidir. Xulosa: <em>$A$ dagi ekvivalentliklar — bu aynan aniqlanish sohasi $A$ bo‘lgan akslantirishlarning yadrolari.</em></p>
+        <div class="env example" data-name="ekvivalentlik yadro sifatida">
+          <ul>
+            <li><em>Sonlar:</em> $\equiv \pmod 3$ — $x \mapsto x \bmod 3$ ning yadrosi.</li>
+            <li><em>Hayot:</em> «bitta fakultetda o‘qiydi» — «talaba $\mapsto$ uning fakulteti» akslantirishining yadrosi.</li>
+            <li><em>Kod:</em> istalgan ekvivalentlik uchun <code>key(a) == key(b)</code> $\iff aRb$ bo‘ladigan <code>key</code> kalit-funksiyasini yozish mumkin — masalan, union-find dagi <code>find</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70">Haqiqatan ham, $A$ dagi har bir $x$ ga $x$ ni o‘z ichiga olgan yagona $x/R_1$ ekvivalentlik sinfini mos qo‘yib, <em>$A$ to‘plamni $A/R_1$ faktor-to‘plam ustiga tabiiy akslantirishni</em> aniqlash mumkin.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Tabiiy akslantirish (boshqa kitoblarda — kanonik proyeksiya, natural projection) $\pi$ bilan belgilanadi: u «elementni o‘z qutisiga jo‘natadi».</p>
+        <div class="eq" id="eq-natural">$$\pi\colon A \to A/R_1, \qquad \pi(x) = x/R_1; \qquad \pi(x) = \pi(y) \iff xR_1y.$$</div>
+        <p>$\pi$ — haqiqatan ham $A$ ni $A/R_1$ <em>ustiga</em> akslantirish: har bir $x$ ga aynan bitta $x/R_1$ sinf mos qo‘yilgan; 4.2-natijaning (1) bandiga ko‘ra u $x$ ni o‘z ichiga oladi va 4.1-teoremaga ko‘ra bu — $x$ ni o‘z ichiga olgan yagona sinf. Har bir $a/R_1$ sinf — $\pi(a)$ qiymat, demak, $\pi$ syuryektiv.</p>
+        <div class="env example" data-name="sonlarda: qoldiq tabiiy akslantirish sifatida">
+          <p>$\equiv \pmod 3$ uchun: $\pi(7) = 7/R = 1/R$, $\pi(-2) = 1/R$, $\pi(9) = 0/R$. Agar har bir sinfni uning eng kichik nomanfiy vakili bilan almashtirsak, $\pi$ odatdagi «$x \bmod 3$»ga aylanadi.</p>
+        </div>
+        <div class="env example" data-name="hayotdan: taqsimlovchi shlyapa">
+          <p>Tabiiy akslantirish «taqsimlash»ning o‘zidir: har bir odamga — uning qutisi (guruhi, fakulteti, bo‘limi).</p>
+        </div>
+        <div class="env example" data-name="dasturlashda: kanoniklashtirish va yorliqlarni kodlash">
+          <p><code>canon(x)</code> kanoniklashtirish funksiyasi (masalan, <code>str.casefold</code>, kasrni qisqartirish) — sinf vakil bilan almashtirilgan tabiiy akslantirish; uning yadrosi — dastlabki ekvivalentlik. scikit-learn dagi <code>LabelEncoder</code> satr-yorliqlarni sinflar raqamlariga akslantiradi: yadrosi — «yorlig‘i bir xil». $\pi$ o‘tishi <a data-lesson="7.13" data-case="prep"></a> da qo‘llanadi: u yerda $\pi(a \mathbin{\top} b) = \pi(a) \mathbin{\top^*} \pi(b)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70">$R_1$ ekvivalentlik munosabati $A$ to‘plamni $A/R_1$ ustiga tabiiy akslantirishning tengobrazlilik munosabati bilan ustma-ust tushishini tekshirish oson.</summary>
+      <div class="sent-body">
+        <details class="proof"><summary>«Tekshirish oson»ni tekshirish — qadam-baqadam</summary><div class="proof-body">
+          <p><strong>$\pi$ ning yadrosi $R_1$ ga teng.</strong> $\pi$ ning tengobrazlilik munosabati — bu $\pi(x) = \pi(y)$, ya’ni $x/R_1 = y/R_1$ bo‘lgan juftlar, bu esa 4.2-natijaning (2) bandiga ko‘ra $xR_1y$ ga teng kuchli.</p>
+          <p><strong>Xulosa.</strong> $A$ dagi ekvivalentliklar — bu aynan aniqlanish sohasi $A$ bo‘lgan akslantirishlarning yadrolari: har bir yadro — ekvivalentlik (4.4-teorema), har bir ekvivalentlik — (o‘z $\pi$ sining) yadrosi.</p>
+        </div></details>
+        <p>2-rasmda bu shunday ko‘rinadi: istalgan akslantirish uchun guruhlangan yuqori qator — bu $A/R$, «bitta qiymatga boradigan strelkalarni yopishtirish» esa $\pi$ ning o‘zi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq"><strong>1.</strong> Refleksivlik, antirefleksivlik, simmetriklik, antisimmetriklik, tranzitivlik xossalarining mavjudligi nuqtai nazaridan quyidagi munosabatlarni ko‘rib chiqing:</summary>
+      <div class="sent-body">
+        <p>Javoblarning umumiy jadvali; har bir bandning asoslanishi — shu bandning tahlilida. Kitobdagi belgilashlar: $\mathbf{Z}$ — butun sonlar, $\mathbf{N}$ — butun <em>nomanfiy</em> sonlar ((e) band). Kitobda (j) band yo‘q: (i) dan keyin darhol (k) keladi.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th></th><th>refl.</th><th>antirefl.</th><th>simm.</th><th>antisimm.</th><th>tranz.</th></tr></thead>
+            <tbody>
+              <tr><td>(a) $x \leqslant y + 1$</td><td>ha</td><td>yo‘q</td><td>yo‘q</td><td>yo‘q</td><td>yo‘q</td></tr>
+              <tr><td>(b) $x^2 = y^2$</td><td>ha</td><td>yo‘q</td><td>ha</td><td>yo‘q</td><td>ha</td></tr>
+              <tr><td>(c) $|x| = |y|$</td><td>ha</td><td>yo‘q</td><td>ha</td><td>yo‘q</td><td>ha</td></tr>
+              <tr><td>(d) $X \cap Y = \varnothing$</td><td>yo‘q</td><td>yo‘q</td><td>ha</td><td>yo‘q</td><td>yo‘q</td></tr>
+              <tr><td>(e) $\mathbf{N}$ da $x \mid y$</td><td>ha</td><td>yo‘q</td><td>yo‘q</td><td>ha</td><td>ha</td></tr>
+              <tr><td>(f) $x &lt; y$</td><td>yo‘q</td><td>ha</td><td>yo‘q</td><td>ha</td><td>ha</td></tr>
+              <tr><td>(g) $x + y = 1$</td><td>yo‘q</td><td>ha</td><td>ha</td><td>yo‘q</td><td>yo‘q</td></tr>
+              <tr><td>(h) $x \leqslant y$</td><td>ha</td><td>yo‘q</td><td>yo‘q</td><td>ha</td><td>ha</td></tr>
+              <tr><td>(i) $x \ne y$</td><td>yo‘q</td><td>ha</td><td>ha</td><td>yo‘q</td><td>yo‘q</td></tr>
+              <tr><td>(k) $x^2 + x = y^2 + y$</td><td>ha</td><td>yo‘q</td><td>ha</td><td>yo‘q</td><td>ha</td></tr>
+              <tr><td>(l) $x^2 + y^2 = 1$</td><td>yo‘q</td><td>ha</td><td>ha</td><td>yo‘q</td><td>yo‘q</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Usul: «ha» barcha elementlar uchun isbotlanadi, «yo‘q» — bitta aniq kontrmisol bilan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (a)">(a) $\{\langle x, y\rangle \mid x, y \in \mathbf{Z} \text{ va } x \leqslant y + 1\}$, bu yerda $\mathbf{Z}$ — barcha butun sonlar to‘plami;</summary>
+      <div class="sent-body">
+        <p>$x \leqslant x + 1$ — refleksiv, demak, antirefleksiv emas. Simmetrik emas: $0 \leqslant 5 + 1$, ammo $5 \leqslant 0 + 1$ yolg‘on. Antisimmetrik emas: $0 \leqslant 1 + 1$ va $1 \leqslant 0 + 1$, lekin $0 \ne 1$. Tranzitiv emas: $2 \leqslant 1 + 1$, $1 \leqslant 0 + 1$, ammo $2 \leqslant 0 + 1$ yolg‘on.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (b)">(b) $\{\langle x, y\rangle \mid x, y \in \mathbf{Z} \text{ va } x^2 = y^2\}$;</summary>
+      <div class="sent-body">
+        <p>$f(x) = x^2$ bo‘lgan $f(x) = f(y)$ ko‘rinishidagi munosabat; 4.4-teoremaga ko‘ra bu ekvivalentlik: refleksiv, simmetrik, tranzitiv, demak, antirefleksiv emas. Antisimmetrik emas: $1^2 = (-1)^2$, ammo $1 \ne -1$. Sinflari: $\{0\}$ va $n &gt; 0$ bo‘lganda $\{-n, n\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (c)">(c) $\{\langle x, y\rangle \mid x, y \in \mathbf{Z} \text{ va } |x| = |y|\}$;</summary>
+      <div class="sent-body">
+        <p>Yana $f(x) = f(y)$, endi $f(x) = |x|$ bilan: ekvivalentlik (4.4-teorema), antirefleksiv emas. Antisimmetrik emas: $|1| = |-1|$. Juftlar to‘plamlari sifatida (b) va (c) munosabatlar ustma-ust tushadi: $x^2 = y^2 \iff |x| = |y|$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (d)">(d) $\{X, Y \mid X, Y \subset \mathbf{Z} \text{ va } X \cap Y = \varnothing\}$;</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato"><p>$\langle X, Y\rangle$ juft o‘rniga burchakli qavslarsiz $X, Y$ deb bosilgan. $P(\mathbf{Z})$ dagi munosabat — kesishmaydigan qism to‘plamlar juftlari nazarda tutiladi.</p></div>
+        <p>Refleksiv emas: $\{1\} \cap \{1\} \ne \varnothing$. Antirefleksiv emas: $\varnothing \cap \varnothing = \varnothing$, ya’ni $\varnothing \mathrel{R} \varnothing$. Simmetrik: $X \cap Y = Y \cap X$. Antisimmetrik emas: $\{1\} \mathrel{R} \{2\}$ va $\{2\} \mathrel{R} \{1\}$. Tranzitiv emas: $\{1\} \mathrel{R} \{2\} \mathrel{R} \{1\}$, ammo $\{1\} \mathrel{R} \{1\}$ emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (e)">(e) $\{\langle x, y\rangle \mid x, y \in \mathbf{N} \text{ va } x \text{ soni } y \text{ ni bo‘ladi}\}$ ($\mathbf{N}$ — barcha butun nomanfiy sonlar to‘plami);</summary>
+      <div class="sent-body">
+        <p>$x = x \cdot 1$ — refleksiv ($0 \mid 0$ ham), demak, antirefleksiv emas. Simmetrik emas: $1 \mid 2$, $2 \nmid 1$. Nomanfiy sonlarda antisimmetrik: agar $x, y &gt; 0$ bo‘lganda $y = xk$ va $x = yl$ bo‘lsa, u holda $kl = 1$ va $x = y$; agar $x = 0$ bo‘lsa, u holda $y = 0 \cdot k = 0$. Tranzitiv: $y = xk$, $z = yl \Rightarrow z = x(kl)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (f)">(f) $\{\langle x, y\rangle \mid x, y \in \mathbf{N} \text{ va } x &lt; y\}$;</summary>
+      <div class="sent-body">
+        <p>Antirefleksiv ($x &lt; x$ hech qachon bo‘lmaydi), demak, refleksiv emas. Simmetrik emas: $0 &lt; 1$, ammo $1 &lt; 0$ emas. «Bo‘sh» ma’noda antisimmetrik: $x &lt; y$ va $y &lt; x$ bir vaqtda bo‘lmaydi, implikatsiyaning asosi yolg‘on. Tranzitiv.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (g)">(g) $\{\langle x, y\rangle \mid x, y \in \mathbf{N} \text{ va } x + y = 1\}$;</summary>
+      <div class="sent-body">
+        <p>$\mathbf{N}$ da bu aynan ikkita juft: $\langle 0, 1\rangle$ va $\langle 1, 0\rangle$. Antirefleksiv ($2x = 1$ yechimga ega emas), refleksiv emas, simmetrik. Antisimmetrik ham, tranzitiv ham emas: $0 \mathrel{R} 1 \mathrel{R} 0$, ammo $0 + 0 \ne 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (h)">(h) $\{\langle x, y\rangle \mid x, y \in \mathbf{N} \text{ va } x \leqslant y\}$;</summary>
+      <div class="sent-body">
+        <p>Refleksiv, antisimmetrik, tranzitiv — qat’iy bo‘lmagan tartib (<a data-lesson="7.11"></a>); antirefleksiv emas ($0 \leqslant 0$), simmetrik emas ($0 \leqslant 1$, ammo $1 \leqslant 0$ emas).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (i)">(i) $\{\langle x, y\rangle \mid x, y \in \mathbf{N} \text{ va } x \ne y\}$;</summary>
+      <div class="sent-body">
+        <p>Antirefleksiv va simmetrik, refleksiv emas. Antisimmetrik emas: $0 \ne 1$ va $1 \ne 0$. Tranzitiv emas: $0 \ne 1$, $1 \ne 0$, ammo $0 \ne 0$ yolg‘on.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (k)">(k) $\{\langle x, y\rangle \mid x, y \in \mathbf{Z} \text{ va } x^2 + x = y^2 + y\}$;</summary>
+      <div class="sent-body">
+        <p>$f(x) = x^2 + x$ bo‘lgan $f(x) = f(y)$ ko‘rinishi: ekvivalentlik (4.4-teorema), antirefleksiv emas. Antisimmetrik emas: $0^2 + 0 = (-1)^2 + (-1) = 0$. Sinflari: $x^2 + x = y^2 + y \iff (x - y)(x + y + 1) = 0$, ya’ni $y = x$ yoki $y = -1 - x$; sinflar — $\{x, -1 - x\}$, masalan, $\{0, -1\}$, $\{1, -2\}$, $\{2, -3\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="1-mashq (l)">(l) $\{\langle x, y\rangle \mid x, y \in \mathbf{Z} \text{ va } x^2 + y^2 = 1\}$.</summary>
+      <div class="sent-body">
+        <p>Juftlar: $\langle 0, \pm 1\rangle$, $\langle \pm 1, 0\rangle$ — birlik aylananing koordinatalari butun bo‘lgan to‘rtta nuqtasi. Antirefleksiv ($2x^2 = 1$ butun yechimlarga ega emas), refleksiv emas, simmetrik. Antisimmetrik ham, tranzitiv ham emas: $0 \mathrel{R} 1 \mathrel{R} 0$, ammo $0^2 + 0^2 \ne 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="2-mashq"><strong>2.</strong> Quyidagi binar munosabatlarga misollar keltiring:</summary>
+      <div class="sent-body">
+        <p>Mashq ekvivalentlik (va tartib) ta’rifidagi talablar bir-biriga bog‘liq emasligini ko‘rsatadi: istalgan ikki xossaga uchinchisisiz ega bo‘lish mumkin. Javoblar — bandlarda; ularni 1-rasmda tekshiring.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="2-mashq (a)">(a) refleksiv va tranzitiv, ammo antisimmetrik bo‘lmagan;</summary>
+      <div class="sent-body">
+        <p>$\mathbb{Z}$ dagi «$|x| \leqslant |y|$»: $|x| \leqslant |x|$; $|x| \leqslant |y| \leqslant |z|$ dan $|x| \leqslant |z|$ kelib chiqadi; ammo $1$ va $-1$ ikkala tomonga ham bog‘langan. Ikki va undan ortiq elementli sinfga ega istalgan ekvivalentlik ham mos keladi, masalan, $2$ modul bo‘yicha taqqoslama; $\mathbb{Z}$ da bo‘linish ham ($2 \mid -2$, $-2 \mid 2$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="2-mashq (b)">(b) tranzitiv va simmetrik, ammo refleksiv bo‘lmagan;</summary>
+      <div class="sent-body">
+        <p>$\mathbb{Z}$ dagi «$xy &gt; 0$» (ekvivalentlik ta’rifining tahlilida tekshirilgan: $0$ tufayli refleksiv emas). Soddaroq: bo‘sh bo‘lmagan $A$ dagi bo‘sh munosabat yoki $\{1, 2\}$ dagi $\{\langle 1, 1\rangle\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="2-mashq (c)">(c) refleksiv va tranzitiv, ammo simmetrik bo‘lmagan;</summary>
+      <div class="sent-body">
+        <p>$\mathbb{R}$ dagi $\leqslant$; $\mathbb{N}$ da bo‘linish; $P(\{1, 2\})$ dagi $\subseteq$ kirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="2-mashq (d)">(d) refleksiv va simmetrik, ammo tranzitiv bo‘lmagan.</summary>
+      <div class="sent-body">
+        <p>$\mathbb{Z}$ dagi «$|x - y| \leqslant 1$»: $0 \mathrel{R} 1 \mathrel{R} 2$, ammo $|0 - 2| = 2$. $\{1, 2, 3\}$ da: $i_A \cup \{\langle 1,2\rangle, \langle 2,1\rangle, \langle 2,3\rangle, \langle 3,2\rangle\}$ — $\langle 1, 3\rangle$ yo‘q. Uni 1-rasmda hosil qiling: tablo «tranzitiv: yo‘q» deb ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="3-mashq"><strong>3.</strong> $R \subset A \times A$ bo‘lsin. Isbotlang:</summary>
+      <div class="sent-body">
+        <p>Bular — paragraf boshidagi mezonlar, bunda (b) kitobda keltirilganidan kuchsizroq: $R^{\smile} = R$ o‘rniga — faqat $R^{\smile} \subset R$ kirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="3-mashq (a)">(a) $R$ munosabat $A$ to‘plamda shunda va faqat shunda refleksiv bo‘ladi, qachonki $i_A \subset R$ bo‘lsa;</summary>
+      <div class="sent-body">
+        <p>Refleksivlik mezonining tahlilida (1-bo‘lim) isbotlangan: (⇒) $\langle x, x\rangle \in i_A$ juft refleksivlikka ko‘ra $R$ da yotadi; (⇐) $\langle x, x\rangle \in i_A \subseteq R$ dan $xRx$ hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="3-mashq (b)">(b) $R$ munosabat shunda va faqat shunda simmetrik bo‘ladi, qachonki $R^{\smile} \subset R$ bo‘lsa;</summary>
+      <div class="sent-body">
+        <p>(⇒) Agar $R$ simmetrik bo‘lsa, Kulikov mezoniga ko‘ra $R^{\smile} = R$, xususan $R^{\smile} \subseteq R$. (⇐) $R^{\smile} \subseteq R$ va $xRy$ bo‘lsin. U holda $\langle y, x\rangle \in R^{\smile} \subseteq R$, ya’ni $yRx$. Qizig‘i shundaki, bitta kirishdan tenglik kelib chiqadi: $R^{\smile} \subseteq R$ dan, juftlarni ag‘darib, $R = (R^{\smile})^{\smile} \subseteq R^{\smile}$ ni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="70" data-role="3-mashq (c)">(c) $R$ munosabat shunda va faqat shunda tranzitiv bo‘ladi, qachonki $R \cdot R \subset R$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Tranzitivlik mezonining tahlilida isbotlangan: $\langle x, z\rangle \in R \cdot R \iff \exists y\,(xRy \wedge yRz)$, tranzitivlik esa aynan shunday juftlar $R$ da yotishini aytadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="71" data-role="4-mashq"><strong>4.</strong> Simmetrik va antisimmetrik $R$ binar munosabat tranzitiv ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p>Avval: agar $xRy$ bo‘lsa, simmetriklikka ko‘ra $yRx$, antisimmetriklikka ko‘ra esa $x = y$. Demak, $R$ da faqat $\langle x, x\rangle$ ko‘rinishidagi juftlar bor, ya’ni $R \subseteq i_A$. Endi $xRy$ va $yRz$ bo‘lsin. U holda $x = y$ va $y = z$, demak, $\langle x, z\rangle = \langle x, y\rangle \in R$. (Aksincha, istalgan $R \subseteq i_A$ simmetrik va antisimmetrik.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="71" data-role="5-mashq"><strong>5.</strong> $\{1, 2, 3\}$ to‘plamning barcha faktor-to‘plamlarini toping.</summary>
+      <div class="sent-body">
+        <p>4.1- va 4.3-teoremalarga ko‘ra faktor-to‘plamlar — bu aynan bo‘laklashlar. Ular beshta:</p>
+        <p>$\{\{1, 2, 3\}\}$ ($A \times A$ munosabat); $\{\{1\}, \{2, 3\}\}$; $\{\{2\}, \{1, 3\}\}$; $\{\{3\}, \{1, 2\}\}$; $\{\{1\}, \{2\}, \{3\}\}$ ($i_A$ munosabat).</p>
+        <p>Nega boshqalari yo‘q: bo‘laklashda yo bitta a’zo bor (hammasi birga), yo uchta (hammasi alohida), yo ikkita — bunda bir a’zo bitta elementdan (uni tanlashning 3 usuli bor), ikkinchisi esa qolgan ikkitadan iborat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="71" data-role="6-mashq"><strong>6.</strong> $\{1\ 2, 3, 4\}$ to‘plam 15 ta har xil faktor-to‘plamga ega ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato"><p>To‘plam yozuvida vergul tushib qolgan — $\{1, 2, 3, 4\}$ deb o‘qilsin.</p></div>
+        <p>Bo‘laklashlarni a’zolarining o‘lchamlari bo‘yicha sanaymiz:</p>
+        <ul>
+          <li>$4$: bitta bo‘laklash — $\{\{1, 2, 3, 4\}\}$;</li>
+          <li>$3 + 1$: yakka elementni tanlash — $4$ ta usul;</li>
+          <li>$2 + 2$: $1$ yotgan juft birning sherigi bilan aniqlanadi — $3$ ta usul;</li>
+          <li>$2 + 1 + 1$: juftni tanlash — $\binom{4}{2} = 6$ ta usul;</li>
+          <li>$1 + 1 + 1 + 1$: bitta bo‘laklash.</li>
+        </ul>
+        <p>Jami $1 + 4 + 3 + 6 + 1 = 15$. (Bu — $B_4$ Bell soni; $B_3 = 5$ — 5-mashqning javobi, $B_5 = 52$.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="71" data-role="7-mashq"><strong>7.</strong> Isbotlang: agar $R$ — $A$ to‘plamdagi tranzitiv va simmetrik binar munosabat bo‘lib, $A$ — $R$ munosabatning sohasi bo‘lsa, u holda $R$ munosabat $A$ da ekvivalentlikdir.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni"><p>Rus tilidagi kitobda «tranzitivnoye» («tranzitiv») so‘zidagi «v» harfi noaniq bosilgan («e» ga o‘xshaydi); ma’nosiga va qo‘shni mashqlarga ko‘ra «tranzitivnoye» deb o‘qiladi.</p></div>
+        <p>Simmetriklik va tranzitivlik berilgan, $R \subseteq A \times A$ ham (birinchi komponentlar $\mathrm{Dom}\, R$ da, ikkinchilari $\mathrm{Im}\, R$ da yotadi). $A$ da refleksivlik qoldi. $x \in A$ bo‘lsin. U holda $x$ qandaydir juftga kiradi: biror $y$ uchun $xRy$ yoki $yRx$. Simmetriklikka ko‘ra ikkala holda ham $xRy$ ham, $yRx$ ham bor. Tranzitivlikka ko‘ra $xRy$ va $yRx$ dan $xRx$ ni olamiz.</p>
+        <p>«$A$ — munosabat sohasi» sharti muhim: birorta ham juftga kirmaydigan element uchun $y$ ni oladigan joy yo‘q. Aynan shuning uchun ixtiyoriy $A$ da «simmetriklik + tranzitivlik ⇒ refleksivlik» «isboti» xato (2-mashqning (b) bandiga qarang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="71" data-role="8-mashq"><strong>8.</strong> Isbotlang: aniqlanish sohasi $\mathrm{Dom}\, R = A$ bo‘lgan $R$ binar munosabat $A$ da shunda va faqat shunda ekvivalentlik munosabati bo‘ladi, qachonki $R \circ R \subset R$ va $R^{\smile} = R$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>(⇒) Ekvivalentlik tranzitiv (mezonga ko‘ra $R \circ R \subseteq R$) va simmetrik ($R^{\smile} = R$).</p>
+        <p>(⇐) Mezonlarga ko‘ra $R$ tranzitiv va simmetrik. $A$ dagi munosabat: $\mathrm{Im}\, R = \mathrm{Dom}\, R^{\smile} = \mathrm{Dom}\, R = A$ (Kulikovning 2.1-tasdig‘i: $\mathrm{Dom}(R^{\smile}) = \mathrm{Im}\, R$), demak, $R \subseteq A \times A$ va munosabat sohasi $A$ ga teng. $A$ da refleksivlik — 7-mashqdagidek: $x \in A = \mathrm{Dom}\, R$ uchun $xRy$ bo‘ladigan $y$ bor, u holda $yRx$ va $xRx$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="71" data-role="9-mashq"><strong>9.</strong> Isbotlang: agar $R$ — $A$ to‘plamdagi ekvivalentlik munosabati bo‘lsa, u holda $R^{\smile}$ ham $A$ da ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <p>Ekvivalentlik simmetrik, shuning uchun $R^{\smile} = R$ — bu o‘sha munosabatning o‘zi. Mezonsiz: $xR^{\smile}x \iff xRx$; $xR^{\smile}y \iff yRx \Rightarrow xRy \iff yR^{\smile}x$; $xR^{\smile}y$, $yR^{\smile}z$ degani $zRy$, $yRx$, bundan $zRx$, ya’ni $xR^{\smile}z$. (Umuman, inversiya istalgan munosabatning refleksivligi, simmetrikligi va tranzitivligini saqlaydi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="71" data-role="10-mashq"><strong>10.</strong> $A$ to‘plamdagi ekvivalentlik munosabatlarining istalgan majmuasining kesishmasi $A$ to‘plamda ekvivalentlik munosabati ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p>$\{R_j\}_{j \in J}$, $J \ne \varnothing$, — $A$ dagi ekvivalentliklar, $R = \bigcap_j R_j$ bo‘lsin. U holda $R \subseteq R_j \subseteq A \times A$.</p>
+        <p><strong>Refleksivlik:</strong> barcha $j$ uchun $i_A \subseteq R_j$, demak, $i_A \subseteq R$. <strong>Simmetriklik:</strong> agar $\langle x, y\rangle \in R$ bo‘lsa, barcha $j$ uchun $xR_jy$, demak, barcha $j$ uchun $yR_jx$, ya’ni $yRx$. <strong>Tranzitivlik:</strong> agar $xRy$ va $yRz$ bo‘lsa, har bir $j$ uchun $xR_jy$ va $yR_jz$, bundan $xR_jz$; demak, $xRz$.</p>
+        <p>Kesishmaning sinflari — sinflarning kesishmalari: $x/R = \bigcap_j x/R_j$. Masalan, $\mathbb{Z}$ da $\equiv_2 \cap \equiv_3$ — bu $\equiv_6$. Ekvivalentliklarning birlashmasi esa ekvivalentlik bo‘lmasligi mumkin: $0 \equiv_2 2$ va $2 \equiv_3 5$, ammo $0$ va $5$ na $2$ modul, na $3$ modul bo‘yicha taqqoslanadi. Bo‘sh majmua uchun kesishma odatda $A \times A$ deb tushuniladi — bu ham ekvivalentlik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="71" data-role="11-mashq"><strong>11.</strong> Istalgan bo‘sh bo‘lmagan $M$ to‘plam uchun $M$ to‘plamning barcha bo‘laklashlari to‘plamini $M$ dagi barcha ekvivalentlik munosabatlari to‘plami ustiga inyektiv akslantirish mavjudligini isbotlang.</summary>
+      <div class="sent-body">
+        <p>$\Phi(S) = R_S$ deb olamiz. 4.3-teoremaga ko‘ra $R_S$ — $M$ dagi ekvivalentlik, demak, $\Phi$ — bo‘laklashlardan ekvivalentliklarga akslantirish.</p>
+        <p><strong>Inyektivlik.</strong> Agar $R_S = R_T$ bo‘lsa, 4.3-teoremaga ko‘ra $S = M/R_S = M/R_T = T$.</p>
+        <p><strong>Syuryektivlik («ustiga»).</strong> $R$ — ekvivalentlik bo‘lsin. 4.1-teoremaga ko‘ra $S = M/R$ — bo‘laklash. $R_S = R$ ekanini ko‘rsatamiz: $xR_Sy \iff x$ va $y$ bitta sinfda yotadi $\iff x/R = y/R$ ($x$ ni o‘z ichiga olgan yagona sinf — bu $x/R$) $\iff xRy$ (4.2-natijaning (2) bandi). Demak, $\Phi(M/R) = R$.</p>
+        <p>Teskari akslantirish — $R \mapsto M/R$. Shuning uchun $n$ elementli to‘plamdagi ekvivalentliklar soni bo‘laklashlar soniga teng: $n = 3$ bo‘lganda 5 ta, $n = 4$ bo‘lganda 15 ta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="71" data-role="12-mashq"><strong>12.</strong> Butun sonlar to‘plami $\mathbf{Z}$ ning $m$ modul bo‘yicha taqqoslama munosabatiga ko‘ra faktor-to‘plami $\mathbf{Z}/\mathrm{mod}\, m$ aynan $m$ ta elementga ega ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p>$m &gt; 0$ bo‘lsin. $0/R, 1/R, \dots, (m-1)/R$ — barcha sinflar ekanini va ular har xil ekanini ko‘rsatamiz.</p>
+        <p><strong>Barchasi.</strong> $x \in \mathbb{Z}$ uchun qoldiqli bo‘lamiz: $x = qm + r$, $0 \leqslant r \leqslant m - 1$. U holda $x - r = qm$, $xRr$ va 4.2-natijaning (2) bandiga ko‘ra $x/R = r/R$.</p>
+        <p><strong>Har xil.</strong> Agar $0 \leqslant r &lt; s \leqslant m - 1$ bo‘lsa, u holda $0 &lt; s - r &lt; m$ va $s - r$ ayirma $m$ ga bo‘linmaydi; demak, $rRs$ bajarilmaydi va $r/R \ne s/R$.</p>
+        <p>Sinflar aynan $m$ ta. Aniqlashtirish: 3-misolda kitob istalgan $m \ne 0$ ga yo‘l qo‘yadi; manfiy $m$ uchun munosabat $|m|$ uchun bo‘lgani bilan bir xil va sinflar $|m|$ ta, demak, mashqda $m &gt; 0$ nazarda tutiladi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Refleksiv emas» — «antirefleksiv» degani">
+    <p>Yo‘q: «refleksiv emas» — kamida bitta elementda sirtmoq yo‘q, «antirefleksiv» — hech birida yo‘q. $\{1, 2\}$ dagi $\{\langle 1, 1\rangle\}$ — unisi ham, bunisi ham emas. Xuddi shuningdek, «simmetrik emas» ≠ «antisimmetrik»: $i_A$ birdaniga ham simmetrik, ham antisimmetrik.</p>
+  </div>
+  <div class="env warn" data-label="$x = z$ holisiz tranzitivlik">
+    <p>Tranzitivlikni tekshirishda «borib-kelish» zanjirlari esdan chiqadi: $xRy$, $yRx$ zanjir $xRx$ ni talab qiladi. Shuning uchun $\{\langle 1, 2\rangle, \langle 2, 1\rangle\}$ tranzitiv emas, $\ne$ ham tranzitiv emas.</p>
+  </div>
+  <div class="env warn" data-label="«Simmetriklik va tranzitivlik refleksivlikni beradi»">
+    <p>«$xRy \Rightarrow yRx \Rightarrow xRx$» mulohazasi shunday $y$ mavjud bo‘lishini talab qiladi. Munosabat sohasidan tashqaridagi elementlar uchun u yo‘q: $\{1\}$ dagi bo‘sh munosabat simmetrik, tranzitiv va refleksiv emas. Faqat munosabat sohasida to‘g‘ri — 7-mashq.</p>
+  </div>
+  <div class="env warn" data-label="$a/R$, $A/R$ va $a$ ni chalkashtirish">
+    <p>$a$ — $A$ ning elementi; $a/R$ — $A$ ning qism to‘plami (sinf); $A/R$ — sinflar to‘plami. $a \in a/R$ va $a/R \in A/R$ to‘g‘ri, ammo $a \in A/R$ noto‘g‘ri (agar element tasodifan sinf bilan ustma-ust tushib qolmasa).</p>
+  </div>
+  <div class="env warn" data-label="«Deyarli teng» ekvivalentlik sifatida">
+    <p>Yo‘l qo‘yiladigan farqli munosabatlar («$|x - y| \leqslant \varepsilon$», «o‘xshash», «masofa bo‘sag‘adan kichik») tranzitiv emas, ularning «sinflari» kesishadi. Ular bo‘yicha qo‘shimcha qoidasiz guruhlab bo‘lmaydi — masalan, tranzitiv yopilmani olish mumkin («Ekvivalentlikkacha to‘ldirish» tugmasi), lekin unda o‘xshash obyektlar zanjiri juda o‘xshamagan obyektlarni ham yopishtirib qo‘yishi mumkin.</p>
+  </div>
+  <div class="env warn" data-label="Kulikovdagi qat’iy bo‘lmagan $\subset$">
+    <p>Kitobda $A \subset B$ yozuvi $A = B$ ga ham yo‘l qo‘yadi. Shuning uchun $i_A \subset R$ «$R$ diagonaldan qat’iy katta» degani emas, $R \cdot R \subset R$ tranzitivlik mezoni esa $R \cdot R = R$ bo‘lganda ham bajariladi (masalan, istalgan ekvivalentlik uchun).</p>
+  </div>
+  <div class="env warn" data-label="Bo‘linish «doimo» antisimmetrik">
+    <p>$\mathbb{N}$ da — ha, $\mathbb{Z}$ da — yo‘q: $2 \mid -2$ va $-2 \mid 2$. Munosabatning xossalari u qaralayotgan to‘plamga bog‘liq.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Munosabatlarning olti turi: <strong>refleksiv</strong> ($i_A \subseteq R$), <strong>antirefleksiv</strong> ($i_A \cap R = \varnothing$), <strong>tranzitiv</strong> ($R \cdot R \subseteq R$), <strong>simmetrik</strong> ($R^{\smile} = R$), <strong>antisimmetrik</strong> ($R \cap R^{\smile} \subseteq i_A$), <strong>bog‘langan</strong> ($A \times A = i_A \cup R \cup R^{\smile}$). Har birining o‘z graf rasmi bor.</li>
+      <li><strong>Ekvivalentlik</strong> — refleksiv, simmetrik va tranzitiv munosabat. Sinf — $a/R = \{x \in A \mid xRa\}$, faktor-to‘plam $A/R$ — sinflar to‘plami; vakil — sinfning istalgan elementi, vakillarning to‘la sistemasi — har bir sinfdan bittadan.</li>
+      <li><strong>4.1-teorema:</strong> $A/R$ — $A$ ning bo‘laklashi. <strong>4.2-natija:</strong> $a \in a/R$; $a/R = b/R \iff aRb$; sinflar yo teng, yo kesishmaydi; $A = \bigcup_{x \in A} x/R$.</li>
+      <li><strong>4.3-teorema:</strong> $S$ bo‘laklash «bitta a’zoda bo‘lish» degan $R_S$ ekvivalentlikni beradi va $A/R_S = S$. Ekvivalentliklar va bo‘laklashlar — bitta narsa (11-mashq).</li>
+      <li><strong>4.4-teorema:</strong> $f(x) = f(y)$ tengobrazlilik — $\mathrm{Dom}\, f$ dagi ekvivalentlik; uning sinflari — $f^{\smile}(b)$ to‘la proobrazlar, $|A/R| = |\mathrm{Im}\, f|$. Aksincha, har bir ekvivalentlik — $x \mapsto x/R$ tabiiy akslantirishning tengobrazliligi.</li>
+      <li>Keyingisi: <a data-lesson="7.11"></a> tartiblarni antisimmetriklik va tranzitivlik asosida quradi, <a data-lesson="7.13"></a> esa amallarni elementlardan $A/R$ faktor-to‘plamning $a/R$ sinflariga ko‘chiradi — u yerda 4.2-natijaning har bir tasdig‘i asqatadi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$A = \\{1, 2\\}$ dagi $\\{\\langle 1, 1\\rangle, \\langle 1, 2\\rangle\\}$ munosabat…", "options": ["refleksiv", "antirefleksiv", "refleksiv ham, antirefleksiv ham emas", "ham refleksiv, ham antirefleksiv"], "answer": 2, "explain": "$2$ da sirtmoq yo‘q — refleksiv emas; $1$ da sirtmoq bor — antirefleksiv emas."},
+      {"q": "Kulikovda qaysi mezon tranzitivlikni ifodalaydi?", "options": ["$R^{\\smile} = R$", "$R \\cdot R \\subset R$", "$i_A \\subset R$", "$R \\cap R^{\\smile} \\subset i_A$"], "answer": 1, "explain": "$R \\cdot R$ — ikki qadamli zanjir bilan tutashtirilgan juftlar; tranzitivlik ular $R$ da allaqachon bo‘lishini talab qiladi. Qolgan mezonlar — simmetriklik, refleksivlik, antisimmetriklik."},
+      {"q": "Munosabatlardan qaysi biri bir vaqtda ham simmetrik, ham antisimmetrik?", "options": ["$\\mathbb{Z}$ dagi $\\leqslant$", "$i_A$ — $A$ dagi tenglik", "$\\{1, 2\\}$ dagi $\\ne$", "$\\mathbb{Z}$ da $2$ modul bo‘yicha taqqoslama"], "answer": 1, "explain": "Istalgan $R \\subseteq i_A$ simmetrik va antisimmetrik (4-mashq va unga teskari tasdiq). $\\ne$ simmetrik, ammo $1 \\ne 2$, $2 \\ne 1$ antisimmetriklikni buzadi."},
+      {"q": "$\\mathbb{Z}$ dagi «$|x - y| \\leqslant 1$» munosabati ekvivalentlik emas, chunki u…", "options": ["refleksiv emas", "simmetrik emas", "tranzitiv emas", "bog‘langan emas"], "answer": 2, "explain": "$0 \\mathrel{R} 1$ va $1 \\mathrel{R} 2$, ammo $|0 - 2| = 2$. Refleksivlik va simmetriklik bajarilgan."},
+      {"q": "$\\mathbb{Z}$ dagi $\\equiv \\pmod 4$ uchun qaysi tenglik to‘g‘ri?", "options": ["$3/R = 11/R$", "$3/R = 5/R$", "$3/R = \\{3\\}$", "$3/R = 4/R$"], "answer": 0, "explain": "4.2-natijaning (2) bandiga ko‘ra $3/R = 11/R \\iff 3 \\equiv 11 \\pmod 4$: $11 - 3 = 8 = 4 \\cdot 2$."},
+      {"q": "Qaysi oila — $\\{1, 2, 3, 4\\}$ to‘plamning bo‘laklashi?", "options": ["$\\{\\{1, 2\\}, \\{2, 3, 4\\}\\}$", "$\\{\\{1\\}, \\{2, 4\\}\\}$", "$\\{\\{1, 3\\}, \\{2\\}, \\{4\\}\\}$", "$\\{\\varnothing, \\{1, 2, 3, 4\\}\\}$"], "answer": 2, "explain": "Birinchisida $2$ ikkita a’zoda yotadi, ikkinchisida $3$ hech qayerda yo‘q, to‘rtinchisida bo‘sh a’zo bor."},
+      {"q": "$\\{1, 2, 3, 4\\}$ to‘plamda nechta har xil ekvivalentlik munosabati bor?", "options": ["$4$", "$8$", "$15$", "$16$"], "answer": 2, "explain": "Ekvivalentliklar bo‘laklashlarga o‘zaro bir qiymatli mos keladi (4.1-, 4.3-teoremalar, 11-mashq), bo‘laklashlar soni esa $1 + 4 + 3 + 6 + 1 = 15$."},
+      {"q": "$f\\colon \\{-4, \\dots, 4\\} \\to \\mathbb{Z}$, $f(x) = x^2$, $R$ — $f$ ning tengobrazlilik munosabati. $|A/R|$ va $3/R$ sinf nimaga teng?", "options": ["$9$ va $\\{3\\}$", "$5$ va $\\{-3, 3\\}$", "$5$ va $\\{9\\}$", "$4$ va $\\{-3, 3\\}$"], "answer": 1, "explain": "Sinflar — qiymatlarning to‘la proobrazlari: $\\mathrm{Im}\\, f = \\{0, 1, 4, 9, 16\\}$, ular $5$ ta; $3/R = f^{\\smile}(9) = \\{-3, 3\\}$."},
+      {"q": "Nega ixtiyoriy $A$ da simmetriklik va tranzitivlikdan refleksivlik kelib chiqmaydi?", "options": ["doimo kelib chiqadi", "birorta ham juftga kirmaydigan $x$ uchun $xRy$ bo‘ladigan $y$ yo‘q, shuning uchun $xRy$, $yRx$ zanjirni qurib bo‘lmaydi", "tranzitivlik $x = z$ ga qo‘llanilmaydi", "simmetriklik faqat cheksiz to‘plamlar uchun kerak"], "answer": 1, "explain": "Misol: $\\{1\\}$ dagi bo‘sh munosabat. Munosabat sohasida bu xulosa to‘g‘ri — 7-mashq."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

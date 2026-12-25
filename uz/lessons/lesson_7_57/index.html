@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.57">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.57 Tub sonlarning taqsimlanishi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n birinchi bobining 5-§ «Tub sonlarning taqsimlanishi» jumlama-jumla: π(x) funksiya, Λ(x) va T(x) funksiyalar, binomial koeffitsiyent baholari, Chebishev tengsizliklari, asimptotik qonun, 4n + 3, 6n + 5, 4n + 1 ko‘rinishidagi tub sonlarning cheksizligi, Dirixle teoremasi va uchta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_57/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Tub sonlar cheksiz ko‘p — buni Yevklidning o‘zi isbotlagan. Lekin ular <em>qanchalik tez-tez</em> uchraydi? Dastlabki yuzta son orasida $25$ ta, dastlabki mingta orasida $168$ ta, dastlabki yuz mingta orasida $9592$ ta tub son bor: tub sonlar ulushi sekin kamayadi. Paragraf <span class="term">tub sonlarning taqsimlanish funksiyasi</span> $\pi(x)$ ni (prime-counting function) — $x$ dan oshmaydigan tub sonlar sonini — kiritadi va <span class="term">Chebishev tengsizliklarini</span> (Chebyshev bounds) isbotlaydi: $\pi(x)$ o‘zgarmas ko‘paytuvchi aniqligida $\dfrac{x}{\log x}$ kabi o‘sadi. Buning uchun ikkita yordamchi funksiya — <span class="term">Mangoldt funksiyasi</span> $\Lambda(n)$ (von Mangoldt function) va faktorialning logarifmi $T(x) = \log\,[x]!$ — kiritiladi, asosiy vosita esa markaziy binomial koeffitsiyent $C_{2n}^n$ bo‘lib chiqadi. So‘ng paragraf <span class="term">tub sonlar taqsimlanishining asimptotik qonuni</span> (prime number theorem) haqida so‘zlaydi va <span class="term">Dirixle teoremasining</span> uchta xususiy holini isbotlaydi: $4n + 3$, $6n + 5$ va $4n + 1$ ko‘rinishidagi tub sonlar cheksiz ko‘p.</p>
+  <p>O‘n birinchi bobning 1-§ iga tayanamiz: tub sonlar, kanonik yoyilma, tub sonlar to‘plamining cheksizligi (Yevklid teoremasi), Eratosfen g‘alviri — <a data-lesson="7.53"></a>; 2-§ ga — eng katta umumiy bo‘luvchi va o‘zaro tub sonlar — <a data-lesson="7.54"></a>; 4-§ ga — sonning asosi $g$ bo‘lgan sanoq sistemasidagi yozuvi — <a data-lesson="7.56"></a>. To‘rtinchi bobdan: natural sonlar va eng kichik son prinsipi — <a data-lesson="7.20"></a>, butun sonlar halqasi, bo‘linish va qoldiqli bo‘lish — <a data-lesson="7.21"></a>, haqiqiy sonlar va butun qism — <a data-lesson="7.23"></a>. Fermaning kichik teoremasi kitobda keyinroq isbotlanadi (12-bob, 3-§); kursda uni Lagranj teoremasidan hosil qilish mumkin — <a data-lesson="7.50"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>kriptografiya</strong>: RSA kalitlari uzunligi $1024$ bit bo‘lgan tasodifiy tub sonlardan quriladi; asimptotik qonunga ko‘ra bunday uzunlikdagi sonlar orasida taxminan har $\ln 2^{1024} \approx 710$-si tub, shuning uchun generator tub sonni milliardlab emas, yuzlab urinishda topadi;</li>
+    <li><strong>xesh-jadvallar va xeshlash</strong>: jadval o‘lchami va xesh-funksiya moduli tub qilib olinadi; $\pi(x)$ ning bahosi kerakli o‘lcham yaqinida mos tub son har doim topilishini aytadi;</li>
+    <li><strong>murakkablik baholari</strong>: Eratosfen g‘alviri $O(n \log\log n)$ vaqtda ishlaydi, $\sqrt{n}$ gacha bo‘lgan tub sonlarni birma-bir ko‘rib chiqish esa $\approx 2\sqrt{n}/\ln n$ ta bo‘lishni talab qiladi; ikkala baho — tub sonlarning taqsimlanish qonuni natijalari;</li>
+    <li><strong>ML dagi belgilar</strong>: belgilarni xeshlashda (feature hashing) va psevdotasodifiy sonlar generatorlarida (chiziqli kongruent generator) modul va qadamlar tub yoki o‘zaro tub qilib tanlanadi — Dirixle teoremasi kerakli chegirmalar sinfida tub sonlar cheksiz ko‘p ekanini kafolatlaydi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n birinchi bobi «Butun sonlar halqasida bo‘linish nazariyasi»ning 5-§ i «Tub sonlarning taqsimlanishi» bo‘yicha boradi, 389–396-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda tekshirish, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar va bosma nuqsonlari bosilganidek qoldirilgan (bosilmay qolgan harflar tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm $\pi(x)$ grafigini $x/\log x$ va 5.2-teorema chegaralari bilan yonma-yon hamda arifmetik progressiyalardagi tub sonlarni ko‘rsatadi. Oxirida — barcha uchta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Asossiz $\log$ — <strong>natural</strong> logarifm ($\ln$); $\log_2$ — asosi $2$ bo‘lgan logarifm. $\pi(x)$ — funksiya (tub sonlar soni), $3{,}14\ldots$ soni emas. $[x]$ — $x$ sonning butun qismi ($x$ dan oshmaydigan eng katta butun son; dasturlashda — <code>floor</code>). $C_{2n}^n = \dfrac{(2n)!}{(n!)^2}$ — «$2n$ tadan $n$ ta» binomial koeffitsiyenti (ingliz tilidagi adabiyotda $\binom{2n}{n}$). $d \mid n$ — «$d$ soni $n$ ni bo‘ladi»; $\sum\limits_{d \mid n}$ — $n$ ning barcha natural bo‘luvchilari bo‘yicha yig‘indi; $\sum\limits_{m \leqslant x}$ — $m \leqslant x$ natural sonlar bo‘yicha; $\sum\limits_{p \leqslant x}$ — $p \leqslant x$ musbat tub sonlar bo‘yicha. $\leqslant$, $\geqslant$ belgilar — $\le$, $\ge$ ning o‘zi. 1-§ dagi ta’rifga ko‘ra Kulikovda manfiy sonlar ham ($-2$, $-3$, …) tub hisoblanadi, shuning uchun $\pi(x)$ faqat <em>musbat</em> tub sonlarni sanashi oshkor aytilgan. $4n!$ yozuvi $4 \cdot (n!)$ ni bildiradi, $(4n)!$ ni emas.</p>
+  </div>
+</section>
+
+<section id="distribution">
+  <h2>Tub sonlarning taqsimlanishi</h2>
+  <div class="reader">
+    <p class="reader-h">5-§. TUB SONLARNING TAQSIMLANISHI</p>
+    <p class="reader-h">Tub sonlarning taqsimlanishi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389" data-role="Ta’rif (π funksiya)">$x$ haqiqiy sondan oshmaydigan musbat tub sonlar sonini $\pi(x)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b></p>
+        <ul>
+          <li><b>«$\pi(x)$»</b> — yangi funksiyaning nomi; $\pi$ harfi bu yerda $3{,}14\ldots$ soni emas, balki «prime» so‘zining qisqartmasi;</li>
+          <li><b>«tub sonlar soni»</b> — funksiya qiymati — miqdor, ya’ni nomanfiy butun son;</li>
+          <li><b>«musbat»</b> — Kulikovda $-2, -3, -5, \ldots$ manfiy sonlar ham tub deb ataladi (1-§ dagi ta’rif, <a data-lesson="7.53"></a>); ularni sanamaymiz, aks holda istalgan $x$ da «$\leqslant x$ tub sonlar» cheksiz ko‘p bo‘lardi;</li>
+          <li><b>«$x$ … dan oshmaydigan»</b> — qat’iy bo‘lmagan $p \leqslant x$ tengsizlik: $x$ ning o‘zi, agar tub bo‘lsa, hisobga kiradi;</li>
+          <li><b>«$x$ haqiqiy son»</b> — argument istalgancha: $\pi(10) = \pi(10{,}9) = 4$. Funksiya butun to‘g‘ri chiziqda aniqlangan, bo‘lakli o‘zgarmas va kamaymaydigan: u har bir tub sonda $1$ ga sakraydi, ular orasida esa joyida turadi; $x &lt; 2$ da $\pi(x) = 0$.</li>
+        </ul>
+        <p>Formula bilan: $\pi(x) = \#\{p \text{ — tub}: 2 \leqslant p \leqslant x\}$, va $\pi(x) = \pi([x])$.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$30$ gacha bo‘lgan tub sonlar: $2$, $3$, $5$, $7$, $11$, $13$, $17$, $19$, $23$, $29$. Shuning uchun $\pi(1) = 0$, $\pi(2) = 1$, $\pi(2{,}5) = 1$, $\pi(10) = 4$, $\pi(20) = 8$, $\pi(30) = 10$. Davomi (Eratosfen g‘alviri bilan sanalgan): $\pi(100) = 25$, $\pi(1000) = 168$, $\pi(10\,000) = 1229$, $\pi(100\,000) = 9592$.</p>
+        </div>
+        <div class="env example" data-name="hayotdan">
+          <p>$\pi(x)$ tashrif buyuruvchilar hisoblagichi kabi tuzilgan: $x$ paytigacha «kirganlar» soni. Kelishlar orasida hisoblagich turadi, har bir kelishda birni qo‘shadi. Bunday pog‘onasimon funksiyalar statistikada to‘plangan chastotalar deb ataladi.</p>
+        </div>
+        <div class="env example" data-name="dasturlashdan">
+          <p>Python da: <code>sympy.primepi(100) == 25</code>; kutubxonasiz — g‘alvir: <code>s = [True]*(n+1)</code>, karralilarni o‘chiramiz, so‘ng <code>pi = list(itertools.accumulate(s[2:]))</code> barcha $\pi(2), \ldots, \pi(n)$ qiymatlarni birdaniga beradi. $x$ ning tartibi $10^{12}$ bo‘lganda g‘alvir endi yaramaydi — $\pi(x)$ ni tub sonlarni birma-bir sanamasdan hisoblaydigan Meyssel — Lemer algoritmlari mavjud.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: bu «$x$-tub son» emas">
+          <p>$\pi(10) = 4$, o‘ninchi tub son esa — $29$. Sakrash nuqtalarida $\pi$ ga teskari funksiya — bu $p_n$ ($n$-tub son): $\pi(p_n) = n$. $\pi(x)$ ni $p_x$ bilan adashtirish — ko‘p uchraydigan xato. $\pi(x)$ «$x$ ning bo‘luvchilari soni» ham emas: $x = 12$ ning oltita bo‘luvchisi bor, lekin $\pi(12) = 5$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389">1-§ da cheksiz ko‘p tub son mavjud ekani aniqlangan (Yevklid teoremasi).</summary>
+      <div class="sent-body">
+        <p>1-§ ning «Tub sonlar to‘plamining cheksizligi» kichik paragrafiga havola (<a data-lesson="7.53"></a>). Yevklid g‘oyasini eslatamiz: agar $p_1, \ldots, p_k$ — barcha tub sonlar bo‘lsa, $p_1p_2 \cdots p_k + 1$ soni ularning birortasiga ham bo‘linmaydi, demak, uning ro‘yxatdan tashqaridagi tub bo‘luvchisi bor — ziddiyat. Aynan shu g‘oya («kichik» tub sonlarga aniq bo‘linmaydigan son tuzish) quyida 5.3–5.5-teoremalarda ishlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389">Demak, $x\to\infty$ da $\pi(x)\to\infty$.</summary>
+      <div class="sent-body">
+        <p>Nega: $\pi$ kamaymaydi va istalgan $N$ uchun tub sonlarning cheksiz to‘plami orasidan $N$ ta $p_1 &lt; \ldots &lt; p_N$ son topiladi; u holda barcha $x \geqslant p_N$ da $\pi(x) \geqslant N$. Bu $\lim\limits_{x\to\infty}\pi(x) = \infty$ ning ta’rifi demakdir.</p>
+        <p>Lekin tasdiq sifatiy: u $\pi(x)$ <em>qanchalik tez</em> o‘sishini aytmaydi. Yevklid isboti juda zaif baho beradi ($p_{k+1} \leqslant p_1 \cdots p_k + 1$, bundan $x \geqslant 2$ da $\pi(x) \geqslant \log_2\log_2 x$). Butun paragraf — miqdoriy baholar haqida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389">A. Lejandr 1808-yilda $\pi(x)$ funksiyani taqribiy ifodalash uchun o‘zi empirik yo‘l bilan topgan formulani e’lon qildi.</summary>
+      <div class="sent-body">
+        <p>Tarixiy ma’lumot. Adriyen Mari Lejandr (1752–1833) — fransuz matematigi. «Empirik» — tub sonlar jadvallari bo‘yicha, formulani ma’lumotlarga moslab, isbotsiz. Zamonaviy atamalarda — modelni ma’lumotlarga moslash (curve fitting), xuddi regressiyadagidek: formula tanlanmani yaxshi tavsiflaydi, lekin uning tanlanmadan tashqarida to‘g‘riligi kafolatlanmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389">Lejandr $x$ ning katta qiymatlari uchun $\pi(x)$ taqriban $\frac{x}{\log x - 1{,}08366}$ ga teng degan tasdiqni aytdi.</summary>
+      <div class="sent-body">
+        <p>Bu yerda $\log$ — natural logarifm. Formula jadvallar doirasida haqiqatan ham juda aniq (hisoblab tekshirilgan):</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>$x$</th><th>$\pi(x)$</th><th>$\dfrac{x}{\log x - 1{,}08366}$</th><th>$\dfrac{x}{\log x}$</th></tr></thead>
+          <tbody>
+            <tr><td>$1000$</td><td>$168$</td><td>$171{,}7$</td><td>$144{,}8$</td></tr>
+            <tr><td>$100\,000$</td><td>$9592$</td><td>$9588{,}4$</td><td>$8685{,}9$</td></tr>
+          </tbody>
+        </table></div>
+        <p>$1{,}08366$ soni ma’lumotlarga moslab tanlangan. Chebishev ko‘rsatganidek (keyingi jumla), «to‘g‘ri» o‘zgarmas — $1$: agar $\log x - \dfrac{x}{\pi(x)}$ miqdor (Lejandr aynan uni $1{,}08366$ ga yaqin deb hisoblagan) $x \to \infty$ da limitga ega bo‘lsa, bu limit $1$ ga teng. Hisoblash bo‘yicha: $x = 10^5$ da u $11{,}513 - 10{,}425 = 1{,}088$ ga teng, $x = 10^{10}$ da esa allaqachon taxminan $1{,}05$; $1$ ga u juda sekin yaqinlashadi, shuning uchun Lejandr jadvallari $1{,}08366$ ni «ko‘rsatgan».</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobning ruscha matnida «$x$ ning … qiymatlari» bilan «$\pi(x)$» orasida tinish belgisi yo‘q — ikkita matematik ifoda ketma-ket turibdi; «$x$ ning katta qiymatlari uchun $\pi(x)$ [funksiya] taqriban … ga teng» deb o‘qiladi. Tarjimada bu ifodalar so‘zlar bilan ajralgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389">P. L. Chebishev 1849-yilda bu tasdiqning xatoligini ko‘rsatdi.</summary>
+      <div class="sent-body">
+        <p>Pafnutiy Lvovich Chebishev (1821–1894) — rus matematigi. «Xatolik» $1{,}08366$ o‘zgarmasga tegishli: Chebishev $A \neq 1$ bo‘lganda $\dfrac{x}{\log x - A}$ yaqinlashish asimptotik jihatdan $A = 1$ dagidan yomonroq ekanini isbotladi. Ma’lumotlar tahlili uchun saboq: mavjud ma’lumotlarni ideal tavsiflaydigan modelning asimptotikasi noto‘g‘ri bo‘lishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389">1848 va 1850-yillarda e’lon qilingan ishlarida Chebishev $\pi(x)$ funksiyaning $\frac{x}{\log x}$ nisbat bilan bog‘lanishini aniqladi.</summary>
+      <div class="sent-body">
+        <p>$\dfrac{x}{\log x}$ nisbat — $\pi(x)$ uchun o‘sishning asosiy «etaloni». Intuitsiya: $x$ atrofidagi sonning tub bo‘lish «ehtimolligi» taxminan $\dfrac{1}{\log x}$; uzunligi $x$ bo‘lgan kesmada bunday sonlar taxminan $\dfrac{x}{\log x}$ ta. Masalan, $\dfrac{100}{\ln 100} \approx 21{,}7$, bunda $\pi(100) = 25$; $\dfrac{1000}{\ln 1000} \approx 144{,}8$, bunda $\pi(1000) = 168$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389" data-role="Teorema">U quyidagi teoremani isbotladi: <em>shunday musbat $a$ va $b$ o‘zgarmaslar, $a &lt; b$, mavjudki, barcha yetarlicha katta $x$ lar uchun</em> $$(1)\quad a \cdot \frac{x}{\log x} &lt; \pi(x) &lt; b\,\frac{x}{\log x}.$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b></p>
+        <ul>
+          <li><b>«musbat $a$ va $b$ o‘zgarmaslar mavjud»</b> — $x$ ga bog‘liq bo‘lmagan sonlar; ularning aniq qiymatlarini teorema aytmaydi (bu — «mavjudlik teoremasi»);</li>
+          <li><b>«$a &lt; b$»</b> — aks holda (1) qo‘sh tengsizlik bajarilishi mumkin bo‘lmasdi;</li>
+          <li><b>«barcha yetarlicha katta $x$ lar uchun»</b> — shunday $x_0$ topiladiki, (1) barcha $x \geqslant x_0$ da to‘g‘ri; kichik $x$ lar uchun hech narsa tasdiqlanmaydi (masalan, $x &lt; 2$ da $\pi(x) = 0$ va chap tengsizlik noto‘g‘ri);</li>
+          <li><b>(1) qo‘sh tengsizlik</b> — $\pi(x)$ ning qiymati $\dfrac{x}{\log x}$ ning ikki karralisi orasida «qisilgan». Zamonaviy yozuvda: $\pi(x) \asymp \dfrac{x}{\log x}$ yoki $\pi(x) = \Theta\!\left(\dfrac{x}{\log x}\right)$ — algoritmlar murakkabligini baholashdagi belgilashning o‘zi.</li>
+        </ul>
+        <div class="env example" data-name="sonlarda">
+          <p>$a = 0{,}9$, $b = 1{,}3$ ni olamiz. $\pi(x) \Big/ \dfrac{x}{\ln x}$ nisbat $x = 10$ da $0{,}921$ ga, $x = 100$ da $1{,}151$ ga, $x = 1000$ da $1{,}161$ ga, $x = 10^4$ da $1{,}132$ ga, $x = 10^5$ da $1{,}104$ ga teng. Hisoblash bo‘yicha $30 \leqslant x \leqslant 200\,000$ da nisbat $1{,}073$ ($x$ ning $37$ ga chapdan yaqin qiymatlarida: $\pi(x) = 11$) va $1{,}256$ ($x = 113$ da) orasida yotadi — demak, bu $x$ larda (1) tengsizliklar $a = 0{,}9$, $b = 1{,}3$ bilan bajariladi.</p>
+        </div>
+        <div class="env example" data-name="hayotdan">
+          <p>Kattalik tartibi haqida shunday gapiriladi: «yo‘l ikki soatdan uch soatgacha oladi» — aniq vaqt yo‘q, lekin miqyosi ma’lum. Chebishev teoremasi — tub sonlar haqidagi xuddi shunday tasdiq: $x$ gacha bo‘lgan tub sonlar soni $x/\log x$ miqyosiga ega.</p>
+        </div>
+        <div class="env example" data-name="dasturlashdan">
+          <p>$N$ sonning tubligini bo‘lish yo‘li bilan tekshirish uchun nechta tub sonni ko‘rib chiqish kerak? $\sqrt{N}$ gacha bo‘lgan barcha tub sonlarni, ular esa $\pi(\sqrt{N}) \asymp \dfrac{2\sqrt{N}}{\log N}$ ta. $N = 10^{12}$ uchun: $\pi(10^6) = 78\,498$, holbuki $10^6$ gacha bo‘lgan barcha sonlar — million ta.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: «yetarlicha katta» shartisiz noto‘g‘ri">
+          <p>$x = 1{,}5$ da $\pi(x) = 0$, istalgan $a &gt; 0$ uchun esa $a \cdot \dfrac{x}{\log x} &gt; 0$ — chap tengsizlik buziladi. $x$ ning $1$ ga o‘ngdan yaqin qiymatlarida $\dfrac{x}{\log x} \to +\infty$, va (1) yana buziladi. Shuning uchun «yetarlicha katta $x$ lar uchun» degan shart majburiy.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390" data-role="Teorema">Quyida ushbu teoremaning isboti keltiriladi: <em>barcha $x \geqslant 2$ lar uchun quyidagi tengsizliklar bajariladi:</em> $$(2)\quad \log 2 \cdot \frac{x}{\log x} - 2 &lt; \pi(x) &lt; 4\log 2\,\frac{x}{\log x} + \log_2 x.$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Bu Chebishev teoremasining oshkor shakli — aniq sonlar bilan, <em>barcha</em> $x \geqslant 2$ da to‘g‘ri (paragraf oxirida u 5.2-teorema sifatida ifodalanadi, <a href="#s46">№&nbsp;46</a>).</p>
+        <ul>
+          <li><b>Quyi chegara</b> $\log 2 \cdot \dfrac{x}{\log x} - 2$: $\dfrac{\log 2}{\log x} = \dfrac{1}{\log_2 x}$ bo‘lgani uchun bu shunchaki $\dfrac{x}{\log_2 x} - 2$;</li>
+          <li><b>yuqori chegara</b> $4\log 2\,\dfrac{x}{\log x} + \log_2 x$, ya’ni $\dfrac{4x}{\log_2 x} + \log_2 x$;</li>
+          <li>o‘zgarmaslar: $\log 2 \approx 0{,}693$ va $4\log 2 \approx 2{,}773$. $-2$ va $+\log_2 x$ qo‘shiluvchilar $\dfrac{x}{\log x}$ dan sekinroq o‘sadi va u tomonidan «yutib yuboriladi».</li>
+        </ul>
+        <div class="env example" data-name="sonlarda">
+          <p>$x = 100$: quyi chegara $\approx 13{,}05$, $\pi(100) = 25$, yuqori chegara $\approx 66{,}85$. $x = 10^4$: $750{,}6 &lt; 1229 &lt; 3023{,}6$. $x = 10^5$: $6018{,}6 &lt; 9592 &lt; 24\,099$. Hisoblab tekshirilgan: $200\,000$ gacha bo‘lgan $x = 2; 2{,}25; 2{,}5; \ldots$ to‘rda ikkala tengsizlik bajariladi; quyidan eng kichik zaxira — aynan $1$ ($x = 2$ da: $\log 2 \cdot \frac{2}{\log 2} - 2 = 0 &lt; 1 = \pi(2)$).</p>
+        </div>
+        <div class="env example" data-name="hayotdan va dasturlashdan">
+          <p>«Barcha $x$ lar uchun» kafolatlangan baho asimptotik bahodan qimmatliroq: u bo‘yicha xotirani oldindan ajratish mumkin. $n = 10^6$ gacha bo‘lgan barcha tub sonlarni saqlash uchun uzunligi $\dfrac{4n}{\log_2 n} + \log_2 n \approx 200\,700$ bo‘lgan massiv yetadi (aslida ular $78\,498$ ta); baho qo‘pol, lekin ishonchli.</p>
+        </div>
+        <p>(2) dan darhol (1) kelib chiqadi: katta $x$ larda $-2$ va $\log_2 x$ qo‘shiluvchilar $\dfrac{x}{\log x}$ ga nisbatan kichik — bu haqda keyingi jumla.</p>
+      </div>
+    </details>
+
+    <div data-widget="prime-count" data-config='{"fig": 1}'>
+      <p class="figcaption">1-rasm. Ko‘k pog‘onasimon chiziq — $\pi(x)$ funksiya, matn rangidagi chiziq — $x/\log x$, to‘q sariq chiziqlar — (2) tengsizliklarning quyi va yuqori chegaralari (5.2-teorema), firuza punktir chiziq — Lejandrning $x/(\log x - 1{,}08366)$ formulasi ($10^4$ va $10^5$ miqyoslarida u $\pi(x)$ bilan deyarli qo‘shilib ketadi). «$x$ gacha» almashtirgichi miqyosni o‘zgartiradi ($100$, $1000$, $10^4$, $10^5$), «$x$ nuqta» slayderi vertikal belgini suradi; tabloda — shu nuqtadagi qiymatlar va $\pi(x)\log x / x$ nisbat, u asimptotik qonunga ko‘ra $1$ ga intiladi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390">(2) tengsizliklar asosida (1) tengsizliklar uchun $a$ va $b$ konstantalarni topish mumkin.</summary>
+      <div class="sent-body">
+        <p>Aynan qanday. <b>Yuqori konstanta:</b> $\log_2 x = \dfrac{\log x}{\log 2}$ va $\dfrac{(\log x)^2}{x} \to 0$, shuning uchun istalgan $\varepsilon &gt; 0$ uchun katta $x$ larda $\log_2 x &lt; \varepsilon\,\dfrac{x}{\log x}$. Demak, istalgan $b &gt; 4\log 2 \approx 2{,}77$ yaraydi, masalan, $b = 3$. <b>Quyi konstanta:</b> katta $x$ larda $2 &lt; \varepsilon\,\dfrac{x}{\log x}$, shuning uchun istalgan $a &lt; \log 2 \approx 0{,}69$ yaraydi, masalan, $a = \frac{1}{2}$.</p>
+        <p>Sonlarda tekshirish: $x = 100$ da $\dfrac{1}{2} \cdot 21{,}7 = 10{,}9 &lt; 25 &lt; 3 \cdot 21{,}7 = 65{,}1$. $\frac12$ va $3$ konstantalar Chebishevnikidan ($0{,}92$ va $1{,}105$, <a href="#s48">№&nbsp;48</a>) qo‘polroq — bu sodda isbot evaziga to‘lanadigan haq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390">(2) tengsizliklarni isbotlash uchun $T(x) = \log\,[x]!$ funksiya kiritiladi va $T(x) - 2T\left(\frac{x}{2}\right)$ funksiya uchun yuqoridan va quyidan baholar aniqlanadi.</summary>
+      <div class="sent-body">
+        <p>Isbot rejasi bitta jumlada. Nega aynan shu funksiyalar:</p>
+        <ul>
+          <li>$T(x) = \log\,[x]!$ — faktorialning logarifmi; faktorial $x$ gacha bo‘lgan barcha tub sonlarni «biladi»: ularning har biri $[x]!$ ga kiradi (tub sonning faktorialdagi ko‘rsatkichi uchun Lejandr formulasi — quyidagi 5.1-tasdiqning o‘zi);</li>
+          <li>$T(2n) - 2T(n) = \log\dfrac{(2n)!}{(n!)^2} = \log C_{2n}^n$ — markaziy binomial koeffitsiyentning logarifmi. Uni baholash oson ($\dfrac{4^n}{2n} &lt; C_{2n}^n &lt; 4^n$) va ayni paytda u $(n, 2n]$ oraliqdagi barcha tub sonlarga bo‘linadi — binomial koeffitsiyentning bahosi tub sonlar sonining bahosiga shunday aylanadi.</li>
+        </ul>
+        <p>Sxema: «$T(x)$ va $\Lambda(x)$ funksiyalar» kichik paragrafi $T$ ni tub sonlar bilan bog‘laydi; «$T(x)$ funksiya uchun tengsizliklar» $T(x) - 2T(x/2)$ ni baholaydi; «Chebishev tengsizliklari» bundan (2) ni keltirib chiqaradi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="functions">
+  <h2>T (x) va Λ (x) funksiyalar</h2>
+  <div class="reader">
+    <p class="reader-h">$T(x)$ va $\Lambda(x)$ funksiyalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390" data-role="Ta’rif (Λ funksiya)">$\Lambda(x)$ belgisi bilan shunday funksiya belgilanadiki, agar $n$ — tub son yoki $p$ tub sonning musbat darajasi bo‘lsa, uning qiymati $\log p$ ga, qolgan hollarda esa nolga teng: $$\Lambda(n) = \begin{cases}\log p,\ \ \text{agar biror } m &gt; 0 \text{ natural son uchun } n = p^m \text{ bo‘lsa},\\ 0,\qquad \text{agar } n \neq p^m \text{ bo‘lsa}.\end{cases}$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Bu — <span class="term">Mangoldt funksiyasi</span> (von Mangoldt function, G. fon Mangoldt, 1895).</p>
+        <ul>
+          <li><b>argument</b> — $n$ natural son (garchi birinchi satrda $\Lambda(x)$ yozilgan bo‘lsa ham, quyidagi izohga qarang);</li>
+          <li><b>«$n = p^m$, $m &gt; 0$»</b> — $n$ soni <em>bitta</em> tub sonning darajasi: $2, 3, 4 = 2^2, 5, 7, 8 = 2^3, 9 = 3^2, 11, 13, 16, \ldots$; u holda qiymat — shu tub sonning logarifmi, $\log n$ emas, balki $\log p$;</li>
+          <li><b>«qolgan hollarda»</b> — $n = 1$ ($1 = p^0$, lekin $m = 0$ ga ruxsat yo‘q) va ikki yoki undan ortiq turli tub bo‘luvchisi bor sonlar ($6, 10, 12, \ldots$): qiymat $0$.</li>
+        </ul>
+        <div class="env example" data-name="sonlarda">
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th>$n$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th><th>$9$</th><th>$10$</th><th>$11$</th><th>$12$</th></tr></thead>
+            <tbody><tr><td>$\Lambda(n)$</td><td>$0$</td><td>$\log 2$</td><td>$\log 3$</td><td>$\log 2$</td><td>$\log 5$</td><td>$0$</td><td>$\log 7$</td><td>$\log 2$</td><td>$\log 3$</td><td>$0$</td><td>$\log 11$</td><td>$0$</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="env example" data-name="hayotdan">
+          <p>Har bir sonni tub ko‘paytuvchilardan iborat «brigada» deb tasavvur qiling. $\Lambda$ faqat «bitta mutaxassisdan iborat brigadalar»ga ($p$, $p^2$, $p^3$, …) mukofot to‘laydi, mukofot miqdori — brigada kattaligi emas, mutaxassisning $\log p$ «malakasi». Aralash brigadalar ($6 = 2 \cdot 3$) hech narsa olmaydi. Keyingi (1) xossa aytadiki: $n$ ning barcha bo‘luvchilari mukofotlarini qo‘shsak, roppa-rosa $\log n$ chiqadi.</p>
+        </div>
+        <div class="env example" data-name="dasturlashdan">
+          <p>Hisoblash: $n$ sonning eng kichik tub bo‘luvchisi $p$ ni topish, $n$ ni $p$ ga bo‘lingunicha bo‘lish; agar $1$ qolsa — <code>log(p)</code> ni, aks holda <code>0</code> ni qaytarish. $\psi(x) = \sum_{m \leqslant x} \Lambda(m)$ yig‘indi (Chebishevning ikkinchi funksiyasi) $\log \operatorname{EKUK}(1, 2, \ldots, [x])$ ga teng: masalan, $\operatorname{EKUK}(1, \ldots, 20) = 232\,792\,560$ va $\psi(20) = \ln 232\,792\,560 \approx 19{,}27$. Python da: <code>math.log(math.lcm(*range(1, 21)))</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: «tub bo‘luvchilarning logarifmi» emas">
+          <p>$\Lambda(12) = 0$, garchi $12$ soni $2$ va $3$ tub sonlarga bo‘linsa ham; shuningdek, $\Lambda(8) = \log 2$, $\log 8$ emas. «$n$ tub bo‘lsa $\log p$, aks holda $0$» funksiyasi — boshqa funksiya (u Chebishevning birinchi funksiyasi $\theta(x) = \sum_{p \leqslant x}\log p$ ni beradi); u $\Lambda$ dan $4, 8, 9, 16, \ldots$ nuqtalarda farq qiladi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Funksiya $\Lambda(x)$ deb atalgan, lekin $n$ orqali ta’riflangan va $\Lambda(n)$ deb yozilgan; argument — natural son, $\Lambda(n)$ bo‘lishi kerak. Bundan tashqari, ikkinchi satrdagi «$n \neq p^m$» «$n$ soni hech qanday $p$ va $m$ da tub sonning $m &gt; 0$ ko‘rsatkichli darajasi emas» degan ma’noni bildiradi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda figurali qavsning birinchi satri bo‘g‘in ko‘chirish belgisi bilan bo‘lingan («natu-/ralnogo chisla $m &gt; 0$» — «natural son»), iqtibosda — bitta satrda. Ikkinchi satrda «$0,$» «yesli» («agar») so‘zidan katta bo‘sh joy bilan ajratilgan, shuning uchun ikkala «yesli» taxminan bir-birining ostida turadi. Kitobdagi «$T(x)$ va $\Lambda(x)$ funksiyalar.» kichik sarlavhasi yarim qalin terilgan, harflar mundarijadagining o‘zi («T (x) va Λ (x) funksiyalar»): $T$ — kursiv lotin harfi, $\Lambda$ — tik yunoncha «lambda»; kichik sarlavhadagi «va» bog‘lovchisi oddiy shriftda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390" data-role="Xossa">Quyida bu funksiyaning quyidagi xossasi kerak bo‘ladi: $$(1)\quad \sum_{d \mid n} \Lambda(d) = \log n.$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Chapda — $n$ sonning barcha $d$ natural bo‘luvchilari ($1$ va $n$ ning o‘zi ham kiradi) bo‘yicha $\Lambda$ qiymatlarining yig‘indisi; o‘ngda — $n$ ning logarifmi. Noldan farqli hissani faqat $p^\alpha$, $\alpha \geqslant 1$ ko‘rinishidagi bo‘luvchilar beradi.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$n = 12$: bo‘luvchilar $1$, $2$, $3$, $4$, $6$, $12$, $\Lambda$ ning qiymatlari: $0, \log 2, \log 3, \log 2, 0, 0$; yig‘indi $2\log 2 + \log 3 = \log(4 \cdot 3) = \log 12$. $n = 8$: $\Lambda(2) + \Lambda(4) + \Lambda(8) = 3\log 2 = \log 8$. Barcha $n \leqslant 2000$ uchun hisoblab tekshirilgan.</p>
+        </div>
+        <div class="env example" data-name="hayotdan">
+          <p>$n = 360 = 2^3 \cdot 3^2 \cdot 5$ soni — $2$, $2$, $2$, $3$, $3$, $5$ harflaridan iborat «so‘z». $\log n$ — «so‘zning bitlardagi uzunligi» (harflar logarifmlarining yig‘indisi). (1) xossa bu uzunlikni tub sonlarning darajalari bo‘yicha yoyadi: har bir $p$ harfi $n$ ga necha marta kirsa, roppa-rosa shuncha marta hisobga olingan.</p>
+        </div>
+        <div class="env example" data-name="dasturlashdan">
+          <p>Bir satrda tekshirish: <code>sum(Lam(d) for d in range(1, n+1) if n % d == 0)</code> yaxlitlash xatosigacha <code>math.log(n)</code> bilan mos keladi. «Dirixle svyortkalari» tilida: $\Lambda * \mathbf{1} = \log$, Myobiusning teskarilash formulasi esa $\Lambda(n) = -\sum_{d \mid n}\mu(d)\log d$ ni beradi.</p>
+        </div>
+        <div class="env warn" data-label="O‘xshash formulaga kontrmisol">
+          <p>$\theta$ turidagi «faqat tub sonlarda $\log p$» funksiyasi uchun tenglik noto‘g‘ri: $n = 4$ da $1, 2, 4$ bo‘luvchilar bo‘yicha yig‘indi $\log 2 \neq \log 4$ ni beradi. $\Lambda(4) = \log 2$ qiymat aynan ikkinchi $2$ ko‘paytuvchi ham hisobga olinishi uchun kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390" data-role="Xossaning isboti">$n$ natural sonning kanonik yoyilmasi $n = \prod\limits_{p \mid n} p^{e_p}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kanonik yoyilma — turli musbat tub sonlar darajalarining ko‘paytmasi; u arifmetikaning asosiy teoremasiga ko‘ra mavjud va yagona (<a data-lesson="7.53"></a>). $\prod_{p \mid n} p^{e_p}$ yozuvi: $n$ sonning barcha $p$ tub bo‘luvchilari bo‘yicha ko‘paytma, $e_p \geqslant 1$ — $p$ ning $n$ ga kirish ko‘rsatkichi. Masalan, $360 = 2^3 \cdot 3^2 \cdot 5^1$: $e_2 = 3$, $e_3 = 2$, $e_5 = 1$. $n = 1$ uchun ko‘paytma bo‘sh va $1$ ga teng; (1) xossa u holda trivial to‘g‘ri: $\Lambda(1) = 0 = \log 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390" data-role="Xossaning isboti">$$\sum_{d \mid n} \Lambda(d) = \sum_{p^\alpha \mid n} \log p = \sum_{p \mid n} \mathrm{e}_p \log p = \log n,$$ ekanini ko‘rish oson, bu yerda $p^\alpha$ tub sonlarning $n$ ga kiradigan barcha darajalari qiymatlarini qabul qiladi.</summary>
+      <div class="sent-body">
+        <p>Uchta tenglik — uchta qadam.</p>
+        <ol>
+          <li><b>Birinchisi:</b> $\Lambda = 0$ bo‘lgan bo‘luvchilarni tashlab yuboramiz; $p^\alpha$, $\alpha \geqslant 1$ ko‘rinishidagi bo‘luvchilar qoladi va har birida $\Lambda(p^\alpha) = \log p$.</li>
+          <li><b>Ikkinchisi:</b> $p$ bo‘yicha guruhlaymiz. $p^\alpha$ daraja $n$ ni aynan $1 \leqslant \alpha \leqslant e_p$ da bo‘ladi (yoyilmaning yagonaligiga ko‘ra), ya’ni berilgan $p$ uchun bunday darajalar $e_p$ ta va har biri $\log p$ ni beradi: hissa $e_p\log p$.</li>
+          <li><b>Uchinchisi:</b> $\sum_{p \mid n} e_p\log p = \log\prod_{p \mid n} p^{e_p} = \log n$ — ko‘paytmaning logarifmi logarifmlar yig‘indisiga teng.</li>
+        </ol>
+        <p>$n = 360$ uchun: $360$ ni bo‘ladigan tub son darajalari: $2$, $4$, $8$, $3$, $9$, $5$; yig‘indi $3\log 2 + 2\log 3 + \log 5 = \log 360$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kanonik yoyilmaning ko‘rsatkichida $e_p$ harfi kursiv, $\sum \mathrm{e}_p\log p$ yig‘indida esa — tik $\mathrm{e}_p$; bu bitta miqdorning o‘zi ($e = 2{,}718\ldots$ soni emas). Iqtibosda — kitobdagidek. Yig‘indi belgisi ostidagi «$p^\alpha \mid n$» da $\alpha \geqslant 1$ nazarda tutiladi ($\alpha = 0$ da $p^0 = 1$ chiqardi, vaholanki $\Lambda(1) = 0$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390" data-role="Ta’rif (T funksiya)">$T(x)$ belgisi bilan har qanday $x \geqslant 0$ haqiqiy son uchun $\log\,[x]!$ qiymatni qabul qiladigan funksiya belgilanadi, ya’ni $$T(x) = \log\,[x]! = \sum_{n \leqslant x} \log n,$$ bu yerda $[x]$ — $x$ sonning butun qismi.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b></p>
+        <ul>
+          <li><b>«$[x]$ — butun qism»</b> — $\leqslant x$ shartni qanoatlantiruvchi eng katta butun son: $[3{,}7] = 3$, $[5] = 5$, $[0{,}4] = 0$ (<a data-lesson="7.23"></a>);</li>
+          <li><b>«$[x]!$»</b> — faktorial: $1 \cdot 2 \cdots [x]$; $0 \leqslant x &lt; 1$ da $[x]! = 0! = 1$;</li>
+          <li><b>«$\log\,[x]!$»</b> — faktorialning logarifmi (logarifmning faktoriali emas);</li>
+          <li><b>«$= \sum_{n \leqslant x}\log n$»</b> — $1 \cdot 2 \cdots [x]$ ko‘paytmaning logarifmi $\log 1 + \log 2 + \ldots + \log[x]$ yig‘indiga teng; yig‘indi $n \leqslant x$ natural sonlar bo‘yicha olinadi. $x &lt; 1$ da yig‘indi bo‘sh, $T(x) = 0$.</li>
+        </ul>
+        <p>Xossalari: $T$ — pog‘onasimon kamaymaydigan funksiya ($\log n \geqslant 0$), $T(x) = T([x])$, $T(1) = 0$, $n$ nuqtadagi sakrash $\log n$ ga teng.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$T(3{,}5) = \log 3! = \log 6 \approx 1{,}792$; $T(10) = \log 3\,628\,800 \approx 15{,}104$; $T(0{,}5) = 0$.</p>
+        </div>
+        <div class="env example" data-name="hayotdan">
+          <p>$\log_2 [x]!$ — $[x]$ ta buyum (karta dastasi, odamlar navbati) o‘rin almashtirishining nomerini yozish uchun nechta bit kerakligi. $52$ ta kartali dasta uchun $\log_2 52! \approx 225{,}6$ — $226$ ta bit kerak. $T(x)$ — natural birliklarda (natlarda) xuddi shuning o‘zi.</p>
+        </div>
+        <div class="env example" data-name="dasturlashdan">
+          <p><code>math.lgamma(n + 1)</code> ulkan faktorialni hisoblamasdan $\log n!$ ni qaytaradi; binomial va Puasson taqsimotlarining haqiqatga o‘xshashligida binomial koeffitsiyentlarning logarifmlari u orqali hisoblanadi (XGBoost va LightGBM dagi Puasson yo‘qotish funksiyasida $\log y!$ hadi bor).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: butun bo‘lmagan $x$ da $T(x) \neq \log x!$">
+          <p>Butun bo‘lmagan $x$ uchun «$x!$» ifoda aniqlanmagan (yoki $\Gamma(x + 1)$ ni bildiradi); $T(2{,}5) = \log 2! = \log 2 \approx 0{,}693$, holbuki $\log\Gamma(3{,}5) \approx 1{,}201$. Ta’rifdagi butun qism muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390">(1) ni barcha $n \leqslant x$ musbat butun sonlar bo‘yicha qo‘shib chiqib, quyidagini hosil qilamiz: $$\sum_{m \leqslant x} \Lambda(m)\left[\frac{x}{m}\right] = \sum_{n \leqslant x} \log n = \log\,[x]! = T(x).$$</summary>
+      <div class="sent-body">
+        <p>Bu — kitob darhol keyin ifodalaydigan 5.1-tasdiqning isboti. Birinchi tenglikni — yig‘ish tartibini almashtirishni — tahlil qilamiz.</p>
+        <p>(1) ni $n = 1, \ldots, [x]$ bo‘yicha qo‘shamiz: o‘ngda $\sum_{n \leqslant x}\log n = T(x)$, chapda $\sum_{n \leqslant x}\sum_{m \mid n}\Lambda(m)$ qo‘sh yig‘indi. Tartibni almashtiramiz: $m$ ni tayinlab, $\Lambda(m)$ necha marta uchraganini, ya’ni nechta $n \leqslant x$ son $m$ ga karrali ekanini sanaymiz. Bular $km \leqslant x$ bo‘lgan $m, 2m, \ldots, km$ sonlardir, ya’ni $k \leqslant x/m$; ular roppa-rosa $\left[\dfrac{x}{m}\right]$ ta. Shuning uchun chap tomon $\sum_{m \leqslant x}\Lambda(m)\left[\dfrac{x}{m}\right]$ ga teng.</p>
+        <div class="env example" data-name="sonlarda: $x = 10$">
+          <p>$m \leqslant 10$ da noldan farqli $\Lambda(m)$ lar: $m = 2, 3, 4, 5, 7, 8, 9$; $\left[\frac{10}{m}\right] = 5, 3, 2, 2, 1, 1, 1$. Yig‘indi: $(5 + 2 + 1)\log 2 + (3 + 1)\log 3 + 2\log 5 + \log 7 = \log(2^8 \cdot 3^4 \cdot 5^2 \cdot 7) = \log 3\,628\,800 = \log 10!$. $10! = 2^8 \cdot 3^4 \cdot 5^2 \cdot 7$ kanonik yoyilma hosil bo‘ldi — bu Lejandr formulasi: $p$ ning $N!$ dagi ko‘rsatkichi $\left[\frac{N}{p}\right] + \left[\frac{N}{p^2}\right] + \ldots$ ga teng ($p = 2$ uchun: $5 + 2 + 1 = 8$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="390">Shunday qilib, quyidagi tasdiq isbotlandi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: oldingi jumladagi hisoblashning o‘zi isbotdir; ifodasi (5.1-tasdiq) keyin keladi. «Avval keltirib chiqarish, so‘ng tasdiq» tartibi Kulikovda tez-tez uchraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="391" data-role="5.1-tasdiq">5.1-TASDIQ. <em>Istalgan $x \geqslant 1$ haqiqiy son uchun</em> $$(1)\quad T(x) = \sum_{m \leqslant x} \Lambda(m)\left[\frac{x}{m}\right].$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Chapda — faktorialning logarifmi, o‘ngda — tub sonlarning $m \leqslant x$ darajalari bo‘yicha vaznli yig‘indi: vazn $\Lambda(m) = \log p$, $\left[\dfrac{x}{m}\right]$ ko‘paytuvchi — $1, \ldots, [x]$ orasidagi $m$ ga karrali sonlar soni. Bu — Lejandr formulasining logarifmik yozuvi: $[x]! = \prod_{p \leqslant x} p^{\,\sum_{k \geqslant 1}[x/p^k]}$.</p>
+        <p>$x \geqslant 1$ shartni $x \geqslant 0$ gacha yumshatish mumkin: $0 \leqslant x &lt; 1$ da ikkala tomon $0$ ga teng (yig‘indi bo‘sh). Formula $x = 1;\ 1{,}5;\ 2;\ 7{,}3;\ 10;\ 30;\ 100{,}5;\ 1000$ da hisoblab tekshirilgan.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><b>Sonlarda:</b> $x = 6$: $\Lambda(2)\cdot 3 + \Lambda(3)\cdot 2 + \Lambda(4)\cdot 1 + \Lambda(5)\cdot 1 = 4\log 2 + 2\log 3 + \log 5 = \log 720 = \log 6!$. <b>Hayotdan:</b> $100!$ ning oxirida nechta nol bor? $5$ ning $100!$ dagi ko‘rsatkichi $\left[\frac{100}{5}\right] + \left[\frac{100}{25}\right] = 24$ ga teng (ikkilar ko‘proq), demak, $24$ ta nol — (1) dagi karralilarni sanashning o‘zi. <b>Dasturlashdan:</b> <code>sum(log(p) * (x // p**k) for p in primes for k in ...)</code> yig‘indi <code>lgamma(x + 1)</code> ni beradi — g‘alvirning to‘g‘riligini tekshirish.</p>
+        </div>
+        <div class="env warn" data-label="Soddalashtirishga kontrmisol">
+          <p>Butun qismsiz tenglik noto‘g‘ri: $\sum_{m \leqslant 10}\Lambda(m)\dfrac{10}{m} \approx 16{,}95$, holbuki $T(10) \approx 15{,}1$. Butun qism «ulush»ni emas, karralilar <em>sonini</em> sanaydi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="t-inequalities">
+  <h2>T (x) funksiya uchun tengsizliklar</h2>
+  <div class="reader">
+    <p class="reader-h">$T(x)$ funksiya uchun tengsizliklar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="391">$T(x)$ funksiyaning ta’rifiga ko‘ra $$(1)\quad T(n) = \log n!,$$ istalgan musbat haqiqiy $x$ uchun $$(2)\quad T(x) = \log\,[x]!$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosmaning o‘ziga xosligi">
+          <p>Skanda «musbat haqiqiy $x$» dagi $x$ harfi qo‘shni harflardan qalinroq ko‘rinadi, lekin bu yarim qalin emas, quyuq bosilgan oddiy kursiv $x$: shakli va o‘lchami bo‘yicha u oddiy $x$ lar bilan mos keladi (belgining skandagi balandligi 391 va 393-betlardagi oddiy $x$ larniki bilan bir xil, <a href="#s38">№&nbsp;38</a> va <a href="#s44">№&nbsp;44</a> dagi yarim qalin $\boldsymbol{x}$ lar esa sezilarli balandroq; chapdagi uzun ingichka quyi «dum» va ingichka bog‘lovchi chiziq; yarim qalin $\boldsymbol{x}$ larda bu chiziq yo‘g‘on, <a href="#s78">№&nbsp;78</a> dagidek). Uning chizig‘ining o‘rtacha qalinligi shu satrdagi harflarnikidan atigi taxminan 10&nbsp;% katta; yarim qalin $\boldsymbol{x}$ larda — 17–26&nbsp;% katta. Iqtibosda — oddiy $x$.</p>
+        </div>
+        <p>Ta’rifning (<a href="#s16">№&nbsp;16</a>) ikkita xususiy ko‘rinishi, formulalar yangidan raqamlangan: Kulikov har bir kichik paragrafda formulalarni qaytadan raqamlaydi, shuning uchun bundan keyin «(1)», «(2)» — aynan shu formulalar, $\Lambda$ ning xossasi ham, 5.1-tasdiq ham emas.</p>
+        <ul>
+          <li>(1) — $n$ natural son uchun: $[n] = n$, shuning uchun $T(n) = \log n!$. Masalan, $T(5) = \log 120$.</li>
+          <li>(2) — istalgan $x &gt; 0$ uchun: $T(x)$ faqat butun qismga bog‘liq; $T(5{,}9) = T(5)$. Bundan, xususan, $T$ — kamaymaydigan funksiya (<a href="#s28">№&nbsp;28</a> da kerak bo‘ladi).</li>
+        </ul>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(2) formuladan keyin kitobda nuqta yo‘q: jumla «!» faktorial belgisi bilan tugaydi. Iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="391">(1) ga ko‘ra $$(3)\quad T(2n) - 2T(n) = \log\frac{(2n)!}{(n!)^2} = \log C_{2n}^n.$$</summary>
+      <div class="sent-body">
+        <p>Qadam-baqadam: $T(2n) - 2T(n) = \log(2n)! - 2\log n! = \log(2n)! - \log(n!)^2 = \log\dfrac{(2n)!}{(n!)^2}$ — logarifm xossalari. $\dfrac{(2n)!}{n!\,n!} = C_{2n}^n$ esa — $2n$ ta buyumdan $n$ tasini tanlash usullari soni.</p>
+        <p>Sonlar: $n = 5$: $C_{10}^5 = 252$, $T(10) - 2T(5) = \log\dfrac{3\,628\,800}{14\,400} = \log 252 \approx 5{,}529$. Bu nega foydali: $n &lt; p \leqslant 2n$ bo‘lgan har bir $p$ tub son $(2n)!$ ga kiradi, lekin $n!$ ga kirmaydi, shuning uchun $C_{2n}^n$ ni bo‘ladi; demak, $\prod_{n &lt; p \leqslant 2n} p \leqslant C_{2n}^n$ — Chebishev tengsizliklari shunga qurilgan. $n = 5$ uchun: $7 \mid 252$ ($252 = 2^2 \cdot 3^2 \cdot 7$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="391">Istalgan $n \geqslant 2$ natural son uchun quyidagi tengsizliklar bajarilishini isbotlaymiz: $$(4)\quad \frac{4^n}{2n} &lt; C_{2n}^n &lt; 4^n.$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Markaziy binomial koeffitsiyent deyarli $4^n$ kabi o‘sadi: $4^n$ dan katta emas va $4^n$ ning $2n$ ga bo‘linganidan kichik emas. $n \geqslant 2$ shart chap tengsizlikning qat’iyligi uchun kerak: $n = 1$ da $\dfrac{4}{2} = 2 = C_2^1$ — tenglik (o‘ng tengsizlik $2 &lt; 4$ esa $n = 1$ da ham to‘g‘ri).</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$n = 2$: $4 &lt; 6 &lt; 16$; $n = 3$: $10{,}67 &lt; 20 &lt; 64$; $n = 5$: $102{,}4 &lt; 252 &lt; 1024$. Barcha $2 \leqslant n &lt; 200$ uchun hisoblab tekshirilgan. Aniqrog‘i, $C_{2n}^n \approx \dfrac{4^n}{\sqrt{\pi n}}$ (Stirling formulasi): $\sqrt{\pi n}$ qiymati $1$ va $2n$ orasida yotadi.</p>
+        </div>
+        <div class="env example" data-name="hayotdan va dasturlashdan">
+          <p>$C_{2n}^n$ — $n \times n$ katakli to‘rda bir burchakdan qarama-qarshi burchakka (o‘ngga va yuqoriga) boradigan yo‘llar soni, $n$ ta gerb va $n$ ta raqamdan iborat «muvozanatlangan» ketma-ketliklar soni. Uzunligi $2n$ bo‘lgan barcha $2^{2n} = 4^n$ ta ketma-ketlik — bu barcha yo‘llar; muvozanatlanganlari ularning kamida $\dfrac{1}{2n}$ qismi. Mashinaviy o‘qitishda: $2n$ ta adolatli sinovda roppa-rosa $n$ ta muvaffaqiyat ehtimolligi $C_{2n}^n/4^n \approx 1/\sqrt{\pi n}$ — sekin kamayadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="391">$C_{2n}^n &lt; (1 + 1)^{2n} = 4^n$ ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Nyuton binomiga ko‘ra $(1 + 1)^{2n} = \sum_{k=0}^{2n} C_{2n}^k$ — Paskal uchburchagining $2n$-satridagi barcha binomial koeffitsiyentlar yig‘indisi. $C_{2n}^n$ — $2n + 1$ ta musbat qo‘shiluvchidan biri; qolganlari (masalan, $C_{2n}^0 = 1$) musbat, shuning uchun tengsizlik qat’iy. Misol: $4$-satr: $1 + 4 + 6 + 4 + 1 = 16$, $C_4^2 = 6 &lt; 16$. Bu — (4) ning o‘ng tengsizligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="391">Quyidagi hisoblashlar ikkinchi tengsizlikni isbotlaydi: $$C_{2n}^n = \frac{2n\,(2n-1)\,(2n-2)\ \ldots\ 2 \cdot 1}{n^2\,(n-1)^2\ \ldots\ 1^2} = \frac{2n\,(2n-1)}{n^2} \cdot \frac{(2n-2)\,(2n-3)}{(n-1)^2} \cdots \frac{2 \cdot 1}{1^2} = 4^n\left(1 - \frac{1}{2n}\right)\left(1 - \frac{1}{2\,(n-1)}\right) \cdots \left(1 - \frac{1}{2}\right) = 4^n \cdot \frac{1}{2} \cdot \frac{3}{4} \cdot \frac{5}{6} \cdots \frac{2n-1}{2n} &gt; 4^n \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{3}{4} \cdots \frac{2n-1}{2n} = \frac{4^n}{2n}.$$</summary>
+      <div class="sent-body">
+        <p>Zanjirning har bir bo‘g‘inini tahlil qilamiz.</p>
+        <ol>
+          <li><b>Birinchi tenglik.</b> $(2n)! = 2n(2n-1)\cdots 2 \cdot 1$, $(n!)^2 = n^2(n-1)^2\cdots 1^2$.</li>
+          <li><b>Ikkinchisi.</b> Suratning ko‘paytuvchilari $n$ ta qo‘shni juftga ajratilgan: $(2k)(2k-1)$, $k = n, n-1, \ldots, 1$; har bir juftga maxrajdagi $k^2$ kvadrat mos qo‘yilgan.</li>
+          <li><b>Uchinchisi.</b> $\dfrac{2k(2k-1)}{k^2} = \dfrac{4k^2 - 2k}{k^2} = 4\left(1 - \dfrac{1}{2k}\right)$; to‘rtlar $n$ ta — $4^n$ ko‘paytuvchi. $k = n - 1$ da $1 - \dfrac{1}{2(n-1)}$, $k = 1$ da esa $1 - \dfrac{1}{2}$ hosil bo‘ladi.</li>
+          <li><b>To‘rtinchisi.</b> $1 - \dfrac{1}{2k} = \dfrac{2k-1}{2k}$; kasrlar $k$ ning o‘sish tartibida yozilgan: $\dfrac12, \dfrac34, \dfrac56, \ldots, \dfrac{2n-1}{2n}$.</li>
+          <li><b>Tengsizlik.</b> O‘ngda — barcha $\dfrac{j}{j+1}$, $j = 1, \ldots, 2n-1$ kasrlarning $\dfrac12 \cdot \dfrac23 \cdot \dfrac34 \cdots \dfrac{2n-1}{2n}$ ko‘paytmasi. Uni shunday guruhlaymiz: $\dfrac12 \cdot \left(\dfrac23 \cdot \dfrac34\right) \cdot \left(\dfrac45 \cdot \dfrac56\right) \cdots = \dfrac12 \cdot \dfrac24 \cdot \dfrac46 \cdots \dfrac{2n-2}{2n}$. Chapdagi ko‘paytma bilan ko‘paytuvchima-ko‘paytuvchi taqqoslaymiz: $k \geqslant 2$ da $\dfrac{2k-1}{2k} &gt; \dfrac{2k-2}{2k}$, birinchi ko‘paytuvchilar esa teng ($\dfrac12$). $n \geqslant 2$ da kamida bitta qat’iy kattaroq ko‘paytuvchi bor — tengsizlik qat’iy.</li>
+          <li><b>Oxirgi tenglik.</b> Ko‘paytma «teleskopik»: $\dfrac12 \cdot \dfrac23 \cdots \dfrac{2n-1}{2n} = \dfrac{1}{2n}$ (har bir surat oldingi maxraj bilan qisqaradi).</li>
+        </ol>
+        <p>$n = 3$ da tekshirish: $4^3 \cdot \dfrac12 \cdot \dfrac34 \cdot \dfrac56 = 64 \cdot \dfrac{15}{48} = 20 = C_6^3$, va $20 &gt; 64 \cdot \dfrac16 \approx 10{,}67$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Bu yerda «ikkinchi tengsizlik» — ikkinchi bo‘lib isbotlanadigani: (4) ning chap tengsizligi, $\dfrac{4^n}{2n} &lt; C_{2n}^n$. (4) dagi yozilish tartibi bo‘yicha u birinchi, o‘ngdagisi ($C_{2n}^n &lt; 4^n$) esa oldingi jumlada allaqachon isbotlangan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda zanjir besh satrga bo‘lingan; satr oxirida va keyingi satr boshida «$=$» belgilari, shuningdek, oxirgi satr ko‘chirilgan joyda «$\cdots$» ko‘p nuqta takrorlangan. Iqtibosda har bir belgi bir marta berilgan, formula — bitta satrda. Surat va maxraj ichidagi ko‘p nuqtalar satr asosida ($\ldots$), kasrlar orasidagilari — o‘rtada ($\cdots$) turadi, kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="391">(3) dan (4) ga ko‘ra $n \geqslant 2$ uchun quyidagi tengsizliklar kelib chiqadi: $$(5)\quad T(2n) - 2T(n) &lt; \log 4^n = 2n\log 2,$$ $$(6)\quad T(2n) - 2T(n) &gt; \log\frac{4^n}{2n} = 2n\log 2 - \log 2n.$$</summary>
+      <div class="sent-body">
+        <p>Logarifm — o‘suvchi funksiya, shuning uchun (4) dan $\log\dfrac{4^n}{2n} &lt; \log C_{2n}^n &lt; \log 4^n$, (3) ga ko‘ra esa $\log C_{2n}^n = T(2n) - 2T(n)$. So‘ng $\log 4^n = n\log 4 = 2n\log 2$ va $\log\dfrac{4^n}{2n} = 2n\log 2 - \log 2n$.</p>
+        <p>Sonlar ($n = 5$): $4{,}629 &lt; 5{,}529 &lt; 6{,}931$.</p>
+        <div class="env note" data-label="Shartga izoh">
+          <p>(5) tengsizlik $n = 1$ da ham to‘g‘ri ($T(2) - 2T(1) = \log 2 &lt; 2\log 2$), (6) esa $n = 1$ da $\log 2 = \log 2$ tenglikka aylanadi. Bu quyida asqotadi: <a href="#s28">№&nbsp;28</a> da $2 \leqslant x &lt; 4$ bo‘lganda $n = 1$ ishlatiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="391">$x$ — 2 dan katta yoki unga teng ixtiyoriy haqiqiy son, $2n$ esa $x$ dan oshmaydigan eng katta juft son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Natural $n$ lardan haqiqiy $x$ larga o‘tish. $2n$ — «juft songacha pastga yaxlitlangan $x$»: $2n = 2\left[\dfrac{x}{2}\right]$, $n = \left[\dfrac{x}{2}\right] \geqslant 1$ (chunki $x \geqslant 2$). U holda $2n \leqslant x &lt; 2n + 2$ va $[x]$ soni $2n$ yoki $2n + 1$ ga teng. Misollar: $x = 10$: $2n = 10$; $x = 11{,}5$: $2n = 10$, $[x] = 11$; $x = 3$: $2n = 2$, $n = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="391">U holda (2) tenglikdan quyidagi kelib chiqadi: $$(7)\quad T(x) - T(2n) \leqslant \log x.$$</summary>
+      <div class="sent-body">
+        <p>(2) ga ko‘ra $T(x) = \log\,[x]!$. Agar $[x] = 2n$ bo‘lsa, $T(x) - T(2n) = 0 \leqslant \log x$ (chunki $x \geqslant 2 &gt; 1$). Agar $[x] = 2n + 1$ bo‘lsa, $T(x) - T(2n) = \log(2n+1)! - \log(2n)! = \log(2n+1) \leqslant \log x$, chunki $2n + 1 = [x] \leqslant x$. $x = 11$ da tenglikka erishiladi: $T(11) - T(10) = \log 11$. Shuning uchun belgi qat’iy emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="392">$T(x)$ kamaymaydigan funksiya bo‘lgani uchun (5) va (7) dan quyidagi kelib chiqadi: $$(8)\quad T(x) - 2T\left(\frac{x}{2}\right) &lt; x\log 2 + \log x.$$</summary>
+      <div class="sent-body">
+        <p>Har bir qadami asoslangan zanjir:</p>
+        <div class="eq nonum plain">$$T(x) - 2T\left(\tfrac{x}{2}\right) \leqslant T(x) - 2T(n) = \bigl(T(x) - T(2n)\bigr) + \bigl(T(2n) - 2T(n)\bigr) &lt; \log x + 2n\log 2 \leqslant \log x + x\log 2.$$</div>
+        <ul>
+          <li>$\dfrac{x}{2} \geqslant n$, $T$ esa kamaymaydi, shuning uchun $T\left(\dfrac{x}{2}\right) \geqslant T(n)$ va $-2T\left(\dfrac{x}{2}\right) \leqslant -2T(n)$ (aslida $\left[\dfrac{x}{2}\right] = n$ va bu yerda tenglik);</li>
+          <li>birinchi qavs (7) ga ko‘ra $\leqslant \log x$, ikkinchisi (5) ga ko‘ra $&lt; 2n\log 2$;</li>
+          <li>$2n \leqslant x$.</li>
+        </ul>
+        <p>Sonlar: $x = 10$: $5{,}529 &lt; 9{,}234$; $x = 11$: $T(11) - 2T(5{,}5) = \log\dfrac{11!}{(5!)^2} = \log 2772 \approx 7{,}927 &lt; 10{,}023$. $x = 2; 2{,}01; \ldots; 1001{,}99$ to‘rda hisoblab tekshirilgan — buzilishlar yo‘q.</p>
+        <div class="env note" data-label="Shartga izoh">
+          <p>$2 \leqslant x &lt; 4$ da bu yerda $n = 1$, (5) esa $n \geqslant 2$ uchun isbotlangan; lekin (5) $n = 1$ da ham to‘g‘ri (qarang: <a href="#s25">№&nbsp;25</a>), shuning uchun (8) barcha $x \geqslant 2$ da bajariladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="392">(6) ga ko‘ra $$T(x) - 2T\left(\frac{x}{2}\right) &gt; (x - 2)\log 2 - \log x.$$</summary>
+      <div class="sent-body">
+        <p>Asoslash: $T(x) \geqslant T(2n)$ (kamaymaslik) va $T\left(\dfrac{x}{2}\right) = T(n)$ ($\left[\dfrac{x}{2}\right] = n$). Shuning uchun (6) ga ko‘ra $T(x) - 2T\left(\dfrac{x}{2}\right) \geqslant T(2n) - 2T(n) &gt; 2n\log 2 - \log 2n$. So‘ng $2n &gt; x - 2$ (chunki $x &lt; 2n + 2$) va $\log 2n \leqslant \log x$, bundan $2n\log 2 - \log 2n &gt; (x - 2)\log 2 - \log x$.</p>
+        <p>(6) $n \geqslant 2$ da, ya’ni $x \geqslant 4$ da isbotlangan. $2 \leqslant x &lt; 4$ da tengsizlik bevosita tekshiriladi: chap tomon $\log 2$ ga ($x &lt; 3$) yoki $\log 6$ ga ($3 \leqslant x &lt; 4$) teng, o‘ng tomon esa $&lt; 2\log 2 - \log 2 = \log 2$. Sonlar: $x = 20$: $12{,}127 &gt; 9{,}481$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="392">Bundan $x \geqslant 4$ da quyidagi tengsizlik kelib chiqadi: $$(9)\quad T(x) - 2T\left(\frac{x}{2}\right) &gt; x\log 2 - 2\log x\quad (x \geqslant 4).$$</summary>
+      <div class="sent-body">
+        <p>O‘ng tomonlarni taqqoslaymiz: $(x - 2)\log 2 - \log x \geqslant x\log 2 - 2\log x \iff \log x \geqslant 2\log 2 \iff x \geqslant 4$. Shuning uchun $x \geqslant 4$ da oldingi tengsizlikdan (9) kelib chiqadi. (9) baho biroz qo‘polroq, lekin qulayroq: unda qavs ichida «$-2$» yo‘q. Sonlar: $x = 10$: $5{,}529 &gt; 2{,}326$; $x = 100$: $66{,}78 &gt; 60{,}10$.</p>
+        <p>Kichik paragraf yakuni: $x \geqslant 4$ da</p>
+        <div class="eq nonum plain">$$x\log 2 - 2\log x &lt; T(x) - 2T\left(\tfrac{x}{2}\right) &lt; x\log 2 + \log x,$$</div>
+        <p>ya’ni $T(x) - 2T(x/2) = x\log 2 + O(\log x)$ — juda aniq baho.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="chebyshev">
+  <h2>Chebishev tengsizliklari</h2>
+  <div class="reader">
+    <p class="reader-h">Chebishev tengsizliklari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="392">Yuqorida ((8) tengsizlikka qarang) ushbu tengsizlik hosil qilingan: $$(1)\quad T(x) - 2T\left(\frac{x}{2}\right) &lt; x\log 2 + \log x$$ va quyidagi tenglik isbotlangan edi: $$(2)\quad T(x) = \sum_{m \leqslant x} \Lambda(m)\left[\frac{x}{m}\right].$$</summary>
+      <div class="sent-body">
+        <p>Vositalarning yangi raqamlashdagi ro‘yxati: (1) — oldingi kichik paragrafning (8) tengsizligi (<a href="#s28">№&nbsp;28</a>), $x \geqslant 2$ da to‘g‘ri; (2) — 5.1-tasdiq (<a href="#s19">№&nbsp;19</a>). Bundan keyin (1) $\pi(x)$ ning yuqori bahosini, (9) esa quyi bahosini beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="392">Agar $\frac{x}{2} &lt; m \leqslant x$ bo‘lsa, $2m &gt; x$.</summary>
+      <div class="sent-body">
+        <p>$\dfrac{x}{2} &lt; m$ ni $2$ ga ko‘paytiramiz. Misol: $x = 20$, $m = 13$: $26 &gt; 20$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="392">Shuning uchun $\left[\frac{x}{m}\right] = 1$ tenglikdan $\left[\frac{x}{2m}\right] = 0$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$\dfrac{x}{2} &lt; m \leqslant x$ da: $1 \leqslant \dfrac{x}{m} &lt; 2$, ya’ni $\left[\dfrac{x}{m}\right] = 1$, va $0 &lt; \dfrac{x}{2m} &lt; 1$, ya’ni $\left[\dfrac{x}{2m}\right] = 0$. Shunday qilib, «katta» $m$ lar uchun $\left[\dfrac{x}{m}\right] - 2\left[\dfrac{x}{2m}\right]$ ayirma $1$ ga teng. Misol: $x = 20$, $m = 13$: $\left[\frac{20}{13}\right] = 1$, $\left[\frac{20}{26}\right] = 0$.</p>
+        <p>Kitob buni «$[x/m] = 1$ dan $[x/(2m)] = 0$ kelib chiqadi» deb ifodalaydi; aslida ikkalasi ham $\dfrac{x}{2} &lt; m \leqslant x$ shartdan kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="392">Bundan va (2) dan quyidagiga egamiz: $$(3)\quad T(x) - 2T\left(\frac{x}{2}\right) = \sum_{m \leqslant x} \Lambda(m)\left(\left[\frac{x}{m}\right] - 2\left[\frac{x}{2m}\right]\right) \geqslant \sum_{\frac{x}{2} &lt; m \leqslant x} \Lambda(m) \geqslant \sum_{\frac{x}{2} &lt; p \leqslant x} \log p \geqslant \log\left(\frac{x}{2}\right)\left[\pi(x) - \pi\left(\frac{x}{2}\right)\right].$$</summary>
+      <div class="sent-body">
+        <p>To‘rtta bo‘g‘in.</p>
+        <ol>
+          <li><b>Tenglik.</b> (2) ga ko‘ra $T(x) = \sum_{m \leqslant x}\Lambda(m)\left[\frac{x}{m}\right]$ va $T\left(\frac{x}{2}\right) = \sum_{m \leqslant x/2}\Lambda(m)\left[\frac{x}{2m}\right]$; ikkinchi yig‘indida $x$ gacha yig‘ish mumkin, chunki $m &gt; \frac{x}{2}$ da $\left[\frac{x}{2m}\right] = 0$ (<a href="#s33">№&nbsp;33</a>).</li>
+          <li><b>Birinchi «$\geqslant$».</b> Asosiy fakt: istalgan $y \geqslant 0$ uchun $[y] - 2\left[\frac{y}{2}\right] \in \{0, 1\}$ (bu $[y]$ ni $2$ ga bo‘lishdagi qoldiq). Demak, barcha qo‘shiluvchilar nomanfiy ($\Lambda \geqslant 0$) va yig‘indi ko‘paytuvchi $1$ ga teng bo‘lgan $\frac{x}{2} &lt; m \leqslant x$ lar bo‘yicha yig‘indidan kichik emas.</li>
+          <li><b>Ikkinchi «$\geqslant$».</b> $m \in \left(\frac{x}{2}, x\right]$ lar orasidan faqat tub $m = p$ larni qoldiramiz ($\Lambda(p) = \log p$); tashlab yuborilgan $p^k$, $k \geqslant 2$ darajalar nomanfiy hissa beradi.</li>
+          <li><b>Uchinchi «$\geqslant$».</b> Har bir $p &gt; \frac{x}{2}$, shuning uchun $\log p &gt; \log\frac{x}{2}$; $\left(\frac{x}{2}, x\right]$ dagi tub sonlar roppa-rosa $\pi(x) - \pi\left(\frac{x}{2}\right)$ ta.</li>
+        </ol>
+        <p>Sonlar ($x = 20$): $12{,}127 \geqslant \Lambda(11) + \Lambda(13) + \Lambda(16) + \Lambda(17) + \Lambda(19) \approx 11{,}43 \geqslant \log(11 \cdot 13 \cdot 17 \cdot 19) \approx 10{,}74 \geqslant \log 10 \cdot 4 \approx 9{,}21$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula ikkinchi satrga ko‘chirilgan, «$\geqslant$» belgisi birinchi satr oxirida va ikkinchisining boshida takrorlangan; iqtibosda belgi bir marta berilgan. Oxiridagi $\left[\pi(x) - \pi\left(\frac{x}{2}\right)\right]$ kvadrat qavslar — butun qism emas, oddiy guruhlash qavslari (butun sonlar ayirmasi shusiz ham butun).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="392">(2) va (3) ga ko‘ra $$(4)\quad \left(\pi(x) - \pi\left(\frac{x}{2}\right)\right)\log\frac{x}{2} &lt; x\log 2 + \log x.$$</summary>
+      <div class="sent-body">
+        <p>Zanjir: (4) ning chap tomoni (3) ga ko‘ra $\leqslant T(x) - 2T\left(\frac{x}{2}\right)$, bu esa (1) ga ko‘ra $&lt; x\log 2 + \log x$. Ma’nosi: $\left(\frac{x}{2}, x\right]$ oraliqda tub sonlar $\dfrac{x\log 2 + \log x}{\log(x/2)}$ dan kam — tartibi $\dfrac{x}{\log x}$. Sonlar: $x = 20$: $4 \cdot \log 10 \approx 9{,}21 &lt; 16{,}86$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(2) va (3) ga ko‘ra» deb bosilgan, «(1) va (3) ga ko‘ra» bo‘lishi kerak: (4) ning o‘ng tomoni — (1) tengsizlikning o‘ng tomoni, (2) tenglik esa allaqachon (3) ichida ishlatilgan.</p>
+        </div>
+        <p>$2 \leqslant x &lt; 4$ da $\log\frac{x}{2} &lt; \log 2$ va $\pi(x) - \pi\left(\frac{x}{2}\right) \leqslant 2$, shuning uchun (4) u yerda ham to‘g‘ri; $x &lt; 2$ da chap tomon $0$ ga teng ($\pi(x) = 0$), o‘ng tomon esa $x \geqslant 1$ da musbat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="392">Bu tengsizlikdan $x$ ni ketma-ket $\frac{x}{2}$, $\frac{x}{4}$, $\frac{x}{8}$, $\ldots$ bilan almashtirib, bir qator tengsizliklarni keltirib chiqaramiz: $$(4')\quad \left(\pi\left(\frac{x}{2}\right) - \pi\left(\frac{x}{4}\right)\right)\log\frac{x}{4} &lt; \frac{x}{2}\log 2 + \log\frac{x}{2},$$ $$(4'')\quad \left(\pi\left(\frac{x}{4}\right) - \pi\left(\frac{x}{8}\right)\right)\log\frac{x}{8} &lt; \frac{x}{4}\log 2 + \log\frac{x}{4}.$$ $$.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.\;\;.$$</summary>
+      <div class="sent-body">
+        <p>(4) tengsizlik istalgan $x \geqslant 2$ uchun to‘g‘ri, shuning uchun uni $\frac{x}{2}$ ga (agar $\frac{x}{2} \geqslant 2$ bo‘lsa), $\frac{x}{4}$ ga va hokazo qo‘llash mumkin. $x \to \frac{x}{2^k}$ o‘rniga qo‘yish quyidagini beradi:</p>
+        <div class="eq nonum plain">$$\left(\pi\left(\tfrac{x}{2^k}\right) - \pi\left(\tfrac{x}{2^{k+1}}\right)\right)\log\tfrac{x}{2^{k+1}} &lt; \tfrac{x}{2^k}\log 2 + \log\tfrac{x}{2^k},\qquad k = 0, 1, 2, \ldots$$</div>
+        <p>$\frac{x}{2^k} \geqslant 2$ bo‘lgan $k$ larni olamiz; ular $K = [\log_2 x]$ ta ($k = 0, \ldots, K - 1$). Keyingi $k = K$ da endi $\frac{x}{2^K} &lt; 2$ va $\pi\left(\frac{x}{2^K}\right) = 0$ — qator uziladi. Misol: $x = 100$, $K = 6$: $100, 50, 25, 12{,}5, 6{,}25, 3{,}125$ qo‘yiladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobdagi nuqtalar satri — $(4''')$, … tengsizliklar uchun «va hokazo» belgisi; unda $23$ ta nuqta bor (skan bo‘yicha sanalgan), iqtibosda ham shuncha.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="393">(4), (4′), (4″), $\ldots$ tengsizliklarning chap tomonlarini qo‘shib, quyidagini hosil qilamiz: $$\pi(x)\log\frac{x}{2} - \pi\left(\frac{x}{2}\right)\left(\log\frac{x}{2} - \log\frac{x}{4}\right) - \pi\left(\frac{x}{4}\right)\left(\log\frac{x}{4} - \log\frac{x}{8}\right) - \ldots = \pi(x)\log x - \left(\pi(x) + \pi\left(\frac{x}{2}\right) + \pi\left(\frac{x}{4}\right) + \ldots\right)\log 2 &gt; \pi(x)\log x - \left(x + \frac{x}{2} + \frac{x}{4} + \ldots\right)\log 2 = \pi(x)\log x - 2x\log 2.$$</summary>
+      <div class="sent-body">
+        <ol>
+          <li><b>Qayta guruhlash (Abel bo‘yicha yig‘ish).</b> $\sum_k \left(\pi\left(\frac{x}{2^k}\right) - \pi\left(\frac{x}{2^{k+1}}\right)\right)\log\frac{x}{2^{k+1}}$ yig‘indi: har bir $\pi\left(\frac{x}{2^k}\right)$ oldidagi koeffitsiyentlarni yig‘amiz. $\pi(x)$ oldida — $\log\frac{x}{2}$; $k \geqslant 1$ bo‘lgan $\pi\left(\frac{x}{2^k}\right)$ oldida — $\log\frac{x}{2^{k+1}} - \log\frac{x}{2^k} = -\log 2$. Kitob bu koeffitsiyentni $-\left(\log\frac{x}{2^k} - \log\frac{x}{2^{k+1}}\right)$ ko‘rinishida yozadi.</li>
+          <li><b>Birinchi «$=$».</b> $\pi(x)\log\frac{x}{2} = \pi(x)\log x - \pi(x)\log 2$; qolgan hadlar bilan birga — $\pi(x)\log x - (\pi(x) + \pi(x/2) + \ldots)\log 2$.</li>
+          <li><b>«$&gt;$».</b> Barcha $y &gt; 0$ uchun $\pi(y) &lt; y$ ($\leqslant y$ tub sonlar $\leqslant y$ natural sonlardan kam — hech bo‘lmaganda $1$ tub bo‘lmagani uchun). Har bir had kattarog‘i bilan almashtirilganda qavsdagi yig‘indi ortadi, u ayirilgani uchun esa butun ifoda kamayadi.</li>
+          <li><b>Oxirgi «$=$».</b> Geometrik progressiya: $x\left(1 + \frac12 + \frac14 + \ldots\right) = 2x$. Yig‘indi aslida chekli ($K$ ta had) va $2x$ dan kichik, shuning uchun tengsizlik faqat kuchayadi.</li>
+        </ol>
+        <p>$x = 100$ da tekshirish: oltita tengsizlik chap tomonlarining yig‘indisi $74{,}23$ ga teng, $\pi(100)\log 100 - 200\log 2 \approx -23{,}50$ — baho to‘g‘ri (va kichik $x$ larda juda qo‘pol).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula besh satrni egallaydi; ko‘chirish joylaridagi «$-$», «$=$», «$&gt;$», «$=$» belgilari satr oxirida va keyingisining boshida takrorlangan. Iqtibosda har bir belgi bir marta berilgan, formula — bitta satrda. Kitob matnida $(4'')$ dan keyingi ko‘p nuqta — «…» (iqtibosda $\ldots$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="393">(4), (4′), (4″), $\ldots$ tengsizliklar o‘ng tomonlarining yig‘indisi $2x\log 2 + \log x \cdot \log_2 x$ dan kichik bo‘ladi, chunki tengsizliklar soni $\log_2\boldsymbol{x}$ dan oshmaydi.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ikkinchi logarifmda («$\log_2\boldsymbol{x}$ dan oshmaydi») $\boldsymbol{x}$ harfi yarim qalin bosilgan, shu jumlaning yuqorirog‘idagi $\log_2 x$ dan farqli; ma’nosi o‘sha — $\log_2 x$. Iqtibosda bosilganidek qoldirilgan. Qalinligi skan bo‘yicha solishtirilgan: bu $x$ ning asosiy chizig‘i shu betdagi oddiy $x$ larnikidan sezilarli yo‘g‘onroq — 2-mashqdagi (<a href="#s78">№&nbsp;78</a>) yarim qalin $\boldsymbol{x}$ niki kabi. $2$ indeks va $x$ dan keyingi nuqta — oddiy: yuzasi va chizig‘ining qalinligi bo‘yicha ular <a href="#s39">№&nbsp;39</a> dagi alohida satrdagi formulaning $2$ indeksi va shu betdagi odatdagi nuqtalar bilan bir xil.</p>
+        </div>
+        <p>O‘ng tomonlar yig‘indisi: $\sum_{k=0}^{K-1}\left(\frac{x}{2^k}\log 2 + \log\frac{x}{2^k}\right)$. Birinchi qo‘shiluvchilar $x\log 2\left(1 + \frac12 + \ldots\right) &lt; 2x\log 2$ ni beradi; ikkinchilarining har biri $\log x$ dan katta emas, ular $K = [\log_2 x] \leqslant \log_2 x$ ta, shuning uchun birgalikda $\leqslant \log x \cdot \log_2 x$. $x = 100$ da tekshirish: $153{,}70 &lt; 200\log 2 + \log 100 \cdot \log_2 100 \approx 169{,}23$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="393">Shunday qilib, quyidagi tengsizlikka kelamiz: $$\pi(x)\log x - 2x\log 2 &lt; 2x\log 2 + \log x \cdot \log_2 x,$$ bundan $$\pi(x) &lt; 4\log 2\,\frac{x}{\log x} + \log_2 x.$$</summary>
+      <div class="sent-body">
+        <p>Chap tomon $\leqslant$ chap tomonlar yig‘indisi (<a href="#s37">№&nbsp;37</a>), u $&lt;$ o‘ng tomonlar yig‘indisi ((4), (4′), … bo‘yicha hadma-had), bu yig‘indi esa $&lt; 2x\log 2 + \log x\cdot\log_2 x$ (<a href="#s38">№&nbsp;38</a>). $2x\log 2$ ni o‘ngga o‘tkazamiz va $\log x &gt; 0$ ga bo‘lamiz: $\pi(x) &lt; \dfrac{4x\log 2}{\log x} + \log_2 x$. Bu — (2) dagi <b>yuqori chegara</b>.</p>
+        <p>Sonlar: $x = 1000$: $\pi(1000) = 168 &lt; 401{,}4 + 9{,}97 = 411{,}3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="393">Bunda topilgan tengsizlik istalgan $x \geqslant 2$ uchun o‘rinli.</summary>
+      <div class="sent-body">
+        <p>Foydalanilgan barcha faktlar — (1) (ya’ni (8)), (3), (4) — $x \geqslant 2$ da to‘g‘ri, (4′), (4″), … qatorda esa faqat $\frac{x}{2^k} \geqslant 2$ bo‘lgan almashtirishlar olinadi. Demak, yuqori baho «yetarlicha katta» shartisiz barcha $x \geqslant 2$ da to‘g‘ri. $200\,000$ gacha bo‘lgan $x = 2; 2{,}25; \ldots$ to‘rda hisoblash buni tasdiqlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="393">Yuqorida quyidagi tengsizlik isbotlangan edi: $$T(x) - 2T\left(\frac{x}{2}\right) &gt; x\log 2 - 2\log x.$$</summary>
+      <div class="sent-body">
+        <p>Bu — «$T(x)$ funksiya uchun tengsizliklar» kichik paragrafining (9) tengsizligi (<a href="#s30">№&nbsp;30</a>), $x \geqslant 4$ da to‘g‘ri; kitob bu yerda $x \geqslant 4$ shartni takrorlamaydi. Endi (9) dan $\pi(x)$ uchun quyi chegarani olish uchun $T(x) - 2T(x/2)$ ning $\pi(x)$ orqali <em>yuqoridan</em> bahosi kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="393">Bundan tashqari, $T(x) - 2T\left(\frac{x}{2}\right) = \sum\limits_{m \leqslant x} \Lambda(m)\left(\left[\frac{x}{m}\right] - \left[\frac{x}{2m}\right]\right)$ bo‘lgani uchun quyidagiga egamiz: $$T(x) - 2T\left(\frac{x}{2}\right) \leqslant \sum_{m \leqslant x} \Lambda(m) = \sum_{p \leqslant x}\left[\frac{\log x}{\log p}\right]\log p \leqslant \sum_{p \leqslant x}\frac{\log x}{\log p}\log p \leqslant \pi(x)\log x.$$</summary>
+      <div class="sent-body">
+        <ol>
+          <li><b>Shartdagi tenglik</b> — bu (3) (<a href="#s34">№&nbsp;34</a>), lekin $2$ koeffitsiyent tushib qolgan (izohga qarang).</li>
+          <li><b>«$\leqslant \sum \Lambda(m)$».</b> Ko‘paytuvchi $\left[\frac{x}{m}\right] - 2\left[\frac{x}{2m}\right] \in \{0, 1\}$, ya’ni $\leqslant 1$, va $\Lambda(m) \geqslant 0$.</li>
+          <li><b>«$= \sum_p [\log x/\log p]\log p$».</b> $\sum_{m \leqslant x}\Lambda(m)$ — tub sonlarning $p^k \leqslant x$ darajalari bo‘yicha yig‘indi, har biri $\log p$ ni beradi. Berilgan $p$ uchun $p^k \leqslant x$ shart $k \leqslant \frac{\log x}{\log p}$ ga teng kuchli, bunday $k \geqslant 1$ lar roppa-rosa $\left[\frac{\log x}{\log p}\right]$ ta.</li>
+          <li><b>So‘ng</b> $[y] \leqslant y$ va $\frac{\log x}{\log p}\log p = \log x$; qo‘shiluvchilar $\pi(x)$ ta — $\pi(x)\log x$ ni hosil qilamiz (oxirgi belgi aslida tenglik).</li>
+        </ol>
+        <p>Sonlar ($x = 100$): $T(100) - 2T(50) \approx 66{,}78 \leqslant \psi(100) = \log\operatorname{EKUK}(1, \ldots, 100) \approx 94{,}05 \leqslant \pi(100)\log 100 \approx 115{,}13$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$\left[\frac{x}{m}\right] - \left[\frac{x}{2m}\right]$ deb bosilgan, (3) dagidek $\left[\frac{x}{m}\right] - 2\left[\frac{x}{2m}\right]$ bo‘lishi kerak. Bosilgan ayirma bilan tenglik noto‘g‘ri: $x = 10$ da $\sum_{m \leqslant 10}\Lambda(m)\left(\left[\frac{10}{m}\right] - \left[\frac{10}{2m}\right]\right) \ne T(10) - 2T(5) = \log 252$ (chap tomon $T(10) - T(5)$ ga teng).</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Birinchi yig‘indining «$m \leqslant x$» indeksida $x$ harfi faqat yarmigacha bosilgan («t» ga o‘xshash o‘ng qismi ko‘rinadi); $x$ tiklangan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Shartdagi formula «$=$» belgisida ko‘chirilgan, belgi satr oxirida va keyingisining boshida takrorlangan; alohida satrdagi formula esa «$\leqslant$» belgisida ko‘chirilgan. Iqtibosda har bir belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="393">Shunday qilib, $x\log 2 - 2\log x &lt; \pi(x)\log x$.</summary>
+      <div class="sent-body">
+        <p>(9) ni oldingi zanjir bilan ulaymiz: $x\log 2 - 2\log x &lt; T(x) - 2T(x/2) \leqslant \pi(x)\log x$. $x \geqslant 4$ da ((9) isbotlangan joyda) to‘g‘ri. Sonlar: $x = 100$: $60{,}10 &lt; 115{,}13$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="393">Demak, istalgan $\boldsymbol{x} \geqslant 2$ uchun $$\log 2\,\frac{x}{\log x} - 2 &lt; \pi(x),$$ ya’ni $\pi(x)$ uchun kerakli ko‘rinishdagi quyi chegara hosil qilindi.</summary>
+      <div class="sent-body">
+        <p>Oldingi tengsizlikni $\log x &gt; 0$ ga bo‘lamiz: $\pi(x) &gt; \dfrac{x\log 2}{\log x} - 2$. Bu — (2) dagi <b>quyi chegara</b>.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Oldingi tengsizlik (9) dan, ya’ni $x \geqslant 4$ da keltirib chiqarilgan, bu yerda esa «istalgan $x \geqslant 2$ uchun» deyilgan. $2 \leqslant x &lt; 4$ holi alohida tekshiriladi: $\pi(x) \geqslant 1$, $[2, 4]$ da esa $\dfrac{x}{\log_2 x} - 2 \leqslant 0$ ($\dfrac{x}{\log_2 x} = \dfrac{x\ln 2}{\ln x}$ funksiya $x = 2$ da ham, $x = 4$ da ham $2$ ga teng; uning hosilasi $\dfrac{\ln 2\,(\ln x - 1)}{(\ln x)^2}$ ishorasini $x = e \approx 2{,}718$ nuqtada o‘zgartiradi, u yerda minimum $e\ln 2 \approx 1{,}884$ ga erishiladi; shuning uchun $[2, 4]$ da funksiya $2$ dan katta emas). Demak, tasdiq to‘g‘ri, lekin kitob bu holni tushirib qoldiradi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«Istalgan $\boldsymbol{x} \geqslant 2$ uchun» da $\boldsymbol{x}$ harfi yarim qalin bosilgan (bu o‘sha $x$ o‘zgaruvchi). Iqtibosda bosilganidek qoldirilgan. Qalinligi skan bo‘yicha solishtirilgan: bu $x$ ning asosiy chizig‘i va yuzasi shu betdagi oddiy $x$ larnikidan sezilarli katta — 2-mashqdagi (<a href="#s78">№&nbsp;78</a>) yarim qalin $\boldsymbol{x}$ niki kabi. Uning yonidagi $\geqslant$ va $2$ belgilar oddiy — <a href="#s40">№&nbsp;40</a> dagi «$x \geqslant 2$» dagi kabi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="393">Shunday qilib, quyidagi teorema isbotlandi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: yuqori chegara (<a href="#s39">№&nbsp;39</a>–40) va quyi chegara (<a href="#s44">№&nbsp;44</a>) birgalikda paragraf boshida e’lon qilingan (2) tasdiqning o‘zidir (<a href="#s9">№&nbsp;9</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394" data-role="5.2-teorema">5.2-TEOREMA. <em>Barcha $x \geqslant 2$ lar uchun quyidagiga egamiz:</em> $$\log 2\,\frac{x}{\log x} - 2 &lt; \pi(x) &lt; 4\log 2\,\frac{x}{\log x} + \log_2(x).$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Chebishevning oshkor tengsizliklari: barcha $x \geqslant 2$ da $\dfrac{x}{\log_2 x} - 2 &lt; \pi(x) &lt; \dfrac{4x}{\log_2 x} + \log_2 x$. Ikkala chegaraning tartibi — $\dfrac{x}{\log x}$, yuqorisining quyisiga nisbati $4$ ga intiladi.</p>
+        <div class="env example" data-name="sonlarda">
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th>$x$</th><th>quyi chegara</th><th>$\pi(x)$</th><th>yuqori chegara</th></tr></thead>
+            <tbody>
+              <tr><td>$10$</td><td>$1{,}01$</td><td>$4$</td><td>$15{,}36$</td></tr>
+              <tr><td>$100$</td><td>$13{,}05$</td><td>$25$</td><td>$66{,}85$</td></tr>
+              <tr><td>$1000$</td><td>$98{,}34$</td><td>$168$</td><td>$411{,}34$</td></tr>
+              <tr><td>$10\,000$</td><td>$750{,}57$</td><td>$1229$</td><td>$3023{,}59$</td></tr>
+              <tr><td>$100\,000$</td><td>$6018{,}60$</td><td>$9592$</td><td>$24\,099{,}01$</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="env example" data-name="hayotdan">
+          <p>Nechta besh xonali tub son bor? Ular $\pi(99\,999) - \pi(9999)$ ta. Teoremaga ko‘ra $\pi(99\,999) &gt; 6018{,}5$ ($x = 99\,999$ dagi quyi chegara) va $\pi(9999) \leqslant \pi(10\,000) &lt; 3023{,}6$, demak, besh xonali tub sonlar $2994{,}9$ dan ko‘p, ya’ni kamida $2995$ ta. Aslida $9592 - 1229 = 8363$: $90\,000$ ta besh xonali sondan taxminan har o‘n birinchisi tub.</p>
+        </div>
+        <div class="env example" data-name="dasturlashdan">
+          <p>Tub son generatsiyasi: $N$ atrofidagi tasodifiy toq sonlar Miller — Rabin testi bilan tekshiriladi. Teoremaning quyi bahosiga ko‘ra $\leqslant N$ sonlar orasida kamida $\approx N/\log_2 N$ ta tub son bor, shuning uchun urinishlarning o‘rtacha soni tartibi $\log N$ bo‘lgan miqdor bilan chegaralangan — algoritm son uzunligi bo‘yicha polinomial.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: $x \geqslant 2$ shartisiz">
+          <p>$x = 1{,}5$ da: $\pi(x) = 0$, quyi chegara esa $\dfrac{1{,}5}{\log_2 1{,}5} - 2 \approx 0{,}564 &gt; 0$ — tengsizlik noto‘g‘ri. $x \geqslant 2$ shart muhim.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Teoremada qavslar bilan $\log_2(x)$ bosilgan, (2) da va <a href="#s39">№&nbsp;39</a> da esa — $\log_2 x$; ma’nosi bir xil.</p>
+        </div>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="394">P. L. Chebishev 1850-yilda aniqroq tengsizliklarni isbotladi.</summary>
+      <div class="sent-body">
+        <p>«Aniqroq» — bir-biriga ancha yaqin o‘zgarmaslar bilan: yuqorisining quyisiga nisbati $4$ o‘rniga taxminan $1{,}2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394">U yetarlicha katta $x$ lar uchun quyidagi tengsizliklar bajarilishini isbotladi: $$(0{,}92\ldots)\,\frac{x}{\log x} &lt; \pi(x) \leqslant (1{,}105\ldots)\,\frac{x}{\log x}.$$</summary>
+      <div class="sent-body">
+        <p>Chebishev o‘zgarmaslari: $0{,}92129\ldots$ va $1{,}10555\ldots$ (kitobdagi ko‘p nuqta — «va keyingi raqamlar»). «Yetarlicha katta $x$ lar uchun» sharti bu yerda muhim: hisoblash bo‘yicha $\pi(x)\log x/x$ nisbat $x = 113$ da $1{,}255$ ga teng — $1{,}105$ dan katta; $x = 1000$ da — $1{,}161$, $x = 10^5$ da — $1{,}104$ — endi yuqori o‘zgarmasdan past.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Chap tengsizlik qat’iy ($&lt;$), o‘ngi qat’iy emas ($\leqslant$) — kitobdagidek; asimptotik baho uchun farqi ahamiyatsiz.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394">Bu tengsizliklarni isbotlashda Chebishev $T(x) - 2T\left(\frac{x}{2}\right)$ o‘rniga murakkabroq ifodani qaragan: $$T(x) - T\left(\frac{x}{2}\right) - T\left(\frac{x}{3}\right) - T\left(\frac{x}{5}\right) + T\left(\frac{x}{30}\right).$$</summary>
+      <div class="sent-body">
+        <p>G‘oya <a href="#s34">№&nbsp;34</a> dagining o‘zi: 5.1-tasdiqqa ko‘ra bu ifoda $\sum_{m \leqslant x}\Lambda(m)\,f\!\left(\frac{x}{m}\right)$ ga teng, bu yerda $f(y) = [y] - \left[\frac{y}{2}\right] - \left[\frac{y}{3}\right] - \left[\frac{y}{5}\right] + \left[\frac{y}{30}\right]$. $f$ funksiya $30$ davrli davriy va faqat $0$ va $1$ qiymatlarni qabul qiladi ($y$ ni bitta davrda birma-bir ko‘rib chiqib tekshirilgan) — bu «$[y] - 2[y/2] \in \{0, 1\}$» faktining o‘rnini bosadi. Boshqa tomondan, Stirling formulasiga ko‘ra $T(y) = y\log y - y + O(\log y)$, va $1 - \frac12 - \frac13 - \frac15 + \frac1{30} = 0$ bo‘lgani uchun $x\log x$ va $x$ hadlar qisqarib ketadi hamda ifoda $Ax + O(\log x)$ ga teng bo‘ladi, bunda $A = \frac{\log 2}{2} + \frac{\log 3}{3} + \frac{\log 5}{5} - \frac{\log 30}{30} \approx 0{,}92129$ — $0{,}92\ldots$ soni shundan. Yuqori o‘zgarmas: $1{,}105\ldots = \frac{6}{5}A$. Bizda ($T(x) - 2T(x/2)$ bilan) shu rolni $A = \log 2 \approx 0{,}693$ bajaradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394">1851-yilda Chebishev $\pi(x)$ va $\frac{x}{\log x}$ orasidagi bog‘lanish haqidagi taxminni asosladi: $$\varliminf \frac{\pi(x)}{x/\log x} \leqslant 1 \leqslant \varlimsup \frac{\pi(x)}{x/\log x},$$ shunday qilib, agar $\frac{\pi(x)}{x/\log x}$ nisbatning limiti mavjud bo‘lsa, u 1 ga teng bo‘lishi shart.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> $\varliminf$ (quyi limit) — nisbat qiymatlarining $x \to \infty$ dagi eng kichik limit nuqtasi, $\varlimsup$ (yuqori limit) — eng kattasi. Tengsizlik aytadiki: nisbat cheksiz ko‘p marta $\leqslant 1 + \varepsilon$ va cheksiz ko‘p marta $\geqslant 1 - \varepsilon$ bo‘ladi. Agar limit mavjud bo‘lsa, quyi va yuqori limitlar u bilan ustma-ust tushadi va u $1$ bilan $1$ orasida qisiladi, ya’ni $1$ ga teng.</p>
+        <p>Muhimi: Chebishev limitning mavjudligini <em>isbotlamagan</em> — faqat u qanday bo‘lishi shartligini isbotlagan. Bu ma’lumotlar tahlilidagidek: yaqinlashishni isbotlamasdan turib, «agar metrika yaqinlashsa, falon qiymatga yaqinlashadi» deb isbotlash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394">Sonlar nazariyasidagi markaziy natija — tub sonlar taqsimlanishining asimptotik qonunidir; uni birinchi bo‘lib 1896-yilda Adamar va Valle-Pussen isbotlagan.</summary>
+      <div class="sent-body">
+        <p>Jak Adamar va Sharl-Jan de la Valle-Pussen qonunni bir-biridan mustaqil ravishda, kompleks analiz (Rimanning dzeta-funksiyasi) yordamida isbotlagan. Elementar isbotni (kompleks sonlarsiz) faqat 1948–1949-yillarda A. Selberg va P. Erdyosh topgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394" data-role="Teorema">Bu qonunga ko‘ra $x$ <em>cheksiz o‘sganda</em> $\pi(x) : \frac{x}{\log x}$ <em>nisbat</em> 1 <em>ga intiladi</em>, ya’ni $$\lim_{x \to \infty} \frac{\pi(x)\log x}{x} = 1.$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> «$\pi(x) : \dfrac{x}{\log x}$ nisbat» — $\dfrac{\pi(x)\log x}{x}$ ning o‘zi; «1 ga intiladi» — istalgan $\varepsilon &gt; 0$ uchun shunday $x_0$ topiladiki, undan boshlab $\left|\dfrac{\pi(x)\log x}{x} - 1\right| &lt; \varepsilon$. Qisqacha: $\pi(x) \sim \dfrac{x}{\log x}$ (asimptotik tenglik). Natija: $n$-tub son uchun $p_n \sim n\log n$.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>Nisbat: $1{,}151$ ($x = 100$), $1{,}161$ ($10^3$), $1{,}132$ ($10^4$), $1{,}104$ ($10^5$), taxminan $1{,}084$ ($10^6$) — $1$ ga qarab kamayadi, lekin sekin. Integral logarifm $\mathrm{li}(x) = \int_2^x\frac{dt}{\log t}$ ancha yaxshi yaqinlashtiradi: $\mathrm{li}(10^5) \approx 9629$, bunda $\pi(10^5) = 9592$.</p>
+        </div>
+        <div class="env example" data-name="hayotdan">
+          <p>$x$ atrofida tub sonlarning «zichligi» taxminan $\dfrac{1}{\log x}$ ga teng: million atrofidagi sonlar orasida ($\log 10^6 \approx 13{,}8$) taxminan har o‘n to‘rtinchisi, milliard atrofida — har yigirma birinchisi tub.</p>
+        </div>
+        <div class="env example" data-name="dasturlashdan">
+          <p>$10^9$ gacha bo‘lgan barcha tub sonlar ro‘yxati qancha xotira egallaydi? Taxminan $\dfrac{10^9}{\ln 10^9} \approx 48$ mln son (aslida $50\,847\,534$ ta) — har biri $4$ baytdan, taxminan $200$ MB; bitli g‘alvirni saqlash yaxshiroq ekani oldindan ma’lum.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: $\sim$ «ayirma kichik» degani emas">
+          <p>$\pi(x) \sim \dfrac{x}{\log x}$ dan $\pi(x) - \dfrac{x}{\log x} \to 0$ kelib chiqmaydi: $x = 10^5$ da ayirma $9592 - 8686 = 906$ va u cheksiz o‘sadi. $1$ ga faqat <em>nisbat</em> intiladi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="progressions">
+  <h2>Arifmetik progressiyalardagi tub sonlar</h2>
+  <div class="reader">
+    <p class="reader-h">Arifmetik progressiyalardagi tub sonlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394">Umumiyroq teorema — Dirixle teoremasining xususiy hollari bo‘lgan uchta teoremani (5.3 — 5.5) qaraymiz.</summary>
+      <div class="sent-body">
+        <p>E’lon. $a, a + m, a + 2m, \ldots$ arifmetik progressiya — $m$ ga bo‘lganda $a$ qoldiq beradigan sonlar. Savol: unda nechta tub son bor? Agar $\operatorname{EKUB}(a, m) = d &gt; 1$ bo‘lsa, barcha hadlar $d$ ga bo‘linadi va ko‘pi bilan bitta had tub bo‘lishi mumkin ($a = d$ bo‘lganda $a$). Dirixle teoremasi (<a href="#s76">№&nbsp;76</a>) tasdiqlaydi: $\operatorname{EKUB}(a, m) = 1$ bo‘lganda tub sonlar cheksiz ko‘p. Umumiy isbot analizni talab qiladi (Dirixle L-funksiyalari, 1837), $4n + 3$, $6n + 5$, $4n + 1$ xususiy hollari esa elementar, «Yevklid uslubida» isbotlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394" data-role="5.3-teorema">5.3-TEOREMA. <em>Ushbu</em> $4n + 3$ $(n = 0, 1, \ldots)$ <em>arifmetik ketma-ketlik cheksiz ko‘p tub sonni o‘z ichiga oladi.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> $3$, $7$, $11$, $15$, $19$, $23$, $27$, $31$, $\ldots$ ketma-ketlik — $4$ ga bo‘lganda $3$ qoldiq beradigan sonlar. Ular orasidagi tub sonlar: $3$, $7$, $11$, $19$, $23$, $31$, $43$, $47$, $\ldots$ Teorema: bu ro‘yxat tugamaydi.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><b>Sonlarda:</b> $100$ gacha $4n + 3$ ko‘rinishidagi tub sonlar — $13$ ta ($3$, $7$, $11$, $19$, $23$, $31$, $43$, $47$, $59$, $67$, $71$, $79$, $83$), $4n + 1$ ko‘rinishidagilar — $11$ ta (hisoblab tekshirilgan). <b>Hayotdan:</b> to‘rtta bo‘linmali siferblatda (yil fasllari) $2$ dan boshqa tub sonlar faqat «bahor»ga ($1$) va «kuz»ga ($3$) tushadi, ikki bo‘linmaning har biriga esa — cheksiz ko‘p marta. <b>Dasturlashdan:</b> $p \equiv 3 \pmod 4$ tub sonlar kriptografiyada qulay — bunday $p$ modul bo‘yicha kvadrat ildiz bitta $a^{(p+1)/4} \bmod p$ formula bilan hisoblanadi (<code>pow(a, (p + 1)//4, p)</code>); shuning uchun bunday tub sonlar cheksiz ko‘p ekani muhim.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: har qanday progressiya emas">
+          <p>$4n + 2$ progressiyada ($2, 6, 10, \ldots$) faqat bitta tub son bor — $2$: barcha hadlar juft. O‘zaro tublik sharti $(3, 4) = 1$ muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394" data-role="5.3-teoremaning isboti"><span class="sp">Isbot</span>. $M = 4n! - 1$ tenglik bilan aniqlanadigan $M$ sonni qaraymiz, bu yerda $n$ — musbat butun son.</summary>
+      <div class="sent-body">
+        <p>$4n! = 4 \cdot (n!)$. Bu son barcha $2, 3, \ldots, n$ sonlarga bo‘linadi, shuning uchun $M = 4n! - 1$ soni birorta ham $p \leqslant n$ tub songa bo‘linmaydi (qoldiq $p - 1$). Qiymatlar: $n = 1, 2, 3, 4$: $M = 3, 7, 23, 95$.</p>
+        <div class="env warn" data-label="Adashtirmang">
+          <p>$4n!$ — bu $(4n)!$ emas: $n = 2$ da $4 \cdot 2! = 8$, holbuki $(4 \cdot 2)! = 40\,320$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="394–395" data-role="5.3-teoremaning isboti">$M$ — $4k + 3$ ko‘rinishidagi son, u faqat $4k + 1$ ko‘rinishidagi tub ko‘paytuvchilardan iborat bo‘la olmaydi, chunki $4k + 1$ ko‘rinishidagi sonlarning ko‘paytmasi xuddi shunday ko‘rinishdagi sondir: $$(4k + 1)(4k_1 + 1) = 4\,(4kk_1 + k + k_1) + 1.$$</summary>
+      <div class="sent-body">
+        <ul>
+          <li><b>«$M$ — $4k + 3$ ko‘rinishidagi son»:</b> $M = 4n! - 1 = 4(n! - 1) + 3$, $k = n! - 1 \geqslant 0$;</li>
+          <li><b>$M$ toq</b>, shuning uchun uning barcha tub bo‘luvchilari toq, ya’ni $4k + 1$ yoki $4k + 3$ ko‘rinishida (toq sonni $4$ ga bo‘lishdagi qoldiq — $1$ yoki $3$);</li>
+          <li><b>yopiqlik:</b> qavslarni ochamiz: $16kk_1 + 4k + 4k_1 + 1 = 4(4kk_1 + k + k_1) + 1$. Induksiyaga ko‘ra $4k + 1$ ko‘rinishidagi istalgan sondagi ko‘paytuvchilarning ko‘paytmasi — yana $4k + 1$ ko‘rinishida (chegirmalar tilida: $1 \cdot 1 \equiv 1 \pmod 4$).</li>
+        </ul>
+        <p>Demak, agar $M$ ning barcha tub ko‘paytuvchilari $4k + 1$ ko‘rinishida bo‘lganida, $M$ ham $4k + 1$ ko‘rinishida bo‘lardi, u esa $4k + 3$ ko‘rinishida. Misol: $95 = 5 \cdot 19$, $5 = 4 \cdot 1 + 1$, $19 = 4 \cdot 4 + 3$.</p>
+        <div class="env warn" data-label="Nega $4k + 1$ uchun ishlamaydi">
+          <p>$4k + 3$ ko‘rinishidagi sonlarning ko‘paytmasi $4k + 3$ ko‘rinishida bo‘lishi shart emas: $3 \cdot 7 = 21 = 4 \cdot 5 + 1$. Shuning uchun $4n + 1$ progressiyaga boshqa g‘oya kerak (5.5-teorema).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.3-teoremaning isboti">Shuning uchun $M$ sonning $4k + 3$ ko‘rinishidagi, $n$ dan katta bo‘lgan kamida bitta tub ko‘paytuvchisi bor.</summary>
+      <div class="sent-body">
+        <p>Ikkita xulosa: (a) $4k + 3$ ko‘rinishidagi tub ko‘paytuvchi bor — oldingi jumlaga ko‘ra; (b) u $n$ dan katta — chunki, <a href="#s55">№&nbsp;55</a> tahlilida qayd etilganidek, hech qanday $p \leqslant n$ tub son $M$ ni bo‘lmaydi (kitob bu qadamni aytib o‘tmaydi). Tekshirish (hisoblash bilan): $n = 7$: $M = 20\,159 = 19 \cdot 1061$, $19 \equiv 3 \pmod 4$, $19 &gt; 7$; $n = 8$: $161\,279 = 17 \cdot 53 \cdot 179$, ko‘paytuvchi $179 \equiv 3$; $n = 9$: $1\,451\,519 = 569 \cdot 2551$, $2551 \equiv 3$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Kitob tub ko‘paytuvchi «$n$ dan katta» ekanini tasdiqlaydi, lekin nega shundayligini aytmaydi: $M = 4n! - 1$ soni birorta ham $p \leqslant n$ tub songa bo‘linmasligini payqash kerak (bunday $p$ soni $4n!$ ni bo‘ladi va u holda $p \mid 1$). Xuddi shu bo‘shliq — 5.4-teorema isbotida ham (<a href="#s63">№&nbsp;63</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.3-teoremaning isboti">Shunday qilib, har bir $n$ natural son uchun $n$ dan katta va $4k + 3$ ko‘rinishidagi tub son mavjud. $\square$</summary>
+      <div class="sent-body">
+        <p>Cheksizlikni keltirib chiqarish: agar $4k + 3$ ko‘rinishidagi tub sonlar soni chekli bo‘lib, ularning eng kattasi $P$ bo‘lganida, $n = P$ da $P$ dan katta yana bittasi topilardi — ziddiyat. Boshqacha: to‘plam yuqoridan chegaralanmagan, demak, cheksiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.4-teorema">5.4-TEOREMA. <em>Ushbu</em> $6n + 5$ $(n = 0, 1, 2, \ldots)$ <em>arifmetik ketma-ketlik cheksiz ko‘p tub sonni o‘z ichiga oladi.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> $5$, $11$, $17$, $23$, $29$, $35$, $41$, $47$, $\ldots$ — $6$ ga bo‘lganda $5$ qoldiq beradigan sonlar. Tub sonlar: $5$, $11$, $17$, $23$, $29$, $41$, $47$, $53$, $\ldots$ $2$ va $3$ dan boshqa barcha tub sonlar $6k + 1$ yoki $6k + 5$ ko‘rinishida ($0, 2, 3, 4$ qoldiqlar $2$ ga yoki $3$ ga bo‘linadigan sonlarni beradi); teorema ikkinchi ko‘rinishdagilar cheksiz ko‘p ekanini aytadi.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><b>Sonlarda:</b> $100$ gacha $6n + 5$ ko‘rinishidagi tub sonlar — $12$ ta, $6n + 1$ ko‘rinishidagilar — $11$ ta. <b>Hayotdan:</b> «egizak tub sonlar» $p$, $p + 2$ ($3, 5$ dan tashqari) har doim $6k + 5$, $6k + 7$ ko‘rinishida tuzilgan: $11$ va $13$, $17$ va $19$, $29$ va $31$. <b>Dasturlashdan:</b> nomzodlarni $6$ modul bo‘yicha «g‘ildirak» bilan ko‘rib chiqish — faqat $6k \pm 1$ larni tekshirish — ishni uch baravar qisqartiradi; 5.4-teorema va Dirixle teoremasi ($6k + 1$ uchun) ikkita «kegay»ning birortasi ham bo‘shab qolmasligini kafolatlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.4-teoremaning isboti">Bu teoremaning <span class="sp">isboti</span> oldingi teoremaning isbotiga o‘xshash.</summary>
+      <div class="sent-body">
+        <p>Qisqa asoslash: sxema o‘sha — kichik tub sonlarga bo‘linmaydigan $6k + 5$ ko‘rinishidagi son tuzish va $6k + 1$ ko‘rinishidagi ko‘paytuvchilar uni bermasligini payqash. Shunga qaramay, kitob bundan keyin isbotni o‘tkazadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.4-teoremaning isboti">$M = 6n! - 1$ tenglik bilan aniqlanadigan $M$ sonni qaraymiz, bu yerda $n$ — istalgan musbat butun son; $M$ — $6k + 5$ ko‘rinishidagi son.</summary>
+      <div class="sent-body">
+        <p>$M = 6 \cdot n! - 1 = 6(n! - 1) + 5$. Bundan tashqari, $M$ na $2$ ga, na $3$ ga (qoldiqlar $1$ va $2$), na birorta $p \leqslant n$ tub songa bo‘linadi. Qiymatlar: $n = 1, \ldots, 5$: $5, 11, 35, 143, 719$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.4-teoremaning isboti">$M$ son faqat $6k + 1$ ko‘rinishidagi tub ko‘paytuvchilardan iborat bo‘la olmaydi, chunki $6k + 1$ ko‘rinishidagi sonlarning ko‘paytmasi xuddi shunday ko‘rinishdagi sondir: $$(6k + 1)(6k_1 + 1) = 6\,(6kk_1 + k + k_1) + 1.$$</summary>
+      <div class="sent-body">
+        <p>Qavslarni ochish: $36kk_1 + 6k + 6k_1 + 1$. $M$ ning tub bo‘luvchilari $2$ ham, $3$ ham emas, demak, $6k + 1$ yoki $6k + 5$ ko‘rinishida; agar hammasi $6k + 1$ ko‘rinishida bo‘lganida, $M$ ham $6k + 1$ ko‘rinishida bo‘lardi — ziddiyat. Kitob $2$ va $3$ sonlari $M$ ni bo‘lmasligini aytib o‘tmaydi; busiz mulohaza to‘liq emas ($2$ yoki $3$ ko‘paytuvchi — «uchinchi ko‘rinish»).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Shart tushib qolgan: $M = 6n! - 1$ ning tub ko‘paytuvchilari $2$ va $3$ ga teng emas ($M$ sonni $2$ ga bo‘lganda $1$ qoldiq, $3$ ga bo‘lganda $2$ qoldiq chiqadi), shuning uchun ularning hammasi $6k + 1$ yoki $6k + 5$ ko‘rinishida. Faqat shundan keyin «hammasi $6k + 1$ ko‘rinishida emas» dan «$6k + 5$ ko‘rinishidagisi bor» kelib chiqadi.</p>
+        </div>
+        <p>Misol: $143 = 11 \cdot 13$: $11 = 6 \cdot 1 + 5$, $13 = 6 \cdot 2 + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.4-teoremaning isboti">Shuning uchun $M$ sonning $6k + 5$ ko‘rinishidagi, $n$ dan katta bo‘lgan kamida bitta tub ko‘paytuvchisi bor.</summary>
+      <div class="sent-body">
+        <p>$n$ dan katta — chunki $p \leqslant n$ tub sonlar $M$ ni bo‘lmaydi. Tekshirish: $n = 6$: $4319 = 7 \cdot 617$, $617 = 6 \cdot 102 + 5 &gt; 6$; $n = 7$: $30\,239 = 11 \cdot 2749$, $11 \equiv 5 \pmod 6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.4-teoremaning isboti">Shunday qilib, har bir $n$ natural son uchun $n$ dan katta va $6k + 5$ ko‘rinishidagi tub son mavjud. $\square$</summary>
+      <div class="sent-body">
+        <p>5.3-teoremadagi kabi, bunday tub sonlar to‘plamining chegaralanmaganligi uning cheksizligini bildiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.5-teorema">5.5-TEOREMA. <em>Ushbu</em> $$4n + 1\qquad (n = 0, 1, 2, \ldots)$$ <em>arifmetik ketma-ketlik cheksiz ko‘p tub sonni o‘z ichiga oladi.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> $1$, $5$, $9$, $13$, $17$, $21$, $25$, $29$, $\ldots$; tub sonlar: $5$, $13$, $17$, $29$, $37$, $41$, $53$, $\ldots$ Aynan shu tub sonlar (va $2$ dan tashqari faqat ular) — ikki kvadrat yig‘indisi: $5 = 1 + 4$, $13 = 4 + 9$, $29 = 4 + 25$ (Ferma — Eyler teoremasi). «$M = 4n! - 1$» usuli bu yerda ishlamaydi (<a href="#s56">№&nbsp;56</a> tahliliga qarang), yangi g‘oya kerak: $(n!)^2 + 1$ soni va Fermaning kichik teoremasi.</p>
+        <div class="env example" data-name="dasturlashdan">
+          <p>$p \equiv 1 \pmod 4$ tub sonlar — aynan shunday modullarki, ular bo‘yicha $-1$ kvadrat bo‘ladi ($x^2 \equiv -1$ yechimga ega); Gaussning butun sonlari va ayrim tez almashtirishlar (number-theoretic transform) shunga qurilgan. $p = 13$ uchun: $5^2 = 25 \equiv -1 \pmod{13}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.5-teoremaning isboti"><span class="sp">Isbot</span>. $n$ — birdan katta istalgan natural son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$n &gt; 1$ shart $n!$ juft, $(n!)^2 + 1$ esa toq bo‘lishi uchun kerak: $n = 1$ da $(1!)^2 + 1 = 2$, uning yagona tub bo‘luvchisi $2$ yaramaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.5-teoremaning isboti">U holda $(n!)^2 + 1$ birdan katta toq son bo‘lgani uchun $p$ toq tub bo‘luvchiga ega; demak, $p$ — $4k + 1$ yoki $4k + 3$ ko‘rinishidagi son.</summary>
+      <div class="sent-body">
+        <p>Har qanday $&gt; 1$ butun sonning tub bo‘luvchisi bor (<a data-lesson="7.53"></a>); toq sonning bo‘luvchisi toq; toq sonni $4$ ga bo‘lganda $1$ yoki $3$ qoldiq chiqadi. Misollar: $n = 2$: $5$; $n = 3$: $37$; $n = 6$: $518\,401 = 13 \cdot 39\,877$; $n = 7$: $25\,401\,601 = 101 \cdot 251\,501$ — barcha bo‘luvchilar $4k + 1$ ko‘rinishida, teorema va’da qilganidek.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.5-teoremaning isboti">$p = 4k + 3$ deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Teskarisini faraz qilish yo‘li bilan isbotning boshi: $4k + 3$ ko‘rinishidagi bo‘luvchi mumkin emasligini ko‘rsatamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.5-teoremaning isboti">$a$ natural va $m$ toq sonlar uchun $$a + 1 \mid (a^m + 1)\ \text{ bo‘lgani sababli},\ (n!)^2 + 1 \mid (n!)^{2(2k+1)} + 1.$$</summary>
+      <div class="sent-body">
+        <p>Toq $m$ da $a + 1 \mid a^m + 1$ <b>fakti</b>: $a^m + 1 = (a + 1)(a^{m-1} - a^{m-2} + \ldots - a + 1)$ — ishoralar almashinadi va toq $m$ da yoyilma yopiladi. Qisqaroq: $a \equiv -1 \pmod{a+1}$, shuning uchun $a^m + 1 \equiv (-1)^m + 1 = 0$. Misol: $a = 2$, $m = 3$: $3 \mid 9$.</p>
+        <p><b>Qo‘llash:</b> $a = (n!)^2$, $m = 2k + 1$ (toq): $a^m = (n!)^{2(2k+1)}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.5-teoremaning isboti">$2\,(2k + 1) = 4k + 2 = p - 1$ va $$p \mid (n!)^2 + 1\ \text{ bo‘lgani uchun},\ p \mid (n!)^{p-1} + 1.$$</summary>
+      <div class="sent-body">
+        <p>$p = 4k + 3$ da $2(2k+1)$ ko‘rsatkich $p - 1$ ga teng. Bo‘linishning tranzitivligi: $p \mid (n!)^2 + 1$ va $(n!)^2 + 1 \mid (n!)^{p-1} + 1$, demak, $p \mid (n!)^{p-1} + 1$ (<a data-lesson="7.21"></a>). Boshqacha: $(n!)^{p-1} \equiv -1 \pmod p$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.5-teoremaning isboti">Demak, $$(1)\quad p \mid (n!)^p + n!$$</summary>
+      <div class="sent-body">
+        <p>$(n!)^{p-1} + 1$ ni $n!$ ga ko‘paytiramiz: $n!\,((n!)^{p-1} + 1) = (n!)^p + n!$; agar $p$ ko‘paytuvchini bo‘lsa, ko‘paytmani ham bo‘ladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(1) va (2) formulalardan keyin kitobda nuqta yo‘q (jumla «!» belgisi bilan tugaydi); iqtiboslarda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="395" data-role="5.5-teoremaning isboti">Boshqa tomondan, Ferma teoremasiga ko‘ra $$(2)\quad p \mid (n!)^p - n!$$</summary>
+      <div class="sent-body">
+        <p><b>Fermaning kichik teoremasi:</b> $p$ tub son va istalgan $a$ butun son uchun $p \mid a^p - a$. Bu yerda $a = n!$. Kitobda u keyinroq isbotlangan (12-bob, 3-§, «Eyler va Ferma teoremalari» kichik paragrafi), shuning uchun bu — oldinga havola; bizning kursda uni Lagranj teoremasidan keltirib chiqarish mumkin: $\mathbf{Z}_p^*$ gruppa elementining tartibi $p - 1$ ni bo‘ladi (<a data-lesson="7.50"></a>, <a data-lesson="7.51"></a>). Misol: $p = 7$, $a = 3$: $3^7 - 3 = 2184 = 7 \cdot 312$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="396" data-role="5.5-teoremaning isboti">(1) va (2) dan $p \mid 2\,(n!)$ kelib chiqadi, bu esa mumkin emas, chunki $p$ soni $n$ dan katta toq tub sondir.</summary>
+      <div class="sent-body">
+        <p>Ayiramiz: $((n!)^p + n!) - ((n!)^p - n!) = 2 \cdot n!$, va $p$ soni ayirmani bo‘ladi. $2 \cdot 1 \cdot 2 \cdots n$ ko‘paytmani bo‘ladigan $p$ tub son ko‘paytuvchilardan birini bo‘ladi (1.3-teorema, <a data-lesson="7.53"></a>), ya’ni $p = 2$ yoki $p \leqslant n$. Birinchisini toqlik istisno qiladi. Ikkinchisini — $p &gt; n$ ekani: agar $p \leqslant n$ bo‘lganida, $p \mid n!$ va $p \mid (n!)^2$ bo‘lardi, $p \mid (n!)^2 + 1$ bilan birga esa $p \mid 1$ ni olardik. Bu qadamni («$n$ dan katta») kitob oshkor asoslamaydi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$n$ dan katta … $p$» ekani kitobda isbotlanmagan: bu $p \mid (n!)^2 + 1$ dan kelib chiqadi ($p \leqslant n$ tub son $(n!)^2$ ni va, demak, $1$ ni bo‘lardi). Bundan tashqari, <a href="#s75">№&nbsp;75</a> dagi yakun «har bir $n$ natural son uchun» deb ifodalangan, isbot esa $n &gt; 1$ da o‘tkazilgan ($n = 1$ uchun $p = 5$ yaraydi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="396" data-role="5.5-teoremaning isboti">Demak, $p$ soni $4k + 1$ ko‘rinishida bo‘lishi kerak.</summary>
+      <div class="sent-body">
+        <p>$p = 4k + 3$ faraz ziddiyatga olib keldi; <a href="#s67">№&nbsp;67</a> dagi ikkinchi variant qoladi. Yo‘l-yo‘lakay ko‘prog‘i isbotlandi: $(n!)^2 + 1$ ning (va umuman $a^2 + 1$ ning) <em>barcha</em> toq tub bo‘luvchilari $4k + 1$ ko‘rinishida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="396" data-role="5.5-teoremaning isboti">Biz har bir $n$ natural son uchun $n$ dan katta va $4k + 1$ ko‘rinishidagi tub son mavjudligini isbotladik. $\square$</summary>
+      <div class="sent-body">
+        <p>$n$ dan katta, $4k + 1$ ko‘rinishidagi $p$ tub son har bir $n &gt; 1$ uchun topildi ($n = 1$ uchun $p = 5$ yaraydi). Bundan, 5.3-teoremadagi kabi, cheksizlik kelib chiqadi. Tekshirish: $n = 4$: $(4!)^2 + 1 = 577$ — tub, $577 = 4 \cdot 144 + 1$.</p>
+      </div>
+    </details>
+
+    <div data-widget="prime-progressions" data-config='{"fig": 2}'>
+      <p class="figcaption">2-rasm. «progressiya» almashtirgichi teoremani tanlaydi: $4n + 3$, $6n + 5$ yoki $4n + 1$. Jadval — $4$ yoki $6$ modulga bo‘lishdagi qoldiqlar bo‘yicha joylashtirilgan sonlar (ustun — qoldiq); tub sonlar ajratilgan, ko‘klari — tanlangan progressiyada. Jadval ostidagi ustun-yo‘laklar har bir qoldiqlar sinfida nechta $\leqslant N$ tub son borligini ko‘rsatadi («$N$» slayderi); modul bilan o‘zaro tub bo‘lmagan sinflarda ko‘pi bilan bitta tub son bor. «$n$» slayderi isbotdagi sonni ($4n! - 1$, $6n! - 1$ yoki $(n!)^2 + 1$) quradi va uni tub ko‘paytuvchilarga yoyadi; kerakli ko‘rinishdagi, $n$ dan katta ko‘paytuvchi ko‘k rang bilan belgilangan.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="396" data-role="Teorema">Yuqorida isbotlangan teoremalar arifmetik progressiyalar haqidagi quyidagi Dirixle teoremasining xususiy hollaridir: <em>har bir</em> $a + km$ $(k = 0, 1, 2, \ldots)$ <em>arifmetik ketma-ketlik, bu yerda</em> $(a, m) = 1$, <em>cheksiz ko‘p tub sonni o‘z ichiga oladi.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b></p>
+        <ul>
+          <li><b>$a + km$</b> — birinchi hadi $a$ va ayirmasi $m$ bo‘lgan progressiya (5.3–5.5-teoremalardan farqli, bu yerda $k$ harfi — hadning nomeri, $m$ esa — ayirma);</li>
+          <li><b>$(a, m) = 1$</b> — $a$ va $m$ ning EKUBi $1$ ga teng (<a data-lesson="7.54"></a>); shart zarur: $(a, m) = d &gt; 1$ bo‘lganda barcha hadlar $d$ ga bo‘linadi;</li>
+          <li><b>«cheksiz ko‘p tub son»</b> — bundan ham ko‘proq (Dirixle, Valle-Pussen): tub sonlar $\varphi(m)$ ta o‘zaro tub sinf bo‘yicha teng taqsimlangan: har bir sinfda ular asimptotik jihatdan $\dfrac{1}{\varphi(m)}\cdot\dfrac{x}{\log x}$ ta.</li>
+        </ul>
+        <p>5.3, 5.4, 5.5-teoremalar — $(a, m) = (3, 4), (5, 6), (1, 4)$ hollari.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><b>Sonlarda:</b> $a = 7$, $m = 10$: $7$ bilan tugaydigan sonlar: $7$, $17$, $37$, $47$, $67$, $97$, $\ldots$ — tub sonlar cheksiz ko‘p. <b>Hayotdan:</b> $1, 3, 7, 9$ bilan tugaydigan tub sonlar cheksiz ko‘p va taxminan teng miqdorda ($100\,000$ gacha: $2387, 2402, 2411, 2390$), $5$ bilan tugaydigani esa — bitta. <b>Dasturlashdan:</b> $x_{k+1} = (ax_k + c) \bmod m$ chiziqli kongruent generator $(c, m) = 1$ ni talab qiladi; $h(x) = (a x + b) \bmod p$ ko‘rinishidagi xesh-funksiyalar kerakli ko‘rinishdagi $p$ tub sonlardan foydalanadi — Dirixle teoremasi ular cheksiz ko‘p ekanini kafolatlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: $(a, m) = 1$ shart kerak">
+          <p>$a = 6$, $m = 9$: $6, 15, 24, 33, \ldots$ — hammasi $3$ ga bo‘linadi, tub sonlar umuman yo‘q.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="396" data-role="1-mashq"><strong>1.</strong> $x^2 + x + 41$ polinom natural sonlarning $x = 0, 1, 2, \ldots, 39$ ketma-ketligi uchun turli tub sonlardan iborat qiymatlar qabul qilishini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $f(x) = x^2 + x + 41$ deb belgilaymiz («Eyler ko‘phadi»).</p>
+        <p><b>Turlilik.</b> $x \geqslant 0$ da $f(x + 1) - f(x) = 2x + 2 &gt; 0$, ya’ni $f$ qat’iy o‘sadi va turli $x$ lardagi qiymatlar turlicha.</p>
+        <p><b>Tublik.</b> Qiymatlar (hisoblangan):</p>
+        <div class="table-wrap"><table class="data">
+          <tbody>
+            <tr><td>$x$</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+            <tr><td>$f(x)$</td><td>41</td><td>43</td><td>47</td><td>53</td><td>61</td><td>71</td><td>83</td><td>97</td><td>113</td><td>131</td></tr>
+            <tr><td>$x$</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr>
+            <tr><td>$f(x)$</td><td>151</td><td>173</td><td>197</td><td>223</td><td>251</td><td>281</td><td>313</td><td>347</td><td>383</td><td>421</td></tr>
+            <tr><td>$x$</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td></tr>
+            <tr><td>$f(x)$</td><td>461</td><td>503</td><td>547</td><td>593</td><td>641</td><td>691</td><td>743</td><td>797</td><td>853</td><td>911</td></tr>
+            <tr><td>$x$</td><td>30</td><td>31</td><td>32</td><td>33</td><td>34</td><td>35</td><td>36</td><td>37</td><td>38</td><td>39</td></tr>
+            <tr><td>$f(x)$</td><td>971</td><td>1033</td><td>1097</td><td>1163</td><td>1231</td><td>1301</td><td>1373</td><td>1447</td><td>1523</td><td>1601</td></tr>
+          </tbody>
+        </table></div>
+        <p>Eng katta qiymat $f(39) = 1601 &lt; 41^2 = 1681$. Agar $N &lt; 41^2$ son murakkab bo‘lsa, uning $p \leqslant \sqrt{N} &lt; 41$ tub bo‘luvchisi bor (<a data-lesson="7.53"></a>). Shuning uchun quyidagini ko‘rsatish yetarli: <b>birorta ham $f(x)$ birorta ham $p &lt; 41$ tub songa bo‘linmaydi</b>. Buni barcha butun $x$ lar uchun birdaniga qilish mumkin:</p>
+        <ul>
+          <li>$p = 2$: $x^2 + x = x(x + 1)$ — juft, $f(x)$ esa toq;</li>
+          <li>$p$ toq: $4f(x) = (2x + 1)^2 + 163$; agar $p \mid f(x)$ bo‘lsa, $(2x + 1)^2 \equiv -163 \pmod p$, ya’ni $-163$ — $p$ modul bo‘yicha kvadrat. Barcha $p = 3, 5, 7, \ldots, 37$ larni (hisoblab) tekshirish $-163$ ularning birortasi bo‘yicha ham kvadrat emasligini ko‘rsatadi. Masalan, $3$ modul bo‘yicha: $-163 \equiv 2$, kvadratlar esa — $0, 1$; $5$ modul bo‘yicha: $-163 \equiv 2$, kvadratlar — $0, 1, 4$.</li>
+        </ul>
+        <p>Demak, barcha $40$ ta qiymat tub. $163$ soni — eng katta «Xegner soni», ko‘phadning favqulodda xulqi shundan.</p>
+        <div class="env warn" data-label="Chegarani kengaytirib bo‘lmaydi">
+          <p>$x = 40$ da: $f(40) = 1681 = 41^2$; $x = 41$ da: $f(41) = 41 \cdot 43$. Darajasi musbat va koeffitsiyentlari butun bo‘lgan hech bir ko‘phad faqat tub sonlarni bermaydi — bu 2-mashq.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="396" data-role="2-mashq"><strong>2.</strong> $f$ — $x$ o‘zgaruvchining butun koeffitsiyentli, musbat darajali polinomi bo‘lsin. Cheksiz ko‘p $\boldsymbol{x}$ natural sonlar uchun $f(x)$ son murakkab ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Eslatamiz: Kulikovda murakkab son — $0$ va $\pm 1$ dan farqli, $\pm 1$ va o‘zining $\pm$ ishorali qiymatlaridan boshqa bo‘luvchilari bor butun son; manfiy sonlar ham murakkab bo‘ladi ($-6$). $|f(x)|$ haqida mulohaza yuritish qulay.</p>
+        <ol>
+          <li>Musbat darajali ko‘phad har bir qiymatni faqat chekli marta qabul qiladi ($f(x) = c$ tenglamaning ko‘pi bilan $\deg f$ ta ildizi bor), va $x \to \infty$ da $|f(x)| \to \infty$. Shuning uchun $|f(x_0)| = a \geqslant 2$ bo‘lgan $x_0$ natural son topiladi.</li>
+          <li>Istalgan $t$ natural son uchun $f(x_0 + ta) \equiv f(x_0) \equiv 0 \pmod a$: $f(u) - f(v)$ ayirma $u - v$ ga bo‘linadi (har bir $u^k - v^k$ soni $u - v$ ga bo‘linadi), $u - v = ta$ esa $a$ ga bo‘linadi.</li>
+          <li>$|f(x)| \to \infty$ bo‘lgani uchun barcha yetarlicha katta $t$ larda $|f(x_0 + ta)| &gt; a$. U holda $f(x_0 + ta)$ ning $a$ bo‘luvchisi bor, bunda $1 &lt; a &lt; |f(x_0 + ta)|$, — u murakkab.</li>
+        </ol>
+        <p>$f(x)$ murakkab bo‘ladigan $x = x_0 + ta$ ($t \geqslant t_0$) natural sonlarning cheksiz to‘plami hosil qilindi. $\square$</p>
+        <div class="env example" data-name="tekshirish">
+          <p>$f(x) = x^2 + 1$: $x_0 = 1$, $a = 2$; $f(3) = 10 = 2 \cdot 5$, $f(5) = 26 = 2 \cdot 13$, $f(7) = 50 = 2 \cdot 5^2$. Eyler ko‘phadi $x^2 + x + 41$: $x_0 = 0$, $a = 41$: $f(41) = 41 \cdot 43$, $f(82) = 6847 = 41 \cdot 167$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ikkinchi jumlada «$\boldsymbol{x}$ natural sonlar» dagi $\boldsymbol{x}$ harfi yarim qalin bosilgan, garchi bu (oddiy shriftdagi) $f(x)$ dagi o‘zgaruvchining o‘zi bo‘lsa ham. Iqtibosda bosilganidek qoldirilgan.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «peremennoy» («o‘zgaruvchi») so‘zining oxirgi harfi ustidagi belgi ikki nuqtaga o‘xshab bosilgan, «yavlyayetsya» («bo‘ladi») so‘zining oxirgi «ya» harfi esa chala bosilgan («l» harfiga o‘xshaydi); ikkala so‘z tiklangan, bu tarjimaga ta’sir qilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="396" data-role="3-mashq"><strong>3.</strong> Arifmetik progressiyalar haqidagi Dirixle teoremasiga tayanib, har bir $m$ natural son uchun (o‘nlik sanoq sistemasidagi yoki natural asosi $q &gt; 1$ bo‘lgan istalgan sanoq sistemasidagi) yozuvida kamida $m$ ta nol bo‘lgan tub son mavjudligini isbotlang,</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $1 + k\,q^{m+1}$, $k = 0, 1, 2, \ldots$ progressiyani qaraymiz. $(1, q^{m+1}) = 1$ bo‘lgani uchun Dirixle teoremasiga ko‘ra unda cheksiz ko‘p tub son bor; $k \geqslant 1$ bo‘lgan $p = 1 + k\,q^{m+1}$ tub sonni olamiz. $p$ ning asosi $q$ bo‘lgan sistemadagi yozuvi (<a data-lesson="7.56"></a>): $p = k \cdot q^{m+1} + 0 \cdot q^m + \ldots + 0 \cdot q + 1$, ya’ni $k$ sonning (boshida nollarsiz, $k \geqslant 1$) yozuviga $m$ ta nol va bir raqami yozib qo‘yilgan:</p>
+        <div class="eq nonum plain">$$p = (\underbrace{\ldots}_{k}\,\underbrace{0\,0 \ldots 0}_{m}\,1)_q.$$</div>
+        <p>$q$ asosli yozuvning raqamlari yagona, shuning uchun unda kamida $m$ ta nol bor. $\square$</p>
+        <div class="env example" data-name="tekshirish">
+          <p>$q = 10$, $m = 3$: $k \cdot 10^4 + 1$ sonlar; $10\,001 = 73 \cdot 137$, $20\,001 = 3 \cdot 59 \cdot 113$, $30\,001 = 19 \cdot 1579$, $40\,001 = 13 \cdot 17 \cdot 181$, $50\,001 = 3 \cdot 7 \cdot 2381$, $60\,001 = 29 \cdot 2069$ — murakkab, $70\,001$ esa — tub: unda to‘rtta nol bor. $q = 2$, $m = 3$: $17 = (10001)_2$ — uchta nolli tub son. Hisoblab tekshirilgan.</p>
+        </div>
+        <div class="env note" data-label="Nega $q^m$ emas, $q^{m+1}$">
+          <p>$q^m$ modul bilan $p = 1 + k\,q^m$ tub son faqat $m - 1$ ta nolni kafolatlaydi (oxirgi $1$ raqami $m$ ta kichik xonadan birini egallaydi).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda mashq (va butun bob) nuqta o‘rniga «nuley,» («nollar») so‘zidan keyingi vergul bilan tugaydi. Iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="$\pi(x)$ — bu $x$-tub son">
+    <p>Yo‘q: $\pi(x)$ — $\leqslant x$ tub sonlar <em>soni</em>. $\pi(10) = 4$, o‘ninchi tub son esa — $29$.</p>
+  </div>
+  <div class="env warn" data-label="tub sonlarning darajalari uchun $\Lambda(n) = \log n$">
+    <p>Yo‘q: $\Lambda(p^m) = \log p$, $\log p^m$ emas. $\Lambda(8) = \log 2$. Va agar $n$ ning ikkita turli tub bo‘luvchisi bo‘lsa, $\Lambda(n) = 0$.</p>
+  </div>
+  <div class="env warn" data-label="istalgan $x$ uchun $T(x) = \log x!$">
+    <p>Ta’rifda butun qism turibdi: $T(x) = \log\,[x]!$. $T(2{,}5) = \log 2$.</p>
+  </div>
+  <div class="env warn" data-label="$\pi(x) \sim \dfrac{x}{\log x}$ degani $\pi(x) - \dfrac{x}{\log x} \to 0$ demakdir">
+    <p>Asimptotik tenglik — nisbat haqida. Ayirma o‘sadi: $x = 10^5$ da u taxminan $906$.</p>
+  </div>
+  <div class="env warn" data-label="Chebishev teoremasi = asimptotik qonun">
+    <p>Chebishev faqat $a\dfrac{x}{\log x} &lt; \pi(x) &lt; b\dfrac{x}{\log x}$ ni va nisbatning limiti, <em>agar mavjud bo‘lsa</em>, $1$ ga tengligini isbotlagan. Limitning mavjudligi — Adamar va Valle-Pussen teoremasi (1896).</p>
+  </div>
+  <div class="env warn" data-label="$4n! = (4n)!$">
+    <p>Kulikovda $4n! = 4 \cdot (n!)$. $n = 3$ da: $4n! - 1 = 23$, $(12)! - 1$ esa — butunlay boshqa son.</p>
+  </div>
+  <div class="env warn" data-label="5.3-teoremaning isboti $4n + 1$ uchun ham yaraydi">
+    <p>Yo‘q: $4k + 3$ ko‘rinishidagi sonlarning ko‘paytmasi $4k + 1$ ko‘rinishida bo‘lishi mumkin ($3 \cdot 7 = 21$), shuning uchun $4n + 1$ ga boshqa usul kerak — $(n!)^2 + 1$ va Ferma teoremasi.</p>
+  </div>
+  <div class="env warn" data-label="Istalgan progressiyada tub sonlar cheksiz ko‘p">
+    <p>Faqat $(a, m) = 1$ bo‘lganda: $6 + 9k$ da tub sonlar yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Funksiya $\Lambda(x)$ deb atalgan, lekin $\Lambda(n)$ sifatida ta’riflangan; (4) ning isbotidagi «ikkinchi tengsizlik» — yozilishi bo‘yicha birinchisi; «(1) va (3)» o‘rniga «(2) va (3) ga ko‘ra»; $\sum\Lambda(m)$ bahosidan oldingi formulada $2$ ko‘paytuvchi tushib qolgan ($[x/m] - 2[x/2m]$ o‘rniga $[x/m] - [x/2m]$); quyi chegara $x \geqslant 4$ da keltirib chiqarilgan, lekin $x \geqslant 2$ da deb e’lon qilingan ($2 \leqslant x &lt; 4$ holi alohida tekshiriladi); 5.3–5.5-teoremalarda topilgan tub ko‘paytuvchi nega $n$ dan katta ekani asoslanmagan; 5.4-teoremada $2$ va $3$ sonlari $M$ ni bo‘lmasligi aytilmagan; yarim qalin $\boldsymbol{x}$ 393-betda ikki marta va 2-mashqda; 3-mashq oxiridagi vergul. Bosma nuqsonlari: 393-betda yig‘indi indeksidagi yarmigacha bosilgan $x$, 2-mashqdagi «peremennoy» va «yavlyayetsya» so‘zlarining chala bosilgan harflari.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>$\pi(x)$</strong> — $\leqslant x$ musbat tub sonlar soni; $\pi(x) \to \infty$ (Yevklid), lekin qanchalik tez — paragrafning savoli shu.</li>
+      <li><strong>Mangoldt funksiyasi</strong>: $n = p^m$, $m \geqslant 1$ bo‘lganda $\Lambda(n) = \log p$, aks holda $0$; asosiy xossasi $\sum_{d \mid n}\Lambda(d) = \log n$. <strong>$T(x) = \log\,[x]!$</strong>; 5.1-tasdiq: $T(x) = \sum_{m \leqslant x}\Lambda(m)\left[\frac{x}{m}\right]$ (faktorial uchun Lejandr formulasi).</li>
+      <li><strong>Binomial koeffitsiyentning bahosi:</strong> $n \geqslant 2$ da $\dfrac{4^n}{2n} &lt; C_{2n}^n &lt; 4^n$, bundan $x\log 2 - 2\log x &lt; T(x) - 2T(x/2) &lt; x\log 2 + \log x$ ($x \geqslant 4$).</li>
+      <li><strong>5.2-teorema (Chebishev tengsizliklari):</strong> barcha $x \geqslant 2$ da $\log 2\,\dfrac{x}{\log x} - 2 &lt; \pi(x) &lt; 4\log 2\,\dfrac{x}{\log x} + \log_2 x$. Yuqori chegara — $(x/2, x]$ dagi tub sonlar va $x, x/2, x/4, \ldots$ bo‘yicha yig‘ish orqali; quyi chegara — $T(x) - 2T(x/2) \leqslant \sum_{m \leqslant x}\Lambda(m) \leqslant \pi(x)\log x$ orqali.</li>
+      <li><strong>Aniqroq:</strong> Chebishev — katta $x$ larda $0{,}92\ldots &lt; \pi(x)\log x/x \leqslant 1{,}105\ldots$; nisbatning limiti, agar mavjud bo‘lsa, $1$ ga teng. <strong>Asimptotik qonun</strong> (Adamar, Valle-Pussen, 1896): $\pi(x) \sim \dfrac{x}{\log x}$.</li>
+      <li><strong>Progressiyalardagi tub sonlar:</strong> $4n + 3$ ($4n! - 1$ soni), $6n + 5$ ($6n! - 1$ soni), $4n + 1$ ($(n!)^2 + 1$ soni va Ferma teoremasi) ko‘rinishidagi tub sonlar cheksiz ko‘p; umumiy hol — Dirixle teoremasi: $(a, m) = 1$ bo‘lganda $a + km$ da cheksiz ko‘p tub son bor.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\pi(20)$ nimaga teng?", "options": ["$20$", "$8$", "$9$", "$71$"], "answer": 1, "explain": "$20$ gacha bo‘lgan tub sonlar: $2$, $3$, $5$, $7$, $11$, $13$, $17$, $19$ — sakkizta. $\\pi$ miqdorni sanaydi, tub sonni qaytarmaydi."},
+      {"q": "$\\Lambda(27)$ nimaga teng?", "options": ["$\\log 27$", "$\\log 3$", "$0$", "$3\\log 3$"], "answer": 1, "explain": "$27 = 3^3$ — $3$ tub sonning darajasi, shuning uchun $\\Lambda(27) = \\log 3$."},
+      {"q": "$\\Lambda(18)$ nimaga teng?", "options": ["$\\log 2 + \\log 3$", "$\\log 3$", "$0$", "$\\log 18$"], "answer": 2, "explain": "$18 = 2 \\cdot 3^2$ ikkita turli tub bo‘luvchiga ega — tub sonning darajasi emas, $\\Lambda(18) = 0$."},
+      {"q": "$\\sum_{d \\mid 12}\\Lambda(d)$ yig‘indi … ga teng", "options": ["$\\log 12$", "$\\log 6$", "$\\log 2 + \\log 3$", "$0$"], "answer": 0, "explain": "(1) xossa: $\\Lambda(2) + \\Lambda(3) + \\Lambda(4) = 2\\log 2 + \\log 3 = \\log 12$."},
+      {"q": "$T(4{,}7)$ nimaga teng?", "options": ["$\\log 4{,}7$", "$\\log 24$", "$\\log 120$", "$4{,}7\\log 4{,}7$"], "answer": 1, "explain": "$T(x) = \\log\\,[x]! = \\log 4! = \\log 24$."},
+      {"q": "$n \\geqslant 2$ bo‘lganda $C_{2n}^n$ uchun qaysi tengsizlik to‘g‘ri?", "options": ["$C_{2n}^n &lt; 2^n$", "$\\dfrac{4^n}{2n} &lt; C_{2n}^n &lt; 4^n$", "$C_{2n}^n &gt; 4^n$", "$C_{2n}^n = 4^n/n$"], "answer": 1, "explain": "(4) tengsizlik; masalan, $n = 5$: $102{,}4 &lt; 252 &lt; 1024$."},
+      {"q": "Tub sonlar taqsimlanishining asimptotik qonuni nimani tasdiqlaydi?", "options": ["$\\pi(x) - \\dfrac{x}{\\log x} \\to 0$", "$\\dfrac{\\pi(x)\\log x}{x} \\to 1$", "barcha $x$ larda $\\pi(x) &lt; \\dfrac{x}{\\log x}$", "$\\pi(x) = \\left[\\dfrac{x}{\\log x}\\right]$"], "answer": 1, "explain": "$1$ ga nisbat intiladi; ayirma o‘sadi, $x \\geqslant 17$ da esa $\\pi(x) &gt; x/\\log x$."},
+      {"q": "$4n + 1$ ko‘rinishidagi tub sonlar cheksizligining isbotida qaysi son quriladi?", "options": ["$4n! - 1$", "$4n! + 1$", "$(n!)^2 + 1$", "$n! + 1$"], "answer": 2, "explain": "$a^2 + 1$ ning barcha toq tub bo‘luvchilari $4k + 1$ ko‘rinishida; $(n!)^2 + 1$ uchun ular $n$ dan ham katta."},
+      {"q": "Nega 5.3-teoremaning isboti $4n + 1$ progressiyaga ko‘chmaydi?", "options": ["$4n! - 1$ juft", "$4k + 3$ ko‘rinishidagi sonlarning ko‘paytmasi $4k + 1$ ko‘rinishida bo‘lishi mumkin", "$4k + 1$ ko‘rinishidagi tub sonlar soni chekli", "$4$ tub emas"], "answer": 1, "explain": "$3 \\cdot 7 = 21 = 4 \\cdot 5 + 1$: son $4k + 1$ ko‘rinishida ekanidan uning $4k + 1$ ko‘rinishidagi tub ko‘paytuvchisi borligi kelib chiqmaydi."},
+      {"q": "Qaysi progressiyada tub sonlar cheksiz ko‘p?", "options": ["$6 + 9k$", "$10 + 15k$", "$7 + 10k$", "$4 + 6k$"], "answer": 2, "explain": "Dirixle teoremasiga ko‘ra $(a, m) = 1$ kerak: $(7, 10) = 1$. Qolganlarida $(a, m) = 3, 5, 2$ va barcha hadlar murakkab (ehtimol, bittasidan tashqari)."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

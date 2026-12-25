@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.29">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.29 Matritsalar ustida amallar va ularning xossalari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi oltinchi bobining «Matritsalar ustida amallar va ularning xossalari» nomli 1-§ i jumlama-jumla: maydon ustidagi matritsalar, tenglik, yig‘indi, skalyarga ko‘paytma, matritsalarning «satrni ustunga» ko‘paytmasi, ko‘paytirishning assotsiativligi va distributivligi, ko‘paytmani transponirlash va barcha yetti mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_29/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Beshinchi bobda matritsa shunchaki tenglamalar sistemasi koeffitsiyentlarining jadvali edi. Endi matritsalar hisob-kitob qilinadigan <em>obyektlarga</em> aylanadi: ular qo‘shiladi, sonlarga ko‘paytiriladi va — eng muhimi — <span class="term">«satrni ustunga»</span> (matrix multiplication) qoidasi bo‘yicha bir-biriga ko‘paytiriladi. Bu paragraf amallarni kiritadi va ularning qonunlarini isbotlaydi: matritsalarni ko‘paytirish assotsiativ va distributiv, lekin kommutativ <em>emas</em>, transponirlash esa ko‘paytuvchilar tartibini o‘zgartiradi: ${}^t(AB) = {}^tB \cdot {}^tA$.</p>
+  <p>Oldingi darslarga tayanamiz: $\mathscr{F} = \langle F, +, -, \cdot, 1\rangle$ maydon — <a data-lesson="7.22" data-case="gen"></a> dan; $F^n$ arifmetik fazo, vektorlarni qo‘shish va vektorni skalyarga ko‘paytirish hamda ularning xossalari (beshinchi bob 1-§ ining 1.1-teoremasi) — <a data-lesson="7.26"></a>; sistemaning matritsasi, $A_i$ satrlar va $A^k$ ustunlar, satr va ustun ranglari — <a data-lesson="7.27"></a>; elementar almashtirishlar va pog‘onali matritsalar — <a data-lesson="7.28"></a>; gruppa, abel gruppasi va assotsiativlik — <a data-lesson="7.15"></a> va <a data-lesson="7.12"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>neyron tarmoq qatlami</strong> — bu $y = Wx + b$: vaznlar matritsasining vektorga ko‘paytmasi va matritsalar yig‘indisi; $m$ ta misoldan iborat paket bitta $XW$ ko‘paytma bilan qayta ishlanadi (NumPy va PyTorch da — <code>@</code> operatori);</li>
+    <li><strong>assotsiativlik</strong> $(AB)C = A(BC)$ matritsalar zanjirini ko‘paytirish tartibini tanlash imkonini beradi: natija bir xil, amallar soni esa o‘nlab marta farq qilishi mumkin;</li>
+    <li><strong>kommutativ emaslik</strong>: burib, keyin siqish — siqib, keyin burish bilan bir xil emas; kodda <code>A @ B</code> va <code>B @ A</code> odatda har xil (ba’zan hatto o‘lchamlari ham har xil);</li>
+    <li><strong>transponirlash</strong> — <code>A.T</code>; ${}^t(AB) = {}^tB\,{}^tA$ formula chiziqli qatlamda xatoni teskari tarqatish (backpropagation) hamda chiziqli regressiyaning ${}^tX X w = {}^tX y$ normal tenglamalari asosida yotadi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) oltinchi bobi «Matritsalar va determinantlar»ning «Matritsalar ustida amallar va ularning xossalari» nomli 1-§ i bo‘yicha boradi, 210–215-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa — kontrmisollar. Kitobdagi bosma xatolar va bosma nuqsonlari tahlilda qayd etilgan: formulalardagi bosma xatolar kitobda qanday bo‘lsa, shunday qoldirilgan (bosilmay qolgan belgilar tiklangan). Ikkita interaktiv rasm «satrni ustunga» ko‘paytirishni va ko‘paytmani transponirlashni ko‘rsatadi. Oxirida — barcha yetti mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{F}$ — skalyarlar maydoni, $F$ — uning asosiy to‘plami. $\|\alpha_{ik}\|$ matritsa — elementlari $\alpha_{ik}$ bo‘lgan matritsa: birinchi indeks $i$ — satr raqami, ikkinchisi $k$ — ustun raqami. $A_i$ — $A$ matritsaning $i$-satri (pastki indeks), $A^k$ — uning $k$-ustuni (yuqori indeks; bu daraja emas!). Kulikov satrlarni kvadrat qavslarda vergul bilan ajratib yozadi: $[\alpha_{i1}, \ldots, \alpha_{in}]$. $F^{m \times n}$ — $\mathscr{F}$ ustidagi barcha $m \times n$-matritsalar to‘plami. Transponirlangan matritsa ${}^tA$ bilan belgilanadi — $t$ harfi <em>chapda, yuqorida</em> turadi (zamonaviy kitoblarning ko‘pchiligida $A^{\mathsf T}$ yoki $A^{t}$ deb yoziladi). $\square$ belgisi — isbotning oxiri.</p>
+  </div>
+</section>
+
+<section id="operations">
+  <h2>Matritsalar ustida amallar</h2>
+  <div class="reader">
+    <p class="reader-h">1-§. MATRITSALAR USTIDA AMALLAR VA ULARNING XOSSALARI</p>
+    <p class="reader-h">Matritsalar ustida amallar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="210" data-role="Ta’rif (skalyarlar maydoni)">Bu bobning hamma joyida $\mathscr{F} = \langle F, +, -, \cdot, 1\rangle$ — tayinlangan maydon bo‘lib, uni <em>skalyarlar maydoni</em> deb ataymiz.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Bu bobning hamma joyida» — butun oltinchi bob uchun kelishuv: barcha matritsalar, determinantlar va teoremalarda bitta va o‘sha $\mathscr{F}$ maydon nazarda tutiladi. «Tayinlangan» — bir marta va butunlay tanlangan, lekin aynan qaysi biri ekani muhim emas: isbotlangan hamma narsa istalgan maydon uchun to‘g‘ri. $\langle F, +, -, \cdot, 1\rangle$ yozuvi — algebra sifatidagi maydon (<a data-lesson="7.22"></a>): $F$ asosiy to‘plam, qo‘shish, qarama-qarshisini olish, ko‘paytirish va birlik element. «Skalyarlar maydoni» — xuddi shu strukturaning shunchaki yangi nomi: bu bilan uning elementlari matritsalar oldidagi ko‘paytuvchilar bo‘lishi ta’kidlanadi.</p>
+        <div class="env example" data-name="skalyarlar maydonlari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$ — ratsional, haqiqiy va kompleks sonlar maydonlari; 5 modul bo‘yicha qo‘shish va ko‘paytirishli $\mathbf{Z}_5 = \{0, 1, 2, 3, 4\}$ ham maydon.</p>
+          <p><b>(b) Hayotdan.</b> So‘m va tiyinlarda berilgan narxlar — ratsional sonlar: narxlar jadvali o‘sha $\mathbf{Q}$ maydondan olingan inflyatsiya koeffitsiyentiga ko‘paytiriladi.</p>
+          <p><b>(c) Dasturlashda.</b> NumPy massivi elementlarining tipi (<code>float64</code>, <code>complex128</code>) skalyarlar maydoni vazifasini taqriban bajaradi; aniq hisoblashlar <code>fractions.Fraction</code> da ($\mathbf{Q}$ maydoni) yoki chekli $\mathbf{Z}_p$ maydonlarda (kriptografiya, xatolarni tuzatuvchi kodlar) olib boriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Butun sonlar halqasi $\mathbf{Z}$ — maydon emas: $2$ ning teskarisi yo‘q. $\mathbf{Z}$ ustidagi matritsalarni qo‘shish va ko‘paytirish mumkin, lekin, masalan, sistemalarni yetakchi elementga bo‘lish bilan yechib (<a data-lesson="7.28"></a>) bo‘lmaydi. Shuning uchun bobda aynan maydon talab qilinadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="210" data-role="Ta’rif (skalyar)">$F$ to‘plamning elementlarini <em>skalyarlar</em> deb ataymiz.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Skalyar — maydon elementi, ya’ni matritsa yoki vektordan farqli «oddiy son». So‘z (lotincha <em>scala</em> — zinapoya, shkala) fizikadan kelgan: vektordan farqli ravishda shkaladagi bitta son bilan beriladigan kattalik.</p>
+        <div class="env example" data-name="skalyarlar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}$ ustida skalyarlar — $-2$, $\tfrac13$, $\sqrt2$; $\mathbf{Z}_5$ ustida esa — faqat $0, 1, 2, 3, 4$.</p>
+          <p><b>(b) Hayotdan.</b> $20^\circ$ harorat — skalyar; shamol tezligi «shimoli-sharqqa 5 m/s» — vektor.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> O‘rganish tezligi (learning rate) $\eta = 0{,}01$ — gradiyent matritsasi ko‘paytiriladigan skalyar: $W \leftarrow W - \eta\,G$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$1 \times 1$-matritsa, masalan $[5]$, — endi skalyar emas, balki matritsa (garchi o‘zini shunga o‘xshash tutsa ham). $\mathbf{Q}$ maydon ustida $\sqrt 2$ soni skalyar emas: u $F = \mathbf{Q}$ ga tegishli emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="210">$m$ va $n$ — musbat butun sonlar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifga tayyorgarlik: $m$ satrlar soni, $n$ esa ustunlar soni bo‘ladi. «Musbat» degani — $m, n \geqslant 1$: Kulikov «bo‘sh» $0 \times n$-matritsalarni qaramaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="210" data-role="Ta’rif (maydon ustidagi matritsa, m×n-matritsa)">Elementlari $F$ dan olingan $$A = \begin{bmatrix}\alpha_{11} &amp; \alpha_{12} &amp; \ldots &amp; \alpha_{1n}\\ \alpha_{21} &amp; \alpha_{22} &amp; \ldots &amp; \alpha_{2n}\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ \alpha_{m1} &amp; \alpha_{m2} &amp; \ldots &amp; \alpha_{mn}\end{bmatrix}$$ jadval <em>$\mathscr{F}$ maydon ustidagi matritsa</em> yoki $\mathscr{F}$ ustidagi <em>$m \times n$-matritsa</em> deb ataladi, qisqacha $\|\alpha_{ik}\|$ bilan belgilanadi va $A = \|\alpha_{ik}\|$ deb yoziladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Jadval» — $m \cdot n$ ta elementning to‘g‘ri to‘rtburchak shaklida joylashuvi: $m$ ta satr, $n$ ta ustun. $\alpha_{ik}$ element $i$-satr va $k$-ustun kesishgan joyda turadi; $i$ indeks $1, \ldots, m$ qiymatlarni, $k$ esa $1, \ldots, n$ qiymatlarni qabul qiladi. «Elementlari $F$ dan olingan» — barcha $\alpha_{ik}$ skalyarlar. «$m \times n$» yozuvi «em ga en» deb o‘qiladi: avval satrlar soni, keyin ustunlar soni. $\|\alpha_{ik}\|$ yozuvi — qisqartma: «$(i, k)$ o‘rnida $\alpha_{ik}$ turgan matritsa»; o‘lchamlar kontekstdan anglanadi.</p>
+        <p>Rasman matritsani $\{1, \ldots, m\} \times \{1, \ldots, n\} \to F$, $(i, k) \mapsto \alpha_{ik}$ funksiya deb tushunish mumkin (<a data-lesson="7.9"></a>): «qanday chizilgani» emas, qaysi o‘rinda qaysi element turgani muhim.</p>
+        <div class="env example" data-name="matritsalar">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}1 &amp; 2 &amp; 0\\ -1 &amp; 3 &amp; 1\end{bmatrix}$ — $\mathbf{Q}$ ustidagi $2 \times 3$-matritsa: $\alpha_{12} = 2$, $\alpha_{21} = -1$, $\alpha_{23} = 1$.</p>
+          <p><b>(b) Hayotdan.</b> Baholar tabeli: satrlar — o‘quvchilar, ustunlar — fanlar; $\alpha_{ik}$ element — $i$-o‘quvchining $k$-fandan bahosi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $m \times n$ o‘lchamli $X$ belgilar matritsasi: $m$ ta obyekt (satrlar), $n$ ta belgi (ustunlar). NumPy da <code>X.shape == (m, n)</code>, $\alpha_{ik}$ element — <code>X[i-1, k-1]</code> (indekslar noldan boshlanadi).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Uzunligi har xil satrlardan tuzilgan «zinapoya» — $[4, 5]$ ustida $[1, 2, 3]$ — matritsa emas: har bir satrda roppa-rosa $n$ ta element bo‘lishi kerak. «Ha/yo‘q» so‘zlaridan iborat jadval ham, so‘zlar maydon elementlariga (masalan, $\mathbf{Z}_2$ dagi $1$ va $0$ ga) almashtirilmaguncha, maydon ustidagi matritsa emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="210" data-role="Ta’rif (kvadrat matritsa)">Agar $m = n$ bo‘lsa, $A$ matritsa $n$-tartibli <em>kvadrat matritsa</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Satrlar soni ustunlar soniga teng; bu umumiy $n$ son <em>tartib</em> deb ataladi. Kvadrat matritsaning bosh diagonali bor: $\alpha_{11}, \alpha_{22}, \ldots, \alpha_{nn}$; $A^2, A^3, \ldots$ darajalar, teskari matritsa va determinant (keyingi paragraflar) ham faqat kvadrat matritsalar uchun aniqlanadi.</p>
+        <div class="env example" data-name="kvadrat matritsalar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$ — $2$-tartibli kvadrat matritsa; $[7]$ — $1$-tartibli kvadrat matritsa; $n$-tartibli $E$ birlik matritsa ham kvadrat.</p>
+          <p><b>(b) Hayotdan.</b> $n$ ta shahar orasidagi masofalar jadvali: satrlar ham, ustunlar ham — o‘sha shaharlarning o‘zi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $n$ ta belgining kovariatsiyalar matritsasi va $n$ ta uchli grafning qo‘shnilik matritsasi — kvadrat matritsalar.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\end{bmatrix}$ — kvadrat emas: $2 \ne 3$. Muhimi — elementlar soni emas, aynan $m = n$ tenglik: $1 \times 4$ satrda $4 = 2^2$ ta element bo‘lsa ham, u kvadrat emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="210">$\mathscr{F}$ maydon ustidagi barcha $m \times n$-matritsalar to‘plami $F^{m \times n}$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Belgilash beshinchi bobdagi $F^n$ ni eslatadi (<a data-lesson="7.26"></a>): $F^n$ — uzunligi $n$ bo‘lgan satrlar, $F^{m \times n}$ — $m$ ta satr va $n$ ta ustunli jadvallar. $q$ ta elementli chekli maydon ustida $|F^{m \times n}| = q^{mn}$: $mn$ ta o‘rinning har biri mustaqil to‘ldiriladi. Masalan, $|\mathbf{Z}_2^{2 \times 2}| = 2^4 = 16$.</p>
+        <p>$A \in F^{m \times n}$ yozuvi bir yo‘la matritsaning o‘lchamlarini ham, elementlari olingan maydonni ham bildiradi. NumPy da o‘xshashi — <code>A.shape == (m, n)</code> va <code>A.dtype</code> juftligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="210">Xususan, $\mathscr{F}$ ustidagi barcha $n$-tartibli kvadrat matritsalar to‘plami $F^{n \times n}$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>$m = n$ bo‘lgan xususiy hol. $F^{n \times n}$ ning quyida ma’lum bo‘ladigan asosiy xususiyati: $F^{n \times n}$ dan olingan ikki matritsaning ko‘paytmasi yana $F^{n \times n}$ da yotadi, shuning uchun ko‘paytirish bu to‘plamda binar amal (<a data-lesson="7.12"></a>) va $\langle F^{n \times n}, +, -, \cdot\rangle$ halqa bo‘lib chiqadi (quyidagi 1.2-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="210">$A$ matritsaning satr va ustunlari uchun avvalgi belgilashlarni saqlaymiz: $A$ matritsaning $i$-satri $A_i$ bilan belgilanadi: $$A_i = [\alpha_{i1}, \alpha_{i2}, \ldots, \alpha_{in}];$$ matritsaning $k$-ustuni $A^k$ bilan belgilanadi: $$A^k = \begin{bmatrix}\alpha_{1k}\\ \alpha_{2k}\\ \vdots\\ \alpha_{nk}\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>«Avvalgi» — beshinchi bobdagining o‘zi (<a data-lesson="7.27"></a>): satr — pastki indeks, ustun — yuqori indeks. $A_i$ satr — $F^n$ dagi vektor (unda $n$ ta element, har bir ustunda bittadan), $A^k$ ustun — $F^m$ dagi vertikal yozilgan vektor ($m$ ta satrning har birida bittadan element).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ustunning oxirgi elementi $\alpha_{nk}$ deb bosilgan, $\alpha_{mk}$ bo‘lishi kerak: matritsada $m$ ta satr bor va $A^k$ ustun oxirgi, $m$-satr elementi bilan tugaydi. To‘g‘risi: $A^k = \begin{bmatrix}\alpha_{1k}\\ \vdots\\ \alpha_{mk}\end{bmatrix}$. Quyida, 214-betda, kitob to‘g‘ri yozadi: $[\alpha_{1k}, \ldots, \alpha_{mk}]$.</p>
+        </div>
+        <div class="env example" data-name="satrlar va ustunlar">
+          <p>$A = \begin{bmatrix}1 &amp; 2 &amp; 0\\ -1 &amp; 3 &amp; 1\end{bmatrix}$ uchun: $A_2 = [-1, 3, 1]$, $A^3 = \begin{bmatrix}0\\ 1\end{bmatrix}$. NumPy da: <code>A[1, :]</code> va <code>A[:, 2]</code>.</p>
+        </div>
+        <div class="env warn" data-label="Adashtirmang">
+          <p>$A^k$ — ustun, matritsaning darajasi emas. $A^n$ daraja 1-mashqda paydo bo‘ladi — u yerda $A$ kvadrat va gap $A \cdot A \cdots A$ ko‘paytma haqida ketayotgani kontekstdan ravshan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="210" data-role="Ta’rif (teng matritsalar)">Agar istalgan $i$ va $k$ indekslar uchun $\alpha_{ik} = \beta_{ik}$ bo‘lsa, ikkita $m \times n$-matritsa $A = \|\alpha_{ik}\|$ va $B = \|\beta_{ik}\|$ <em>teng</em> deyiladi va $A = B$ deb yoziladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Faqat <em>bir xil o‘lchamli</em> ($m \times n$) matritsalar taqqoslanadi; tenglik $mn$ ta skalyarlar tengligini bildiradi — elementma-element, o‘rinma-o‘rin. Bitta matritsaviy tenglik — bir yo‘la ko‘plab sonli tengliklar: paragrafning barcha isbotlari shundan foydalanadi («$ik$-elementlar tengligini isbotlaymiz»).</p>
+        <div class="env example" data-name="matritsalar tengligi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}x &amp; 1\\ 2 &amp; y\end{bmatrix} = \begin{bmatrix}3 &amp; 1\\ 2 &amp; -4\end{bmatrix}$ $\iff$ $x = 3$, $y = -4$.</p>
+          <p><b>(b) Hayotdan.</b> Ikkita baholar tabeli faqat har bir o‘quvchining har bir fandan bahosi ikkalasida ham bir xil bo‘lgandagina bir xil bo‘ladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.array_equal(A, B)</code> shaklni ham, barcha elementlarni ham tekshiradi; <code>A == B</code> esa NumPy da mantiqiy qiymatlar matritsasini qaytaradi — elementma-element taqqoslash.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{bmatrix}1 &amp; 2\end{bmatrix}$ va $\begin{bmatrix}1\\ 2\end{bmatrix}$ teng emas: elementlari o‘sha, lekin $1 \times 2$ va $2 \times 1$ o‘lchamlari har xil. $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix} \ne \begin{bmatrix}2 &amp; 1\\ 4 &amp; 3\end{bmatrix}$: o‘sha sonlar boshqa o‘rinlarda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211" data-role="Ta’rif (nol matritsa)">Agar matritsaning barcha elementlari nolga teng bo‘lsa, u <em>nol matritsa</em> deb ataladi va $O$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Barcha elementlari» — barcha $\alpha_{ik} = 0$ (maydonning noli). Har bir $m \times n$ o‘lchamda nol matritsa bor va bular <em>har xil</em> matritsalar; ular bitta $O$ harfi bilan belgilanadi, o‘lchami esa kontekstdan ravshan. Nol matritsaning vazifasi — qo‘shishning neytral elementi: $A + O = A$.</p>
+        <div class="env example" data-name="nol matritsalar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0\end{bmatrix}$ — nol $2 \times 3$-matritsa.</p>
+          <p><b>(b) Hayotdan.</b> Dam olish kunidagi do‘kon savdosi jadvali: barcha kataklar — nollar.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.zeros((m, n))</code>; masalan, paket bo‘yicha yig‘ishdan oldin gradiyentlar yig‘uvchisiga shunday boshlang‘ich qiymat beriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{bmatrix}0 &amp; 0\\ 0 &amp; 1\end{bmatrix}$ — nol matritsa emas: bitta noldan farqli element yetarli. Bir xil elementlardan, masalan, hammasi $5$ dan iborat matritsa ham nol matritsa emas.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda nol matritsa kursiv $O$ harfi bilan belgilangan, bir necha satr pastda esa, $A + (-1)A = 0$ tenglikda, tik $0$ raqami bosilgan. Bu — bitta va o‘sha nol matritsa; Kulikov belgilashlarni qat’iy farqlamaydi. Bu yerda xato yo‘q (nol matritsa ko‘pincha $0$ raqami bilan ham belgilanadi), shuning uchun bu «Kitobdagi bosma xato» emas; iqtibosda — qanday bosilgan bo‘lsa, shunday: $0$ raqami.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211" data-role="Ta’rif (matritsalar yig‘indisi)"><em>Ikkita $m \times n$-matritsa $A$ va $B$ ning yig‘indisi</em> deb $ik$-elementi $\alpha_{ik} + \beta_{ik}$ ga teng bo‘lgan $m \times n$-matritsaga aytiladi, ya’ni $$A + B = \|\alpha_{ik} + \beta_{ik}\|.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Faqat <em>bir xil o‘lchamli</em> matritsalarni qo‘shish mumkin; natija ham shu o‘lchamda. «$ik$-element» — $(i, k)$ o‘rindagi element. Bir xil o‘rinlarda turgan elementlar qo‘shiladi — elementma-element, maydonning qo‘shish amali bilan. Jadvalni bitta satrga cho‘zsak, bu aynan $F^{mn}$ dagi vektorlarni qo‘shishdir.</p>
+        <div class="env example" data-name="matritsalar yig‘indisi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix} + \begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix} = \begin{bmatrix}1 &amp; 3\\ 4 &amp; 4\end{bmatrix}$. $\mathbf{Z}_2$ ustida: $\begin{bmatrix}1 &amp; 1\end{bmatrix} + \begin{bmatrix}1 &amp; 0\end{bmatrix} = \begin{bmatrix}0 &amp; 1\end{bmatrix}$, chunki $1 + 1 = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki filialning savdosi (satrlar — tovarlar, ustunlar — oylar): jadvallar yig‘indisi — butun tarmoqning savdosi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Gradiyent tushish qadami $W - \eta G$ — $W$ va $(-\eta)G$ matritsalarning yig‘indisi; $b$ siljish $XW$ ga qo‘shiladi (NumPy da $b$ satr barcha satrlarga «cho‘ziladi» — bu ta’rifdagi yig‘indi emas, balki kutubxona qulayligi (broadcasting)).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{bmatrix}1 &amp; 2\end{bmatrix} + \begin{bmatrix}1\\ 2\end{bmatrix}$ aniqlanmagan: $1 \times 2$ va $2 \times 1$ o‘lchamlari har xil. (NumPy bu yerda xato bermaydi, balki ikkalasini $2 \times 2$ gacha «cho‘zadi» — broadcasting kitobdagi amal emasligini yodda tutish uchun yana bir sabab.)</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211" data-role="Ta’rif (skalyarning matritsaga ko‘paytmasi)"><em>$\lambda$ skalyarning $A = \|\alpha_{ik}\|$ matritsaga ko‘paytmasi</em> deb $\lambda A$ bilan belgilanadigan $m \times n$ o‘lchamli $\|\lambda\alpha_{ik}\|$ matritsaga aytiladi: $$\lambda A = \|\lambda\alpha_{ik}\|.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\lambda \in F$ skalyar matritsaning <em>har bir</em> elementiga ko‘paytiriladi; o‘lcham saqlanadi. Bu — beshinchi bobdagi vektorni skalyarga ko‘paytirishning jadvalga qo‘llangani. Ko‘paytuvchi chapda yoziladi: $\lambda A$.</p>
+        <div class="env example" data-name="skalyarga ko‘paytma">
+          <p><b>(a) Sonlarda.</b> $3\begin{bmatrix}1 &amp; -2\\ 0 &amp; 4\end{bmatrix} = \begin{bmatrix}3 &amp; -6\\ 0 &amp; 12\end{bmatrix}$; istalgan $A$ uchun $0 \cdot A = O$.</p>
+          <p><b>(b) Hayotdan.</b> Narxlar 10% oshdi: narxlar jadvali $1{,}1$ ga ko‘paytiriladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $\eta G$ — o‘rganish tezligiga ko‘paytirilgan gradiyent; NumPy da — <code>0.01 * G</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Faqat bitta satrni skalyarga ko‘paytirish — bu $\lambda A$ emas, elementar almashtirish (<a data-lesson="7.28"></a>): $2\begin{bmatrix}1 &amp; 1\\ 1 &amp; 1\end{bmatrix} = \begin{bmatrix}2 &amp; 2\\ 2 &amp; 2\end{bmatrix}$, $\begin{bmatrix}2 &amp; 2\\ 1 &amp; 1\end{bmatrix}$ emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211">$(-1)A$ matritsa uchun ushbu tenglik bajariladi: $$A + (-1)A = 0.$$</summary>
+      <div class="sent-body">
+        <p>Elementma-element tekshiramiz: $(i, k)$ o‘rinda $\alpha_{ik} + (-1)\alpha_{ik} = \alpha_{ik} - \alpha_{ik} = 0$ turadi — bu maydonning $(-1)a = -a$ xossasi (<a data-lesson="7.22"></a>). O‘ngdagi $0$ — o‘sha o‘lchamdagi nol matritsa (qarang: <a href="#s10">№&nbsp;10</a> ga berilgan «Terish xususiyati»).</p>
+        <p>Misol: $\begin{bmatrix}1 &amp; -2\end{bmatrix} + (-1)\begin{bmatrix}1 &amp; -2\end{bmatrix} = \begin{bmatrix}1 &amp; -2\end{bmatrix} + \begin{bmatrix}-1 &amp; 2\end{bmatrix} = \begin{bmatrix}0 &amp; 0\end{bmatrix}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211" data-role="Ta’rif (qarama-qarshi matritsa)">Shuning uchun $(-1)A$ matritsa $-A$ bilan ham belgilanadi va <em>$A$ matritsaga qarama-qarshi</em> matritsa deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Qarama-qarshi» — qo‘shishga nisbatan qarama-qarshi element: $A + (-A) = O$. «Shuning uchun» so‘zi belgilash tanlovini tushuntiradi: $(-1)A$ matritsa $A$ bilan yig‘indida nol bergani uchun uni $-A$ deb atash tabiiy. 1.2-teoremadagi $\langle F^{m \times n}, +, -\rangle$ algebrasining uchinchi (unar) $-$ amali ham aynan shu. Ayirma $A - B = A + (-B)$ kabi aniqlanadi.</p>
+        <div class="env example" data-name="qarama-qarshi matritsalar">
+          <p><b>(a) Sonlarda.</b> $-\begin{bmatrix}1 &amp; 0\\ -3 &amp; 2\end{bmatrix} = \begin{bmatrix}-1 &amp; 0\\ 3 &amp; -2\end{bmatrix}$. $\mathbf{Z}_2$ ustida har bir matritsa o‘ziga o‘zi qarama-qarshi: $-1 = 1$.</p>
+          <p><b>(b) Hayotdan.</b> Daromadlar jadvali va xuddi shunday xarajatlar jadvali: yig‘indida — nol balans.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $-G$ antigradiyent yo‘nalishi — gradiyentga qarama-qarshi matritsa; tushish qadami ham shu yo‘nalishda qilinadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Qarama-qarshi — «teskari» emas: $\begin{bmatrix}2\end{bmatrix}$ uchun qarama-qarshisi $\begin{bmatrix}-2\end{bmatrix}$, teskarisi esa (2-§, <a data-lesson="7.30"></a>) — $\begin{bmatrix}\tfrac12\end{bmatrix}$. «Transponirlangan» ham emas: $-\begin{bmatrix}1 &amp; 2\end{bmatrix} = \begin{bmatrix}-1 &amp; -2\end{bmatrix}$, ustun emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211">$A \in F^{m \times n}$ va $B \in F^{n \times p}$ bo‘lsin: $$A = \begin{bmatrix}\alpha_{11} &amp; \ldots &amp; \alpha_{1n}\\ \cdots &amp; \cdots &amp; \cdots\\ \alpha_{m1} &amp; \ldots &amp; \alpha_{mn}\end{bmatrix}, \quad B = \begin{bmatrix}\beta_{11} &amp; \ldots &amp; \beta_{1p}\\ \cdots &amp; \cdots &amp; \cdots\\ \beta_{n1} &amp; \ldots &amp; \beta_{np}\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Ko‘paytirishga tayyorgarlik. O‘lchamlarga e’tibor bering: $A$ da $m$ ta satr va $n$ ta ustun, $B$ da $n$ ta satr va $p$ ta ustun bor. Bitta va o‘sha $n$ harfi «ichkarida» turadi: $(m \times \underline{n})\,(\underline{n} \times p)$. $B$ ning elementlari $\beta_{jk}$ bilan belgilangan, $j = 1, \ldots, n$, $k = 1, \ldots, p$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211">Shunday qilib, biz $A$ matritsaning ustunlari soni $B$ matritsaning satrlari soniga teng deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>O‘lchamlarning <em>moslik</em> sharti aynan shu: $AB$ ko‘paytma faqat shundagina aniqlangan bo‘ladi. Sababi keyingi ta’rifdan ko‘rinadi: $A_i$ satrda $n$ ta element, $B^k$ ustunda ham $n$ ta element bor; ular juft-juft ko‘paytiriladi.</p>
+        <div class="env example" data-name="mos o‘lchamlar">
+          <p>$(2 \times 3)(3 \times 2)$ — mumkin, $2 \times 2$ hosil bo‘ladi; $(3 \times 2)(2 \times 3)$ — mumkin, $3 \times 3$ hosil bo‘ladi; $(2 \times 3)(2 \times 3)$ — mumkin emas: $3 \ne 2$. O‘lchamlar mos kelmasa, NumPy da <code>A @ B</code> <code>ValueError: matmul: Input operand 1 has a mismatch in its core dimension</code> xatosini beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211" data-role="Ta’rif (satrning ustunga ko‘paytmasi)"><em>$A_i$ satrning $B_k$ ustunga ko‘paytmasi</em> quyidagicha aniqlanadi: $$A_iB^k = [\alpha_{i1}, \ldots, \alpha_{in}] \cdot \begin{bmatrix}\beta_{1k}\\ \vdots\\ \beta_{nk}\end{bmatrix} = \alpha_{i1}\beta_{1k} + \ldots + \alpha_{in}\beta_{nk} = \sum_{j=1}^{n}\alpha_{ij}\beta_{jk}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $A_i$ satrni ($n$ ta element) va $B^k$ ustunni ($n$ ta element) olamiz, «birinchisini birinchisiga, ikkinchisini ikkinchisiga, …» ko‘paytiramiz va qo‘shamiz. Bitta <em>skalyar</em> hosil bo‘ladi. $\sum_{j=1}^{n}\alpha_{ij}\beta_{jk}$ yig‘indidagi $j$ indeks — «ichki»: $\alpha$ ning ikkinchi indeksi va $\beta$ ning birinchi indeksi bir xil bo‘lib, $1, \ldots, n$ qiymatlarni qabul qiladi. Bu — vektorlarning skalyar ko‘paytmasi (dot product).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Matnda «$B_k$ ustunga» (pastki indeks) deb bosilgan, formulada esa — $B^k$. Kulikovda pastki indeks satrni bildiradi, shuning uchun to‘g‘risi: «$B^k$ ustunga».</p>
+        </div>
+        <div class="env example" data-name="satrni ustunga">
+          <p><b>(a) Sonlarda.</b> $[1, 2, 0]\begin{bmatrix}2\\ 0\\ 4\end{bmatrix} = 1 \cdot 2 + 2 \cdot 0 + 0 \cdot 4 = 2$.</p>
+          <p><b>(b) Hayotdan.</b> Do‘kon cheki: satr — sotib olingan tovarlar miqdorlari $[2, 1, 3]$, ustun — narxlar $\begin{bmatrix}50\\ 120\\ 30\end{bmatrix}$; $2 \cdot 50 + 1 \cdot 120 + 3 \cdot 30 = 310$ ko‘paytma — to‘lanadigan summa.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli modelning bitta obyekt uchun bashorati — $x$ belgilar satrining $w$ vaznlar ustuniga ko‘paytmasi: $\hat y = \sum_j x_j w_j$ — <code>x @ w</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Uch elementli satrni ikki elementli ustunga ko‘paytirib bo‘lmaydi: $[1, 2, 3]\begin{bmatrix}1\\ 1\end{bmatrix}$ aniqlanmagan — uchinchi elementga juft topilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211" data-role="Ta’rif (matritsalar ko‘paytmasi)"><em>$A$ va $B$ matritsalarning ko‘paytmasi</em> deb $ik$-elementi $A_iB^k$ ga teng bo‘lgan $m \times p$-matritsaga aytiladi, ya’ni $$A \cdot B = \begin{bmatrix}A_1B^1 &amp; A_1B^2 &amp; \ldots &amp; A_1B^p\\ A_2B^1 &amp; A_2B^2 &amp; \ldots &amp; A_2B^p\\ \cdots &amp; \cdots &amp; \cdots &amp; \cdots\\ A_mB^1 &amp; A_mB^2 &amp; \ldots &amp; A_mB^p\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ko‘paytmaning $(i, k)$ o‘rnidagi elementi — «$A$ ning $i$-satri $B$ ning $k$-ustuniga»:</p><div class="eq nonum plain">$$(AB)_{ik} = A_iB^k = \sum_{j=1}^{n}\alpha_{ij}\beta_{jk}.$$</div><p>$AB$ da satrlar soni $A$ dagicha ($m$), ustunlar soni $B$ dagicha ($p$). $n$ ichki o‘lcham yig‘indi olishda «yo‘qolib ketadi». $A \cdot B$ dagi nuqta odatda tushirib qoldiriladi: $AB$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Matritsaning o‘ng yuqori burchagida $A_1B^p$ dagi ustun ko‘rsatkichi to‘liq bosilmagan va boshqa harfga o‘xshaydi; ma’nosiga ko‘ra (va qo‘shni $A_2B^p$, $A_mB^p$ satrlarga ko‘ra) bu — $p$.</p>
+        </div>
+        <div class="env example" data-name="matritsalar ko‘paytmasi">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}1 &amp; 2 &amp; 0\\ -1 &amp; 3 &amp; 1\end{bmatrix}$, $B = \begin{bmatrix}2 &amp; 1\\ 0 &amp; -1\\ 4 &amp; 2\end{bmatrix}$:</p><div class="eq nonum plain">$$AB = \begin{bmatrix}1\cdot2 + 2\cdot0 + 0\cdot4 &amp; 1\cdot1 + 2\cdot(-1) + 0\cdot2\\ (-1)\cdot2 + 3\cdot0 + 1\cdot4 &amp; (-1)\cdot1 + 3\cdot(-1) + 1\cdot2\end{bmatrix} = \begin{bmatrix}2 &amp; -1\\ 2 &amp; -2\end{bmatrix}.$$</div>
+          <p><b>(b) Hayotdan.</b> $A$ ning satrlari — xaridorlar, ustunlari — tovarlar (miqdorlar); $B$ ning satrlari — tovarlar, ustunlari — do‘konlar (narxlar). $(AB)_{ik}$ element — $i$-xaridor hamma narsani $k$-do‘kondan olsa, qancha to‘lashi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $X$ belgilar matritsasini ($m \times n$) $W$ vaznlar matritsasiga ($n \times p$) ko‘paytirish — chiziqli qatlamning butun paket uchun chiqishlari: natijaning $i$-satri — $i$-obyekt uchun $p$ ta chiqish. <code>X @ W</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Elementma-element ko‘paytma $\|\alpha_{ik}\beta_{ik}\|$ (NumPy da <code>A * B</code>, Adamar ko‘paytmasi) — matritsalar ko‘paytmasi <em>emas</em>: $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ ni o‘ziga ko‘paytirganda u $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ ni, matritsalar ko‘paytmasi esa $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 1\end{bmatrix}$ ni beradi. Bundan tashqari, umuman olganda $AB \ne BA$: (a) banddagi $A$, $B$ uchun $BA$ — $3 \times 3$-matritsa, $AB$ esa — $2 \times 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="matmul" data-config='{"fig": 1, "preset": "ab"}'>
+      <p class="figcaption">Falk sxemasi: $B$ matritsa ko‘paytmaning ustida, $A$ esa uning chap tomonida turadi, shuning uchun $A$ ning $i$-satri va $B$ ning $k$-ustuni ko‘paytmaning aynan $(i, k)$ katagida uchrashadi. Ko‘paytmaning istalgan katagini (yoki «Keyingi element» tugmasini) bosing — satr va ustun ajratib ko‘rsatiladi, rasm ostida esa $\alpha_{i1}\beta_{1k} + \ldots + \alpha_{in}\beta_{nk}$ yig‘indi paydo bo‘ladi. Almashtirgich ko‘paytuvchilar tartibini o‘zgartiradi: $AB$ va $BA$ ning hatto o‘lchamlari ham har xil, kvadrat $PQ$ va $QP$ ning esa elementlari har xil.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211">Shunday qilib, agar $A$ — $m \times n$-matritsa va $B$ — $n \times p$-matritsa bo‘lsa, u holda $AB$ — $m \times p$-matritsa bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>O‘lchamlar qoidasi bir qatorda: $(m \times n)(n \times p) = (m \times p)$ — ichki o‘lchamlar bir xil va «qisqaradi», tashqilari qoladi. $AB$ va $BA$ ko‘paytmalarning ikkalasi ham qachon aniqlangani shundan darhol ko‘rinadi: $A \in F^{m \times n}$ bo‘lganda $B \in F^{n \times m}$ kerak; u holda $AB \in F^{m \times m}$, $BA \in F^{n \times n}$ — bu 2-mashqda asqatadi.</p>
+        <p>Xususiy hollar: satrni matritsaga $(1 \times n)(n \times p) = 1 \times p$ — satr; matritsani ustunga $(m \times n)(n \times 1) = m \times 1$ — ustun (tenglamalar sistemasi shunday yoziladi: $AX = B$); ustunni satrga $(m \times 1)(1 \times p)$ — «1 rangli» butun bir $m \times p$-matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="211" data-role="1.1-teorema">1.1-TEOREMA. <em>Matritsalarni ko‘paytirish assotsiativ, ya’ni $AB$ va $BC$ ko‘paytmalar mavjud bo‘lsa, istalgan $A$, $B$ va $C$ matritsalar uchun $A(BC) = (AB)C$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Assotsiativ» — qavslarning qo‘yilishi muhim emas (<a data-lesson="7.12"></a>): avval $B$ ni $C$ ga, keyin $A$ ni natijaga ko‘paytirish mumkin yoki avval $A$ ni $B$ ga, keyin $C$ ga. «$AB$ va $BC$ ko‘paytmalar mavjud bo‘lsa» sharti o‘lchamlar haqida: $A \in F^{m \times n}$, $B \in F^{n \times p}$, $C \in F^{p \times q}$. Undan $A(BC)$ ning ham, $(AB)C$ ning ham mavjudligi kelib chiqadi (bu isbotning birinchi qadami). Teorema tufayli shunchaki $ABC$ deb yozish — va umuman istalgan sondagi matritsalar ko‘paytmasini qavslarsiz yozish mumkin.</p>
+        <div class="env example" data-name="assotsiativlik">
+          <p><b>(a) Sonlarda.</b> $P = \begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$, $Q = \begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$, $R = \begin{bmatrix}2 &amp; 0\\ 1 &amp; 1\end{bmatrix}$: $PQ = \begin{bmatrix}2 &amp; 1\\ 4 &amp; 3\end{bmatrix}$, $QR = \begin{bmatrix}1 &amp; 1\\ 2 &amp; 0\end{bmatrix}$ va $(PQ)R = P(QR) = \begin{bmatrix}5 &amp; 1\\ 11 &amp; 3\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> «Dollar → yevro» kursi va «yevro → so‘m» kursi: avval dollarni yevroga, keyin so‘mga o‘tkazish — avval «dollar → so‘m» kursini hisoblab olish bilan bir xil. Matritsalar — o‘sha kurslar, faqat bir yo‘la ko‘p valyutalar uchun.</p>
+          <p><b>(c) Dasturlashda.</b> $A_{1000 \times 2}\,B_{2 \times 1000}\,x_{1000 \times 1}$ zanjir uchun $A(Bx)$ ni hisoblash taxminan $2 \cdot 1000 + 1000 \cdot 2 = 4000$ ta ko‘paytirishni, $(AB)x$ esa taxminan $1000 \cdot 2 \cdot 1000 + 1000 \cdot 1000 = 3\,000\,000$ ta ko‘paytirishni talab qiladi; teoremaga ko‘ra natija bitta. <code>np.linalg.multi_dot</code> shunday ishlaydi: qavslarning arzon qo‘yilishini tanlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Teorema nimani tasdiqlamaydi">
+          <p>Assotsiativlik — kommutativlik emas: $PQ = \begin{bmatrix}2 &amp; 1\\ 4 &amp; 3\end{bmatrix} \ne QP = \begin{bmatrix}3 &amp; 4\\ 1 &amp; 2\end{bmatrix}$. Ko‘paytuvchilarning o‘rnini almashtirish mumkin emas, faqat qavslarning o‘rnini o‘zgartirish mumkin.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="212" data-role="1.1-teoremaning isboti"><span class="sp">Isbot</span>. Shartga ko‘ra, $AB$ va $BC$ ko‘paytmalar mavjud.</summary>
+      <div class="sent-body">
+        <p>Isbot o‘lchamlardan boshlanadi: $A(BC)$ va $(AB)C$ ni taqqoslashdan oldin ikkala matritsa mavjud va bir xil o‘lchamda ekaniga ishonch hosil qilish kerak — aks holda matritsalar tengligi aniqlanmagan (<a href="#s9">№&nbsp;9</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="212" data-role="1.1-teoremaning isboti">Shuning uchun $A \in F^{m \times n}$, $B \in F^{n \times p}$, $C \in F^{p \times q}$ deb hisoblash mumkin.</summary>
+      <div class="sent-body">
+        <p>Nega shunday: $AB$ mavjud — demak, $A$ ning ustunlari soni $B$ ning satrlari soniga teng; uni $n$ deb ataymiz. $BC$ mavjud — $B$ ning ustunlari soni (uni $p$ deb ataymiz) $C$ ning satrlari soniga teng. $A$ ning satrlari soni va $C$ ning ustunlari soni — ixtiyoriy $m$ va $q$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="212" data-role="1.1-teoremaning isboti">Demak, $A(BC)$ va $(AB)C$ ko‘paytmalar mavjud va $F^{m \times q}$ to‘plamga tegishli.</summary>
+      <div class="sent-body">
+        <p>O‘lchamlar qoidasiga ko‘ra (<a href="#s19">№&nbsp;19</a>): $BC \in F^{n \times q}$, shuning uchun $A(BC)$ — bu $(m \times n)(n \times q) = m \times q$; $AB \in F^{m \times p}$, shuning uchun $(AB)C$ — bu $(m \times p)(p \times q) = m \times q$. Ikkalasi ham $m \times q$-matritsa va ularni elementma-element taqqoslash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="212" data-role="1.1-teoremaning isboti">$H = A(BC)$, $H' = (AB)C$ va $h_{ik}$, $h'_{ik}$ — mos ravishda $H$ va $H'$ matritsalarning $ik$-elementlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Isbotlanayotgan tenglikning ikki tomoni va ularning elementlari uchun qisqa nomlar kiritiladi. $H'$ dagi shtrix — transponirlash ham, hosila ham emas, shunchaki «ikkinchi matritsa».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="212" data-role="1.1-teoremaning isboti">Istalgan $i$ va $k$ indekslar uchun $h_{ik} = h'_{ik}$ ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Reja: matritsalar tengligi ta’rifiga ko‘ra (<a href="#s9">№&nbsp;9</a>) har bir $(i, k)$ o‘rindagi elementlarni taqqoslash yetarli, $1 \leqslant i \leqslant m$, $1 \leqslant k \leqslant q$. Matritsaviy tenglik skalyarlar tengligiga keltirildi, u yerda esa maydon qonunlari ishlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="212" data-role="1.1-teoremaning isboti">Haqiqatan ham, $$h_{ik} = A_i(BC)^k = [\alpha_{i1}, \ldots, \alpha_{in}]\begin{bmatrix}B_1C^k\\ \vdots\\ B_nC^k\end{bmatrix} = \alpha_{i1}B_1C^k + \ldots + \alpha_{in}B_nC^k = \alpha_{i1}\sum_{s=1}^{p}\beta_{1s}\gamma_{sk} + \ldots + \alpha_{in}\sum_{s=1}^{p}\beta_{ns}\gamma_{sk} = \sum_{\substack{j=1,\ldots,n\\ s=1,\ldots,p}}\alpha_{ij}\beta_{js}\gamma_{sk};$$ $$h'_{ik} = (AB)_iC^k = [A_iB^1, \ldots, A_iB^p]\begin{bmatrix}\gamma_{1k}\\ \vdots\\ \gamma_{pk}\end{bmatrix} = A_iB^1\gamma_{1k} + \ldots + A_iB^p\gamma_{pk} = \Bigl(\sum_{j=1}^{n}\alpha_{ij}\beta_{j1}\Bigr)\gamma_{1k} + \ldots + \Bigl(\sum_{j=1}^{n}\alpha_{ij}\beta_{jp}\Bigr)\gamma_{pk} = \sum_{\substack{j=1,\ldots,n\\ s=1,\ldots,p}}\alpha_{ij}\beta_{js}\gamma_{sk}.$$</summary>
+      <div class="sent-body">
+        <p>Bu yerda $C = \|\gamma_{sk}\|$. Har bir tenglikni tahlil qilamiz.</p>
+        <p><b>Birinchi zanjir.</b> (1) $h_{ik} = A_i(BC)^k$ — ko‘paytmaning ta’rifi: $A(BC)$ matritsaning $(i, k)$ elementi — $A$ ning $i$-satrining $BC$ ning $k$-ustuniga ko‘paytmasi. (2) $BC$ ning $k$-ustuni $(BC)_{jk} = B_jC^k$, $j = 1, \ldots, n$ elementlardan iborat — yana ko‘paytmaning ta’rifiga ko‘ra. (3) Satrning ustunga ko‘paytmasi — mos elementlar ko‘paytmalarining yig‘indisi. (4) $B_jC^k = \sum_{s=1}^{p}\beta_{js}\gamma_{sk}$. (5) Qavslarni ochamiz (maydondagi distributivlik) va barcha $np$ ta $\alpha_{ij}\beta_{js}\gamma_{sk}$ qo‘shiluvchining — barcha $(j, s)$ juftliklar bo‘yicha — yig‘indisini olamiz.</p>
+        <p><b>Ikkinchi zanjir</b> — boshqa tomondan xuddi shuning o‘zi: $AB$ ning $i$-satri $(AB)_{is} = A_iB^s = \sum_j \alpha_{ij}\beta_{js}$ lardan iborat; uni $C^k$ ustunga ko‘paytiramiz, qavslarni ochamiz — o‘sha $np$ ta $\alpha_{ij}\beta_{js}\gamma_{sk}$ qo‘shiluvchining yig‘indisi hosil bo‘ladi (bunda maydondagi ko‘paytirishning assotsiativligidan foydalanilgan: $(\alpha_{ij}\beta_{js})\gamma_{sk} = \alpha_{ij}(\beta_{js}\gamma_{sk})$).</p>
+        <p>Yig‘indilar faqat qo‘shiluvchilar tartibi bilan farq qiladi, maydonda esa qo‘shish kommutativ va assotsiativ — demak, ular teng. Matritsalar assotsiativligining butun «sehri» shundaki, ikki karrali yig‘indini satrlar bo‘yicha ham, ustunlar bo‘yicha ham yig‘ish mumkin.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$[A_iB^1, \ldots, A_iB^p]$ da birinchi $A_i$ ning $i$ indeksi nuqtali vergulga o‘xshab bosilgan, $A_iB^p\gamma_{pk}$ dagi $p$ ko‘rsatkich esa chaplashib ketgan (harfning ichi bo‘yoqqa to‘lgan); ma’nosiga ko‘ra tiklangan.</p>
+        </div>
+        <div class="env note" data-label="Formulaning ko‘chirilishi">
+          <p>Kitobda ikkala zanjir ham bir necha satrni egallaydi va ko‘chirish joyidagi $=$ belgisi yangi satr boshida takrorlangan; iqtibosda har bir zanjir bitta satrda, belgi esa bir marta berilgan.</p>
+        </div>
+        <div class="env example" data-name="sonlarda tekshirish">
+          <p>1.1-teorema tahlilidagi $P$, $Q$, $R$ va $i = k = 1$ uchun: $h_{11} = \sum_{j, s} p_{1j}q_{js}r_{s1}$. Noldan farqli $q_{js}$ lar — faqat $q_{12} = q_{21} = 1$, shuning uchun $h_{11} = p_{11}q_{12}r_{21} + p_{12}q_{21}r_{11} = 1 \cdot 1 \cdot 1 + 2 \cdot 1 \cdot 2 = 5$ — xuddi $(PQ)R$ dagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="212" data-role="1.1-teoremaning isboti">Demak, istalgan $i$ va $k$ indekslar uchun $h_{ik} = h'_{ik}$, ya’ni $A(BC) = (AB)C$. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikkala zanjir ham bitta va o‘sha yig‘indiga keldi — elementlar har bir o‘rinda bir xil, matritsalar esa bir xil $m \times q$ o‘lchamda; tenglik ta’rifiga ko‘ra (<a href="#s9">№&nbsp;9</a>) $H = H'$. $\square$ belgisi — isbotning oxiri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="212–213" data-role="1.2-teorema">1.2-TEOREMA. <em>Matritsalar ustidagi amallar quyidagi xossalarga ega:</em><br>(1) <em>$\langle F^{m \times n}, +, -\rangle$ algebra — abel gruppasi;</em><br>(2) $\alpha(A + B) = \alpha A + \alpha B \quad (\alpha, \beta \in F, \ A, B \in F^{m \times n})$;<br>(3) $(\alpha + \beta)A = \alpha A + \beta A$;<br>(4) $(\alpha\beta)A = \alpha(\beta A)$;<br>(5) $1 \cdot A = A$;<br>(6) <em>matritsalarni ko‘paytirish assotsiativ;</em><br>(7) <em>matritsalarni ko‘paytirish qo‘shishga nisbatan distributiv, ya’ni $AB$ ko‘paytma va $B + C$ yig‘indi mavjud bo‘lsa, $A(B + C) = AB + AC$, hamda $BA$ ko‘paytma va $B + C$ yig‘indi mavjud bo‘lsa, $(B + C)A = BA + CA$;</em><br>(8) <em>$AB$ ko‘paytma mavjud bo‘lsa, istalgan $\lambda$ skalyar va istalgan $A$, $B$ matritsalar uchun</em> $$\lambda(AB) = (\lambda A)B = A(\lambda B),$$ <em>tenglik o‘rinli.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Teorema amallarning barcha qonunlarini bitta ro‘yxatga yig‘adi.</p>
+        <ul>
+          <li>(1) — qo‘shish qonunlari: $\langle F^{m \times n}, +, -\rangle$ — abel gruppasi (<a data-lesson="7.15"></a>): qo‘shish assotsiativ va kommutativ, neytral element — $O$ nol matritsa, $A$ ga qarama-qarshisi — $-A$.</li>
+          <li>(2)–(5) — skalyarga ko‘paytirish qonunlari: ikkita distributivlik, «aralash assotsiativlik» va birlik elementning ta’siri. (1) bilan birga ular $F^{m \times n}$ ning $\mathscr{F}$ ustidagi vektor fazo ekanini bildiradi (xuddi <a data-lesson="7.26" data-case="gen"></a> dagi $F^{mn}$ kabi).</li>
+          <li>(6)–(7) — matritsalarni ko‘paytirish qonunlari: assotsiativlik (1.1-teorema) va ikki tomondan distributivlik. Ikkita distributivlik (chap va o‘ng) kerak, chunki ko‘paytirish kommutativ emas va biri ikkinchisidan kelib chiqmaydi.</li>
+          <li>(8) — skalyarni ko‘paytmadan «chiqarish» va istalgan ko‘paytuvchiga «kiritish» mumkin.</li>
+        </ul>
+        <p>Muhim natija: kvadrat matritsalar uchun $\langle F^{n \times n}, +, -, \cdot\rangle$ — $E$ birlik elementli halqa (<a data-lesson="7.16"></a>), $n \geqslant 2$ bo‘lganda u kommutativ emas va nolning bo‘luvchilariga ega (qarang: «Ko‘p uchraydigan xatolar»).</p>
+        <div class="env example" data-name="sonlarda xossalar">
+          <p><b>(a) Sonlarda.</b> 1.1-teorema tahlilidagi $P$, $Q$, $R$ bilan (7) distributivlik: $P(Q + R) = \begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}\begin{bmatrix}2 &amp; 1\\ 2 &amp; 1\end{bmatrix} = \begin{bmatrix}6 &amp; 3\\ 14 &amp; 7\end{bmatrix}$ va $PQ + PR = \begin{bmatrix}2 &amp; 1\\ 4 &amp; 3\end{bmatrix} + \begin{bmatrix}4 &amp; 2\\ 10 &amp; 4\end{bmatrix} = \begin{bmatrix}6 &amp; 3\\ 14 &amp; 7\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> (7): ikki savatning narxini bitta narxnoma bo‘yicha alohida-alohida hisoblab qo‘shish mumkin — yoki avval savatlarni qo‘shish mumkin. (8): agar barcha narxlar ikki baravar oshsa, ko‘paytuvchi qayerda hisobga olinishidan qat’i nazar, jami summa ham ikki baravar oshadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> (7) — ta’sirlarni «qo‘shish» asosi: $X(W_1 + W_2) = XW_1 + XW_2$ (masalan, vaznlarga past rangli LoRA qo‘shimchalari shunday tuzilgan: $W + \Delta W$). (8) — kirish masshtabini vaznlarga ko‘chirish mumkin: $(\lambda X)W = X(\lambda W)$.</p>
+        </div>
+        <div class="env warn" data-label="Ro‘yxatda nima yo‘q">
+          <p>Ko‘paytirishning $AB = BA$ kommutativligi yo‘q — u noto‘g‘ri. «Qisqartirish» ham yo‘q: $AB = AC$ dan $B = C$ kelib chiqmaydi (masalan, $A = O$ yoki $A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$, $B = \begin{bmatrix}0 &amp; 0\\ 0 &amp; 1\end{bmatrix}$, $C = O$: $AB = AC = O$).</p>
+        </div>
+        <div class="env note" data-label="Yozuvning o‘ziga xosligi">
+          <p>(2) da qavs ichida $\alpha, \beta \in F$ sanab o‘tilgan, holbuki $\beta$ faqat (3) va (4) da paydo bo‘ladi: qavs barcha (2)–(5) bandlarga tegishli. (8) da $\lambda(AB) = (\lambda A)B = A(\lambda B)$ formula kitobda alohida satrga ajratilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti"><span class="sp">Isbot</span>. (1)—(5) xossalar arifmetik vektor fazolar vektorlarini qo‘shish va vektorlarni skalyarga ko‘paytirishning tegishli xossalari isbotiga o‘xshash isbotlanadi.</summary>
+      <div class="sent-body">
+        <p>Matritsalarni qo‘shish va skalyarga ko‘paytirish <em>elementma-element</em> bajariladi, xuddi $F^{mn}$ dagi vektorlar kabi (jadvalni uzunligi $mn$ bo‘lgan satrga cho‘zing). Shuning uchun beshinchi bobdagi 1.1-teoremaning (<a data-lesson="7.26"></a>) isbotlari so‘zma-so‘z ko‘chadi: har bir xossa har bir $(i, k)$ o‘rinda maydonning tegishli qonuniga keltiriladi.</p>
+        <p>Misol — (3) xossa: $(i, k)$ o‘rinda chapda $(\alpha + \beta)\alpha_{ik}$, o‘ngda $\alpha\alpha_{ik} + \beta\alpha_{ik}$; ular maydondagi distributivlikka ko‘ra teng. (1) xossa, kommutativlik: $\alpha_{ik} + \beta_{ik} = \beta_{ik} + \alpha_{ik}$; neytral element — $O$; qarama-qarshisi — $-A$ (<a href="#s13">№&nbsp;13</a>–14).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">1.1-teoremaga ko‘ra, matritsalarni ko‘paytirish assotsiativ.</summary>
+      <div class="sent-body">
+        <p>(6) xossa — aynan 1.1-teorema (<a href="#s20">№&nbsp;20</a>–27), qaytadan isbotlaydigan narsa yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">Matritsalarni ko‘paytirish qo‘shishga nisbatan distributiv ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>(7) xossaning isboti boshlanadi. Sxema 1.1-teoremadagidek: o‘lchamlar → ikkala qism mavjud va bir xil o‘lchamda → $ik$-elementlarni taqqoslash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">$A \in F^{m \times n}$, $B, C \in F^{n \times p}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Nega aynan shunday: $B + C$ yig‘indi mavjud — demak, $B$ va $C$ bir xil o‘lchamda; $AB$ ko‘paytma mavjud — demak, $B$ ning satrlari soni $A$ ning ustunlari soniga teng. Uni $n$ bilan belgilab, shu o‘lchamlarni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">$AB, AC \in F^{m \times p}$, $B + C \in F^{n \times p}$ ekanini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p>O‘lchamlar qoidasi: $AB$ uchun ham, $AC$ uchun ham $(m \times n)(n \times p) = m \times p$; $n \times p$-matritsalarning yig‘indisi — yana $n \times p$ (<a href="#s11">№&nbsp;11</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">Bundan $A(B + C)$ va $AB + AC$ ning $m \times p$-matritsalar ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$A(B + C)$: $(m \times n)(n \times p) = m \times p$. $AB + AC$ — ikkita $m \times p$-matritsaning yig‘indisi, u ham $m \times p$. Tenglikning ikkala qismi mavjud va bir xil o‘lchamda. (Ruscha matndagi «sut» — «yavlyayutsya» («…dir») so‘zining eski shakli.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">Bu matritsalarning $ik$-elementlari teng, ya’ni $A_i(B + C)^k = A_iB^k + A_iC^k$ ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Ta’rifga ko‘ra $A(B + C)$ ning $ik$-elementi — $A_i(B + C)^k$; $AB + AC$ ning $ik$-elementi — $AB$ va $AC$ ning $ik$-elementlari yig‘indisi, ya’ni $A_iB^k + A_iC^k$. E’tibor bering: yig‘indining $k$-ustuni — $k$-ustunlar yig‘indisi, $(B + C)^k = B^k + C^k$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">Haqiqatan ham, $$A_i(B + C)^k = \sum_{j=1,\ldots,n}\alpha_{ij}(\beta_{jk} + \gamma_{jk});$$ $$A_iB^k + A_iC^k = \sum_{j=1,\ldots,n}\alpha_{ij}\beta_{jk} + \sum_{j=1,\ldots,n}\alpha_{ij}\gamma_{jk} = \sum_{j=1,\ldots,n}\alpha_{ij}(\beta_{jk} + \gamma_{jk}).$$</summary>
+      <div class="sent-body">
+        <p>Bu yerda $B = \|\beta_{jk}\|$, $C = \|\gamma_{jk}\|$. Birinchi satr — elementlari $\beta_{jk} + \gamma_{jk}$ bo‘lgan $(B + C)^k$ ustun uchun «satrni ustunga» ta’rifi. Ikkinchisida ikki yig‘indi bittaga birlashtiriladi (maydonda qo‘shishning kommutativligi va assotsiativligi), har bir qo‘shiluvchida esa $\alpha_{ij}\beta_{jk} + \alpha_{ij}\gamma_{jk} = \alpha_{ij}(\beta_{jk} + \gamma_{jk})$ — maydondagi distributivlik. O‘ng tomonlar bir xil chiqdi.</p>
+        <p>Sonlar: $[1, 2]\Bigl(\begin{bmatrix}0\\ 1\end{bmatrix} + \begin{bmatrix}2\\ 1\end{bmatrix}\Bigr) = [1, 2]\begin{bmatrix}2\\ 2\end{bmatrix} = 6$ va $[1, 2]\begin{bmatrix}0\\ 1\end{bmatrix} + [1, 2]\begin{bmatrix}2\\ 1\end{bmatrix} = 2 + 4 = 6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">Demak, $A(B + C) = AB + BC$.</summary>
+      <div class="sent-body">
+        <p>Har bir o‘rindagi elementlar teng, o‘lchamlar bir xil — matritsalar teng (<a href="#s9">№&nbsp;9</a>).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$AB + BC$ deb bosilgan, isbotlangani (va teoremada ta’riflangani) esa $AB + AC$. $BC$ ko‘paytma bu yerda umuman aniqlanmagan: $B, C \in F^{n \times p}$ va $p \ne n$ bo‘lganda ularni ko‘paytirib bo‘lmaydi. To‘g‘risi: $A(B + C) = AB + AC$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">Agar $BA$ ko‘paytma va $B + C$ yig‘indi mavjud bo‘lsa, $(B + C)A = BA + CA$ ekani shunga o‘xshash isbotlanadi.</summary>
+      <div class="sent-body">
+        <p>O‘ng distributivlik. Isbot rejasi: $B, C \in F^{m \times n}$, $A \in F^{n \times p}$ bo‘lsin; $ik$-element chapda — $(B + C)_iA^k = \sum_j(\beta_{ij} + \gamma_{ij})\alpha_{jk}$, o‘ngda — $\sum_j\beta_{ij}\alpha_{jk} + \sum_j\gamma_{ij}\alpha_{jk}$; ular maydondagi distributivlikka ko‘ra teng. Bu yerda «shunga o‘xshash» so‘zi halol aytilgan: chap distributivlikdan o‘ngi keltirib chiqarilmaydi, chunki matritsalarni ko‘paytirish kommutativ emas, — lekin isbot xuddi shu hisob-kitobni takrorlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">(8) xossani isbotlash uchun $\lambda(AB)$, $(\lambda A)B$, $A(\lambda B)$ matritsalarning $ik$-elementlarini topamiz: $$\lambda(A_iB^k) = \lambda\sum_{j=1}^{n}\alpha_{ij}\beta_{jk}; \quad (\lambda A_i)B^k = \sum_{j=1}^{n}(\lambda\alpha_{ij})\beta_{jk}; \quad A_i(\lambda B^k) = \sum_{j=1}^{n}\alpha_{ij}(\lambda\beta_{jk}).$$</summary>
+      <div class="sent-body">
+        <p>Uchta ifoda — uchta matritsaning $(i, k)$ o‘rindagi elementlari: $\lambda(AB)$ da $AB$ ning har bir elementi $\lambda$ ga ko‘paytirilgan; $\lambda A$ ning $i$-satri $\lambda A_i$ ga teng (har bir element $\lambda$ ga ko‘paytirilgan), uning $B^k$ ustunga ko‘paytmasi ikkinchi yig‘indini beradi; $\lambda B$ ning $k$-ustuni $\lambda B^k$ ga teng — uchinchi yig‘indi.</p>
+        <div class="env note" data-label="Formulaning ko‘chirilishi">
+          <p>Kitobda birinchi ikki formula bitta satrda, uchinchisi keyingi satrda turadi; iqtibosda uchalasi ham bitta satrda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">Skalyarlarni qo‘shish va ko‘paytirish xossalariga ko‘ra bu uch ifoda o‘zaro teng.</summary>
+      <div class="sent-body">
+        <p>Qaysi xossalar: distributivlik $\lambda(a_1 + \ldots + a_n) = \lambda a_1 + \ldots + \lambda a_n$ ($\lambda$ ni yig‘indidan tashqariga chiqaramiz), maydonda ko‘paytirishning assotsiativligi va kommutativligi: $\lambda(\alpha_{ij}\beta_{jk}) = (\lambda\alpha_{ij})\beta_{jk} = \alpha_{ij}(\lambda\beta_{jk})$. Oxirgi tenglik maydonning kommutativligini talab qiladi — kommutativ bo‘lmagan jismda (masalan, kvaternionlarda) (8) xossa $A(\lambda B) = \lambda(AB)$ shaklida buzilishi mumkin edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="1.2-teoremaning isboti">Demak, $\lambda(AB) = (\lambda A)B = A(\lambda B)$. $\square$</summary>
+      <div class="sent-body">
+        <p>Har bir o‘rindagi elementlar teng, uchala matritsa ham $m \times p$ — (8) xossa, u bilan birga butun 1.2-teorema isbotlandi. Kitobda $\lambda(AB)$ dan keyingi $=$ belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bitta.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="transpose">
+  <h2>Matritsalar ko‘paytmasini transponirlash</h2>
+  <div class="reader">
+    <p class="reader-h">Matritsalar ko‘paytmasini transponirlash.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="Ta’rif (transponirlangan matritsa)">$A = \|\alpha_{ik}\|$ — $\mathscr{F}$ maydon ustidagi $m \times n$-matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning berilganlari: $m$ ta satr va $n$ ta ustunli ixtiyoriy $A$ matritsa. Ta’rif «U holda» so‘zi bilan boshlangani uchun bu jumla — uning sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213" data-role="Ta’rif (transponirlangan matritsa)">U holda $\beta_{ik} = \alpha_{ik}$ bo‘ladigan $n \times m$ o‘lchamli $\|\beta_{ik}\|$ matritsa $A$ ga nisbatan <em>transponirlangan matritsa</em> deb ataladi va ${}^t\!A$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> O‘lchamlar o‘rin almashadi: $m \times n$ dan $n \times m$ hosil bo‘ladi. Transponirlangan matritsaning $(i, k)$ o‘rindagi elementi — $A$ ning $(k, i)$ o‘rindagi elementi: indekslarning o‘rni almashgan. «Transponirlash» (lotincha <em>transponere</em> — o‘rnini almashtirish) — jadvalni bosh diagonalga nisbatan aks ettirish. ${}^t\!A$ belgilash «a transponirlangan» deb o‘qiladi; NumPy da — <code>A.T</code>.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$\beta_{ik} = \alpha_{ik}$ deb bosilgan. Bunday bo‘lishi mumkin emas: $\|\beta_{ik}\|$ — $n \times m$-matritsa, $A$ esa — $m \times n$, va $m \ne n$ bo‘lganda kerakli $\alpha_{ik}$ elementlarning bir qismi umuman yo‘q ($n &gt; m$ bo‘lganda — $i &gt; m$ lilari, $m &gt; n$ bo‘lganda — $k &gt; n$ lilari); $m = n$ bo‘lganda esa $A$ ning o‘zi hosil bo‘lar edi. To‘g‘risi: $\beta_{ik} = \alpha_{ki}$ — keyingi jumla va 214-betdagi formulalar ham shuni tasdiqlaydi.</p>
+        </div>
+        <div class="env example" data-name="transponirlash">
+          <p><b>(a) Sonlarda.</b> ${}^t\!\begin{bmatrix}1 &amp; 2 &amp; 0\\ -1 &amp; 3 &amp; 1\end{bmatrix} = \begin{bmatrix}1 &amp; -1\\ 2 &amp; 3\\ 0 &amp; 1\end{bmatrix}$: $\beta_{21} = \alpha_{12} = 2$, $\beta_{32} = \alpha_{23} = 1$.</p>
+          <p><b>(b) Hayotdan.</b> «O‘quvchilar × fanlar» tabeli va o‘sha tabelning o‘zi «fanlar × o‘quvchilar»: ma’lumotlar o‘sha, satrlar va ustunlar almashgan.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Agar $X$ da satrlar obyektlar bo‘lsa, ${}^tX$ da satrlar belgilar bo‘ladi; ${}^tX X$ matritsa ($n \times n$) — «belgilarni belgilarga», chiziqli regressiyaning normal tenglamalari va kovariatsiya matritsasining asosi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Transponirlash — $90^\circ$ ga burish emas: $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$ ni soat miliga qarshi burish $\begin{bmatrix}2 &amp; 4\\ 1 &amp; 3\end{bmatrix}$ ni, transponirlash esa $\begin{bmatrix}1 &amp; 3\\ 2 &amp; 4\end{bmatrix}$ ni beradi. «Gorizontal o‘qqa nisbatan aks ettirish» $\begin{bmatrix}3 &amp; 4\\ 1 &amp; 2\end{bmatrix}$ ham emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="213–214" data-role="Ta’rif (transponirlangan matritsa)">Shunday qilib, transponirlangan matritsa berilgan matritsaning satrlarini mos ustunlar bilan almashtirish natijasida hosil bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Xuddi shu ta’rif so‘z bilan: ${}^t\!A$ ning $i$-satri — $A$ ning satr qilib yozilgan $i$-ustuni (va aksincha, ${}^t\!A$ ning $k$-ustuni — $A$ ning $k$-satri). «Mos» — raqami bir xil. Bundan darhol ${}^t({}^t\!A) = A$: satrlarni ustunlar bilan ikki marta almashtirish — dastlabki jadvalga qaytish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214">Xususan, $$({}^t\!A)^i = {}^t[\alpha_{i1}, \ldots, \alpha_{in}] = \begin{bmatrix}\alpha_{i1}\\ \vdots\\ \alpha_{in}\end{bmatrix};$$ $$({}^t\!A)_k = {}^t\!\begin{bmatrix}\alpha_{1k}\\ \vdots\\ \alpha_{mk}\end{bmatrix} = [\alpha_{1k}, \ldots, \alpha_{mk}].$$</summary>
+      <div class="sent-body">
+        <p>Ikki formula — «satrlarni ustunlar bilan almashtirish»ning Kulikov belgilashlaridagi yozuvi. Birinchisi: ${}^t\!A$ ning $i$-<em>ustuni</em> (yuqori indeks) — $A$ ning transponirlangan $i$-satri. Ikkinchisi: ${}^t\!A$ ning $k$-<em>satri</em> (pastki indeks) — $A$ ning transponirlangan $k$-ustuni. Bu yerda ${}^t$ belgisi bitta satrga yoki bitta ustunga qo‘llangan — bu ta’rifning xususiy holi: $1 \times n$ satr $n \times 1$ ustunga aylanadi.</p>
+        <p>1.3-teorema isbotida aynan shu ikki formula ishlaydi: unda $(\,{}^t\!B)_i$ va $(\,{}^t\!A)^k$ «yonboshlatib» yozilgan $B^i$ ustun va $A_k$ satr bilan almashtiriladi.</p>
+        <div class="env example" data-name="transponirlanganning satrlari va ustunlari">
+          <p>$A = \begin{bmatrix}1 &amp; 2 &amp; 0\\ -1 &amp; 3 &amp; 1\end{bmatrix}$ uchun: $({}^t\!A)^2 = \begin{bmatrix}-1\\ 3\\ 1\end{bmatrix}$ — $A$ ning vertikal qo‘yilgan ikkinchi satri; $({}^t\!A)_3 = [0, 1]$ — $A$ ning gorizontal yotqizilgan uchinchi ustuni.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1.3-teorema">1.3-TEOREMA. <em>Agar $A$ va $B$ matritsalarning $AB$ ko‘paytmasi mavjud bo‘lsa, u holda ${}^t\!B \cdot {}^t\!A$ ko‘paytma mavjud va ${}^t(AB) = {}^t\!B \cdot {}^t\!A$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ikkita tasdiq: (1) ${}^t\!B$ va ${}^t\!A$ ning o‘lchamlari mos (aynan shu tartibda!); (2) transponirlangan ko‘paytma transponirlanganlarning <em>teskari tartibdagi</em> ko‘paytmasiga teng. «Paypoq va botinka» qoidasi: avval paypoq, keyin botinka kiyiladi, yechish esa teskari tartibda.</p>
+        <div class="env example" data-name="ko‘paytmani transponirlash">
+          <p><b>(a) Sonlarda.</b> <a href="#s18">№&nbsp;18</a> dagi $A$, $B$ uchun: $AB = \begin{bmatrix}2 &amp; -1\\ 2 &amp; -2\end{bmatrix}$, ${}^t(AB) = \begin{bmatrix}2 &amp; 2\\ -1 &amp; -2\end{bmatrix}$; ${}^t\!B = \begin{bmatrix}2 &amp; 0 &amp; 4\\ 1 &amp; -1 &amp; 2\end{bmatrix}$, ${}^t\!A = \begin{bmatrix}1 &amp; -1\\ 2 &amp; 3\\ 0 &amp; 1\end{bmatrix}$ va ${}^t\!B\,{}^t\!A = \begin{bmatrix}2 &amp; 2\\ -1 &amp; -2\end{bmatrix}$ — bir xil chiqdi.</p>
+          <p><b>(b) Hayotdan.</b> Avval paypoq ($A$), keyin botinka ($B$) kiyish; teskari amal: avval botinkani, keyin paypoqni yechish. Transponirlash ham zanjirni «teskari aylantiradi».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $Y = XW$ chiziqli qatlam uchun vaznlar bo‘yicha gradiyent $\frac{\partial L}{\partial W} = {}^tX\,G$, kirish bo‘yicha esa — $G\,{}^tW$, bu yerda $G = \frac{\partial L}{\partial Y}$; ikkala formula ham ${}^t(XW) = {}^tW\,{}^tX$ yordamida keltirib chiqariladi. PyTorch dagi teskari o‘tish (backward) shunday tuzilgan.</p>
+        </div>
+        <div class="env warn" data-label="«Tabiiy» formulaga kontrmisol">
+          <p>Umumiy holda ${}^t(AB) \ne {}^t\!A\,{}^t\!B$: o‘sha $A$ ($2 \times 3$) va $B$ ($3 \times 2$) uchun ${}^t\!A\,{}^t\!B$ ko‘paytma — bu $(3 \times 2)(2 \times 3) = 3 \times 3$ matritsa $\begin{bmatrix}1 &amp; 1 &amp; 2\\ 7 &amp; -3 &amp; 14\\ 1 &amp; -1 &amp; 2\end{bmatrix}$, ${}^t(AB)$ esa — $2 \times 2$. Hatto kvadrat matritsalar uchun ham: 1.1-teoremadagi $P$, $Q$ matritsalar ${}^tP\,{}^tQ = {}^t(QP) = \begin{bmatrix}3 &amp; 1\\ 4 &amp; 2\end{bmatrix} \ne {}^t(PQ) = \begin{bmatrix}2 &amp; 4\\ 1 &amp; 3\end{bmatrix}$ ni beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1.3-teoremaning isboti"><span class="sp">Isbot</span>. $A \in F^{m \times n}$ va $B \in F^{n \times p}$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>$AB$ ko‘paytma mavjud, demak, $A$ ning ustunlari soni $B$ ning satrlari soniga teng — u $n$ bilan belgilangan. Avvalgidek, isbot o‘lchamlardan boshlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1.3-teoremaning isboti">U holda, agar $C = AB$ bo‘lsa, $AB \in F^{m \times p}$ va ${}^t(AB) \in F^{p \times m}$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>O‘lchamlar qoidasi (<a href="#s19">№&nbsp;19</a>) $m \times p$ ni beradi; transponirlash o‘lchamlarning o‘rnini almashtiradi — $p \times m$. Kitobda ${}^t(AB)$ dan keyingi $\in$ belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bitta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1.3-teoremaning isboti">Bundan tashqari, ${}^t\!B \in F^{p \times n}$ va ${}^t\!A \in F^{p \times n}$.</summary>
+      <div class="sent-body">
+        <p>${}^t\!B$: $B$ matritsa $n \times p$ edi, $p \times n$ bo‘ldi — to‘g‘ri.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>${}^t\!A$ uchun $F^{p \times n}$ deb bosilgan, $F^{n \times m}$ bo‘lishi kerak: $A$ — $m \times n$-matritsa va transponirlangani $n \times m$ o‘lchamga ega. Keyingi jumla aynan shu o‘lcham bilan ${}^t\!B\,{}^t\!A \in F^{p \times m}$ ni oladi: $(p \times n)(n \times m) = p \times m$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1.3-teoremaning isboti">Demak, ${}^t\!B \cdot {}^t\!A$ ko‘paytma mavjud va ${}^t\!B{}^t\!A \in F^{p \times m}$.</summary>
+      <div class="sent-body">
+        <p>${}^t\!B$ ning ustunlari soni ($n$) ${}^t\!A$ ning satrlari soniga ($n$) teng — ko‘paytma aniqlangan; uning o‘lchami $(p \times n)(n \times m) = p \times m$. Teoremaning birinchi qismi isbotlandi. (Ikkinchi yozuvda kitobda ko‘paytirish nuqtasi tushirib qoldirilgan: ${}^t\!B{}^t\!A$.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1.3-teoremaning isboti">Shunday qilib, $C = {}^t(AB)$ va $C' = {}^t\!B \cdot {}^t\!A$ matritsalar $p \times m$-matritsalardir.</summary>
+      <div class="sent-body">
+        <p>Isbotlanayotgan tenglikning ikkala tomoni — bir xil o‘lchamli matritsalar, shuning uchun ularni elementma-element taqqoslash mumkin.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$C$ harfi ikki marta har xil ma’noda ishlatilgan: bir necha jumla oldin «agar $C = AB$ bo‘lsa», bu yerda esa $C = {}^t(AB)$. Keyingi hisob-kitoblar ($c_{ik} = A_kB^i$ element) ikkinchi ma’noga tegishli: $C = {}^t(AB)$. Birinchi «agar $C = AB$ bo‘lsa»ni shunchaki tushirib qoldirish mumkin.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1.3-teoremaning isboti">Bu matritsalarning $ik$-elementlari $c_{ik}$ va $c'_{ik}$ teng ekanini tekshiramiz.</summary>
+      <div class="sent-body">
+        <p>Yana skalyarlarga keltirish: $1 \leqslant i \leqslant p$, $1 \leqslant k \leqslant m$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1.3-teoremaning isboti">Haqiqatan ham, $$c_{ik} = A_kB^i = [\alpha_{k1}, \ldots, \alpha_{kn}]\begin{bmatrix}\beta_{1i}\\ \vdots\\ \beta_{ni}\end{bmatrix} = \alpha_{k1}\beta_{1i} + \ldots + \alpha_{kn}\beta_{ni};$$ ikkinchi tomondan, $$c'_{ik} = ({}^t\!B)_i({}^t\!A)^k = [\beta_{1i}, \ldots, \beta_{ni}]\begin{bmatrix}\alpha_{k1}\\ \vdots\\ \alpha_{kn}\end{bmatrix} = \alpha_{k1}\beta_{1i} + \ldots + \alpha_{kn}\beta_{ni}.$$</summary>
+      <div class="sent-body">
+        <p><b>Birinchi satr.</b> $c_{ik}$ — ${}^t(AB)$ ning $(i, k)$ o‘rindagi elementi; transponirlangan matritsa ta’rifiga ko‘ra bu $AB$ ning $(k, i)$ o‘rindagi elementi, ya’ni $A_kB^i$ — $A$ ning $k$-satrining $B$ ning $i$-ustuniga ko‘paytmasi.</p>
+        <p><b>Ikkinchi satr.</b> $c'_{ik}$ — ${}^t\!B\,{}^t\!A$ ning $(i, k)$ o‘rindagi elementi: ${}^t\!B$ ning $i$-satrining ${}^t\!A$ ning $k$-ustuniga ko‘paytmasi. <a href="#s45">№&nbsp;45</a> ga ko‘ra ${}^t\!B$ ning $i$-satri — $B$ ning gorizontal yotqizilgan $i$-ustuni: $[\beta_{1i}, \ldots, \beta_{ni}]$; ${}^t\!A$ ning $k$-ustuni — $A$ ning vertikal qo‘yilgan $k$-satri.</p>
+        <p>$\sum_j \alpha_{kj}\beta_{ji}$ va $\sum_j \beta_{ji}\alpha_{kj}$ yig‘indilar hosil bo‘ladi; kitobda ikkinchisi darhol birinchisi ko‘rinishida yozilgan — bu maydonda ko‘paytirishning kommutativligi. Usiz (masalan, kommutativ bo‘lmagan jism ustidagi matritsalar uchun) ${}^t(AB) = {}^t\!B\,{}^t\!A$ formula bajarilmasligi mumkin edi.</p>
+        <div class="env note" data-label="Formulaning ko‘chirilishi">
+          <p>Kitobda ikkinchi zanjir keyingi satrda davom ettirilgan, $=$ belgisi ko‘chirish joyida takrorlangan; iqtibosda — bitta satrda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1.3-teoremaning isboti">Demak, istalgan $i$ va $k$ indekslar uchun $c_{ik} = c'_{ik}$, ya’ni ${}^t(AB) = {}^t\!B \cdot {}^t\!A$. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikkala yig‘indi barcha $i$, $k$ uchun bir xil chiqdi; matritsalar bir xil $p \times m$ o‘lchamda — tenglik ta’rifiga ko‘ra (<a href="#s9">№&nbsp;9</a>) ular teng. Bundan induksiya bilan: ${}^t(A_1A_2\cdots A_s) = {}^t\!A_s\cdots{}^t\!A_2\,{}^t\!A_1$ (4-mashq (d) — $s = 3$ bo‘lgan hol).</p>
+      </div>
+    </details>
+
+    <div data-widget="transpose-product" data-config='{"fig": 2, "mode": "prod"}'>
+      <p class="figcaption">«${}^t\!A$» rejimi matritsani va uning transponirlanganini ko‘rsatadi: $A$ ning katagini bosing — indekslari almashgan katak ajratib ko‘rsatiladi. «${}^t(AB) = {}^t\!B \cdot {}^t\!A$» rejimida o‘ng matritsaning $(i, k)$ katagini bosing: yonida $AB$ matritsaning $(k, i)$ katagi ajratib ko‘rsatiladi, pastda esa — $A_kB^i$ ga teng bo‘lgan $c'_{ik}$ yig‘indi. «${}^t\!A \cdot {}^t\!B$» rejimi «tabiiy» tartib boshqa o‘lchamli matritsa berishini ko‘rsatadi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="1-mashq"><strong>1.</strong> $A = \begin{bmatrix}1 &amp; \alpha\\ 0 &amp; 1\end{bmatrix}$ bo‘lsin. Istalgan musbat butun $n$ uchun $A^n$ ni toping.</summary>
+      <div class="sent-body">
+        <p><b>Javob:</b> $A^n = \begin{bmatrix}1 &amp; n\alpha\\ 0 &amp; 1\end{bmatrix}$, bu yerda $n\alpha = \alpha + \ldots + \alpha$ ($n$ ta qo‘shiluvchi).</p>
+        <p><b>Yechim.</b> $A^n$ — $n$ ta $A$ ko‘paytuvchining ko‘paytmasi (1.1-teoremaga ko‘ra qavslar kerak emas). $n$ bo‘yicha induksiya. $n = 1$ bo‘lganda formula to‘g‘ri. $A^n = \begin{bmatrix}1 &amp; n\alpha\\ 0 &amp; 1\end{bmatrix}$ bo‘lsin; u holda</p><div class="eq nonum plain">$$A^{n+1} = A^nA = \begin{bmatrix}1 &amp; n\alpha\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; \alpha\\ 0 &amp; 1\end{bmatrix} = \begin{bmatrix}1 \cdot 1 + n\alpha \cdot 0 &amp; 1 \cdot \alpha + n\alpha \cdot 1\\ 0 \cdot 1 + 1 \cdot 0 &amp; 0 \cdot \alpha + 1 \cdot 1\end{bmatrix} = \begin{bmatrix}1 &amp; (n+1)\alpha\\ 0 &amp; 1\end{bmatrix}.$$</div>
+        <p>$\alpha = 3$ bo‘lganda tekshirish: $A^2 = \begin{bmatrix}1 &amp; 6\\ 0 &amp; 1\end{bmatrix}$, $A^5 = \begin{bmatrix}1 &amp; 15\\ 0 &amp; 1\end{bmatrix}$. Ma’nosi: $A$ — tekislikning $(x; y) \mapsto (x + \alpha y; y)$ «siljishi» (shear); ketma-ket $n$ ta siljish — $n\alpha$ ga siljish. $\mathbf{Z}_p$ maydon ustida $A^p = E$ hosil bo‘ladi, chunki $p\alpha = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="2-mashq"><strong>2.</strong> Agar $A$ va $B$ matritsalar uchun $AB$ va $BA$ ko‘paytmalar mavjud hamda $AB = BA$ bo‘lsa, $A$ va $B$ matritsalar kvadrat va bir xil tartibli ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $A \in F^{m \times n}$ bo‘lsin. $AB$ mavjud — $B$ da $n$ ta satr bor: $B \in F^{n \times p}$. $BA$ mavjud — $B$ ning ustunlari soni $A$ ning satrlari soniga teng: $p = m$. Demak, $B \in F^{n \times m}$ va o‘lchamlar qoidasiga ko‘ra $AB \in F^{m \times m}$, $BA \in F^{n \times n}$. Matritsalar tengligi faqat bir xil o‘lchamli matritsalar uchun aniqlangan (<a href="#s9">№&nbsp;9</a>), shuning uchun $AB = BA$ dan $m = n$ kelib chiqadi. U holda $A, B \in F^{n \times n}$ — bir xil tartibli kvadrat matritsalar. $\square$</p>
+        <p>Misol: $2 \times 3$ o‘lchamli $A$ va $3 \times 2$ o‘lchamli $B$ — ikkala ko‘paytma ham mavjud ($2 \times 2$ va $3 \times 3$), lekin teng bo‘la olmaydi. Teskarisi noto‘g‘ri: bir xil tartibli kvadrat matritsalar odatda o‘rin almashinuvchi emas (1.1-teoremadagi $PQ \ne QP$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="214" data-role="3-mashq"><strong>3.</strong> $A$, $B$ — bir xil tartibli kvadrat matritsalar va $AB = BA$ bo‘lsin. Istalgan musbat butun $n$ soni uchun quyidagi formula o‘rinli ekanini isbotlang: $$(A + B)^n = A^n + n \cdot A^{n-1} \cdot B + \frac{n(n-1)}{2}A^{n-2} \cdot B^2 + \ldots + B^n.$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Oxirgi $B^n$ qo‘shiluvchi och va to‘liq bosilmagan, harf kirillcha «Be» ga o‘xshaydi; ma’nosiga ko‘ra bu — $B^n$.</p>
+        </div>
+        <p>Formula — Nyuton binomi: $(A + B)^n = \sum_{k=0}^{n}\binom{n}{k}A^{n-k}B^k$, bu yerda $A^0 = B^0 = E$, butun $\binom nk$ soni esa maydonning $\binom nk$ ta birligi yig‘indisi deb tushuniladi (unga ko‘paytirish — karrali olish). $\frac{n(n-1)}{2} = \binom n2$ koeffitsiyent — butun son.</p>
+        <p><b>1-qadam.</b> $AB = BA$ dan barcha $k \geqslant 1$ uchun $B^kA = AB^k$ kelib chiqadi: induksiya, $B^{k+1}A = B^k(BA) = B^k(AB) = (B^kA)B = (AB^k)B = AB^{k+1}$ (assotsiativlik, 1.1-teorema).</p>
+        <p><b>2-qadam.</b> $n$ bo‘yicha induksiya. $n = 1$ bo‘lganda: $A + B$ — to‘g‘ri. Formula $n$ uchun to‘g‘ri bo‘lsin. U holda distributivlikka ko‘ra (1.2-teorema (7))</p><div class="eq nonum plain">$$(A + B)^{n+1} = (A + B)^n(A + B) = \sum_{k=0}^{n}\binom nk A^{n-k}B^kA + \sum_{k=0}^{n}\binom nk A^{n-k}B^{k+1}.$$</div><p>1-qadamga ko‘ra $A^{n-k}B^kA = A^{n-k+1}B^k$. $A^{n+1-k}B^k$ li qo‘shiluvchilarni yig‘ib, $\binom nk + \binom n{k-1} = \binom{n+1}{k}$ koeffitsiyentni (Paskal uchburchagi ayniyati), ya’ni $n + 1$ uchun formulani olamiz. $\square$</p>
+        <div class="env warn" data-label="AB = BA shartisiz formula noto‘g‘ri">
+          <p>$A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$, $B = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$: $AB = B$, $BA = O$. U holda $(A + B)^2 = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 0\end{bmatrix}$, ammo $A^2 + 2AB + B^2 = A + 2B + O = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 0\end{bmatrix}$. Umumiy holda $(A + B)^2 = A^2 + AB + BA + B^2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="4-mashq"><strong>4.</strong> Transponirlash amali quyidagi xossalarga ega ekanini ko‘rsating:</summary>
+      <div class="sent-body">
+        <p>Quyidagi to‘rt band bitta sxema bo‘yicha isbotlanadi: $({}^tM)_{ik} = M_{ki}$ ekanini yodda tutib (<a href="#s43">№&nbsp;43</a> dagi bosma xato tuzatilgan holda), o‘lchamlarni va $(i, k)$ o‘rindagi elementlarni taqqoslaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="4-mashq (a)">(a) ${}^t(A + B) = {}^t\!A + {}^t\!B$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $A, B \in F^{m \times n}$; ikkala qism ham — $n \times m$-matritsalar. $(i, k)$ o‘rinda: $({}^t(A + B))_{ik} = (A + B)_{ki} = \alpha_{ki} + \beta_{ki} = ({}^t\!A)_{ik} + ({}^t\!B)_{ik}$. $\square$ Misol: ${}^t\Bigl(\begin{bmatrix}1 &amp; 2\end{bmatrix} + \begin{bmatrix}3 &amp; 4\end{bmatrix}\Bigr) = \begin{bmatrix}4\\ 6\end{bmatrix} = \begin{bmatrix}1\\ 2\end{bmatrix} + \begin{bmatrix}3\\ 4\end{bmatrix}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="4-mashq (b)">(b) ${}^t(\lambda A) = \lambda \cdot {}^t\!A$, bu yerda $\lambda$ — skalyar;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $({}^t(\lambda A))_{ik} = (\lambda A)_{ki} = \lambda\alpha_{ki} = \lambda({}^t\!A)_{ik}$; ikkala qismning ham o‘lchami $n \times m$. $\square$ (a) bilan birga bu shuni bildiradi: transponirlash — $F^{m \times n} \to F^{n \times m}$ chiziqli akslantirish (va hatto vektor fazolar izomorfizmi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="4-mashq (c)">(c) ${}^t(A^{-1}) = ({}^t\!A)^{-1}$;</summary>
+      <div class="sent-body">
+        <p>Bu yerda $A^{-1}$ — teskari matritsa: agar $AA^{-1} = A^{-1}A = E$ bo‘ladigan $A^{-1}$ mavjud bo‘lsa, kvadrat $A$ matritsa teskarilanuvchi. Bu tushuncha faqat keyingi paragrafda kiritiladi (2-§, <a data-lesson="7.30"></a>), shuning uchun (c) band — oldinga havola.</p>
+        <p><b>Yechim.</b> $A$ teskarilanuvchi bo‘lsin. ${}^tE = E$ ekaniga e’tibor bering (birlik matritsa simmetrik). 1.3-teoremaga ko‘ra</p><div class="eq nonum plain">$${}^t\!A \cdot {}^t(A^{-1}) = {}^t(A^{-1}A) = {}^tE = E, \qquad {}^t(A^{-1}) \cdot {}^t\!A = {}^t(AA^{-1}) = {}^tE = E.$$</div><p>Demak, ${}^t\!A$ teskarilanuvchi va ${}^t(A^{-1})$ — unga teskari matritsa; teskari matritsa yagona (2-§ ning 2.1-tasdig‘i), shuning uchun ${}^t(A^{-1}) = ({}^t\!A)^{-1}$. $\square$</p>
+        <p>Misol: $A = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 1\end{bmatrix}$, $A^{-1} = \begin{bmatrix}1 &amp; -2\\ 0 &amp; 1\end{bmatrix}$ (tekshiring: $AA^{-1} = E$); ${}^t(A^{-1}) = \begin{bmatrix}1 &amp; 0\\ -2 &amp; 1\end{bmatrix}$ va haqiqatan ham $\begin{bmatrix}1 &amp; 0\\ 2 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ -2 &amp; 1\end{bmatrix} = E$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="4-mashq (d)">(d) agar $ABC$ ko‘paytma mavjud bo‘lsa, ${}^t(ABC) = {}^tC \cdot {}^t\!B \cdot {}^t\!A$.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $ABC = (AB)C$ (1.1-teorema). 1.3-teoremani ikki marta qo‘llaymiz:</p><div class="eq nonum plain">$${}^t((AB)C) = {}^tC \cdot {}^t(AB) = {}^tC \cdot ({}^t\!B \cdot {}^t\!A) = {}^tC \cdot {}^t\!B \cdot {}^t\!A.$$</div><p>O‘ngdagi barcha ko‘paytmalarning mavjudligini ham 1.3-teorema beradi. $\square$ Mashinaviy o‘qitishda teskari o‘tishda qatlamlar zanjiri shunday «teskari ochiladi»: oxirgi qatlam birinchi bo‘lib transponirlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="Ta’rif (simmetrik matritsa)"><strong>5.</strong> Agar $A = {}^t\!A$ bo‘lsa, kvadrat $A$ matritsa <em>simmetrik</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $A = {}^t\!A$ barcha $i$, $k$ uchun $\alpha_{ik} = \alpha_{ki}$ ekanini bildiradi: jadval bosh diagonalga nisbatan simmetrik. «Kvadrat» — majburiy: kvadrat bo‘lmagan matritsada $A$ va ${}^t\!A$ ning o‘lchamlari har xil. (Rus tilida hozir kitobdagi «simmetricheskaya» o‘rniga ko‘proq «simmetrichnaya» deyiladi.)</p>
+        <div class="env example" data-name="simmetrik matritsalar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 3\\ 3 &amp; 3\end{bmatrix}$, $E$, $O$, istalgan diagonal matritsa.</p>
+          <p><b>(b) Hayotdan.</b> Shaharlar orasidagi masofalar jadvali: $i$ dan $k$ gacha qancha bo‘lsa, $k$ dan $i$ gacha ham shuncha.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Kovariatsiya matritsasi, silliq yo‘qotish funksiyasining Gesse matritsasi, ${}^tX X$ Gram matritsasi — simmetrik.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{bmatrix}1 &amp; 2\\ 3 &amp; 1\end{bmatrix}$ — simmetrik emas ($2 \ne 3$), garchi diagonali bir xil elementlardan iborat bo‘lsa ham. Yon diagonalga nisbatan «simmetriya» ham hisobga kirmaydi: $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 1\end{bmatrix}$ simmetrik emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="5-mashq">Agar $A$ — kvadrat matritsa bo‘lsa, $A + {}^t\!A$ matritsa simmetrik ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> 4-mashq (a) ga va ${}^t({}^t\!A) = A$ ga (<a href="#s44">№&nbsp;44</a>) ko‘ra: ${}^t(A + {}^t\!A) = {}^t\!A + {}^t({}^t\!A) = {}^t\!A + A = A + {}^t\!A$ (qo‘shishning kommutativligi, 1.2-teorema (1)). $\square$</p>
+        <p>Misol: $A = \begin{bmatrix}1 &amp; 2\\ 4 &amp; 3\end{bmatrix}$, $A + {}^t\!A = \begin{bmatrix}2 &amp; 6\\ 6 &amp; 6\end{bmatrix}$ — simmetrik. ${}^t\!A A$ va $A\,{}^t\!A$ ham simmetrik (1.3-teoremaga ko‘ra).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="Ta’rif (qiyshiq simmetrik matritsa)"><strong>6.</strong> Agar $A = -{}^t\!A$ bo‘lsa, kvadrat $A$ matritsa <em>qiyshiq simmetrik</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Barcha $i$, $k$ uchun $\alpha_{ik} = -\alpha_{ki}$: diagonalga nisbatan simmetrik elementlar qarama-qarshi. $i = k$ bo‘lganda: $\alpha_{ii} = -\alpha_{ii}$, ya’ni $2\alpha_{ii} = 0$; agar maydonda $2 \ne 0$ bo‘lsa, diagonal nollardan iborat.</p>
+        <div class="env example" data-name="qiyshiq simmetrik matritsalar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$, $\begin{bmatrix}0 &amp; 2 &amp; -5\\ -2 &amp; 0 &amp; 3\\ 5 &amp; -3 &amp; 0\end{bmatrix}$, $O$.</p>
+          <p><b>(b) Hayotdan.</b> «$i$ $k$ ga qancha qarz» jadvali: agar Anya Boryaga 100 qarz bo‘lsa, Borya Anyaga $-100$ qarz.</p>
+          <p><b>(c) Dasturlashda.</b> $\mathbf{R}^3$ dagi $a \times x$ vektor ko‘paytma — qiyshiq simmetrik matritsaga ko‘paytirish; grafika va robototexnikada burchak tezlik shunday yoziladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Q}$ ustidagi $\begin{bmatrix}1 &amp; -1\\ 1 &amp; 0\end{bmatrix}$ — qiyshiq simmetrik emas: diagonalda $1 \ne -1$. Diagonali nollardan iborat $\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$ matritsa ham emas: $1 \ne -1$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$A = -{}^t\!A$ dagi minus, 211-betdagi $(-1)A$ da bo‘lgani kabi, uzun tire bilan bosilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="6-mashq">Istalgan kvadrat matritsani simmetrik va qiyshiq simmetrik matritsalar yig‘indisi ko‘rinishida, shu bilan birga yagona usulda, ifodalash mumkinligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim (maydonda $1 + 1 \ne 0$ bo‘lganda).</b> Mavjudlik: $S = \tfrac12(A + {}^t\!A)$, $K = \tfrac12(A - {}^t\!A)$ deb olamiz. U holda $S + K = A$; ${}^tS = \tfrac12({}^t\!A + A) = S$ (4-mashq (a), (b)); ${}^tK = \tfrac12({}^t\!A - A) = -K$.</p>
+        <p>Yagonalik: agar $A = S + K = S' + K'$ bo‘lsa, $M = S - S' = K' - K$ bir vaqtning o‘zida simmetrik ham, qiyshiq simmetrik ham: $M = {}^tM = -M$, bundan $2M = O$ va $M = O$ ($2$ ga bo‘lamiz). Demak, $S = S'$, $K = K'$. $\square$</p>
+        <p>Misol: $A = \begin{bmatrix}1 &amp; 2\\ 4 &amp; 3\end{bmatrix} = \begin{bmatrix}1 &amp; 3\\ 3 &amp; 3\end{bmatrix} + \begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Tasdiq istalgan maydon ustida emas, faqat $1 + 1 \ne 0$ bo‘lganda (maydon xarakteristikasi $2$ emas) to‘g‘ri. $\mathbf{Z}_2$ ustida $-1 = 1$, shuning uchun qiyshiq simmetrik matritsalar — o‘sha simmetrik matritsalarning o‘zi, ularning yig‘indisi simmetrik va simmetrik bo‘lmagan $\begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$ ni bunday ifodalab bo‘lmaydi; simmetrik $E$ ni esa ikki usulda ifodalash mumkin: $E + O = O + E$. To‘g‘ri ta’riflanishi: «agar $\mathscr{F}$ da $1 + 1 \ne 0$ bo‘lsa, istalgan kvadrat matritsani…» — $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$ uchun shart bajarilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="7-mashq"><strong>7.</strong> Matritsaning ustunlari ustidagi elementar almashtirishlar matritsani o‘ngdan tegishli elementar matritsalarga ko‘paytirish orqali amalga oshirilishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Elementar matritsa nima.</b> Bu tushuncha 2-§ da kiritiladi (<a data-lesson="7.30"></a>, 216-bet): $E$ birlik matritsadan bitta <em>maxsus bo‘lmagan</em> elementar almashtirish (<a data-lesson="7.28"></a>) bilan hosil qilingan kvadrat matritsa — (α) satrni (ustunni) $\lambda \ne 0$ skalyarga ko‘paytirish yoki (β) satrga (ustunga) skalyarga ko‘paytirilgan boshqa satrni (ustunni) qo‘shish. «Tegishli» — $E_n$ dan $A \in F^{m \times n}$ ning ustunlariga qo‘llanadigan almashtirishning o‘zi bilan hosil qilingan.</p>
+        <p><b>Kalit formula.</b> $M \in F^{n \times n}$ uchun $AM$ ning $k$-ustuni quyidagiga teng:</p><div class="eq nonum plain">$$(AM)^k = \mu_{1k}A^1 + \ldots + \mu_{nk}A^n$$</div><p>— $A$ ustunlarining koeffitsiyentlari $M$ ning $k$-ustunidan olingan chiziqli kombinatsiyasiga: $(i, k)$ o‘rinda $\sum_j \alpha_{ij}\mu_{jk}$ turadi. Boshqacha aytganda, $M^k$ ustun — yangi $k$-ustunning «retsepti».</p>
+        <p><b>(α)</b> $M$ matritsa $E$ dan $i$-ustunni $\lambda$ ga ko‘paytirish bilan hosil qilingan: $k \ne i$ bo‘lganda $M^k = $ ($k$-birlik ustun), $M^i = \lambda \cdot$ ($i$-birlik ustun). Formulaga ko‘ra $k \ne i$ bo‘lganda $(AM)^k = A^k$ va $(AM)^i = \lambda A^i$ — $A$ da faqat $i$-ustun $\lambda$ ga ko‘paytirilgan.</p>
+        <p><b>(β)</b> $M$ matritsa $E$ dan $j$-ustunga $\lambda$ ga ko‘paytirilgan $i$-ustunni qo‘shish bilan hosil qilingan ($i \ne j$): $M^j$ ning $j$-o‘rnida $1$, $i$-o‘rnida $\lambda$ turadi, qolgan ustunlar — birlik ustunlar. U holda $(AM)^j = A^j + \lambda A^i$, $A$ ning qolgan ustunlari o‘zgarmaydi — bu $A$ ning ustunlari ustidagi (β) almashtirishning o‘zi. $\square$</p>
+        <p>Tekshirish: $A = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\end{bmatrix}$; 2-ustunga 2 ga ko‘paytirilgan 3-ustunni qo‘shish: $M = \begin{bmatrix}1 &amp; 0 &amp; 0\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 2 &amp; 1\end{bmatrix}$, $AM = \begin{bmatrix}1 &amp; 8 &amp; 3\\ 4 &amp; 17 &amp; 6\end{bmatrix}$. 2-ustunni 5 ga ko‘paytirish: $M = \mathrm{diag}(1, 5, 1)$, $AM = \begin{bmatrix}1 &amp; 10 &amp; 3\\ 4 &amp; 25 &amp; 6\end{bmatrix}$.</p>
+        <div class="env note" data-label="Shartga izoh">
+          <p>Gap faqat maxsus bo‘lmagan almashtirishlar haqida: maxsus (γ) almashtirish — nol ustunni o‘chirish — ustunlar sonini o‘zgartiradi va o‘ngdan kvadrat matritsaga ko‘paytirish bilan amalga oshirilmaydi. Satrlar uchun ham shunga o‘xshash: satrlarning elementar almashtirishlari — elementar matritsalarga <em>chapdan</em> ko‘paytirish, $(MA)_i = \mu_{i1}A_1 + \ldots + \mu_{im}A_m$. Buni 7-mashqdan transponirlash orqali ham olish mumkin (1.3-teorema).</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«AB = BA»">
+    <p>Matritsalarni ko‘paytirish kommutativ emas: $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix} = \begin{bmatrix}2 &amp; 1\\ 4 &amp; 3\end{bmatrix}$ (ustunlar almashgan), teskari tartibda esa — $\begin{bmatrix}3 &amp; 4\\ 1 &amp; 2\end{bmatrix}$ (satrlar almashgan). Agar $A$ — $2 \times 3$, $B$ esa $3 \times 2$ bo‘lsa, $AB$ va $BA$ ning hatto o‘lchamlari ham har xil.</p>
+  </div>
+  <div class="env warn" data-label="Matritsalar ko‘paytmasi o‘rniga elementma-element ko‘paytma">
+    <p>NumPy da <code>A * B</code> — elementma-element (Adamar) ko‘paytmasi, matritsalar ko‘paytmasi esa — <code>A @ B</code>. Kulikov ta’rifidagi ko‘paytma — faqat ikkinchisi.</p>
+  </div>
+  <div class="env warn" data-label="«Agar AB = O bo‘lsa, A = O yoki B = O»">
+    <p>Noto‘g‘ri: $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}\begin{bmatrix}0 &amp; 0\\ 0 &amp; 1\end{bmatrix} = O$ va hatto $\begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}^2 = O$. Matritsalar halqasida nolning bo‘luvchilari bor, shuning uchun $AB = AC$ da $A$ ni «qisqartirib» bo‘lmaydi.</p>
+  </div>
+  <div class="env warn" data-label="«ᵗ(AB) = ᵗA · ᵗB»">
+    <p>Tartib teskarisiga aylanadi: ${}^t(AB) = {}^t\!B\,{}^t\!A$ (1.3-teorema). «Tabiiy» tartib ko‘pincha hatto o‘lchamlari bo‘yicha ham aniqlanmagan.</p>
+  </div>
+  <div class="env warn" data-label="«(A + B)² = A² + 2AB + B²»">
+    <p>Faqat $AB = BA$ bo‘lganda to‘g‘ri (3-mashq); umumiy holda $(A + B)^2 = A^2 + AB + BA + B^2$.</p>
+  </div>
+  <div class="env warn" data-label="Satr va ustun indekslarini chalkashtirish">
+    <p>Kulikovda pastki indeks — satr, yuqorisi — ustun, daraja emas: gap ustunlar haqida ketsa, $A^2$ — ikkinchi ustun; matritsaning kvadrati esa — faqat bu aytilgan joyda (1-, 3-mashqlar).</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar">
+    <p>$A^k$ ustunning oxirgi elementida $\alpha_{mk}$ o‘rniga $\alpha_{nk}$ (210-bet); $B^k$ o‘rniga «$B_k$ ustun» (211-bet); $AB + AC$ o‘rniga $AB + BC$ (213-bet); transponirlangan matritsa ta’rifida $\beta_{ik} = \alpha_{ki}$ o‘rniga $\beta_{ik} = \alpha_{ik}$ (213-bet); $F^{n \times m}$ o‘rniga ${}^t\!A \in F^{p \times n}$ (214-bet). Noaniqlik: 6-mashq faqat $1 + 1 \ne 0$ bo‘lganda to‘g‘ri.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\mathscr{F}$ skalyarlar maydoni ustidagi <strong>matritsa</strong> — $m$ ta satr va $n$ ta ustundan iborat $\|\alpha_{ik}\|$ jadval; $F^{m \times n}$ — barcha shunday matritsalar. Tenglik, yig‘indi va skalyarga ko‘paytma — elementma-element va faqat bir xil o‘lchamli matritsalar uchun; $O$ nol matritsa va qarama-qarshi $-A = (-1)A$ matritsa.</li>
+      <li>$A \in F^{m \times n}$, $B \in F^{n \times p}$ bo‘lganda $AB$ <strong>ko‘paytma</strong> aniqlangan: $(AB)_{ik} = A_iB^k = \sum_{j=1}^{n}\alpha_{ij}\beta_{jk}$ («satrni ustunga»), $AB \in F^{m \times p}$.</li>
+      <li><strong>Qonunlar</strong> (1.1-, 1.2-teoremalar): $\langle F^{m \times n}, +, -\rangle$ — abel gruppasi; skalyarga ko‘paytirish — vektorlardagidek; matritsalarni ko‘paytirish assotsiativ, chapdan va o‘ngdan distributiv, $\lambda(AB) = (\lambda A)B = A(\lambda B)$. Lekin umuman olganda $AB \ne BA$ va nolning bo‘luvchilari bor.</li>
+      <li><strong>Transponirlash:</strong> $({}^t\!A)_{ik} = \alpha_{ki}$, satrlar ustunlarga aylanadi; ${}^t(AB) = {}^t\!B\,{}^t\!A$ (1.3-teorema), ${}^t(A + B) = {}^t\!A + {}^t\!B$, ${}^t(\lambda A) = \lambda\,{}^t\!A$.</li>
+      <li><strong>Mashqlar:</strong> $\begin{bmatrix}1 &amp; \alpha\\ 0 &amp; 1\end{bmatrix}^n = \begin{bmatrix}1 &amp; n\alpha\\ 0 &amp; 1\end{bmatrix}$; o‘rin almashinuvchi matritsalar — bir xil tartibli kvadrat matritsalar; $AB = BA$ bo‘lganda Nyuton binomi; simmetrik ($A = {}^t\!A$) va qiyshiq simmetrik ($A = -{}^t\!A$) matritsalar, $1 + 1 \ne 0$ bo‘lganda $A = \tfrac12(A + {}^t\!A) + \tfrac12(A - {}^t\!A)$; ustunlar almashtirishlari — elementar matritsalarga o‘ngdan ko‘paytirish.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$A$ matritsaning o‘lchami $2 \\times 3$, $B$ matritsaniki — $3 \\times 4$. $AB$ ning o‘lchami qanday?", "options": ["$3 \\times 3$", "$2 \\times 4$", "$4 \\times 2$", "ko‘paytma aniqlanmagan"], "answer": 1, "explain": "$(m \\times n)(n \\times p) = m \\times p$: ichki $3$ o‘lchamlar bir xil va «qisqardi»."},
+      {"q": "$\\begin{bmatrix}1 & 2\\\\ 3 & 4\\end{bmatrix}\\begin{bmatrix}0 & 1\\\\ 1 & 0\\end{bmatrix}$ nimaga teng?", "options": ["$\\begin{bmatrix}3 & 4\\\\ 1 & 2\\end{bmatrix}$", "$\\begin{bmatrix}2 & 1\\\\ 4 & 3\\end{bmatrix}$", "$\\begin{bmatrix}0 & 2\\\\ 3 & 0\\end{bmatrix}$", "$\\begin{bmatrix}1 & 2\\\\ 3 & 4\\end{bmatrix}$"], "answer": 1, "explain": "Bu matritsaga o‘ngdan ko‘paytirish ustunlarning o‘rnini almashtiradi: $(AB)_{11} = 1 \\cdot 0 + 2 \\cdot 1 = 2$. Birinchi variant — $BA$ (satrlar almashgan), uchinchisi — elementma-element ko‘paytma."},
+      {"q": "$2$-tartibli kvadrat matritsalarni ko‘paytirish uchun qaysi xossa BAJARILMAYDI?", "options": ["assotsiativlik", "qo‘shishga nisbatan distributivlik", "kommutativlik", "$\\lambda(AB) = A(\\lambda B)$"], "answer": 2, "explain": "Masalan, $P = \\begin{bmatrix}1 & 2\\\\ 3 & 4\\end{bmatrix}$, $Q = \\begin{bmatrix}0 & 1\\\\ 1 & 0\\end{bmatrix}$ uchun $PQ \\ne QP$. Qolgan xossalar — 1.2-teorema."},
+      {"q": "${}^t(AB)$ nimaga teng?", "options": ["${}^tA \\cdot {}^tB$", "${}^tB \\cdot {}^tA$", "$AB$", "${}^tA + {}^tB$"], "answer": 1, "explain": "1.3-teorema: transponirlash ko‘paytuvchilar tartibini o‘zgartiradi."},
+      {"q": "$A = \\|\\alpha_{ik}\\|$ bo‘lsin. ${}^tA$ ning $(2, 3)$ o‘rnida qaysi element turadi?", "options": ["$\\alpha_{23}$", "$\\alpha_{32}$", "$\\alpha_{22}$", "$-\\alpha_{23}$"], "answer": 1, "explain": "$({}^tA)_{ik} = \\alpha_{ki}$; kitobda bosma xato: $\\beta_{ik} = \\alpha_{ik}$."},
+      {"q": "$\\begin{bmatrix}1 & 2\\\\ 0 & 1\\end{bmatrix}^{5}$ nimaga teng?", "options": ["$\\begin{bmatrix}1 & 32\\\\ 0 & 1\\end{bmatrix}$", "$\\begin{bmatrix}1 & 10\\\\ 0 & 1\\end{bmatrix}$", "$\\begin{bmatrix}5 & 10\\\\ 0 & 5\\end{bmatrix}$", "$\\begin{bmatrix}1 & 7\\\\ 0 & 1\\end{bmatrix}$"], "answer": 1, "explain": "1-mashq: $A^n = \\begin{bmatrix}1 & n\\alpha\\\\ 0 & 1\\end{bmatrix}$, $5 \\cdot 2 = 10$."},
+      {"q": "$AB$ va $BA$ ko‘paytmalar mavjud va $AB = BA$. $A$ va $B$ haqida nima deyish mumkin?", "options": ["ular teng", "ular bir xil tartibli kvadrat matritsalar", "ulardan biri birlik matritsa", "hech narsa"], "answer": 1, "explain": "2-mashq: $AB \\in F^{m \\times m}$, $BA \\in F^{n \\times n}$, tenglik $m = n$ ni talab qiladi."},
+      {"q": "Kvadrat matritsalar uchun $(A + B)^2 = A^2 + 2AB + B^2$ qachon to‘g‘ri?", "options": ["har doim", "$AB = BA$ bo‘lganda", "$A$ va $B$ simmetrik bo‘lganda", "hech qachon"], "answer": 1, "explain": "$(A + B)^2 = A^2 + AB + BA + B^2$ va $AB + BA = 2AB$ aynan $AB = BA$ bo‘lgandagina o‘rinli."},
+      {"q": "Qaysi matritsa ($\\mathbf{Q}$ ustida) qiyshiq simmetrik?", "options": ["$\\begin{bmatrix}0 & 1\\\\ 1 & 0\\end{bmatrix}$", "$\\begin{bmatrix}1 & -1\\\\ 1 & 1\\end{bmatrix}$", "$\\begin{bmatrix}0 & -3\\\\ 3 & 0\\end{bmatrix}$", "$\\begin{bmatrix}0 & 0\\\\ 1 & 0\\end{bmatrix}$"], "answer": 2, "explain": "$A = -{}^tA$: $\\alpha_{12} = -\\alpha_{21}$ va diagonalda nollar. Birinchisi simmetrik, ikkinchisining diagonali noldan farqli, to‘rtinchisida $0 \\ne -1$."},
+      {"q": "$A$ matritsaning ustunlari ustida «2-ustunga 2 ga ko‘paytirilgan 3-ustunni qo‘shish» almashtirishini qanday amalga oshirish mumkin?", "options": ["$A$ ni chapdan tegishli elementar matritsaga ko‘paytirish", "$A$ ni o‘ngdan $E$ dan xuddi shu almashtirish bilan hosil qilingan matritsaga ko‘paytirish", "$A$ ni transponirlash", "$A$ ga $2E$ matritsani qo‘shish"], "answer": 1, "explain": "7-mashq: ustunlar almashtirishlari — o‘ngdan ko‘paytirish; satrlarniki — chapdan."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

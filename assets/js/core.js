@@ -115,7 +115,7 @@
       language: 'Til', themeLight: 'Yorug‘ mavzu', themeDark: 'Qorong‘i mavzu', links: 'Havolalar', boosting: '«Gradiyentli busting» kursi', blog: 'Blog',
       levels: ['', 'boshlang‘ich', 'o‘rta', 'yuqori', 'ekspert'], level: (s) => 'Daraja: ' + s, minutes: (m) => m + ' daqiqa',
       part: (id) => id + ' qism', lesson: (id) => id + '-dars', goals: 'Darsdan keyin siz quyidagilarni qila olasiz',
-      reader: { quote: 'Iqtibos', retell: 'Bayon', page: (p) => p + '-bet', open: 'Hammasini ochish', close: 'Hammasini yopish', hint: 'Jumlani bosing — uning tahlili ochiladi',
+      reader: { quote: 'Iqtibos (tarjima)', retell: 'Bayon', page: (p) => p + '-bet', open: 'Hammasini ochish', close: 'Hammasini yopish', hint: 'Jumlani bosing — uning tahlili ochiladi. Kitob matni — rus tilidan tarjima',
         find: 'Kitobdan jumla topish', findHint: 'O‘z nusxangizdan iborani qo‘ying — u tahlil qilingan joy ochiladi', none: 'O‘xshash narsa topilmadi — boshqa so‘zlarni sinab ko‘ring',
         my: 'Mening kitobimdan matn', myLabel: 'Mening kitobimdan', save: 'Saqlash', cancel: 'Bekor qilish', del: 'O‘chirish', edit: 'Tahrirlash',
         myNote: 'Faqat sizga ko‘rinadi: matn shu brauzerda saqlanadi va hech qayerga yuborilmaydi', myPh: 'Bu jumlani kitobingiz nusxasidan shu yerga ko‘chiring',

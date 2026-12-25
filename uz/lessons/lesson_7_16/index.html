@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.16">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.16 Halqalar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi uchinchi bobining «Halqalar» nomli 4-paragrafi jumlama-jumla: halqa, nol va birlik, kommutativ halqalar, butunlik sohalari, nolning bo‘luvchilari, matritsalar halqasi, ishoralar haqidagi 4.1-teorema, halqalarning gomomorfizmlari, izomorfizmlari va avtomorfizmlari, qism halqalar va to‘plam yasagan qism halqalar, barcha mashqlarning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_16/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Sonlarni ham qo‘shish, ham ko‘paytirish mumkin, va bu ikki amal o‘zaro bog‘langan: $a(b + c) = ab + ac$. <span class="term">Halqa</span> (ring) — shunday ikki amalli algebra: qo‘shish bo‘yicha — abel gruppasi, ko‘paytirish bo‘yicha — monoid, ularni esa distributivlik bog‘laydi. Butun sonlar, ko‘phadlar, matritsalar, funksiyalar, modul bo‘yicha qoldiqlar — bularning barchasi halqalar, va «minus karra minus plyus beradi» kabi qoidalar ularning har birida bir xil sababga ko‘ra to‘g‘ri.</p>
+  <p><a data-lesson="7.12"></a>, <a data-lesson="7.13"></a>, <a data-lesson="7.14"></a> va <a data-lesson="7.15"></a> da biz amallar, algebralar, gomomorfizmlar, qism algebralar va gruppalarni ko‘rib chiqdik. Halqa bularning barchasini birlashtiradi: uning gomomorfizmlari va qism halqalari — gomomorfizmlar va qism algebralarning xususiy holi, additiv qismi esa — abel gruppasi.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>belgilangan uzunlikdagi butun sonlar</strong> (<code>uint32</code>) — $\mathbf{Z}_{2^{32}}$ halqa: to‘lib ketish (overflow) — bu modul bo‘yicha hisoblashdir va unda nolning bo‘luvchilari bor, $2^{16} \cdot 2^{16} = 0$;</li>
+    <li><strong>vaznlar matritsalari</strong> kommutativ bo‘lmagan halqa hosil qiladi: tarmoq qatlamlarining tartibi muhim, chunki $AB \ne BA$;</li>
+    <li><strong>gomomorfizmlar</strong> — bu «modul bo‘yicha» tekshirishlar va xeshlardir: yig‘indining qoldig‘i qoldiqlar yig‘indisiga teng, shuning uchun arifmetikani to‘liq hisoblamasdan tekshirish mumkin;</li>
+    <li><strong>suzuvchi nuqtali sonlar</strong> — halqa <em>emas</em>: qo‘shish assotsiativ emas. GPU’da yig‘indi natijasi nega tartibga bog‘liq ekani shu bilan tushuntiriladi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) uchinchi bobi «Algebralar va algebraik sistemalar»ning 4-§ «Halqalar» paragrafi bo‘yicha boradi, 104–112-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar tahlilda belgilab o‘tilgan. Oxirida — barcha o‘nta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Qo‘lyozma $\mathscr{K}$, $\mathscr{L}$, $\mathscr{Q}$, $\mathscr{A}$ harflar algebralarni (halqalarni), tik $K$, $L$, $A$ harflar — ularning asosiy to‘plamlarini; qalin $\mathbf{Z}$, $\mathbf{Q}$, $\mathbf{R}$ — butun, ratsional, haqiqiy sonlar to‘plamlarini bildiradi. $\langle K, +, -, \cdot, 1\rangle$ signaturadagi $-$ belgisi — «qarama-qarshi element» <em>unar</em> amali (kitobda — uzun tire). $A \subset B$ — qat’iy bo‘lmagan kirish. «Qism halqa bo‘lish» munosabatini Kulikov maxsus belgi bilan ifodalaydi, bu yerda u $\mathrel{-\!\!\!\prec}$ ko‘rinishida terilgan. «2.5-teorema», «3.1-teorema», «3.5-xossa» havolalari shu bobning 2- va 3-§ lariga olib boradi (<a data-lesson="7.14"></a> va <a data-lesson="7.15"></a>).</p>
+  </div>
+</section>
+
+<section id="concept">
+  <h2>Halqa tushunchasi</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104">Halqalar ham, gruppalar singari, algebralarning juda muhim xususiy holidir.</summary>
+      <div class="sent-body">
+        <p>Birinchi jumla halqalarni bobning umumiy manzarasiga joylashtiradi. Algebra (<a data-lesson="7.14"></a>) — bosh amallar majmuasi berilgan to‘plam; gruppa (<a data-lesson="7.15"></a>) — <em>bitta</em> binar amalli, neytral elementli va simmetrik elementlari bor algebra. Halqada binar amallar <em>ikkita</em> — qo‘shish va ko‘paytirish, va ular distributivlik qonuni bilan bog‘langan. Odatdagi sonlar aynan shunday tuzilgan: $\mathbf{Z}$, $\mathbf{Q}$, $\mathbf{R}$ — shunchaki gruppalar emas, balki halqalar.</p>
+        <p>«Algebralarning xususiy holi» degani: 2-§ da istalgan algebralar uchun isbotlangan hamma narsa (gomomorfizmlar, qism algebralar, kesishmalar) halqalar uchun ham o‘z-o‘zidan to‘g‘ri. Paragraf bundan doimo foydalanadi — 4.3-, 4.5-, 4.6-teoremalar shunchaki 2-§ ga havola qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104" data-role="Ta’rif (halqa)">TA’RIF. $(2, 1, 2, 0)$ tipli $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ algebra <em>halqa</em> deb ataladi, agar uning bosh amallari quyidagi shartlarni qanoatlantirsa:<br>(1) $\langle K, +, -\rangle$ algebra abel gruppasidir;<br>(2) $\langle K, \cdot, 1\rangle$ algebra monoiddir;<br>(3) ko‘paytirish qo‘shishga nisbatan distributiv, ya’ni $K$ dagi istalgan $a$, $b$, $c$ elementlar uchun $$(a + b) \cdot c = a \cdot c + b \cdot c, \quad c \cdot (a + b) = c \cdot a + c \cdot b.$$</summary>
+      <div class="sent-body">
+        <p>Bu — paragrafning bosh ta’rifi. Unda signatura (qanday amallar bor) va uchta aksioma (ular qanday bog‘langan) berilgan. Mayda detallarigacha tahlil qilamiz.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ algebra» — to‘plam va to‘rtta amal</summary><div class="bone-body"><p>$K$ — asosiy to‘plam (tashuvchi); $+$ — binar amal (qo‘shish); $-$ — «qarama-qarshisini olish» <em>unar</em> amali (ayirish emas!); $\cdot$ — binar amal (ko‘paytirish); $1$ — <em>nol o‘rinli</em> amal, ya’ni ajratib ko‘rsatilgan element (<a data-lesson="7.12"></a>, nol o‘rinli amallar). Qo‘lyozma $\mathscr{K}$ harfi — butun algebra, tik $K$ — faqat uning to‘plami.</p></div></details>
+          <details class="bone" open><summary>«$(2, 1, 2, 0)$ tipli» — amallarning o‘rinlari soni, tartib bilan</summary><div class="bone-body"><p>Algebraning tipi — amallar ranglarining ro‘yxati: $+$ ikki o‘rinli, $-$ bir o‘rinli, $\cdot$ ikki o‘rinli, $1$ nol o‘rinli. Burchakli qavslardagi va tipdagi tartib bir xil.</p></div></details>
+          <details class="bone" open><summary>(1) «$\langle K, +, -\rangle$ abel gruppasidir»</summary><div class="bone-body"><p>Qo‘shish assotsiativ va kommutativ, har bir $a$ ning $a + (-a) = 0$ bo‘ladigan qarama-qarshi $-a$ elementi bor, va nol mavjud. Nol signaturada tilga olinmagan: u qo‘shish orqali bir qiymatli aniqlanadi (qarang: № 6).</p></div></details>
+          <details class="bone" open><summary>(2) «$\langle K, \cdot, 1\rangle$ monoiddir»</summary><div class="bone-body"><p>Ko‘paytirish assotsiativ, $1$ esa — neytral element: $1 \cdot a = a \cdot 1 = a$. Ko‘paytirishning kommutativligi talab <em>qilinmaydi</em>, teskarilanuvchanlik ham.</p></div></details>
+          <details class="bone" open><summary>(3) ikki tomondan distributivlik</summary><div class="bone-body"><p>Ikki tenglik kerak, chunki ko‘paytirish kommutativ bo‘lmasligi mumkin: $(a + b)c = ac + bc$ dan $c(a + b) = ca + cb$ kelib chiqmaydi. Bu — qo‘shishni ko‘paytirish bilan bog‘lovchi yagona aksioma.</p></div></details>
+        </div>
+        <div class="env example" data-name="halqalar">
+          <p><b>(a) Sonlarda.</b> Odatdagi amallar bilan $\mathbf{Z}$, $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$; $n$ modul bo‘yicha qo‘shish va ko‘paytirish bilan $\mathbf{Z}_n = \{0, 1, \dots, n - 1\}$ chegirmalar halqasi (quyidagi 1-rasm).</p>
+          <p><b>(b) Hayotdan.</b> Soat: $\mathbf{Z}_{12}$ — «soat $9$ dan $5$ soat keyin» $2$ bo‘ladi; $12$ modul bo‘yicha ko‘paytirish ($3 \cdot 4 = 0$) ham to‘g‘ri aniqlangan va barcha aksiomalar bajariladi.</p>
+          <p><b>(c) Dasturlash va ML da.</b> Belgilangan uzunlikdagi <code>uint32</code> butun sonlar — $\mathbf{Z}_{2^{32}}$ halqa: to‘lib ketish — aynan «modul bo‘yicha» deganidir. Neyron tarmoqning kvadrat vaznlar matritsalari halqa hosil qiladi (quyidagi 3-misol); XOR va AND amallari bilan bitlar — $\mathbf{Z}_2$ halqa, nazorat yig‘indilari va Xemming kodlari unga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Odatdagi amallar bilan $2\mathbf{Z}$ juft sonlar — Kulikov bo‘yicha halqa <em>emas</em>: birlik yo‘q ($1 \notin 2\mathbf{Z}$). Natural sonlar — halqa emas: qarama-qarshi elementlar yo‘q. Suzuvchi nuqtali sonlar (<code>float</code>) — halqa emas: qo‘shish assotsiativ emas, kompyuterda $(0{,}1 + 0{,}2) + 0{,}3 \ne 0{,}1 + (0{,}2 + 0{,}3)$. Qo‘shishi $\max$ va ko‘paytirishi $\min$ bo‘lgan $\{0, 1\}$ to‘plam — halqa emas: $1$ ning qarama-qarshisi yo‘q ($\max(1, x) = 1 \ne 0$).</p>
+        </div>
+        <div class="env note" data-label="Belgilashlar va zamonaviy terminologiya">
+          <p>Kulikovda halqa hamisha birlikka ega (birlik signaturaga kiradi). Ko‘p kitoblarda buni «birlik elementli halqa» deb atashadi, «halqa»ning o‘zi esa — birlik talab qilinmaydigan tuzilma; unda $2\mathbf{Z}$ halqadir. Kitobda $\langle K, +, -, \cdot, 1\rangle$ dagi minus belgisi uzun tire «—» bilan bosilgan; bu yerda u odatdagi $-$ bilan terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104">$\mathscr{K}$ halqaning asosiy $K$ to‘plami $|\mathscr{K}|$ bilan ham belgilanadi.</summary>
+      <div class="sent-body">
+        <p>$|\mathscr{K}|$ belgilash — «$\mathscr{K}$ halqaning tashuvchisi»: vertikal chiziqlar algebradan amallarni olib tashlab, faqat to‘plamni qoldiradi. Halqa bitta harf bilan nomlanib, uning elementlari haqida gapirish kerak bo‘lganda shunday yozish qulay: masalan, $|\mathscr{Q}[\sqrt{2}]| = \mathbf{Q}[\sqrt{2}]$. Sonning moduli va to‘plam quvvati bilan adashtirmang — bu yerda bu shunchaki «elementlar to‘plami».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104" data-role="Ta’rif (halqa elementlari)">$K$ to‘plamning elementlari <em>$\mathscr{K}$ halqaning elementlari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Atama: halqaning elementlari — uning $K$ to‘plamining elementlari. $a \in \mathscr{K}$ yozuv ko‘pincha $a \in K$ deb tushuniladi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$K$ to‘plamning elementlari»</summary><div class="bone-body"><p>Gap faqat tashuvchi haqida; amallar bu yerda qatnashmaydi.</p></div></details>
+          <details class="bone" open><summary>«$\mathscr{K}$ halqaning elementlari deb ataladi»</summary><div class="bone-body"><p>Nom to‘plamdan butun algebraga ko‘chiriladi: «$3$ — $\mathbf{Z}_5$ halqaning elementi» deymiz.</p></div></details>
+        </div>
+        <div class="env example" data-name="halqa elementlari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_4$ halqaning elementlari: $0, 1, 2, 3$; $\mathscr{Q}[\sqrt{2}]$ ning elementlari: $a + b\sqrt{2}$ ko‘rinishidagi sonlar, masalan $1 - \tfrac12\sqrt{2}$.</p>
+          <p><b>(b) Hayotdan.</b> «Soat» halqasining elementlari — siferblatning o‘n ikki bo‘linmasi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>uint8</code> halqasining elementlari — $0, \dots, 255$ sonlari.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$+$ amali $\mathbf{Z}$ halqaning elementi emas, $\{0, 1\} \subset \mathbf{Z}$ qism to‘plam ham — element emas, balki elementlar to‘plami.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104" data-role="Ta’rif (halqaning additiv gruppasi)">TA’RIF. $\langle K, +, -\rangle$ gruppa <em>$\mathscr{K}$ halqaning additiv gruppasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rif halqaning birinchi «yarmi»ga nom beradi: ko‘paytirish va birlikni unutsak, qo‘shish bo‘yicha abel gruppasini olamiz. Gruppalar haqida ma’lum bo‘lgan hamma narsa (<a data-lesson="7.15"></a>) halqadagi qo‘shish uchun darhol ishlaydi: nol va qarama-qarshi elementning yagonaligi, $a + c = b + c \Rightarrow a = b$ qisqartirish qonuni, $b + x = a$ tenglamaning bir qiymatli yechilishi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$\langle K, +, -\rangle$ gruppa»</summary><div class="bone-body"><p>Halqa signaturasidan faqat qo‘shish va qarama-qarshi element olingan. (1) aksiomaga ko‘ra bu — abel gruppasi.</p></div></details>
+          <details class="bone" open><summary>«halqaning additiv gruppasi»</summary><div class="bone-body"><p>«Additiv» — $+$ belgisi bilan yozilgan (<a data-lesson="7.12"></a>, yozuvning additiv shakli).</p></div></details>
+        </div>
+        <div class="env example" data-name="additiv gruppa">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_6$ ning additiv gruppasi — «olti bo‘linmali siferblat»; $\mathbf{R}^{2 \times 2}$ matritsalar halqasining additiv gruppasi — mohiyatan vektorlarni qo‘shish amali bilan $\mathbf{R}^4$.</p>
+          <p><b>(b) Hayotdan.</b> Hisobraqamdagi summalarni qo‘shish: kirim va chiqimlar istalgan tartibda qo‘shiladi, har bir amalni qarama-qarshisi bilan bekor qilish mumkin.</p>
+          <p><b>(c) ML da.</b> Model vaznlari fazosi qo‘shish amali bilan — additiv gruppa; gradiyent tushish qadami $w \mapsto w + (-\eta \nabla L)$ — qarama-qarshi elementni qo‘shish.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\langle K, \cdot, 1\rangle$ hatto $\mathbf{Z}$ da ham gruppa emas: $2$ ning ko‘paytirish bo‘yicha teskarisi yo‘q. Shuning uchun faqat additiv qism «halqaning gruppasi» deb ataladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104" data-role="Ta’rif (halqaning noli)">Bu gruppaning noli, ya’ni qo‘shishga nisbatan neytral element, <em>halqaning noli</em> deb ataladi va $0$ yoki $0_{\mathscr{K}}$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Halqaning noli — qo‘shishning neytral elementi: barcha $a$ uchun $a + 0 = 0 + a = a$. U yagona (<a data-lesson="7.12"></a>, 1.1-teorema), shuning uchun «nol» nomi o‘rinli. $0_{\mathscr{K}}$ indeks halqalar bir nechta bo‘lganda yoziladi: $\mathbf{Z} \to \mathbf{Z}_5$ gomomorfizmda chapdagi nol va o‘ngdagi nol — turli obyektlar.</p>
+        <div class="env example" data-name="halqaning noli">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_n$ da nol — $0$; matritsalar halqasida — nol matritsa; funksiyalar halqasida — $x \mapsto 0$ funksiya; qism to‘plamlarning Bul halqasida (qo‘shish — $\Delta$ simmetrik ayirma) nol — $\varnothing$, chunki $A \mathbin{\Delta} \varnothing = A$.</p>
+          <p><b>(b) Hayotdan.</b> Hisobraqamda «hech narsa o‘zgarmadi» — nol amal.</p>
+          <p><b>(c) Dasturlashda.</b> Yig‘indi hisoblashning boshlang‘ich qiymati <code>sum = 0</code>; XOR-nazorat yig‘indisi uchun ham — $0$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Nol $0$ soni bo‘lishi shart emas: Bul halqasida bu — $\varnothing$. Aksincha, $\langle \mathbf{R}, \max, \dots\rangle$ da $0$ soni neytral bo‘lmas edi: $\max(0, -1) = 0 \ne -1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104" data-role="Ta’rif (halqaning multiplikativ monoidi)">TA’RIF. $\langle K, \cdot, 1\rangle$ monoid <em>$\mathscr{K}$ halqaning multiplikativ monoidi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Halqaning ikkinchi «yarmi»: qo‘shishni unutsak, ko‘paytirish bo‘yicha monoidni olamiz. Monoid — neytral elementli yarimgruppa (<a data-lesson="7.14"></a>); gruppadan farqli o‘laroq, teskari elementlar talab qilinmaydi.</p>
+        <div class="env example" data-name="multiplikativ monoid">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{Z}, \cdot, 1\rangle$: faqat $1$ va $-1$ teskarilanuvchi. $\langle \mathbf{Z}_6, \cdot, 1\rangle$: $1$ va $5$ teskarilanuvchi (1-rasm).</p>
+          <p><b>(b) Hayotdan.</b> Chegirmalarni ketma-ket qo‘llash: «narxni $0{,}9$ ga ko‘paytirish», «$0{,}8$ ga ko‘paytirish»: guruhlash tartibi muhim emas, «$1$ ga ko‘paytirish» hech narsani o‘zgartirmaydi.</p>
+          <p><b>(c) ML da.</b> Aktivatsiyasiz chiziqli qatlamlar kompozitsiyasi — matritsalarni ko‘paytirish: $\langle \mathbf{R}^{n \times n}, \cdot, I\rangle$ — monoid, va ko‘p matritsalar (aynigan matritsalar) teskarilanuvchi emas.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\langle \mathbf{Z}, -, 0\rangle$ (ayirish) — monoid emas: ayirish assotsiativ emas, $(5 - 3) - 1 \ne 5 - (3 - 1)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104" data-role="Ta’rif (halqaning birligi)">Ko‘paytirishga nisbatan neytral bo‘lgan, $1_{\mathscr{K}}$ bilan ham belgilanadigan $1$ element <em>$\mathscr{K}$ halqaning birligi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Halqaning birligi — ko‘paytirishning neytral elementi: $1 \cdot a = a \cdot 1 = a$. Nol kabi, u ham yagona (<a data-lesson="7.12"></a> dagi 1.1-teorema), $1_{\mathscr{K}}$ indeks esa turli halqalarning birliklarini farqlash uchun kerak.</p>
+        <div class="env example" data-name="halqaning birligi">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_n$ da — $1$; $2 \times 2$ matritsalar halqasida — $I = \left[\begin{smallmatrix} 1 & 0 \\ 0 & 1\end{smallmatrix}\right]$; funksiyalar halqasida — $\mathbf{1}(x) = 1$ funksiya; ko‘paytirishi $\cap$ bo‘lgan, $M$ ning qism to‘plamlaridan iborat Bul halqasida — butun $M$.</p>
+          <p><b>(b) Hayotdan.</b> Retseptdagi «$\times 1$» ko‘paytuvchisi — porsiya o‘zgarmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Ko‘paytmaning boshlang‘ich qiymati <code>prod = 1</code>; bitli AND uchun — barcha bitlari birdan iborat <code>0xFF…F</code> niqob.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Matritsalar halqasida $\left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right]$ matritsa — birlik emas, garchi u $\left[\begin{smallmatrix} a & 0 \\ 0 & 0\end{smallmatrix}\right]$ ko‘rinishidagi barcha diagonal matritsalarni joyida qoldirsa ham: $I$ uchun u $\left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right] \ne I$ ni beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104" data-role="Ta’rif (kommutativ halqa)">Agar halqaning istalgan $a$, $b$ elementlari uchun $a \cdot b = b \cdot a$ bo‘lsa, $\mathscr{K}$ halqa <em>kommutativ</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Kommutativ halqa — ko‘paytirishda o‘rin almashtirish mumkin bo‘lgan halqa. Qo‘shish (1) aksiomaga ko‘ra istalgan halqada kommutativ, shuning uchun ta’rif faqat ko‘paytirishga tegishli.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«agar $a \cdot b = b \cdot a$ bo‘lsa»</summary><div class="bone-body"><p>Ko‘paytuvchilarning o‘rnini almashtirish mumkinligi.</p></div></details>
+          <details class="bone" open><summary>«istalgan $a$, $b$ elementlar uchun»</summary><div class="bone-body"><p>Umumiylik kvantori: o‘rin almashmaydigan bitta juft bo‘lsa — halqa kommutativ emas.</p></div></details>
+        </div>
+        <div class="env example" data-name="kommutativ halqalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}$, $\mathbf{Q}$, $\mathbf{Z}_n$, $\mathbf{Q}[\sqrt{2}]$, funksiyalar halqasi (qiymatlar ko‘paytmasida o‘rin almashtirish mumkin).</p>
+          <p><b>(b) Hayotdan.</b> To‘g‘ri to‘rtburchak yuzi: «$3 \times 5$» va «$5 \times 3$» — ayni bir narsa.</p>
+          <p><b>(c) Dasturlashda.</b> Bitli AND kommutativ — niqoblarni qo‘llash tartibi ahamiyatsiz.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$2 \times 2$ matritsalar halqasi: $A = \left[\begin{smallmatrix} 1 & 1 \\ 0 & 1\end{smallmatrix}\right]$, $B = \left[\begin{smallmatrix} 1 & 0 \\ 1 & 1\end{smallmatrix}\right]$ matritsalar $AB = \left[\begin{smallmatrix} 2 & 1 \\ 1 & 1\end{smallmatrix}\right]$, $BA = \left[\begin{smallmatrix} 1 & 1 \\ 1 & 2\end{smallmatrix}\right]$ ni beradi. Neyron tarmoqda qatlamlar tartibi aynan shuning uchun muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104" data-role="Ta’rif (nol halqa)">Agar $|\mathscr{K}| = \{0_{\mathscr{K}}\}$ bo‘lsa, $\mathscr{K}$ halqa <em>nol halqa</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Nol halqa — bir elementli halqa: $|\mathscr{K}| = \{0\}$. Undagi barcha amallar trivial: $0 + 0 = 0$, $-0 = 0$, $0 \cdot 0 = 0$, birlik ham — $0$. Kulikov ta’rifiga ko‘ra bu to‘laqonli halqa: aksiomalar bajariladi, $0 \ne 1$ talabi esa halqa ta’rifida yo‘q.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$|\mathscr{K}| = \{0_{\mathscr{K}}\}$»</summary><div class="bone-body"><p>Tashuvchi faqat noldan iborat. Bunga ekvivalent shart: $1_{\mathscr{K}} = 0_{\mathscr{K}}$. Haqiqatan ham, agar $1 = 0$ bo‘lsa, istalgan $a$ uchun $a = a \cdot 1 = a \cdot 0 = 0$ (oxirgi tenglik — quyidagi 4.1-teorema (4)).</p></div></details>
+        </div>
+        <div class="env example" data-name="nol halqa">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_1 = \{0\}$ — $1$ modul bo‘yicha chegirmalar.</p>
+          <p><b>(b) Hayotdan.</b> Bitta bo‘linmali soat — mil doim bir narsani ko‘rsatadi.</p>
+          <p><b>(c) Dasturlashda.</b> Yagona qiymatli tip (<code>unit</code>, bo‘sh kortej <code>()</code>) — uning ustidagi har qanday «amallar» yana shu qiymatni beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}_2 = \{0, 1\}$ — nol halqa emas: unda ikkita element bor va $0 \ne 1$. «Qism halqalar» bo‘limining 3-misolida va 3-mashqda aynan nol bo‘lmagan halqalar kerak bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104" data-role="Ta’rif (butunlik sohasi)">TA’RIF. $\mathscr{K}$ halqa <em>butunlik sohasi</em> deb ataladi, agar u kommutativ, $0_{\mathscr{K}} \ne 1_{\mathscr{K}}$ va istalgan $a, b \in K$ uchun $a \cdot b = 0$ dan $a = 0$ yoki $b = 0$ kelib chiqsa.</summary>
+      <div class="sent-body">
+        <p>Butunlik sohasi — «qisqartirish mumkin bo‘lgan» kommutativ halqa: ko‘paytma faqat ko‘paytuvchilardan biri nolga teng bo‘lgandagina nolga teng. Uchta shart.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«u kommutativ»</summary><div class="bone-body"><p>Ko‘paytirishda o‘rin almashtirish mumkin (№ 9).</p></div></details>
+          <details class="bone" open><summary>«$0_{\mathscr{K}} \ne 1_{\mathscr{K}}$»</summary><div class="bone-body"><p>Nol halqani istisno qiladi.</p></div></details>
+          <details class="bone" open><summary>«$a \cdot b = 0$ dan $a = 0$ yoki $b = 0$ kelib chiqsa»</summary><div class="bone-body"><p>Nolning bo‘luvchilari yo‘q (keyingi ta’rif). Bundan qisqartirish qonuni kelib chiqadi: agar $c \ne 0$ va $ac = bc$ bo‘lsa, $(a - b)c = 0$ (4.1-teorema (7)), demak, $a = b$.</p></div></details>
+        </div>
+        <div class="env example" data-name="butunlik sohalari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}$, $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{Q}[\sqrt{2}]$; $p$ tub bo‘lganda $\mathbf{Z}_p$ — masalan, $\mathbf{Z}_5$ va $\mathbf{Z}_7$ (1-rasmda sanab chiqib tekshirilgan).</p>
+          <p><b>(b) Hayotdan.</b> Agar to‘g‘ri to‘rtburchakning yuzi nol bo‘lsa, uning bo‘yi yoki eni nolga teng.</p>
+          <p><b>(c) Dasturlashda.</b> $x^2 - 5x + 6 = 0$ ni $(x - 2)(x - 3) = 0$ yoyilma bilan yechganda biz $\mathbf{R}$ butunlik sohasi ekanidan foydalanamiz. <code>uint32</code> da bunday qilib bo‘lmaydi: $65536 \cdot 65536 = 0$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\mathbf{Z}_6$: $2 \cdot 3 = 0$, lekin $2 \ne 0$, $3 \ne 0$. Matritsalar halqasi — ham kommutativ emas, ham nolning bo‘luvchilariga ega. $\{0\}$ nol halqa kommutativ va nolning bo‘luvchilarisiz, lekin $0 = 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="104–105" data-role="Ta’rif (nolning bo‘luvchilari)">TA’RIF. Agar $a \ne 0$, $b \ne 0$ va $ab = 0$ yoki $ba = 0$ bo‘lsa, $\mathscr{K}$ halqaning $a$ va $b$ elementlari <em>nolning bo‘luvchilari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Nolning bo‘luvchilari — ko‘paytmasi (tartiblardan birida) nolga teng bo‘lgan <em>noldan farqli</em> elementlar jufti. «Yoki $ba = 0$» kommutativ bo‘lmagan halqalar uchun kerak: ularda $ab$ va $ba$ farq qilishi mumkin.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$a \ne 0$, $b \ne 0$»</summary><div class="bone-body"><p>Nol nolning bo‘luvchisi hisoblanmaydi: $0 \cdot b = 0$ har doim to‘g‘ri (4.1-teorema (4)), bu qiziq emas.</p></div></details>
+          <details class="bone" open><summary>«$ab = 0$ yoki $ba = 0$»</summary><div class="bone-body"><p>Bitta tartib yetarli. Misol: $E_{11} = \left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right]$, $E_{12} = \left[\begin{smallmatrix} 0 & 1 \\ 0 & 0\end{smallmatrix}\right]$: $E_{12}E_{11} = 0$, lekin $E_{11}E_{12} = E_{12} \ne 0$ (hisoblab tekshirilgan).</p></div></details>
+        </div>
+        <div class="env example" data-name="nolning bo‘luvchilari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_6$ da nolning bo‘luvchilari — $2, 3, 4$; $\mathbf{Z}_{12}$ da — $2, 3, 4, 6, 8, 9, 10$; $\mathbf{Z}_8$ da — $2, 4, 6$. Umumiy qoida ($n = 12$ gacha sanab chiqib tekshirilgan): noldan farqli $a \in \mathbf{Z}_n$ shunda va faqat shunda nolning bo‘luvchisi bo‘ladi, qachonki $\gcd(a, n) > 1$ bo‘lsa.</p>
+          <p><b>(b) Hayotdan.</b> Ikki proyeksiya: «polga tushgan soya» va «devorga tushgan soya» — ikkalasini ketma-ket bajarsak, nuqta hosil bo‘ladi; har biri alohida olganda nol emas.</p>
+          <p><b>(c) Dasturlash va ML da.</b> <code>uint32</code> da: $2^{16} \cdot 2^{16} = 2^{32} \equiv 0$. ML da niqoblar: diqqat niqobining «qarama-qarshi» niqobga elementma-element ko‘paytmasi nol tenzor beradi, garchi ikkala niqob ham noldan farqli bo‘lsa-da.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}$ da nolning bo‘luvchilari yo‘q. $\mathbf{Z}_6$ da $5$ element nolning bo‘luvchisi emas: $5b \equiv 0 \pmod 6$ faqat $b = 0$ bo‘lganda to‘g‘ri.</p>
+        </div>
+        <p>105-betning suv belgisi ostidagi birinchi satri («…ladi, agar $a \ne 0$, $b \ne 0$ va $ab = 0$ yoki» — <em>nolning bo‘luvchilari</em> ta’rifining davomi) skanning kattalashtirilgan bo‘lagidan o‘qilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105">Har qanday butunlik sohasi nolning bo‘luvchilariga ega emasligini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>Bu № 11 va № 12 ta’riflardan bevosita kelib chiqadi: butunlik sohasida $ab = 0$ dan $a = 0$ yoki $b = 0$ kelib chiqadi, shuning uchun ko‘paytmasi nol bo‘lgan ikkita noldan farqli element yo‘q. Teskarisi noto‘g‘ri: nol halqa nolning bo‘luvchilariga ega emas, lekin butunlik sohasi ham emas ($0 = 1$); butun koeffitsiyentli kvaternionlar halqasi nolning bo‘luvchilariga ega emas, lekin kommutativ emas.</p>
+        <p>1-rasmga qarang: $\mathbf{Z}_n$ ning ko‘paytirish jadvalida nolning bo‘luvchilari — nol satri va nol ustunidan tashqaridagi qizil nollar. $n$ tub bo‘lganda ular yo‘q.</p>
+      </div>
+    </details>
+
+    <div data-widget="ring-tables" data-config='{"fig": 1, "kind": "zn", "n": 6, "op": "mul"}'>
+      <p class="figcaption">$\mathbf{Z}_n$ halqaning («qo‘shish» / «ko‘paytirish» almashtirgichi, «modul $n$» slayderi — $2$ dan $12$ gacha) va $P(\{a, b\})$ Bul halqasining (qo‘shish — $\Delta$, ko‘paytirish — $\cap$) qo‘shish va ko‘paytirish jadvallari. Ko‘paytirish jadvalida nol satri va nol ustunidan tashqaridagi nollar — nolning bo‘luvchilari ko‘paytmalari — qizil bilan, birlik (qo‘shish jadvalida — nol) ko‘k bilan belgilangan. Jadval ostida: kommutativlik, nolning bo‘luvchilari, teskarilanuvchi elementlar va «butunlik sohasimi?» degan savolga javob. Katakni bosing — rasm uni tahlil qiladi: qarama-qarshi yoki teskari element.</p>
+    </div>
+    <p>Slayderni suring: $n = 2, 3, 5, 7, 11$ bo‘lganda qizil kataklar yo‘q — $\mathbf{Z}_n$ butunlik sohasi; $n$ murakkab bo‘lganda ular paydo bo‘ladi, masalan $\mathbf{Z}_6$ da: $2 \cdot 3 = 3 \cdot 4 = 0$. $P(\{a, b\})$ Bul halqasi: $\{a\} \cap \{b\} = \varnothing$ — bu yerda ham nolning bo‘luvchilari bor.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="1-misol"><span class="sp">Misollar</span>. 1. $\mathbf{Q}$ — barcha ratsional sonlar to‘plami bo‘lsin va $$\mathbf{Q}[\sqrt{2}] = \{a + b\sqrt{2} \mid a, b \in \mathbf{Q}\}.$$</summary>
+      <div class="sent-body">
+        <p>Birinchi misolning boshi: $\mathbf{Q}[\sqrt{2}]$ to‘plam — ratsional $a$, $b$ li $a + b\sqrt{2}$ ko‘rinishidagi barcha sonlar — kiritiladi. Masalan, $3$, $\sqrt{2}$, $\tfrac12 - 4\sqrt{2}$. $a + b\sqrt{2}$ yozuv bir qiymatli: agar $a + b\sqrt{2} = c + d\sqrt{2}$ va $b \ne d$ bo‘lsa, $\sqrt{2} = \frac{a - c}{d - b} \in \mathbf{Q}$ — $\sqrt{2}$ ning irratsionalligiga zid. Shuning uchun elementni ratsional sonlarning $(a; b)$ jufti ko‘rinishida saqlash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="1-misol">$(2, 1, 2, 0)$ tipli $$\mathscr{Q}[\sqrt{2}] = \langle \mathbf{Q}[\sqrt{2}], +, -, \cdot, 1\rangle$$ algebra, bu yerda $+$, $\cdot$ — haqiqiy sonlarni odatdagi qo‘shish va ko‘paytirish amallari, $-$ esa berilgan sondan qarama-qarshi songa o‘tish unar amali, kommutativ halqadir.</summary>
+      <div class="sent-body">
+        <p>Buning halqa ekanini tekshiramiz. Amallar — odatdagi haqiqiy sonlar amallari, shuning uchun assotsiativlik, kommutativlik va distributivlik $\mathbf{R}$ dan meros bo‘lib o‘tadi. Yopiqlik qoladi:</p>
+        <ul>
+          <li>$(a + b\sqrt{2}) + (c + d\sqrt{2}) = (a + c) + (b + d)\sqrt{2}$;</li>
+          <li>$-(a + b\sqrt{2}) = (-a) + (-b)\sqrt{2}$;</li>
+          <li>$(a + b\sqrt{2})(c + d\sqrt{2}) = (ac + 2bd) + (ad + bc)\sqrt{2}$, chunki $\sqrt{2} \cdot \sqrt{2} = 2$;</li>
+          <li>$0 = 0 + 0\sqrt{2}$ va $1 = 1 + 0\sqrt{2}$ to‘plamga tegishli.</li>
+        </ul>
+        <p>Koeffitsiyentlar yana ratsional — demak, natija yana $\mathbf{Q}[\sqrt{2}]$ da. «Qism halqalar» bo‘limi tilida bu — $\mathbf{R}$ halqaning qism halqasi. Halqa — hatto butunlik sohasi (u $\mathbf{R}$ ichida). Dasturlashda «aniq» sonlar shunday saqlanadi: taqribiy <code>float</code> o‘rniga kasrlar jufti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="2-misol">2. $K$ — haqiqiy sonlarning $\mathbf{R}$ to‘plamida aniqlangan barcha haqiqiy funksiyalar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi misol — funksiyalar halqasi. $K$ — uzluksizlik talab qilinmagan holda <em>barcha</em> $\mathbf{R} \to \mathbf{R}$ funksiyalar. Bunday halqaning elementlari — sonlar emas, balki butun-butun funksiyalar: $\sin$, $x \mapsto x^2$, Dirixle funksiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="2-misol">$f + g$ yig‘indi, $f \cdot g$ ko‘paytma, $(-f)$ funksiya va $\mathbf{1}$ birlik funksiya odatdagidek, aynan esa quyidagicha aniqlanadi: $$\begin{gathered} (f + g)(x) = f(x) + g(x); \\ (f \cdot g)(x) = f(x) \cdot g(x); \\ (-f)(x) = -f(x); \\ \mathbf{1}(x) = 1. \end{gathered}$$</summary>
+      <div class="sent-body">
+        <p>Amallar <em>nuqtama-nuqta</em> aniqlangan: yig‘indining $x$ nuqtadagi qiymati — qiymatlar yig‘indisi. Nol — $x \mapsto 0$ funksiya, birlik — $\mathbf{1}(x) = 1$ o‘zgarmas funksiya (qalin $\mathbf{1}$ — funksiya, odatdagi $1$ — son). Bu NumPy dagi massivlar ustidagi amallarning o‘zi: <code>f + g</code>, <code>f * g</code> — elementma-element.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="2-misol">Bevosita tekshirish $\langle K, +, -, \cdot, 1\rangle$ algebra kommutativ halqa ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>Har bir aksioma har bir $x$ nuqtada tekshiriladi va sonlar uchun aksiomaga keltiriladi: masalan, $((f + g) \cdot h)(x) = (f(x) + g(x)) h(x) = f(x)h(x) + g(x)h(x) = (f \cdot h + g \cdot h)(x)$. Halqa kommutativ, lekin butunlik sohasi <em>emas</em>: $f(x) = \max(x, 0)$ va $g(x) = \max(-x, 0)$ noldan farqli, $f \cdot g = 0$ esa har bir nuqtada to‘g‘ri. ML da bular — ReLU va «aks ettirilgan» ReLU: ularning ko‘paytmasi aynan nolga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="3-misol">3. $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — ixtiyoriy halqa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Uchinchi misol <em>ixtiyoriy</em> $\mathscr{K}$ halqa ustida matritsalar halqasini quradi — matritsalarning elementlari sonlar, chegirmalar, funksiyalar, hatto boshqa matritsalar bo‘lishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="Ta’rif (ikkinchi tartibli kvadrat matritsa)">Quyidagi ko‘rinishdagi jadval $$\begin{bmatrix} a & b \\ c & d \end{bmatrix},$$ bu yerda $a$, $b$, $c$, $d$ — $K$ dagi elementlar, $\mathscr{K}$ ustidagi ikkinchi tartibli <em>kvadrat matritsa</em> yoki $\mathscr{K}$ ustidagi $2 \times 2$ matritsa deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi tartibli kvadrat matritsa — shunchaki halqaning to‘rtta elementidan iborat jadval. Elementning o‘rni muhim: satr va ustun.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$\left[\begin{smallmatrix} a & b \\ c & d\end{smallmatrix}\right]$ ko‘rinishidagi jadval»</summary><div class="bone-body"><p>Formal jihatdan — kvadrat shaklida yozilgan tartiblangan $\langle a, b, c, d\rangle$ to‘rtlik.</p></div></details>
+          <details class="bone" open><summary>«bu yerda $a$, $b$, $c$, $d$ — $K$ dagi elementlar»</summary><div class="bone-body"><p>Yozuvlar asosiy halqadan olinadi; shuning uchun «$\mathscr{K}$ ustidagi matritsa» deyiladi.</p></div></details>
+        </div>
+        <div class="env example" data-name="2×2 matritsalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}$ ustida $\left[\begin{smallmatrix} 1 & 2 \\ 3 & 4\end{smallmatrix}\right]$; $\mathbf{Z}_2$ ustida $\left[\begin{smallmatrix} 1 & 1 \\ 0 & 1\end{smallmatrix}\right]$.</p>
+          <p><b>(b) Hayotdan.</b> Sotilgan birliklar soni yozilgan «2 do‘kon × 2 mahsulot» jadvali.</p>
+          <p><b>(c) ML da.</b> Ikki kirish va ikki chiqishli to‘liq bog‘langan qatlamning vaznlar matritsasi; binar klassifikatorning xatolar matritsasi (confusion matrix).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\left[\begin{smallmatrix} 1 & 2 & 3 \\ 4 & 5 & 6\end{smallmatrix}\right]$ jadval $2 \times 2$ kvadrat matritsa emas; $\left[\begin{smallmatrix} 1 & \frac12 \\ 0 & 1\end{smallmatrix}\right]$ — $\mathbf{Z}$ ustidagi matritsa emas, chunki $\frac12 \notin \mathbf{Z}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="3-misol">$\mathscr{K}$ ustidagi barcha $2 \times 2$ matritsalar to‘plamini $K^{2 \times 2}$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$K^{2 \times 2}$ belgilash — shunday jadvallarning barchasidan iborat to‘plam. Agar $K$ chekli bo‘lib, $q$ ta elementdan iborat bo‘lsa, $|K^{2 \times 2}| = q^4$: masalan, $\mathbf{Z}_2$ ustida hammasi bo‘lib $16$ ta matritsa bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="3-misol">Bu to‘plamda tenglik munosabatini kiritamiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: amallarni kiritishdan oldin ikki jadval qachon bitta element deb hisoblanishini kelishib olamiz. Bu $AB = BA$ kabi tengliklarni tekshirish uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="105" data-role="Ta’rif (teng matritsalar)">$$\begin{bmatrix} a & b \\ c & d \end{bmatrix} \text{ va } \begin{bmatrix} e & f \\ g & h \end{bmatrix}$$ matritsalar <em>teng</em> deb ataladi va quyidagicha yoziladi: $$\begin{bmatrix} a & b \\ c & d \end{bmatrix} = \begin{bmatrix} e & f \\ g & h \end{bmatrix},$$ agar $a = e$, $b = f$, $c = g$, $d = h$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Matritsalar tengligi — elementma-element: barcha to‘rtta mos element teng.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«agar $a = e$, $b = f$, $c = g$, $d = h$ bo‘lsa»</summary><div class="bone-body"><p>Bir vaqtda to‘rtta tenglik; o‘rin muhim: $\left[\begin{smallmatrix} 1 & 2 \\ 3 & 4\end{smallmatrix}\right] \ne \left[\begin{smallmatrix} 2 & 1 \\ 3 & 4\end{smallmatrix}\right]$.</p></div></details>
+        </div>
+        <div class="env example" data-name="teng matritsalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}$ ustida: $\left[\begin{smallmatrix} 2 \cdot 3 & 0 \\ 1 & 4 - 4\end{smallmatrix}\right] = \left[\begin{smallmatrix} 6 & 0 \\ 1 & 0\end{smallmatrix}\right]$ — har bir katak alohida hisoblanadi va mosi bilan taqqoslanadi.</p>
+          <p><b>(b) Hayotdan.</b> Ikki savdo jadvali faqat barcha kataklari mos kelgandagina bir xil bo‘ladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.array_equal(A, B)</code> — elementma-element taqqoslash va shaklning mos kelishi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Determinantlar yoki izlarning tengligi matritsalar tengligini bermaydi: $\left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right]$ va $\left[\begin{smallmatrix} 0 & 0 \\ 0 & 1\end{smallmatrix}\right]$ — turli, garchi ikkala determinant $0$ va ikkala iz $1$ bo‘lsa ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="Ta’rif (birlik matritsa, nol matritsa)">$$I = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \text{ va } \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$$ matritsalar mos ravishda <em>birlik</em> va <em>nol</em> matritsa deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Ikki alohida element: $I$ matritsalar halqasining birligi, nol matritsa esa — uning noli bo‘ladi. Bu yerda $0$ va $1$ — $\mathscr{K}$ halqaning noli va birligi.</p>
+        <div class="env example" data-name="birlik va nol matritsalar">
+          <p><b>(a) Sonlarda.</b> Istalgan $A$ uchun: $IA = AI = A$ va $A + 0 = A$ — bu № 25 dagi ko‘paytirish va qo‘shish formulalaridan bevosita ko‘rinadi.</p>
+          <p><b>(b) Hayotdan.</b> $I$ — «hech narsani o‘zgartirmaslik» ($0°$ ga burish), nol matritsa — «hammasini bir nuqtaga siqish».</p>
+          <p><b>(c) ML da.</b> ResNet’dagi $x \mapsto x + F(x)$ qoldiq bog‘lanish (residual connection) — bu $I + F$: qatlam vaznlari nol bo‘lganda tarmoq ayniy akslantirishdan boshlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Faqat birlardan iborat $\left[\begin{smallmatrix} 1 & 1 \\ 1 & 1\end{smallmatrix}\right]$ matritsa — birlik matritsa emas: $\left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right]$ ni unga ko‘paytirsak, $\left[\begin{smallmatrix} 1 & 1 \\ 0 & 0\end{smallmatrix}\right]$ hosil bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="3-misol">$\mathscr{K}$ ustidagi $2 \times 2$ matritsalar to‘plamida qo‘shish, ko‘paytirish amallari va $-$ unar amal quyidagicha aniqlanadi: $$\begin{bmatrix} a & b \\ c & d \end{bmatrix} + \begin{bmatrix} a_1 & b_1 \\ c_1 & d_1 \end{bmatrix} = \begin{bmatrix} a + a_1 & b + b_1 \\ c + c_1 & d + d_1 \end{bmatrix};$$ $$-\begin{bmatrix} a & b \\ c & d \end{bmatrix} = \begin{bmatrix} -a & -b \\ -c & -d \end{bmatrix};$$ $$\begin{bmatrix} a & b \\ c & d \end{bmatrix} \cdot \begin{bmatrix} a_1 & b_1 \\ c_1 & d_1 \end{bmatrix} = \begin{bmatrix} aa_1 + bc_1 & ab_1 + bd_1 \\ ca_1 + dc_1 & cb_1 + dd_1 \end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Qo‘shish va qarama-qarshi matritsa — elementma-element. Ko‘paytirish — «satrni ustunga»: $i$-satr va $j$-ustundagi element — birinchi matritsa $i$-satrining ikkinchi matritsa $j$-ustuniga ko‘paytmalari yig‘indisi. $\mathscr{K}$ kommutativ bo‘lmasa, har bir ko‘paytma ichidagi ko‘paytuvchilar tartibi ($a_1 a$ emas, balki $a a_1$) muhim.</p>
+        <p>Tekshirish: $\left[\begin{smallmatrix} 1 & 2 \\ 3 & 4\end{smallmatrix}\right] \left[\begin{smallmatrix} 0 & 1 \\ 1 & 0\end{smallmatrix}\right] = \left[\begin{smallmatrix} 2 & 1 \\ 4 & 3\end{smallmatrix}\right]$ (ustunlar o‘rni almashgan), teskari tartibda esa — $\left[\begin{smallmatrix} 3 & 4 \\ 1 & 2\end{smallmatrix}\right]$ (satrlar o‘rni almashgan). Natijalar hisoblab tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="3-misol">$\langle K^{2 \times 2}, +, -\rangle$ algebra abel gruppasi, $\langle K^{2 \times 2}, \cdot, I\rangle$ algebra monoid ekani va matritsalarni ko‘paytirish qo‘shishga nisbatan distributiv ekani bevosita tekshiriladi.</summary>
+      <div class="sent-body">
+        <p>«Bevosita tekshiriladi» — demak, har bir aksiomani elementlarni yozib chiqib tekshirish mumkin. Abel gruppasi — chunki qo‘shish elementma-element bajariladi va $\mathscr{K}$ dagi qo‘shish xossalarini meros qilib oladi. Ko‘paytirishning assotsiativligi — ko‘p mehnat talab qiladigan, lekin to‘g‘ridan-to‘g‘ri tekshirish: $(AB)C$ matritsaning $(i, j)$ elementi $\sum_{k, l} a_{ik} b_{kl} c_{lj}$ ga teng, $A(BC)$ niki ham xuddi shu; bu yerda $\mathscr{K}$ dagi ko‘paytirishning assotsiativligi va distributivlikdan foydalaniladi. $IA = AI = A$ va distributivlik — bular ham elementma-element.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="3-misol">Demak, $\langle K^{2 \times 2}, +, -, \cdot, I\rangle$ algebra halqa, shu bilan birga kommutativ bo‘lmagan halqadir.</summary>
+      <div class="sent-body">
+        <p>Kommutativ emaslik — $\mathscr{K}$ nol halqa bo‘lmaganda. Buni tasdiqlovchi misol: $E_{11}E_{12} = E_{12}$, lekin $E_{12}E_{11} = 0$, bunda $E_{12} \ne 0$, chunki $1 \ne 0$. Nol halqa ustida barcha matritsalar nol va matritsalar halqasi kommutativ (bitta matritsa) — kitob buni 3-mashqda aniqlashtiradi («nol bo‘lmagan halqa»). 2-rasmda tajriba qilib ko‘ring.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="Ta’rif (2×2 matritsalar halqasi)">Bu halqa <em>$\mathscr{K}$ ustidagi $2 \times 2$ matritsalar halqasi</em> deb ataladi va $\mathscr{K}^{2 \times 2}$ simvoli bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Yangi halqaning nomi va belgilanishi: $\mathscr{K}^{2 \times 2} = \langle K^{2 \times 2}, +, -, \cdot, I\rangle$. Belgilashlarga e’tibor bering: qo‘lyozma $\mathscr{K}^{2 \times 2}$ — halqa, tik $K^{2 \times 2}$ — uning to‘plami.</p>
+        <div class="env example" data-name="matritsalar halqalari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}^{2 \times 2}$, $\mathbf{R}^{2 \times 2}$, $\mathbf{Z}_2^{2 \times 2}$ ($16$ ta element).</p>
+          <p><b>(b) Hayotdan.</b> Tekislikni almashtirishlar (<a data-lesson="3.2"></a>): burishlar, cho‘zishlar, siljitishlar — avval burib, keyin cho‘zilganda natija teskari tartibdagidan boshqacha.</p>
+          <p><b>(c) ML da.</b> $\mathbf{R}^2 \to \mathbf{R}^2$ chiziqli qatlamlar va ularning kompozitsiyalari.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Teskarilanuvchi $2 \times 2$ matritsalar to‘plami — o‘sha amallarga nisbatan halqa emas: u qo‘shish bo‘yicha yopiq emas ($I + (-I) = 0$ teskarilanuvchi emas) va nolni o‘z ichiga olmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="matrix-ring" data-config='{"fig": 2, "preset": "nc"}'>
+      <p class="figcaption">$\mathbf{Z}$ ustidagi $2 \times 2$ matritsalar halqasi: $A$, $B$, $A + B$, $AB$ va $BA$ ko‘rsatilgan; $AB$ va $BA$ farq qiladigan kataklar qizil bilan ajratilgan. Tugmalar: «$AB \ne BA$» — kommutativ emaslik ko‘rinadigan juft; «nolning bo‘luvchilari» — $A \ne 0$, $B \ne 0$, $AB = 0$; «yuqori uchburchakli» va «$\left[\begin{smallmatrix} a &amp; b\\ -b &amp; a\end{smallmatrix}\right]$ ko‘rinishidagi» — «Qism halqalar» bo‘limining 2- va 3-misollaridagi qism halqalar matritsalari; «Tasodifiy» — xuddi shu ko‘rinishdagi yangi juft. Tabloda: $AB$ va $BA$ tengmi, $AB$ nolga tengmi, yig‘indi va ko‘paytmalar qism halqada qoladimi.</p>
+    </div>
+
+  </div>
+</section>
+
+<section id="properties">
+  <h2>Halqaning eng sodda xossalari</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106">$\mathscr{K}$ — halqa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>«Halqaning eng sodda xossalari» bo‘limi kelishuvdan boshlanadi: $\mathscr{K}$ — ixtiyoriy halqa. Keyin maktabdan tanish bo‘lgan, ishoralar va nol bilan ishlash qoidalari keltirib chiqariladi — lekin endi faqat aksiomalardan, shuning uchun ular <em>barcha</em> halqalarda: matritsalarda, chegirmalarda, funksiyalarda to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106">$\langle K, +, -\rangle$ algebra abel gruppasi bo‘lgani uchun, 3.5-xossaga ko‘ra $K$ dagi istalgan $a$, $b$ elementlar uchun $b + x = a$ tenglama yagona $a + (-b)$ yechimga ega bo‘lib, u $a - b$ bilan ham belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Bu yerda ayirish kiritiladi. U halqaning bosh amali emas, balki qisqartma yozuv: $a - b := a + (-b)$. Asos — gruppalarning 3.5-xossasi (<a data-lesson="7.15"></a>): gruppada $b + x = a$ tenglama yagona $x = -b + a$ yechimga ega, abel gruppasida esa $-b + a = a + (-b)$. Tekshirish: $b + (a + (-b)) = a + (b + (-b)) = a + 0 = a$.</p>
+        <div class="env warn" data-label="Adashtirmang">
+          <p>Unar minus $-a$ (halqa amali) va binar minus $a - b$ (bu yerda aniqlangan qisqartma yozuv) — turli narsalar. Python da ham bular turli metodlar: <code>__neg__</code> va <code>__sub__</code>.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="4.1-teorema">4.1-TEOREMA. <em>$\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — halqa bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning birinchi jumlasi belgilashlarni qayd etadi: $\mathscr{K}$ — $+$, $-$, $\cdot$ amallari va $1$ birligi bo‘lgan halqa; nolni $0$ bilan belgilaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="4.1-teorema"><em>U holda halqaning istalgan $a$, $b$, $c$ elementlari uchun:</em><br>(1) <em>agar $a + b = a$ bo‘lsa, $b = 0$;</em><br>(2) <em>agar $a + b = 0$ bo‘lsa, $b = -a$;</em><br>(3) $-(-a) = a$;<br>(4) $0 \cdot a = a \cdot 0 = 0$;<br>(5) $(-a)b = a(-b) = -(ab)$;<br>(6) $(-a)(-b) = a \cdot b$;<br>(7) $(a - b)c = ac - bc$ va $c(a - b) = ca - cb$.</summary>
+      <div class="sent-body">
+        <p>Maktabdagidek ko‘rinadigan, lekin faqat halqa aksiomalaridan isbotlanadigan yetti qoida. Har birining ma’nosi:</p>
+        <ul>
+          <li>(1) nol kuchli ma’noda yagona: agar kamida bitta $a$ uchun $a + b = a$ bajarilsa, $b$ — nol;</li>
+          <li>(2) qarama-qarshi element yagona: $a + b = 0$ bo‘ladigan istalgan $b$ element $-a$ ga teng;</li>
+          <li>(3) qo‘sh minus olib tashlanadi;</li>
+          <li>(4) nolga ko‘paytirish nol beradi — bu <em>aksioma emas</em>, balki distributivlikning natijasi;</li>
+          <li>(5) minus ko‘paytuvchidan tashqariga chiqariladi;</li>
+          <li>(6) «minus karra minus — plyus»;</li>
+          <li>(7) ayirishga nisbatan distributivlik.</li>
+        </ul>
+        <div class="env example" data-name="4.1-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_6$ da: $-2 = 4$, $(-2)(-3) = 4 \cdot 3 = 12 \equiv 0 = 2 \cdot 3$ — (6) qoida ishlaydi.</p>
+          <p><b>(b) Hayotdan.</b> «Bekor qilishni bekor qilish» — hech narsani bekor qilmaslik bilan bir xil: (3) qoida.</p>
+          <p><b>(c) ML da.</b> (5) qoida $(-a)b = -(ab)$ gradiyent ishorasini vaznlar matritsasiga ko‘paytirishdan tashqariga chiqarishda ishlatiladi; <code>uint32</code> da ham u to‘g‘ri, garchi u yerda «manfiy» sonlar bo‘lmasa-da: $-a$ — bu $2^{32} - a$.</p>
+        </div>
+        <div class="env warn" data-label="Nega (4) o‘z-o‘zidan ravshan emas">
+          <p>Halqa aksiomalarida nol bilan ko‘paytma haqida hech narsa deyilmagan. Distributivlik bo‘lmaganda, $0 \cdot a$ istalgan narsa bo‘lishi mumkin edi: $\mathbf{Z}$ da $a \star b = a + b$ ko‘paytirish bilan — neytral elementi $0$ bo‘lgan monoid, lekin $0 \star 5 = 5$. Qo‘shishning nolini ko‘paytirish bilan aynan distributivlik bog‘laydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="4.1-teoremaning isboti"><span class="sp">Isbot</span>. (1) Agar $a + b = a$ bo‘lsa, $$b = 0 + b = (-a + a) + b = -a + (a + b) = -a + a = 0.$$</summary>
+      <div class="sent-body">
+        <p><strong>(1) ning isboti.</strong> Zanjir qadamma-qadam qonuniy: $b = 0 + b$ (nol neytral) $= (-a + a) + b$ ($-a + a = 0$, gruppa aksiomasi) $= -a + (a + b)$ (qo‘shishning assotsiativligi) $= -a + a$ ($a + b = a$ shart) $= 0$. Faqat halqaning (1) aksiomasidan foydalanamiz — ya’ni bu istalgan gruppa haqidagi tasdiqdir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="4.1-teoremaning isboti">(2) Agar $a + b = 0$ bo‘lsa, $$b = 0 + b = (-a + a) + b = -a + (a + b) = -a + 0 = -a.$$</summary>
+      <div class="sent-body">
+        <p><strong>(2) ning isboti</strong> o‘sha zanjirni takrorlaydi, faqat oxiridan bitta oldingi qadamda $a + b = 0$ qo‘yiladi, $-a + 0 = -a$ esa nol neytral bo‘lgani uchun to‘g‘ri. Xulosa: qarama-qarshi element yagona — $a$ ni kim «so‘ndirsa», o‘sha $-a$ dir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="4.1-teoremaning isboti">(3) Halqaning additiv gruppasida $(-a) + (-(-a)) = -a + a$.</summary>
+      <div class="sent-body">
+        <p><strong>(3) ning isboti, 1-qadam.</strong> Chap qism $0$ ga teng: $-a$ element plyus unga qarama-qarshi element. O‘ng qism $-a + a$ ham $0$ ga teng. Demak, $(-a) + (-(-a)) = (-a) + a$ — ikkala yig‘indining birinchi qo‘shiluvchisi bir xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="106" data-role="4.1-teoremaning isboti">Bundan qisqartirish qonuniga ko‘ra $-(-a) = a$ tenglik kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p><strong>2-qadam.</strong> Gruppadagi qisqartirish qonuni (<a data-lesson="7.15"></a> dagi 3.6-xossa): $c + x = c + y$ dan $x = y$ kelib chiqadi. Bu yerda $c = -a$, $x = -(-a)$, $y = a$. (2) bandga ko‘ra qisqaroq ham mumkin: $(-a) + a = 0$, demak, $a$ — $-a$ ga qarama-qarshi element, ya’ni $a = -(-a)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="4.1-teoremaning isboti">(4) Ko‘paytirishning qo‘shishga nisbatan distributivligiga ko‘ra $0 \cdot a + 0 \cdot a = (0 + 0) \cdot a = 0 \cdot a$, ya’ni $0 \cdot a + 0 \cdot a = 0 \cdot a$.</summary>
+      <div class="sent-body">
+        <p><strong>(4) ning isboti, 1-qadam.</strong> $0 + 0 = 0$ (nol o‘ziga nisbatan ham neytral), shuning uchun $(0 + 0) \cdot a = 0 \cdot a$; halqaning (3) distributivligiga ko‘ra chap qism $0 \cdot a + 0 \cdot a$ ga teng. $x = 0 \cdot a$ bo‘lgan $x + x = x$ ko‘rinishidagi tenglikni oldik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="4.1-teoremaning isboti">(1) ga ko‘ra oxirgi tenglikdan $0 \cdot a = 0$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p><strong>2-qadam.</strong> $a := 0 \cdot a$ va $b := 0 \cdot a$ bilan teoremaning (1) bandi: $x + x = x$ dan $x = 0$ kelib chiqadi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Faqat $0 \cdot a = 0$ isbotlangan, teorema ifodasida esa yana $a \cdot 0 = 0$ ham bor, «shunga o‘xshash» degan so‘z esa kitobda bu yerda yo‘q. To‘ldiramiz: chap distributivlikka ko‘ra $a \cdot 0 + a \cdot 0 = a \cdot (0 + 0) = a \cdot 0$, (1) ga ko‘ra esa $a \cdot 0 = 0$. Kommutativ bo‘lmagan halqada bu ikkinchi holni haqiqatan ham alohida tekshirish kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="4.1-teoremaning isboti">(5) Ko‘paytirishning qo‘shishga nisbatan distributivligi va (4) ga ko‘ra $ab + (-a)b = (a + (-a))b = 0 \cdot b = 0$, ya’ni $ab + (-a)b = 0$.</summary>
+      <div class="sent-body">
+        <p><strong>(5) ning isboti, 1-qadam.</strong> $ab$ va $(-a)b$ ni qo‘shamiz va o‘ng distributivlikka ko‘ra $b$ ni qavsdan tashqariga chiqaramiz: $(a + (-a))b$. Qavs ichida $0$, $0 \cdot b = 0$ esa isbotlangan (4) bandga ko‘ra to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="4.1-teoremaning isboti">Bundan (2) ga ko‘ra $(-a)b = -(ab)$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p><strong>2-qadam.</strong> $a := ab$, $b := (-a)b$ bilan (2) band: yig‘indi nolga teng ekan, ikkinchi qo‘shiluvchi — birinchisiga qarama-qarshi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="4.1-teoremaning isboti">$a(-b) = -(ab)$ ekani shunga o‘xshash isbotlanadi.</summary>
+      <div class="sent-body">
+        <p>«Shunga o‘xshash»: $ab + a(-b) = a(b + (-b)) = a \cdot 0 = 0$ — bu yerda chap distributivlik va (4) ning ikkinchi yarmi, — va (2) ga ko‘ra $a(-b) = -(ab)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="4.1-teoremaning isboti">(6) $(-a) \cdot (-b) = -((-a) \cdot b) = -(-(ab)) = a \cdot b$ tengliklar (5) va (3) ga ko‘ra o‘rinli.</summary>
+      <div class="sent-body">
+        <p><strong>(6) ning isboti.</strong> Birinchi tenglik — $x = -a$ bo‘lganda $x(-b) = -(xb)$ shaklidagi (5). Ikkinchisi — qavslar ichida (5): $(-a)b = -(ab)$. Uchinchisi — (3): $-(-(ab)) = ab$. $\mathbf{Z}_6$ da tekshirish: $(-2)(-3) = 4 \cdot 3 = 12 \equiv 0$ va $2 \cdot 3 = 6 \equiv 0$ — mos keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="4.1-teoremaning isboti">(7) Ko‘paytirishning qo‘shishga nisbatan distributivligi va (5) ga ko‘ra $(a - b) \cdot c = (a + (-b)) \cdot c = a \cdot c + (-b) \cdot c = a \cdot c + (-b \cdot c) = a \cdot c - b \cdot c$.</summary>
+      <div class="sent-body">
+        <p><strong>(7) ning isboti.</strong> Ayirish ta’rifiga ko‘ra $a - b = a + (-b)$ (№ 30); keyin o‘ng distributivlik; so‘ng (5): $(-b)c = -(bc)$; va yana ayirish ta’rifi. Kitobda $(-b \cdot c)$ deb yozilgan — bu $-(b \cdot c)$ demakdir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="4.1-teoremaning isboti">$c \cdot (a - b) = c \cdot a - c \cdot b$ ekani shunga o‘xshash isbotlanadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Simmetrik hol: $c(a + (-b)) = ca + c(-b) = ca + (-(cb)) = ca - cb$ — chap distributivlik va (5) ning ikkinchi yarmi. $\square$ belgisi barcha yetti bandning isbotini yakunlaydi.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="homomorphisms">
+  <h2>Halqalar gomomorfizmi</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107">Algebralar gomomorfizmi ta’rifiga va halqalar algebralarning xususiy holi ekaniga muvofiq, quyidagi ta’riflarni beramiz.</summary>
+      <div class="sent-body">
+        <p>Gomomorfizmlar haqidagi bo‘lim. Algebralar gomomorfizmining umumiy ta’rifi 2-§ da berilgan (<a data-lesson="7.14"></a>): barcha bosh amallarni saqlovchi akslantirish. Halqa — $(2, 1, 2, 0)$ tipli algebra, shuning uchun u uchun «barcha bosh amallar» — bu qo‘shish, qarama-qarshi element, ko‘paytirish va birlik. Keyingi jumlalar buni halqalar uchun shunchaki yoyib yozadi.</p>
+        <div class="env note" data-label="Bo‘lim sarlavhasi">
+          <p>Kitob matnida 107-betda kichik sarlavha ko‘plikda bosilgan — «Gomomorfizmi kolets» («Halqalar gomomorfizmlari»), kitob mundarijasida esa — «Gomomorfizm kolets» («Halqalar gomomorfizmi»). Bu yerda bo‘lim nomi mundarija bo‘yicha berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107">$\mathscr{K} = \langle K, +, -, \circ, 1\rangle$ va $\mathscr{K}' = \langle K', +, -, \cdot, 1'\rangle$ — halqalar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytirish belgilari turlicha bo‘lgan ikki halqa: birida $\circ$, ikkinchisida $\cdot$ — formulalarda qaysi ko‘paytirish qayerda ekani ko‘rinib turishi uchun. Ikkinchi halqaning birligi — $1'$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ko‘paytirish belgilari almashib qolgan. Bu yerda $\circ$ belgisi $\mathscr{K}$ ga, $\cdot$ belgisi esa $\mathscr{K}'$ ga tegishli qilib berilgan, lekin quyidagi (3) shartda $a, b \in K$ bo‘lganda $h(a \cdot b) = h(a) \circ h(b)$ turibdi: chapdagi ko‘paytirish $\mathscr{K}$ ning ko‘paytirishi bo‘lishi kerak. To‘g‘risi yo $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ va $\mathscr{K}' = \langle K', +, -, \circ, 1'\rangle$, yo $h(a \circ b) = h(a) \cdot h(b)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="Ta’rif (halqaning bosh amallarini saqlovchi akslantirish)">$K$ to‘plamning $K'$ ga $h$ akslantirishi $\mathscr{K}$ halqaning bosh amallarini saqlaydi deyiladi, agar quyidagi shartlar bajarilsa:<br>(1) $K$ dagi istalgan $a$, $b$ uchun $h(a + b) = h(a) + h(b)$;<br>(2) $K$ dagi istalgan $a$ uchun $h(-a) = -h(a)$;<br>(3) $K$ dagi istalgan $a$, $b$ uchun $h(a \cdot b) = h(a) \circ h(b)$;<br>(4) $h(1) = 1'$.</summary>
+      <div class="sent-body">
+        <p>To‘rtta shart — har bir bosh amalga bittadan.</p>
+        <div class="bones">
+          <details class="bone" open><summary>(1) qo‘shish</summary><div class="bone-body"><p>Avval qo‘shib, keyin akslantirish — avval akslantirib, keyin $K'$ da qo‘shish bilan bir xil.</p></div></details>
+          <details class="bone" open><summary>(2) qarama-qarshi element</summary><div class="bone-body"><p>Qarama-qarshi elementning obrazi — obrazga qarama-qarshi element.</p></div></details>
+          <details class="bone" open><summary>(3) ko‘paytirish</summary><div class="bone-body"><p>(1) ga o‘xshash, lekin ko‘paytirish uchun (№ 46 dagi bosma xatoni hisobga olgan holda).</p></div></details>
+          <details class="bone" open><summary>(4) birlik</summary><div class="bone-body"><p>Nol o‘rinli amal, agar birlik birlikka o‘tsa, «saqlanadi». Nol haqida shart yo‘q — 4.2-teorema buning (1) dan kelib chiqishini ko‘rsatadi.</p></div></details>
+        </div>
+        <div class="env example" data-name="amallarni saqlovchi akslantirishlar">
+          <p><b>(a) Sonlarda.</b> $h\colon \mathbf{Z} \to \mathbf{Z}_6$, $h(a) = a \bmod 6$: yig‘indining qoldig‘i — qoldiqlar yig‘indisi, ko‘paytmaning qoldig‘i — qoldiqlar ko‘paytmasi, $h(1) = 1$.</p>
+          <p><b>(b) Hayotdan.</b> Arifmetikani «9 modul bo‘yicha» (raqamlar yig‘indisi bilan) tekshirish: agar $h(a \cdot b) \ne h(a) \cdot h(b)$ bo‘lsa, javob aniq noto‘g‘ri — chunki $h$ amallarni saqlaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Yuqori bitlarni tashlab yuborish orqali <code>int64 → int32</code> ga keltirish qo‘shish va ko‘paytirishni saqlaydi: «64 bitda hisoblab, keyin qirqish» natijasi «qirqib, keyin 32 bitda hisoblash» bilan mos keladi. Tub son moduli bo‘yicha xeshlash (Rabin — Karp algoritmi) ham shu sababli ishlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\mathbf{Z}$ dagi $h(x) = 2x$ akslantirish qo‘shish va qarama-qarshi elementni saqlaydi, lekin ko‘paytirishni ($h(1 \cdot 1) = 2 \ne 4$) va birlikni saqlamaydi. $\mathbf{Z} \to \mathbf{Z}$ nol akslantirish $+$, $-$, $\cdot$ ni saqlaydi, lekin $h(1) = 0 \ne 1$ — faqat (4) buzilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="Ta’rif (halqalar gomomorfizmi)">TA’RIF. <em>$\mathscr{K}$ halqaning $\mathscr{K}'$ halqaga (halqa ustiga) gomomorfizmi</em> deb $K$ to‘plamning $K'$ ga (ustiga) $\mathscr{K}$ halqaning barcha bosh amallarini saqlovchi akslantirishiga aytiladi.</summary>
+      <div class="sent-body">
+        <p>Halqalar gomomorfizmi — barcha to‘rtta bosh amalni saqlovchi akslantirish. «Ga» — $K'$ ga (obraz $K'$ dan kichik bo‘lishi mumkin), «ustiga» — butun $K'$ ustiga (syuryektiv).</p>
+        <div class="bones">
+          <details class="bone" open><summary>«ga (ustiga)»</summary><div class="bone-body"><p>Bittada ikki ta’rif: «<em>ga</em>» gomomorfizm — istalgan gomomorfizm, «<em>ustiga</em>» gomomorfizm — bunda yana syuryektivlik ham talab qilinadi.</p></div></details>
+          <details class="bone" open><summary>«barcha bosh amallarini saqlovchi»</summary><div class="bone-body"><p>№ 47 dagi (1)–(4) shartlar.</p></div></details>
+        </div>
+        <div class="env example" data-name="halqalar gomomorfizmlari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z} \to \mathbf{Z}_n$, $a \mapsto a \bmod n$ — «ustiga» gomomorfizm; $\mathbf{Z}_6 \to \mathbf{Z}_3$, $a \mapsto a \bmod 3$ — bu ham (to‘g‘ri aniqlangan, chunki $3 \mid 6$).</p>
+          <p><b>(b) Hayotdan.</b> «Juft-toqlik» $\mathbf{Z} \to \mathbf{Z}_2$: juft + toq = toq, toq · toq = toq — qoidalar sonlarning o‘zini bilmasdan hisoblanadi.</p>
+          <p><b>(c) Dasturlash va ML da.</b> Ko‘phadning nuqtadagi qiymatini hisoblash $p \mapsto p(3)$ — ko‘phadlar halqasining $\mathbf{R}$ ga gomomorfizmi: avval qo‘yib, keyin ko‘paytirish mumkin. Ko‘phadlar tengligini tez tekshirish usullari (Shvars — Zippel lemmasi) shunga asoslangan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}_6 \to \mathbf{Z}_4$, $a \mapsto a \bmod 4$ — gomomorfizm emas: $h(3 + 3) = h(0) = 0$, $\mathbf{Z}_4$ da esa $h(3) + h(3) = 3 + 3 = 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="Ta’rif (epimorfizm)">$\mathscr{K}$ halqaning $\mathscr{K}'$ ustiga gomomorfizmi <em>epimorfizm</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Epimorfizm — «<em>ustiga</em>» gomomorfizm, ya’ni syuryektiv gomomorfizm.</p>
+        <div class="env example" data-name="epimorfizmlar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z} \to \mathbf{Z}_5$; $\mathbf{Z}_{12} \to \mathbf{Z}_4$.</p>
+          <p><b>(b) Hayotdan.</b> «Sonning birlar raqami» $\mathbf{Z} \to \mathbf{Z}_{10}$: har bir raqamga erishiladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>int64 → int32</code> qirqish — $\mathbf{Z}_{2^{64}} \to \mathbf{Z}_{2^{32}}$ epimorfizm.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z} \to \mathbf{Q}$, $a \mapsto a$ joylash — gomomorfizm, lekin epimorfizm emas: $\frac12$ ga erishilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="Ta’rif (halqalar izomorfizmi)">TA’RIF. $\mathscr{K}$ halqaning $\mathscr{K}'$ halqa ustiga $h$ gomomorfizmi, agar $h$ — $K$ to‘plamning $K'$ ustiga inyektiv akslantirishi bo‘lsa, <em>izomorfizm</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Izomorfizm — ayni paytda inyektiv ham bo‘lgan «ustiga» gomomorfizm, ya’ni biyeksiya. Izomorf halqalar «bir xil tuzilgan»: faqat elementlarining nomlari bilan farqlanadi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«halqa ustiga»</summary><div class="bone-body"><p>Syuryektivlik.</p></div></details>
+          <details class="bone" open><summary>«inyektiv akslantirishi»</summary><div class="bone-body"><p>Turli elementlar turli elementlarga o‘tadi. Syuryektivlik bilan birga — biyeksiya.</p></div></details>
+        </div>
+        <div class="env example" data-name="izomorfizmlar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Q}[\sqrt{2}] \to$ matritsalar $\left[\begin{smallmatrix} a & b \\ 2b & a\end{smallmatrix}\right]$ (quyidagi 2-misol).</p>
+          <p><b>(b) Hayotdan.</b> O‘yin qoidalarini boshqa tilga tarjima qilish: yurishlar o‘sha, faqat donalarning nomlari o‘zgaradi.</p>
+          <p><b>(c) Dasturlashda.</b> $\{a, b\}$ ning qism to‘plamlaridan iborat Bul halqasi ($\Delta$, $\cap$ amallari) XOR va AND amalli ikki bitli niqoblar halqasiga izomorf: $\{a\} \mapsto$ <code>01</code>, $\{b\} \mapsto$ <code>10</code>. Shuning uchun dasturlarda to‘plamlar bitli niqoblar bilan saqlanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z} \to \mathbf{Z}_5$ — epimorfizm, lekin izomorfizm emas: $0$ va $5$ bir-biriga yopishadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="Ta’rif (izomorf halqalar)">Agar $\mathscr{K}$ halqaning $\mathscr{K}'$ ustiga izomorfizmi mavjud bo‘lsa, $\mathscr{K}$ va $\mathscr{K}'$ halqalar <em>izomorf</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Izomorflik — halqalar juftining xossasi: kamida bitta izomorfizm <em>mavjud</em>.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha matnda «yesli sushchestvuyut izomorfizm» deb bosilgan; to‘g‘risi — «yesli sushchestvuyet izomorfizm» (ega birlikda bo‘lgani uchun fe’l ham birlikda bo‘lishi kerak).</p>
+        </div>
+        <div class="env example" data-name="izomorf halqalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_6$ va $\mathbf{Z}_2 \times \mathbf{Z}_3$ (komponentma-komponent amalli qoldiqlar juftlari) izomorf: $a \mapsto (a \bmod 2, a \bmod 3)$; bu — qoldiqlar haqidagi xitoy teoremasi.</p>
+          <p><b>(b) Hayotdan.</b> Doskadagi shaxmat va e2–e4 notatsiyasidagi shaxmat — bitta o‘yinning izomorf «modellari».</p>
+          <p><b>(c) Dasturlashda.</b> Qoldiqli sanoq sistemasidagi (RNS) arifmetika: katta sonlar bir nechta modul bo‘yicha qoldiqlar ko‘rinishida saqlanadi va komponentma-komponent — razryaddan razryadga o‘tkazishsiz — qo‘shiladi/ko‘paytiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}_4$ va $\mathbf{Z}_2 \times \mathbf{Z}_2$ izomorf emas, garchi ikkalasida ham to‘rttadan element bo‘lsa-da: $\mathbf{Z}_2 \times \mathbf{Z}_2$ da barcha $x$ uchun $x + x = 0$, $\mathbf{Z}_4$ da esa $1 + 1 = 2 \ne 0$; izomorfizm bu xossani saqlagan bo‘lar edi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107">$\mathscr{K} \cong \mathscr{K}'$ yozuvi $\mathscr{K}$ va $\mathscr{K}'$ halqalar izomorf ekanini bildiradi.</summary>
+      <div class="sent-body">
+        <p>Izomorflikning belgilanishi: $\mathscr{K} \cong \mathscr{K}'$. Quyidagi 4.3-teoremaga ko‘ra bu munosabat simmetrik, shuning uchun yozuv tartibga bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="Ta’rif (monomorfizm, joylash)">TA’RIF. $\mathscr{K}$ halqaning $\mathscr{K}'$ halqaga $h$ gomomorfizmi, agar $h$ — $K$ to‘plamning $K'$ ga inyektiv akslantirishi bo‘lsa, <em>monomorfizm</em> yoki <em>joylash</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Monomorfizm (joylash) — inyektiv «ga» gomomorfizmi. U $\mathscr{K}$ ni $\mathscr{K}'$ ning bir qismi bilan aynan bir deb qaraydi — $h(K)$ obraz $\mathscr{K}'$ ichidagi $\mathscr{K}$ ning nusxasidir.</p>
+        <div class="env example" data-name="monomorfizmlar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z} \to \mathbf{Q} \to \mathbf{R} \to \mathbf{C}$ — joylashlar zanjiri; $a \mapsto \left[\begin{smallmatrix} a & 0 \\ 0 & a\end{smallmatrix}\right]$ — $\mathbf{R}$ ni $\mathbf{R}^{2 \times 2}$ ga joylash.</p>
+          <p><b>(b) Hayotdan.</b> Tiyinli summalar ichidagi butun so‘mlar: $5$ so‘m $= 5{,}00$ so‘m.</p>
+          <p><b>(c) Dasturlashda.</b> <code>int → float</code> ga keltirish matematik ma’noda ($\mathbf{Z} \to \mathbf{R}$) — joylash; haqiqiy <code>float32</code> da esa — endi emas, katta butun sonlar bir-biriga yopishadi ($2^{24} + 1$ ni ifodalab bo‘lmaydi).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{R} \to \mathbf{R}^{2 \times 2}$, $a \mapsto \left[\begin{smallmatrix} a & 0 \\ 0 & 0\end{smallmatrix}\right]$ — inyektiv va $+$, $-$, $\cdot$ ni saqlaydi, lekin $1 \mapsto \left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right] \ne I$: bu Kulikov bo‘yicha halqalar gomomorfizmi emas, demak, monomorfizm ham emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="Ta’rif (halqa endomorfizmi)">TA’RIF. $\mathscr{K}$ halqaning o‘ziga gomomorfizmi <em>$\mathscr{K}$ halqaning endomorfizmi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Endomorfizm — halqaning o‘ziga gomomorfizmi (aniqlanish sohasi va qiymatlar olinadigan to‘plam ustma-ust tushadi).</p>
+        <div class="env example" data-name="endomorfizmlar">
+          <p><b>(a) Sonlarda.</b> Istalgan halqaning ayniy akslantirishi; $p$ tub bo‘lganda $\mathbf{Z}_p$ da — $p$-darajaga ko‘tarish (Frobenius akslantirishi $x \mapsto x^p$; Fermaning kichik teoremasiga ko‘ra u ayniy).</p>
+          <p><b>(b) Hayotdan.</b> Donalarni «o‘yin qoidalari bo‘yicha» qayta bo‘yash, bundan keyin o‘yin o‘sha o‘yinligicha qoladi.</p>
+          <p><b>(c) Dasturlashda.</b> Ko‘phadlar halqasida — $p(x) \mapsto p(x^2)$ o‘rniga qo‘yish.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}$ uchun faqat bitta endomorfizm bor — ayniy akslantirish: $h(1) = 1$ va qo‘shishning saqlanishi $h(n) = n$ ni beradi. $n \mapsto 2n$ akslantirish — halqa endomorfizmi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107" data-role="Ta’rif (halqa avtomorfizmi)">$\mathscr{K}$ halqaning o‘zining ustiga izomorfizmi <em>$\mathscr{K}$ halqaning avtomorfizmi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Avtomorfizm — halqaning o‘zining ustiga izomorfizmi, halqaning «simmetriyasi».</p>
+        <div class="env example" data-name="avtomorfizmlar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Q}[\sqrt{2}]$ da qo‘shmasiga o‘tish $a + b\sqrt{2} \mapsto a - b\sqrt{2}$ (quyidagi 1-misol); $\mathbf{C}$ da kompleks qo‘shmasiga o‘tish.</p>
+          <p><b>(b) Hayotdan.</b> Ko‘zgu simmetriyasiga ega o‘yinda «o‘ng ↔ chap» almashtirish.</p>
+          <p><b>(c) ML da.</b> Yashirin qatlam neyronlarining o‘rnini (mos vaznlar bilan birga) almashtirish tarmoq funksiyasini o‘zgartirmaydi — bu vaznlar fazosining «simmetriyasi», tabiati avtomorfizmniki bilan bir xil.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\sqrt{2} \mapsto \sqrt{3}$ qoidasi $\mathbf{Q}[\sqrt{2}]$ ning avtomorfizmini bermaydi: $\sqrt{3} \notin \mathbf{Q}[\sqrt{2}]$, qolaversa, $(\sqrt{2})^2 = 2$ tenglik $3 \ne 2$ ga o‘tgan bo‘lar edi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="107">Masalan, halqaning o‘zining ustiga ayniy akslantirishi halqaning avtomorfizmidir.</summary>
+      <div class="sent-body">
+        <p>Eng sodda misol: $\mathrm{id}(x) = x$ hamma narsani saqlaydi va biyektiv. $\mathbf{Z}$, $\mathbf{Q}$ va $\mathbf{Z}_n$ ning boshqa avtomorfizmlari yo‘q ($1$ birlikning obrazi hammasini belgilaydi). $\mathbf{Q}[\sqrt{2}]$ niki esa roppa-rosa ikkita — ayniy akslantirish va qo‘shmasiga o‘tish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="4.2-teorema">4.2-TEOREMA. <em>Agar $\mathscr{K}$ halqaning $\mathscr{K}'$ halqaga $h$ akslantirishi $\mathscr{K}$ halqaning birligini $\mathscr{K}'$ halqaning birligiga o‘tkazsa va qo‘shish hamda ko‘paytirish amallarini saqlasa, ya’ni</em> $$\begin{gathered} K \textit{ dagi istalgan } x, y \textit{ uchun } h(x + y) = h(x) + h(y), \\ K \textit{ dagi istalgan } x, y \textit{ uchun } h(xy) = h(x) \cdot h(y), \end{gathered}$$ <em>u holda $h$ akslantirish $\mathscr{K}$ halqaning nolini $\mathscr{K}'$ halqaning noliga o‘tkazadi va gomomorfizm bo‘ladi</em>.</summary>
+      <div class="sent-body">
+        <p>Teorema tekshirishlarni tejaydi: qarama-qarshi element va nolning saqlanishini alohida tekshirish shart emas — bu qo‘shishning saqlanishidan kelib chiqadi. Uch narsani tekshirish kerak: qo‘shish, ko‘paytirish, birlik.</p>
+        <div class="env example" data-name="4.2-teorema">
+          <p><b>(a) Sonlarda.</b> $a \mapsto a \bmod n$ uchun yig‘indi va ko‘paytmaning qoldig‘i — qoldiqlarning yig‘indisi va ko‘paytmasi ekanini hamda $1 \bmod n = 1$ ni bilish yetarli.</p>
+          <p><b>(b) Hayotdan.</b> Agar narxlarni so‘mdan tiyinga o‘tkazish yig‘indini yig‘indiga o‘tkazsa, «nol so‘m» muqarrar ravishda «nol tiyin»ga aylanadi.</p>
+          <p><b>(c) Dasturlashda.</b> Serializatsiyaning «gomomorfizm»ligiga oid testlar faqat <code>enc(a + b) == enc(a) + enc(b)</code> ni tekshiradi; nol va ishora almashtirishni tekshirish shart emas.</p>
+        </div>
+        <div class="env warn" data-label="Birlikni tekshirish shart">
+          <p>$h(1) = 1'$ shart qo‘shish va ko‘paytirishdan kelib chiqmaydi: $h\colon \mathbf{R} \to \mathbf{R}^{2 \times 2}$, $a \mapsto \left[\begin{smallmatrix} a & 0 \\ 0 & 0\end{smallmatrix}\right]$ akslantirish $+$ va $\cdot$ ni saqlaydi, lekin $h(1) \ne I$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="4.2-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{K}$ va $\mathscr{K}'$ halqalarning $$\langle K, +, -\rangle \text{ va } \langle K', +, -\rangle$$ additiv gruppalarini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Reja: tasdiqni gruppalar haqidagi allaqachon isbotlangan teoremaga keltirish. Additiv gruppalar — № 5 dagining o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="4.2-teoremaning isboti">Shartga ko‘ra $h$ qo‘shish amalini saqlaydi.</summary>
+      <div class="sent-body">
+        <p>Bu — gomomorfizmning (1) sharti, ya’ni $h$ additiv gruppalarning yagona binar amalini saqlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="4.2-teoremaning isboti">Bundan, 3.1-teoremaga ko‘ra, $h$ akslantirish $\mathscr{K}$ halqaning nolini $\mathscr{K}'$ halqaning noliga o‘tkazishi va $\langle K, +, -\rangle$ gruppaning $\langle K', +, -\rangle$ gruppaga gomomorfizmi bo‘lishi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>3-§ dagi 3.1-teorema (<a data-lesson="7.15"></a>): gruppaning gruppaga gruppa amalini saqlovchi akslantirishi neytral elementni neytral elementga, teskari elementlarni teskari elementlarga o‘tkazadi, ya’ni gruppalar gomomorfizmi bo‘ladi. Uning g‘oyasi additiv yozuvda: $h(0) = h(0 + 0) = h(0) + h(0)$, va 4.1-teorema (1) ga ko‘ra $\mathscr{K}'$ da $h(0) = 0'$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="4.2-teoremaning isboti">Xususan, $K$ dagi istalgan $x$ uchun $h(-x) = -h(x)$.</summary>
+      <div class="sent-body">
+        <p>Gruppalar gomomorfizmi unar amalni — qarama-qarshi elementni saqlaydi. Bevosita tekshirish: $h(x) + h(-x) = h(x + (-x)) = h(0) = 0'$, va 4.1-teorema (2) ga ko‘ra $h(-x) = -h(x)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="4.2-teoremaning isboti">Demak, $h$ akslantirish $\mathscr{K}$ halqaning barcha bosh amallarini saqlaydi va gomomorfizm bo‘ladi. $\square$</summary>
+      <div class="sent-body">
+        <p>Yakun: (1) va (3) shartlar berilgan, (4) berilgan, (2) isbotlangan — barcha bosh amallar saqlanadi, va № 48 ta’rifga ko‘ra $h$ — gomomorfizm.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="4.3-teorema">4.3-TEOREMA. <em>Halqalarning biror to‘plamidagi izomorfizm munosabati refleksiv, tranzitiv va simmetrikdir</em> va, demak, <em>ekvivalentlik munosabatidir</em>.</summary>
+      <div class="sent-body">
+        <p>Izomorflik o‘zini «qayta nomlash aniqligidagi tenglik» kabi tutadi:</p>
+        <ul>
+          <li><b>refleksivlik:</b> $\mathscr{K} \cong \mathscr{K}$ — ayniy akslantirish;</li>
+          <li><b>simmetriklik:</b> agar $h\colon \mathscr{K} \to \mathscr{K}'$ — izomorfizm bo‘lsa, teskari $h^{-1}$ biyeksiya ham izomorfizmdir;</li>
+          <li><b>tranzitivlik:</b> izomorfizmlar kompozitsiyasi — izomorfizm.</li>
+        </ul>
+        <p>Birgalikda — ekvivalentlik munosabati (<a data-lesson="7.10"></a>). Misol: $\mathbf{Z}_6 \cong \mathbf{Z}_2 \times \mathbf{Z}_3$, va izomorf halqalar sinflarini «vakil bo‘yicha» o‘rganish mumkin.</p>
+        <div class="env warn" data-label="Izoh">
+          <p>«Halqalarning biror to‘plamida» — chunki to‘plamlar nazariyasida «barcha halqalar to‘plami» yo‘q (bu juda katta majmua); munosabat berilgan halqalar to‘plamida qaraladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="4.3-teoremaning isboti">Bu teorema 2.5-teoremadan bevosita kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>2-§ dagi 2.5-teorema (<a data-lesson="7.14"></a>) — istalgan tipdagi algebralar uchun xuddi shu tasdiq; halqalar — $(2, 1, 2, 0)$ tipli algebralar, halqalar izomorfizmi esa — algebralar izomorfizmidir. Hal qiluvchi qadam — simmetriklik: agar $h$ amallarni saqlasa, $h^{-1}$ ham saqlaydi: $h^{-1}(x' + y') = h^{-1}(h(x) + h(y)) = h^{-1}(h(x + y)) = x + y$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="1-misol"><span class="sp">Misollar</span>. 1. $\mathbf{Q}$ — ratsional sonlar to‘plami, $\mathbf{Q}[\sqrt{2}] = \{a + b\sqrt{2} \mid a, b \in Q\}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Gomomorfizmlar haqidagi bo‘limning 1-misoli № 14–15 dagi $\mathbf{Q}[\sqrt{2}]$ halqaga qaytadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Figurali qavslar ichidagi «$a, b \in Q$» da $Q$ harfi ratsional sonlar to‘plami uchun hamma joyda bo‘lganidek qalin emas, balki oddiy kursiv bilan terilgan; ma’nosiga ko‘ra — $a, b \in \mathbf{Q}$. Iqtibosda bosilganicha qoldirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="1-misol">$\mathscr{Q}[\sqrt{2}] = \langle \mathbf{Q}[\sqrt{2}], +, -, \cdot, 1\rangle$ algebra halqadir.</summary>
+      <div class="sent-body">
+        <p>№ 15 dan eslatma: bu kommutativ halqa (hatto butunlik sohasi). Qo‘lyozma $\mathscr{Q}$ — halqa, qalin $\mathbf{Q}$ — to‘plam.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="1-misol">$f(a + b\sqrt{2}) = a - b\sqrt{2}$ formula bilan aniqlanadigan $f\colon \mathbf{Q}[\sqrt{2}] \to \mathbf{Q}[\sqrt{2}]$ akslantirish $\mathbf{Q}[\sqrt{2}]$ to‘plamning o‘zining ustiga inyektiv akslantirishidir.</summary>
+      <div class="sent-body">
+        <p>Qo‘shmasiga o‘tish $\sqrt{2}$ oldidagi ishorani almashtiradi. U to‘g‘ri aniqlangan, chunki $a + b\sqrt{2}$ yozuv bir qiymatli (№ 14). Inyektiv: agar $a - b\sqrt{2} = c - d\sqrt{2}$ bo‘lsa, $a = c$, $b = d$. «O‘zining ustiga»: $a + b\sqrt{2} = f(a - b\sqrt{2})$, ya’ni $f \circ f = \mathrm{id}$, va $f$ — o‘ziga o‘zi teskari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="1-misol">$f$ akslantirish $\mathbf{Q}[\sqrt{2}]$ halqaning bosh amallarini saqlaydi.</summary>
+      <div class="sent-body">
+        <p>Keyingi jumlada isbotlanadigan tasdiq. 4.2-teoremaga ko‘ra qo‘shish, ko‘paytirish va birlikni tekshirish yetarli.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Bu yerda to‘plam belgisi bo‘lgan qalin $\mathbf{Q}$ bilan «$\mathbf{Q}[\sqrt{2}]$ halqaning» deb yozilgan; ma’nosiga ko‘ra — qo‘shni jumlalardagidek, $\mathscr{Q}[\sqrt{2}]$ halqaning.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="1-misol">Haqiqatan ham, istalgan $x = a + b\sqrt{2}$ va $y = c + d\sqrt{2}$ uchun $$\begin{aligned} f(xy) &= f(ac + 2bd + (ad + bc)\sqrt{2}) = (ac + 2bd) - {} \\ &\quad - (ad + bc)\sqrt{2} = (a - b\sqrt{2})(c - d\sqrt{2}) = f(x) f(y); \\ f(x + y) &= f(a + b\sqrt{2} + c + d\sqrt{2}) = a - b\sqrt{2} + b - {} \\ &\quad - d\sqrt{2} = f(x) + f(y); \\ f(1_{\mathscr{Q}}) &= 1 = 1_{\mathscr{Q}[\sqrt{2}]}. \end{aligned}$$</summary>
+      <div class="sent-body">
+        <p>Uchta tekshirish.</p>
+        <ul>
+          <li><b>Ko‘paytirish.</b> $xy = (ac + 2bd) + (ad + bc)\sqrt{2}$ (№ 15 dagidek), shuning uchun $f(xy) = (ac + 2bd) - (ad + bc)\sqrt{2}$. Boshqa tomondan, $(a - b\sqrt{2})(c - d\sqrt{2}) = ac - ad\sqrt{2} - bc\sqrt{2} + 2bd$ — xuddi shuning o‘zi.</li>
+          <li><b>Qo‘shish.</b> $x + y = (a + c) + (b + d)\sqrt{2}$, $f(x + y) = a + c - b\sqrt{2} - d\sqrt{2} = f(x) + f(y)$.</li>
+          <li><b>Birlik.</b> $1 = 1 + 0 \cdot \sqrt{2}$, va $f(1) = 1$.</li>
+        </ul>
+        <p>Ayniyatlar ratsional sonlarning mingta tasodifiy juftida hisoblab tekshirilgan.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$f(x + y)$ uchun satrda «$= a - b\sqrt{2} + b - d\sqrt{2}$» deb bosilgan; to‘g‘risi — «$= a - b\sqrt{2} + c - d\sqrt{2}$»: ikkinchi ratsional qo‘shiluvchi — $b$ emas, balki $c$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Oxirgi satrda chapdagi birlikning indeksi — $1_{\mathscr{Q}}$; ma’nosiga ko‘ra bu o‘sha $\mathscr{Q}[\sqrt{2}]$ halqaning birligi, ya’ni $f(1_{\mathscr{Q}[\sqrt{2}]}) = 1 = 1_{\mathscr{Q}[\sqrt{2}]}$ (son sifatida bu birliklarning barchasi — $1$ soni).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108" data-role="1-misol">Demak, $f$ akslantirish $\mathscr{Q}[\sqrt{2}]$ halqaning avtomorfizmidir.</summary>
+      <div class="sent-body">
+        <p>Xulosa: $f$ — halqaning o‘zining ustiga (4.2-teoremaga ko‘ra) gomomorfizmi, inyektiv (№ 67) — ya’ni avtomorfizm (№ 55). Ma’nosi: algebraik jihatdan $\sqrt{2}$ va $-\sqrt{2}$ ni farqlab bo‘lmaydi — ikkalasi ham $x^2 = 2$ tenglamaning ildizi, va $\sqrt{2}$ qatnashgan istalgan ayniyat uni $-\sqrt{2}$ ga almashtirgandan keyin ham to‘g‘ri qoladi. Bu — Galua nazariyasining kurtagi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="108–109" data-role="2-misol">2. $K$ — ratsional $a$ va $b$ li $\begin{bmatrix} a & b \\ 2b & a \end{bmatrix}$ ko‘rinishidagi barcha matritsalar to‘plami va $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — shunday matritsalar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>2-misol: $\left[\begin{smallmatrix} a & b \\ 2b & a\end{smallmatrix}\right]$ matritsalar. Ularning halqa hosil qilishi $\mathbf{Q}^{2 \times 2}$ dagi yopiqlik sifatida tekshiriladi: yig‘indi va qarama-qarshi matritsa — o‘sha ko‘rinishda, $I$ — $a = 1$, $b = 0$ bo‘lganda, $\left[\begin{smallmatrix} a & b \\ 2b & a\end{smallmatrix}\right]\left[\begin{smallmatrix} c & d \\ 2d & c\end{smallmatrix}\right] = \left[\begin{smallmatrix} ac + 2bd & ad + bc \\ 2(ad + bc) & ac + 2bd\end{smallmatrix}\right]$ ko‘paytma ham — shunday. Bu halqaning birligi — $I$ matritsa, garchi yozuvda $1$ tursa ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109" data-role="2-misol">Quyidagi formula bilan aniqlanadigan $h\colon \mathbf{Q}[\sqrt{2}] \to K$ akslantirish $$h(a + b\sqrt{2}) = \begin{bmatrix} a & b \\ 2b & a \end{bmatrix},$$ $\mathbf{Q}[\sqrt{2}]$ to‘plamning $K$ ustiga inyektiv akslantirishidir.</summary>
+      <div class="sent-body">
+        <p>Akslantirish $a + b\sqrt{2}$ sonni matritsa bilan «yozadi». Inyektivlik — yozuvning bir qiymatliligidan (№ 14) va matritsalar tengligi ta’rifidan (№ 23). «$K$ ustiga» — shu ko‘rinishdagi har bir matritsa hosil qilingan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109" data-role="2-misol">$h$ akslantirish $\mathscr{Q}[\sqrt{2}]$ halqaning bosh amallarini saqlashini tekshirish qiyin emas.</summary>
+      <div class="sent-body">
+        <p>Tekshirish: qo‘shish — elementma-element; birlik — $h(1) = I$; ko‘paytirish — № 71 dagi matritsalar ko‘paytmasi formulasini $xy = (ac + 2bd) + (ad + bc)\sqrt{2}$ bilan solishtiring: koeffitsiyentlar mos keladi. Hisoblab tekshirilgan. Intuitsiya: $J = \left[\begin{smallmatrix} 0 & 1 \\ 2 & 0\end{smallmatrix}\right]$ matritsa $\sqrt{2}$ rolini o‘ynaydi: $J^2 = 2I$, bunda $h(a + b\sqrt{2}) = aI + bJ$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109" data-role="2-misol">Demak, $h$ akslantirish $\mathscr{Q}[\sqrt{2}]$ halqaning $\mathscr{K}$ halqa ustiga izomorfizmidir.</summary>
+      <div class="sent-body">
+        <p>№ 50 ta’rif bo‘yicha xulosa. Mavhum $\sqrt{2}$ son aniq matritsa bilan shunday «amalga oshiriladi»; xuddi shunday $\mathbf{C}$ ni $\left[\begin{smallmatrix} a & b \\ -b & a\end{smallmatrix}\right]$ matritsalar bilan amalga oshirishadi («Qism halqalar» bo‘limining 3-misoli), kompyuter grafikasida esa — burishlarni.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109" data-role="Ta’rif (diagonal matritsa)">3. $L$ — ratsional $a$ va $b$ li, <em>diagonal</em> deb ataluvchi $\begin{bmatrix} a & 0 \\ 0 & b \end{bmatrix}$ ko‘rinishidagi barcha matritsalar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>3-misol: diagonal matritsalar — ichida $\mathbf{Q}$ ning «ikkita mustaqil nusxasi»: $\left[\begin{smallmatrix} a & 0 \\ 0 & b\end{smallmatrix}\right]\left[\begin{smallmatrix} c & 0 \\ 0 & d\end{smallmatrix}\right] = \left[\begin{smallmatrix} ac & 0 \\ 0 & bd\end{smallmatrix}\right]$. «Diagonal» atamasi yo‘l-yo‘lakay, kursiv bilan kiritilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109" data-role="3-misol">$\mathscr{L} = \langle L, +, -, \cdot, I\rangle$ algebra, bu yerda $I = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$, halqadir.</summary>
+      <div class="sent-body">
+        <p>Bu halqa: $\mathbf{Q}^{2 \times 2}$ dagi yopiqlik yuqoridagi ko‘paytma formulasidan ko‘rinadi; u kommutativ, lekin nolning bo‘luvchilariga ega: $\left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right]\left[\begin{smallmatrix} 0 & 0 \\ 0 & 1\end{smallmatrix}\right] = 0$ (2-rasmdagi «nolning bo‘luvchilari» tugmasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109" data-role="3-misol">Quyidagi formula bilan aniqlanadigan $f\colon L \to \mathbf{Q}$ akslantirish $$\mathbf{Q} \text{ dagi istalgan } a, b \text{ uchun } f\left(\begin{bmatrix} a & 0 \\ 0 & b \end{bmatrix}\right) = a,$$ $\mathscr{L}$ halqaning bosh amallarini saqlovchi akslantirishdir.</summary>
+      <div class="sent-body">
+        <p>$f$ «chap yuqori elementni oladi». U qo‘shishni, ko‘paytirishni (№ 75 dagi formulaga ko‘ra ko‘paytmaning $(1, 1)$ elementi $ac$ ga teng) va birlikni ($f(I) = 1$) saqlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109" data-role="3-misol">Demak, $f$ akslantirish $\mathscr{L}$ halqaning ratsional sonlarning $\mathscr{Q}$ halqasi ustiga gomomorfizmidir.</summary>
+      <div class="sent-body">
+        <p>$f$ — $\mathbf{Q}$ ustiga gomomorfizm (epimorfizm): istalgan $a$ ga erishiladi. Lekin izomorfizm emas: $\left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right]$ va $\left[\begin{smallmatrix} 1 & 0 \\ 0 & 5\end{smallmatrix}\right]$ bir-biriga yopishadi. ML dagi o‘xshashi — bitta koordinataga proyeksiya: belgilarning bir qismini «unutib», qolganlarining arifmetikasini saqlash.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="subrings">
+  <h2>Qism halqalar</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109">$\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — halqa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>«Qism halqalar» bo‘limi $\mathscr{K}$ halqani tayinlashdan boshlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109" data-role="Ta’rif (qism halqa)">TA’RIF. <em>$\mathscr{K}$ halqaning qism halqasi</em> deb bu halqaning istalgan qism algebrasiga aytiladi.</summary>
+      <div class="sent-body">
+        <p>2-§ orqali qisqa ta’rif: qism halqa — halqaning qism algebrasi (<a data-lesson="7.14"></a>, qism algebralar). Keyingi ikki jumla uni yoyib yozadi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$\mathscr{K}$ halqaning qism halqasi»</summary><div class="bone-body"><p>Qism halqa ham — o‘sha $(2, 1, 2, 0)$ tipli algebra.</p></div></details>
+          <details class="bone" open><summary>«istalgan qism algebrasi»</summary><div class="bone-body"><p>Barcha bosh amallarga, jumladan nol o‘rinli $1$ amalga nisbatan yopiq, amallari toraytirilgan qism to‘plam.</p></div></details>
+        </div>
+        <div class="env example" data-name="qism halqalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z} \subset \mathbf{Q} \subset \mathbf{Q}[\sqrt{2}] \subset \mathbf{R}$ — qism halqalar zanjiri.</p>
+          <p><b>(b) Hayotdan.</b> Tiyinli summalar ichidagi butun so‘mli summalar: qo‘shamiz, ayiramiz, butun songa ko‘paytiramiz — butun so‘mlarda qolamiz.</p>
+          <p><b>(c) ML da.</b> Diagonal matritsalar — matritsalar halqasining qism halqasi: «mustaqil belgilar»li (diagonal kovariatsiyali) modellar qo‘shish va ko‘paytirishga nisbatan yopiq.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$2\mathbf{Z}$ — $\mathbf{Z}$ ning qism halqasi emas: $1 \notin 2\mathbf{Z}$. $\mathbf{N}$ — qism halqa emas: $-$ ga nisbatan yopiq emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109">Qism algebra ta’rifiga muvofiq, qism halqa ta’rifini batafsilroq quyidagicha ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: 2-§ dagi qism algebra ta’rifi «yoyilgan ko‘rinishda» — monomorfizm orqali — qo‘yiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109" data-role="Ta’rif (qism halqa)">$(2, 1, 2, 0)$ tipli $\mathscr{L} = \langle L, \oplus, \ominus, \odot, 1_{\mathscr{L}}\rangle$ algebra <em>$\mathscr{K}$ halqaning qism halqasi</em> deb ataladi, agar $L \subset K$ bo‘lsa va $L$ to‘plamning $K$ ga ayniy akslantirishi $\mathscr{L}$ algebraning $\mathscr{K}$ ga monomorfizmi bo‘lsa, ya’ni quyidagi shartlar bajarilsa:<br>(1) $L$ dagi istalgan $a$, $b$ uchun $a \oplus b = a + b$;<br>(2) $L$ dagi istalgan $a$ uchun $\ominus a = -a$;<br>(3) $L$ dagi istalgan $a$, $b$ uchun $a \odot b = a \cdot b$;<br>(4) $1_{\mathscr{L}} = 1_{\mathscr{K}}$.</summary>
+      <div class="sent-body">
+        <p>Batafsil ta’rif. Qism halqaning «o‘z» $\oplus$, $\ominus$, $\odot$ amal belgilari bo‘lishi mumkin, lekin (1)–(4) shartlar ularning $L$ da $\mathscr{K}$ ning amallari bilan ustma-ust tushishini talab qiladi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$L \subset K$»</summary><div class="bone-body"><p>Qat’iy bo‘lmagan kirish (Kulikovda $\subset$ tenglikka yo‘l qo‘yadi): $\mathscr{K}$ ning o‘zi — o‘zining qism halqasi.</p></div></details>
+          <details class="bone" open><summary>«ayniy akslantirishi … monomorfizmi bo‘lsa»</summary><div class="bone-body"><p>$L$ dan $K$ ga $x \mapsto x$ akslantirish har doim inyektiv; uning uchun gomomorfizm bo‘lish — amallarni saqlash demakdir, bu esa aynan (1)–(4).</p></div></details>
+          <details class="bone" open><summary>(4) $1_{\mathscr{L}} = 1_{\mathscr{K}}$</summary><div class="bone-body"><p>Qism halqaning birligi — halqanikining o‘zi. Bu muhim: kontrmisolga qarang.</p></div></details>
+        </div>
+        <div class="env example" data-name="ta’rif bo‘yicha qism halqa">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}$ dagi $\mathbf{Z}[\sqrt{2}] = \{a + b\sqrt{2} \mid a, b \in \mathbf{Z}\}$ (2-mashq (a)).</p>
+          <p><b>(b) Hayotdan.</b> Daqiqali vaqt ichidagi butun soatlarga karrali vaqt.</p>
+          <p><b>(c) Dasturlashda.</b> Yuqori uchburchakli matritsalar (quyidagi 2-misol) — qism halqa: uchburchakli sistemalarni tez yechish shunga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: «o‘z» birligi">
+          <p>$\mathbf{Q}^{2 \times 2}$ dagi $\left\{\left[\begin{smallmatrix} a & 0 \\ 0 & 0\end{smallmatrix}\right]\right\}$ to‘plam $+$, $-$, $\cdot$ ga nisbatan yopiq va o‘zi $E_{11} = \left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right]$ birlikli halqadir, lekin qism halqa emas: (4) buzilgan, $E_{11} \ne I$.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«$(2, 1, 2, 0)$» tip yozuvida $1$ dan keyingi vergul ortiqcha nuqta bilan bosilib qolgan va nuqtali vergulga o‘xshaydi; ma’nosiga va halqa ta’rifiga (№ 2) ko‘ra — vergul.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109">$\mathscr{L} \mathrel{-\!\!\!\prec} \mathscr{K}$ yozuvi $\mathscr{L}$ algebra $\mathscr{K}$ halqaning qism halqasi ekanini bildiradi.</summary>
+      <div class="sent-body">
+        <p>«Qism halqa bo‘lish» munosabati uchun Kulikovning maxsus belgisi — kitobda u dumchali «$<$» ga o‘xshaydi; bu yerda u $\mathrel{-\!\!\!\prec}$ ko‘rinishida terilgan. 2-§ da «qism algebra bo‘lish» ham shunday belgilangan. Bu «kichik» degani <em>emas</em>: sonlar emas, halqalar solishtiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109">Agar $\mathscr{L} \mathrel{-\!\!\!\prec} \mathscr{K}$ bo‘lsa, qism halqa ta’rifidan $L$ to‘plam $\mathscr{K}$ halqaning har bir bosh amaliga nisbatan yopiq ekani, ya’ni $\mathscr{K}$ halqaning istalgan bosh amalini $L$ dagi elementlarga qo‘llash yana $L$ to‘plamning elementlariga olib kelishi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(1)–(4) dan: $a + b = a \oplus b \in L$, $-a = \ominus a \in L$, $ab = a \odot b \in L$, $1_{\mathscr{K}} = 1_{\mathscr{L}} \in L$. Demak, $L$ to‘plam $\mathscr{K}$ ning barcha bosh amallariga nisbatan yopiq (<a data-lesson="7.12"></a> ma’nosida, yopiq qism to‘plamlar).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="109–110">Bundan tashqari, (1)–(4) shartlarga ko‘ra $\mathscr{L}$ algebraning har bir bosh amali $\mathscr{K}$ halqa mos bosh amalining $L$ to‘plam bilan toraymasidir.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi yarmi: qism halqaning amallari — halqa amallarining <em>toraymalari</em> (<a data-lesson="7.12"></a>): $\oplus = +|_{L \times L}$ va hokazo. № 84 bilan birga: qism halqa o‘zining $L$ to‘plami bilan to‘la aniqlanadi — bundan № 101 da foydalaniladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teorema">4.4-TEOREMA. <em>Halqaning istalgan qism halqasi halqadir.</em></summary>
+      <div class="sent-body">
+        <p>4.4-teoremaning birinchi qismi: qism halqaning o‘zi halqa aksiomalarini qanoatlantiradi. Bu tavtologiya emas: aksiomalarda «istalgan … uchun» kvantorlari va mavjudlik talabi (nol, qarama-qarshi elementlar) bor, kerakli hamma narsa $L$ da yotishiga ishonch hosil qilish lozim.</p>
+        <div class="env example" data-name="4.4-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}[\sqrt{2}]$ — $\mathbf{R}$ ning qism halqasi, shuning uchun halqa — assotsiativlik va distributivlikni alohida tekshirmasdan.</p>
+          <p><b>(b) Hayotdan.</b> Agar o‘yin qoidalari butun doskada to‘g‘ri bo‘lsa, ular doskaning donalar chiqib ketmaydigan qismida ham to‘g‘ri.</p>
+          <p><b>(c) Dasturlashda.</b> Barcha amallarga nisbatan yopiq va birlikni o‘z ichiga olgan qism tip (masalan, ratsional sonlar juftlari ichida $a + b\sqrt{2}$ sonlar uchun butun sonlarning $(a; b)$ juftlari) ota-tip arifmetikasining barcha qonunlarini meros qilib oladi — ularni qaytadan testlash shart emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teorema"><em>Halqaning noli va birligi uning istalgan qism halqasining noli va birligidir.</em></summary>
+      <div class="sent-body">
+        <p>Ikkinchi qismi: qism halqaning noli — halqaning noli, birligi — halqaning birligi. Birlik haqida bu — ta’rifning (4) sharti; nol haqida — natija: istalgan $a \in L$ uchun $0 = a + (-a) \in L$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{L} = \langle L, \oplus, \ominus, \odot, 1_{\mathscr{L}}\rangle$ — $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ halqaning qism halqasi va $0$ — $\mathscr{K}$ halqaning noli bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Isbotning boshi: belgilashlar. $0$ — katta halqaning noli; maqsad — uning $L$ da yotishini va $\mathscr{L}$ ning noli ekanini ko‘rsatish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti">(1) va (2) shartlarga ko‘ra $\langle L, \oplus, \ominus\rangle$ algebra $\mathscr{K}$ halqaning $\langle K, +, -\rangle$ additiv gruppasining qism gruppasidir.</summary>
+      <div class="sent-body">
+        <p>Qism gruppalarga havola (<a data-lesson="7.15"></a>, «Qism gruppalar» bo‘limi): (1) va (2) shartlar $\langle L, \oplus, \ominus\rangle$ — $\langle K, +, -\rangle$ gruppaning qism algebrasi ekanini aytadi, gruppaning o‘sha $(2, 1)$ tipli qism algebrasi esa — qism gruppa. $L$ ning bo‘sh emasligi ta’minlangan: $1_{\mathscr{L}} \in L$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti">Shuning uchun $\langle L, \oplus, \ominus\rangle$ algebra abel gruppasidir va $0$ — uning nol elementi.</summary>
+      <div class="sent-body">
+        <p>Qism gruppa — gruppa, va unda neytral element o‘sha-o‘sha ($a \in L$ uchun $0 = a \oplus (\ominus a)$). Kommutativlik meros bo‘lib o‘tadi: $a \oplus b = a + b = b + a = b \oplus a$. Shu tariqa halqaning (1) aksiomasi va nol haqidagi qism tekshirildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti">$\mathscr{L}$ da ko‘paytirish assotsiativ.</summary>
+      <div class="sent-body">
+        <p>Keyingi maqsad — (2) aksioma: $\langle L, \odot, 1_{\mathscr{L}}\rangle$ — monoid. Avval assotsiativlik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti">Haqiqatan ham, (3) ga ko‘ra $L$ dagi istalgan $a$, $b$, $c$ uchun quyidagiga egamiz: $$a \odot (b \odot c) = a \cdot (b \cdot c) = (a \cdot b) \cdot c = (a \odot b) \odot c$$</summary>
+      <div class="sent-body">
+        <p>Har bir $\odot$ (3) shartga ko‘ra $\cdot$ ga almashtiriladi — bu qonuniy, chunki barcha oraliq ko‘paytmalar ($b \odot c$, $a \odot b$) yana $L$ da yotadi. O‘rtadagi tenglik — $\mathscr{K}$ dagi ko‘paytirishning assotsiativligi. $K$ ning barcha elementlari uchun to‘g‘ri bo‘lgan ayniyat $L \subset K$ elementlari uchun ham to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti">(3) va (4) ga ko‘ra $1_{\mathscr{L}} = 1$ va $L$ dagi istalgan $a$ uchun $a \odot 1_{\mathscr{L}} = a \odot 1 = a \cdot 1 = a$.</summary>
+      <div class="sent-body">
+        <p>Birlik: (4) ga ko‘ra $1_{\mathscr{L}} = 1$, (3) ga ko‘ra $a \odot 1 = a \cdot 1$, bu esa — $a$, chunki $1$ — $\mathscr{K}$ ning birligi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Faqat o‘ng neytrallik $a \odot 1_{\mathscr{L}} = a$ tekshirilgan; chap neytrallik $1_{\mathscr{L}} \odot a = 1 \cdot a = a$ ham xuddi shunday tekshiriladi. Monoid uchun ikkalasi ham kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti">Demak, $\langle L, \odot, 1_{\mathscr{L}}\rangle$ algebra monoiddir.</summary>
+      <div class="sent-body">
+        <p>Assotsiativlik va ikki tomonlama birlik — monoid. Halqaning (2) aksiomasi tekshirildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti">$\mathscr{L}$ da ko‘paytirish qo‘shishga nisbatan distributiv.</summary>
+      <div class="sent-body">
+        <p>Oxirgi aksioma — (3), distributivlik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti">Haqiqatan ham, (1) va (3) ga ko‘ra $L$ dagi istalgan $a$, $b$, $c$ uchun $$(a \oplus b) \odot c = (a + b) \cdot c = a \cdot c + b \cdot c = a \odot b \oplus b \odot c$$ va shunga o‘xshash, $c \odot (a \oplus b) = c \odot a \oplus c \odot b$.</summary>
+      <div class="sent-body">
+        <p>Yana o‘sha usul: (1), (3) ga ko‘ra $\oplus$, $\odot$ ni $+$, $\cdot$ ga almashtiramiz, $\mathscr{K}$ dagi distributivlikdan foydalanamiz va $\oplus$, $\odot$ ga qaytamiz.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Zanjir oxirida «$= a \odot b \oplus b \odot c$» deb bosilgan; to‘g‘risi «$= a \odot c \oplus b \odot c$» (ikkala qo‘shiluvchi ham o‘ngdan $c$ ga ko‘paytiriladi: $a \cdot c = a \odot c$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110" data-role="4.4-teoremaning isboti">Demak, $\mathscr{L}$ algebra halqadir. $\square$</summary>
+      <div class="sent-body">
+        <p>$\mathscr{L}$ uchun halqaning barcha uch aksiomasi bajarildi — teorema isbotlandi. Uning ikkinchi qismi (nol va birlik) yo‘l-yo‘lakay № 90 va № 93 da isbotlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110">$\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — halqa va $A$ — $K$ to‘plamning $\mathscr{K}$ halqa bosh amallariga nisbatan yopiq bo‘lgan ixtiyoriy bo‘sh bo‘lmagan qism to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Teskari masala: $+$, $-$, $\cdot$ ga nisbatan yopiq va $1$ ni o‘z ichiga olgan bo‘sh bo‘lmagan $A \subset K$ berilgan («bosh amallarga nisbatan yopiq» degani, nol o‘rinli amal bilan birga, aynan shuni bildiradi). Undan qism halqani qanday olish mumkin?</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110">$\oplus$, $\ominus$, $\odot$ — $\mathscr{K}$ halqa bosh amallarining $A$ to‘plam bilan toraymasi bo‘lsin, ya’ni $$\begin{gathered} A \text{ dagi istalgan } a, b \text{ uchun } a \oplus b = a + b; \\ A \text{ dagi istalgan } a \text{ uchun } \ominus a = -a; \\ A \text{ dagi istalgan } a, b \text{ uchun } a \odot b = ab. \end{gathered}$$</summary>
+      <div class="sent-body">
+        <p>Amallarni $A$ bilan toraytiramiz (<a data-lesson="7.12"></a>): toraymalar aniqlangan, chunki $A$ yopiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110">U holda 2.6- va 4.4-teoremalarga ko‘ra $\mathscr{A}$ algebra, $$\text{(5)}\quad \mathscr{A} = \langle A, \oplus, \ominus, \odot, 1\rangle,$$ $\mathscr{K}$ halqaning qism halqasidir.</summary>
+      <div class="sent-body">
+        <p>2.6-teorema (2-§, <a data-lesson="7.14"></a>): bosh amallarga nisbatan yopiq bo‘sh bo‘lmagan qism to‘plam, toraytirilgan amallar bilan birga, — qism algebra. Halqaning qism algebrasi — № 80 ta’rifga ko‘ra qism halqa. 4.4-teoremaga havola $\mathscr{A}$ halqa ekanini qo‘shimcha qiladi. (5) raqami — kitobniki: keyingi jumla unga havola qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110">Shunday qilib, $\mathscr{K}$ halqaning $\mathscr{A}$ qism halqasi $K$ to‘plamning $\mathscr{K}$ da yopiq bo‘lgan bo‘sh bo‘lmagan $A$ qism to‘plami bilan bir qiymatli aniqlanadi.</summary>
+      <div class="sent-body">
+        <p>Xulosa: qism halqa va yopiq qism to‘plam — bitta obyektning ikki tomoni. Qism halqani berish uchun to‘plamni ko‘rsatish va yopiqlikni tekshirish yetarli: yig‘indi, qarama-qarshi element, ko‘paytma $A$ dan tashqariga chiqarmaydi va $1 \in A$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110">Shuning uchun (5) o‘rniga: «$\mathscr{A} = \langle A, +, -, \cdot, 1\rangle$ qism halqa» deb yozadilar va: «$A$ to‘plam $+$, $-$, $\cdot$, $1$ amallarga nisbatan $\mathscr{K}$ halqaning qism halqasidir» deydilar.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar haqida kelishuv: qism halqada ham halqadagi $+$, $-$, $\cdot$, $1$ belgilarning o‘zi yoziladi. Keyingi misollarda ham shunday qilinadi: «$\langle D, +, -, \cdot, 1\rangle$ algebra qism halqadir».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="110–111" data-role="4.5-teorema">4.5-TEOREMA. <em>Berilgan halqaning qism halqalari to‘plamidagi $\mathrel{-\!\!\!\prec}$ («qism halqa bo‘lish») binar munosabati refleksiv, tranzitiv va antisimmetrik, ya’ni qat’iy bo‘lmagan tartib munosabatidir.</em></summary>
+      <div class="sent-body">
+        <p>Qism halqalar to‘plamidagi $\mathrel{-\!\!\!\prec}$ munosabat — qat’iy bo‘lmagan tartib (<a data-lesson="7.11"></a>):</p>
+        <ul>
+          <li><b>refleksivlik:</b> $\mathscr{L} \mathrel{-\!\!\!\prec} \mathscr{L}$;</li>
+          <li><b>tranzitivlik:</b> qism halqaning qism halqasi — qism halqa: $\mathbf{Z} \mathrel{-\!\!\!\prec} \mathbf{Q}$, $\mathbf{Q} \mathrel{-\!\!\!\prec} \mathbf{R}$, demak, $\mathbf{Z} \mathrel{-\!\!\!\prec} \mathbf{R}$;</li>
+          <li><b>antisimmetriklik:</b> agar $\mathscr{L} \mathrel{-\!\!\!\prec} \mathscr{M}$ va $\mathscr{M} \mathrel{-\!\!\!\prec} \mathscr{L}$ bo‘lsa, $L = M$ va amallar ustma-ust tushadi — halqalar teng.</li>
+        </ul>
+        <p>Tartib chiziqli emas: $\mathbf{Q}[\sqrt{2}]$ va $\mathbf{Q}[\sqrt{3}]$ — $\mathbf{R}$ ning qism halqalari, lekin ularning hech biri boshqasini o‘z ichiga olmaydi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «otnosheniye» so‘zida (110-bet) «t» harfi to‘liq bosilmagan va nuqtali «p» ga o‘xshaydi; «otnosheniye» deb o‘qiladi. 111-betning birinchi satri («tranzitiv va antisimmetrik, ya’ni … muno-» so‘zlariga mos satr) skanning kattalashtirilgan bo‘lagidan o‘qilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="4.5-teoremaning isboti">Bu teorema 2.8-teoremaning xususiy holidir.</summary>
+      <div class="sent-body">
+        <p>2.8-teorema (2-§, <a data-lesson="7.14"></a>) — istalgan algebraning qism algebralari uchun xuddi shu tasdiq. Qism halqalar — qism algebralar, shuning uchun 4.5-teorema uning xususiy holidir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="4.6-teorema">4.6-TEOREMA. <em>$\mathscr{K}$ halqa qism halqalarining ixtiyoriy (bo‘sh bo‘lmagan) majmuasining kesishmasi $\mathscr{K}$ halqaning qism halqasidir.</em></summary>
+      <div class="sent-body">
+        <p>Qism halqalar kesishmasi — qism halqa. Sababi: agar har bir $L_i$ amallarga nisbatan yopiq bo‘lsa, umumiy qismi ham yopiq: agar $a, b$ barcha $L_i$ da yotsa, $a + b$, $-a$, $ab$ ham ularning barchasida yotadi; $1$ hammasida yotadi.</p>
+        <div class="env example" data-name="4.6-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Q}[\sqrt{2}] \cap \mathbf{Q}[\sqrt{3}] = \mathbf{Q}$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki klubning umumiy qoidalari — yana kelishilgan qoidalar to‘plami.</p>
+          <p><b>(c) ML da.</b> Bir vaqtda ham yuqori uchburchakli, ham quyi uchburchakli matritsalar — diagonal; matritsalarning ikki qism halqasi kesishmasi — qism halqa.</p>
+        </div>
+        <div class="env warn" data-label="Birlashma — yo‘q">
+          <p>Qism halqalar birlashmasi, odatda, qism halqa emas: $\sqrt{2} + \sqrt{3} \notin \mathbf{Q}[\sqrt{2}] \cup \mathbf{Q}[\sqrt{3}]$. Ifodadagi «bo‘sh bo‘lmagan» so‘zi bo‘sh majmuning kesishmasi aniqlanmagani (yoki butun $K$ deb tushunilishi) uchun kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="4.6-teoremaning isboti">Bu teorema 2.10-teoremaning xususiy holidir.</summary>
+      <div class="sent-body">
+        <p>2.10-teorema (2-§, <a data-lesson="7.14"></a>) — qism algebralar kesishmasi qism algebradir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111">4.4-teoremadan $\mathscr{K}$ halqa elementlarining istalgan $M$ to‘plami uchun $M$ to‘plamni o‘z ichiga oluvchi eng kichik $\mathscr{L}$ qism halqa mavjud ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$M$ ni o‘z ichiga oluvchi eng kichik qism halqa: «eng kichik» — $\mathrel{-\!\!\!\prec}$ tartib ma’nosida, ya’ni $M$ ni o‘z ichiga olgan istalgan qism halqada yotuvchi. U mavjud, chunki bunday barcha qism halqalarning kesishmasi — qism halqa (ularning majmuasi bo‘sh emas: unga $\mathscr{K}$ ning o‘zi kiradi).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«4.4-teoremadan» havolasi ma’nosiga ko‘ra qism halqalar kesishmasi haqidagi 4.6-teoremaga olib borishi kerak: eng kichik qism halqaning mavjudligini aynan u beradi (4.4-teorema esa faqat qism halqa halqa ekanini aytadi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111">$\mathscr{L}$ — $\mathscr{K}$ halqaning $M$ to‘plamni o‘z ichiga oluvchi barcha qism halqalari kesishmasi ekanini ko‘rish qiyin emas.</summary>
+      <div class="sent-body">
+        <p>Bu — № 107 dagi qurilmaning o‘zi: kesishma $M$ ni o‘z ichiga oladi, qism halqadir (4.6-teorema) va $M$ ni o‘z ichiga olgan har bir qism halqada yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="Ta’rif (to‘plam yasagan qism halqa, yasovchilar sistemasi)">Bu eng kichik $\mathscr{L}$ qism halqa <em>$M$ to‘plam yasagan qism halqa</em> deb, $M$ esa $\mathscr{L}$ halqa uchun <em>yasovchilar sistemasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Atamalar: $M$ yasagan qism halqa va yasovchilar sistemasi.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$M$ to‘plam yasagan qism halqa»</summary><div class="bone-body"><p>$M$ ning elementlari va $1$ dan chekli sondagi qo‘shish, ayirish va ko‘paytirishlar bilan olish mumkin bo‘lgan hamma narsa.</p></div></details>
+          <details class="bone" open><summary>«$M$ — yasovchilar sistemasi»</summary><div class="bone-body"><p>$M$ to‘plam $\mathscr{L}$ ni «yasaydi». Halqaning yasovchilar sistemalari ko‘p.</p></div></details>
+        </div>
+        <div class="env example" data-name="to‘plam yasagan qism halqalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}$ da: $\varnothing$ yasagan qism halqa — $\mathbf{Z}$ ($1$ dan barcha butun sonlar hosil bo‘ladi); $\{\sqrt{2}\}$ yasagani — $\mathbf{Z}[\sqrt{2}] = \{a + b\sqrt{2} \mid a, b \in \mathbf{Z}\}$; $\{\tfrac12\}$ yasagani — ikkilik kasrlar $\{\frac{m}{2^k}\}$.</p>
+          <p><b>(b) Hayotdan.</b> Tarozi toshlari to‘plami: ular bilan qo‘shish va ayirish orqali tortish mumkin bo‘lgan hamma narsa.</p>
+          <p><b>(c) ML va dasturlashda.</b> Ikkilik asosli suzuvchi nuqtali sonlar $\frac12$ yasagan qism halqani «mo‘ljallaydi»: o‘nli $0{,}1$ unga kirmaydi — yaxlitlash xatolari shundan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{R}$ da $\{1\}$ to‘plam $\mathbf{Q}$ ni yasamaydi: u yasagan qism halqa — faqat $\mathbf{Z}$, chunki halqa amallari orasida bo‘lish yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="1-misol"><span class="sp">Misollar</span>. 1. $D$ — $\mathscr{K}$ halqa ustidagi $\begin{bmatrix} a & 0 \\ 0 & b \end{bmatrix}$ ko‘rinishidagi barcha diagonal $2 \times 2$ matritsalar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>1-misol: <em>ixtiyoriy</em> $\mathscr{K}$ halqa ustidagi diagonal matritsalar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="1-misol">$D$ to‘plam $K$ halqa ustidagi barcha $2 \times 2$ matritsalarning $\mathscr{K}^{2 \times 2} = \langle K^{2 \times 2}, +, -, \cdot, I\rangle$ halqasi bosh amallariga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p>Yopiqlik: diagonal matritsalarning yig‘indisi va qarama-qarshisi — diagonal; $\left[\begin{smallmatrix} a & 0 \\ 0 & b\end{smallmatrix}\right]\left[\begin{smallmatrix} c & 0 \\ 0 & d\end{smallmatrix}\right] = \left[\begin{smallmatrix} ac & 0 \\ 0 & bd\end{smallmatrix}\right]$ (bu yerda 4.1-teorema (4) ga ko‘ra $a \cdot 0 + 0 \cdot d = 0$); $I$ diagonal.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="1-misol">Demak, $\langle D, +, -, \cdot, 1\rangle$ algebra $\mathscr{K}^{2 \times 2}$ halqaning qism halqasidir.</summary>
+      <div class="sent-body">
+        <p>№ 101 ga ko‘ra yopiq qism to‘plam qism halqani beradi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Bu qism halqaning birligi — $I$ matritsa, $\langle D, +, -, \cdot, 1\rangle$ yozuvda esa $1$ turibdi; quyidagi 2- va 3-misollarda kitob $I$ deb yozadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="Ta’rif (yuqori uchburchakli matritsa)">2. $\begin{bmatrix} a & b \\ 0 & c \end{bmatrix}$ ko‘rinishidagi matritsalar <em>yuqori uchburchakli</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Yangi atama — yuqori uchburchakli matritsalar: bosh diagonal ostida nol.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$\left[\begin{smallmatrix} a & b \\ 0 & c\end{smallmatrix}\right]$ ko‘rinishidagi»</summary><div class="bone-body"><p>2-satr, 1-ustundagi element — nol; qolganlari istalgan.</p></div></details>
+        </div>
+        <div class="env example" data-name="yuqori uchburchakli matritsalar">
+          <p><b>(a) Sonlarda.</b> $\left[\begin{smallmatrix} 1 & 2 \\ 0 & 3\end{smallmatrix}\right]$, $I$, nol matritsa, istalgan diagonal matritsalar.</p>
+          <p><b>(b) Hayotdan.</b> «Bog‘liqliklar jadvali»: 2-vazifa 1-vazifaga bog‘liq bo‘lishi mumkin, lekin aksincha emas.</p>
+          <p><b>(c) Dasturlash va ML da.</b> LU-yoyilmadagi $U$ ko‘paytuvchi; transformerlarda — diqqatning kauzal niqobi: token faqat oldingilarini ko‘radi (quyi uchburchakli, transponirlangani — yuqori uchburchakli).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\left[\begin{smallmatrix} 1 & 0 \\ 1 & 1\end{smallmatrix}\right]$ — quyi uchburchakli, yuqori uchburchakli emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="2-misol">$L$ — berilgan $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ halqa ustidagi barcha yuqori uchburchakli matritsalar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$L$ to‘plam — o‘sha ixtiyoriy $\mathscr{K}$ halqa ustida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="2-misol">$L$ to‘plam $\mathscr{K}$ ustidagi $2 \times 2$ matritsalarning $\mathscr{K}^{2 \times 2} = \langle K^{2 \times 2}, +, -, \cdot, I\rangle$ halqasi bosh amallariga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytirishni tekshirish: $\left[\begin{smallmatrix} a & b \\ 0 & c\end{smallmatrix}\right]\left[\begin{smallmatrix} a_1 & b_1 \\ 0 & c_1\end{smallmatrix}\right] = \left[\begin{smallmatrix} aa_1 & ab_1 + bc_1 \\ 0 \cdot a_1 + c \cdot 0 & cc_1\end{smallmatrix}\right]$, va chap quyi element 4.1-teorema (4) ga ko‘ra $0$ ga teng. Qo‘shish, qarama-qarshi matritsa, $I$ — ravshan. 2-rasmdagi «yuqori uchburchakli» tugmasi buni tasodifiy juftlarda ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="2-misol">Demak, $\langle L, +, -, \cdot, I\rangle$ algebra $\mathscr{K}^{2 \times 2}$ halqaning qism halqasidir.</summary>
+      <div class="sent-body">
+        <p>№ 101 bo‘yicha xulosa. Qism halqa kommutativ emas ($\mathscr{K}$ nol halqa bo‘lmaganda): $E_{11}E_{12} = E_{12}$, $E_{12}E_{11} = 0$ — ikkala matritsa ham yuqori uchburchakli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="3-misol">3. $\mathscr{K}$ — ixtiyoriy nol bo‘lmagan halqa va $S$ — $K$ dagi $a$, $b$ elementli $\begin{bmatrix} a & b \\ -b & a \end{bmatrix}$ ko‘rinishidagi barcha matritsalar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>3-misol: $\left[\begin{smallmatrix} a & b \\ -b & a\end{smallmatrix}\right]$ matritsalar.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha matnda matritsadan keyin ortiqcha nuqta bosilgan: «…$\left[\begin{smallmatrix} a & b \\ -b & a\end{smallmatrix}\right]$. s elementami $a$, $b$ iz $K$» — gap kichik harf bilan davom etadi; nuqta bo‘lmasligi kerak. Tarjimada u tushirib qoldirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="3-misol">Bevosita tekshirish $S$ to‘plam $\mathscr{K}^{2 \times 2} = \langle K^{2 \times 2}, +, -, \cdot, I\rangle$ halqaning bosh amallariga nisbatan yopiq ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytirishni <em>istalgan</em> halqa uchun, kommutativliksiz tekshiramiz: $\left[\begin{smallmatrix} a & b \\ -b & a\end{smallmatrix}\right]\left[\begin{smallmatrix} c & d \\ -d & c\end{smallmatrix}\right] = \left[\begin{smallmatrix} ac - bd & ad + bc \\ -bc - ad & -bd + ac\end{smallmatrix}\right]$. Diagonalda: $ac - bd$ va $-bd + ac$ teng (qo‘shish kommutativ). Diagonaldan tashqarida: $-bc - ad = -(ad + bc)$ (4.1-teorema). Demak, ko‘paytma o‘sha ko‘rinishda. Tasodifiy ratsional matritsalarda hisoblab tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="3-misol">Demak, $\langle S, +, -, \cdot, I\rangle$ algebra $\mathscr{K}^{2 \times 2}$ halqaning qism halqasidir.</summary>
+      <div class="sent-body">
+        <p>$\mathbf{R}$ ustida bu halqa $\mathbf{C}$ ga izomorf: $a + bi \mapsto \left[\begin{smallmatrix} a & b \\ -b & a\end{smallmatrix}\right]$, $\left[\begin{smallmatrix} 0 & 1 \\ -1 & 0\end{smallmatrix}\right]$ matritsaning kvadrati $-I$ ni beradi — $i^2 = -1$ kabi. Grafika va robototexnikada tekislikning burishlari aynan shunday saqlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="4-misol">4. $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — haqiqiy sonlarning $\mathbf{R}$ to‘plamida aniqlangan va uzluksiz barcha haqiqiy funksiyalar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>4-misol — funksiyalar. Uzluksiz funksiyalar halqasi: uzluksiz funksiyalarning yig‘indisi, ko‘paytmasi, qarama-qarshisi uzluksiz (analiz teoremalari), $1$ o‘zgarmas funksiya uzluksiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="4-misol">$D$ — $\mathbf{R}$ to‘plamda aniqlangan va differensiallanuvchi barcha haqiqiy funksiyalar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$D$ — butun to‘g‘ri chiziqda differensiallanuvchi funksiyalar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="4-misol">$D$ to‘plam $\mathscr{K}$ halqaning bosh amallariga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p>Differensiallash qoidalari: $(f + g)' = f' + g'$, $(-f)' = -f'$, $(fg)' = f'g + fg'$ (Leybnis qoidasi) — demak, differensiallanuvchi funksiyalarning yig‘indisi, qarama-qarshisi va ko‘paytmasi differensiallanuvchi; $\mathbf{1}' = 0$. Shuningdek, $D \subset K$: differensiallanuvchi funksiya uzluksiz (<a data-lesson="2.2"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="111" data-role="4-misol">Demak, $\langle D, +, -, \cdot, 1\rangle$ algebra $\mathscr{K}$ halqaning qism halqasidir.</summary>
+      <div class="sent-body">
+        <p>№ 101 bo‘yicha xulosa. ML da bu avtomatik differensiallashning asosi: qo‘shish va ko‘paytirish bilan ulangan differensiallanuvchi bloklardan iborat tarmoq differensiallanuvchi. Qism halqalar zanjiri: ko‘phadlar $\mathrel{-\!\!\!\prec}$ differensiallanuvchi $\mathrel{-\!\!\!\prec}$ uzluksiz funksiyalar. $|x|$ funksiya $K$ da yotadi, lekin $D$ da emas — demak, bu xos qism halqa.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="1-mashq"><strong>1.</strong> Ratsional sonlarning quyidagi to‘plamlari ratsional sonlar halqasining bosh amallariga nisbatan yopiqmi yoki yo‘qmi, aniqlang:</summary>
+      <div class="sent-body">
+        <p>1-mashq. Kulikov bo‘yicha «bosh amallarga nisbatan yopiq» — bu to‘rtta tekshirish: istalgan $a, b \in A$ uchun $a + b \in A$, $-a \in A$, $ab \in A$ va $1 \in A$ (birlik — nol o‘rinli amal). «Ha» javobi to‘plam $\mathbf{Q}$ ning qism halqasi ekanini bildiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="1-mashq (a)">(a) barcha juft butun sonlar to‘plami;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (a). Yo‘q.</strong> Juft sonlar $+$, $-$, $\cdot$ ga nisbatan yopiq ($2m + 2k = 2(m + k)$, $-2m = 2(-m)$, $2m \cdot 2k = 2(2mk)$), lekin $1$ — toq. Agar birlik bosh amal deb hisoblanmasa (halqa birliksiz bo‘lgan kitoblardagidek), javob «ha» bo‘lar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="1-mashq (b)">(b) barcha natural sonlar to‘plami;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (b). Yo‘q.</strong> $1 \in \mathbf{N}$, natural sonlarning yig‘indisi va ko‘paytmasi natural, lekin qarama-qarshi element tashqariga chiqaradi: $-1 \notin \mathbf{N}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="1-mashq (c)">(c) maxraji bir yoki juft son bo‘lgan barcha ratsional sonlar to‘plami;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (c). Yo‘q.</strong> Qo‘shishga nisbatan yopiq emas: $\frac12 + \frac16 = \frac23$ — qisqarmas maxraj $3$ bir ham, juft ham emas (hisoblab tekshirilgan). (Maxrajlar qisqarmas kasrlar uchun tushuniladi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="1-mashq (d)">(d) maxraji toq bo‘lgan barcha ratsional sonlar to‘plami.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (d). Ha.</strong> $m$, $n$ toq bo‘lgan $\frac{a}{m}$, $\frac{b}{n}$ berilgan bo‘lsin. U holda $\frac{a}{m} + \frac{b}{n} = \frac{an + bm}{mn}$, $\frac{a}{m} \cdot \frac{b}{n} = \frac{ab}{mn}$ — $mn$ maxraj toq, kasr qisqartirilgandan keyin esa maxraj — toq sonning bo‘luvchisi, u ham toq. $-\frac{a}{m}$ — maxraj o‘sha; $1 = \frac11$. Bu — $\mathbf{Z}_{(2)}$ qism halqa: «$\mathbf{Z}$ ning $2$ tub sondagi lokalizatsiyasi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="2-mashq"><strong>2.</strong> Haqiqiy sonlarning quyidagi to‘plamlari barcha haqiqiy sonlar halqasining bosh amallariga nisbatan yopiqmi yoki yo‘qmi, aniqlang:</summary>
+      <div class="sent-body">
+        <p>2-mashq: $\mathbf{R}$ da o‘sha to‘rtta tekshirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="2-mashq (a)">(a) butun $a$ va $b$ li $a + b\sqrt{2}$ ko‘rinishidagi barcha sonlar to‘plami;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (a). Ha.</strong> $(a + b\sqrt{2}) + (c + d\sqrt{2}) = (a + c) + (b + d)\sqrt{2}$; $-(a + b\sqrt{2}) = -a - b\sqrt{2}$; $(a + b\sqrt{2})(c + d\sqrt{2}) = (ac + 2bd) + (ad + bc)\sqrt{2}$ — koeffitsiyentlar butun; $1 = 1 + 0\sqrt{2}$. Bu — $\mathbf{Z}[\sqrt{2}]$ halqa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="2-mashq (b)">(b) butun $a$ va $b$ li $a + b\sqrt{3}$ ko‘rinishidagi barcha sonlar to‘plami;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (b). Ha.</strong> Xuddi shunday, faqat $(a + b\sqrt{3})(c + d\sqrt{3}) = (ac + 3bd) + (ad + bc)\sqrt{3}$. Umumiy qoida: istalgan natural $k$ uchun butun $a, b$ li $a + b\sqrt{k}$ sonlar $\mathbb{R}$ halqaning qism halqasini hosil qiladi, chunki $\sqrt{k}^2 = k$ — butun ($k$ manfiy bo‘lganda $\mathbb{C}$ halqaning qism halqasi hosil bo‘ladi, masalan, $k = -1$ bo‘lganda $a + bi$ butun Gauss sonlari).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="2-mashq (c)">(c) ratsional $a$ va $b$ li $a + b\sqrt{5}$ ko‘rinishidagi barcha sonlar to‘plami.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (c). Ha.</strong> $(a + b\sqrt{5})(c + d\sqrt{5}) = (ac + 5bd) + (ad + bc)\sqrt{5}$ — ratsional koeffitsiyentlar; qolgani — yuqoridagidek. Bu — $\mathbf{Q}[\sqrt{5}]$; bundan ham kuchlirog‘i, noldan farqli elementlar teskarilanuvchi: $\frac{1}{a + b\sqrt{5}} = \frac{a - b\sqrt{5}}{a^2 - 5b^2}$ ($(a; b) \ne (0; 0)$ bo‘lganda $a^2 \ne 5b^2$, chunki $\sqrt{5}$ irratsional).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="3-mashq"><strong>3.</strong> $\mathscr{K}$ — nol bo‘lmagan halqa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>3-mashqning sharti: $\mathscr{K}$ — nol bo‘lmagan halqa, ya’ni $0 \ne 1$. Busiz tasdiq yolg‘on: nol halqa ustida barcha matritsalar nol.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="3-mashq">$\mathscr{K}$ ustidagi $2 \times 2$ matritsalar halqasi nolning bo‘luvchilariga ega bo‘lgan, kommutativ bo‘lmagan halqa ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $E_{11} = \left[\begin{smallmatrix} 1 & 0 \\ 0 & 0\end{smallmatrix}\right]$ va $E_{12} = \left[\begin{smallmatrix} 0 & 1 \\ 0 & 0\end{smallmatrix}\right]$ ni olamiz. Ko‘paytirish formulasiga (№ 25) va 4.1-teorema (4) ga ko‘ra: $E_{11}E_{12} = \left[\begin{smallmatrix} 1 \cdot 0 + 0 \cdot 0 & 1 \cdot 1 + 0 \cdot 0 \\ 0 & 0\end{smallmatrix}\right] = E_{12}$, lekin $E_{12}E_{11} = \left[\begin{smallmatrix} 0 \cdot 1 + 1 \cdot 0 & 0 \\ 0 & 0\end{smallmatrix}\right] = 0$.</p>
+        <ul>
+          <li><b>Kommutativ emaslik:</b> $E_{11}E_{12} = E_{12} \ne 0 = E_{12}E_{11}$, chunki $\mathscr{K}$ da $1 \ne 0$.</li>
+          <li><b>Nolning bo‘luvchilari:</b> $E_{12} \ne 0$, $E_{11} \ne 0$ va $E_{12}E_{11} = 0$; bundan ham soddaroq: $E_{12} \cdot E_{12} = 0$.</li>
+        </ul>
+        <p>Hisoblashlar skript bilan tekshirilgan. 2-rasmda «$AB \ne BA$» va «nolning bo‘luvchilari» tugmalari shunday juftlarni ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="4-mashq"><strong>4.</strong> $n$ ta elementdan iborat halqada halqaning har bir $a$ elementi uchun $na = 0$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bu yerda $na = a + a + \dots + a$ ($n$ ta qo‘shiluvchi). Halqaning additiv gruppasi — $n$-tartibli chekli gruppa. Lagranj teoremasiga ko‘ra (element tartibi gruppa tartibini bo‘ladi) $\operatorname{ord}(a) \mid n$, shuning uchun $na = 0$.</p>
+        <p>Lagranj teoremasisiz: $a, 2a, \dots, (n + 1)a$ orasida $ia = ja$, $i &lt; j$ takrorlanish bor; u holda $(j - i)a = 0$, va $da = 0$ bo‘ladigan eng kichik $d \ge 1$ mavjud. $x + ka$ elementlar ($k = 0, \dots, d - 1$) halqani roppa-rosa $d$ tadan elementli sinflarga ($\{0, a, \dots, (d - 1)a\}$ qism gruppaning qo‘shni sinflariga) bo‘laklaydi, demak, $d \mid n$ va $na = \frac{n}{d}(da) = 0$. Misol: $\mathbf{Z}_6$ da $6 \cdot 4 = 24 \equiv 0$; $4$ elementli Bul halqasida hatto $2a = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="5-mashq"><strong>5.</strong> Agar halqaning $a$ elementi $b$ element bilan o‘rin almashinuvchi, ya’ni $ab = ba$ bo‘lsa, u $(-b)$, $b^{-1}$ va $nb$ elementlar bilan ham o‘rin almashinuvchi ekanini isbotlang, bu yerda $n$ — butun son; agar $a$ element $b$ va $c$ elementlar bilan o‘rin almashinuvchi bo‘lsa, u $b + c$ va $bc$ elementlar bilan ham o‘rin almashinuvchi ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $ab = ba$ bo‘lsin.</p>
+        <ul>
+          <li><b>$-b$:</b> $a(-b) = -(ab) = -(ba) = (-b)a$ — 4.1-teorema (5) ikki marta.</li>
+          <li><b>$b^{-1}$</b> (agar $b$ teskarilanuvchi bo‘lsa): $ab = ba$ ni chapdan va o‘ngdan $b^{-1}$ ga ko‘paytiramiz: $b^{-1}(ab)b^{-1} = b^{-1}(ba)b^{-1}$, ya’ni $b^{-1}a = ab^{-1}$.</li>
+          <li><b>$nb$</b>, $n \in \mathbf{Z}$: $n > 0$ bo‘lganda distributivlikka ko‘ra $a(nb) = a(b + \dots + b) = ab + \dots + ab = n(ab)$ va xuddi shunday $(nb)a = n(ba)$; $n = 0$ bo‘lganda ikkala tomon $0$; $n &lt; 0$ bo‘lganda $nb = |n|(-b)$ va $-b$ haqidagi band ishlaydi.</li>
+          <li><b>$b + c$</b> (agar yana $ac = ca$ bo‘lsa): $a(b + c) = ab + ac = ba + ca = (b + c)a$.</li>
+          <li><b>$bc$:</b> $a(bc) = (ab)c = (ba)c = b(ac) = b(ca) = (bc)a$ — navbat bilan assotsiativlik va o‘rin almashinuvchanlik.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha matnda «Dokajite» («isbotlang») o‘rniga «Dokajige» deb bosilgan. Bundan tashqari, $b^{-1}$ faqat $b$ halqada teskarilanuvchi bo‘lgandagina ma’noga ega — shartda bu nazarda tutilgan.</p>
+        </div>
+        <p>Natija: berilgan $a$ bilan o‘rin almashinuvchi elementlar qism halqa hosil qiladi ($a$ ning sentralizatori).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="6-mashq"><strong>6.</strong> $\mathscr{K}$ halqaning har bir $a$ elementi uchun $a^2 = a$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Barcha $a$ uchun $a^2 = a$ bo‘lgan halqalar Bul halqalari deb ataladi. Misol — $\mathbf{Z}_2$ hamda $\Delta$ va $\cap$ amallari bilan $M$ to‘plamning qism to‘plamlari ($A \cap A = A$); $P(\{a, b\})$ uchun sanab chiqib tekshirilgan. Dasturlashda — XOR va AND amalli bitli niqoblar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="6-mashq">$\mathscr{K}$ halqa kommutativ ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 1-qadam: $2a = 0$. $(a + a)^2 = a + a$ dan $a^2 + a^2 + a^2 + a^2 = a + a$ ni, ya’ni $4a = 2a$ ni olamiz, bundan $2a = 0$ va $-a = a$.</p>
+        <p>2-qadam: $(a + b)^2 = a + b$ dan: $a^2 + ab + ba + b^2 = a + b$, ya’ni $a + ab + ba + b = a + b$, bundan $ab + ba = 0$. Demak, $ab = -(ba) = ba$ (1-qadamga ko‘ra $-x = x$). Halqa kommutativ. Yo‘l-yo‘lakay: $a(1 + a) = a + a = 0$, shuning uchun har qanday $a \ne 0, 1$ — nolning bo‘luvchisi; Bul butunlik sohasi — faqat $\mathbf{Z}_2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="7-mashq"><strong>7.</strong> $f$ — $\mathscr{K}$ halqaning $\mathscr{K}' = \langle K', +, -, \cdot, 1\rangle$ halqaga gomomorfizmi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart: $f$ — gomomorfizm; $\operatorname{Im} f = \{f(x) \mid x \in K\}$ — obraz.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$\mathscr{K}'$ ning birligi $1$ deb yozilgan, garchi 107-betda ikkinchi halqada u $1'$ bilan belgilangan bo‘lsa-da. Bu yerda bular ayni bir narsa — $\mathscr{K}'$ halqaning birligi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="7-mashq">$\langle \operatorname{Im} f, +, -, \cdot, 1\rangle$ algebra $\mathscr{K}'$ halqaning qism halqasi ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> № 101 ga ko‘ra $\operatorname{Im} f$ bo‘sh emasligini va $\mathscr{K}'$ ning bosh amallariga nisbatan yopiqligini tekshirish yetarli. $u = f(x)$, $v = f(y)$ bo‘lsin. U holda $u + v = f(x + y)$, $-u = f(-x)$ (4.2-teorema), $uv = f(xy)$ — hammasi obrazda yotadi; $1' = f(1) \in \operatorname{Im} f$. Demak, $\langle \operatorname{Im} f, +, -, \cdot, 1\rangle \mathrel{-\!\!\!\prec} \mathscr{K}'$. Misol: $\mathbf{Z} \to \mathbf{Q}$ ning obrazi — $\mathbf{Z}$ qism halqa; № 77 dagi $f$ ning obrazi — butun $\mathbf{Q}$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ikkinchi $\langle \operatorname{Im} f, +, -, \cdot, 1\rangle$ yozuvda $+$ dan keyingi vergul nuqtali vergul kabi bosilib qolgan; vergul deb o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="8-mashq"><strong>8.</strong> Kommutativ halqaning istalgan $x$, $y$ elementlari va istalgan butun musbat $m$ va $n$ uchun isbotlang:</summary>
+      <div class="sent-body">
+        <p>8-mashq. Halqadagi daraja: $x^1 = x$, $x^{n+1} = x^n \cdot x$ (rekursiv ta’rif). Uchala band $n$ bo‘yicha induksiya bilan isbotlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="8-mashq (a)">(a) $x^m \cdot x^n = x^{m+n}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (a).</strong> Tayinlangan $m$ da $n$ bo‘yicha induksiya. Baza $n = 1$: $x^m \cdot x = x^{m+1}$ — ta’rif. Qadam: $x^m x^{n+1} = x^m (x^n x) = (x^m x^n) x = x^{m+n} x = x^{m+n+1}$ — assotsiativlik va faraz. Bu yerda kommutativlik kerak emas: (a) istalgan halqada to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="8-mashq (b)">(b) $(x^m)^n = x^{mn}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (b).</strong> Baza $n = 1$: ravshan. Qadam: $(x^m)^{n+1} = (x^m)^n x^m = x^{mn} x^m = x^{mn+m} = x^{m(n+1)}$ — (a) ga ko‘ra. Bu ham istalgan halqada to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="8-mashq (c)">(c) $(xy)^n = x^n y^n$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (c).</strong> Baza $n = 1$. Qadam: $(xy)^{n+1} = (xy)^n (xy) = x^n y^n x y = x^n (y^n x) y = x^n (x y^n) y = x^{n+1} y^{n+1}$; $y^n x = x y^n$ almashtirish — bu yerda kommutativlik kerak ($xy = yx$ yetarli, qarang: 5-mashq). Matritsalarda (c) noto‘g‘ri: $A = \left[\begin{smallmatrix} 1 & 1 \\ 0 & 1\end{smallmatrix}\right]$, $B = \left[\begin{smallmatrix} 1 & 0 \\ 1 & 1\end{smallmatrix}\right]$ uchun $(AB)^2 = \left[\begin{smallmatrix} 5 & 3 \\ 3 & 2\end{smallmatrix}\right]$, lekin $A^2B^2 = \left[\begin{smallmatrix} 1 & 2 \\ 0 & 1\end{smallmatrix}\right]\left[\begin{smallmatrix} 1 & 0 \\ 2 & 1\end{smallmatrix}\right] = \left[\begin{smallmatrix} 5 & 2 \\ 2 & 1\end{smallmatrix}\right]$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="9-mashq"><strong>9.</strong> Halqaga izomorf algebraning o‘zi ham halqa ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\mathscr{A} = \langle A, \oplus, \ominus, \odot, e\rangle$ — $(2, 1, 2, 0)$ tipli algebra va $h\colon \mathscr{K} \to \mathscr{A}$ — izomorfizm bo‘lsin. Har bir aksiomani $h$ orqali ko‘chiramiz: istalgan $u, v, w \in A$ elementlar $h(x), h(y), h(z)$ ko‘rinishiga ega. Masalan, distributivlik: $(u \oplus v) \odot w = h((x + y)z) = h(xz + yz) = u \odot w \oplus v \odot w$. Xuddi shunday — assotsiativlik, qo‘shishning kommutativligi, $u \oplus h(0) = u$, $u \oplus \ominus u = h(0)$, $e \odot u = u \odot e = u$ (chunki $e = h(1)$). Demak, $\mathscr{A}$ — halqa. Bu — 3-§ dagi gruppalar uchun 15-mashqning o‘xshashi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="112" data-role="10-mashq"><strong>10.</strong> Ixtiyoriy halqa uchun $n$ bo‘yicha induksiya bilan binomial teoremani isbotlang: $$(a + b)^n = a^n + C_n^1 a^{n-1} b + C_n^2 a^{n-2} b^2 + \ldots + b^n,$$ bu yerda $n$ — butun musbat va $C_n^k = \dfrac{n!}{k!\,(n - k)!}$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bu yerda $C_n^k a^{n-k}b^k$ — $C_n^k$ ta bir xil $a^{n-k}b^k$ qo‘shiluvchining yig‘indisi deb tushuniladi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Ixtiyoriy halqa uchun» formula noto‘g‘ri: isbotda $ab = ba$ o‘rin almashinuvchanlik kerak. $\mathbf{Z}^{2 \times 2}$ da $n = 2$ bo‘lgandagi kontrmisol: $A = \left[\begin{smallmatrix} 1 & 1 \\ 0 & 1\end{smallmatrix}\right]$, $B = \left[\begin{smallmatrix} 1 & 0 \\ 1 & 1\end{smallmatrix}\right]$, $(A + B)^2 = \left[\begin{smallmatrix} 5 & 4 \\ 4 & 5\end{smallmatrix}\right]$, lekin $A^2 + 2AB + B^2 = \left[\begin{smallmatrix} 6 & 4 \\ 4 & 4\end{smallmatrix}\right]$ (hisoblab tekshirilgan). To‘g‘ri ifoda: kommutativ halqa uchun yoki istalgan halqaning o‘rin almashinuvchi $a$, $b$ elementlari uchun. Umumiy holda $(a + b)^2 = a^2 + ab + ba + b^2$.</p>
+        </div>
+        <p>$ab = ba$ bo‘lgandagi isbot. Baza $n = 1$: $a + b$. Qadam: $(a + b)^{n+1} = (a + b)^n (a + b) = \sum_{k=0}^{n} C_n^k a^{n-k} b^k (a + b)$. $b^k a = a b^k$ bo‘lgani uchun (5-mashq) $a^{n-k}b^k a = a^{n-k+1} b^k$. $a^{n+1-k}b^k$ li qo‘shiluvchilarni yig‘amiz: koeffitsiyent $C_n^k + C_n^{k-1} = C_{n+1}^k$ — Paskal ayniyati: $\frac{n!}{k!(n-k)!} + \frac{n!}{(k-1)!(n-k+1)!} = \frac{n!\,(n - k + 1 + k)}{k!\,(n-k+1)!} = \frac{(n+1)!}{k!\,(n+1-k)!}$.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Ko‘paytirishni kommutativ deb hisoblash">
+    <p>Halqa ta’rifida ko‘paytirishning kommutativligi talab qilinmaydi. Matritsalar halqasida $a^2 + 2ab + b^2$ emas, balki $(a + b)^2 = a^2 + ab + ba + b^2$; $(ab)^2 \ne a^2 b^2$. Qisqa ko‘paytirish formulalari va Nyuton binomi faqat o‘rin almashinuvchi elementlar uchun to‘g‘ri (10-mashq).</p>
+  </div>
+  <div class="env warn" data-label="Noldan farqli ko‘paytuvchiga qisqartirish">
+    <p>$ac = bc$ va $c \ne 0$ dan $a = b$ faqat nolning bo‘luvchilari bo‘lmagan halqada kelib chiqadi. $\mathbf{Z}_6$ da: $2 \cdot 3 = 4 \cdot 3$, lekin $2 \ne 4$. $\mathbf{Z}_6$ da $(x - 2)(x - 3) = 0$ ni yechsak, faqat $2$ va $3$ ni emas, balki $0$ va $5$ ni ham olamiz: $(0 - 2)(0 - 3) = 4 \cdot 3 = 12 = 0$, $(5 - 2)(5 - 3) = 3 \cdot 2 = 6 = 0$.</p>
+  </div>
+  <div class="env warn" data-label="Unar va binar minusni adashtirish">
+    <p>Halqa signaturasida $-$ — qarama-qarshi element, $a - b = a + (-b)$ ayirish esa — aniqlangan qisqartma yozuv. $0 \cdot a = 0$ va $(-a)(-b) = ab$ — aksiomalar emas, balki teoremalar (4.1-teorema) bo‘lib, distributivlik orqali isbotlanadi.</p>
+  </div>
+  <div class="env warn" data-label="Birlikni unutish">
+    <p>Kulikovda birlik — bosh amal. Shuning uchun $2\mathbf{Z}$ — $\mathbf{Z}$ ning qism halqasi emas, gomomorfizm $1$ ni $1'$ ga o‘tkazishi shart, «o‘z birligiga ega qism halqa» $\left\{\left[\begin{smallmatrix} a & 0 \\ 0 & 0\end{smallmatrix}\right]\right\}$ esa — matritsalar halqasining qism halqasi emas. Halqa birliksiz ta’riflangan kitoblarda javoblar boshqacha bo‘ladi.</p>
+  </div>
+  <div class="env warn" data-label="Faqat qo‘shish va ko‘paytirishni tekshirish">
+    <p>4.2-teoremaga ko‘ra nol va qarama-qarshi elementning saqlanishini tekshirish kerak emas, lekin birlikni — kerak: $a \mapsto \left[\begin{smallmatrix} a & 0 \\ 0 & 0\end{smallmatrix}\right]$ akslantirish $+$ va $\cdot$ ni saqlaydi, lekin birlikni saqlamaydi.</p>
+  </div>
+  <div class="env warn" data-label="Qism halqalarni birlashtirish">
+    <p>Qism halqalar kesishmasi — qism halqa (4.6-teorema), birlashmasi esa — odatda yo‘q: $\sqrt{2} + \sqrt{3} \notin \mathbf{Q}[\sqrt{2}] \cup \mathbf{Q}[\sqrt{3}]$.</p>
+  </div>
+  <div class="env warn" data-label="Float’ni halqa deb hisoblash">
+    <p>Suzuvchi nuqtali sonlar assotsiativlik va distributivlikni buzadi: ikkilik arifmetikada (float64) $(0{,}1 + 0{,}2) + 0{,}3 = 0{,}6000000000000001$, lekin $0{,}1 + (0{,}2 + 0{,}3) = 0{,}6$; $0{,}1 \cdot (0{,}2 + 0{,}5) = 0{,}06999999999999999$, lekin $0{,}1 \cdot 0{,}2 + 0{,}1 \cdot 0{,}5 = 0{,}07$. Algebraik ayniyatlar ular uchun faqat taqriban to‘g‘ri.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$(2, 1, 2, 0)$ tipli $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ <strong>halqa</strong>: $\langle K, +, -\rangle$ — abel gruppasi (additiv gruppa, uning neytral elementi — $0$ nol), $\langle K, \cdot, 1\rangle$ — monoid (multiplikativ monoid, $1$ — birlik), ko‘paytirish qo‘shishga nisbatan ikkala tomondan distributiv.</li>
+      <li><strong>Kommutativ halqa:</strong> $ab = ba$. <strong>Nol halqa:</strong> $K = \{0\}$. <strong>Nolning bo‘luvchilari:</strong> $a, b \ne 0$, $ab = 0$ yoki $ba = 0$. <strong>Butunlik sohasi:</strong> kommutativ, $0 \ne 1$, nolning bo‘luvchilari yo‘q. $\mathbf{Z}_n$ shunda va faqat shunda butunlik sohasi bo‘ladi, qachonki $n$ tub bo‘lsa.</li>
+      <li><strong>Misollar:</strong> $\mathbf{Q}[\sqrt{2}]$, $\mathbf{R} \to \mathbf{R}$ funksiyalar halqasi, istalgan nol bo‘lmagan halqa ustidagi $2 \times 2$ matritsalarning kommutativ bo‘lmagan $\mathscr{K}^{2 \times 2}$ halqasi.</li>
+      <li><strong>4.1-teorema:</strong> $0 \cdot a = a \cdot 0 = 0$, $(-a)b = a(-b) = -(ab)$, $(-a)(-b) = ab$, $(a - b)c = ac - bc$ — aksiomalarning istalgan halqada to‘g‘ri natijalari.</li>
+      <li><strong>Gomomorfizm</strong> $+$, $-$, $\cdot$, $1$ ni saqlaydi; 4.2-teoremaga ko‘ra qo‘shish, ko‘paytirish va birlikni tekshirish yetarli. Epimorfizm — «ustiga», monomorfizm — inyektiv, izomorfizm — biyektiv, endomorfizm va avtomorfizm — o‘ziga va o‘zining ustiga. Izomorflik — ekvivalentlik (4.3-teorema). Qo‘shmasiga o‘tish $a + b\sqrt{2} \mapsto a - b\sqrt{2}$ — $\mathscr{Q}[\sqrt{2}]$ ning avtomorfizmi.</li>
+      <li><strong>Qism halqa</strong> — qism algebra; $+$, $-$, $\cdot$ ga nisbatan yopiq va $1$ ni o‘z ichiga olgan bo‘sh bo‘lmagan qism to‘plam bilan beriladi. Qism halqa — o‘sha nol va birlikka ega halqa (4.4-teorema); «qism halqa bo‘lish» — qat’iy bo‘lmagan tartib (4.5); qism halqalar kesishmasi — qism halqa (4.6), to‘plam yasagan qism halqa ham shundan kelib chiqadi.</li>
+      <li>Paragrafdagi <strong>kitobning bosma xatolari</strong>: almashib qolgan $\circ$ va $\cdot$ (107-bet), «sushchestvuyut izomorfizm» (107-bet), «$+ c -$» o‘rniga «$+ b -$» (108-bet), «$a \odot c \oplus b \odot c$» o‘rniga «$a \odot b \oplus b \odot c$» (110-bet), «Dokajige» (112-bet); noaniqliklar — 4.6-teorema o‘rniga 4.4-teoremaga havola (111-bet) va «ixtiyoriy halqa uchun» Nyuton binomi (10-mashq).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Algebralardan qaysi biri — Kulikov ma’nosidagi (birlikli) halqa?", "options": ["odatdagi amallar bilan $2\\mathbf{Z}$ juft sonlar", "$\\mathbf{N}$ natural sonlar", "$6$ modul bo‘yicha qo‘shish va ko‘paytirish bilan $\\mathbf{Z}_6$", "kompyuterdagi qo‘shish va ko‘paytirish bilan <code>float</code> sonlar"], "answer": 2, "explain": "$\\mathbf{Z}_6$ barcha aksiomalarni qanoatlantiradi. $2\\mathbf{Z}$ da birlik yo‘q, $\\mathbf{N}$ da — qarama-qarshi elementlar, <code>float</code> ni qo‘shish esa assotsiativ emas."},
+      {"q": "$\\mathbf{Z}_{12}$ ning qaysi elementlari — nolning bo‘luvchilari?", "options": ["faqat $6$", "$2, 3, 4, 6, 8, 9, 10$", "noldan farqli barcha elementlar", "$5, 7, 11$"], "answer": 1, "explain": "Noldan farqli $a$ element $\\gcd(a, n) > 1$ bo‘lganda $\\mathbf{Z}_n$ da nolning bo‘luvchisidir. $1, 5, 7, 11$ elementlar $12$ bilan o‘zaro tub va teskarilanuvchi."},
+      {"q": "Nega istalgan halqada $0 \\cdot a = 0$?", "options": ["bu halqa aksiomasi", "distributivlikdan: $0a + 0a = (0 + 0)a = 0a$, keyin qisqartirish", "chunki ko‘paytirish kommutativ", "chunki $0$ — ko‘paytirishning birligi"], "answer": 1, "explain": "4.1-teorema (4): abel gruppasida $x + x = x$ tenglik $x = 0$ ni beradi. Distributivliksiz tasdiq kelib chiqmas edi."},
+      {"q": "Bulardan qaysi biri butunlik sohasi?", "options": ["$\\mathbf{Z}_8$", "$\\mathbf{Z}^{2 \\times 2}$ halqa", "$\\mathbf{Z}_7$", "barcha $\\mathbf{R} \\to \\mathbf{R}$ funksiyalar halqasi"], "answer": 2, "explain": "$7$ tub. $\\mathbf{Z}_8$ da: $2 \\cdot 4 = 0$; matritsalar kommutativ emas va nolning bo‘luvchilariga ega; $\\max(x, 0)$ va $\\max(-x, 0)$ funksiyalar noldan farqli, ularning ko‘paytmasi esa — nol."},
+      {"q": "Halqalar akslantirishi gomomorfizm bo‘lishi uchun qaysi shartlarni tekshirish yetarli (4.2-teorema)?", "options": ["faqat qo‘shish", "qo‘shish va ko‘paytirish", "qo‘shish, ko‘paytirish va $h(1) = 1'$", "qo‘shish, qarama-qarshi element va nol"], "answer": 2, "explain": "Agar qo‘shish saqlansa, qarama-qarshi element va nol o‘z-o‘zidan saqlanadi. Birlikni tekshirish shart: $a \\mapsto \\left[\\begin{smallmatrix} a &amp; 0 \\\\ 0 &amp; 0\\end{smallmatrix}\\right]$ akslantirish $+$ va $\\cdot$ ni saqlaydi, lekin birlikni saqlamaydi."},
+      {"q": "$\\mathscr{Q}[\\sqrt{2}]$ halqaning $f(a + b\\sqrt{2}) = a - b\\sqrt{2}$ akslantirishi — bu…", "options": ["gomomorfizm emas: u ko‘paytirishni saqlamaydi", "epimorfizm, lekin izomorfizm emas", "avtomorfizm", "$\\mathbf{Q}$ ga gomomorfizm"], "answer": 2, "explain": "«Halqalar gomomorfizmi» bo‘limining 1-misoli: $f$ qo‘shish, ko‘paytirish va birlikni saqlaydi va o‘zining ustiga biyektiv ($f \\circ f = \\mathrm{id}$)."},
+      {"q": "Qaysi to‘plam — $\\mathbf{Q}$ halqaning qism halqasi?", "options": ["maxraji toq bo‘lgan ratsional sonlar", "juft butun sonlar", "maxraji $1$ yoki juft bo‘lgan ratsional sonlar", "natural sonlar"], "answer": 0, "explain": "1-mashq (d): maxraji toq kasrlarning yig‘indisi va ko‘paytmasi — yana shunday, $1 = \\frac11$. (c) uchun: $\\frac12 + \\frac16 = \\frac23$."},
+      {"q": "$\\left\\{\\left[\\begin{smallmatrix} a &amp; 0 \\\\ 0 &amp; 0\\end{smallmatrix}\\right] \\mid a \\in \\mathbf{Q}\\right\\}$ to‘plam $+$, $-$, $\\cdot$ ga nisbatan yopiq. U Kulikov bo‘yicha $\\mathbf{Q}^{2 \\times 2}$ halqaning qism halqasimi?", "options": ["ha", "yo‘q: $I$ birlikni o‘z ichiga olmaydi", "yo‘q: ko‘paytirish bo‘yicha yopiq emas", "yo‘q: nol matritsani o‘z ichiga olmaydi"], "answer": 1, "explain": "Qism halqa ta’rifining (4) sharti: $1_{\\mathscr{L}} = 1_{\\mathscr{K}}$. Bu to‘plamning «o‘z» birligi $E_{11}$ bor, lekin $E_{11} \\ne I$."},
+      {"q": "Agar halqaning barcha elementlari uchun $a^2 = a$ bo‘lsa, u holda…", "options": ["halqa — nol halqa", "barcha $a$ uchun $2a = 0$ va halqa kommutativ", "halqa — butunlik sohasi", "halqa kommutativ emas"], "answer": 1, "explain": "6-mashq: $(a + a)^2 = a + a$ dan $2a = 0$, $(a + b)^2 = a + b$ dan esa $ab + ba = 0$, ya’ni $ab = ba$ kelib chiqadi."},
+      {"q": "Ixtiyoriy halqada $(a + b)^2 = a^2 + 2ab + b^2$ formula to‘g‘rimi?", "options": ["ha, bu Nyuton binomining xususiy holi", "faqat $ab = ba$ bo‘lsa", "faqat nolning bo‘luvchilari bo‘lmagan halqalarda", "hech qachon"], "answer": 1, "explain": "Umumiy holda $(a + b)^2 = a^2 + ab + ba + b^2$. $A = \\left[\\begin{smallmatrix} 1 &amp; 1 \\\\ 0 &amp; 1\\end{smallmatrix}\\right]$, $B = \\left[\\begin{smallmatrix} 1 &amp; 0 \\\\ 1 &amp; 1\\end{smallmatrix}\\right]$ uchun formula noto‘g‘ri — shuning uchun 10-mashqni kommutativ halqalar uchun deb o‘qish kerak."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

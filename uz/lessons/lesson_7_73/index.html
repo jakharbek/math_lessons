@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.73">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.73 Simmetrik polinomlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n beshinchi bobining 2-§ «Simmetrik polinomlar» paragrafi jumlama-jumla: polinom hadlarini leksikografik tartiblash, yuqori had va ko‘paytmaning yuqori hadi haqidagi lemma, simmetrik va elementar simmetrik polinomlar, simmetrik polinomlar haqidagi lemmalar, yuqori hadni pasaytirish algoritmli asosiy teorema, Viyet formulalari va barcha beshta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_73/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">$x_1^2 + x_2^2 + x_3^2$ polinom o‘zgaruvchilar qanday o‘rin almashtirilmasin o‘zgarmaydi; bunday polinomlar <span class="term">simmetrik</span> (symmetric polynomials) deb ataladi. Ulardan eng soddalari — <span class="term">elementar simmetrik polinomlar</span> (elementary symmetric polynomials) $\sigma_1 = x_1 + \ldots + x_m$, $\sigma_2 = x_1x_2 + \ldots$, …, $\sigma_m = x_1 \cdots x_m$ — bular, ishora aniqligida, $(z - x_1)\cdots(z - x_m)$ polinomning koeffitsiyentlaridir. Paragrafning bosh natijasi — <em>simmetrik polinomlar haqidagi asosiy teorema</em>: istalgan simmetrik polinom $\sigma_1, \ldots, \sigma_m$ larning polinomi orqali ifodalanadi, masalan, $x_1^2 + x_2^2 + x_3^2 = \sigma_1^2 - 2\sigma_2$. Isboti — haqiqiy algoritm: leksikografik tartibda <em>yuqori had</em>ni olamiz, $\sigma_i$ darajalarining mos ko‘paytmasini ayiramiz, yuqori had pasayadi va chekli sondagi qadamdan so‘ng nol qoladi. Natijasi — Viyet formulalari: polinom ildizlarining istalgan simmetrik funksiyasi, ildizlarning o‘zini topmasdan, uning koeffitsiyentlari bo‘yicha hisoblanadi.</p>
+  <p>Shu bobning 1-§ iga — bir nechta o‘zgaruvchili polinomlar halqasi, uning normal tasviri, birhadlar va hadlarga (<a data-lesson="7.72"></a>) tayanamiz. Oldingi boblardan: tartib munosabatlari, qat’iy chiziqli tartib, eng katta element — <a data-lesson="7.11"></a>; qism halqa va $\mathrel{-\!\!\!\prec}$ belgisi — <a data-lesson="7.14"></a> va <a data-lesson="7.16"></a>; o‘rniga qo‘yishlar va $S_m$ — <a data-lesson="7.31"></a>; natural sonlar va induksiya — <a data-lesson="7.18"></a>; kompleks sonlar maydoni — <a data-lesson="7.24"></a>; butunlik sohasi — <a data-lesson="7.16"></a>; bir o‘zgaruvchili polinomlar halqasi, ildizlar, Bezu teoremasi — <a data-lesson="7.68"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>to‘plamlar funksiyalari</strong>: kirishiga <em>to‘plam</em> (nuqtalar buluti, tartibsiz belgilar majmuasi) beriladigan neyron tarmoq kirishlarning o‘rin almashtirilishiga nisbatan invariant bo‘lishi kerak. Deep Sets arxitekturasi bunday funksiyalarni $\rho\bigl(\sum_i \varphi(x_i)\bigr)$ ko‘rinishida quradi; «darajalar yig‘indilari» barcha simmetrik polinomlarni yasashi — asosiy teoremaning bevosita natijasi;</li>
+    <li><strong>chiziqli algebra</strong>: matritsaning izi — uning xos qiymatlarining $\sigma_1$ i, determinanti — $\sigma_n$ i; xarakteristik polinomning qolgan koeffitsiyentlari — oraliqdagi $\sigma_k$ lar (Viyet formulalari);</li>
+    <li><strong>kompyuter algebrasi</strong>: <code>sympy.polys.polyfuncs.symmetrize</code> aynan 2.7-teorema isbotidagi algoritmni bajaradi, hadlarning leksikografik tartibi (<code>order='lex'</code>) esa Gryobner bazislari va o‘zgaruvchilarni yo‘qotishning asosidir;</li>
+    <li><strong>sonli usullar</strong>: <code>numpy.poly(roots)</code> polinom koeffitsiyentlarini ildizlari bo‘yicha quradi — bu ildizlarning $\sigma_1, \ldots, \sigma_m$ larini hisoblashdir.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n beshinchi bobi «Bir nechta o‘zgaruvchili polinomlar»ning 2-§ «Simmetrik polinomlar» paragrafi bo‘yicha boradi, 493–500-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar va nuqsonlar qanday bosilgan bo‘lsa, shunday qoldirilgan (bosilmay qolgan harf tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm asosiy teorema algoritmini qadamma-qadam (1-rasm) va suriladigan uchta ildiz uchun Viyet formulalarini (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathbf{N}$ (yarim qalin) — <em>nol bilan birga</em> natural sonlar; $\mathbf{N}^m$ — natural koordinatali $(i_1, \ldots, i_m)$ vektorlar. Yarim qalin kursiv $\boldsymbol{i}$, $\boldsymbol{k}$, $\boldsymbol{l}$ — shunday vektorlar, yarim qalin $\mathbf{0} = (0, \ldots, 0)$ — nol vektor, oddiy $0$ esa — son. $\mathscr{K}$ — halqa, $K$ — uning asosiy to‘plami; shuning uchun «$f \in K[x_1, \ldots, x_m]$», «$a \in K$», lekin «$\mathscr{K}[x_1, \ldots, x_m]$ halqa». $\mathbf{C}$ — kompleks sonlar maydoni. <span class="term">Birhad</span> (had) — polinom normal tasvirining (1-§, <a data-lesson="7.72"></a>) $ax_1^{i_1} \cdots x_m^{i_m}$ qo‘shiluvchisi; $(i_1, \ldots, i_m)$ — uning ko‘rsatkichlar vektori. $x_1^{i_1} \ldots x_m^{i_m}$ ko‘paytmani kitob satrdagi ko‘p nuqta bilan, ko‘paytirish nuqtalarisiz yozadi. $\langle S, &lt;\rangle$ — $&lt;$ munosabat berilgan $S$ to‘plam. $S_m$ — $m$-darajali o‘rniga qo‘yishlar to‘plami (<a data-lesson="7.31"></a>). $\mathscr{A} \mathrel{-\!\!\!\prec} \mathscr{B}$ — «$\mathscr{A}$ — $\mathscr{B}$ ning qism halqasi (qism algebrasi)» (<a data-lesson="7.14"></a>). $S\mathscr{K}[x_1, \ldots, x_m]$ — simmetrik polinomlar qism halqasi (<a href="#s41">№&nbsp;41</a>). Vektorlar uchun $\leqslant$, $\geqslant$ belgilari «$&lt;$ yoki $=$» ni bildiradi. Har bir isbot ichidagi (1), (2), … raqamlar o‘ziniki; 2.3-lemma isbotida (I) — rim biri ham, (1) — arab biri ham bor.</p>
+  </div>
+</section>
+
+<section id="lex">
+  <h2>Polinom hadlarini leksikografik tartiblash</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. SIMMETRIK POLINOMLAR</p>
+    <p class="reader-h">Polinom hadlarini leksikografik tartiblash.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493">$\mathbf{N}$ — barcha natural sonlar to‘plami va $m$ — noldan farqli tayinlangan natural son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragrafning sharti. Kulikovda natural sonlar noldan boshlanadi (<a data-lesson="7.18"></a>): $\mathbf{N} = \{0, 1, 2, \ldots\}$. Bu muhim: polinom hadida o‘zgaruvchining daraja ko‘rsatkichi nol bo‘lishi mumkin ($x_1^2x_3 = x_1^2x_2^0x_3^1$), shuning uchun ko‘rsatkichlar aynan nolli $\mathbf{N}$ dan olinadi.</p>
+        <p>$m$ — $x_1, \ldots, x_m$ o‘zgaruvchilar soni; «noldan farqli» — chunki nolta o‘zgaruvchili polinom shunchaki konstanta, u yerda tartiblaydigan narsa yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493">$\mathbf{N}^m$ to‘plamning elementlari natural koordinatali $m$ o‘lchamli vektorlardir.</summary>
+      <div class="sent-body">
+        <p>$\mathbf{N}^m = \mathbf{N} \times \ldots \times \mathbf{N}$ ($m$ marta) — dekart daraja (<a data-lesson="7.7"></a>), uning elementlari — tartiblangan $(i_1, \ldots, i_m)$ majmualar. Rus matnidagi «sut» so‘zi — «…dir, hisoblanadi» fe’lining eskirgan shakli.</p>
+        <p>Vektorlar nega kerak? Polinomning har bir $ax_1^{i_1} \cdots x_m^{i_m}$ hadi $a$ koeffitsiyent va $(i_1, \ldots, i_m) \in \mathbf{N}^m$ ko‘rsatkichlar vektori bilan beriladi. $m = 3$ dagi misol: $5x_1^2x_3$ had ↔ $(2, 0, 1)$ vektor; $7$ ozod had ↔ $(0, 0, 0)$ vektor. Hadlarni ularning ko‘rsatkichlar vektorlarini taqqoslab taqqoslaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493">Quyidagicha bo‘lsin: $$\boldsymbol{i} = (i_1, \ldots, i_m),\ \boldsymbol{k} = (k_1, \ldots, k_m).$$</summary>
+      <div class="sent-body">
+        <p>Belgilashlar: yarim qalin kursiv $\boldsymbol{i}$, $\boldsymbol{k}$ — $\mathbf{N}^m$ dagi vektorlar, oddiy $i_1$, $k_1$ — ularning koordinatalari (sonlar). Shart quyidagi ta’rif (<a href="#s4">№&nbsp;4</a>–5) uchun ham, 2.1-teorema uchun ham umumiy, shuning uchun rolsiz.</p>
+        <p>Vektorlar ayirmasi koordinatama-koordinata tushuniladi: $\boldsymbol{k} - \boldsymbol{i} = (k_1 - i_1, \ldots, k_m - i_m)$; uning koordinatalari — butun sonlar, manfiy ham bo‘lishi mumkin, shuning uchun $\boldsymbol{k} - \boldsymbol{i}$ endi $\mathbf{N}^m$ da emas, $\mathbf{Z}^m$ da yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="Ta’rif (leksikografik tartiblash)">$\mathbf{N}^m$ to‘plamda leksikografik tartiblashni kiritamiz: ta’rifga ko‘ra, agar $(k_1 - i_1, \ldots, k_m - i_m)$ vektorning birinchi noldan farqli koordinatasi musbat bo‘lsa, $$\text{(1)}\quad (i_1, \ldots, i_m) &lt; (k_1, \ldots, k_m),$$ deb hisoblaymiz.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b></p>
+        <ul>
+          <li><em>leksikografik</em> — «lug‘atdagidek» (yunoncha λεξικόν — lug‘at): so‘zlar birinchi harfi bo‘yicha, teng bo‘lsa — ikkinchi harfi bo‘yicha va hokazo taqqoslanadi;</li>
+          <li>$(k_1 - i_1, \ldots, k_m - i_m)$ — $\boldsymbol{k} - \boldsymbol{i}$ koordinatama-koordinata ayirma;</li>
+          <li><em>birinchi noldan farqli koordinata</em> — chapdan o‘ngga boramiz, nollarni o‘tkazib yuboramiz; birinchi noldan farqli son hal qiladi. Agar u musbat bo‘lsa, vektorlar farq qiladigan birinchi o‘rinda $\boldsymbol{k}$ niki katta: $i_1 = k_1, \ldots, i_{s-1} = k_{s-1}$, $i_s &lt; k_s$;</li>
+          <li>agar noldan farqli koordinatalar umuman bo‘lmasa, $\boldsymbol{i} = \boldsymbol{k}$ bo‘ladi va $\boldsymbol{i} &lt; \boldsymbol{k}$ bajaril<em>maydi</em> — tartib qat’iy.</li>
+        </ul>
+        <p><b>Misollar.</b></p>
+        <ol>
+          <li>Sonlarda ($m = 3$): $(1, 5, 7) &lt; (2, 0, 0)$, chunki $(1, -5, -7)$ ayirma $1 &gt; 0$ dan boshlanadi — birinchi koordinata qolgan hammasidan ustun keladi. $(2, 1, 9) &lt; (2, 3, 0)$: ayirma $(0, 2, -9)$, birinchi noldan farqlisi $2 &gt; 0$. $(2, 3, 0) &lt; (2, 1, 9)$ esa noto‘g‘ri: ayirma $(0, -2, 9)$, birinchi noldan farqlisi $-2$.</li>
+          <li>Hayotdan: «yil, oy, kun» formatidagi sanalar leksikografik taqqoslanadi: $(2025, 12, 31) &lt; (2026, 1, 1)$. Lug‘atdagi so‘zlar ham xuddi shunday tartiblangan: «kitob» &lt; «kiyim» (birinchi farq — uchinchi harf, «t» &lt; «y»).</li>
+          <li>Dasturlashdan: Python da kortejlar aynan shunday taqqoslanadi — <code>(1, 5, 7) &lt; (2, 0, 0)</code> ifoda <code>True</code> beradi, <code>sorted</code> esa kortejlar ro‘yxatini leksikografik saralaydi. sympy da <code>Poly(f).terms(order='lex')</code> polinom hadlarini shu tartibda, eng yuqorisidan eng quyisiga qarab beradi.</li>
+        </ol>
+        <p><b>Kontrmisol</b> (bu tartib nima <em>emas</em>ligi): «koordinatalar yig‘indisi bo‘yicha taqqoslash» (had darajasi bo‘yicha). Yig‘indi bo‘yicha $(1, 5, 7)$ ($13$) $(2, 0, 0)$ dan ($2$) «katta», leksikografik esa — kichik. Yana: «$i_1 \leqslant k_1, \ldots, i_m \leqslant k_m$» koordinatama-koordinata taqqoslash — chiziqli tartib emas: $(1, 0)$ va $(0, 1)$ u bo‘yicha taqqoslanmaydi, leksikografik esa $(0, 1) &lt; (1, 0)$.</p>
+        <div class="env note" data-label="Polinom hadlari uchun">
+          <p>$m = 2$, $x_1 = x$, $x_2 = y$ bo‘lganda $x^2 + xy^5 + y^9 + 1$ polinomning hadlari quyidagicha tartiblangan: $1 &lt; y^9 &lt; xy^5 &lt; x^2$ (vektorlar: $(0,0) &lt; (0,9) &lt; (1,5) &lt; (2,0)$). Avvalo $x_1$ bo‘yicha daraja muhim; $y^9$ had $x$ dan quyi, garchi $y^9$ ning darajasi kattaroq bo‘lsa ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="Ta’rif (quyi, yuqori)">Bunda $\boldsymbol{i}$ vektor $\boldsymbol{k}$ vektordan quyi, $\boldsymbol{k}$ vektor esa $\boldsymbol{i}$ vektordan yuqori deymiz.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> «$\boldsymbol{i}$ vektor $\boldsymbol{k}$ dan quyi» — $\boldsymbol{i} &lt; \boldsymbol{k}$ yozuvning so‘z bilan ifodasi; «$\boldsymbol{k}$ vektor $\boldsymbol{i}$ dan yuqori» — xuddi shuning o‘zi, faqat o‘ngdan chapga o‘qilgani ($\boldsymbol{k} &gt; \boldsymbol{i}$). «Katta/kichik» o‘rniga «yuqori/quyi» so‘zlari sonlarni odatdagi taqqoslash bilan va «kattaroq daraja» bilan adashtirmaslik uchun tanlangan.</p>
+        <p><b>Misollar.</b> $(0, 9)$ vektor $(1, 0)$ dan quyi; $(3, 0, 0)$ vektor $(2, 7, 7)$ dan yuqori; $(1, 1, 1)$ vektor $(1, 1, 0)$ dan yuqori. Hayotdan: turnir jadvalida ochkosi ko‘proq jamoa yuqoriroq qo‘yiladi, teng bo‘lsa — g‘alabasi ko‘prog‘i va hokazo (ko‘rsatkichlar bo‘yicha leksikografik). Kodda: <code>sorted(v, reverse=True)</code> saralashida eng yuqori kortej birinchi turadi.</p>
+        <p><b>Kontrmisol.</b> «$\boldsymbol{i}$ vektor $\boldsymbol{k}$ dan quyi» degani «$\boldsymbol{i}$ ning har bir koordinatasi $\boldsymbol{k}$ ning mos koordinatasidan katta emas» degani emas: $(0, 9)$ vektor $(1, 0)$ dan quyi, garchi $9 &gt; 0$ bo‘lsa ham. Vektor o‘z-o‘zidan quyi ham emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493" data-role="2.1-teorema">2.1-TEOREMA. $\mathbf{N}^m$ <em>to‘plamdagi leksikografik tartiblash</em> <em>qat’iy chiziqli tartib munosabatidir.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Qat’iy chiziqli tartib (<a data-lesson="7.11"></a>) — quyidagi xossalarga ega munosabat:</p>
+        <ul>
+          <li><em>antirefleksiv</em>: $\boldsymbol{i} &lt; \boldsymbol{i}$ hech qachon bo‘lmaydi;</li>
+          <li><em>tranzitiv</em>: $\boldsymbol{i} &lt; \boldsymbol{k}$ va $\boldsymbol{k} &lt; \boldsymbol{l}$ dan $\boldsymbol{i} &lt; \boldsymbol{l}$ kelib chiqadi;</li>
+          <li><em>chiziqli</em> (bog‘langan): istalgan ikkita har xil element taqqoslanadi, $\boldsymbol{i} &lt; \boldsymbol{k}$ yoki $\boldsymbol{k} &lt; \boldsymbol{i}$.</li>
+        </ul>
+        <p>Antirefleksivlik va tranzitivlik bilan birga asimmetriklik ham hosil bo‘ladi: $\boldsymbol{i} &lt; \boldsymbol{k}$ va $\boldsymbol{k} &lt; \boldsymbol{i}$ bir vaqtda mumkin emas. Isbot (<a href="#s7">№&nbsp;7</a>–10) «trixotomiya»ni (uchtadan roppa-rosa bittasi) va tranzitivlikni tekshiradi.</p>
+        <p><b>Misollar.</b> Sonlarda: $\mathbf{N}^2$ ning istalgan vektorlari bitta $(0,0) &lt; (0,1) &lt; (0,2) &lt; \ldots &lt; (1,0) &lt; (1,1) &lt; \ldots &lt; (2,0) &lt; \ldots$ zanjirga tiziladi. Hayotdan: lug‘at — barcha so‘zlar bir chiziqda turadi va istalgan ikkitasi uchun qaysi biri oldin ekani aniq. Dasturlashda: aynan chiziqlilik saralashga imkon beradi — kortejlarni saralash natijasi doimo bir qiymatli.</p>
+        <div class="env note" data-label="Nozik joy">
+          <p>$\mathbf{N}^m$ dagi chiziqli tartib — hali «kesmalari chekli to‘la tartib» emas: $(1, 0)$ dan quyida <em>cheksiz ko‘p</em> $(0, 0), (0, 1), (0, 2), \ldots$ vektorlar yotadi. Shuning uchun 2.6-lemmada zanjirning chekliligini simmetriklikdan foydalanib alohida isbotlashga to‘g‘ri keladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="493–494" data-role="2.1-teoremaning isboti"><span class="sp">Isbot.</span> Leksikografik tartiblash ta’rifidan $\mathbf{N}^m$ ning istalgan ikki $\boldsymbol{i}$, $\boldsymbol{k}$ vektori uchun quyidagi uch shartdan bittasi va faqat bittasi bajarilishi kelib chiqadi: $\boldsymbol{i} &lt; \boldsymbol{k}$, $\boldsymbol{i} = \boldsymbol{k}$, $\boldsymbol{k} &lt; \boldsymbol{i}$.</summary>
+      <div class="sent-body">
+        <p>Nega roppa-rosa bittasi? $\boldsymbol{d} = \boldsymbol{k} - \boldsymbol{i}$ ayirmani qaraymiz.</p>
+        <ul>
+          <li>Agar $\boldsymbol{d}$ ning barcha koordinatalari nol bo‘lsa, $\boldsymbol{i} = \boldsymbol{k}$ bo‘ladi, ikkala qat’iy tengsizlik esa yolg‘on (nolda «birinchi noldan farqli koordinata» yo‘q).</li>
+          <li>Aks holda birinchi noldan farqli $d_s$ koordinata bor. $\boldsymbol{i} - \boldsymbol{k} = -\boldsymbol{d}$ ayirmada birinchi noldan farqli koordinata xuddi shu o‘rinda, qiymati $-d_s$ bo‘ladi. Agar $d_s &gt; 0$ bo‘lsa, $\boldsymbol{i} &lt; \boldsymbol{k}$ bajariladi va $\boldsymbol{k} &lt; \boldsymbol{i}$ bajarilmaydi; agar $d_s &lt; 0$ bo‘lsa — aksincha.</li>
+        </ul>
+        <p>Bundan darhol antirefleksivlik ($\boldsymbol{i} &lt; \boldsymbol{i}$ yolg‘on — $\boldsymbol{d} = \mathbf{0}$ holi) va chiziqlilik ($\boldsymbol{i} \neq \boldsymbol{k}$ bo‘lganda qat’iy tengsizliklardan biri to‘g‘ri) chiqadi. Tranzitivlik qoldi — keyingi jumlalar shu haqda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.1-teoremaning isboti">$\mathbf{N}^m$ to‘plamdagi $&lt;$ munosabat tranzitiv.</summary>
+      <div class="sent-body">
+        <p>Hozir isbotlanadigan narsaning ifodasi: $\boldsymbol{i} &lt; \boldsymbol{k}$ va $\boldsymbol{k} &lt; \boldsymbol{l}$ dan $\boldsymbol{i} &lt; \boldsymbol{l}$ kelib chiqadi. Misol: $(0, 5) &lt; (1, 0)$ va $(1, 0) &lt; (1, 2)$, haqiqatan ham $(0, 5) &lt; (1, 2)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.1-teoremaning isboti">Haqiqatan ham, agar $\boldsymbol{i} &lt; \boldsymbol{k}$ va $\boldsymbol{k} &lt; \boldsymbol{l}$ bo‘lsa, $\boldsymbol{k} - \boldsymbol{i} &gt; \mathbf{0}$, $\boldsymbol{l} - \boldsymbol{k} &gt; \mathbf{0}$ bo‘ladi, bu yerda $\mathbf{0} = (0, \ldots, 0)$.</summary>
+      <div class="sent-body">
+        <p>Yangi yozuv: butun sonli $\boldsymbol{d}$ vektorning birinchi noldan farqli koordinatasi musbat bo‘lsa, $\boldsymbol{d} &gt; \mathbf{0}$ deb yoziladi (bu yerda $\boldsymbol{d}$ — o‘sha vektor). Bunda (1) ta’rif qisqa o‘qiladi: $\boldsymbol{i} &lt; \boldsymbol{k} \iff \boldsymbol{k} - \boldsymbol{i} &gt; \mathbf{0}$. Qat’iy aytganda, $\boldsymbol{k} - \boldsymbol{i}$ vektorlar $\mathbf{Z}^m$ da yotadi va «$&gt; \mathbf{0}$» — butun koordinatalarga kengaytirilgan o‘sha leksikografik taqqoslash; kitob bundan izohsiz foydalanadi.</p>
+        <p>Yarim qalin $\mathbf{0}$ — nol vektor, qavslar ichidagi oddiy $0$ lar — uning koordinatalari-sonlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.1-teoremaning isboti">Bundan $(\boldsymbol{k} - \boldsymbol{i}) + (\boldsymbol{l} - \boldsymbol{k}) &gt; \mathbf{0}$ va $\boldsymbol{l} - \boldsymbol{i} &gt; \mathbf{0}$, ya’ni $\boldsymbol{i} &lt; \boldsymbol{l}$ ekani kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>Asosiy fakt: <em>ikkita «musbat» vektorning yig‘indisi musbat</em>. $\boldsymbol{a} = \boldsymbol{k} - \boldsymbol{i}$ ning birinchi noldan farqli koordinatasi $s$-o‘rinda, $\boldsymbol{b} = \boldsymbol{l} - \boldsymbol{k}$ niki esa $t$-o‘rinda tursin va $r = \min(s, t)$ bo‘lsin. $r$-o‘ringacha ikkala ayirma ham nol, demak, yig‘indi ham. $r$-o‘rinda ikkita son qo‘shiladi, ulardan biri musbat, ikkinchisi musbat yoki nolga teng — yig‘indi musbat. Shunday qilib, $\boldsymbol{a} + \boldsymbol{b} &gt; \mathbf{0}$.</p>
+        <p>$\boldsymbol{a} + \boldsymbol{b} = (\boldsymbol{k} - \boldsymbol{i}) + (\boldsymbol{l} - \boldsymbol{k}) = \boldsymbol{l} - \boldsymbol{i}$ esa — butun sonlarni koordinatama-koordinata qo‘shish. Demak, $\boldsymbol{i} &lt; \boldsymbol{l}$. Misol: $\boldsymbol{a} = (1, -5)$, $\boldsymbol{b} = (0, 2)$, yig‘indi $(1, -3) &gt; \mathbf{0}$. □ — 2.1-teorema isbotining oxiri.</p>
+        <p>Xuddi shu mulohaza foydali xossani isbotlaydi: <em>agar $\boldsymbol{i} &lt; \boldsymbol{k}$ bo‘lsa, istalgan $\boldsymbol{j}$ uchun $\boldsymbol{i} + \boldsymbol{j} &lt; \boldsymbol{k} + \boldsymbol{j}$ bo‘ladi</em> (ayirma o‘zgarmaydi). Ko‘paytmaning yuqori hadi haqidagi 2.3-lemma shunga tayanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.2-natija">2.2-NATIJA. $\mathbf{N}^m$ <em>to‘plamning bo‘sh bo‘lmagan chekli qism to‘plami $M$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Natijaning sharti. $M$ — ko‘rsatkichlar vektorlarining chekli majmuasi; qo‘llanishlarda bu bitta polinom barcha hadlarining ko‘rsatkichlari. «Bo‘sh bo‘lmagan» — chunki nol polinomning hadlari yo‘q va yuqori had haqida gapirib bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.2-natija"><em>U holda</em> $\mathbf{N}^m$ <em>dagi leksikografik tartiblash</em> (<em>tartib</em>) <em>$M$ da qat’iy chiziqli tartibni indutsirlaydi.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> «Indutsirlaydi» — munosabatning qism to‘plamga toraymasi: $\boldsymbol{i}, \boldsymbol{k} \in M$ uchun $\mathbf{N}^m$ da $\boldsymbol{i} &lt; \boldsymbol{k}$ bo‘lsa, $M$ da $\boldsymbol{i} &lt; \boldsymbol{k}$ deb hisoblaymiz. Antirefleksivlik, tranzitivlik va chiziqlilik — «barcha elementlar uchun» deydigan xossalar, shuning uchun ular istalgan qism to‘plamda saqlanadi. Cheklilik va bo‘sh emaslik ko‘proq narsa beradi: chekli chiziqli tartiblangan to‘plamda <em>eng katta</em> element bor — yuqori had ta’rifi shunga tayanadi (<a href="#s18">№&nbsp;18</a>).</p>
+        <p><b>Misollar.</b> $M = \{(0, 2), (1, 0), (1, 1)\}$: tartib $(0, 2) &lt; (1, 0) &lt; (1, 1)$, eng kattasi — $(1, 1)$. Hayotdan: butun lug‘atdan bitta bet so‘zlari ajratib olindi — ular avvalgidek alifbo bo‘yicha tartiblangan. Kodda: Python kortejlar ro‘yxati uchun <code>max(M)</code> leksikografik eng kattasini qaytaradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.2-natijaning isboti"><span class="sp">Isbot.</span> $f$ — $\mathscr{K}[x_1, \ldots, x_m]$ polinomlar halqasining nolmas polinomi va $$\text{(2)}\quad f = \sum_{(i) \in M} a_{(i)}x_1^{i_1} \ldots x_m^{i_m}$$ — uning nol koeffitsiyentlarga ega bo‘lmagan tasviri bo‘lsin, ya’ni $$\text{har bir } (i) \in M \text{ uchun } a_{(i)} \neq 0.$$</summary>
+      <div class="sent-body">
+        <p>Kitob darhol natija nima uchun kerak bo‘lsa, o‘shanga — polinom hadlariga — o‘tadi. $(i)$ — $(i_1, \ldots, i_m)$ majmuaning qisqartmasi; $a_{(i)}$ — $x_1^{i_1} \cdots x_m^{i_m}$ oldidagi koeffitsiyent; $M$ — $f$ hadlarining ko‘rsatkichlar vektorlari to‘plami. Polinomning normal tasviri yagona (1-§, <a data-lesson="7.72"></a>), shuning uchun nol koeffitsiyentlar tashlab yuborilsa, $M$ bir qiymatli aniqlanadi. $f \neq 0$ bo‘lgani uchun $M$ to‘plam bo‘sh emas; yig‘indi chekli bo‘lgani uchun $M$ chekli — natijaning aynan sharti.</p>
+        <p>Misol: $m = 2$ da $f = 3x_1^2 - x_1x_2^4 + 5$: $M = \{(2, 0), (1, 4), (0, 0)\}$, $a_{(2,0)} = 3$, $a_{(1,4)} = -1$, $a_{(0,0)} = 5$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>2.2-natijaning o‘zi ravshan («barcha uchun» xossalari qism to‘plamga meros bo‘lib o‘tadi, qarang: <a href="#s12">№&nbsp;12</a> tahlili); kitobdagi isbot aslida tartibni $M$ vektorlaridan polinom birhadlariga ko‘chiradi — keyin aynan shu kerak bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.2-natijaning isboti">$S$ — $f$ ga ((2) yig‘indiga) kiruvchi birhadlar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$S$ — $a_{(i)}x_1^{i_1} \cdots x_m^{i_m}$ qo‘shiluvchilarning chekli to‘plami. $S$ va $M$ orasida «birhad ↔ uning ko‘rsatkichlar vektori» o‘zaro bir qiymatli mosligi bor: normal tasvirda ko‘rsatkichlar vektori bir xil bo‘lgan ikkita har xil birhad yo‘q (o‘xshash hadlar ixchamlangan). Yuqoridagi misolda $S = \{3x_1^2, -x_1x_2^4, 5\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.2-natijaning isboti">$S$ to‘plamda tartib munosabatini kiritamiz: $$\text{(3)}\quad a_{i_1 \ldots i_m}x_1^{i_1} \ldots x_m^{i_m} &lt; a_{k_1 \ldots k_m}x_1^{k_1} \ldots x_m^{k_m}$$ deb shunda va faqat shunda hisoblaymiz, qachonki $(i_1, \ldots, i_m) &lt; (k_1, \ldots, k_m)$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Birhadlar ko‘rsatkichlar vektorlari bo‘yicha taqqoslanadi, koeffitsiyentlar rol o‘ynamaydi: $-1000x_1 &gt; x_2^{50}$, chunki $(1, 0) &gt; (0, 50)$. Bu tartibni $S \to M$ biyeksiya orqali ko‘chirishdir: ko‘rsatkichlar vektori yuqoriroq bo‘lgan birhad «yuqoriroq». Bu yerdagi $a_{i_1 \ldots i_m}$ — (2) dagi $a_{(i)}$ koeffitsiyentning o‘zi, faqat indekslari yoyib yozilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.2-natijaning isboti">Haqiqatan ham, bu binar munosabat tranzitiv, antirefleksiv va, bundan tashqari, chiziqli.</summary>
+      <div class="sent-body">
+        <p>Har bir xossa vektorlardan (2.1-teorema) ko‘chadi: tranzitivlik va antirefleksivlik — so‘zma-so‘z; chiziqlilik — chunki $S$ dagi har xil birhadlarning ko‘rsatkichlar vektorlari har xil, har xil vektorlar esa taqqoslanadi. Bu yerda «Haqiqatan ham» so‘zi «bu nega tartib ekani mana bunday» degani.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.2-natijaning isboti">Demak, $S$ dagi leksikografik tartib munosabati ham qat’iy chiziqli tartibdir. □</summary>
+      <div class="sent-body">
+        <p>Xulosa: $\langle S, &lt;\rangle$ — chekli qat’iy chiziqli tartiblangan to‘plam. Unda eng katta element bor: birhadlarni juft-jufti bilan taqqoslab, chekli sondagi qadamda hammasidan yuqorisini topamiz. Hozir unga nom beriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="Ta’rif (polinomning yuqori hadi)">TA’RIF. $\langle S, &lt;\rangle$ tartiblangan to‘plamning eng katta elementi <em>$f$ polinomning yuqori hadi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b></p>
+        <ul>
+          <li><em>eng katta element</em> — $f$ ning qolgan barcha birhadlaridan yuqorisi (mavjud va yagona: to‘plam chekli, tartib chiziqli);</li>
+          <li><em>yuqori had</em> (leksikografik tartibdagi leading term) — koeffitsiyenti bilan birga birhad, masalan, $-x_1x_2^4$, faqat $x_1x_2^4$ emas;</li>
+          <li>ta’rif <em>nolmas</em> $f$ polinomga tegishli; nolning yuqori hadi yo‘q.</li>
+        </ul>
+        <p><b>Misollar.</b></p>
+        <ol>
+          <li>Sonlarda: $f = x_1x_2^4 + 3x_1^2 + 5$: vektorlar $(1, 4)$, $(2, 0)$, $(0, 0)$; eng kattasi $(2, 0)$, yuqori had $3x_1^2$. $g = x_2^3x_3 + x_1x_3^5$ uchun ($m = 3$) yuqori had $x_1x_3^5$ — $x_2^3x_3$ ning birinchi koordinatasi $0$.</li>
+          <li>Hayotdan: unvonlar iyerarxiyasidagi «katta» — avval unvon taqqoslanadi, teng bo‘lsa — xizmat yili: birinchi belgi bo‘yicha birinchi bo‘lgan kishi eng yuqori, boshqalarda ikkinchi belgi qanchalik katta bo‘lmasin.</li>
+          <li>Dasturlashdan: sympy da <code>Poly(x1*x2**4 + 3*x1**2 + 5, x1, x2).terms(order='lex')[0]</code> yuqori hadni «ko‘rsatkichlar vektori, koeffitsiyent» jufti ko‘rinishida qaytaradi: $((2, 0), 3)$; ko‘p o‘zgaruvchili ko‘phadlarni bo‘lish algoritmlari va Gryobner bazislari doim aynan yuqori hadni ajratib oladi.</li>
+        </ol>
+        <p><b>Kontrmisol.</b> Yuqori had — eng katta darajali had bo‘lishi shart emas: $x_1 + x_2^{10}$ ning yuqori hadi $x_2^{10}$ (darajasi $10$) emas, $x_1$ (darajasi $1$). Yuqori had o‘zgaruvchilarning raqamlanishiga ham bog‘liq: $x_1 \leftrightarrow x_2$ deb qayta nomlansa, boshqa had yuqori bo‘ladi.</p>
+        <div class="env note" data-label="m = 1 bo‘lganda">
+          <p>Bir o‘zgaruvchili polinom uchun leksikografik tartib — ko‘rsatkichlarni odatdagi taqqoslash, yuqori had esa — $a_nx^n$ bosh had (<a data-lesson="7.68"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="Ta’rif (quyi)">Agar (3) tengsizlik bajarilsa, $a_{i_1 \ldots i_m}x_1^{i_1} \ldots x_m^{i_m}$ had $a_{k_1 \ldots k_m}x_1^{k_1} \ldots x_m^{k_m}$ haddan quyi deyiladi.</summary>
+      <div class="sent-body">
+        <p>(3) tengsizlikning so‘z bilan ifodasi, vektorlardagi «quyi/yuqori» kabi (<a href="#s5">№&nbsp;5</a>). Muhimi, faqat bitta polinomning hadlarinigina emas, istalgan birhadlarni shunday taqqoslash mumkin: $x_1x_2^7$ birhad $2x_1^2$ dan quyi, $5x_2$ birhad $x_1$ dan quyi. Hayotdan misol — $1.10.3$ va $1.9.8$ versiya raqamlarini qismma-qism taqqoslash: $(1, 10, 3)$ vektor $(1, 9, 8)$ dan yuqori, garchi «satr sifatida» aksincha bo‘lsa ham.</p>
+        <p><b>Kontrmisol.</b> Ko‘rsatkichlar vektori bir xil birhadlar ($2x_1x_2$ va $-7x_1x_2$) bir-biridan quyi ham, yuqori ham emas — koeffitsiyentlar taqqoslashda qatnashmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494">Yuqori had, ravshanki, $f$ polinomning boshqa istalgan birhadidan yuqori.</summary>
+      <div class="sent-body">
+        <p>«Eng katta» so‘zining «yuqori/quyi» tiliga tarjimasi: chiziqli tartiblangan to‘plamning eng katta elementi uning boshqa istalgan elementidan katta. Misol: $f = 3x_1^2 - x_1x_2^4 + 5$ ning $3x_1^2$ yuqori hadi $-x_1x_2^4$ dan ham, $5$ dan ham yuqori.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="lemma-product">
+  <h2>Ikki polinom ko‘paytmasining yuqori hadi haqidagi lemma</h2>
+  <div class="reader">
+    <p class="reader-h">Ikki polinom ko‘paytmasining yuqori hadi haqidagi lemma.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494">Simmetrik polinomlarning xossalarini o‘rganishda quyidagi lemma zarur bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>O‘tish. 2.3-lemma — paragrafning bosh quroli: u qavslarni ochmasdan ko‘paytmaning yuqori hadini topishga imkon beradi. 2.5-lemmada u yordamida $a\sigma_1^{k_1 - k_2}\sigma_2^{k_2 - k_3} \cdots \sigma_m^{k_m}$ ning yuqori hadi topiladi, busiz esa asosiy teorema algoritmi yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.3-lemma">2.3-LEMMA. <em>$\mathscr{K}[x_1, \ldots, x_m]$ — $\mathscr{K}$ butunlik sohasi ustidagi $x_1, \ldots, x_m$ o‘zgaruvchili polinomlar halqasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Lemmaning sharti. Butunlik sohasi (<a data-lesson="7.16"></a>) — nolning bo‘luvchilari bo‘lmagan, birlik elementli kommutativ halqa: $ab = 0 \Rightarrow a = 0$ yoki $b = 0$. Bu shart roppa-rosa bir joyda kerak bo‘ladi — ko‘paytma yuqori hadining $ab$ koeffitsiyenti nolga aylanmasligi kerak (<a href="#s26">№&nbsp;26</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494" data-role="2.3-lemma">$\mathscr{K}[x_1, \ldots, x_m]$ <em>halqaning ikki nolmas polinomi ko‘paytmasining yuqori hadi</em> <em>ko‘paytuvchilar yuqori hadlarining ko‘paytmasiga teng.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Agar $ax^{\boldsymbol{i}}$ — $f$ ning yuqori hadi, $bx^{\boldsymbol{k}}$ — $g$ ning yuqori hadi bo‘lsa (bu yerda $x^{\boldsymbol{i}}$ — $x_1^{i_1} \cdots x_m^{i_m}$ ning qisqa yozuvi), $fg$ ning yuqori hadi $ab\,x^{\boldsymbol{i} + \boldsymbol{k}}$ ga teng: koeffitsiyentlar ko‘paytiriladi, ko‘rsatkichlar vektorlari qo‘shiladi.</p>
+        <p><b>Misollar.</b></p>
+        <ol>
+          <li>Sonlarda: $f = x_1 + x_2$ (yuqori hadi $x_1$), $g = x_1x_2 + x_1x_3 + x_2x_3$ (yuqori hadi $x_1x_2$). Lemma: $fg$ ning yuqori hadi $x_1^2x_2$ ga teng. Qavslarni ochib tekshirish: $fg = x_1^2x_2 + x_1^2x_3 + x_1x_2^2 + 2x_1x_2x_3 + x_2^2x_3$ va eng katta vektor haqiqatan ham $(2, 1, 0)$.</li>
+          <li>Hayotdan: «ikki bosqich yig‘indisi bo‘yicha» leksikografik hisobli turnirda umumiy hisob yetakchisi bosqich yetakchilarini qo‘shish bilan hosil bo‘ladi — uni faqat ikkala bosqichda ham undan yomon bo‘lmagan ishtirokchi yenga oladi.</li>
+          <li>Dasturlashdan: Gryobner bazislarida (sympy dagi <code>groebner</code>) $\mathrm{LT}(fg) = \mathrm{LT}(f)\,\mathrm{LT}(g)$ doimo ishlatiladi — ayirishda qaysi hadlar qisqarishi shunday baholanadi.</li>
+        </ol>
+        <p><b>Kontrmisol (butunlik sohasisiz).</b> $\mathbf{Z}_6[x_1, x_2]$ da: $f = 2x_1 + 1$, $g = 3x_1 + x_2$. Yuqori hadlar ko‘paytmasi $6x_1^2 = 0$ va $fg = 6x_1^2 + 2x_1x_2 + 3x_1 + x_2 = 2x_1x_2 + 3x_1 + x_2$ — yuqori had $0$ emas, $2x_1x_2$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Rus matnidagi «chlenov» so‘zida «e» harfi to‘liq bosilmagan: uning halqachasi yopilmagan va harf «ε» ga o‘xshaydi; rus tilidagi iqtibosda — to‘g‘ri «e» harfi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="494–495" data-role="2.3-lemmaning isboti"><span class="sp">Isbot.</span> $f$ va $g$ — qaralayotgan halqaning nolmas polinomlari, $ax_1^{i_1} \ldots x_m^{i_m}$ va $bx_1^{k_1} \ldots x_m^{k_m}$ — mos ravishda $f$ va $g$ polinomlarning yuqori hadlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar: $\boldsymbol{i} = (i_1, \ldots, i_m)$ va $\boldsymbol{k} = (k_1, \ldots, k_m)$ — yuqori hadlarning ko‘rsatkichlar vektorlari, $a \neq 0$, $b \neq 0$ (normal tasvirda nol koeffitsiyentlar yo‘q).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ikkinchi birhaddagi $x_1^{k_1}$ ning $1$ indeksi to‘liq bosilmagan: birning bayroqchasi ajralib qolgan va chiziqcha ustidagi nuqtaga o‘xshaydi, shuning uchun indeks «i» ga o‘xshab ketgan. Ma’nosi va birinchi birhad bo‘yicha — $x_1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="2.3-lemmaning isboti">$fg$ polinomning yuqori hadi quyidagi birhad ekanini isbotlash kerak: $$\text{(I)}\quad abx_1^{i_1 + k_1} \ldots x_m^{i_m + k_m}.$$</summary>
+      <div class="sent-body">
+        <p>Maqsad. (I) — rim biri; bu aynan shu birhadning raqami, quyidagi (1) bilan adashtirmang. $x_1^{i_1}x_1^{k_1} = x_1^{i_1 + k_1}$ — o‘zgaruvchilar kommutativ, ko‘rsatkichlar qo‘shiladi; (I) ning ko‘rsatkichlar vektori $\boldsymbol{i} + \boldsymbol{k}$ ga teng.</p>
+        <p>Reja: (a) (I) birhad $fg$ da haqiqatan ham noldan farqli koeffitsiyent bilan qatnashadi; (b) qavslarni ochishda hosil bo‘ladigan qolgan barcha birhadlar undan quyi. Shunda o‘xshash hadlarni ixchamlashda (I) ni hech narsa qisqartirmaydi va undan yuqorida hech narsa paydo bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="2.3-lemmaning isboti">$ab \neq 0$ ekanini qayd etamiz, chunki $\mathscr{K}$ — butunlik sohasi.</summary>
+      <div class="sent-body">
+        <p>Lemma sharti kerak bo‘ladigan yagona joy: $a \neq 0$, $b \neq 0$, nolning bo‘luvchilari yo‘q, demak, $ab \neq 0$ va (I) — haqiqiy nolmas birhad. <a href="#s23">№&nbsp;23</a> tahlilidagi $\mathbf{Z}_6$ dagi kontrmisolga qarang.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="2.3-lemmaning isboti">Quyidagilar $$\text{(1)}\quad cx_1^{j_1} \ldots x_m^{j_m} \text{ va } dx_1^{s_1} \ldots x_m^{s_m}$$ — mos ravishda $f$ va $g$ polinomlarning normal tasvirlaridagi istalgan nolmas qo‘shiluvchilar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$fg$ ni ochishda $f$ ning har bir qo‘shiluvchisini $g$ ning har bir qo‘shiluvchisiga ko‘paytiramiz. Tipik juft — (1); uning ko‘paytmasi $cd\,x_1^{j_1 + s_1} \cdots x_m^{j_m + s_m}$, ko‘rsatkichlar vektori $\boldsymbol{j} + \boldsymbol{s}$. Yuqori hadlar — xususiy hol: $c = a$, $\boldsymbol{j} = \boldsymbol{i}$ va $d = b$, $\boldsymbol{s} = \boldsymbol{k}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="2.3-lemmaning isboti">U holda quyidagi tengsizliklar bajariladi: $$\text{(2)}\quad (j_1, \ldots, j_m) \leqslant (i_1, \ldots, i_m)$$ $$\text{(3)}\quad (s_1, \ldots, s_m) \leqslant (k_1, \ldots, k_m).$$</summary>
+      <div class="sent-body">
+        <p>Chunki $ax^{\boldsymbol{i}}$ — $f$ ning eng katta hadi: $f$ ning istalgan hadi undan quyi yoki u bilan ustma-ust tushadi. $\leqslant$ belgisi — «$&lt;$ yoki $=$». (2) dagi tenglik — aynan $cx^{\boldsymbol{j}}$ ning o‘zi yuqori had bo‘lgan hol.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="2.3-lemmaning isboti">Bizga shu tengsizliklardan kamida bittasi qat’iy bo‘lsa, quyidagi bajarilishini ko‘rsatish yetarli: $$\text{(4)}\quad cdx_1^{j_1 + s_1} \ldots x_m^{j_m + s_m} &lt; abx_1^{i_1 + k_1} \ldots x_m^{i_m + k_m}.$$</summary>
+      <div class="sent-body">
+        <p>Nega yetarli? Agar ikkala tengsizlik ham tenglik bo‘lsa, (1) juft — yuqori hadlar jufti va u (I) birhadning o‘zini beradi. Boshqa istalgan juft, (4) ga ko‘ra, (I) dan qat’iy quyi birhad beradi. Demak, o‘xshash hadlarni ixchamlashda (I) ga hech narsa qo‘shilmaydi: uning $fg$ dagi koeffitsiyenti $ab \neq 0$ bo‘lib qoladi, $fg$ ning boshqa barcha hadlari esa quyida bo‘ladi. «(I) — yuqori had» degani shu.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="2.3-lemmaning isboti">Haqiqatan ham, agar (2) va (3) tengsizliklardan kamida bittasi qat’iy bo‘lsa, $$\text{(5)}\quad (i_1 - j_1, \ldots, i_m - j_m) &gt; \mathbf{0} \quad \text{yoki} \quad (k_1 - s_1, \ldots, k_m - s_m) &gt; \mathbf{0}$$ bo‘ladi va (2), (3), (5) ga ko‘ra $$\text{(6)}\quad (i_1 + k_1, \ldots, i_m + k_m) - (j_1 + s_1, \ldots, j_m + s_m) &gt; \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>(5) — qat’iy tengsizlikning ayirma orqali yozuvi (<a href="#s9">№&nbsp;9</a> dagidek). (6): (6) dagi ayirma $(\boldsymbol{i} - \boldsymbol{j}) + (\boldsymbol{k} - \boldsymbol{s})$ ga teng. (2), (3) ga ko‘ra ikkala qo‘shiluvchi $\geqslant \mathbf{0}$, (5) ga ko‘ra kamida bittasi $&gt; \mathbf{0}$. $&gt; \mathbf{0}$ vektor bilan $\geqslant \mathbf{0}$ vektorning yig‘indisi musbat — <a href="#s10">№&nbsp;10</a> dagi o‘sha «birinchi noldan farqli koordinata» mulohazasi (agar vektorlardan biri nol bo‘lsa, yig‘indi ikkinchisiga teng).</p>
+        <p>Misol: $\boldsymbol{i} - \boldsymbol{j} = (0, 2)$, $\boldsymbol{k} - \boldsymbol{s} = (0, 0)$, yig‘indi $(0, 2) &gt; \mathbf{0}$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(5) dagi $k_1$ ning $1$ indeksi to‘liq bosilmagan (harf ikkiga ajralgan), ma’nosi bo‘yicha — $k_1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="2.3-lemmaning isboti">(6) dan (4) kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(6) $\boldsymbol{j} + \boldsymbol{s}$ vektor $\boldsymbol{i} + \boldsymbol{k}$ vektordan quyi ekanini aytadi, bu esa <a href="#s15">№&nbsp;15</a> dagi (3) ta’rifga ko‘ra aynan $cd\,x^{\boldsymbol{j} + \boldsymbol{s}}$ birhad $ab\,x^{\boldsymbol{i} + \boldsymbol{k}}$ birhaddan quyi ekanini bildiradi. $cd$ koeffitsiyent nol ham bo‘lishi mumkin — unda bu qo‘shiluvchi shunchaki yo‘q, bu xalaqit bermaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="2.3-lemmaning isboti">(4) tengsizlik $f$ va $g$ polinomlarning normal tasvirlaridagi, kamida bittasi mos polinomning yuqori hadi bo‘lmagan istalgan nolmas (1) qo‘shiluvchilar uchun bajariladi.</summary>
+      <div class="sent-body">
+        <p>Isbotlanganning boshqacha ifodasi: «(2), (3) tengsizliklardan kamida bittasi qat’iy» ⇔ «(1) juft ko‘paytuvchilaridan kamida bittasi yuqori had emas». Bu yerdagi (1) havolasi — arab biri, qo‘shiluvchilar jufti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="2.3-lemmaning isboti">Shu asosda (I) birhad $fg$ ko‘paytmaning yuqori hadi degan xulosaga kelamiz. □</summary>
+      <div class="sent-body">
+        <p><a href="#s25">№&nbsp;25</a> dagi reja bo‘yicha xulosa: (I) $fg$ ga $ab \neq 0$ koeffitsiyent bilan kiradi, qolgan hammasi esa quyida. □ — 2.3-lemma isbotining oxiri.</p>
+        <p>Induksiya bilan lemma istalgan sondagi ko‘paytuvchilarga kengaytiriladi: $f_1f_2 \cdots f_r$ ning yuqori hadi yuqori hadlar ko‘paytmasiga teng. Xususan, $f^r$ ning yuqori hadi — $f$ yuqori hadining $r$-darajasi. <a href="#s57">№&nbsp;57</a> da lemma shunday qo‘llanadi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="symmetric">
+  <h2>Simmetrik polinomlar</h2>
+  <div class="reader">
+    <p class="reader-h">Simmetrik polinomlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495">$\mathscr{K}[x_1, \ldots, x_m]$ — $\mathscr{K}$ kommutativ halqa ustidagi $x_1, \ldots, x_m$ o‘zgaruvchili polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning sharti: bu yerda kommutativ halqa yetarli, butunlik sohasi kerak emas — simmetriklik ta’rifi bunga bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495">$S_m$ — $m$-darajali o‘rniga qo‘yishlar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$m$-darajali o‘rniga qo‘yish (<a data-lesson="7.31"></a>) — $\tau\colon \{1, \ldots, m\} \to \{1, \ldots, m\}$ biyeksiya; ular jami $m!$ ta. $m = 3$ da ular oltita, masalan $\tau = \begin{pmatrix} 1 &amp; 2 &amp; 3 \\ 2 &amp; 3 &amp; 1 \end{pmatrix}$, ya’ni $\tau(1) = 2$, $\tau(2) = 3$, $\tau(3) = 1$. Shart ochiq «TA’RIF.» dan oldin turibdi, shuning uchun rolsiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="Ta’rif (simmetrik polinom)">TA’RIF. $\mathscr{K}[x_1, \ldots, x_m]$ dan olingan $f$ polinom <em>$x_1, \ldots, x_m$ ning simmetrik polinomi</em> deb ataladi, agar istalgan $\tau \in S_m$ o‘rniga qo‘yish uchun quyidagi tenglik bajarilsa: $$f(x_1, \ldots, x_m) = f(x_{\tau(1)}, \ldots, x_{\tau(m)}).$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b></p>
+        <ul>
+          <li>$f(x_{\tau(1)}, \ldots, x_{\tau(m)})$ — $f$ da $x_1$ o‘rniga $x_{\tau(1)}$, $x_2$ o‘rniga $x_{\tau(2)}$ va hokazo o‘zgaruvchini (bir vaqtda!) qo‘yish natijasi, ya’ni o‘zgaruvchilarning o‘rin almashtirilishi;</li>
+          <li><em>tenglik</em> — polinomlar tengligi, ya’ni qandaydir nuqtalardagi qiymatlarningina emas, normal tasvirlarning ustma-ust tushishi;</li>
+          <li><em>istalgan</em> $\tau \in S_m$ uchun — barcha $m!$ ta o‘rin almashtirish uchun. Qo‘shni o‘zgaruvchilarning $x_i \leftrightarrow x_{i+1}$ transpozitsiyalarini tekshirish yetarli: ular barcha o‘rniga qo‘yishlarni yasaydi (<a data-lesson="7.31"></a>).</li>
+        </ul>
+        <p><b>Misollar.</b></p>
+        <ol>
+          <li>Sonlarda: $x_1^2 + x_2^2 + x_3^2$, $x_1x_2x_3$, $x_1^2x_2 + x_1^2x_3 + x_2^2x_1 + x_2^2x_3 + x_3^2x_1 + x_3^2x_2$ — simmetrik. Qiymat argumentlar tartibiga bog‘liq emas: $f(1, 2, 3) = f(3, 1, 2)$.</li>
+          <li>Hayotdan: tushlik uchun umumiy hisob, mehmonlar «yig‘indisi» va «soni» ular dasturxon atrofida qanday tartibda o‘tirganiga bog‘liq emas; sinfning o‘rtacha bahosi jurnaldagi familiyalar tartibiga bog‘liq emas.</li>
+          <li>Mashinaviy o‘qitishdan: Deep Sets va graf neyron tarmoqlaridagi yig‘indi yoki o‘rtacha bo‘yicha puling kirishlarning o‘rin almashtirilishiga invariant funksiya beradi; bir xil zarralar sistemasining energiyasi ularning koordinatalari bo‘yicha simmetrik.</li>
+        </ol>
+        <p><b>Kontrmisollar.</b> $x_1 - x_2$: o‘rin almashtirish $x_2 - x_1 \neq x_1 - x_2$ beradi (agar $\mathscr{K}$ da $2 \neq 0$ bo‘lsa). $m = 2$ bo‘lgandagi $x_1^2x_2$: $x_1 \leftrightarrow x_2$ dan keyin $x_2^2x_1$ ni — boshqa polinomni — hosil qilamiz. $x_1x_2 + x_3$ — $x_1 \leftrightarrow x_2$ da o‘zgarmaydi, lekin $x_1 \leftrightarrow x_3$ da o‘zgaradi: «o‘zgaruvchilarning bir qismi bo‘yicha simmetriklik» hisobga o‘tmaydi.</p>
+        <div class="env warn" data-label="Qiymatlarning ustma-ust tushishi ≠ polinomlar tengligi">
+          <p>$\mathbf{Z}_2$ ustida $x_1^2x_2 + x_1x_2^2$ polinom barcha nuqtalarda $0$ qiymatni qabul qiladi, lekin bu nolmas polinom; simmetriklik koeffitsiyentlar bo‘yicha tekshiriladi. (Bu yerda u baribir simmetrik.)</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="495" data-role="Misol"><span class="sp">Misol.</span> $x_1^2 + \ldots + x_m^2 + x_1 + x_2 + \ldots + x_m$ polinom $x_1, \ldots, x_m$ elementlarning istalgan o‘rniga qo‘yishida o‘ziga o‘tadi.</summary>
+      <div class="sent-body">
+        <p>$\tau$ o‘rniga qo‘yish $x_1^2 + \ldots + x_m^2$ yig‘indining qo‘shiluvchilarini o‘zaro almashtiradi (har bir $x_j^2$ qo‘shiluvchi $x_{\tau(j)}^2$ ga o‘tadi va $\tau$ — biyeksiya bo‘lgani uchun xuddi shu qo‘shiluvchilar boshqa tartibda hosil bo‘ladi), $x_1 + \ldots + x_m$ qo‘shiluvchilarini ham xuddi shunday. Qo‘shiluvchilar o‘rnini almashtirishdan yig‘indi o‘zgarmaydi (qo‘shishning kommutativligi). Asosiy teoremaga ko‘ra u $\sigma$ lar orqali ifodalanadi: $\sigma_1^2 - 2\sigma_2 + \sigma_1$ (qarang: <a href="#s88">№&nbsp;88</a>).</p>
+        <p>Yana: $m = 2$ bo‘lganda $x_1^2 + x_1$ endi simmetrik emas: unda $x_2^2 + x_2$ «sherigi» yetishmaydi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Jumla oxiridagi $x_1, \ldots, x_m$ yozuvi satr ko‘chirilgan joyda ajralgan, ko‘p nuqta satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496" data-role="Ta’rif (elementar simmetrik polinomlar)">TA’RIF. $x_1, \ldots, x_m$ <em>ning elementar simmetrik polinomlari</em> deb quyidagi polinomlarga aytiladi: $$\begin{array}{l} \sigma_1 = x_1 + x_2 + \ldots + x_m; \\ \sigma_2 = x_1x_2 + x_1x_3 + \ldots + x_{m-1}x_m; \\ \ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp \\ \sigma_m = x_1x_2 \ldots x_m. \end{array}$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> $\sigma_k$ — raqamlari o‘suvchi $k$ ta <em>har xil</em> o‘zgaruvchining barcha ko‘paytmalari yig‘indisi: $\sigma_k = \sum_{1 \leqslant j_1 &lt; j_2 &lt; \ldots &lt; j_k \leqslant m} x_{j_1}x_{j_2} \cdots x_{j_k}$. $\sigma_k$ da roppa-rosa $\binom{m}{k}$ ta qo‘shiluvchi bor, hammasining koeffitsiyenti $1$. $\sigma$ — yunoncha «sigma», «summa» so‘zidan. Nuqtalar satri (kitobdagidek 17 ta nuqta) $\sigma_3, \ldots, \sigma_{m-1}$ o‘rnida turibdi.</p>
+        <p><b>Misollar.</b></p>
+        <ol>
+          <li>Sonlarda, $m = 3$: $\sigma_1 = x_1 + x_2 + x_3$, $\sigma_2 = x_1x_2 + x_1x_3 + x_2x_3$, $\sigma_3 = x_1x_2x_3$. $x = (1, 2, 3)$ bo‘lganda: $\sigma_1 = 6$, $\sigma_2 = 11$, $\sigma_3 = 6$ — va $(z - 1)(z - 2)(z - 3) = z^3 - 6z^2 + 11z - 6$.</li>
+          <li>Hayotdan: $\sigma_2$ — «qo‘l berib ko‘rishishlar» soni: agar $m$ kishining har biri $x_j$ ta sovg‘a keltirsa va har ikkisi hammasini almashsa, $\sum x_ix_j$ hosil bo‘ladi; $\sigma_k(1, \ldots, 1) = \binom{m}{k}$ — $k$ kishilik komissiyani tanlash usullari soni.</li>
+          <li>Chiziqli algebra va ML dan: $A$ matritsa xarakteristik polinomining koeffitsiyentlari — ishora aniqligida uning xos qiymatlarining $\sigma_k$ lari: $\operatorname{tr}A = \sigma_1$, $\det A = \sigma_n$. <code>numpy.poly([1, 2, 3])</code> natijasi — <code>[1, -6, 11, -6]</code>.</li>
+        </ol>
+        <p><b>Kontrmisollar.</b> $x_1^2 + x_2^2 + x_3^2$ — simmetrik, lekin elementar emas (kvadratlar bor). $x_1x_2 + x_2x_3$ — $\sigma_2$ ga o‘xshasa ham, simmetrik emas ($x_1x_3$ yo‘q). $x_1x_2 + x_1x_3 + x_2x_3 + x_1x_2x_3$ — simmetrik, lekin bu bitta $\sigma_k$ emas, $\sigma_2 + \sigma_3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496">Ular $\varphi = (z - x_1)(z - x_2) \ldots (z - x_m)$ polinomni qarashda tabiiy ravishda paydo bo‘ladi; bu polinom quyidagi polinomga teng: $$z^m - (x_1 + x_2 + \ldots + x_m)z^{m-1} + (x_1x_2 + \ldots + x_{m-1}x_m)z^{m-2} + \ldots + (-1)^m x_1 \ldots x_m.$$</summary>
+      <div class="sent-body">
+        <p>Nega shunday: $m$ ta qavs ko‘paytmasini ochganda har biridan yo $z$, yo $-x_j$ olamiz. Agar $k$ ta qavsdan $-x_{j_1}, \ldots, -x_{j_k}$, qolganlaridan $z$ olingan bo‘lsa, $(-1)^k x_{j_1} \cdots x_{j_k} z^{m-k}$ hosil bo‘ladi. $k$ ta qavsni tanlashning barcha usullari bo‘yicha yig‘indi — $(-1)^k\sigma_kz^{m-k}$.</p>
+        <p>Misol ($m = 2$): $(z - x_1)(z - x_2) = z^2 - (x_1 + x_2)z + x_1x_2$. $z$ o‘zgaruvchi — yana bitta, yangi: $\varphi \in \mathscr{K}[x_1, \ldots, x_m, z]$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula ikkinchi satrga ko‘chirilgan va $+$ belgisi ko‘chirish joyida takrorlangan; iqtibosda formula bitta satrda berilgan, belgi — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496">Shunday qilib, $\varphi = z^m - \sigma_1z^{m-1} + \sigma_2z^{m-2} - \ldots + (-1)^m \sigma_m$.</summary>
+      <div class="sent-body">
+        <p>Ildizlar va koeffitsiyentlarning umumiy ko‘rinishdagi bog‘lanishi aynan shu: ildizlarning elementar simmetrik polinomlari — polinomning $-, +, -, \ldots$ ishorali koeffitsiyentlari. $x_j$ o‘rniga $c_j$ sonlarni qo‘yib, Viyet formulalarini hosil qilamiz (<a href="#s91">№&nbsp;91</a>). Misol: $(z - 1)(z - 2)(z - 3) = z^3 - 6z^2 + 11z - 6$, bu yerda $6, 11, 6$ — $(1, 2, 3)$ dagi $\sigma_1, \sigma_2, \sigma_3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496">$\mathscr{K}[x_1, \ldots, x_m]$ halqaning barcha simmetrik polinomlari to‘plami bu halqaning qism halqasi ekanini tekshirish oson; uni $S\mathscr{K}[x_1, \ldots, x_m]$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Tekshirish. O‘zgaruvchilarni $\tau^*\colon f(x_1, \ldots, x_m) \mapsto f(x_{\tau(1)}, \ldots, x_{\tau(m)})$ almashtirish — polinomlar halqasining endomorfizmi: $\tau^*(f + g) = \tau^*f + \tau^*g$, $\tau^*(fg) = \tau^*f \cdot \tau^*g$, $\tau^*(-f) = -\tau^*f$, $\tau^*(1) = 1$ (polinomga qiymatlarni qo‘yish amallarni saqlaydi, 1-§). Agar $\tau^*f = f$ va $\tau^*g = g$ bo‘lsa, $\tau^*(f \pm g) = f \pm g$ va $\tau^*(fg) = fg$ bo‘ladi; konstantalar (jumladan $0$ va $1$) simmetrik. Demak, simmetrik polinomlar $+$, $-$, $\cdot$ ga nisbatan yopiq va $1$ ni o‘z ichiga oladi — bu qism halqa (<a data-lesson="7.16"></a>). Bu, shuningdek, 3-mashq.</p>
+        <p>$S\mathscr{K}[x_1, \ldots, x_m]$ — kitobning belgisi: $S$ harfi «simmetrik» so‘zidan. Misol: $(x_1 + x_2)(x_1x_2) = x_1^2x_2 + x_1x_2^2$ — yana simmetrik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496">Boshqa tomondan, $x_1, \ldots, x_m$ ning elementar simmetrik polinomlari $\mathscr{K}[x_1, \ldots, x_m]$ ning biror qism halqasini yasaydi; uni $\mathscr{K}[\sigma_1, \ldots, \sigma_m]$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{K}$ va $\sigma_1, \ldots, \sigma_m$ elementlar yasagan qism halqa (1-§ dagidek, <a data-lesson="7.72"></a>) — ularni o‘z ichiga olgan eng kichik qism halqa; uning elementlari — barcha $g(\sigma_1, \ldots, \sigma_m)$ ifodalar, bu yerda $g$ — koeffitsiyentlari $\mathscr{K}$ dan olingan polinom. Misol: $3\sigma_1^2\sigma_3 - \sigma_2 + 5$. $\mathscr{K}[\sigma_1, \ldots, \sigma_m]$ belgilash — polinomlar halqasinikidek, lekin $\sigma_1, \ldots, \sigma_m$ ning algebraik erkli ekani oldindan da’vo qilinmaydi (bu to‘g‘ri, ammo kitobda isbotlanmaydi).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Rus matnidagi «ot $x_1, \ldots, x_m$» yozuvi satr ko‘chirilgan joyda ajralgan, ko‘p nuqta satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496">Quyidagini ko‘rish oson: $$\mathscr{K}[\sigma_1, \ldots, \sigma_m] \mathrel{-\!\!\!\prec} S\mathscr{K}[x_1, \ldots, x_m].$$</summary>
+      <div class="sent-body">
+        <p>$\mathrel{-\!\!\!\prec}$ belgisi — «qism halqasi bo‘ladi» (<a data-lesson="7.14"></a>). Nega: barcha $\sigma_k$ lar simmetrik, konstantalar simmetrik, $S\mathscr{K}[x_1, \ldots, x_m]$ esa — qism halqa (<a href="#s41">№&nbsp;41</a>); $\mathscr{K}$ va $\sigma_k$ larni o‘z ichiga olgan eng kichik qism halqa ularni o‘z ichiga olgan istalgan qism halqada yotadi. Boshqacha aytganda: simmetrik polinomlarning istalgan polinomi simmetrik. Misol: $m = 3$ bo‘lganda $\sigma_1^2 - 2\sigma_2 = x_1^2 + x_2^2 + x_3^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496">Bu ikki halqa ustma-ust tushadimi?</summary>
+      <div class="sent-body">
+        <p>Teskari kirish munosabati haqidagi savol: har qanday simmetrik polinom $\mathscr{K}[\sigma_1, \ldots, \sigma_m]$ da yotadimi? «$\subset$» munosabat allaqachon bor, savol — «$\supset$» haqida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496">$x_1, \ldots, x_m$ ning istalgan simmetrik polinomini $\sigma_1, \ldots, \sigma_m$ elementar simmetrik polinomlarning polinomi ko‘rinishida tasvirlash mumkinmi?</summary>
+      <div class="sent-body">
+        <p>Xuddi shu fikr so‘z bilan. Sinov: $x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1x_2 = \sigma_1^2 - 2\sigma_2$; $x_1^3 + x_2^3 = \sigma_1^3 - 3\sigma_1\sigma_2$. Hozircha chiqyapti — lekin ixtiyoriy polinom uchun usul kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496">Quyida bu savolga ijobiy javob beriladi.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{K}$ butunlik sohasi uchun 2.7-teorema (asosiy teorema, <a href="#s78">№&nbsp;78</a>) e’loni. Yakuni: $\mathscr{K}[\sigma_1, \ldots, \sigma_m] = S\mathscr{K}[x_1, \ldots, x_m]$. Yo‘l: simmetrik polinomning yuqori hadi haqidagi ikki lemma (2.4, 2.5) va kamayuvchi zanjirlarning chekliligi haqidagi 2.6-lemma.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="lemmas">
+  <h2>Simmetrik polinomlar haqidagi lemmalar</h2>
+  <div class="reader">
+    <p class="reader-h">Simmetrik polinomlar haqidagi lemmalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496">$\mathscr{K}[x_1, \ldots, x_m]$ — $x_1, \ldots, x_m$ o‘zgaruvchili polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning sharti (yuqoridagidek, $\mathscr{K}$ kommutativ halqa ustida).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $x_1, \ldots, x_m$ yozuvi ko‘p nuqtadan keyin satr ko‘chirilgan joyda ajralgan va ko‘p nuqta satr boshida takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496" data-role="2.4-lemma">2.4-LEMMA. <em>Agar</em> $ax_1^{k_1}x_2^{k_2} \ldots x_m^{k_m}$ <em>simmetrik polinomning yuqori hadi bo‘lsa,</em> $k_1 \geqslant k_2 \geqslant \ldots \geqslant k_m$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Simmetrik polinom yuqori hadining ko‘rsatkichlar vektori <em>o‘smaydi</em>: birinchi o‘zgaruvchi — eng katta darajada, oxirgisi — eng kichigida. Intuitsiya: simmetrik polinom har bir hadi bilan birga ko‘rsatkichlari o‘rin almashtirilgan barcha hadlarni ham o‘z ichiga oladi, sonlar majmuasining o‘rin almashtirishlari ichida leksikografik eng kattasi esa — kamayish bo‘yicha tartiblangani.</p>
+        <p><b>Misollar.</b></p>
+        <ol>
+          <li>Sonlarda: $x_1x_2^2 + x_1^2x_2 + \ldots$ ning (barcha oltita o‘rin almashtirish, $m = 3$) yuqori hadi $x_1^2x_2$, vektori $(2, 1, 0)$ — o‘smaydigan. $\sigma_2 = x_1x_2 + x_1x_3 + x_2x_3$ ning yuqori hadi $x_1x_2$, vektori $(1, 1, 0)$.</li>
+          <li>Hayotdan: uch fandan olingan bir xil $\{5, 3, 4\}$ baholarning barcha joylashuvlari ichida «leksikografik eng yaxshisi» — kamayish bo‘yicha $(5, 4, 3)$.</li>
+          <li>Dasturlashdan: <code>max(itertools.permutations((3, 5, 4)))</code> ushbu <code>(5, 4, 3)</code> ni qaytaradi — <code>tuple(sorted(..., reverse=True))</code> bilan bir xil.</li>
+        </ol>
+        <p><b>Kontrmisol</b> (simmetrikliksiz tasdiq yolg‘on): $x_1x_2^2$ ning (bitta had, $m = 2$) yuqori hadi — o‘zi, $(1, 2)$ vektor — o‘sadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496" data-role="2.4-lemmaning isboti"><span class="sp">Isbot.</span> $f$ — $K[x_1, \ldots, x_m]$ dan olingan, $x_1, \ldots, x_m$ ga nisbatan simmetrik polinom va $$\text{(1)}\quad ax_1^{k_1}x_2^{k_2} \ldots x_m^{k_m} \qquad (a \in K)$$ — $f$ polinomning yuqori hadi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Oddiy $K$ — $\mathscr{K}$ halqaning asosiy to‘plami, $K[x_1, \ldots, x_m]$ — polinomlar to‘plami (qarang: «Kulikov belgilashlari»); $a \neq 0$ — yuqori hadning koeffitsiyenti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496" data-role="2.4-lemmaning isboti">$f$ simmetrik polinomning normal tasviriga quyidagi birhadlar ham kiradi: $$\text{(2)}\quad ax_1^{k_2}x_2^{k_1}x_3^{k_3} \ldots x_m^{k_m},$$ $$\text{(3)}\quad ax_1^{k_1}x_2^{k_3}x_3^{k_2} \ldots x_m^{k_m}.$$</summary>
+      <div class="sent-body">
+        <p>Nega kiradi. $x_1 \leftrightarrow x_2$ transpozitsiya $f$ ni o‘zgartirmaydi, (1) hadni esa (2) ga — xuddi shu $a$ koeffitsiyent bilan — o‘tkazadi. Demak, $f$ da (2) had bor (normal tasvir yagona, shuning uchun bir xil birhadlar oldidagi koeffitsiyentlar almashtirishdan oldin va keyin ustma-ust tushadi). Xuddi shunday $x_2 \leftrightarrow x_3$ transpozitsiya (3) ni beradi. Umuman, $x_j \leftrightarrow x_{j+1}$ $k_j$ va $k_{j+1}$ o‘rin almashtirgan hadni beradi.</p>
+        <p>Misol: $f = \sum x_1^2x_2$, (1) had $= x_1^2x_2$, $k = (2, 1, 0)$; (2) $= x_1x_2^2$, (3) $= x_1^2x_3$ — ikkalasi ham $f$ da bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="496" data-role="2.4-lemmaning isboti">(1) birhad (2) birhaddan yuqori bo‘lgani uchun $k_1 \geqslant k_2$.</summary>
+      <div class="sent-body">
+        <p>(1) — yuqori had, shuning uchun (2) undan yuqori emas. Ko‘rsatkichlar vektorlari: $(k_1, k_2, k_3, \ldots)$ va $(k_2, k_1, k_3, \ldots)$. Agar $k_1 &lt; k_2$ bo‘lganda edi, $(k_2 - k_1, \ldots)$ ayirmaning birinchi koordinatasi musbat bo‘lib, (2) had (1) dan <em>yuqori</em> bo‘lib qolardi — ziddiyat. Demak, $k_1 \geqslant k_2$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«(1) birhad (2) birhaddan quyi emas» bo‘lishi kerak: $k_1 = k_2$ bo‘lganda (1) va (2) birhadlar ustma-ust tushadi va «yuqori» noto‘g‘ri. $k_2 = k_3$ bo‘lgan holda <a href="#s52">№&nbsp;52</a> da ham xuddi shunday. $k_1 \geqslant k_2$ (va $k_2 \geqslant k_3$) xulosasi bundan o‘zgarmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.4-lemmaning isboti">(1) birhad (3) birhaddan yuqori bo‘lgani uchun $k_2 \geqslant k_3$ va hokazo.</summary>
+      <div class="sent-body">
+        <p>$(k_1, k_2, k_3, \ldots)$ va $(k_1, k_3, k_2, \ldots)$ vektorlar birinchi koordinatada ustma-ust tushadi; ayirma $(0, k_2 - k_3, k_3 - k_2, 0, \ldots)$; agar $k_2 &lt; k_3$ bo‘lganda edi, (3) yuqoriroq bo‘lardi. «Va hokazo» — $j = 3, \ldots, m - 1$ uchun xuddi shu $x_j \leftrightarrow x_{j+1}$ transpozitsiya $k_j \geqslant k_{j+1}$ ni beradi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p><a href="#s51">№&nbsp;51</a> dagidek: $k_2 = k_3$ bo‘lganda (1) va (3) birhadlar ustma-ust tushadi va «(1) birhad (3) birhaddan quyi emas» deyish kerak. $k_2 \geqslant k_3$ xulosasi bundan o‘zgarmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.4-lemmaning isboti">Demak, $k_1 \geqslant k_2 \geqslant k_3 \geqslant \ldots \geqslant k_m$. □</summary>
+      <div class="sent-body">
+        <p>Isbotlangan $m - 1$ ta tengsizlikning zanjiri. □ — 2.4-lemma isbotining oxiri. Shuning uchun $k_1 - k_2, k_2 - k_3, \ldots, k_{m-1} - k_m, k_m$ sonlari natural (manfiy emas) — bu 2.5-lemmada $\sigma_j$ larni shunday darajalarga ko‘tarishga imkon beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.5-lemma">2.5-LEMMA. $ax_1^{k_1}x_2^{k_2} \ldots x_m^{k_m}$ — $f \in K[x_1, \ldots, x_m]$ <em>nolmas simmetrik polinomning</em> <em>yuqori hadi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: 2.4-lemmaga ko‘ra $k_1 \geqslant k_2 \geqslant \ldots \geqslant k_m$, shuning uchun barcha $k_j - k_{j+1}$ ayirmalar — natural sonlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.5-lemma">U holda $f$ va $a\sigma_1^{k_1 - k_2}\sigma_2^{k_2 - k_3} \ldots \sigma_m^{k_m}$ <em>polinomlarning yuqori hadlari</em> <em>ustma-ust tushadi.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> $ax^{\boldsymbol{k}}$ yuqori had bo‘yicha $\sigma$ darajalarining «mos» ko‘paytmasi quriladi: $\sigma_j$ ning ko‘rsatkichi — qo‘shni ko‘rsatkichlarning $k_j - k_{j+1}$ ayirmasi ($\sigma_m$ niki esa — $k_m$ ning o‘zi). Uning yuqori hadi — roppa-rosa $ax^{\boldsymbol{k}}$. Shuning uchun $f - a\sigma_1^{k_1 - k_2} \cdots \sigma_m^{k_m}$ ayirmada yuqori hadlar yo‘qoladi va ayirma $f$ dan quyi — bu asosiy teorema algoritmining qadami.</p>
+        <p><b>Misollar.</b></p>
+        <ol>
+          <li>Sonlarda ($m = 3$): $f = x_1^2 + x_2^2 + x_3^2$, yuqori had $x_1^2$, $\boldsymbol{k} = (2, 0, 0)$: $\sigma_1^{2}\sigma_2^{0}\sigma_3^{0} = \sigma_1^2$ ni olamiz, uning yuqori hadi $x_1^2$ ✓. $f = \sum x_1^2x_2$, $\boldsymbol{k} = (2, 1, 0)$: $\sigma_1^{1}\sigma_2^{1}$, yuqori had $x_1 \cdot x_1x_2 = x_1^2x_2$ ✓. $f = x_1^2x_2^2x_3^2$: $\boldsymbol{k} = (2, 2, 2)$, $\sigma_3^2$ ✓.</li>
+          <li>Hayotdan: «maydalash» — o‘smaydigan $(k_1, \ldots, k_m)$ majmua «zinapoya»larga yoyiladi: balandligi $m$ bo‘lgan $k_m$ ta to‘liq ustun, balandligi $m - 1$ bo‘lgan $k_{m-1} - k_m$ ta ustun va hokazo; balandligi $j$ bo‘lgan ustun — $\sigma_j$ polinomning $x_1 \cdots x_j$ yuqori hadi (Yung diagrammasi).</li>
+          <li>Dasturlashdan: <code>sympy.polys.polyfuncs.symmetrize</code> har qadamda yuqori had bo‘yicha aynan shu $k_j - k_{j+1}$ ko‘rsatkichlarni hisoblaydi.</li>
+        </ol>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Lemma ifodasidagi «U holda» so‘zlari va «va» bog‘lovchisi to‘g‘ri shriftda, qolgani kursivda terilgan; iqtibosda ham shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.5-lemmaning isboti"><span class="sp">Isbot.</span> $\sigma_1, \sigma_2, \ldots, \sigma_{m-1}, \sigma_m$ elementar simmetrik polinomlarning yuqori hadlari mos ravishda quyidagicha ekanini ko‘rish qiyin emas: $$x_1,\ x_1x_2,\ \ldots,\ x_1x_2 \ldots x_{m-1},\ x_1x_2 \ldots x_m.$$</summary>
+      <div class="sent-body">
+        <p>$\sigma_j$ ning yuqori hadi — birinchi $j$ ta o‘zgaruvchining ko‘paytmasi: uning vektori $(1, \ldots, 1, 0, \ldots, 0)$ ($j$ ta bir). Boshqa istalgan $x_{j_1} \cdots x_{j_k}$ had ($j_1 &lt; \ldots &lt; j_k$) undan birinchi marta o‘zida $1$ o‘rniga $0$ turgan o‘rinda farq qiladi — u quyi. Misol: $m = 3$ da $\sigma_2$ ning vektorlari $(1,1,0) &gt; (1,0,1) &gt; (0,1,1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.5-lemmaning isboti">Polinomlar ko‘paytmasining yuqori hadi haqidagi lemmaga ko‘ra, $$\text{(1)}\quad a\sigma_1^{k_1 - k_2},\ \sigma_2^{k_2 - k_3},\ \ldots,\ \sigma_{m-1}^{k_{m-1} - k_m},\ \sigma_m^{k_m}$$ polinomlarning yuqori hadlari mos ravishda quyidagi birhadlardir: $$ax_1^{k_1 - k_2},\ (x_1x_2)^{k_2 - k_3},\ \ldots,\ (x_1x_2 \ldots x_{m-1})^{k_{m-1} - k_m},\ (x_1 \ldots x_m)^{k_m}.$$</summary>
+      <div class="sent-body">
+        <p>Darajalarga qo‘llangan 2.3-lemma: $\sigma_j^r$ ning yuqori hadi $(x_1 \cdots x_j)^r$ ga teng. $a$ ko‘paytuvchi — konstanta, u yuqori hadni shunchaki ko‘paytiradi.</p>
+        <div class="env warn" data-label="Butunlik sohasi qayerda kerak">
+          <p>2.3-lemma butunlik sohasi ustida isbotlangan, bu yerda esa $\mathscr{K}$ halqa atigi kommutativ. Lekin barcha $\sigma_j$ larda yuqori had koeffitsiyenti $1$ ga teng, birlar ko‘paytmasi — $1$, $a \cdot 1 = a \neq 0$; shuning uchun xulosa birlik elementli istalgan kommutativ halqa ustida to‘g‘ri.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(1) dagi ikkinchi polinomda $\sigma_2$ ning indeksi to‘liq bosilmagan: belgi satrdagi boshqa indeks raqamlaridan sezilarli kichik (balandligi 17–20 o‘rniga skanning taxminan 15 nuqtasi) va deyarli satrgacha ko‘tarilgan; yuqorisi shu shriftdagi ikkinikidek, pasti esa «3» ga o‘xshaydi, lekin boshqa butun raqam (uch) ko‘rinmaydi. Ma’nosi bo‘yicha (va $k_2 - k_3$ ko‘rsatkich bo‘yicha) — $\sigma_2$. $k_2$ yonidagi va $k_{m-1} - k_m$ ko‘rsatkichdagi mayda dog‘lar o‘qishga ta’sir qilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.5-lemmaning isboti">Xuddi shu lemmaga ko‘ra, bu birhadlarning ko‘paytmasi, ya’ni $ax_1^{k_1}x_2^{k_2} \ldots x_m^{k_m}$ birhad, (1) polinomlar ko‘paytmasining yuqori hadi bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytmadagi $x_j$ ning ko‘rsatkichini hisoblaymiz: $x_j$ barcha $i \geqslant j$ larda $(x_1 \cdots x_i)^{k_i - k_{i+1}}$ ga kiradi, shuning uchun ko‘rsatkich $(k_j - k_{j+1}) + (k_{j+1} - k_{j+2}) + \ldots + (k_{m-1} - k_m) + k_m = k_j$ ga teng — yig‘indi «teleskoplanadi». Misol: $\boldsymbol{k} = (3, 1, 1)$: $\sigma_1^2\sigma_2^0\sigma_3^1$, yuqori had $x_1^2 \cdot x_1x_2x_3 = x_1^3x_2x_3$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.5-lemmaning isboti">Shunday qilib, $f$ va $a\sigma_1^{k_1 - k_2}, \ldots, \sigma_m^{k_m}$ polinomlarning yuqori hadlari ustma-ust tushadi. □</summary>
+      <div class="sent-body">
+        <p>Ikkala yuqori had ham $ax_1^{k_1} \cdots x_m^{k_m}$ ga teng. □ — 2.5-lemma isbotining oxiri.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ikkinchi polinom sanab o‘tishdagidek vergullar bilan bosilgan: $a\sigma_1^{k_1 - k_2}, \ldots, \sigma_m^{k_m}$. Lemma ifodasidagidek $a\sigma_1^{k_1 - k_2}\sigma_2^{k_2 - k_3} \cdots \sigma_m^{k_m}$ ko‘paytma nazarda tutilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="Ta’rif (polinomlardagi tartib munosabati)">$\mathscr{K}[x_1, \ldots, x_m]$ — $x_1, \ldots, x_m$ o‘zgaruvchili polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi ta’rifning sharti: u «bu halqa»ning polinomlari haqida gapiradi va shartsiz o‘qilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="Ta’rif (polinomlardagi tartib munosabati)">Bu halqaning nolmas polinomlari to‘plamida $&gt;$ binar munosabatni kiritamiz: $f &gt; g$ <em>shunda va faqat shunda, qachonki $f$ ning yuqori hadi $g$ ning yuqori hadidan yuqori bo‘lsa</em>.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Polinomlar faqat yuqori hadlari bo‘yicha, yuqori hadlar esa ko‘rsatkichlar vektorlari bo‘yicha taqqoslanadi. $&gt;$ belgisi — sonlarni taqqoslash emas, polinomlardagi yangi munosabat.</p>
+        <p><b>Misollar.</b> Sonlarda: $x_1 &gt; x_2^{10} + x_2^9 + 7$ (yuqori hadlar $x_1$ va $x_2^{10}$, $(1, 0) &gt; (0, 10)$); $f = x_1^2 + x_2^2 &gt; f - \sigma_1^2 = -2x_1x_2$ (vektorlar $(2,0) &gt; (1,1)$). Hayotdan: jamoalar faqat har birining eng yaxshi natijasi bo‘yicha — «rekord bo‘yicha» — tartiblanadi, qolgani hisobga olinmaydi. Dasturlashda: ko‘phadlarni <code>key=lambda p: Poly(p, x1, x2).monoms(order='lex')[0]</code> kaliti bo‘yicha saralash (yuqori hadning ko‘rsatkichlar vektori — kortej, kortejlarni esa Python leksikografik taqqoslaydi).</p>
+        <p><b>Kontrmisol.</b> $x_1 + 1$ va $x_1 + 5x_2$ ning yuqori hadi bir xil — $x_1$: $f \neq g$ bo‘lsa ham, $f &gt; g$ ham, $g &gt; f$ ham bajarilmaydi. Shuning uchun bu munosabat qat’iy ma’noda polinomlardagi chiziqli tartib <em>emas</em> (keyingi tahlilga qarang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497">Bu munosabat chiziqli tartib munosabati ekanini ko‘rish qiyin emas.</summary>
+      <div class="sent-body">
+        <p>Antirefleksivlik va tranzitivlik birhadlardan ko‘chadi. Lekin, yuqoridagi kontrmisol ko‘rsatganidek, yuqori hadining ko‘rsatkichlar vektori bir xil bo‘lgan har xil polinomlar taqqoslanmaydi, shuning uchun «chiziqli» so‘zini bu yerda kuchsizlantirilgan ma’noda tushunish kerak: $&gt;$ — <em>qat’iy kuchsiz tartib</em> (qat’iy bo‘lmagan «$f$ polinom $g$ dan quyi emas» munosabati — chiziqli oldtartib), yuqori hadlarining ko‘rsatkichlar vektorlari har xil bo‘lgan istalgan ikki polinom taqqoslanadi. Keyingisi uchun (kamayuvchi zanjirlar, 2.6-lemma) shu yetarli: $\varphi_1 &gt; \varphi_2 &gt; \ldots$ zanjirda yuqori hadlarning ko‘rsatkichlar vektorlari qat’iy kamayadi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Polinomlardagi $&gt;$ munosabat — chiziqli tartib emas: yuqori hadi bir xil bo‘lgan har xil polinomlar (masalan, $x_1 + 1$ va $x_1 + 5x_2$) taqqoslanmaydi. To‘g‘risi: bu shunday qat’iy tartibki, unda yuqori hadlarining ko‘rsatkichlar vektorlari har xil bo‘lgan istalgan ikki polinom taqqoslanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="Ta’rif (kamayuvchi zanjir)">TA’RIF. $K[x_1, \ldots, x_n]$ dan olingan polinomlarning $\varphi_1, \varphi_2, \varphi_3, \ldots$ ketma-ketligi <em>kamayuvchi zanjir</em> deb ataladi, agar quyidagi bajarilsa: $$\text{(1)}\quad \varphi_1 &gt; \varphi_2 &gt; \varphi_3 &gt; \ldots$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Har bir keyingi polinom <a href="#s61">№&nbsp;61</a> ma’nosida oldingisidan quyi: $\varphi_{i+1}$ ning yuqori hadi $\varphi_i$ ning yuqori hadidan quyi. Ketma-ketlik chekli ham, cheksiz ham bo‘lishi mumkin.</p>
+        <p><b>Misollar.</b> Sonlarda: $x_1^2 &gt; x_1x_2 &gt; x_2^5 &gt; x_2 &gt; 1$ — chekli zanjir. $x_1 &gt; x_2^{100} &gt; x_2^{99} &gt; \ldots &gt; 1$ — uzun, lekin chekli. Hayotdan: har bir keyingisi unvon va xizmat yili bo‘yicha qat’iy «kichikroq» bo‘lgan navbat. Dasturlashda: ko‘phadlarni bo‘lish algoritmi qoldiqlarning kamayuvchi zanjirini yaratadi — uning to‘xtashi shunday isbotlanadi.</p>
+        <p><b>Kontrmisol.</b> $x_1 + x_2$, $x_1 + 1$ — kamayuvchi zanjir emas: yuqori hadlar bir xil ($x_1$), hech biri ikkinchisidan quyi emas.</p>
+        <p><b>Belgilash.</b> Bu yerda kitob $K[x_1, \ldots, x_n]$ deb — paragrafning qolgan matnidagidek $m$ bilan emas, $n$ bilan — yozadi (1-§ da va mashqlarda ham o‘zgaruvchilar soni $n$ bilan belgilangan). Bu xato emas: ta’rif umumiy va istalgan sondagi o‘zgaruvchili polinomlar halqasi uchun yaraydi; darhol quyidagi 2.6-lemmada u $n = m$ bo‘lganda, $\mathscr{K}[x_1, \ldots, x_m]$ halqaga qo‘llanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.6-lemma">2.6-LEMMA. <em>$\mathscr{K}[x_1, \ldots, x_m]$ polinomlar halqasining nolmas simmetrik polinomlaridan iborat kamayuvchi zanjir cheksiz bo‘la olmaydi.</em></summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Ixtiyoriy (simmetrik bo‘lmagan) polinomlar uchun ham tasdiq to‘g‘ri — $\mathbf{N}^m$ dagi leksikografik tartib to‘la tartibdir, — lekin isboti murakkabroq. <em>Simmetrik</em> polinomlar uchun u elementar: 2.4-lemmaga ko‘ra yuqori hadlarning ko‘rsatkichlar vektorlari o‘smaydi va yuqoridan birinchi polinomning birinchi $k_1$ koordinatasi bilan chegaralangan — bunday vektorlar soni chekli.</p>
+        <p><b>Misollar.</b> $x_1^3 + x_2^3 + x_3^3$ uchun algoritmdan hosil bo‘ladigan simmetrik polinomlar zanjiri: yuqori hadlar vektorlari $(3,0,0) &gt; (2,1,0) &gt; (1,1,1)$ — uch qadam. Hayotdan: faqat pastga tushish mumkin bo‘lgan va zinalari soni chekli zinapoya — tushish tugaydi. Dasturlashda: algoritmlarning tugashi shunday isbotlanadi — «yaxshi tartiblangan» to‘plamda qat’iy kamayadigan kattalik topiladi.</p>
+        <p><b>Kontrmisol</b> (quyidan chegarasiz), polinomlardan emas: $\mathbf{Z}$ da $0 &gt; -1 &gt; -2 &gt; \ldots$ zanjir cheksiz — «quyidan chegaralanganlik» kerak, bu yerda uni natural ko‘rsatkichlar beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.6-lemmaning isboti"><span class="sp">Isbot.</span> (1) — simmetrik polinomlarning kamayuvchi zanjiri bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>(1) — ta’rifdagi (<a href="#s63">№&nbsp;63</a>) $\varphi_1 &gt; \varphi_2 &gt; \ldots$ zanjir, endi barcha $\varphi_i$ lar — nolmas simmetrik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.6-lemmaning isboti">U holda $i = 1, 2, 3, \ldots$ uchun $\varphi_i$ ning yuqori hadi $\varphi_{i+1}$ ning yuqori hadidan yuqori.</summary>
+      <div class="sent-body">
+        <p>$&gt;$ ta’rifining (<a href="#s61">№&nbsp;61</a>) yoyilishi. Tranzitivlikka ko‘ra $\varphi_1$ ning yuqori hadi barcha $\varphi_i$, $i \geqslant 2$ larning yuqori hadlaridan yuqori va yuqori hadlarning barcha ko‘rsatkichlar vektorlari juft-jufti bilan har xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.6-lemmaning isboti">$ax_1^{k_1}x_2^{k_2} \ldots x_m^{k_m}$ — $\varphi_1$ polinomning yuqori hadi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$(k_1, \ldots, k_m)$ vektorni — butun zanjirning «shipi»ni — tayinlaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="497" data-role="2.6-lemmaning isboti">$\varphi_1$ ning simmetrikligidan, 2.4-lemmaga ko‘ra, $k_1 \geqslant k_2 \geqslant \ldots \geqslant k_m$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>2.4-lemmaning bevosita qo‘llanishi. Buning o‘zi hozircha ishlatilmaydi: faqat $k_1$ soni — mumkin bo‘lgan eng katta ko‘rsatkich — muhim (keyingi jumlalarda).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.6-lemmaning isboti">$(l_1, l_2, \ldots, l_m)$ — (1) zanjirning $\varphi_1$ dan farqli istalgan $\varphi_i$ simmetrik polinomi yuqori hadining ko‘rsatkichlar vektori bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{l} = (l_1, \ldots, l_m)$ vektor $i$ ga bog‘liq; keyin bunday vektorlar jami nechta bo‘lishi mumkinligini baholaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.6-lemmaning isboti">(1) ga ko‘ra $$(k_1, k_2, \ldots, k_m) &gt; (l_1, l_2, \ldots, l_m),$$ shuning uchun $$\text{(2)}\quad k_1 \geqslant l_1 \geqslant l_2 \geqslant \ldots \geqslant l_m.$$</summary>
+      <div class="sent-body">
+        <p>Birinchi formula — (1) zanjirning tranzitivligiga ko‘ra. (2) xulosa ikki qismdan iborat: $k_1 \geqslant l_1$ — chunki leksikografik katta vektorning birinchi koordinatasi kichikroq bo‘la olmaydi (aks holda $\boldsymbol{k} - \boldsymbol{l}$ ning birinchi noldan farqli koordinatasi manfiy bo‘lardi); $l_1 \geqslant l_2 \geqslant \ldots \geqslant l_m$ — simmetrik $\varphi_i$ ga qo‘llangan 2.4-lemmaga ko‘ra.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.6-lemmaning isboti">Bu shartlarni quyidagi kuchsizroq shartlar bilan almashtiramiz: $$\text{(3)}\quad 0 \leqslant l_1 \leqslant k_1, \ldots, 0 \leqslant l_m \leqslant k_1.$$</summary>
+      <div class="sent-body">
+        <p>(2) dan har bir $l_j \leqslant l_1 \leqslant k_1$, $l_j \geqslant 0$ esa — chunki ko‘rsatkichlar natural sonlar. «Kuchsizroq» — (3) shartlar (2) bajarilganda doimo bajariladi, lekin aksincha emas: $k_1 = 1$ bo‘lganda $(0, 1)$ (3) ni qanoatlantiradi, (2) ni esa yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.6-lemmaning isboti">$\mathbf{N}^m$ dan olingan, (3) shartlarni qanoatlantiradigan $(l_1, \ldots, l_m)$ vektorlar soni tayinlangan $k_1$ da chekli va $(k_1 + 1)^m$ ga teng.</summary>
+      <div class="sent-body">
+        <p>$m$ ta koordinataning har biri mustaqil ravishda $k_1 + 1$ ta $0, 1, \ldots, k_1$ qiymatdan birini qabul qiladi; ko‘paytma qoidasi $(k_1 + 1)^m$ ni beradi. Misol: $k_1 = 2$, $m = 3$ — $27$ ta vektor (birma-bir sanab tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.6-lemmaning isboti">Shuning uchun (2) shartlarni qanoatlantiradigan $(l_1, \ldots, l_m)$ vektorlar soni ham chekli, chunki (2) shartlardan (3) shartlar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Chekli to‘plamning qism to‘plami chekli. ($l_1 \leqslant k_1$ bo‘lgan o‘smaydigan vektorlarning aniq soni — $\binom{k_1 + m}{m}$; $k_1 = 2$, $m = 3$ da bu $10$.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.6-lemmaning isboti">Demak, (3) zanjir cheksiz bo‘la olmaydi. □</summary>
+      <div class="sent-body">
+        <p>Barcha $\varphi_i$ lar yuqori hadlarining ko‘rsatkichlar vektorlari juft-jufti bilan har xil (<a href="#s66">№&nbsp;66</a>) va chekli to‘plamda yotadi, demak, zanjirdagi polinomlar soni chekli: ko‘pi bilan $\binom{k_1 + m}{m}$ ta. □ — 2.6-lemma isbotining oxiri.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(3) zanjir» deb bosilgan; (3) — bu $l_j$ larga qo‘yilgan shartlar, zanjir esa — (1). «(1) zanjir cheksiz bo‘la olmaydi» bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="main-theorem">
+  <h2>Simmetrik polinomlar haqidagi asosiy teorema</h2>
+  <div class="reader">
+    <p class="reader-h">Simmetrik polinomlar haqidagi asosiy teorema.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498">$\mathscr{K}[x_1, \ldots, x_m]$ — $\mathscr{K}$ butunlik sohasi ustidagi $x_1, \ldots, x_m$ o‘zgaruvchili polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning sharti. Endi 2.3-lemmadagidek butunlik sohasi talab qilinadi (garchi, <a href="#s57">№&nbsp;57</a> tahlilida qayd etilganidek, bu isbot uchun birlik elementli kommutativ halqa ham yetarli bo‘lardi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498">$\sigma_1, \ldots, \sigma_m$ — $x_1, \ldots, x_m$ ning simmetrik polinomlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bu yerdagi $\sigma_1, \ldots, \sigma_m$ harflari, paragrafning hamma joyidagidek, — <a href="#s38">№&nbsp;38</a> dagi elementar simmetrik polinomlar.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Elementar» so‘zi tushib qolgan: «$\sigma_1, \ldots, \sigma_m$ — $x_1, \ldots, x_m$ ning elementar simmetrik polinomlari» bo‘lishi kerak. Ixtiyoriy simmetrik polinomlar uchun asosiy teorema noto‘g‘ri (masalan, $x_1^2 + x_2^2$ va $x_1^4 + x_2^4$ orqali $x_1 + x_2$ ni ifodalab bo‘lmaydi: ulardan tuzilgan polinomlarning barcha hadlari juft darajali).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498">$\mathscr{K}$ ustidagi istalgan $g(\sigma_1, \ldots, \sigma_m)$ polinomni quyidagi simmetrik polinom sifatida qaraymiz: $$\mathscr{K} \text{ ustida } x_1, \ldots, x_m \text{ ga nisbatan } g(\sigma_1(x_1, \ldots, x_m), \ldots, \sigma_m(x_1, \ldots, x_m)).$$</summary>
+      <div class="sent-body">
+        <p>Kelishuv: koeffitsiyentlari $\mathscr{K}$ dan olingan $g(y_1, \ldots, y_m)$ polinomni $y_j = \sigma_j(x_1, \ldots, x_m)$ nuqtada hisoblaymiz va qavslarni ochamiz — $x_1, \ldots, x_m$ ning polinomi hosil bo‘ladi, u <a href="#s43">№&nbsp;43</a> ga ko‘ra simmetrik. Misol ($m = 2$): $g(y_1, y_2) = y_1^2 - 2y_2$ ushbu $(x_1 + x_2)^2 - 2x_1x_2 = x_1^2 + x_2^2$ ni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.7-teorema">2.7-TEOREMA. <em>$\mathscr{K}[x_1, \ldots, x_m]$ polinomlar halqasidan olingan har qanday simmetrik polinomni $\sigma_1, \ldots, \sigma_m$ elementar simmetrik polinomlarning $\mathscr{K}$ ustidagi polinomi ko‘rinishida tasvirlash mumkin, ya’ni istalgan $f(x_1, \ldots, x_m) \in K[x_1, \ldots, x_m]$ uchun shunday $g(x_1, \ldots, x_m) \in \mathscr{K}[x_1, \ldots, x_m]$ polinom mavjudki,</em> $$f(x_1, \ldots, x_m) = g(\sigma_1(x_1, \ldots, x_m), \ldots, \sigma_m(x_1, \ldots, x_m)).$$</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b></p>
+        <ul>
+          <li><em>har qanday simmetrik</em> — istisnosiz: $S\mathscr{K}[x_1, \ldots, x_m] = \mathscr{K}[\sigma_1, \ldots, \sigma_m]$ (<a href="#s44">№&nbsp;44</a> savolga javob);</li>
+          <li><em>$\mathscr{K}$ ustidagi polinom</em> — $g$ ning koeffitsiyentlari $f$ niki olingan halqaning o‘zidan: agar $f$ butun koeffitsiyentli bo‘lsa, $g$ ham butun koeffitsiyentli — bo‘lish kerak bo‘lmaydi ($\sigma_j$ yuqori hadining koeffitsiyenti $1$ ga teng);</li>
+          <li>$g$ o‘sha $x_1, \ldots, x_m$ harflar bilan yozilgan, lekin bular shunchaki «formal» o‘zgaruvchilar, ularning o‘rniga $\sigma_1, \ldots, \sigma_m$ qo‘yiladi.</li>
+        </ul>
+        <p><b>Misollar</b> (<code>sympy.symmetrize</code> bilan tekshirilgan), $m = 3$:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>$f$</th><th>$g(\sigma_1, \sigma_2, \sigma_3)$</th></tr></thead>
+          <tbody>
+            <tr><td>$x_1^2 + x_2^2 + x_3^2$</td><td>$\sigma_1^2 - 2\sigma_2$</td></tr>
+            <tr><td>$x_1^3 + x_2^3 + x_3^3$</td><td>$\sigma_1^3 - 3\sigma_1\sigma_2 + 3\sigma_3$</td></tr>
+            <tr><td>$x_1^2x_2 + x_1^2x_3 + x_2^2x_1 + x_2^2x_3 + x_3^2x_1 + x_3^2x_2$</td><td>$\sigma_1\sigma_2 - 3\sigma_3$</td></tr>
+            <tr><td>$x_1^2x_2^2 + x_1^2x_3^2 + x_2^2x_3^2$</td><td>$\sigma_2^2 - 2\sigma_1\sigma_3$</td></tr>
+          </tbody>
+        </table></div>
+        <p>Hayotdan: sonlar majmuasining ko‘phad bilan berilgan istalgan «halol» (tartibga bog‘liq bo‘lmagan) tavsifini faqat bir nechta «yig‘ma ma’lumot» — yig‘indi, juft-juft ko‘paytmalar yig‘indisi va hokazoni bilib hisoblash mumkin. Mashinaviy o‘qitishda: to‘plamning o‘rin almashtirishlarga invariant polinomial funksiyalari «belgi-yig‘indilar» orqali ifodalanishi haqidagi tasdiq (Deep Sets) shunga asoslangan.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Ifodaning ikkinchi qismida («ya’ni istalgan $f \ldots$ uchun») «simmetrik» so‘zi tushib qolgan: simmetrik bo‘lmagan $f$ uchun bunday $g$ yo‘q, chunki istalgan $g(\sigma_1, \ldots, \sigma_m)$ simmetrik (<a href="#s43">№&nbsp;43</a>). «Istalgan simmetrik $f(x_1, \ldots, x_m) \in K[x_1, \ldots, x_m]$ uchun» bo‘lishi kerak.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $K[x_1, \ldots, x_m]$ yozuvi va $\in$ belgisi satr ko‘chirilgan joyda ajralgan, ko‘p nuqta va $\in$ belgisi keyingi satr boshida takrorlangan; iqtibosda — bir martadan. «$f \in K[\ldots]$» dagi oddiy $K$ — polinomlar to‘plami, «$g \in \mathscr{K}[\ldots]$» dagi qo‘lyozma shaklidagi $\mathscr{K}$ — halqa (kitobda shunday).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.7-teoremaning isboti"><span class="sp">Isbot.</span> $f$ — $\mathscr{K}$ ustidagi nolmas simmetrik polinom va $a_0x_1^{k_1} \ldots x_m^{k_m}$ — uning yuqori hadi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$f = 0$ uchun isbotlaydigan narsa yo‘q ($g = 0$). 2.4-lemmaga ko‘ra $k_1 \geqslant \ldots \geqslant k_m$. $a_0$ ning $0$ indeksi — algoritm qadamining raqami: keyin $a_1, a_2, \ldots, a_s$ lar bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.7-teoremaning isboti">$$\text{(1)}\quad f_1 = f - a_0\sigma^{k_1 - k_2} \ldots \sigma_m^{k_m}$$ polinom — simmetrik polinomlarning ayirmasi sifatida simmetrik, bunda 2.5-lemmaga ko‘ra $f &gt; f_1$.</summary>
+      <div class="sent-body">
+        <p>Algoritm qadami: $f$ dan $\sigma$ darajalarining xuddi shunday yuqori hadli ko‘paytmasini ayiramiz (2.5-lemma). Ayirma simmetrik (<a href="#s41">№&nbsp;41</a>). Yuqori hadlar qisqaradi; $f$ ning qolgan hadlari $a_0x^{\boldsymbol{k}}$ dan quyi, ayriluvchining qolgan hadlari ham quyi — demak, $f_1$ ning barcha hadlari $a_0x^{\boldsymbol{k}}$ dan quyi: $f &gt; f_1$ (agar $f_1 \neq 0$ bo‘lsa; $f_1 = 0$ bo‘lganda hammasi allaqachon isbotlangan: $f = a_0\sigma_1^{k_1 - k_2} \cdots \sigma_m^{k_m}$).</p>
+        <p>Misol: $f = x_1^3 + x_2^3 + x_3^3$, $a_0 = 1$, $\boldsymbol{k} = (3, 0, 0)$: $f_1 = f - \sigma_1^3 = -3(x_1^2x_2 + \ldots) - 6x_1x_2x_3$, yuqori had $-3x_1^2x_2$ — $x_1^3$ dan quyi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Birinchi ko‘paytuvchining indeksi tushib qolgan: $\sigma^{k_1 - k_2}$ deb bosilgan, $\sigma_1^{k_1 - k_2}$ bo‘lishi kerak (2.5-lemmadagidek). Ko‘p nuqta $\sigma_2^{k_2 - k_3} \cdots \sigma_{m-1}^{k_{m-1} - k_m}$ o‘rnida turibdi.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(1) dagi $a_0$ ning $0$ indeksi to‘liq bosilmagan: nolning yuqorisi bosilmay qolgan va indeks «υ» ga o‘xshaydi; ma’nosi bo‘yicha (va <a href="#s79">№&nbsp;79</a> bo‘yicha) — $a_0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498" data-role="2.7-teoremaning isboti">$a_1x_1^{l_1} \ldots x_m^{l_m}$ — $f_1$ polinomning yuqori hadi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Agar $f_1 \neq 0$ bo‘lsa. Misolda: $a_1 = -3$, $\boldsymbol{l} = (2, 1, 0)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="498–499" data-role="2.7-teoremaning isboti">Xuddi shunday, $$\text{(2)}\quad f_2 = f_1 - a_1\sigma^{l_1 - l_2} \ldots \sigma_m^{l_m}$$ polinom simmetrik, bunda $f_1 &gt; f_2$ va hokazo.</summary>
+      <div class="sent-body">
+        <p>$f_1$ uchun xuddi shu qadam. Misolda: $f_2 = f_1 + 3\sigma_1\sigma_2 = 3x_1x_2x_3$ (sympy da tekshirilgan), yuqori had $3x_1x_2x_3$, vektor $(1,1,1)$; keyingi qadam: $f_3 = f_2 - 3\sigma_3 = 0$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bu yerda ham birinchi ko‘paytuvchining indeksi tushib qolgan: $\sigma_1^{l_1 - l_2}$ o‘rniga $\sigma^{l_1 - l_2}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="2.7-teoremaning isboti">Natijada simmetrik polinomlarning $f_0 &gt; f_1 &gt; f_2 &gt; \ldots$ kamayuvchi zanjiri hosil bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Polinomlar nolmas ekan, bu <a href="#s63">№&nbsp;63</a> ta’rifi ma’nosidagi zanjir.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$f_0$ ilgari aniqlanmagan: $f_0 = f$ nazarda tutiladi (shunda $a_0$ koeffitsiyent ham — $f_0$ yuqori hadining koeffitsiyenti).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="2.7-teoremaning isboti">2.6-lemmaga ko‘ra bu zanjir cheksiz bo‘la olmaydi.</summary>
+      <div class="sent-body">
+        <p>Barcha $f_j$ lar nolmas simmetrik — 2.6-lemmani qo‘llash mumkin. Demak, qaysidir qadamda ayirish nol beradi: aks holda zanjir cheksiz davom etardi. Algoritm to‘xtashining kafolati aynan shu.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="2.7-teoremaning isboti">U $(\mathrm{s} + 1)$-qadamda uziladi deb faraz qilaylik, ya’ni $$(s + 1)\quad f_{s+1} = f_s - a_s\sigma_1^{n_1 - n_2} \ldots \sigma_m^{n_m} = 0.$$</summary>
+      <div class="sent-body">
+        <p>«Uziladi» — keyingi polinom nolga teng. $a_sx_1^{n_1} \cdots x_m^{n_m}$ — $f_s$ ning yuqori hadi; $(s + 1)$ formula raqami (1), (2), … raqamlashni davom ettiradi. Misolda $s = 2$, $f_3 = 0$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$(\mathrm{s} + 1)$-qadamda» matnida $\mathrm{s}$ harfi to‘g‘ri shriftda, formula raqamida — kursivda terilgan; iqtibosda ham shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="2.7-teoremaning isboti">(1), (2), …, $(s + 1)$ tengliklarni hadma-had qo‘shib, quyidagini hosil qilamiz: $$f = a_0\sigma^{k_1 - k_2} \ldots \sigma_m^{k_m} + a_1\sigma_1^{l_1 - l_2} \ldots \sigma_m^{l_m} + \ldots + a_s\sigma_1^{n_1 - n_m} \ldots \sigma_m^{n_m}.$$</summary>
+      <div class="sent-body">
+        <p>Chap qismlar yig‘indisi $f_1 + f_2 + \ldots + f_{s+1}$, o‘ng qismlarniki — $f + f_1 + \ldots + f_s$ minus barcha ayriluvchilar; $f_1, \ldots, f_s$ lar qisqaradi («teleskop»), $f_{s+1} = 0$, natijada $f$ = ayriluvchilar yig‘indisi qoladi. Misolda: $x_1^3 + x_2^3 + x_3^3 = \sigma_1^3 - 3\sigma_1\sigma_2 + 3\sigma_3$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Oxirgi qo‘shiluvchida ko‘rsatkich $n_1 - n_m$; $n_1 - n_2$ bo‘lishi kerak ($(s + 1)$ formuladagidek). Birinchi qo‘shiluvchida yana indeks tushib qolgan: $\sigma_1^{k_1 - k_2}$ o‘rniga $\sigma^{k_1 - k_2}$.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Birinchi qo‘shiluvchidagi $a_0$ ning $0$ indeksi to‘liq bosilmagan (<a href="#s80">№&nbsp;80</a> dagidek, nolning yuqorisi ko‘rinmaydi); ma’nosi bo‘yicha — $a_0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="2.7-teoremaning isboti">Bu tenglik $f$ simmetrik polinomning $\sigma_1, \ldots, \sigma_m$ elementar simmetrik polinomlarning $\mathscr{K}$ ustidagi polinomi ko‘rinishidagi izlangan tasvirini beradi. □</summary>
+      <div class="sent-body">
+        <p>Har bir qo‘shiluvchi — $K$ dan olingan konstantaning $\sigma_j$ darajalari ko‘paytmasiga ko‘paytmasi; demak, $g(y_1, \ldots, y_m) = a_0y_1^{k_1 - k_2} \cdots y_m^{k_m} + \ldots + a_sy_1^{n_1 - n_2} \cdots y_m^{n_m}$ — $\mathscr{K}$ ustidagi polinom. □ — 2.7-teorema isbotining oxiri.</p>
+        <details class="deeper">
+          <summary>Tasvirning yagonaligi</summary>
+          <div class="deeper-body">
+            <p>Kitob isbotlamaydi, lekin to‘g‘ri: $g$ yagona, ya’ni $\sigma_1, \ldots, \sigma_m$ algebraik erkli. G‘oya: har xil $y_1^{r_1} \cdots y_m^{r_m}$ birhadlar yuqori hadlari <em>har xil</em> $x_1^{r_1 + \ldots + r_m}x_2^{r_2 + \ldots + r_m} \cdots x_m^{r_m}$ bo‘lgan $\sigma_1^{r_1} \cdots \sigma_m^{r_m}$ ko‘paytmalarni beradi, shuning uchun nolmas $g(\sigma)$ da ulardan eng yuqorisi hech narsa bilan qisqarmaydi.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div data-widget="sym-reduce" data-config='{"fig": 1, "preset": 1}'>
+      <p class="figcaption">1-rasm. Uchta o‘zgaruvchi uchun asosiy teorema algoritmi. Simmetrik polinomni tanlang; «Qadam» tugmasi joriy $f_j$ polinomning yuqori hadini (ko‘k) topadi, xuddi shunday yuqori hadli $a_j\sigma_1^{k_1 - k_2}\sigma_2^{k_2 - k_3}\sigma_3^{k_3}$ ko‘paytmani quradi (2.5-lemma) va uni ayiradi, «Qaytadan» boshlang‘ich polinomga qaytaradi. Ko‘rsatkichlar panjarasi ustida — joriy polinom, uning hadlari leksikografik tartibda, eng yuqorisidan eng quyisiga qarab yozilgan. Panjarada har bir had — $(k_1, k_2)$ nuqta (to‘plamdagi barcha polinomlar bir jinsli, shuning uchun $k_3 = d - k_1 - k_2$, bu yerda $d$ — daraja): yuqori had — ko‘k nuqta (eng o‘ngdagisi, eng o‘ngdagilar ichida esa — eng tepadagisi), qolgan hadlar — to‘q sariq, mayda nuqtalar — $d$ darajaning mumkin bo‘lgan barcha ko‘rsatkichlar vektorlari. Pastda — qadamlar jadvali va $\sigma_1, \sigma_2, \sigma_3$ orqali to‘plangan ifoda. Nol qolganda rasm ostida yakuniy tasvir chiqadi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="Misol"><span class="sp">Misol:</span> $x_1^2 + x_2^2 + \ldots + x_m^2 = (x_1 + \ldots + x_m)^2 - 2(x_1x_2 + \ldots + x_{m-1}x_m) = \sigma_1^2 - 2\sigma_2$.</summary>
+      <div class="sent-body">
+        <p>Tekshirish: $(x_1 + \ldots + x_m)^2 = \sum x_i^2 + 2\sum_{i &lt; j} x_ix_j$ — har xil o‘zgaruvchilarning har bir ko‘paytmasi ikki marta uchraydi ($x_ix_j$ va $x_jx_i$). Algoritm bo‘yicha: yuqori had $x_1^2$, $\boldsymbol{k} = (2, 0, \ldots, 0)$, $\sigma_1^2$ ni ayiramiz, $-2\sigma_2$ qoladi — uning yuqori hadi $-2x_1x_2$, $-2\sigma_2$ ni ayirib, $0$ ni hosil qilamiz.</p>
+        <p>Sonlarda: $x = (1, 2, 3)$: $1 + 4 + 9 = 14 = 6^2 - 2 \cdot 11$. Statistikada: $\sum x_i^2 = (\sum x_i)^2 - 2\sum_{i&lt;j}x_ix_j$ — dispersiyaning yig‘indi va kvadratlar yig‘indisi orqali formulasi shundan.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula birinchi $=$ belgisidan keyin ko‘chirilgan va belgi satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="2.8-natija">2.8-NATIJA. $\varphi = z^m + a_1z^{m-1} + \ldots + a_m$ <em>polinom</em> $\mathscr{K}$ <em>son halqasi ustida berilgan</em> <em>va</em> $\varphi = (z - c_1)(z - c_2) \ldots (z - c_m)$ <em>bo‘lsin, bu yerda</em> $c_1, \ldots, c_m \in \mathbf{C}$.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> Son halqasi — $\mathbf{C}$ kompleks sonlar maydonining qism halqasi (masalan, $\mathbf{Z}$, $\mathbf{Q}$, $\mathbf{Z}[i]$). $\varphi$ — koeffitsiyentlari $\mathscr{K}$ dan olingan normalangan (bosh koeffitsiyenti $1$) polinom, $c_1, \ldots, c_m$ esa — uning karralilikni hisobga olgan kompleks ildizlari. Istalgan bunday polinomning $\mathbf{C}$ ustida chiziqli ko‘paytuvchilarga yoyilishi o‘n oltinchi bobda isbotlanadi ($\mathbf{C}$ ning algebraik yopiqligi); bu yerda yoyilma shartda berilgan.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Rus matnida «chielovim» deb bosilgan — «s» o‘rnida «e» harfi turibdi. «Chislovim» («son») bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="2.8-natija"><em>Agar</em> $f(x_1, \ldots, x_m)$ <em>polinom</em> $x_1, \ldots, x_m$ <em>ga nisbatan simmetrik,</em> koeffitsiyentlari esa $K$ dan olingan bo‘lsa, $f(c_1, \ldots, c_m) \in K$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p><b>Mayda detallarigacha.</b> $c_j$ ildizlarning o‘zi irratsional yoki mavhum bo‘lishi mumkin, lekin ildizlarning istalgan <em>simmetrik</em> polinomial kombinatsiyasi koeffitsiyentlarning boshlang‘ich halqasida yotadi.</p>
+        <p><b>Misollar.</b></p>
+        <ol>
+          <li>Sonlarda: $\mathbf{Z}$ ustida $\varphi = z^2 - z - 1$, $c_{1,2} = \frac{1 \pm \sqrt 5}{2}$ ildizlar irratsional, lekin $c_1^2 + c_2^2 = \sigma_1^2 - 2\sigma_2 = 1 + 2 = 3 \in \mathbf{Z}$, $c_1^3 + c_2^3 = \sigma_1^3 - 3\sigma_1\sigma_2 = 1 + 3 = 4$ (Lyuka sonlari).</li>
+          <li>Hayotdan: kim qancha to‘laganini bilmasdan, umumiy summa va juft-juft ko‘paytmalar yig‘indisi bo‘yicha to‘lovlar kvadratlarining yig‘indisini topish mumkin.</li>
+          <li>Chiziqli algebra va ML dan: butun sonli $A$ matritsa uchun $\lambda_1^k + \ldots + \lambda_n^k = \operatorname{tr}(A^k)$ yig‘indi — butun son, garchi $\lambda_j$ xos qiymatlar irratsional bo‘lishi mumkin bo‘lsa ham; bu xos qiymatlarning simmetrik funksiyasi.</li>
+        </ol>
+        <p><b>Kontrmisol.</b> Ildizlarning simmetrik bo‘lmagan funksiyasi $K$ da yotmasligi mumkin: $z^2 - z - 1$ uchun $c_1 - c_2 = \sqrt 5 \notin \mathbf{Z}$. $(c_1 - c_2)^2 = 5$ esa — simmetrik (diskriminant) — $\mathbf{Z}$ da yotadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Rus matnida «iz $K$» dan keyin nuqta bosilgan, garchi jumla davom etsa ham («to $f(c_1, \ldots, c_m) \in K$»); vergul bo‘lishi kerak.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Rus matnidagi «iz $K$. to $f(c_1, \ldots, c_m) \in K$» so‘zlari natija ifodasining bir qismi bo‘lsa ham, to‘g‘ri shriftda terilgan; iqtibosda ham shunday.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Satr ko‘chirilganda bo‘lingan ruscha «simmetricheskiy» so‘zida chiziqcha oldidagi «t» harfi to‘liq bosilmagan («ip» ga o‘xshab ko‘rinadi); rus tilidagi iqtibosda — to‘g‘ri harf.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="2.8-natijaning isboti"><span class="sp">Isbot.</span> $$(z - c_1)(z - c_2) \ldots (z - c_m) = z^m + a_1z^{m-1} + a_2z^{m-2} + \ldots + a_m$$ tenglikdan polinomning ildizlari va koeffitsiyentlari orasidagi bog‘lanishni ifodalovchi quyidagi (<em>Viyet</em>) formulalar kelib chiqadi: $$\begin{array}{l} c_1 + \ldots + c_m = -a_1; \\ c_1c_2 + \ldots + c_{m-1}c_m = a_2; \\ \ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp \\ c_1c_2 \ldots c_m = (-1)^ma_m. \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Chap qismni <a href="#s39">№&nbsp;39</a> dagidek ochamiz ($x_j$ o‘rnida $c_j$): $z^{m-k}$ oldidagi koeffitsiyent $(-1)^k\sigma_k(c_1, \ldots, c_m)$ ga teng. $z$ ning ikki polinomi teng, demak, bir xil darajalar oldidagi koeffitsiyentlar ham teng: $(-1)^k\sigma_k(c) = a_k$. Bular Viyet formulalari (Fransua Viyet, XVI asr).</p>
+        <p>Misol: $z^3 - 6z^2 + 11z - 6 = (z - 1)(z - 2)(z - 3)$: $1 + 2 + 3 = 6 = -(-6)$; $2 + 3 + 6 = 11$; $1 \cdot 2 \cdot 3 = 6 = (-1)^3(-6)$. Kodda: <code>numpy.poly([1, 2, 3])</code> → <code>[1, -6, 11, -6]</code>, <code>numpy.roots</code> — teskari masala. Nuqtalar satri — kitobdagidek 12 ta nuqta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499" data-role="2.8-natijaning isboti">Bu tengliklarni quyidagi ko‘rinishda yozish mumkin: $$\text{(1)}\quad \begin{array}{l} \sigma_1(c_1, \ldots, c_m) = -a_1, \\ \sigma_2(c_1, \ldots, c_m) = a_2; \\ \ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp \\ \sigma_m(c_1, \ldots, c_m) = (-1)^m a_m. \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Chap qismlar — elementar simmetrik polinomlarning $(c_1, \ldots, c_m)$ nuqtadagi qiymatlari. Muhimi: ularning hammasi $K$ da yotadi, chunki $\pm a_k \in K$. Nuqtalar satri — kitobdagidek 15 ta nuqta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="499–500" data-role="2.8-natijaning isboti">Simmetrik polinomlar haqidagi asosiy teoremaga ko‘ra, $K[x_1, \ldots, x_m]$ dan olingan $f$ simmetrik polinomni $\sigma_1, \ldots, \sigma_m$ elementar simmetrik polinomlarning koeffitsiyentlari $K$ dan olingan $g$ polinomi ko‘rinishida tasvirlash mumkin, ya’ni $$\text{(2)}\quad f(x_1, \ldots, x_m) = g(\sigma_1(x_1, \ldots, x_m), \ldots, \sigma_m(x_1, \ldots, x_m)).$$</summary>
+      <div class="sent-body">
+        <p>2.7-teoremani qo‘llash mumkin: son halqasi — butunlik sohasi (maydonning qism halqasi). Muhimi, $g$ ning koeffitsiyentlari — o‘sha $K$ dan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="500" data-role="2.8-natijaning isboti">(2) tenglikda $x_1 = c_1, \ldots, x_m = c_m$ deb olib va (1) tengliklarni hisobga olib, quyidagini hosil qilamiz: $$\text{(3)}\quad f(c_1, \ldots, c_m) = g(-a_1, a_2, \ldots, (-1)^m a_m).$$</summary>
+      <div class="sent-body">
+        <p>Polinomlar tengligiga qiymatlarni qo‘yish qonuniy: «nuqtadagi qiymat» akslantirishi — halqalar gomomorfizmi (1-§), shuning uchun teng polinomlarning qiymatlari teng. $\sigma_k$ ning $c$ nuqtadagi qiymatini (1) bo‘yicha almashtiramiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="500" data-role="2.8-natijaning isboti">Bundan tashqari, $g \in K[x_1, \ldots, x_m]$ va $a_1, \ldots, a_m \in K$, demak, $$f(c_1, \ldots, c_m) \in K.$$ □</summary>
+      <div class="sent-body">
+        <p>Koeffitsiyentlari $K$ qism halqadan olingan polinomning koordinatalari $K$ dan olingan nuqtadagi qiymati $K$ da yotadi: bu $K$ elementlarini qo‘shish va ko‘paytirish natijasi. □ — 2.8-natija isbotining oxiri.</p>
+        <p>Misol: $\varphi = z^2 - z - 1$ va $f = x_1^3 + x_2^3$ uchun: $g = y_1^3 - 3y_1y_2$, $a_1 = -1$, $a_2 = -1$, $f(c_1, c_2) = g(1, -1) = 1 + 3 = 4$.</p>
+      </div>
+    </details>
+
+    <div data-widget="vieta" data-config='{"fig": 2}'>
+      <p class="figcaption">2-rasm. Uchta haqiqiy ildiz uchun Viyet formulalari. O‘qdagi $c_1, c_2, c_3$ nuqtalarni suring (qadam $0{,}25$); grafik — $\varphi = (z - c_1)(z - c_2)(z - c_3) = z^3 + a_1z^2 + a_2z + a_3$ polinom (ko‘k). Tabloda — ildizlarning $\sigma_1, \sigma_2, \sigma_3$ qiymatlari va $a_1 = -\sigma_1$, $a_2 = \sigma_2$, $a_3 = -\sigma_3$ koeffitsiyentlar, rasm ostida esa — ildizlar kvadratlarining ikki usulda: bevosita va $\sigma_1^2 - 2\sigma_2 = a_1^2 - 2a_2$ koeffitsiyentlar bo‘yicha hisoblangan yig‘indisi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="500" data-role="1-mashq"><strong>1.</strong> $(x_1 - x_2)(x_2 - x_3)(x_3 - x_1)$ polinom simmetrik bo‘ladimi?</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $\Delta = (x_1 - x_2)(x_2 - x_3)(x_3 - x_1)$ deb belgilaymiz. $x_1 \leftrightarrow x_2$ transpozitsiya $(x_2 - x_1)(x_1 - x_3)(x_3 - x_2)$ ni beradi. Uchta ko‘paytuvchining har biri — $\Delta$ ko‘paytuvchilaridan biriga qarama-qarshi: $x_2 - x_1 = -(x_1 - x_2)$, $x_1 - x_3 = -(x_3 - x_1)$, $x_3 - x_2 = -(x_2 - x_3)$. Demak, natija $(-1)^3\Delta = -\Delta$ ga teng (qavslarni ochib tekshirilgan).</p>
+        <p>Agar $\mathscr{K}$ da $2 \neq 0$ bo‘lsa (masalan, $\mathbf{Z}$, $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$), $-\Delta \neq \Delta$ bo‘ladi: $x_1^2x_2$ oldidagi koeffitsiyent $\Delta$ da $-1$ ga, $-\Delta$ da esa $1$ ga teng. <b>Javob:</b> yo‘q, simmetrik emas; u <em>qiyshiq simmetrik</em> (transpozitsiyada ishorasini o‘zgartiradi). Lekin $\Delta^2$ simmetrik — bu kub polinomning diskriminanti: $\Delta^2 = \sigma_1^2\sigma_2^2 - 4\sigma_2^3 - 4\sigma_1^3\sigma_3 + 18\sigma_1\sigma_2\sigma_3 - 27\sigma_3^2$ (sympy da tekshirilgan; 1-rasmga qarang).</p>
+        <p>Nozik jihat: xarakteristikasi $2$ bo‘lgan halqa (masalan, $\mathbf{Z}_2$) ustida $-\Delta = \Delta$ va polinom simmetrik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="500" data-role="2-mashq"><strong>2.</strong> $2\sigma_1^4\sigma_2^3\sigma_3^2$ polinomning yuqori hadini toping, bu yerda $\sigma_1 = x_1 + x_2 + x_3$, $\sigma_2 = x_1x_2 + x_1x_3 + x_2x_3$, $\sigma_3 = x_1x_2x_3$.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> 2.3-lemmaga (aniqrog‘i, <a href="#s57">№&nbsp;57</a> ga) ko‘ra: $\sigma_1, \sigma_2, \sigma_3$ ning yuqori hadlari — $x_1$, $x_1x_2$, $x_1x_2x_3$. Ko‘paytmaning yuqori hadi: $2 \cdot x_1^4 \cdot (x_1x_2)^3 \cdot (x_1x_2x_3)^2 = 2x_1^{4+3+2}x_2^{3+2}x_3^{2}$.</p>
+        <p><b>Javob:</b> $2x_1^9x_2^5x_3^2$ ($2 \neq 0$ bo‘lgan butunlik sohasi ustida). sympy da ochib tekshirilgan: polinomda $48$ ta had bor, leksikografik eng kattasi — $2x_1^9x_2^5x_3^2$. 2.5-lemma bo‘yicha teskari tekshirish: $\boldsymbol{k} = (9, 5, 2)$, $k_1 - k_2 = 4$, $k_2 - k_3 = 3$, $k_3 = 2$ ✓.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$\sigma_2$ ning $3$ ko‘rsatkichi to‘liq bosilmagan (raqamning yuqorisi va pasti ko‘rinadi); ko‘rinishi va ma’nosi bo‘yicha — $\sigma_2^3$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="500" data-role="3-mashq"><strong>3.</strong> $K[x_1, \ldots, x_n]$ dan olingan barcha simmetrik polinomlar to‘plami, bu yerda $K$ — $\mathscr{K}$ butunlik sohasining asosiy to‘plami, $\mathscr{K}[x_1, \ldots, x_n]$ polinomlar halqasida yopiq ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p>«Halqada yopiq» — halqaning bosh amallariga ($+$, $-$, $\cdot$, birlik) nisbatan yopiq, ya’ni qism halqa (<a href="#s41">№&nbsp;41</a> tasdig‘i).</p>
+        <p><b>Yechim.</b> $\tau \in S_n$ o‘rniga qo‘yish uchun $\tau^*(h) = h(x_{\tau(1)}, \ldots, x_{\tau(n)})$ deb belgilaymiz. Bu akslantirish amallarni saqlaydi: polinomlar yig‘indisiga (ko‘paytmasiga) qo‘yish — qo‘yishlar yig‘indisi (ko‘paytmasi), chunki $\tau^*$ — qiymatlarni qo‘yish gomomorfizmi (1-§), konstantalar uchun esa $\tau^*(c) = c$. $f, g$ simmetrik bo‘lsin: barcha $\tau$ uchun $\tau^*f = f$, $\tau^*g = g$. U holda</p>
+        <div class="eq nonum plain">$$\tau^*(f + g) = f + g,\quad \tau^*(-f) = -f,\quad \tau^*(fg) = \tau^*f \cdot \tau^*g = fg,\quad \tau^*(1) = 1.$$</div>
+        <p>Demak, $f + g$, $-f$, $fg$ va $1$ simmetrik va simmetrik polinomlar to‘plami — $\mathscr{K}[x_1, \ldots, x_n]$ ning qism halqasi. (Bu yerda butunlik sohasi kerak emas, birlik elementli kommutativ halqa yetarli.) Misol: $\sigma_1 \cdot \sigma_2$ va $\sigma_1 - \sigma_3$ — simmetrik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="500" data-role="4-mashq"><strong>4.</strong> $2z^4 - 4z^3 + 2z^2 - 6z + 1$ polinom kompleks ildizlari kublarining yig‘indisini toping.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> 2.8-natija normalangan polinomni talab qiladi, shuning uchun $2$ ga bo‘lamiz: $z^4 - 2z^3 + z^2 - 3z + \frac{1}{2}$ ($\mathbf{Q}$ maydon ustida). Viyet formulalariga ko‘ra $c_1, \ldots, c_4$ ildizlar uchun: $\sigma_1 = 2$, $\sigma_2 = 1$, $\sigma_3 = 3$, $\sigma_4 = \frac{1}{2}$.</p>
+        <p>Kublar yig‘indisi $\sigma$ lar orqali (2.7-teorema algoritmi bo‘yicha; istalgan $m \geqslant 3$ sondagi o‘zgaruvchilar uchun): $p_3 = x_1^3 + \ldots + x_m^3 = \sigma_1^3 - 3\sigma_1\sigma_2 + 3\sigma_3$. O‘rniga qo‘yamiz:</p>
+        <div class="eq nonum plain">$$c_1^3 + c_2^3 + c_3^3 + c_4^3 = 2^3 - 3 \cdot 2 \cdot 1 + 3 \cdot 3 = 8 - 6 + 9 = 11.$$</div>
+        <p><b>Javob:</b> $11$. Sonli tekshirilgan: ildizlar sympy da topilgan, ular kublarining yig‘indisi $11$ ga teng (mavhum qismlar qisqaradi).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda polinom $2z^4$ dan keyin ko‘chirilgan va «$-$» belgisi satr boshida takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="500" data-role="5-mashq"><strong>5.</strong> Kompleks sonlar maydoni ustidagi $x^n + a_{n-1}x^{n-1} + \ldots + a_1x + a_0$ polinom kompleks ildizlari kvadratlarining yig‘indisini toping.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Bu yerda koeffitsiyentlar «pastdan» raqamlangan: $x^{n-k}$ oldida $a_{n-k}$ turibdi. Viyet formulalariga ko‘ra $c_1, \ldots, c_n$ ildizlar uchun: $\sigma_1 = -a_{n-1}$, $\sigma_2 = a_{n-2}$ ($x^{n-2}$ oldidagi koeffitsiyent $(-1)^2$ ishora bilan). <a href="#s88">№&nbsp;88</a> dagi misolga ko‘ra:</p>
+        <div class="eq nonum plain">$$c_1^2 + \ldots + c_n^2 = \sigma_1^2 - 2\sigma_2 = a_{n-1}^2 - 2a_{n-2}\qquad (n \geqslant 2).$$</div>
+        <p>$n = 1$ bo‘lganda ildiz bitta, $c_1 = -a_0$, va kvadratlar yig‘indisi $a_0^2$. <b>Javob:</b> $n \geqslant 2$ bo‘lganda $a_{n-1}^2 - 2a_{n-2}$. Tekshirish: $x^2 - 3x + 2 = (x - 1)(x - 2)$: $a_1 = -3$, $a_0 = 2$, formula $9 - 4 = 5 = 1 + 4$ ✓; $x^2 + 1$: $0 - 2 = -2 = i^2 + (-i)^2$ ✓.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Yuqori had — eng katta darajali had emas">
+    <p>Leksikografik tartib avval $x_1$ ning ko‘rsatkichini taqqoslaydi: $x_1 + x_2^{10}$ ning yuqori hadi $x_1$. U o‘zgaruvchilarning raqamlanishiga ham bog‘liq.</p>
+  </div>
+  <div class="env warn" data-label="Koeffitsiyentlar taqqoslashda qatnashmaydi">
+    <p>Birhadlar faqat ko‘rsatkichlar vektorlari bo‘yicha taqqoslanadi: $-1000x_1$ birhad $x_2^{50}$ dan yuqori, $2x_1x_2$ va $-7x_1x_2$ esa taqqoslanmaydi.</p>
+  </div>
+  <div class="env warn" data-label="Butunlik sohasisiz ko‘paytmaning yuqori hadi">
+    <p>2.3-lemma nolning bo‘luvchilari yo‘qligini talab qiladi: $\mathbf{Z}_6$ da $(2x_1 + 1)(3x_1 + x_2)$ ning yuqori hadi $6x_1^2 = 0$ emas, $2x_1x_2$. $\sigma_j$ darajalarining ko‘paytmalari uchun (koeffitsiyentlar $1$) bu xalaqit bermaydi.</p>
+  </div>
+  <div class="env warn" data-label="σ ning ko‘rsatkichlari — qo‘shnilarning ayirmalari">
+    <p>$ax_1^{k_1} \cdots x_m^{k_m}$ yuqori had uchun $a\sigma_1^{k_1}\sigma_2^{k_2} \cdots$ emas, $a\sigma_1^{k_1 - k_2}\sigma_2^{k_2 - k_3} \cdots \sigma_m^{k_m}$ ayiriladi: $\sigma_1^2\sigma_2$ ning yuqori hadi — $x_1^2x_2$ emas, $x_1^3x_2$.</p>
+  </div>
+  <div class="env warn" data-label="Simmetriklik — barcha o‘rin almashtirishlar bo‘yicha">
+    <p>$x_1x_2 + x_3$ polinom $x_1 \leftrightarrow x_2$ da o‘zgarmaydi, lekin simmetrik emas. $(x_1 - x_2)(x_2 - x_3)(x_3 - x_1)$ transpozitsiyada ishorasini o‘zgartiradi — u qiyshiq simmetrik (1-mashq).</p>
+  </div>
+  <div class="env warn" data-label="Viyet formulalari — normalangan polinom uchun">
+    <p>$\sigma_k(c) = (-1)^ka_k$ bosh koeffitsiyent $1$ bo‘lganda to‘g‘ri. $2z^4 - 4z^3 + \ldots$ uchun avval $2$ ga bo‘lamiz (4-mashq); aks holda $2$ o‘rniga $\sigma_1 = 4$ chiqadi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar, noaniqliklar va bosma nuqsonlari">
+    <p>Bosma xatolar: «(1) zanjir» o‘rniga «(3) zanjir» (<a href="#s74">№&nbsp;74</a>); 2.7-teorema isbotining (1), (2) formulalarida va yakuniy yig‘indisida $\sigma_1$ ning $1$ indeksi tushib qolgan (<a href="#s80">№&nbsp;80</a>, <a href="#s82">№&nbsp;82</a>, <a href="#s86">№&nbsp;86</a>); $n_1 - n_2$ o‘rniga $n_1 - n_m$ ko‘rsatkich (<a href="#s86">№&nbsp;86</a>); ruscha «chislovim» o‘rniga «chielovim» (<a href="#s89">№&nbsp;89</a>); «iz $K$» dan keyin vergul o‘rniga nuqta (<a href="#s90">№&nbsp;90</a>); $a\sigma_1^{k_1 - k_2} \cdots \sigma_m^{k_m}$ ko‘paytma vergullar bilan bosilgan (<a href="#s59">№&nbsp;59</a>). Noaniqliklar: «quyi emas» o‘rniga «yuqori» (<a href="#s51">№&nbsp;51</a>, <a href="#s52">№&nbsp;52</a>); polinomlardagi $&gt;$ munosabat chiziqli tartib deb atalgan (<a href="#s62">№&nbsp;62</a>); «elementar» tushib qolgan (<a href="#s76">№&nbsp;76</a>); 2.7-teoremaning ikkinchi qismida «simmetrik» tushib qolgan (<a href="#s78">№&nbsp;78</a>); $f_0$ aniqlanmagan (<a href="#s83">№&nbsp;83</a>). Bosma nuqsonlari: ruscha «chlenov» so‘zi (<a href="#s23">№&nbsp;23</a>), $x_1$ ning indeksi (<a href="#s24">№&nbsp;24</a>), $k_1$ ning indeksi (<a href="#s30">№&nbsp;30</a>), $\sigma_2$ ning indeksi (<a href="#s57">№&nbsp;57</a>), $a_0$ ning indeksi (<a href="#s80">№&nbsp;80</a>, <a href="#s86">№&nbsp;86</a>), «t» harfi (<a href="#s90">№&nbsp;90</a>), $\sigma_2^3$ ning ko‘rsatkichi (<a href="#s97">№&nbsp;97</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\mathbf{N}^m$ dagi <strong>leksikografik tartib</strong>: $\boldsymbol{k} - \boldsymbol{i}$ ning birinchi noldan farqli koordinatasi musbat bo‘lsa, $\boldsymbol{i} &lt; \boldsymbol{k}$; bu qat’iy chiziqli tartib (<strong>2.1-teorema</strong>). Polinom hadlari ko‘rsatkichlar vektorlari bo‘yicha taqqoslanadi; eng kattasi — <strong>yuqori had</strong>.</li>
+      <li><strong>2.3-lemma</strong>: butunlik sohasi ustida $fg$ ning yuqori hadi $f$ va $g$ yuqori hadlarining ko‘paytmasiga teng.</li>
+      <li><strong>Simmetrik polinom</strong> o‘zgaruvchilarning hech qanday o‘rin almashtirilishida o‘zgarmaydi; <strong>elementar</strong> $\sigma_k$ lar — $k$ ta har xil o‘zgaruvchi ko‘paytmalarining yig‘indilari; $(z - x_1)\cdots(z - x_m) = z^m - \sigma_1z^{m-1} + \ldots + (-1)^m\sigma_m$.</li>
+      <li><strong>2.4–2.6-lemmalar</strong>: simmetrik polinomning yuqori hadida $k_1 \geqslant \ldots \geqslant k_m$; $a\sigma_1^{k_1 - k_2} \cdots \sigma_m^{k_m}$ ning yuqori hadi $ax_1^{k_1} \cdots x_m^{k_m}$ ga teng; simmetrik polinomlarning kamayuvchi zanjiri chekli.</li>
+      <li><strong>2.7-teorema</strong> (asosiy): har qanday simmetrik polinom — $\sigma_1, \ldots, \sigma_m$ ning $\mathscr{K}$ ustidagi polinomi; algoritm — nol qolguncha $a\sigma_1^{k_1 - k_2} \cdots \sigma_m^{k_m}$ ni ayirish. Misol: $\sum x_i^2 = \sigma_1^2 - 2\sigma_2$.</li>
+      <li><strong>2.8-natija</strong> va Viyet formulalari: $\sigma_k(c_1, \ldots, c_m) = (-1)^ka_k$; $K$ son halqasi ustidagi normalangan polinom ildizlarining simmetrik polinomi $K$ dagi qiymatni qabul qiladi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Vektorlardan qaysi biri leksikografik yuqoriroq: $(1, 5, 7)$ mi yoki $(2, 0, 0)$ mi?", "options": ["$(1, 5, 7)$ — koordinatalari yig‘indisi katta", "$(2, 0, 0)$ — birinchi koordinatasi katta", "ular taqqoslanmaydi", "ular teng"], "answer": 1, "explain": "Ayirma $(2, 0, 0) - (1, 5, 7) = (1, -5, -7)$; uning birinchi noldan farqli koordinatasi $1 > 0$."},
+      {"q": "$x_2^{10} + 3x_1x_3 - x_1x_2$ polinomning yuqori hadi qaysi (leksikografik tartib, $x_1 > x_2 > x_3$)?", "options": ["$x_2^{10}$", "$3x_1x_3$", "$-x_1x_2$", "$x_1$"], "answer": 2, "explain": "Vektorlar $(0, 10, 0)$, $(1, 0, 1)$, $(1, 1, 0)$; eng kattasi $(1, 1, 0)$, had $-x_1x_2$ (koeffitsiyent taqqoslashda qatnashmaydi)."},
+      {"q": "$m = 3$ bo‘lganda $\\sigma_1^2\\sigma_2$ ning yuqori hadi nimaga teng?", "options": ["$x_1^2x_2$", "$x_1^3x_2$", "$x_1^2x_2^2$", "$x_1x_2x_3$"], "answer": 1, "explain": "$\\sigma_1$ va $\\sigma_2$ ning yuqori hadlari — $x_1$ va $x_1x_2$; 2.3-lemmaga ko‘ra ko‘paytmaning yuqori hadi $x_1^2 \\cdot x_1x_2 = x_1^3x_2$."},
+      {"q": "Polinomlardan qaysi biri $x_1, x_2, x_3$ bo‘yicha simmetrik?", "options": ["$x_1x_2 + x_3$", "$\\mathbf{Q}$ ustidagi $(x_1 - x_2)(x_2 - x_3)(x_3 - x_1)$", "$x_1^2x_2 + x_2^2x_3 + x_3^2x_1$", "$x_1x_2 + x_1x_3 + x_2x_3 + x_1x_2x_3$"], "answer": 3, "explain": "Bu — $\\sigma_2 + \\sigma_3$. Birinchisi $x_1 \\leftrightarrow x_3$ da o‘zgaradi, ikkinchisi ishorasini o‘zgartiradi, uchinchisi $x_1 \\leftrightarrow x_2$ da $x_2^2x_1 + x_1^2x_3 + x_3^2x_2$ ga o‘tadi."},
+      {"q": "Simmetrik polinomning yuqori hadi — $5x_1^3x_2x_3$. 2.7-teorema algoritmining qadamida nima ayiriladi?", "options": ["$5\\sigma_1^3\\sigma_2\\sigma_3$", "$5\\sigma_1^2\\sigma_3$", "$5\\sigma_1^2\\sigma_2\\sigma_3$", "$5\\sigma_3^3$"], "answer": 1, "explain": "$\\boldsymbol{k} = (3, 1, 1)$: ko‘rsatkichlar $k_1 - k_2 = 2$, $k_2 - k_3 = 0$, $k_3 = 1$; $5\\sigma_1^2\\sigma_3$ ning yuqori hadi $5x_1^2 \\cdot x_1x_2x_3$ ga teng."},
+      {"q": "$x_1^2 + x_2^2 + x_3^2$ ni elementar simmetrik polinomlar orqali ifodalang.", "options": ["$\\sigma_1^2 + 2\\sigma_2$", "$\\sigma_1^2 - 2\\sigma_2$", "$\\sigma_1^2 - \\sigma_2$", "$\\sigma_2^2 - 2\\sigma_1\\sigma_3$"], "answer": 1, "explain": "$(x_1 + x_2 + x_3)^2 = \\sum x_i^2 + 2\\sum_{i&lt;j}x_ix_j$, bundan $\\sum x_i^2 = \\sigma_1^2 - 2\\sigma_2$."},
+      {"q": "Nega 2.4-lemma simmetrik polinomning yuqori hadi uchun $k_1 \\geqslant k_2$ ni kafolatlaydi?", "options": ["chunki $\\sigma_1$ ichida $x_1$ bor", "chunki $ax_1^{k_1}x_2^{k_2}\\ldots$ had bilan birga polinomga $ax_1^{k_2}x_2^{k_1}\\ldots$ ham kiradi, yuqori had esa undan quyi emas", "chunki koeffitsiyent $a \\neq 0$", "chunki halqa — butunlik sohasi"], "answer": 1, "explain": "$x_1 \\leftrightarrow x_2$ transpozitsiya $f$ ni saqlaydi; $k_1 &lt; k_2$ bo‘lganda o‘rin almashtirilgan had yuqori haddan ham yuqori bo‘lib qolardi."},
+      {"q": "2.7-teorema algoritmi nega to‘xtaydi?", "options": ["polinomning darajasi har gal 1 ga kamayadi", "2.6-lemmaga ko‘ra: simmetrik polinomlarning kamayuvchi zanjiri chekli", "chunki koeffitsiyentlar kamayadi", "u doim ham to‘xtayvermaydi"], "answer": 1, "explain": "Yuqori hadlarning ko‘rsatkichlar vektorlari qat’iy kamayadi, koordinatalari o‘smaydigan tartibda va $k_1$ soni bilan chegaralangan — ularning soni chekli."},
+      {"q": "$z^3 - 6z^2 + 11z - 6$ ning ildizlari — $c_1, c_2, c_3$. $c_1^2 + c_2^2 + c_3^2$ nimaga teng?", "options": ["$14$", "$36$", "$25$", "$-14$"], "answer": 0, "explain": "$\\sigma_1 = 6$, $\\sigma_2 = 11$, $\\sigma_1^2 - 2\\sigma_2 = 36 - 22 = 14$; haqiqatan ham, ildizlar $1, 2, 3$ va $1 + 4 + 9 = 14$."},
+      {"q": "$2z^4 - 4z^3 + 2z^2 - 6z + 1$ kompleks ildizlari kublarining yig‘indisi nimaga teng (4-mashq)?", "options": ["$11$", "$8$", "$-6$", "$22$"], "answer": 0, "explain": "$2$ ga bo‘lgandan keyin: $\\sigma_1 = 2$, $\\sigma_2 = 1$, $\\sigma_3 = 3$; $p_3 = \\sigma_1^3 - 3\\sigma_1\\sigma_2 + 3\\sigma_3 = 8 - 6 + 9 = 11$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

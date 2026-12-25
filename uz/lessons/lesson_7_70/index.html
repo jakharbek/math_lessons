@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.70">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.70 Faktorial halqa ustidagi polinomlar halqasining faktorialligi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n to‘rtinchi bobining 3-§ «Faktorial halqa ustidagi polinomlar halqasining faktorialligi» paragrafi jumlama-jumla: polinomning mazmuni, primitiv polinomlar, f = dg yoyilma, halqa ustida va nisbatlar maydoni ustida assotsiatsiyalanganlik haqidagi lemmalar, primitiv polinomlar ko‘paytmasi haqidagi Gauss lemmasi, halqa ustida va nisbatlar maydoni ustida keltiriluvchanlik, K[x] ning faktorialligi haqidagi teorema va uchala mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_70/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Butun sonlar tub ko‘paytuvchilarga bir qiymatli yoyiladi — bu arifmetikaning asosiy teoremasi. Maydon ustidagi ko‘phadlar ham shunday: 2-§ dagi $\mathscr{F}[x]$ halqa ana shunday tuzilgan. <em>Butun koeffitsiyentli</em> ko‘phadlar bilan-chi? $\mathfrak{Z}[x]$ da $2x$ ga qoldiqli bo‘lib bo‘lmaydi, $(2, x)$ ideal bosh ideal emas va bosh ideallar halqalari haqidagi teoremalar bu yerda ishlamaydi. Shunga qaramay, $\mathfrak{Z}[x]$ da tub ko‘paytuvchilarga yoyilma mavjud va yagona: $12x^3 - 12x = 2 \cdot 2 \cdot 3 \cdot x\,(x - 1)(x + 1)$. Bu paragraf umumiy faktni isbotlaydi: <span class="term">agar $\mathscr{K}$ halqa faktorial bo‘lsa, u holda $\mathscr{K}[x]$ polinomlar halqasi ham faktorial</span> (theorem: a polynomial ring over a unique factorization domain is a UFD). Asosiy vositalar — polinomning <span class="term">mazmuni</span> (content, koeffitsiyentlarining EKUBi), <span class="term">primitiv polinomlar</span> (primitive polynomials, mazmuni birning bo‘luvchisi bo‘lgan polinomlar) va <span class="term">Gauss lemmasi</span> (Gauss’s lemma): primitiv polinomlar ko‘paytmasi primitivdir. Isbot g‘oyasi — polinomni «sonli» qismga (mazmun, $\mathscr{K}$ da yoyiladi) va «primitiv» qismga (nisbatlar maydoni ustidagi $\mathscr{F}[x]$ da yoyiladi, so‘ng $\mathscr{K}[x]$ ga qaytariladi) ajratish.</p>
+  <p>Shu bobning 1–2-§ lariga tayanamiz: $\mathscr{K}[x]$ polinomlar halqasi, polinom darajasi, $\mathscr{K}$ butunlik sohasi bo‘lsa, $\mathscr{K}[x]$ ham butunlik sohasi ekani — <a data-lesson="7.68"></a>; maydon ustida qoldiqli bo‘lish va maydon ustidagi polinomni keltirilmaydigan ko‘paytuvchilar ko‘paytmasiga yoyish — <a data-lesson="7.69"></a>. O‘n uchinchi bobdan: butunlik sohasining nisbatlar maydoni — <a data-lesson="7.65"></a>; bo‘linish, assotsiatsiyalangan va teskarilanuvchi elementlar, tub (keltirilmaydigan) elementlar, faktorial halqalar, 3.13-teorema va 3.15-natija — <a data-lesson="7.66"></a>; halqadagi eng katta umumiy bo‘luvchi, 4.2-, 4.5-, 4.6-tasdiqlar va 4.15-teorema — <a data-lesson="7.67"></a>. Arifmetikaning asosiy teoremasi — <a data-lesson="7.53"></a>; halqalar va butunlik sohalari — <a data-lesson="7.16"></a>; kompleks sonlar — <a data-lesson="7.24"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>kompyuter algebrasi</strong>: <code>sympy.factor_list(6*x**2 + 10*x + 4)</code> buyrug‘i <code>(2, [(x + 1, 1), (3*x + 2, 1)])</code> ni qaytaradi — bu aynan 3.7-teoremadagi «mazmun × keltirilmaydigan primitiv ko‘paytuvchilar» yoyilmasi; <code>Poly.content()</code> va <code>Poly.primitive()</code> funksiyalari mazmunni va primitiv qismni hisoblaydi (3.1-tasdiq);</li>
+    <li><strong>kasrsiz aniq arifmetika</strong>: kompyuter algebrasi tizimlarida ko‘phadlar EKUBini topish algoritmlari $\mathbf{Q}[x]$ da emas, $\mathfrak{Z}[x]$ da ishlaydi va har bir qadamdan keyin mazmunga bo‘ladi — shunda koeffitsiyentlar o‘sib ketmaydi; bu usulning to‘g‘riligi Gauss lemmasiga tayanadi;</li>
+    <li><strong>ko‘p o‘zgaruvchili ko‘phadlar</strong>: 3.7-teoremaga ko‘ra $\mathfrak{Z}[x, y]$ va $\mathbf{R}[x_1, \ldots, x_n]$ halqalar faktorial ($n$ o‘zgaruvchili halqa — $n - 1$ o‘zgaruvchili halqa ustidagi bir o‘zgaruvchili polinomlar halqasi); ratsional ifodalarni soddalashtirish va formulalarni avtomatik keltirib chiqarish tizimlaridagi simvolli differensiallash shunga tayanadi;</li>
+    <li><strong>kodlar va kriptografiya</strong>: $\mathbf{Q}$ ustida keltirilmaydigan butun koeffitsiyentli ko‘phadlar — panjaraviy kriptografiyaning asosi ($\mathbf{Z}[x]/(x^n + 1)$ halqalar); $n = 2^k$ bo‘lganda $x^n + 1$ ning $\mathbf{Q}$ ustida keltirilmasligi aynan $\mathfrak{Z}[x]$ va $\mathbf{Q}[x]$ orasidagi o‘tish bilan tekshiriladi (3.5-lemma).</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n to‘rtinchi bobi «Bir o‘zgaruvchili polinomlar»ning 3-§ «Faktorial halqa ustidagi polinomlar halqasining faktorialligi» paragrafi bo‘yicha boradi, 475–479-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’rif va tasdiqlarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan, chala bosilgan harflar tiklangan; ularning barchasi tahlilda qayd etilgan. Ikkita interaktiv rasm Gauss lemmasini koeffitsiyentlarda (1-rasm) va 3.5-lemmaning isbotini — $\mathbf{Q}$ ustidagi yoyilma $\mathbf{Z}$ ustidagi yoyilmaga qanday aylanishini (2-rasm) ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — halqa, $K$ — uning asosiy to‘plami; xuddi shuningdek, $\mathscr{F}$ va $F$ — nisbatlar maydoni va uning asosiy to‘plami, $\mathscr{K}[x]$ va $K[x]$ — polinomlar halqasi va polinomlar to‘plami. Shuning uchun «$K[x]$ dagi polinom», «$c, d \in K \setminus \{0\}$» — to‘plamlarning elementlari haqida, «$\mathscr{K}[x]$ da primitiv», «$\mathscr{K}$ da assotsiatsiyalangan» esa — halqalar haqida. $K \setminus \{0\}$ — noldan farqli elementlar. $b \mid a$ — «$b$ element $a$ ni bo‘ladi»; $a \sim b$ — «$a$ va $b$ assotsiatsiyalangan»: $a \mid b$ va $b \mid a$; butunlik sohasida bu teskarilanuvchi $\varepsilon$ bilan $a = \varepsilon b$ demakdir. «Birning bo‘luvchisi» — teskarilanuvchi elementning o‘zi. «Tub element» va «keltirilmaydigan element» 13–14-boblarda sinonimlardir (13.3-ta’rif): teskarilanuvchi elementlar va o‘zi bilan assotsiatsiyalangan elementlardan boshqa bo‘luvchisi bo‘lmagan, noldan farqli, teskarilanmaydigan element. «$\mathscr{K}$ halqa ustida keltirilmaydigan polinom» — $\mathscr{K}[x]$ halqaning keltirilmaydigan elementi; «keltiriladigan» — noldan farqli, teskarilanmaydigan va keltirilmaydigan bo‘lmagan element. $\deg f$ — polinom darajasi. Qo‘lyozma $\mathscr{Q}$, $\mathscr{R}$, $\mathscr{C}$ — ratsional, haqiqiy va kompleks sonlar maydonlari, $\mathfrak{Z}$ — butun sonlar halqasi; qalin $\mathbf{Z}$, $\mathbf{Q}$, $\mathbf{R}$ — sonlar to‘plamlari. «13.4.6-tasdiq» — 13-bob 4-§ ning 4.6-tasdig‘i. (1), (2), … formula raqamlari har bir isbotda alohida.</p>
+  </div>
+</section>
+
+<section id="primitive">
+  <h2>Primitiv polinomlar</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. FAKTORIAL HALQA USTIDAGI POLINOMLAR HALQASINING FAKTORIALLIGI</p>
+    <p class="reader-h">Primitiv polinomlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475">Quyida hamma joyda ushbu belgilashlar qo‘llanadi: $\mathscr{K}$ — faktorial halqa, $\mathscr{F}$ — $\mathscr{K}$ halqaning nisbatlar maydoni; $\mathscr{K}[x]$ — $\mathscr{K}$ ustidagi $x$ o‘zgaruvchili polinomlar halqasi; $\mathscr{F}[x]$ — $\mathscr{F}$ ustidagi $x$ o‘zgaruvchili polinomlar halqasi.</summary>
+      <div class="sent-body">
+        <p>Butun paragraf uchun kelishuv. To‘rtta halqa va ularning bog‘lanishlari:</p>
+        <ul>
+          <li><strong>$\mathscr{K}$ — faktorial halqa</strong>: noldan farqli har bir teskarilanmaydigan elementi tub elementlar ko‘paytmasiga yoyiladigan, shu bilan birga bu yoyilma ko‘paytuvchilar tartibi va teskarilanuvchi ko‘paytuvchilar aniqligida bir qiymatli bo‘lgan butunlik sohasi (ta’rifi — <a data-lesson="7.66"></a>). Misollar: $\mathfrak{Z}$, $\mathfrak{Z}[i]$, istalgan maydon, istalgan bosh ideallar halqasi (13.3.13-teorema).</li>
+          <li><strong>$\mathscr{F}$ — nisbatlar maydoni</strong> (<a data-lesson="7.65"></a>): $a, b \in K$, $b \neq 0$ bo‘lgan $\frac{a}{b}$ kasrlar maydoni; $\mathscr{K}$ uning qism halqasi deb hisoblanadi. $\mathfrak{Z}$ uchun bu $\mathscr{Q}$; $\mathfrak{Z}[i]$ uchun — $\{p + qi \mid p, q \in \mathbf{Q}\}$ maydon.</li>
+          <li><strong>$\mathscr{K}[x]$ va $\mathscr{F}[x]$</strong> — polinomlar halqalari (<a data-lesson="7.68"></a>). $K \subset F$ bo‘lgani uchun, koeffitsiyentlari $K$ dan olingan har bir polinom ayni paytda $\mathscr{F}[x]$ da ham yotadi: $\mathscr{K}[x]$ — $\mathscr{F}[x]$ ning qism halqasi.</li>
+        </ul>
+        <p>Butun paragrafning sxemasi: $\mathscr{F}[x]$ haqida hammasini bilamiz — bu maydon ustidagi halqa, u Yevklid halqasi va shuning uchun faktorial (2-§). Faktoriallikni «pastga», $\mathscr{K}[x]$ ga ko‘chirish kerak. Bunga faqat $K$ dagi sonlar xalaqit beradi: $\mathscr{F}[x]$ da $2x + 6$ polinom $x + 3$ bilan assotsiatsiyalangan ($2$ ko‘paytuvchi teskarilanuvchi), $\mathfrak{Z}[x]$ da esa — yo‘q. Mazmun va primitivlik — ana shu sonlarni hisobga olish usuli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="Ta’rif (polinomning mazmuni)">TA’RIF. $f = a_0 + a_1x + \ldots + a_nx^n$ — $K[x]$ dan olingan ixtiyoriy nolmas polinom bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning birinchi yarmi — belgilashlar kiritiladi: koeffitsiyentlar $a_0, a_1, \ldots, a_n \in K$. Polinom nolmas, demak, kamida bitta koeffitsiyent nolga teng emas; $a_n \neq 0$ deb hisoblash mumkin, lekin ta’rif uchun bu muhim emas — nol koeffitsiyentlar EKUBga ta’sir qilmaydi ($\text{EKUB}(a, 0) \sim a$).</p>
+        <p>Nega «nolmas»: nol polinomning barcha koeffitsiyentlari nol, ularning EKUBi — $0$ (har bir element $0$ ni bo‘ladi, $0$ esa barcha umumiy bo‘luvchilarga bo‘linadi). $0$ mazmundan foyda yo‘q — 3.1-tasdiqda unga bo‘lib bo‘lmaydi, shuning uchun nol polinom chiqarib tashlangan.</p>
+        <p>$K[x]$ (oddiy $K$) — koeffitsiyentlari $K$ dan olingan polinomlar to‘plami, $\mathscr{K}[x]$ halqaning asosiy to‘plami; qarang: «Kulikov belgilashlari».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="Ta’rif (polinomning mazmuni)">$a_0, a_1, \ldots, a_n$ koeffitsiyentlarning $\mathscr{K}$ halqadagi eng katta umumiy bo‘luvchisi <em>$f$ polinomning mazmuni</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Eng katta umumiy bo‘luvchi»</strong> — 13-bob 4-§ dagi ma’noda (<a data-lesson="7.67"></a>): barcha $a_i$ larning shunday $d$ umumiy bo‘luvchisiki, u ularning istalgan umumiy bo‘luvchisiga bo‘linadi. U mavjud, chunki $\mathscr{K}$ faktorial (13.4.15-teorema: tub elementlarning ko‘rsatkichlari — minimumlar).</li>
+          <li><strong>«$a_0, \ldots, a_n$ koeffitsiyentlarning»</strong> — barchasining, nollari bilan birga; nollar hech narsani o‘zgartirmaydi.</li>
+          <li><strong>«$\mathscr{K}$ halqadagi»</strong> — bo‘linish $\mathscr{F}$ da emas, $\mathscr{K}$ ning ichida tekshiriladi (maydonda noldan farqli istalgan element istalgan elementni bo‘ladi).</li>
+          <li><strong>«Mazmuni»</strong> — inglizcha <em>content</em>, $\operatorname{cont}(f)$ yoki $c(f)$ bilan belgilanadi. Bu bitta son emas, assotsiatsiyalangan elementlar sinfi: $\mathfrak{Z}$ da $6x + 4$ ning mazmuni $2$ ham, $-2$ ham.</li>
+        </ul>
+        <div class="env example" data-name="polinomning mazmuni">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}[x]$ da: $\operatorname{cont}(6x^2 + 10x + 4) \sim \text{EKUB}(4, 10, 6) = 2$; $\operatorname{cont}(3x^2 + 5x + 2) \sim 1$; $\operatorname{cont}(12x^3 - 12x) \sim 12$; $\operatorname{cont}(7) \sim 7$ (nolinchi darajali polinomning mazmuni — uning o‘zi). $\mathfrak{Z}[i][x]$ da: $\operatorname{cont}((1 + i)x + 2) \sim 1 + i$, chunki $2 = -i(1 + i)^2$. Agar $\mathscr{K}$ maydon bo‘lsa, istalgan nolmas polinomning mazmuni $\sim 1$: har qanday nolmas koeffitsiyent teskarilanuvchi.</p>
+          <p><b>(b) Hayotdan.</b> $6$ porsiyalik retsept: $4$ ta tuxum, $10$ qoshiq un, $6$ qoshiq shakar. Miqdorlarning EKUBi — $2$: bu katta retsept tarkib topgan «bir xil kichik retseptlar ($2$, $5$, $3$) soni». Mazmun — barcha koeffitsiyentlardan birdaniga qavsdan tashqariga chiqarish mumkin bo‘lgan umumiy ko‘paytuvchi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Poly(6*x**2 + 10*x + 4).content()</code> buyrug‘i <code>2</code> ni, <code>.primitive()</code> esa <code>(2, Poly(3*x**2 + 5*x + 2))</code> juftni qaytaradi. Python da butun koeffitsiyentlar uchun: <code>functools.reduce(math.gcd, [4, 10, 6])</code> natijasi — <code>2</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Mazmun — polinom qiymatlarining emas, <em>koeffitsiyentlarining</em> EKUBi. $f = x^2 + x$ ning mazmuni $\sim 1$, vaholanki butun $n$ larda barcha $f(n) = n(n + 1)$ qiymatlar juft. U ildizlarning EKUBi ham emas: $2x - 4$ ning ildizi $2$, mazmuni esa boshqa sababga ko‘ra $\sim 2$ — bu koeffitsiyentlarning umumiy ko‘paytuvchisi. Faktoriallik bo‘lmasa, mazmun mavjud bo‘lmasligi mumkin: $\mathbf{Z}[\sqrt{-5}]$ da $6 + (2 + 2\sqrt{-5})x$ polinom koeffitsiyentlarining EKUBi yo‘q (<a data-lesson="7.67"></a>, 4.4-teoremaga kontrmisol).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="Ta’rif (primitiv polinom)">TA’RIF. Mazmuni bir yoki ($\mathscr{K}$ da) birning bo‘luvchisi bo‘lgan $f$ polinom <em>$\mathscr{K}[x]$ halqada primitiv</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$f$ polinom»</strong> — $K[x]$ dan olingan nolmas polinom: nol polinomning mazmuni yo‘q (yuqoridagi ta’rif).</li>
+          <li><strong>«Mazmuni bir yoki birning bo‘luvchisi»</strong> — $\operatorname{cont}(f) \sim 1$: koeffitsiyentlarning teskarilanmaydigan umumiy bo‘luvchilari yo‘q, ya’ni hech qanday tub $p$ element barcha koeffitsiyentlarni birdaniga bo‘lmaydi. Gauss lemmasida shart aynan shu shaklda ishlatiladi (<a href="#s35">№&nbsp;35</a>).</li>
+          <li><strong>«($\mathscr{K}$ da)»</strong> — teskarilanuvchanlik maydonda emas, $\mathscr{K}$ halqada.</li>
+          <li><strong>«$\mathscr{K}[x]$ halqada primitiv»</strong> — primitivlik halqaga bog‘liq: $2x + 4$ polinom $\mathfrak{Z}[x]$ da primitiv emas, lekin $\mathscr{Q}[x]$ da primitiv (u yerda $2$ teskarilanuvchi).</li>
+        </ul>
+        <div class="env example" data-name="primitiv polinomlar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}[x]$ da quyidagilar primitiv: $3x^2 + 5x + 2$, $x^n + a_{n-1}x^{n-1} + \ldots + a_0$ (bosh koeffitsiyenti $1$ — istalgan normalangan polinom), $6x^2 + 10x + 15$ ($\text{EKUB}(6, 10, 15) = 1$, garchi $6, 10, 15$ juft-jufti bilan o‘zaro tub bo‘lmasa ham), $\pm 1$ o‘zgarmaslar. Primitiv emas: $2x + 6$, $6x^2 + 10x + 4$, $12x^3 - 12x$, $5$ o‘zgarmas.</p>
+          <p><b>(b) Hayotdan.</b> Qisqarmas kasr: $\frac{6}{10}$ — «primitiv emas», $\frac{3}{5}$ — «primitiv». Primitiv polinom — ko‘phadning «qisqarmas yozuvi»: koeffitsiyentlarning hammasini birdaniga bitta teskarilanmaydigan songa endi bo‘lib bo‘lmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Vaznlar vektorini normallashtirish: $(6, 10, 4)$ vektor va $(3, 5, 2)$ vektor ayni bir $6x + 10y + 4 = 0$ gipertekislikni beradi; «primitiv» vakil — umumiy ko‘paytuvchisi bo‘lmagan butun sonli vektor. Butun sonli geometriyada va panjaralarda normallar shunday saqlanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Primitiv degani keltirilmaydigan degani emas: $x^2 - 1 = (x - 1)(x + 1)$ primitiv, lekin keltiriladigan (3-mashq). «Bosh koeffitsiyenti $1$» degani ham emas: $6x^2 + 10x + 15$ bosh koeffitsiyenti $6$ bo‘lsa ham primitiv. Teskarilanuvchi $1$ polinom primitiv, $0$ esa — yo‘q (uning mazmuni yo‘q).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475">$f$ polinomning $\mathscr{K}[x]$ dagi mazmuni birning bo‘luvchilari bo‘lgan ko‘paytuvchilar aniqligida bir qiymatli aniqlanadi.</summary>
+      <div class="sent-body">
+        <p>Bu 13.4.2-tasdiqning natijasi (<a data-lesson="7.67"></a>): ayni bir elementlarning istalgan ikki eng katta umumiy bo‘luvchisi assotsiatsiyalangan, EKUB bilan assotsiatsiyalangan har qanday element esa o‘zi ham EKUB. Butunlik sohasida $a \sim b$ yozuv teskarilanuvchi $\varepsilon$ bilan $b = \varepsilon a$ ekanini bildiradi (13.3.6-tasdiq) — «birning bo‘luvchilari bo‘lgan ko‘paytuvchilar aniqligida» degani shundan.</p>
+        <p>Misol: $\mathfrak{Z}[x]$ da $6x^2 + 10x + 4$ ning mazmuni — $2$ va $-2$, boshqasi yo‘q ($\mathfrak{Z}$ da faqat $\pm 1$ teskarilanuvchi). $\mathfrak{Z}[i][x]$ da $(1 + i)x + 2$ ning mazmuni — $1 + i$, $-1 - i$, $i(1 + i) = -1 + i$, $-i(1 + i) = 1 - i$ larning istalgani.</p>
+        <p>Shuning uchun «mazmun» aslida element emas, assotsiatsiyalangan elementlar sinfidir. Paragrafda bundan keyin mazmun qatnashgan istalgan tenglikni «teskarilanuvchi ko‘paytuvchi aniqligida» deb tushunish kerak — masalan, <a href="#s41">№&nbsp;41</a> jumladagi «mazmuni 1 ga teng».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475">Boshqacha aytganda, $f$ polinomning istalgan ikki mazmuni $\mathscr{K}$ da assotsiatsiyalangan.</summary>
+      <div class="sent-body">
+        <p>O‘sha fikrning assotsiatsiyalanganlik tilidagi ifodasi: agar $d$ va $d'$ — $f$ ning mazmunlari bo‘lsa, u holda $d \mid d'$ va $d' \mid d$ (har biri koeffitsiyentlarning umumiy bo‘luvchisi va har biri istalgan umumiy bo‘luvchiga bo‘linadi), ya’ni $d \sim d'$. Assotsiatsiyalanganlik — ekvivalentlik munosabati (13.3.4-tasdiq), demak, mazmun — bitta ekvivalentlik sinfi.</p>
+        <p>Keyingi mulohazalar uchun muhimi: «primitivlik» mazmunning tanlanishiga bog‘liq emas — agar bitta mazmun teskarilanuvchi bo‘lsa, u bilan assotsiatsiyalanganlarning hammasi ham teskarilanuvchi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="3.1-tasdiq">3.1-TASDIQ. <em>Agar $d$ — $K[x]$ dan olingan nolmas polinomning mazmuni bo‘lsa, u holda $f = dg$, bunda $g$ — $\mathscr{K}[x]$ da primitiv polinom.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$d$ — nolmas polinomning mazmuni»</strong> — $d$ element $f$ koeffitsiyentlarining EKUBidir; $f \neq 0$ bo‘lgani uchun $d \neq 0$ ham.</li>
+          <li><strong>«$f = dg$»</strong> — polinom $d \in K$ o‘zgarmas va $g \in K[x]$ polinom ko‘paytmasiga yoyiladi. Bu «umumiy ko‘paytuvchini qavsdan tashqariga chiqarish»ning o‘zi.</li>
+          <li><strong>«$g$ — primitiv»</strong> — EKUB chiqarilgandan keyin $g$ koeffitsiyentlarining teskarilanmaydigan umumiy bo‘luvchilari qolmaydi. $g$ polinom $f$ ning <em>primitiv qismi</em> deb ataladi (primitive part); $\deg g = \deg f$.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Tasdiq bayonida polinomning o‘zi nomlanmagan: «$K[x]$ dan olingan nolmas polinomning», so‘ng birdaniga «$f = dg$». Nazarda tutilgani: «Agar $d$ — $K[x]$ dan olingan nolmas $f$ polinomning mazmuni bo‘lsa, u holda $f = dg$…» — $f$ polinom oldingi ta’rifdan (<a href="#s2">№&nbsp;2</a>).</p>
+        </div>
+        <div class="env example" data-name="primitiv qism">
+          <p><b>(a) Sonlarda.</b> $6x^2 + 10x + 4 = 2\,(3x^2 + 5x + 2)$; $12x^3 - 12x = 12\,(x^3 - x)$; $-4x + 6 = 2\,(-2x + 3) = (-2)(2x - 3)$ — $f = dg$ yoyilma $d$ dan $g$ ga o‘tadigan teskarilanuvchi ko‘paytuvchi aniqligida yagona. $\mathfrak{Z}[i][x]$ da: $(1 + i)x + 2 = (1 + i)\bigl(x + (1 - i)\bigr)$, chunki $\frac{2}{1 + i} = 1 - i$.</p>
+          <p><b>(b) Hayotdan.</b> Kasrni qisqartirish $\frac{6}{10} = 2 \cdot \frac{3}{5}$: «$2$ umumiy ko‘paytuvchi × qisqarmas qoldiq». Yoki kimyoda: $\mathrm{C_6H_{12}O_6}$ formula (glyukoza) $= 6 \times \mathrm{CH_2O}$ — empirik formula mazmuni $6$ bo‘lgandagi «primitiv qism»ning o‘zi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Poly(12*x**3 - 12*x).primitive()</code> → <code>(12, Poly(x**3 - x))</code>. Kompyuter algebrasi tizimlari ko‘phadlarni shunday saqlaydi: butun mazmun alohida, primitiv qism alohida — bu bo‘lishlarda koeffitsiyentlar o‘sib ketishining oldini oladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Istalgan umumiy bo‘luvchiga emas, aynan EKUBga bo‘lish kerak: $12x^3 - 12x = 2\,(6x^3 - 6x)$, lekin $6x^3 - 6x$ primitiv emas. Faktorial bo‘lmagan halqalarda esa tasdiq ma’nosini yo‘qotishi mumkin: $\mathbf{Z}[\sqrt{-5}][x]$ da $6 + (2 + 2\sqrt{-5})x$ koeffitsiyentlarining EKUBi yo‘q va primitiv $g$ bilan $f = dg$ yozuv ham yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="3.1-tasdiqning isboti"><span class="sp">Isbot.</span> Haqiqatan ham, agar $f = a_0 + a_1x + \ldots + a_nx^n$ tenglikning o‘ng tomonida $d$ ni qavsdan tashqariga chiqarsak, $f = d\left(\frac{a_0}{d} + \frac{a_1}{d}x + \ldots + \frac{a_n}{d}x^n\right) = dg$ tenglikni olamiz, bunda 13.4.6-tasdiqqa ko‘ra $g$ polinomning $\frac{a_0}{d}, \frac{a_1}{d}, \ldots, \frac{a_n}{d}$ koeffitsiyentlarining eng katta umumiy bo‘luvchisi birdir.</summary>
+      <div class="sent-body">
+        <p>1-qadam. <strong>$d$ ni qavsdan tashqariga chiqarish qonuniy</strong>: $d$ har bir $a_i$ ni bo‘ladi, demak, biror $b_i \in K$ uchun $a_i = d\,b_i$, va $\frac{a_i}{d}$ — bu $b_i$, ya’ni $K$ ning elementi ($\mathscr{F}$ dagi kasr emas). U yagona, chunki $d \neq 0$ va butunlik sohasida qisqartirish mumkin. Distributivlikka ko‘ra $g = b_0 + b_1x + \ldots + b_nx^n \in K[x]$ va $f = dg$ ni olamiz.</p>
+        <p>2-qadam. <strong>$g$ ning koeffitsiyentlari birgalikda o‘zaro tub.</strong> Kitob 13.4.6-tasdiqqa havola qiladi: «agar $d$ — $a$ va $b$ ning EKUBi, $d \neq 0$ bo‘lsa, u holda $a/d$ va $b/d$ o‘zaro tub». Bu yerda u $n + 1$ ta element uchun kerak. Bevosita mulohaza: agar $c$ — barcha $b_i$ larning umumiy bo‘luvchisi bo‘lsa, u holda $dc$ — barcha $a_i = db_i$ larning umumiy bo‘luvchisi, demak, $dc \mid d$ (chunki $d$ — EKUB), $d = dcu$, va $d \neq 0$ ga qisqartirgandan keyin $cu = 1$ ni olamiz — $c$ teskarilanuvchi. Shunday qilib, $b_i$ larning istalgan umumiy bo‘luvchisi teskarilanuvchi, ya’ni $1$ — ularning EKUBi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>13.4.6-tasdiq <em>ikki</em> element uchun va <em>bosh ideallar halqasi</em> uchun isbotlangan, bu yerda esa $\mathscr{K}$ faqat faktorial, elementlar ham $n + 1$ ta. Faktorial halqalarga ko‘chirish — 13.4.2-mashq; $n + 1$ ta element uchun yuqoridagi mulohaza (yoki $\text{EKUB}(ca_1, \ldots, ca_n) \sim c \cdot \text{EKUB}(a_1, \ldots, a_n)$ haqidagi 13.4.5-tasdiq) kerak. Da’vo to‘g‘ri, havola noaniq.</p>
+        </div>
+        <p>Sonli misol: $f = 6x^2 + 10x + 4$, $d = 2$: $\frac{4}{2} = 2$, $\frac{10}{2} = 5$, $\frac{6}{2} = 3$, $\text{EKUB}(2, 5, 3) = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="3.1-tasdiqning isboti">Demak, $g$ — $\mathscr{K}[x]$ da primitiv polinom. □</summary>
+      <div class="sent-body">
+        <p>Ta’rif bo‘yicha xulosa: $g$ ning mazmuni — bir, demak, $g$ primitiv. Yo‘l-yo‘lakay $g \neq 0$ va $\deg g = \deg f$ ($g$ ning bosh koeffitsiyenti $a_n/d \neq 0$ ga teng).</p>
+        <p>3.1-tasdiqning yakuni: <em>har bir nolmas polinom — «son × primitiv polinom»</em>. Bu paragrafdagi ikki «richag»ning birinchisi: sonli qismni $\mathscr{K}$ da, primitiv qismni esa alohida yoyamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="Tasdiq">Shuni qayd etamizki, <em>$\mathscr{K}$ halqa ustida keltirilmaydigan har qanday musbat darajali polinom $\mathscr{K}[x]$ da primitivdir</em>.</summary>
+      <div class="sent-body">
+        <p>Kursiv bilan ajratilgan, raqamsiz da’vo; unga 3.5-lemma (<a href="#s45">№&nbsp;45</a>) va 3.7-teorema (<a href="#s70">№&nbsp;70</a>) tayanadi.</p>
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$\mathscr{K}$ halqa ustida keltirilmaydigan polinom»</strong> — $\mathscr{K}[x]$ halqaning keltirilmaydigan (tub) elementi: noldan farqli, teskarilanmaydigan va istalgan $f = uv$ yoyilmada ko‘paytuvchilardan biri teskarilanuvchi bo‘lgan element.</li>
+          <li><strong>«Musbat darajali»</strong> — $\deg f \geqslant 1$. Bu shartsiz noto‘g‘ri: $2$ o‘zgarmas $\mathfrak{Z}[x]$ da keltirilmaydi (uning bo‘luvchilari — $\pm 1$, $\pm 2$ o‘zgarmaslar), lekin primitiv emas.</li>
+          <li><strong>«Primitivdir»</strong> — mazmuni teskarilanuvchi.</li>
+        </ul>
+        <div class="env example" data-name="keltirilmaydigan polinomlar primitiv">
+          <p><b>(a) Sonlarda.</b> $x^2 + 2x + 2$, $3x + 2$, $x^2 + 1$ polinomlar $\mathfrak{Z}[x]$ da keltirilmaydi va primitiv. $2x + 6 = 2(x + 3)$ esa primitiv emas — va uning keltiriladigan ekani darhol ko‘rinib turibdi.</p>
+          <p><b>(b) Hayotdan.</b> «Atomar» narsaning tashqariga chiqariladigan umumiy ko‘paytuvchisi bo‘lishi mumkin emas: agar retseptdan «×2» ni chiqarish mumkin bo‘lsa, u «ikkita kichik retsept», ya’ni murakkab.</p>
+          <p><b>(c) Dasturlashda.</b> Kompyuter algebrasida keltirilmaslikni tekshirish <code>content()</code> dan boshlanadi: agar mazmun $\pm 1$ bo‘lmasa va daraja musbat bo‘lsa, polinom ko‘paytuvchilarga yoyishning qimmat algoritmlarisiz darhol keltiriladigan deb topiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Teskarisi noto‘g‘ri: primitiv $x^2 - 1$ keltiriladigan. «Musbat darajali» shartisiz esa da’voning o‘zi noto‘g‘ri: $2$, $3$, $5$ lar $\mathfrak{Z}[x]$ da keltirilmaydi, lekin ularning mazmuni $2$, $3$, $5$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="Tasdiqning isboti">Haqiqatan ham, agar $f$ primitiv bo‘lmasa, 3.1-tasdiqqa ko‘ra $f = dg$, bunda $g$ — $\mathscr{K}[x]$ da primitiv musbat darajali polinom, $d$ esa — $f$ ning mazmuni.</summary>
+      <div class="sent-body">
+        <p>Teskarisini faraz qilish yo‘li bilan isbot (aniqrog‘i, kontrapozitsiya isbotlanadi: «primitiv emas $\Rightarrow$ keltiriladigan»). $f$ musbat darajali bo‘lsin va primitiv bo‘lmasin. 3.1-tasdiqqa ko‘ra $f = dg$, $g$ primitiv, $\deg g = \deg f \geqslant 1$ — shuning uchun $g$ «musbat darajali».</p>
+        <p>Misol: $f = 6x^2 + 10x + 4$: $d = 2$, $g = 3x^2 + 5x + 2$, $\deg g = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="Tasdiqning isboti">$f$ primitiv bo‘lmagani uchun $d$ element $\mathscr{K}$ da birning bo‘luvchisi emas va, demak, $d$ va $g$ — $\mathscr{K}[x]$ ning teskarilanmaydigan elementlari.</summary>
+      <div class="sent-body">
+        <p>Ikki fakt:</p>
+        <ul>
+          <li>$d$ element $\mathscr{K}$ da teskarilanmaydi — bu «primitiv emas»ning ta’rifi. $d$ element $\mathscr{K}$ da teskarilanmas ekan, u $\mathscr{K}[x]$ da ham teskarilanmaydi: agar $u$ polinom uchun $d \cdot u = 1$ bo‘lsa, u holda $\deg d + \deg u = 0$ (butunlik sohasida darajalar qo‘shiladi, <a data-lesson="7.68"></a>), $u$ — o‘zgarmas, va $d$ element $\mathscr{K}$ ning o‘zidayoq teskarilanuvchi bo‘lar edi.</li>
+          <li>$g$ polinom $\mathscr{K}[x]$ da teskarilanmaydi: $\mathscr{K}[x]$ sohaning teskarilanuvchi elementlari — faqat teskarilanuvchi o‘zgarmaslar ($gu = 1$ ko‘paytmaning darajasi $\deg g + \deg u = 0$ ga teng), bu yerda esa $\deg g \geqslant 1$.</li>
+        </ul>
+        <p>Bu yerda $\mathscr{K}$ ning butunlik sohasi ekani muhim. $\mathbf{Z}_4[x]$ da $1 + 2x$ polinom teskarilanuvchi: $(1 + 2x)^2 = 1 + 4x + 4x^2 = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="Tasdiqning isboti">Demak, $f$ polinom $\mathscr{K}[x]$ da keltiriladi.</summary>
+      <div class="sent-body">
+        <p>$f = d \cdot g$ — ikki teskarilanmaydigan ko‘paytuvchiga yoyilma, demak, $f$ keltirilmaydigan emas, ya’ni keltiriladigan. Masalan, $6x^2 + 10x + 4 = 2 \cdot (3x^2 + 5x + 2)$ — $\mathfrak{Z}[x]$ da keltiriladi, vaholanki $\mathscr{Q}[x]$ da birinchi ko‘paytuvchi $2$ teskarilanuvchi va bu yoyilma «hisobga o‘tmaydi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475" data-role="Tasdiqning isboti">Shunday qilib, primitiv bo‘lmagan har qanday musbat darajali polinom $\mathscr{K}[x]$ da keltiriladi, demak, $\mathscr{K}[x]$ da keltirilmaydigan har qanday musbat darajali polinom $\mathscr{K}[x]$ da primitivdir.</summary>
+      <div class="sent-body">
+        <p>Yakun: «primitiv emas $\Rightarrow$ keltiriladigan» isbotlandi ($\geqslant 1$ daraja uchun), kontrapozitsiya qonuniga ko‘ra esa ($A \to B \equiv \neg B \to \neg A$, <a data-lesson="7.3"></a>) — «keltirilmaydigan $\Rightarrow$ primitiv». Bu <a href="#s10">№&nbsp;10</a> jumladagi kursiv bilan ajratilgan da’voning o‘zi.</p>
+        <p>Qayerda asqatadi: 3.5-lemmada («$f$ keltirilmaydigan va, demak, primitiv deb faraz qilaylik», <a href="#s45">№&nbsp;45</a>) va yagonalik isbotida (<a href="#s70">№&nbsp;70</a>: «keltirilmaydigan, demak, primitiv ham»).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475">Yana shuni qayd etamizki, $\mathscr{K}[x]$ da primitiv polinom $\mathscr{K}$ ustida keltiriladi shunda va faqat shunda, qachonki uni musbat darajali polinomlar (shu bilan birga primitiv polinomlar) ko‘paytmasi ko‘rinishida ifodalash mumkin bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Yana bir kuzatish (kursivsiz va alohida isbotsiz). Ikkala tomonini ko‘rib chiqamiz.</p>
+        <ul>
+          <li><strong>«$\Leftarrow$»</strong>: agar $f = uv$, $\deg u, \deg v \geqslant 1$ bo‘lsa, u holda $u$ va $v$ teskarilanmaydi (<a href="#s12">№&nbsp;12</a>) va $f$ keltiriladi.</li>
+          <li><strong>«$\Rightarrow$»</strong>: primitiv $f$ keltiriladigan bo‘lsin: $f = uv$, $u$ va $v$ teskarilanmaydi. Agar $u$ polinom $c \in K$ o‘zgarmas bo‘lganida, $c$ element $f$ ning barcha koeffitsiyentlarini bo‘lar, ya’ni $c \mid \operatorname{cont}(f) \sim 1$ bo‘lib, $c$ teskarilanuvchi bo‘lar edi — ziddiyat. Demak, $\deg u \geqslant 1$, xuddi shunday $\deg v \geqslant 1$.</li>
+          <li><strong>«(shu bilan birga primitiv polinomlar)»</strong>: primitiv polinomning ko‘paytuvchilari ham primitiv: agar $p$ — $u$ ning barcha koeffitsiyentlarini bo‘ladigan tub element bo‘lsa, u $f = uv$ ning ham barcha koeffitsiyentlarini bo‘ladi, bu esa $f$ ning primitivligiga zid.</li>
+        </ul>
+        <p>Misol: $3x^2 + 5x + 2 = (3x + 2)(x + 1)$ — ikkala ko‘paytuvchi ham musbat darajali va primitiv. 3.7-teoremadagi mulohaza (<a href="#s66">№&nbsp;66</a>) darajani shunday «pasaytiradi»: keltiriladigan primitiv polinom ko‘paytuvchilarining darajasi kichikroq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="475–476">Primitiv bo‘lmagan ixtiyoriy $f$ polinom uchun bu noto‘g‘ri, chunki $f = dg$ bo‘lishi mumkin, bunda $d$ — $f$ ning mazmuni va $\deg d = 0$, $g$ esa — keltirilmaydigan primitiv polinom.</summary>
+      <div class="sent-body">
+        <p>Bu qo‘shimcha izohga misol: $f = 2x + 6 = 2 \cdot (x + 3)$. Bu yerda $d = 2$ — o‘zgarmas ($\deg d = 0$), $g = x + 3$ primitiv va keltirilmaydi. $f$ keltiriladi (ikki teskarilanmaydigan element ko‘paytmasi), lekin uni <em>musbat darajali</em> polinomlar ko‘paytmasiga yoyib bo‘lmaydi: $\deg f = 1$, musbat darajali ikki ko‘paytuvchi darajalarining yig‘indisi esa kamida $2$. Bu aynan 2(b)-mashq.</p>
+        <p>Xulosa: $\mathscr{K}[x]$ da keltiriluvchanlikning ikki manbayi bor — «sonli» (teskarilanmaydigan mazmun) va «polinomial» (musbat darajali ko‘paytuvchilarga yoyilma). Primitiv polinomlar uchun faqat ikkinchisi ishlaydi. Maydon ustidagi $\mathscr{F}[x]$ da birinchi manba umuman yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.2-lemma">3.2-LEMMA. <em>$f$, $h$ — $\mathscr{K}[x]$ da primitiv polinomlar va quyidagi tenglik o‘rinli bo‘lsin:</em> $$\text{(1)}\quad cf = dh, \text{ bunda } c,\ d \in K \setminus \{0\}.$$</summary>
+      <div class="sent-body">
+        <p>Lemmaning sharti. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$f$, $h$ — primitiv»</strong> — ikkalasining ham mazmuni teskarilanuvchi.</li>
+          <li><strong>«$cf = dh$»</strong> — nolmas o‘zgarmaslarga ko‘paytirilgandan keyin polinomlar ustma-ust tushadi. Boshqacha aytganda, $f$ va $h$ nisbatlar maydonidan olingan $\frac{d}{c}$ koeffitsiyent bilan «proporsional»: $\mathscr{F}[x]$ da $f = \frac{d}{c}h$.</li>
+          <li><strong>«$c, d \in K \setminus \{0\}$»</strong> — halqadan olingan o‘zgarmaslar, nol emas (nol uchun $0 \cdot f = 0 \cdot h$ tenglik hech narsani bildirmaydi).</li>
+        </ul>
+        <p>Formula (1) deb belgilangan — unga isbot (<a href="#s24">№&nbsp;24</a>) va 3.3-lemma havola qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.2-lemma"><em>U holda $d$ element $c$ bilan $\mathscr{K}$ da assotsiatsiyalangan va $f$ polinom $h$ bilan $\mathscr{K}[x]$ da assotsiatsiyalangan.</em></summary>
+      <div class="sent-body">
+        <p>Lemmaning xulosasi: «proporsional» primitiv polinomlar bir-biridan faqat teskarilanuvchi ko‘paytuvchi bilan farq qiladi, $c$, $d$ ko‘paytuvchilarning o‘zlari ham shunday. Ma’nosi: <em>primitiv polinom o‘z «yo‘nalishi» bilan teskarilanuvchi ko‘paytuvchi aniqligida bir qiymatli aniqlanadi</em>; $\frac{d}{c}$ kasr koeffitsiyent aslida $\mathscr{K}$ da teskarilanuvchi.</p>
+        <div class="env example" data-name="3.2-lemma">
+          <p><b>(a) Sonlarda.</b> $f = 2x + 3$, $h = -2x - 3$: $5f = (-5)h$, va haqiqatan ham $5 \sim -5$, $f = (-1)h$. Agar $f = 2x + 3$, $h = 4x + 6$ bo‘lganida, $2f = 1 \cdot h$ tenglik bor, lekin $h$ primitiv emas va «$2 \sim 1$» xulosasi noto‘g‘ri: shart buzilgan.</p>
+          <p><b>(b) Hayotdan.</b> Qisqarmas kasr bir qiymatli: agar $\frac{3}{5} = \frac{p}{q}$ bo‘lib, $\frac{p}{q}$ ham qisqarmas bo‘lsa, u holda $p = \pm 3$, $q = \pm 5$. Lemma — «koeffitsiyentlar vektorlari» uchun xuddi shuning o‘zi.</p>
+          <p><b>(c) Dasturlashda.</b> Butun, o‘zaro tub $a, b, c$ va $a > 0$ bilan yozilgan $ax + by + c = 0$ to‘g‘ri chiziqning kanonik shakli yagona — shuning uchun undan ustma-ust tushadigan to‘g‘ri chiziqlarni izlashda lug‘at kaliti sifatida foydalanish mumkin; bu ikki o‘zgaruvchili birinchi darajali polinomlar uchun 3.2-lemmadir.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Primitivlik bo‘lmasa, xulosa noto‘g‘ri: $f = 2x$, $h = x$, $1 \cdot f = 2 \cdot h$, lekin $\mathfrak{Z}[x]$ da $f \not\sim h$ ($2$ teskarilanmaydi). Ikkitadan bittasi primitiv bo‘lmasa, shuning o‘zi yetarli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.2-lemmaning isboti"><span class="sp">Isbot.</span> Quyidagilar berilgan bo‘lsin: $$f = a_0 + \ldots + a_nx^n,\quad h = b_0 + \ldots + b_mx^m \quad (a_n \neq 0,\ b_m \neq 0);$$ u holda $cf = ca_0 + \ldots + ca_nx^n$, $dh = db_0 + \ldots + db_mx^m$.</summary>
+      <div class="sent-body">
+        <p>Polinomlarning koeffitsiyentlar orqali yozuvi; $a_n$ va $b_m$ — bosh koeffitsiyentlar, shuning uchun $\deg f = n$, $\deg h = m$. Polinomni o‘zgarmasga ko‘paytirish har bir koeffitsiyentni ko‘paytiradi — bu $\mathscr{K}[x]$ dagi ko‘paytirish ta’rifining (<a data-lesson="7.68"></a>) nolinchi darajali $c$ polinom uchun holi.</p>
+        <p>$c \neq 0$, $a_n \neq 0$ va $\mathscr{K}$ da nolning bo‘luvchilari yo‘qligi uchun $ca_n \neq 0$ — $cf$ ning darajasi ham $n$. Xuddi shuningdek, $\deg dh = m$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.2-lemmaning isboti">Bunda $$\text{(1) ga ko‘ra}\quad n = m \text{ va}$$ $$\text{(2)}\quad ca_0 = db_0, \ldots, ca_n = db_n.$$</summary>
+      <div class="sent-body">
+        <p>Teng polinomlarning darajalari bir xil va $x$ ning har bir darajasi oldidagi koeffitsiyentlari bir xil — bu polinom yozuvining yagonaligi (<a data-lesson="7.68"></a>). $cf = dh$ dan $n = m$ ni va barcha $i$ larda $ca_i = db_i$ ni olamiz.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda satr «V silu» («ga ko‘ra») so‘zlari bilan tugaydi, «(1)» esa bir marta — keyingi «$n = m$ va» satrining boshida, formula raqami o‘rnida bosilgan, ostidagi «(2)» kabi; vaholanki (1) formula allaqachon bor — lemma shartidagi $cf = dh$. Ma’no bo‘yicha ibora «(1) ga ko‘ra: $n = m$ va (2) $ca_0 = db_0, \ldots$» deb o‘qiladi, ya’ni bu yerda «(1)» — $cf = dh$ tenglikka raqam o‘rnida terilgan havola; yangi (1) formula yo‘q, shuning uchun bu mazmundagi xato emas, terishning o‘ziga xosligi. Keyingi «(1) tenglik» (<a href="#s24">№&nbsp;24</a>) — yana $cf = dh$, «(2) tengliklar» esa — shular.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.2-lemmaning isboti">$a_0, \ldots, a_n$ koeffitsiyentlarning eng katta umumiy bo‘luvchisi 1 bo‘lgani uchun, 13.4.5-tasdiqqa ko‘ra $c$ — $ca_0, \ldots, ca_n$ koeffitsiyentlarning eng katta umumiy bo‘luvchisi.</summary>
+      <div class="sent-body">
+        <p>$f$ primitiv: $\text{EKUB}(a_0, \ldots, a_n) \sim 1$. 13.4.5-tasdiq: $\text{EKUB}(ca_0, \ldots, ca_n) \sim c \cdot \text{EKUB}(a_0, \ldots, a_n) \sim c \cdot 1 = c$. Ya’ni $cf$ ning mazmuni $c$ ga teng — bu tabiiy: $cf$ dan aynan $c$ ni chiqarish mumkin, undan ortig‘ini emas.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>13.4.5-tasdiq bosh ideallar halqasi uchun isbotlangan, bu yerda esa $\mathscr{K}$ faktorial. Faktorial halqa uchun ham u to‘g‘ri (yoyilmadagi tub elementlarning ko‘rsatkichlari: $\min(\gamma + \alpha_0, \ldots, \gamma + \alpha_n) = \gamma + \min(\alpha_0, \ldots, \alpha_n)$ — ikki element uchun 13.4.15-teoremadagi mulohazaning o‘zi), lekin kitobda bu aytib o‘tilmagan.</p>
+        </div>
+        <p>Misol: $f = 2x + 3$, $c = 5$: $\text{EKUB}(15, 10) = 5 = c$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.2-lemmaning isboti">Xuddi shuningdek, $h$ ning primitivligi va (2) tengliklar asosida $d$ — $ca_0, \ldots, ca_n$ koeffitsiyentlarning eng katta umumiy bo‘luvchisi degan xulosaga kelamiz.</summary>
+      <div class="sent-body">
+        <p>$h$ uchun ham o‘sha mulohaza: $d$ — $db_0, \ldots, db_n$ koeffitsiyentlarning EKUBi. (2) ga ko‘ra esa bular ayni o‘sha elementlar: $db_i = ca_i$. Demak, $d$ — o‘sha $ca_0, \ldots, ca_n$ larning EKUBi.</p>
+        <p>Natijada bitta elementlar majmuasining ikkita EKUBi hosil bo‘ldi: $c$ va $d$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.2-lemmaning isboti">Demak, $c$ va $d$ elementlar $\mathscr{K}$ da assotsiatsiyalangan va shuning uchun $d = \varepsilon c$, bunda $\varepsilon$ — $\mathscr{K}$ halqaning teskarilanuvchi elementi.</summary>
+      <div class="sent-body">
+        <p>Ayni bir elementlarning ikki EKUBi assotsiatsiyalangan (13.4.2-tasdiq), butunlik sohasida assotsiatsiyalanganlik esa teskarilanuvchi ko‘paytuvchi aniqligidagi tenglikdir (13.3.6-tasdiq): $d = \varepsilon c$. Lemma xulosasining birinchi yarmi isbotlandi.</p>
+        <p>Misol: $f = 2x + 3$, $h = -2x - 3$ bo‘lganda $5f = (-5)h$: $d = -5 = (-1) \cdot 5$, $\varepsilon = -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.2-lemmaning isboti">(1) tenglikning ikkala tomonini $c$ ga bo‘lib, $f = \varepsilon h$ ni olamiz, ya’ni $f$ va $h$ polinomlar $\mathscr{K}[x]$ da assotsiatsiyalangan. □</summary>
+      <div class="sent-body">
+        <p>$d = \varepsilon c$ ni (1) ga qo‘yamiz: $cf = \varepsilon c h$, ya’ni $c(f - \varepsilon h) = 0$. $c \neq 0$ va $\mathscr{K}[x]$ butunlik sohasi bo‘lgani uchun $f - \varepsilon h = 0$. «$c$ ga bo‘lish» — bu butunlik sohasining noldan farqli elementiga qisqartirishning o‘zi ($\mathscr{K}$ da bo‘lish amali bo‘lmasligi mumkin).</p>
+        <p>$\varepsilon$ element $\mathscr{K}$ da teskarilanuvchi, demak, $\mathscr{K}[x]$ da ham; shuning uchun $\mathscr{K}[x]$ da $f \sim h$. Lemma isbotlandi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «chasti» («tomonlar») so‘zida «t» harfi ko‘ndalang chizig‘ining chap yarmi bosilmagan va u «g» ga o‘xshaydi: «chasgi» (300 dpi da ko‘ndalang chiziqning oyoqchadan o‘ngdagi qismi — 5–6 nuqta, shu betdagi «togda» («u holda») so‘zining butun «t» harfidagi o‘ng yarim kabi, «togda» va «gde» («bunda») so‘zlaridagi butun «g» da esa — 9 nuqta; butun ko‘ndalang chiziq 12 nuqta, «g» va «t» da esa 17 nuqta; xuddi shu nuqson — «Pusg» da, <a href="#s33">№&nbsp;33</a>); so‘z «chasti» deb tiklangan. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.3-lemma">3.3-LEMMA. <em>$f$ va $h$ — $\mathscr{K}[x]$ da primitiv polinomlar bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: ikkala polinom ham primitiv ($\mathscr{K}[x]$ da, ya’ni koeffitsiyentlari $K$ dan olingan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.3-lemma"><em>Agar $f$ va $h$ polinomlar $\mathscr{F}[x]$ da assotsiatsiyalangan bo‘lsa, u holda ular $\mathscr{K}[x]$ da ham assotsiatsiyalangan.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$\mathscr{F}[x]$ da assotsiatsiyalangan»</strong> — $\mathscr{F}[x]$ ning teskarilanuvchi elementi bilan, ya’ni nolmas $\alpha \in F$ o‘zgarmas bilan $f = \alpha h$ ($\mathscr{F}[x]$ da teskarilanuvchilar — maydonning nolmas o‘zgarmaslari). Bu kuchsiz shart: istalgan ikki «proporsional» polinom uni qanoatlantiradi.</li>
+          <li><strong>«$\mathscr{K}[x]$ da ham assotsiatsiyalangan»</strong> — kuchli shart: $\mathscr{K}$ da teskarilanuvchi $\varepsilon$ bilan $f = \varepsilon h$.</li>
+        </ul>
+        <p>Lemma aytadi: primitiv polinomlar uchun kuchsiz shartdan kuchlisi kelib chiqadi. Bu — $\mathscr{F}[x]$ dan yana $\mathscr{K}[x]$ ga qaytaradigan «ko‘prik», u <a href="#s76">№&nbsp;76</a> jumlada kerak bo‘ladi.</p>
+        <div class="env example" data-name="3.3-lemma">
+          <p><b>(a) Sonlarda.</b> $f = 3x + 2$, $h = -3x - 2$: $\mathscr{Q}[x]$ da ham, $\mathfrak{Z}[x]$ da ham $f = (-1)h$. $3x + 2$ va $x + \frac{2}{3}$ juftlik $\mathscr{Q}[x]$ da assotsiatsiyalangan, lekin $x + \frac{2}{3} \notin \mathbf{Z}[x]$ — shart buzilgan.</p>
+          <p><b>(b) Hayotdan.</b> Son sifatida teng bo‘lgan ikki qisqarmas kasr ishora aniqligida ustma-ust tushadi: «$\frac{2}{3}$ va $\frac{-2}{-3}$».</p>
+          <p><b>(c) Dasturlashda.</b> Butun koeffitsiyentli ikki $a_1x + b_1y = c_1$ va $a_2x + b_2y = c_2$ tenglama bitta to‘g‘ri chiziqni berishini tekshirish uchun har birini primitiv ko‘rinishga keltirish (EKUBga bo‘lish va birinchi nolmas koeffitsiyent ishorasini musbat qilish) hamda kortejlarni solishtirish yetarli — kasrlarsiz.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Primitivlik bo‘lmasa: $2x$ va $x$ polinomlar $\mathscr{Q}[x]$ da assotsiatsiyalangan ($2x = 2 \cdot x$, $2$ soni $\mathbf{Q}$ da teskarilanuvchi), lekin $\mathfrak{Z}[x]$ da emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.3-lemmaning isboti"><span class="sp">Isbot.</span> $f$ va $h$ polinomlar $\mathscr{F}[x]$ da assotsiatsiyalangan bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shartli tasdiqning shartidan boshlaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.3-lemmaning isboti">U holda $f = \alpha h$, bunda $\alpha$ — $\mathscr{F}$ maydonning biror nolmas elementi.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{F}[x]$ — butunlik sohasi, shuning uchun $f \sim h$ yozuv $\mathscr{F}[x]$ ning teskarilanuvchi elementi bilan $f = \alpha h$ ekanini bildiradi. $\mathscr{F}[x]$ ning teskarilanuvchi elementlari — nolinchi darajali polinomlar, ya’ni maydonning nolmas elementlari: $\alpha u = 1$ dan $\deg \alpha + \deg u = 0$ kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.3-lemmaning isboti">$\mathscr{F}$ — $\mathscr{K}$ halqaning nisbatlar maydoni bo‘lgani uchun $\alpha$ elementni $\alpha = dc^{-1}$ ko‘rinishida ifodalash mumkin, bunda $d, c \in K \setminus \{0\}$.</summary>
+      <div class="sent-body">
+        <p>Nisbatlar maydonining har bir elementi — $d, c \in K$, $c \neq 0$ bo‘lgan $\frac{d}{c} = dc^{-1}$ kasr (<a data-lesson="7.65"></a>). Bu yerda yana $d \neq 0$ ham, chunki $\alpha \neq 0$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$c^{-1}$ ko‘rsatkichida minus belgisi deyarli bosilmagan (faqat bir raqami ko‘rinadi: «$dc\ {}^1$»); keyingi jumladagi kabi $c^{-1}$ deb tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.3-lemmaning isboti">Shunday qilib, $f = dc^{-1}h$ va $cf = dh$.</summary>
+      <div class="sent-body">
+        <p>$f = dc^{-1}h$ ning ikkala tomonini $c$ ga ko‘paytirdik ($\mathscr{F}[x]$ halqada): $cf = dh$. Bu — koeffitsiyentlari $K$ dan olingan polinomlar tengligi, ya’ni endi $\mathscr{K}[x]$ dagi tenglik: aynan 3.2-lemmaning (1) sharti. Kasrlar yo‘qoldi.</p>
+        <p>Misol: $f = 3x + 2$, $h = 6x + 4$ — $\mathscr{Q}[x]$ da $f = \frac{1}{2}h$, $c = 2$, $d = 1$ bo‘lganda $cf = dh$. Lekin $h$ primitiv emas, shuning uchun 3.2-lemmani bu juftlikka qo‘llab bo‘lmaydi — $\mathfrak{Z}[x]$ da $f \sim h$ degan xulosa esa yolg‘on bo‘lar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.3-lemmaning isboti">3.2-lemmaga ko‘ra, bundan $f$ va $g$ polinomlar $\mathscr{K}[x]$ halqada assotsiatsiyalangan ekani kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>$f$, $h$ primitiv, $cf = dh$, $c, d \neq 0$ — 3.2-lemmaning barcha shartlari bajarilgan, u $\mathscr{K}[x]$ da $f \sim h$ ni beradi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda «$f$ va $g$ polinomlar» deb bosilgan, «$f$ va $h$» bo‘lishi kerak: 3.3-lemmada $g$ polinom yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.4-lemma">3.4-LEMMA (Gauss lemmasi). <em>$\mathscr{K}[x]$ da primitiv polinomlar ko‘paytmasi $\mathscr{K}[x]$ da primitiv polinomdir.</em></summary>
+      <div class="sent-body">
+        <p>Mashhur Gauss lemmasi (Gauss’s lemma; Gaussning o‘zida — «Arifmetik tadqiqotlar»da, 1801, butun koeffitsiyentlar uchun). Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Primitiv polinomlar ko‘paytmasi»</strong> — mazmuni teskarilanuvchi bo‘lgan ikkita (induksiya bo‘yicha esa istalgan chekli sondagi) polinomning ko‘paytmasi.</li>
+          <li><strong>«Primitiv polinomdir»</strong> — ko‘paytirishda «koeffitsiyentlarning umumiy ko‘paytuvchisi» yo‘qdan paydo bo‘lishi mumkin emas. Bu o‘z-o‘zidan ravshan emas: ko‘paytmaning koeffitsiyentlari — ko‘paytmalar yig‘indilari, ular «tasodifan» hammasi $p$ ga bo‘linib qolishi mumkindek tuyuladi.</li>
+        </ul>
+        <p>Natija (kitobda bayon qilinmagan, lekin foydali): istalgan nolmas $f, g$ uchun $\operatorname{cont}(fg) \sim \operatorname{cont}(f) \cdot \operatorname{cont}(g)$ — 3.1-tasdiqqa ko‘ra $f = d_1f_1$, $g = d_2g_1$ va primitiv $f_1g_1$ bilan $fg = d_1d_2 \cdot f_1g_1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «primitivnim» («primitiv») so‘zida «t» dan keyingi «i» harfi to‘liq bosilmagan (faqat nuqta va chiziqning parchasi ko‘rinadi); so‘z «primitivnim» deb tiklangan. Shu lemma bayonidagi «primitivnix» so‘zida «i» harfi ostidagi nuqta — ruscha «s» («ts») harfining dumchasi emas, balki bosma dog‘: «primitivnix» deb terilgan. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+        <div class="env example" data-name="Gauss lemmasi">
+          <p><b>(a) Sonlarda.</b> $(2 + 4x + 3x^2)(3 + x + 2x^2) = 6 + 14x + 17x^2 + 11x^3 + 6x^4$, $\text{EKUB}(6, 14, 17, 11, 6) = 1$. $(2x + 3)(3x + 2) = 6x^2 + 13x + 6$ — primitiv. Primitiv bo‘lmaganlar uchun mazmunlar ko‘paytiriladi: $(2x + 2)(3x + 3) = 6x^2 + 12x + 6$, mazmuni $6 = 2 \cdot 3$.</p>
+          <p><b>(b) Hayotdan.</b> Agar ikki tishli g‘ildirakning hech biri barcha tishlari bo‘yicha «karrali» bo‘lmasa, ulardan tuzilgan juftlik ham butunlay «ikkitadan» bo‘lib qolmaydi — o‘zaro tub qismlardan umumiy ko‘paytuvchi paydo bo‘lmaydi. (O‘xshashlik: agar $p \nmid a$ va $p \nmid b$ bo‘lsa, u holda tub $p$ uchun $p \nmid ab$; Gauss lemmasi — polinomlar uchun xuddi shu fikr.)</p>
+          <p><b>(c) Dasturlashda.</b> $\mathfrak{Z}[x]$ da ko‘phadlar EKUBini topish algoritmlari («primitivlashtirish» bilan psevdobo‘lish) shu lemmaga tayanadi: $\text{EKUB}(f, g) = \text{EKUB}(\operatorname{cont} f, \operatorname{cont} g) \cdot \text{EKUB}(\operatorname{pp} f, \operatorname{pp} g)$, bunda $\operatorname{pp}$ — primitiv qism. <code>sympy.gcd</code> hamda Mathematica va Maple dagi o‘xshash funksiyalar shunday tuzilgan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Faktoriallik bo‘lmasa, lemma noto‘g‘ri. $\mathbf{Z}[\sqrt{-5}]$ halqada $f = 2x + (1 + \sqrt{-5})$ va $g = 2x + (1 - \sqrt{-5})$ ni olamiz. $f$ koeffitsiyentlarining umumiy bo‘luvchilari — faqat $\pm 1$: umumiy bo‘luvchining normasi $N(2) = 4$ ni ham, $N(1 + \sqrt{-5}) = 6$ ni ham bo‘ladi, normasi $2$ bo‘lgan elementlar esa ($a^2 + 5b^2 = 2$) yo‘q; $g$ uchun ham shunday. Lekin $fg = 4x^2 + 2\bigl((1 + \sqrt{-5}) + (1 - \sqrt{-5})\bigr)x + 6 = 4x^2 + 4x + 6$ — barcha koeffitsiyentlar teskarilanmaydigan $2$ ga bo‘linadi. Aynan <a href="#s39">№&nbsp;39</a> jumladagi qadam buziladi: $2 \nmid 1 \pm \sqrt{-5}$, lekin $2 \mid (1 + \sqrt{-5})(1 - \sqrt{-5}) = 6$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="476" data-role="3.4-lemmaning isboti"><span class="sp">Isbot.</span> $f$ va $g$ — $\mathscr{K}[x]$ da ixtiyoriy primitiv polinomlar bo‘lsin: $$f = a_0 + a_1x + \ldots + a_mx^m \quad (a_m \in K \setminus \{0\}),$$ $$g = b_0 + b_1x + \ldots + b_nx^n \quad (b_n \in K \setminus \{0\});$$ u holda $$fg = c_0 + c_1x + \ldots + c_{m+n}x^{m+n} \quad (c_{m+n} = a_mb_n \neq 0).$$</summary>
+      <div class="sent-body">
+        <p>Belgilashlar. Ko‘paytmaning koeffitsiyentlari — polinomlarni ko‘paytirish qoidasi bo‘yicha (<a data-lesson="7.68"></a>): $c_k = \sum_{i + j = k} a_ib_j$ ($i > m$ yoki $j > n$ bo‘lgan qo‘shiluvchilar yo‘q). Bosh koeffitsiyent $c_{m+n} = a_mb_n \neq 0$, chunki $\mathscr{K}$ da nolning bo‘luvchilari yo‘q.</p>
+        <p>Misol: $f = 2 + 4x + 3x^2$, $g = 3 + x + 2x^2$: $c_0 = 6$, $c_1 = 2 \cdot 1 + 4 \cdot 3 = 14$, $c_2 = 2 \cdot 2 + 4 \cdot 1 + 3 \cdot 3 = 17$, $c_3 = 4 \cdot 2 + 3 \cdot 1 = 11$, $c_4 = 3 \cdot 2 = 6$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «Pust» («bo‘lsin») so‘zida «t» harfi to‘liq bosilmagan (ko‘ndalang chizig‘ining chap yarmisiz) va «g» ga o‘xshaydi: «Pusg» (ko‘ndalang chiziq 12 nuqta, oyoqchadan o‘ngda — «t» dagi kabi 5–6 nuqta; shu betdagi butun «g» da — 17 va 9; xuddi shu nuqson — «chasgi» da, <a href="#s24">№&nbsp;24</a>); so‘z «Pust» deb tiklangan. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.4-lemmaning isboti">$fg$ polinom $\mathscr{K}[x]$ halqada primitiv ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Isbotning maqsadi. Reja: hech qanday tub $p$ element barcha $c_k$ koeffitsiyentlarni bo‘lmasligini ko‘rsatish — shunda ularning teskarilanmaydigan umumiy bo‘luvchisi yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.4-lemmaning isboti">$p$ — $\mathscr{K}$ halqaning istalgan tub elementi deb faraz qilaylik va $fg$ polinomning kamida bitta koeffitsiyenti $p$ ga bo‘linmasligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Nega faqat tub $p$ larni tekshirish yetarli: faktorial halqada noldan farqli, teskarilanmaydigan istalgan element biror tub elementga (yoyilmasining birinchi ko‘paytuvchisiga) bo‘linadi. Agar $fg$ ning mazmuni teskarilanmaydigan bo‘lganida, uning tub $p$ bo‘luvchisi barcha $c_k$ larni bo‘lar edi. Demak, har bir tub $p$ uchun $p$ ga bo‘linmaydigan $c_k$ topilishini ko‘rsatish kifoya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.4-lemmaning isboti">Haqiqatan ham, $f$ polinomning primitivligiga ko‘ra $p$ ga bo‘linmaydigan va eng kichik indeksga ega bo‘lgan $a_r$ koeffitsiyent mavjud.</summary>
+      <div class="sent-body">
+        <p>$f$ primitiv, shuning uchun $p$ element $a_i$ larning hammasini bo‘lmaydi (aks holda $p$ — teskarilanmaydigan umumiy bo‘luvchi, $p \mid \operatorname{cont}(f) \sim 1$). Bo‘sh bo‘lmagan $\{i \mid p \nmid a_i\}$ indekslar to‘plamidan eng kichigini — $r$ ni olamiz (eng kichik son prinsipi, <a data-lesson="7.20"></a>). Shunday qilib: $p \nmid a_r$, lekin $p \mid a_0, \ldots, a_{r-1}$.</p>
+        <p>Misol: $f = 2 + 4x + 3x^2$, $p = 2$: $2 \mid 2$, $2 \mid 4$, $2 \nmid 3$ — $r = 2$. $p = 3$ bo‘lganda: $3 \nmid 2$ — $r = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.4-lemmaning isboti">Xuddi shuningdek, $g$ polinomning $p$ ga bo‘linmaydigan va eng kichik indeksga ega bo‘lgan $b_s$ koeffitsiyenti mavjud.</summary>
+      <div class="sent-body">
+        <p>$g$ uchun ham shunday: $p \nmid b_s$, $p \mid b_0, \ldots, b_{s-1}$. Misol: $g = 3 + x + 2x^2$, $p = 2$: $2 \nmid 3$ — $s = 0$; $p = 3$: $3 \mid 3$, $3 \nmid 1$ — $s = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.4-lemmaning isboti">$fg$ polinomning $c_{r+s}$ koeffitsiyentini yig‘indi ko‘rinishida ifodalash mumkin: $$\text{(1)}\quad c_{r+s} = a_rb_s + (a_{r+1}b_{s-1} + \ldots + a_{r-1}b_{s+1} + \ldots).$$</summary>
+      <div class="sent-body">
+        <p>$c_{r+s} = \sum_{i + j = r + s} a_ib_j$ formula bo‘yicha $i = r$, $j = s$ bo‘lgan bitta qo‘shiluvchini ajratamiz; qavs ichida — qolganlarining hammasi. Ularning har birida yo $i > r$ (u holda $j = r + s - i &lt; s$), yo $i &lt; r$. Kulikovda qavs «$a_{r+1}b_{s-1} + \ldots$» ($i > r$ bo‘lgan qo‘shiluvchilar) va «$\ldots + a_{r-1}b_{s+1} + \ldots$» ($i &lt; r$ bo‘lganlari) ko‘rinishida yozilgan.</p>
+        <p>$p = 2$, $r = 2$, $s = 0$ bo‘lgandagi misol: $c_2 = a_2b_0 + (a_1b_1 + a_0b_2) = 3 \cdot 3 + (4 \cdot 1 + 2 \cdot 2) = 9 + 8 = 17$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.4-lemmaning isboti">Bu yig‘indining birinchi qo‘shiluvchisi $p$ ga bo‘linmaydi, ikkinchisi esa $p$ ga bo‘linadi yoki umuman mavjud emas.</summary>
+      <div class="sent-body">
+        <p><strong>Birinchi qo‘shiluvchi.</strong> $p \nmid a_r$, $p \nmid b_s$ va $p$ tub — demak, $p \nmid a_rb_s$. Bu yerda «tublik» kuchli ma’noda kerak: agar $p \mid ab$ bo‘lsa, u holda $p \mid a$ yoki $p \mid b$. Faktorial halqada keltirilmaydigan element shu xossaga ega (yoyilmaning yagonaligidan kelib chiqadi; bosh ideallar halqalari uchun — 13.3.10-tasdiq).</p>
+        <p><strong>Ikkinchi qo‘shiluvchi.</strong> Qavsdagi har bir $a_ib_j$ ko‘paytmada yo $i &lt; r$ — u holda $p \mid a_i$, yo $j &lt; s$ — u holda $p \mid b_j$. Ikkala holda ham $p \mid a_ib_j$, va $p$ yig‘indini bo‘ladi (13.3.2-tasdiq). «Yoki umuman mavjud emas» — agar $i + j = r + s$ bo‘lgan boshqa $(i, j)$ juftlar bo‘lmasa: masalan, $r = s = 0$ bo‘lganda ($c_0 = a_0b_0$) yoki $r = m$, $s = n$ bo‘lganda ($c_{m+n} = a_mb_n$).</p>
+        <p>Misol: $9$ soni $2$ ga bo‘linmaydi, $8$ ga teng qavs esa — bo‘linadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.4-lemmaning isboti">Shunday qilib, $c_{r+s}$ koeffitsiyent $p$ ga bo‘linmaydi.</summary>
+      <div class="sent-body">
+        <p>Agar $p \mid c_{r+s}$ bo‘lganida, $p \mid c_{r+s} - (\text{qavs}) = a_rb_s$ bo‘lar edi — ziddiyat. Misol: $17$ toq. $p = 3$ bo‘lganda ($r = 0$, $s = 1$): $c_1 = a_0b_1 + a_1b_0 = 2 \cdot 1 + 4 \cdot 3 = 14$, va $3 \nmid 14$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.4-lemmaning isboti">Shuning uchun $fg$ polinomning mazmuni 1 ga teng, ya’ni $fg$ polinom $\mathscr{K}[x]$ da primitivdir. □</summary>
+      <div class="sent-body">
+        <p>$d$ — $fg$ ning mazmuni bo‘lsin; $d \neq 0$, chunki $fg \neq 0$. Agar $d$ teskarilanmaydigan bo‘lsa, u holda (faktoriallikka ko‘ra) uning tub $p$ bo‘luvchisi bor va $p$ element $fg$ ning barcha koeffitsiyentlarini bo‘ladi — bu hozirgina isbotlanganiga zid. Demak, $d$ teskarilanuvchi, ya’ni assotsiatsiyalanganlik aniqligida «1 ga teng» (<a href="#s5">№&nbsp;5</a>). Lemma isbotlandi.</p>
+        <p>Ko‘rgazmali: quyidagi 1-rasmda har bir tub $p$ uchun $a_r$, $b_s$ va $c_{r+s}$ koeffitsiyent ajratib ko‘rsatilgan — u hamisha $p$ ga karrali bo‘lmay chiqadi.</p>
+      </div>
+    </details>
+
+    <div data-widget="gauss-lemma" data-config='{"fig": 1, "preset": 0, "p": 2}'>
+      <p class="figcaption">$f$, $g$ va $fg$ koeffitsiyentlarining sxemasi va jadvali (ustunlar — $x$ ning darajalari). Tugmalar bilan polinomlar juftligini va tub $p$ ni tanlang. Sxemada to‘ldirilgan nuqta — $p$ ga karrali bo‘lmagan koeffitsiyent, bo‘sh nuqta — $p$ ga karrali; ko‘k strelka $a_r$ dan, to‘q sariq strelka $b_s$ dan chiqadi, ikkalasi ham aylana bilan o‘ralgan $c_{r+s}$ koeffitsiyentga boradi. Jadvalda $p$ ga karrali koeffitsiyentlar kulrangda ko‘rsatilgan; $a_r$ — $f$ ning $p$ ga karrali bo‘lmagan birinchi koeffitsiyenti — ko‘k bilan, $g$ dagi $b_s$ — to‘q sariq bilan ajratilgan, $fg$ satrida esa $c_{r+s}$ hoshiyalangan: u $p$ ga bo‘linmaydi (3.4-lemma). Tabloda $r$, $s$, $c_{r+s}$ va mazmunlar ko‘rsatiladi. Uchinchi juftlik — primitiv bo‘lmagan polinomlar: u yerda ba’zi $p$ lar uchun ko‘paytuvchilardan birining barcha koeffitsiyentlari $p$ ga karrali, ko‘paytmaning mazmuni esa mazmunlar ko‘paytmasiga teng.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.5-lemma">3.5-LEMMA. <em>$f$ — $\mathscr{K}[x]$ dagi polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: $f$ — koeffitsiyentlari $K$ dan olingan polinom. Uni kattaroq $\mathscr{F}[x]$ halqaning elementi deb ham qarash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.5-lemma"><em>Agar $f$ polinom $\mathscr{F}[x]$ da keltiriladigan bo‘lsa, u holda u $\mathscr{K}[x]$ da ham keltiriladi.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$\mathscr{F}[x]$ da keltiriladigan»</strong> — $f = gh$, bunda $g, h \in F[x]$ teskarilanmaydi, ya’ni musbat darajali ($\mathscr{F}[x]$ da barcha nolmas o‘zgarmaslar teskarilanuvchi). $g$, $h$ ning koeffitsiyentlari kasr bo‘lishi mumkin.</li>
+          <li><strong>«$\mathscr{K}[x]$ da ham keltiriladi»</strong> — kasrlarsiz yoyish mumkin. Bundan ham ortig‘i, isbotdan ko‘rinadi: $f$ primitiv bo‘lsa, $f = \varepsilon g_1h_1$, bunda $g_1, h_1 \in K[x]$ — $g$ va $h$ bilan bir xil darajali polinomlar.</li>
+        </ul>
+        <p>Bu mashhur «$\mathbf{Q}$ ustidagi yoyilma $\mathbf{Z}$ ustidagi yoyilmani beradi» faktidir: butun koeffitsiyentli ko‘phadni yoyish uchun kasrlar kerak emas.</p>
+        <div class="env example" data-name="3.5-lemma">
+          <p><b>(a) Sonlarda.</b> $\mathscr{Q}[x]$ da $6x^2 + x - 2 = \bigl(\tfrac{3}{2}x + 1\bigr)(4x - 2)$ va $\mathfrak{Z}[x]$ da $= (3x + 2)(2x - 1)$. $4x^2 - 9 = \bigl(\tfrac{2}{3}x - 1\bigr)(6x + 9) = (2x - 3)(2x + 3)$. $x^3 - 2x^2 - x + 2 = \bigl(\tfrac{1}{2}x^2 - \tfrac{1}{2}\bigr)(2x - 4) = (x^2 - 1)(x - 2)$. Uchalasi ham qavslarni ochib tekshirilgan.</p>
+          <p><b>(b) Hayotdan.</b> Agar yuzi $6$ bo‘lgan to‘g‘ri to‘rtburchakni eni kasr — $\frac{3}{2}$ bo‘lgan tasmalarga kesish mumkin bo‘lsa, birliklar «masshtabini o‘zgartirib», butun sonli kesishni ham topish mumkin. Kasrlar — faqat yozish usuli.</p>
+          <p><b>(c) Dasturlashda.</b> Kompyuter algebrasi tizimlarida $\mathbf{Q}$ ustida ko‘phadlarni ko‘paytuvchilarga yoyish $\mathbf{Z}$ ustida yoyishga keltiriladi: <code>sympy.factor(6*x**2 + x - 2)</code> buyrug‘i <code>(2*x - 1)*(3*x + 2)</code> ni beradi — $\frac{1}{2}$ va $-\frac{2}{3}$ ildizlar kasr bo‘lsa ham, koeffitsiyentlar butun.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Teskarisi noto‘g‘ri: $2x + 6 = 2(x + 3)$ polinom $\mathfrak{Z}[x]$ da keltiriladi, lekin $\mathscr{Q}[x]$ da keltirilmaydi (2-mashq). «Sonli» tabiatli keltiriluvchanlik maydon ustida yo‘qoladi. Faktoriallik bo‘lmasa ham lemma buziladi: $\mathbf{Z}[2i] = \{a + 2bi \mid a, b \in \mathbf{Z}\}$ halqa faktorial emas ($-4 = (2i)(2i) = (-2) \cdot 2$, vaholanki $2i \not\sim 2$, chunki faqat $\pm 1$ teskarilanuvchi), uning nisbatlar maydoni — $\{p + qi \mid p, q \in \mathbf{Q}\}$. Nisbatlar maydoni ustida $x^2 + 1 = (x + i)(x - i)$ keltiriladi, $\mathbf{Z}[2i][x]$ da esa keltirilmaydi: koeffitsiyentlarining sonli bo‘luvchilari yo‘q, ikkita chiziqli ko‘paytuvchiga yoyilma esa $\pm i \in \mathbf{Z}[2i]$ ildizni bergan bo‘lar edi, bunday ildiz esa yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.5-lemmaning isboti"><span class="sp">Isbot.</span> $f$ polinom $\mathscr{F}[x]$ da keltiriladigan bo‘lsin, ya’ni $$\text{(1)}\quad f = gh,$$ bunda $g$ va $h$ — $F[x]$ dan olingan musbat darajali polinomlar.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{F}[x]$ da keltiriluvchanlik darajalar orqali yozilgan: $\mathscr{F}[x]$ ning teskarilanuvchi elementlari — nolmas o‘zgarmaslar, shuning uchun teskarilanmaydigan ko‘paytuvchilar — musbat darajali polinomlar (nol to‘g‘ri kelmaydi, chunki $f \neq 0$). $F[x]$ — koeffitsiyentlari $\mathscr{F}$ maydondan olingan polinomlar to‘plami.</p>
+        <p>Misol (2-rasm): $f = 6x^2 + x - 2$, $g = \frac{3}{2}x + 1$, $h = 4x - 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.5-lemmaning isboti">$f$ polinom $\mathscr{K}[x]$ da keltirilmaydigan va, demak, $\mathscr{K}[x]$ da primitiv deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Teskarisini faraz qilish yo‘li bilan isbot. «Demak, primitiv» — <a href="#s10">№&nbsp;10</a> jumladagi tasdiqqa ko‘ra: musbat darajali keltirilmaydigan polinom primitiv; $f = \deg g + \deg h \geqslant 2 > 0$ daraja musbat.</p>
+        <p>(Qat’iy aytganda, $\mathscr{K}[x]$ da «keltiriladigan» — noldan farqli, teskarilanmaydigan va keltirilmaydigan bo‘lmagan degani. $f$ noldan farqli va hatto $\mathscr{F}[x]$ da ham teskarilanmaydi, shuning uchun «keltiriladigan»ning inkori aynan «keltirilmaydigan»dir.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.5-lemmaning isboti">Quyidagi tenglik o‘rinli bo‘lsin: $$g = \alpha_0 + \alpha_1x + \ldots + \alpha_nx^n.$$</summary>
+      <div class="sent-body">
+        <p>$g$ ning koeffitsiyentlari yunoncha $\alpha_i$ harflari bilan belgilangan — bular $\mathscr{F}$ maydonning elementlari, lotincha $a_i, b_i \in K$ lardan farqli o‘laroq. Bu yerda $n = \deg g$ ($f$ ning darajasi emas).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.5-lemmaning isboti">$\mathscr{F}$ — $\mathscr{K}$ halqaning nisbatlar maydoni bo‘lgani uchun har bir $\alpha_i$ koeffitsiyentni quyidagi ko‘rinishda ifodalash mumkin: $$\alpha_i = a_i \cdot b_i^{-1}, \text{ bunda } a_i,\ b_i \in K \quad (i = 0, \ldots, n).$$</summary>
+      <div class="sent-body">
+        <p>Har bir kasr — suratning maxrajga nisbati: $\alpha_i = \frac{a_i}{b_i}$, $b_i \neq 0$ (aks holda $b_i^{-1}$ mavjud emas; kitob buni ochiq yozmaydi). $g = \frac{3}{2}x + 1$ uchun: $\alpha_0 = 1 = \frac{1}{1}$, $\alpha_1 = \frac{3}{2}$.</p>
+        <p>Bu yerdagi $a_i$ harfini $f$ ning koeffitsiyentlari bilan adashtirmang — bu isbotda $f$ ning koeffitsiyentlari uchun alohida belgilash yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.5-lemmaning isboti">$b = b_0 \cdot b_1 \ldots b_n$ deb olamiz; u holda $bg \in K[x]$ va 3.1-tasdiqqa ko‘ra $$\text{(2)}\quad bg = cg_1 \quad (b,\ c \in K \setminus \{0\}),$$ bunda $g_1$ — $\mathscr{K}[x]$ da primitiv musbat darajali polinom, $c$ esa — $g$ polinomning mazmuni.</summary>
+      <div class="sent-body">
+        <p>«Umumiy maxrajga keltirish»: $b$ — barcha maxrajlarning ko‘paytmasi. U holda $b\alpha_i = a_i \cdot \prod_{j \neq i} b_j \in K$, ya’ni $bg$ — koeffitsiyentlari $K$ dan olingan polinom. So‘ng nolmas $bg$ uchun 3.1-tasdiq: $bg = c\,g_1$, $c$ — $bg$ ning mazmuni, $g_1$ primitiv, $\deg g_1 = \deg g > 0$. Nolmaslar ko‘paytmasi sifatida $b \neq 0$, nolmas polinomning mazmuni sifatida $c \neq 0$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$c$ — $g$ polinomning mazmuni» — «$bg$ polinomning» bo‘lishi kerak: $g \in F[x]$ ning ta’rifdagi ma’noda mazmuni yo‘q (u $K[x]$ dan olingan polinomlar uchun aniqlangan), 3.1-tasdiq esa $bg$ ga qo‘llanadi.</p>
+        </div>
+        <p>Misol: $g = \frac{3}{2}x + 1$: $b = 1 \cdot 2 = 2$, $bg = 3x + 2$, $c = 1$, $g_1 = 3x + 2$. $g = \frac{1}{2}x^2 - \frac{1}{2}$ uchun (koeffitsiyentlari $-\frac12, \frac01, \frac12$): $b = 2 \cdot 1 \cdot 2 = 4$, $bg = 2x^2 - 2$, $c = 2$, $g_1 = x^2 - 1$. Umumiy maxrajni kichikroq (maxrajlarning EKUKi) qilib olish ham mumkin, lekin ko‘paytma soddaroq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477" data-role="3.5-lemmaning isboti">Xuddi shuningdek, shunday $d$ va $e$ elementlar mavjudligiga ishonch hosil qilamizki, $$\text{(3)}\quad dh = eh_1 \quad (d,\ e \in K \setminus \{0\}),$$ bunda $h_1$ — $\mathscr{K}[x]$ da primitiv musbat darajali polinom.</summary>
+      <div class="sent-body">
+        <p>$h$ uchun ham shunday: $d$ — $h$ koeffitsiyentlari maxrajlarining ko‘paytmasi, $e$ — $dh$ ning mazmuni, $h_1$ — primitiv qism. Misol: $h = 4x - 2$: maxrajlar $1$, $d = 1$, $dh = 4x - 2 = 2(2x - 1)$, $e = 2$, $h_1 = 2x - 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="477–478" data-role="3.5-lemmaning isboti">(1), (2) va (3) ga ko‘ra quyidagiga egamiz: $$\text{(4)}\quad (bd)f = (ce)g_1h_1 \quad (bd,\ ce \in K \setminus \{0\}),$$ shu bilan birga, Gauss lemmasiga ko‘ra, $g_1h_1$ polinom $\mathscr{K}[x]$ da primitivdir.</summary>
+      <div class="sent-body">
+        <p>Hisoblash: $(bd)f = (bd)(gh) = (bg)(dh) = (cg_1)(eh_1) = (ce)\,g_1h_1$ — $\mathscr{F}[x]$ da ko‘paytirishning kommutativligi va assotsiativligi. Ikkala tomon — $K[x]$ dan olingan polinomlar, shuning uchun (4) — $\mathscr{K}[x]$ dagi tenglik. $bd \neq 0$, $ce \neq 0$ — nolning bo‘luvchilari yo‘q. 3.4-lemmaga ko‘ra $g_1h_1$ primitiv.</p>
+        <p>Misol: $(2 \cdot 1)(6x^2 + x - 2) = 12x^2 + 2x - 4$ va $(1 \cdot 2)(3x + 2)(2x - 1) = 2(6x^2 + x - 2)$ — ustma-ust tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.5-lemmaning isboti">3.2-lemmaga ko‘ra, (4) dan $f$ va $g_1h_1$ polinomlar $\mathscr{K}[x]$ da assotsiatsiyalangan ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>3.2-lemmaning shartlari: $f$ primitiv (<a href="#s45">№&nbsp;45</a> dagi faraz), $g_1h_1$ primitiv (Gauss lemmasi), nolmas o‘zgarmaslar bilan $(bd)f = (ce)g_1h_1$. Xulosa: $f \sim g_1h_1$, yo‘l-yo‘lakay $bd \sim ce$ ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.5-lemmaning isboti">Demak, $$f = \varepsilon g_1h_1,$$ bunda $\varepsilon$ — $K$ da teskarilanuvchi element va $g_1$, $h_1$ — $K[x]$ dan olingan musbat darajali polinomlar; bu esa farazimizga zid.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{K}[x]$ butunlik sohasida $f \sim g_1h_1$ yozuv $\mathscr{K}[x]$ ning teskarilanuvchi elementi bilan $f = \varepsilon g_1h_1$ ekanini bildiradi, $\mathscr{K}[x]$ ning teskarilanuvchi elementlari esa — $K$ dan olingan teskarilanuvchi o‘zgarmaslar (<a href="#s12">№&nbsp;12</a>). U holda $f = (\varepsilon g_1) \cdot h_1$ — musbat darajali ikki polinomning, ya’ni ikki teskarilanmaydigan elementning ko‘paytmasi: farazga zid ravishda $f$ polinom $\mathscr{K}[x]$ da keltiriladi.</p>
+        <p>Misol: $f = 6x^2 + x - 2$, $\varepsilon = 1$: $f = (3x + 2)(2x - 1)$. $f = -2x^2 + x + 1 = (-x - \frac{1}{2})(2x - 2)$ uchun $\varepsilon = -1$ hosil bo‘ladi (2-rasm, mazmun bosh koeffitsiyent ishorasi bilan olinganda): $f = -(2x + 1)(x - 1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.5-lemmaning isboti">Shunday qilib, $f$ polinom $\mathscr{K}[x]$ da keltiriladi. □</summary>
+      <div class="sent-body">
+        <p>Ziddiyat «$f$ keltirilmaydigan» degan faraz yolg‘on ekanini ko‘rsatadi; $f$ noldan farqli va teskarilanmaydi, demak, keltiriladi. Yo‘l-yo‘lakay da’vo qilinganidan ko‘prog‘i olindi: agar $f$ primitiv bo‘lsa, u holda ko‘paytuvchilari $g$ va $h$ bilan <em>bir xil darajali</em> bo‘lgan $f = \varepsilon g_1h_1$ — maydon ustidagi yoyilmaning «andozasi» halqaga ko‘chiriladi.</p>
+      </div>
+    </details>
+
+    <div data-widget="gauss-lift" data-config='{"fig": 2, "preset": 0}'>
+      <p class="figcaption">3.5-lemmaning qadamma-qadam isboti. Butun koeffitsiyentli $f$ polinom $\mathscr{Q}[x]$ da yoyilgan: kasr koeffitsiyentlar bilan $f = gh$. «Qadam» tugmasi har safar bitta qadamni bajaradi: $g$ ni maxrajlar ko‘paytmasi $b$ ga ko‘paytirish va $c$ mazmunni chiqarish ((2) formula); $h$ uchun ham shunday ((3) formula); $(bd)f$ va $(ce)g_1h_1$ ni solishtirish ((4) formula); $f = \varepsilon g_1h_1$ ni olish. «Qaytadan» boshiga qaytaradi. Jadval ustida — $f$ ning grafigi; $x$ o‘qidagi ko‘k nuqtalar — $g_1$ ning ildizlari ($g$ niki bilan bir xil), to‘q sariqlari — $h_1$ ning ildizlari ($h$ niki bilan bir xil): o‘zgarmaslarga ko‘paytirish ildizlarni o‘zgartirmaydi. Mazmun bosh koeffitsiyentning ishorasi bilan olinadi, shuning uchun $g_1$ va $h_1$ ning bosh koeffitsiyenti musbat, ishora esa $\varepsilon$ ga o‘tadi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.6-natija">3.6-NATIJA. <em>Agar musbat darajali polinom $\mathscr{K}[x]$ halqada keltirilmaydigan bo‘lsa, u holda u $\mathscr{F}[x]$ halqada ham keltirilmaydi.</em></summary>
+      <div class="sent-body">
+        <p>3.5-lemmaning kontrapozitsiyasi (kitobda isboti yo‘q — u bir satrlik). Musbat darajali $f$ polinom $\mathscr{K}[x]$ da keltirilmaydigan bo‘lsin. $\mathscr{F}[x]$ da u noldan farqli va teskarilanmaydi (darajasi $\geqslant 1$). Agar u $\mathscr{F}[x]$ da keltiriladigan bo‘lganida, 3.5-lemmaga ko‘ra $\mathscr{K}[x]$ da ham keltirilar edi. Demak, u $\mathscr{F}[x]$ da keltirilmaydi.</p>
+        <p>Mayda detallarigacha: «musbat darajali» sharti bu yerda zarur — $2$ o‘zgarmas $\mathfrak{Z}[x]$ da keltirilmaydi, lekin $\mathscr{Q}[x]$ da teskarilanuvchi, teskarilanuvchi elementlar esa keltirilmaydigan hisoblanmaydi.</p>
+        <div class="env example" data-name="3.6-natija">
+          <p><b>(a) Sonlarda.</b> $x^2 + 2x + 2$ polinom $\mathfrak{Z}[x]$ da keltirilmaydi — demak, $\mathscr{Q}[x]$ da ham keltirilmaydi (1(a)-mashq). $x^4 + 1$ polinom $\mathfrak{Z}[x]$ da keltirilmaydi ($x \mapsto x + 1$ o‘rniga qo‘yish $p = 2$ bilan Eyzenshteyn mezonini beradi) — $\mathscr{Q}[x]$ da ham keltirilmaydi.</p>
+          <p><b>(b) Hayotdan.</b> Agar narsani butun qismlarga arralab bo‘lmasa, uni «kasr qismlarga» ham arralab bo‘lmaydi — kasrlarga o‘tish musbat darajali ko‘phadlarning bo‘linishiga hech narsa qo‘shmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> «Ko‘phad $\mathbf{Q}$ ustida keltirilmaydimi» testi primitiv qism uchun $\mathbf{Z}$ ustidagi xuddi shu testga keltiriladi; algoritmlar (Berlekemp — Sassenxauz) butun sonlar bilan va tub modullar bo‘yicha ishlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Teskari natija noto‘g‘ri: $2x + 6$ polinom $\mathscr{Q}[x]$ da keltirilmaydi, lekin $\mathfrak{Z}[x]$ da keltiriladi. Faqat primitiv polinomlar uchun variant to‘g‘ri: musbat darajali primitiv polinom $\mathscr{K}[x]$ da keltirilmaydi shunda va faqat shunda, qachonki u $\mathscr{F}[x]$ da keltirilmasa.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="factorial">
+  <h2>Polinomlar halqasining faktorialligi</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomlar halqasining faktorialligi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478">Ushbu paragrafning asosiy teoremasini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: barcha lemmalar yig‘ildi, endi — bosh natija. Isbot rejasi: (1) yoyilmaning <em>mavjudligi</em> — daraja bo‘yicha induksiya, 3.1-tasdiq va <a href="#s15">№&nbsp;15</a> dagi izoh yordamida; (2) <em>yagonaligi</em> — yoyilmani «sonli» qismga ($\mathscr{K}$ ning faktorialligiga ko‘ra yagona) va «polinomial» qismga (3.2-, 3.3- va 3.4-lemmalar bilan orqaga ko‘chirilgan $\mathscr{F}[x]$ ning faktorialligiga ko‘ra yagona) ajratish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teorema">3.7-TEOREMA. <em>Agar $\mathscr{K}$ halqa faktorial bo‘lsa, u holda $\mathscr{K}[x]$ polinomlar halqasi ham faktorialdir.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$\mathscr{K}$ halqa faktorial»</strong> — tub elementlarga bir qiymatli yoyilmaga ega bo‘lgan butunlik sohasi (<a data-lesson="7.66"></a>).</li>
+          <li><strong>«$\mathscr{K}[x]$ polinomlar halqasi faktorial»</strong> — ikki narsa: (a) $\mathscr{K}[x]$ — butunlik sohasi (bu 1-§ dan ma’lum, <a data-lesson="7.68"></a>: $\deg(fg) = \deg f + \deg g$); (b) noldan farqli, teskarilanmaydigan har bir polinom $\mathscr{K}[x]$ ning tub elementlari ko‘paytmasiga, tartib va teskarilanuvchi ko‘paytuvchilar aniqligida bir qiymatli yoyiladi.</li>
+          <li><strong>$\mathscr{K}[x]$ ning tub elementlari</strong> (isbotdan ko‘rinadi) — bular $\mathscr{K}$ halqaning tub $p$ elementlari (nolinchi darajali polinomlar) va $\mathscr{F}[x]$ da keltirilmaydigan, musbat darajali primitiv polinomlar.</li>
+        </ul>
+        <div class="env example" data-name="3.7-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}[x]$ faktorial: $12x^3 - 12x = 2 \cdot 2 \cdot 3 \cdot x \cdot (x - 1)(x + 1)$, $6x^2 + 10x + 4 = 2\,(3x + 2)(x + 1)$. Induksiya bo‘yicha $\mathfrak{Z}[x, y] = \mathfrak{Z}[x][y]$, $\mathscr{F}[x_1, \ldots, x_n]$ faktorial (15-bob). $\mathfrak{Z}[i][x]$ faktorial, chunki $\mathfrak{Z}[i]$ — Yevklid halqasi.</p>
+          <p><b>(b) Hayotdan.</b> Yoyilmaning bir qiymatliligi — konstruktorni detallarga ajratishning bir qiymatliligi kabi: modelni qanday ajratmang, detallar majmuasi (tartib va «burilishlar» — teskarilanuvchi ko‘paytuvchilar aniqligida) bir xil chiqadi. Teorema aytadi: agar «sonlar» bir qiymatli ajralsa, «shu sonlardan tuzilgan ko‘phadlar» ham bir qiymatli ajraladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor_list(12*x**3 - 12*x)</code> → <code>(12, [(x - 1, 1), (x, 1), (x + 1, 1)])</code>: $12 = 2^2 \cdot 3$ mazmun va keltirilmaydigan primitiv ko‘paytuvchilar; teorema javob (ishoralar aniqligida) yagona ekanini kafolatlaydi — shuning uchun uni solishtirish va keshlash mumkin. Ko‘p o‘zgaruvchi uchun: $\mathbf{Z}[x, y]$ da <code>factor(x**2 - y**2)</code> → <code>(x - y)*(x + y)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Teskarisi ham to‘g‘ri (agar $\mathscr{K}[x]$ faktorial bo‘lsa, u holda $\mathscr{K}$ ham — o‘zgarmaslarning yoyilmalari o‘zgarmasligicha qoladi), $\mathscr{K}$ ning faktorialligisiz esa teorema buziladi: $\mathbf{Z}[\sqrt{-5}][x]$ da $6 = 2 \cdot 3 = (1 + \sqrt{-5})(1 - \sqrt{-5})$ o‘zgarmasning o‘ziyoq bir qiymatli yoyilmaydi. Yana muhimi: $\mathfrak{Z}[x]$ faktorial, lekin bosh ideallar halqasi <em>emas</em> — $(2, x)$ ideal bosh ideal emas. Demak, 3.7-teorema 13.3.13-teorema yeta olmaydigan faktorial halqalarni beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti"><span class="sp">Isbot.</span> $\mathscr{K}$ — faktorial halqa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti. $\mathscr{K}[x]$ ning butunlik sohasi ekani 1-§ da isbotlangan; kitob buni takrorlamaydi. Yoyiluvchanlik va bir qiymatlilikni tekshirish qoladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">$\mathscr{K}[x]$ halqaning noldan farqli istalgan teskarilanmaydigan elementi $\mathscr{K}[x]$ dagi tub ko‘paytuvchilar ko‘paytmasiga ko‘paytuvchilar tartibi va teskarilanuvchi ko‘paytuvchilar aniqligida bir qiymatli yoyilishini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Bu — faktoriallikning $\mathscr{K}[x]$ ga qo‘llangan yoyiq ta’rifi. «Teskarilanuvchi ko‘paytuvchilar aniqligida» — $(2)(x + 1)$ va $(-2)(-x - 1)$ yoyilmalar bir xil hisoblanadi, chunki $-2 \sim 2$, $-x - 1 \sim x + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">Avval tub ko‘paytuvchilarga yoyish mumkinligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Birinchi qism — mavjudlik. Usul — polinom darajasi bo‘yicha induksiya (<a data-lesson="7.20"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">$f$ — $K[x]$ dan olingan ixtiyoriy nolmas polinom bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Yana «teskarilanmaydigan» ekani ham nazarda tutiladi: teskarilanuvchi elementlarni (teskarilanuvchi o‘zgarmaslarni) yoyish kerak emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">Agar $f$ — nolinchi darajali polinom bo‘lsa, u holda $f \in K$.</summary>
+      <div class="sent-body">
+        <p>Induksiya bazasi: nolinchi darajali polinom — nolmas o‘zgarmas, $\mathscr{K}$ halqaning elementi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">$\mathscr{K}$ halqa faktorial bo‘lgani uchun $f$ polinomni $\mathscr{K}$ dagi va, demak, $\mathscr{K}[x]$ dagi tub ko‘paytuvchilar ko‘paytmasi ko‘rinishida ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{K}$ da $f = p_1 \ldots p_k$. «Demak» so‘zi tekshirishga arziydigan faktni yashiradi: <em>$\mathscr{K}$ halqaning tub $p$ elementi $\mathscr{K}[x]$ da ham tubligicha qoladi</em>. Haqiqatan ham, $p$ noldan farqli va $\mathscr{K}[x]$ da teskarilanmaydi (<a href="#s12">№&nbsp;12</a>). Agar $\mathscr{K}[x]$ da $p = uv$ bo‘lsa, u holda $\deg u + \deg v = 0$, ikkalasi ham o‘zgarmas va $\mathscr{K}$ da ulardan biri teskarilanuvchi. Demak, $p$ element $\mathscr{K}[x]$ da keltirilmaydi.</p>
+        <p>Misol: $12 = 2 \cdot 2 \cdot 3$ — $\mathfrak{Z}$ da ham, $\mathfrak{Z}[x]$ da ham yoyilma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">$\deg f = n > 0$ va darajasi $n$ dan kichik har qanday polinom tub ko‘paytuvchilar ko‘paytmasiga yoyiladi deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Induksiya qadami («to‘la» induksiya shaklida: faraz barcha kichik darajalar uchun). «Yoyiladi» — noldan farqli, teskarilanmaydigan polinomlarga tegishli; teskarilanuvchi o‘zgarmaslarni ham «teskarilanuvchi elementga ko‘paytirilgan bo‘sh ko‘paytma» deb hisoblash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">Quyidagi tenglik o‘rinli bo‘lsin: $$\text{(1)}\quad f = dg(x),$$ bunda $d \in K$, $g(x)$ — $\mathscr{K}[x]$ da primitiv bo‘lgan musbat darajali polinom.</summary>
+      <div class="sent-body">
+        <p>Bu — 3.1-tasdiq: $d$ — $f$ ning mazmuni, $g$ — primitiv qism, $\deg g = \deg f = n > 0$. $g$ o‘rniga $g(x)$ deb yozish — xuddi shuning o‘zi; Kulikov ba’zan argumentni ta’kidlab ko‘rsatadi.</p>
+        <p>Misol: $f = 6x^2 + 10x + 4$: $d = 2$, $g = 3x^2 + 5x + 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">Agar $g$ polinom $\mathscr{K}$ ustida keltirilmaydigan bo‘lsa, u holda (1) dagi $d$ ko‘paytuvchini tub ko‘paytuvchilarga yoyib, $f$ ning tub ko‘paytuvchilarga yoyilmasini olamiz.</summary>
+      <div class="sent-body">
+        <p>1-hol: $g$ polinom $\mathscr{K}[x]$ da tub. Agar $d$ teskarilanmaydigan bo‘lsa — uni $\mathscr{K}$ da yoyamiz (induksiya bazasi): $f = p_1 \ldots p_k \cdot g$. Agar $d$ teskarilanuvchi bo‘lsa — $f = (dg)$ va $dg \sim g$ polinomning o‘zi tub. Misol: $2x + 6 = 2 \cdot (x + 3)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">Agar $g(x)$ polinom $\mathscr{K}[x]$ da keltiriladigan bo‘lsa, u holda uni darajalari musbat va $n$ dan kichik bo‘lgan ikki polinomning ko‘paytmasi ko‘rinishida ifodalash mumkin: $g(x) = h(x)\varphi(x)$.</summary>
+      <div class="sent-body">
+        <p>2-hol: $g$ keltiriladigan. $g$ primitiv bo‘lgani uchun, <a href="#s15">№&nbsp;15</a> dagi izohga ko‘ra, u musbat darajali polinomlar ko‘paytmasiga yoyiladi. Ularning darajalari musbat va yig‘indisi $n$ ga teng, shuning uchun har biri $n$ dan kichik — induksiya farazini qo‘llash mumkin. (Primitivlik bo‘lmasa, bunday qilib bo‘lmaydi: $2x + 6 = 2 \cdot (x + 3)$ — $2$ ko‘paytuvchining darajasi «kichikroq musbat» emas, $0$.)</p>
+        <p>Misol: $g = 3x^2 + 5x + 2 = (3x + 2)(x + 1)$, darajalar: $1 &lt; 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">Induksiya faraziga ko‘ra, $h(x)$ va $\varphi(x)$ polinomlarni $\mathscr{K}[x]$ dagi tub ko‘paytuvchilar ko‘paytmasi ko‘rinishida ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>$h$ va $\varphi$ ning darajalari $n$ dan kichik — induksiya farazi ishlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">Demak, $g$ ni, (1) ga ko‘ra esa $f$ ni ham tub ko‘paytuvchilar ko‘paytmasi ko‘rinishida ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>Birlashtiramiz: $g$ ning yoyilmasi — $h$ va $\varphi$ yoyilmalarining ko‘paytmasi; $f = d \cdot g$ ning yoyilmasi — bunga qo‘shimcha $d$ ning ham yoyilmasi (agar $d$ teskarilanmaydigan bo‘lsa). Mavjudlik isbotlandi. Misol: $6x^2 + 10x + 4 = 2 \cdot (3x + 2) \cdot (x + 1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478" data-role="3.7-teoremaning isboti">Yoyilmaning yagonaligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism. Bu yerda barcha lemmalar kerak bo‘ladi: 3.2 va 3.4 — sonli va polinomial qismlarni ajratish uchun, 3.6-natija va $\mathscr{F}[x]$ ning faktorialligi — polinomial qismlarni solishtirish uchun, 3.3-lemma — $\mathscr{K}[x]$ ga qaytish uchun.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="478–479" data-role="3.7-teoremaning isboti">$f$ ning $\mathscr{K}[x]$ dagi tub ko‘paytuvchilarga istalgan ikki yoyilmasi berilgan bo‘lsin: $$\text{(2)}\quad f = p_1 \ldots p_kq_1 \ldots q_s = p'_1 \ldots p'_rq'_1 \ldots q'_t,$$ bunda $p_i, p'_i \in K$, $q_i, q'_i$ esa — keltirilmaydigan, demak, primitiv ham bo‘lgan musbat darajali polinomlar.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{K}[x]$ ning tub ko‘paytuvchilari ikki xil bo‘ladi: nolinchi darajali ($p_i$, $p'_i$ — $\mathscr{K}$ ning tub elementlari; $\mathscr{K}[x]$ dagi nolinchi darajali tub element $\mathscr{K}$ da ham tub) va musbat darajali ($q_i$, $q'_i$; ular <a href="#s10">№&nbsp;10</a> ga ko‘ra primitiv). Ko‘paytuvchilar tartibini o‘zgarmaslar oldinda turadigan qilib tanlash mumkin — halqa kommutativ.</p>
+        <p>Ikki yoyilmaga misol: $12x^3 - 12x = 2 \cdot 2 \cdot 3 \cdot x\,(x - 1)(x + 1) = (-2) \cdot 2 \cdot 3 \cdot x\,(1 - x)(x + 1)$; bu yerda $k = r = 3$, $s = t = 3$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «primitivniye» («primitiv») so‘zida (satrdan satrga ko‘chirilgan: «pri-mitivniye») «r» harfi to‘liq bosilmagan; so‘z «primitivniye» deb tiklangan. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="3.7-teoremaning isboti">3.2- va 3.4-lemmalarga ko‘ra, (2) dan quyidagilar kelib chiqadi: $$\text{(3)}\quad \mathscr{K} \text{ da } p_1 \ldots p_k \sim p'_1 \ldots p'_r;$$ $$\text{(4)}\quad \mathscr{K}[x] \text{ da } q_1 \ldots q_s \sim q'_1 \ldots q'_t.$$</summary>
+      <div class="sent-body">
+        <p>Gauss lemmasiga ko‘ra $Q = q_1 \ldots q_s$ va $Q' = q'_1 \ldots q'_t$ primitiv. (2) tenglik $K \setminus \{0\}$ dan olingan $c = p_1 \ldots p_k$, $d = p'_1 \ldots p'_r$ bilan $cQ = dQ'$ ko‘rinishiga ega — bu aynan 3.2-lemmaning sharti. U $\mathscr{K}$ da $c \sim d$ ni beradi — bu (3), va $\mathscr{K}[x]$ da $Q \sim Q'$ ni beradi — bu (4).</p>
+        <p>Misolda: $2 \cdot 2 \cdot 3 = 12 \sim (-2) \cdot 2 \cdot 3 = -12$, $x(x - 1)(x + 1) \sim x(1 - x)(x + 1)$ (ko‘paytuvchi — $-1$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="3.7-teoremaning isboti">$\mathscr{K}$ halqa faktorial bo‘lgani uchun (3) dan $k = r$ ekani va mos raqamlashda quyidagi kelib chiqadi: $$\text{(5)}\quad i = 1, \ldots, k \text{ uchun } \mathscr{K} \text{ da } p_i \sim p'_i.$$</summary>
+      <div class="sent-body">
+        <p>(3) — bu $\mathscr{K}$ ning bitta elementining ikki yoyilmasi (teskarilanuvchi ko‘paytuvchi aniqligida: $p'_1 \ldots p'_r = \varepsilon p_1 \ldots p_k$, $\varepsilon$ ni esa $p_1$ ga qo‘shib yozish mumkin). $\mathscr{K}$ dagi yoyilmaning yagonaligiga ko‘ra: $k = r$ va qayta raqamlagandan keyin $p_i \sim p'_i$. (Agar $k = 0$ bo‘lsa, $c$ teskarilanuvchi, u holda $r = 0$ ham.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="3.7-teoremaning isboti">So‘ngra, 3.6-natijaga ko‘ra, $q_i$ va $q'_i$ polinomlar $\mathscr{F}[x]$ halqada keltirilmaydi.</summary>
+      <div class="sent-body">
+        <p>$q_i$ — $\mathscr{K}[x]$ da keltirilmaydigan musbat darajali polinomlar, shuning uchun (3.6-natija) ular nisbatlar maydoni ustida ham keltirilmaydi. Masalan, $x - 1$, $x$, $x + 1$ polinomlar $\mathscr{Q}[x]$ da keltirilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="3.7-teoremaning isboti">$\mathscr{F}[x]$ halqaning faktorialligiga ko‘ra, (4) dan $s = t$ ekani va mos raqamlashda quyidagi kelib chiqadi: $$i = 1, \ldots, s \text{ uchun } \mathscr{F}[x] \text{ da } q_i \sim q'_i.$$</summary>
+      <div class="sent-body">
+        <p>$\mathscr{F}[x]$ faktorial: maydon ustidagi polinomlar halqasi — Yevklid halqasi (qoldiqli bo‘lish, 2-§, <a data-lesson="7.69"></a>), Yevklid halqasi esa faktorial (13.3.15-natija). $\mathscr{K}[x]$ dagi (4) assotsiatsiyalanganlik $\mathscr{F}[x]$ da ham assotsiatsiyalanganlik bo‘lib qoladi ($K$ dagi teskarilanuvchi element $F$ da ham teskarilanuvchi), shuning uchun $q_1 \ldots q_s$ va $q'_1 \ldots q'_t$ — $\mathscr{F}[x]$ ning bitta elementining keltirilmaydigan ko‘paytuvchilarga ikki yoyilmasi. $\mathscr{F}[x]$ dagi yagonalik: $s = t$ va $\mathscr{F}[x]$ da $q_i \sim q'_i$ — hozircha faqat maydondan olingan ko‘paytuvchi aniqligida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="3.7-teoremaning isboti">$q_i$ va $q'_i$ polinomlar $\mathscr{K}[x]$ da keltirilmaydi va, demak, $\mathscr{K}[x]$ da primitiv; bundan tashqari, bu polinomlar $\mathscr{F}[x]$ da assotsiatsiyalangan.</summary>
+      <div class="sent-body">
+        <p>3.3-lemma shartlarining jamlanmasi: ikkala polinom ham primitiv (keltirilmaydigan va musbat darajali, <a href="#s10">№&nbsp;10</a>) va $\mathscr{F}[x]$ da assotsiatsiyalangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="3.7-teoremaning isboti">Demak, 3.3-lemmaga ko‘ra, ular $\mathscr{K}[x]$ da assotsiatsiyalangan: $$\text{(6)}\quad i = 1, \ldots, s \text{ bo‘lganda } \mathscr{K}[x] \text{ da } q_i \sim q'_i.$$</summary>
+      <div class="sent-body">
+        <p>3.3-lemma assotsiatsiyalanganlikni $\mathscr{F}[x]$ dan $\mathscr{K}[x]$ ga «ko‘taradi»: $q_i$ va $q'_i$ ni bog‘laydigan ko‘paytuvchi $\mathscr{K}$ ning o‘zidayoq teskarilanuvchi. Misolda: $-1$ orqali $x - 1 \sim 1 - x$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="3.7-teoremaning isboti">(5) va (6) ga ko‘ra $f$ polinom $\mathscr{K}[x]$ halqada tub ko‘paytuvchilarga bir qiymatli yoyilmaga ega.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytuvchilarni juft-juft solishtiramiz: sonlilari teskarilanuvchi ko‘paytuvchilar aniqligida ustma-ust tushadi (5), polinomiallari ham shunday (6), miqdorlari teng ($k = r$, $s = t$). Bu — yoyilmaning tartib va teskarilanuvchi ko‘paytuvchilar aniqligidagi bir qiymatliligining o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="3.7-teoremaning isboti">Shunday qilib, $\mathscr{K}[x]$ halqa faktorial ekani ko‘rsatildi. □</summary>
+      <div class="sent-body">
+        <p>Ikkala qism — mavjudlik va yagonalik — isbotlandi; $\mathscr{K}[x]$ ning butunlik sohasi ekani bilan birga bu faktoriallikdir. Teoremani $n$ marta qo‘llasak: $\mathscr{K}[x_1, \ldots, x_n]$ faktorial, xususan $\mathfrak{Z}[x_1, \ldots, x_n]$ va $\mathscr{F}[x_1, \ldots, x_n]$ ham (15-bob, 1-§).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="1-mashq"><strong>1.</strong> $x^2 + 2x + 2$ polinom keltiriladimi yoki keltirilmaydimi:</summary>
+      <div class="sent-body">
+        <p>Uch band uchun umumiy: $x^2 + 2x + 2 = (x + 1)^2 + 1$, diskriminant $D = 2^2 - 4 \cdot 2 = -4 &lt; 0$, ildizlar $-1 \pm i$. Maydon ustidagi ikkinchi darajali polinom keltiriladi shunda va faqat shunda, qachonki uning shu maydonda ildizi bo‘lsa (yoyilma — ikkita chiziqli polinom ko‘paytmasiga; Bezu teoremasi, <a data-lesson="7.68"></a>).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «neprivodim» («keltirilmaydigan») so‘zida «r» harfi to‘liq bosilmagan; so‘z «neprivodim» deb tiklangan. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="1-mashq (a)">(a) $\mathscr{Q}[x]$ halqada;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Keltirilmaydi. $\mathbf{Q}$ da ildizlar yo‘q: $-1 \pm i$ ildizlar haqiqiy emas (yoki: bosh koeffitsiyenti $1$ bo‘lgan ko‘phadning ratsional ildizi $2$ ning butun bo‘luvchisi bo‘lar edi, $f(\pm 1) = 5, 1$, $f(\pm 2) = 10, 2$ esa nol emas). Ikkinchi darajali, ildizsiz ko‘phad maydon ustida keltirilmaydi. Boshqa yo‘l — $p = 2$ bilan Eyzenshteyn mezoni: $2 \mid 2$, $2 \mid 2$, $2 \nmid 1$, $4 \nmid 2$ — $\mathfrak{Z}[x]$ da keltirilmaydi, demak (3.6-natija), $\mathscr{Q}[x]$ da ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="1-mashq (b)">(b) $\mathscr{R}[x]$ halqada;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Keltirilmaydi: barcha haqiqiy $x$ larda $(x + 1)^2 + 1 \geqslant 1 > 0$, haqiqiy ildizlar yo‘q, maydon ustida kvadrat uchhadning keltiriluvchanligi esa ildiz borligini bildiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="1-mashq (c)">(c) $\mathscr{C}[x]$ halqada?</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Keltiriladi: $x^2 + 2x + 2 = (x + 1 - i)(x + 1 + i)$. Tekshirish: $(x + 1)^2 - i^2 = x^2 + 2x + 1 + 1$. $\mathscr{C}$ ustida faqat birinchi darajali polinomlar keltirilmaydi (algebraning asosiy teoremasi, <a data-lesson="7.24"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="2-mashq"><strong>2.</strong> $2x + 6$ polinom keltiriladimi yoki keltirilmaydimi:</summary>
+      <div class="sent-body">
+        <p>$\mathfrak{Z}[x]$ da mazmuni $2$ bo‘lgan birinchi darajali polinom: $2x + 6 = 2(x + 3)$. <a href="#s16">№&nbsp;16</a> dagi qo‘shimcha izohga misol — javob $2$ ning teskarilanuvchi ekan-emasligiga bog‘liq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="2-mashq (a)">(a) $\mathscr{Q}[x]$ halqada;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Keltirilmaydi. Agar $2x + 6 = uv$ bo‘lsa, u holda $\deg u + \deg v = 1$, ko‘paytuvchilardan biri — nolmas o‘zgarmas, u esa $\mathscr{Q}[x]$ da teskarilanuvchi. Maydon ustida istalgan birinchi darajali polinom keltirilmaydi. $2 \cdot (x + 3)$ yoyilma bu yerda «trivial»: $2x + 6 \sim x + 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="2-mashq (b)">(b) $\mathfrak{Z}[x]$ halqada?</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Keltiriladi: $2x + 6 = 2 \cdot (x + 3)$, va ikkala ko‘paytuvchi ham $\mathfrak{Z}[x]$ da teskarilanmaydi — $2$ soni $\mathfrak{Z}$ da teskarilanmaydi, $x + 3$ esa musbat darajali. Bu $\mathfrak{Z}[x]$ da tub ko‘paytuvchilarga yoyilmadir (3.7-teorema): $2$ element $\mathfrak{Z}[x]$ da tub, $x + 3$ — birinchi darajali primitiv polinom. (a) bilan birga: 3.5-lemmaning teskarisi noto‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479" data-role="3-mashq"><strong>3.</strong> $\mathfrak{Z}[x]$ halqada keltirilmaydigan har qanday polinom $\mathfrak{Z}[x]$ da primitivdir. Teskari tasdiq to‘g‘rimi?</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «$\mathfrak{Z}[x]$ da primitiv bo‘lgan har qanday polinom keltirilmaydi» degan teskari tasdiq <em>noto‘g‘ri</em>. Kontrmisollar: $x^2 - 1 = (x - 1)(x + 1)$ — primitiv (mazmuni $1$), lekin keltiriladi; $6x^2 + x - 2 = (3x + 2)(2x - 1)$ — ham shunday; $1$ o‘zgarmas primitiv, lekin teskarilanuvchi, teskarilanuvchi elementlar esa keltirilmaydigan hisoblanmaydi. Faqat kuchsizroq tasdiq to‘g‘ri: musbat darajali primitiv polinom $\mathfrak{Z}[x]$ da keltirilmaydi shunda va faqat shunda, qachonki u $\mathscr{Q}[x]$ da keltirilmasa (3.5-lemma va 3.6-natija).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Shartdagi dastlabki tasdiqning o‘zi (teskarisi emas) faqat <em>musbat darajali</em> polinomlar uchun o‘rinli (<a href="#s10">№&nbsp;10</a> jumlada u aynan shunday bayon qilingan): $2$ o‘zgarmas $\mathfrak{Z}[x]$ da keltirilmaydi, lekin primitiv emas. To‘g‘risi: «$\mathfrak{Z}[x]$ halqada keltirilmaydigan har qanday musbat darajali polinom $\mathfrak{Z}[x]$ da primitivdir».</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «neprivodimiy» («keltirilmaydigan») so‘zining oxirgi «y» harfi va «utverjdeniye» («tasdiq») so‘zining «v» harfi (u ruscha «s» ga o‘xshaydi) to‘liq bosilmagan; so‘zlar «neprivodimiy», «utverjdeniye» deb tiklangan. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Primitiv ≠ keltirilmaydigan">
+    <p>$x^2 - 1$ primitiv va keltiriladi. Faqat teskarisi to‘g‘ri, u ham $\geqslant 1$ daraja uchun: musbat darajali keltirilmaydigan polinom primitiv (<a href="#s10">№&nbsp;10</a>).</p>
+  </div>
+  <div class="env warn" data-label="Keltirilmaslik halqaga bog‘liq">
+    <p>$2x + 6$ polinom $\mathscr{Q}[x]$ da keltirilmaydi va $\mathfrak{Z}[x]$ da keltiriladi; $x^2 + 2x + 2$ polinom $\mathscr{R}[x]$ da keltirilmaydi va $\mathscr{C}[x]$ da keltiriladi. Hamisha «qaysi halqada» ekanini aniqlashtiring.</p>
+  </div>
+  <div class="env warn" data-label="Mazmun — qiymatlarning emas, koeffitsiyentlarning EKUBi">
+    <p>$x^2 + x$ ning butun nuqtalardagi barcha qiymatlari juft, lekin mazmuni $1$. Mazmun teskarilanuvchi ko‘paytuvchi aniqligida aniqlangan: $\mathfrak{Z}$ da bu $\pm d$.</p>
+  </div>
+  <div class="env warn" data-label="Gauss lemmasi — primitiv ko‘paytuvchilar haqida">
+    <p>Primitiv va primitiv bo‘lmagan polinomlar ko‘paytmasi primitiv emas: $(x + 1)(2x + 2)$. Umumiy holda $\operatorname{cont}(fg) \sim \operatorname{cont}(f)\operatorname{cont}(g)$. Faktoriallik bo‘lmasa, lemma buziladi: $\mathbf{Z}[\sqrt{-5}]$ ustida $\bigl(2x + 1 + \sqrt{-5}\bigr)\bigl(2x + 1 - \sqrt{-5}\bigr) = 4x^2 + 4x + 6$.</p>
+  </div>
+  <div class="env warn" data-label="Maydon ustidagi yoyilma halqaga har doim ham aynan o‘z holicha «qaytmaydi»">
+    <p>$6x^2 + x - 2 = \bigl(\tfrac{3}{2}x + 1\bigr)(4x - 2)$ dan $\tfrac{3}{2}x + 1$ ning $\mathfrak{Z}[x]$ dagi ko‘paytuvchi ekani kelib chiqmaydi. 3.5-lemma xuddi shu darajali <em>boshqa</em> ko‘paytuvchilarni beradi: $(3x + 2)(2x - 1)$ — ular maxrajlarga ko‘paytirish va mazmunlarga bo‘lish bilan olingan.</p>
+  </div>
+  <div class="env warn" data-label="Faktorial ≠ bosh ideallar halqasi">
+    <p>$\mathfrak{Z}[x]$ faktorial (3.7-teorema), lekin $(2, x)$ ideal bosh ideal emas: uning yasovchisi $2$ ni ham, $x$ ni ham bo‘lar, ya’ni $\pm 1$ bo‘lar edi, vaholanki $1 \notin (2, x)$ ($(2, x)$ ning barcha elementlarida ozod had juft). 13.3.13-teorema faqat bir tomonga ishlaydi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xato: 3.3-lemmada «$f$ va $h$» o‘rniga «$f$ va $g$ polinomlar» (<a href="#s31">№&nbsp;31</a>). Noaniqliklar: 3.1-tasdiqda $f$ polinom nomlanmagan (<a href="#s7">№&nbsp;7</a>); bosh ideallar halqalari uchun isbotlangan 13.4.6- va 13.4.5-tasdiqlarga havolalar (<a href="#s8">№&nbsp;8</a>, <a href="#s21">№&nbsp;21</a>); «$bg$» o‘rniga «$g$ polinomning mazmuni» (<a href="#s48">№&nbsp;48</a>); 3-mashqda «musbat darajali» tushib qolgan (<a href="#s86">№&nbsp;86</a>). Bosma nuqsonlari quyidagi jumlalarda tiklangan: <a href="#s24">№&nbsp;24</a>, <a href="#s29">№&nbsp;29</a>, <a href="#s32">№&nbsp;32</a>, <a href="#s33">№&nbsp;33</a>, <a href="#s70">№&nbsp;70</a>, <a href="#s79">№&nbsp;79</a>, <a href="#s86">№&nbsp;86</a>; «(1)» belgisi terilishining o‘ziga xosligi — <a href="#s20">№&nbsp;20</a>.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Faktorial $\mathscr{K}$ ustidagi nolmas $f \in K[x]$ polinomning <strong>mazmuni</strong> — koeffitsiyentlarining EKUBi, u teskarilanuvchi ko‘paytuvchi aniqligida aniqlangan. <strong>Primitiv</strong> polinom — mazmuni teskarilanuvchi polinom.</li>
+      <li>Har bir nolmas polinom: $f = d \cdot g$, $d$ — mazmun, $g$ — primitiv qism (3.1-tasdiq): $6x^2 + 10x + 4 = 2(3x^2 + 5x + 2)$. Musbat darajali keltirilmaydigan polinom primitiv; primitiv polinom keltiriladi $\iff$ musbat darajali ko‘paytuvchilarga yoyiladi.</li>
+      <li>Agar primitiv $f$, $h$ uchun $cf = dh$ bo‘lsa, u holda $c \sim d$ va $f \sim h$ (3.2-lemma); $\mathscr{F}[x]$ da assotsiatsiyalangan primitiv polinomlar $\mathscr{K}[x]$ da ham assotsiatsiyalangan (3.3-lemma).</li>
+      <li><strong>Gauss lemmasi</strong> (3.4): primitiv polinomlar ko‘paytmasi primitiv — har bir tub $p$ uchun $c_{r+s}$ koeffitsiyent $p$ ga bo‘linmaydi. Natija: $\operatorname{cont}(fg) \sim \operatorname{cont} f \cdot \operatorname{cont} g$.</li>
+      <li>Nisbatlar maydoni ustidagi keltiriluvchanlikdan $\mathscr{K}$ ustidagi keltiriluvchanlik kelib chiqadi (3.5-lemma): $6x^2 + x - 2 = \bigl(\tfrac32x + 1\bigr)(4x - 2) = (3x + 2)(2x - 1)$; $\mathscr{K}[x]$ da keltirilmaydigan musbat darajali polinom $\mathscr{F}[x]$ da ham keltirilmaydi (3.6-natija). Teskarisi noto‘g‘ri: $2x + 6$.</li>
+      <li><strong>3.7-teorema</strong>: faktorial halqa ustidagi polinomlar halqasi faktorial. $\mathscr{K}[x]$ ning tub elementlari — $\mathscr{K}$ ning tub elementlari va $\mathscr{F}$ ustida keltirilmaydigan primitiv polinomlar. Natijalar: $\mathfrak{Z}[x]$, $\mathfrak{Z}[x, y]$, $\mathscr{F}[x_1, \ldots, x_n]$ faktorial, vaholanki $\mathfrak{Z}[x]$ — bosh ideallar halqasi emas.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\mathfrak{Z}[x]$ da $6x^2 + 10x + 4$ polinomning mazmuni nimaga teng?", "options": ["$1$", "$\\pm 2$", "$4$", "$6$"], "answer": 1, "explain": "$\\text{EKUB}(4, 10, 6) = 2$, mazmun esa teskarilanuvchi $\\pm 1$ ko‘paytuvchi aniqligida aniqlangan: $6x^2 + 10x + 4 = 2(3x^2 + 5x + 2)$."},
+      {"q": "Polinomlarning qaysi biri $\\mathfrak{Z}[x]$ da primitiv?", "options": ["$2x + 6$", "$6x^2 + 10x + 15$", "$12x^3 - 12x$", "$5$"], "answer": 1, "explain": "$\\text{EKUB}(6, 10, 15) = 1$, garchi bu sonlar juft-jufti bilan o‘zaro tub bo‘lmasa ham. Qolganlarining mazmuni $2$, $12$, $5$."},
+      {"q": "Har qanday musbat darajali primitiv polinom $\\mathfrak{Z}[x]$ da keltirilmaydi degan tasdiq to‘g‘rimi?", "options": ["ha", "yo‘q: $x^2 - 1 = (x - 1)(x + 1)$", "ha, agar bosh koeffitsiyenti $1$ ga teng bo‘lsa", "yo‘q: $2x + 6$ primitiv va keltiriladi"], "answer": 1, "explain": "Primitivlik musbat darajali ko‘paytuvchilarga yoyilishga xalaqit bermaydi (3-mashq). $2x + 6$ primitiv emas."},
+      {"q": "Gauss lemmasi (3.4-lemma) nimani tasdiqlaydi?", "options": ["primitiv polinomlar ko‘paytmasi primitiv", "keltirilmaydigan polinom primitiv", "$\\mathbf{Z}$ ustidagi polinom butun ildizga ega", "yig‘indining mazmuni mazmunlar yig‘indisiga teng"], "answer": 0, "explain": "Istalgan tub $p$ uchun ko‘paytmaning $c_{r+s}$ koeffitsiyenti $p$ ga bo‘linmaydi, shuning uchun $fg$ ning mazmuni teskarilanuvchi."},
+      {"q": "$f = 2 + 4x + 3x^2$, $g = 3 + x + 2x^2$, $p = 2$. 3.4-lemmaning isbotiga ko‘ra $fg$ ning qaysi koeffitsiyenti albatta toq?", "options": ["$c_0 = 6$", "$c_1 = 14$", "$c_2 = 17$", "$c_4 = 6$"], "answer": 2, "explain": "$a_r$: $f$ ning birinchi toq koeffitsiyenti — $a_2 = 3$, $r = 2$; $b_s = b_0 = 3$, $s = 0$. $c_{r+s} = c_2 = 9 + 8 = 17$."},
+      {"q": "$\\mathbf{Q}[x]$ da $6x^2 + x - 2 = \\bigl(\\tfrac{3}{2}x + 1\\bigr)(4x - 2)$. 3.5-lemmaning isboti $\\mathfrak{Z}[x]$ da qanday yoyilmani beradi?", "options": ["$(3x + 2)(2x - 1)$", "$2(3x + 2)(x - 1)$", "$(6x - 2)(x + 1)$", "polinom $\\mathfrak{Z}[x]$ da keltirilmaydi"], "answer": 0, "explain": "$b = 2$, $bg = 3x + 2$, $c = 1$; $d = 1$, $dh = 4x - 2 = 2(2x - 1)$, $e = 2$; $(bd)f = 2f = 2(3x + 2)(2x - 1)$, $\\varepsilon = 1$."},
+      {"q": "$2x + 6$ polinom $\\mathscr{Q}[x]$ va $\\mathfrak{Z}[x]$ halqalarda:", "options": ["ikkalasida ham keltirilmaydi", "ikkalasida ham keltiriladi", "$\\mathscr{Q}[x]$ da keltirilmaydi, $\\mathfrak{Z}[x]$ da keltiriladi", "$\\mathscr{Q}[x]$ da keltiriladi, $\\mathfrak{Z}[x]$ da keltirilmaydi"], "answer": 2, "explain": "$\\mathscr{Q}[x]$ da 2 soni teskarilanuvchi va $2x + 6 \\sim x + 3$; $\\mathfrak{Z}[x]$ da esa $2x + 6 = 2 \\cdot (x + 3)$ — ikki teskarilanmaydigan elementning ko‘paytmasi (2-mashq)."},
+      {"q": "$x^2 + 2x + 2$ polinom qayerda keltiriladi?", "options": ["$\\mathscr{Q}[x]$ da", "$\\mathscr{R}[x]$ da", "$\\mathscr{C}[x]$ da", "bu halqalarning hech birida"], "answer": 2, "explain": "Diskriminant $-4 &lt; 0$: $\\mathbf{Q}$ va $\\mathbf{R}$ da ildizlar yo‘q, $\\mathbf{C}$ da esa — $-1 \\pm i$: $x^2 + 2x + 2 = (x + 1 - i)(x + 1 + i)$."},
+      {"q": "3.7-teoremaga ko‘ra qaysi halqa faktorial, lekin bosh ideallar halqasi emas?", "options": ["$\\mathfrak{Z}$", "$\\mathscr{Q}[x]$", "$\\mathfrak{Z}[x]$", "$\\mathbf{Z}[\\sqrt{-5}]$"], "answer": 2, "explain": "$\\mathfrak{Z}$ faktorial, demak, $\\mathfrak{Z}[x]$ ham; lekin $(2, x)$ ideal bosh ideal emas. $\\mathscr{Q}[x]$ — Yevklid halqasi, $\\mathbf{Z}[\\sqrt{-5}]$ faktorial emas."},
+      {"q": "Quyidagi elementlarning qaysilari $\\mathfrak{Z}[x]$ da tub?", "options": ["$2$ va $x + 3$", "$2x + 6$", "$x^2 - 1$", "$1$"], "answer": 0, "explain": "$\\mathfrak{Z}[x]$ ning tub elementlari — tub sonlar va $\\mathbf{Q}$ ustida keltirilmaydigan primitiv polinomlar. $2x + 6 = 2(x + 3)$, $x^2 - 1 = (x - 1)(x + 1)$, $1$ esa teskarilanuvchi."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

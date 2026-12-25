@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.31">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.31 O‘rniga qo‘yishlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi oltinchi bobining 3-§ «O‘rniga qo‘yishlar» paragrafi jumlama-jumla: o‘rniga qo‘yishlar va ularning ikki satrli yozuvi, ko‘paytma va teskari o‘rniga qo‘yish, simmetrik gruppa, inversiyalar, juft va toq o‘rniga qo‘yishlar, transpozitsiyalar, o‘rniga qo‘yishning ishorasi hamda barcha beshta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_31/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Kulikovning keyingi paragrafi kvadrat matritsaning <span class="term">determinantini</span> (determinant) uning elementlari $n!$ ta ko‘paytmasining yig‘indisi sifatida ta’riflaydi — $1, \ldots, n$ sonlaridagi har bir <em>o‘rniga qo‘yishga</em> bittadan ko‘paytma mos keladi va har bir ko‘paytma «plyus» yoki «minus» ishorasi bilan olinadi. Bu formulani tushunish uchun ikki narsani oldindan bilish kerak: <span class="term">o‘rniga qo‘yish</span> (permutation) nima va uning <span class="term">ishorasi</span> (sign of a permutation) nima. Ushbu qisqa paragraf aynan shularga bag‘ishlangan.</p>
+  <p>Ikkinchi bobga tayanamiz: funksiyalar, inyeksiyalar, kompozitsiya va to‘plamdagi o‘rniga qo‘yishlar — <a data-lesson="7.9"></a>; uchinchi bobga ham: algebralar va gruppalar — <a data-lesson="7.14"></a> va <a data-lesson="7.15"></a> (simmetrik gruppa o‘sha yerda misol sifatida uchragan edi). Ratsional sonlardagi tartib — <a data-lesson="7.22" data-case="gen"></a> dan, ishoralar qoidasi $(-a)(-b) = ab$ — <a data-lesson="7.16" data-case="gen"></a> dan; sonning ishorasi $\operatorname{sign}$ esa shu paragrafda kiritiladi. Matritsalar va ularning ko‘paytmasi — <a data-lesson="7.29"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>ma’lumotlarni aralashtirish</strong>: stoxastik gradiyent tushishning har bir epoxasidan oldingi <code>np.random.permutation(n)</code> — indekslarning tasodifiy o‘rniga qo‘yishi; <code>argsort</code> massivni saralaydigan o‘rniga qo‘yishni qaytaradi;</li>
+    <li><strong>inversiyalar soni</strong> — ikki ranjirlash orasidagi Kendall masofasi (Kendall tau distance): qidiruv tizimi yoki tavsiya modeli bergan natijalar etalon tartib bilan shunday taqqoslanadi;</li>
+    <li><strong>o‘rniga qo‘yishning ishorasi</strong> — o‘rin almashtirish matritsasining determinanti: <code>np.linalg.det(P) = ±1</code>; keyingi darsda istalgan determinant, demak, normallashtiruvchi oqimlardagi (normalizing flows) yakobian ham, shu ishora orqali ta’riflanadi;</li>
+    <li><strong>juft-toqlik</strong> klassik «15 jumbog‘i» masalasini hal qiladi: toshlar joylashuvlarining yarmiga erishib bo‘lmaydi, chunki har bir yurish o‘rniga qo‘yishning juft-toqligini muayyan tarzda o‘zgartiradi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) oltinchi bobi «Matritsalar va determinantlar»ning 3-§ «O‘rniga qo‘yishlar» paragrafi bo‘yicha boradi, 221–226-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikki interaktiv rasm o‘rniga qo‘yishlar ko‘paytmasini va inversiyalarni chiziqlarning kesishishi sifatida ko‘rsatadi. Oxirida — barcha beshta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$M = \{1, \ldots, n\}$ — elementlarining o‘rni almashtiriladigan to‘plam; $S_n$ — undagi barcha o‘rniga qo‘yishlar to‘plami, $\mathscr{S}_n$ — o‘sha to‘plamning o‘zi, lekin gruppa sifatida. Yunon harflari $\varphi$, $\psi$, $\tau$ — o‘rniga qo‘yishlar, $\varepsilon$ — ayniy o‘rniga qo‘yish. $\varphi\psi$ ko‘paytma — $\varphi \cdot \psi$ kompozitsiya, unda <strong>birinchi bo‘lib $\psi$ ta’sir qiladi</strong>: $\varphi\psi(i) = \varphi(\psi(i))$ (<a data-lesson="7.9" data-case="prep"></a> dagi kabi). $\operatorname{sign}(a)$ — sonning ishorasi ($1$, $0$ yoki $-1$), $\operatorname{sgn}\varphi$ — o‘rniga qo‘yishning ishorasi ($1$ yoki $-1$). $\prod$ — barcha tartiblanmagan $\{i, k\}$ juftlar bo‘yicha ko‘paytma. $\square$ — isbotning oxiri.</p>
+    <p>$i$ va $k$ ning o‘rnini almashtiradigan transpozitsiyani kitob mashqlarda qisqacha $(i, k)$ deb yozadi. Bu ikki satrli jadval emas, balki «uzunligi 2 bo‘lgan sikl».</p>
+  </div>
+</section>
+
+<section id="group">
+  <h2>O‘rniga qo‘yishlar. O‘rniga qo‘yishlar gruppasi</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. O‘RNIGA QO‘YISHLAR</p>
+    <p class="reader-h">O‘rniga qo‘yishlar. O‘rniga qo‘yishlar gruppasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221">$M = \{1, \ldots, n\}$ to‘plamdagi o‘rniga qo‘yishlarni ko‘rib chiqamiz, bu yerda $n$ — noldan farqli natural son.</summary>
+      <div class="sent-body">
+        <p>Kirish jumlasi: elementlarining o‘rni almashtiriladigan to‘plam tayinlanadi — dastlabki $n$ ta natural son. Nega aynan sonlar? $n$ elementli istalgan chekli to‘plamni raqamlab chiqish mumkin, shunda uning elementlaridagi o‘rniga qo‘yishlar raqamlardagi o‘rniga qo‘yishlarga aylanadi. Shuning uchun $M = \{1, \ldots, n\}$ ni o‘rganish yetarli.</p>
+        <p>«Noldan farqli» — $M$ bo‘sh bo‘lmasligi uchun: 2-bobda o‘rniga qo‘yish bo‘sh bo‘lmagan to‘plam uchun ta’riflangan edi (<a data-lesson="7.9"></a>). $1, \ldots, n$ sonlari keyinchalik $n \times n$-matritsa satrlari va ustunlarining raqamlari bo‘ladi (<a data-lesson="7.32"></a>).</p>
+        <div class="env example" data-name="M to‘plam">
+          <p>$n = 1$ bo‘lganda $M = \{1\}$; $n = 3$ bo‘lganda $M = \{1, 2, 3\}$. Beshta stulga o‘tqaziladigan beshta talaba — $\{1, 2, 3, 4, 5\}$ to‘plamdagi o‘rniga qo‘yishlar, agar talabalar ham, stullar ham raqamlab chiqilsa.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="Ta’rif (o‘rniga qo‘yish)">$M$ to‘plamni o‘zining ustiga inyektiv akslantirish <em>$M$ to‘plamdagi o‘rniga qo‘yish</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «$M$ ni o‘zining ustiga akslantirish» — aniqlanish sohasi $M$, qiymatlar to‘plami ham butun $M$ bo‘lgan $\varphi$ funksiya («ustiga» — syuryeksiya, $M$ ning har bir elementi kimningdir obrazi). «Inyektiv» — har xil elementlar har xil elementlarga o‘tadi: $i \ne k \Rightarrow \varphi(i) \ne \varphi(k)$. Birgalikda: $\varphi$ — $M \to M$ o‘zaro bir qiymatli akslantirish (biyeksiya). Bu 2-bobdagi ta’rifning o‘zi (<a data-lesson="7.9"></a>), faqat $M = \{1, \ldots, n\}$ uchun.</p>
+        <p>Yaqqol aytganda, o‘rniga qo‘yish — $1, \ldots, n$ sonlarining «o‘rnini almashtirish»: har bir son yangi joy oladi, hech qaysi ikkitasi bir joyga tushmaydi va hech bir joy bo‘sh qolmaydi. Ingliz tilidagi adabiyotda — permutation.</p>
+        <div class="env example" data-name="o‘rniga qo‘yishlar">
+          <p><b>(a) Sonlarda.</b> $\varphi(1) = 2$, $\varphi(2) = 3$, $\varphi(3) = 1$ — $\{1, 2, 3\}$ to‘plamdagi o‘rniga qo‘yish: $2, 3, 1$ obrazlar har xil va $M$ ni to‘liq qoplaydi.</p>
+          <p><b>(b) Hayotdan.</b> Joy almashish: sinfda $n$ ta joy va $n$ ta o‘quvchi bor; «$i$-joydagi o‘quvchi $\varphi(i)$-joyga o‘tiradi» qoidasi — joy almashgandan keyin har bir joyda roppa-rosa bitta o‘quvchi o‘tirsa, o‘rniga qo‘yishdir.</p>
+          <p><b>(c) Dasturlashda.</b> <code>p = [2, 0, 1]</code> massiv (indekslar noldan), unda $0, 1, 2$ sonlarining har biri roppa-rosa bir marta uchraydi, — o‘rniga qo‘yish; tekshirish: <code>sorted(p) == list(range(len(p)))</code>. <code>np.random.permutation(5)</code> tasodifiy o‘rniga qo‘yishni beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\varphi(1) = 2$, $\varphi(2) = 2$, $\varphi(3) = 1$ — $\{1, 2, 3\}$ ni o‘ziga akslantirish, lekin o‘rniga qo‘yish emas: $\varphi(1) = \varphi(2)$ (inyektivlik buzilgan) va $3$ soni hech narsaning obrazi emas («ustiga» yo‘q). <code>[1, 1, 0]</code> massiv — o‘rniga qo‘yish emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221">$M$ to‘plamni o‘zining ustiga har qanday $\varphi$ akslantirishni jadval ko‘rinishida yozish qulay: $$\varphi = \begin{pmatrix}1 &amp; 2 &amp; \ldots &amp; n\\ \varphi(1) &amp; \varphi(2) &amp; \ldots &amp; \varphi(n)\end{pmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Ikki satrli yozuv (Koshi): yuqori satrda — argumentlar, har birining ostida — uning obrazi. Jadval akslantirishni to‘liq aniqlaydi, chunki $M$ chekli: barcha $n$ ta qiymatni sanab o‘tish yetarli. Qavslar bu yerda yumaloq, bu <a data-lesson="7.29" data-case="gen"></a> dagi matritsa emas, balki shunchaki qiymatlar jadvali.</p>
+        <div class="env example" data-name="o‘rniga qo‘yish jadvali">
+          <p>Oldingi misoldagi o‘rniga qo‘yish: $\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$. Python da xuddi shu ma’lumot bitta pastki satr bilan saqlanadi (yuqorisi nazarda tutiladi): <code>phi = {1: 2, 2: 3, 3: 1}</code> yoki <code>[2, 3, 1]</code> ro‘yxat.</p>
+        </div>
+        <p>Kitob faqat inyektiv akslantirish haqida emas, «o‘zining ustiga har qanday akslantirish» haqida gapiradi: jadval bilan istalgan akslantirishni yozish mumkin. Lekin chekli $M$ uchun «ustiga» akslantirish o‘z-o‘zidan inyektiv (buni <a href="#s8">№&nbsp;8</a> jumla aytadi), demak, amalda gap o‘rniga qo‘yishlar haqida ketmoqda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221">Bu jadvalning birinchi satridagi sonlarning tartibi ahamiyatsiz, uni istalgancha o‘zgartirish mumkin.</summary>
+      <div class="sent-body">
+        <p>Jadval — $(i, \varphi(i))$ ustun-juftlar majmuasi, akslantirish esa aynan shunday juftlar to‘plamidir (funksiya munosabat sifatida, <a data-lesson="7.9"></a>). Ustunlarning o‘rnini almashtirsak, juftlarning o‘sha to‘plamini, ya’ni o‘sha o‘rniga qo‘yishning o‘zini hosil qilamiz.</p>
+        <div class="env example" data-name="bitta o‘rniga qo‘yish — turli jadvallar">
+          <p>$\begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix} = \begin{pmatrix}3 &amp; 1 &amp; 2\\ 1 &amp; 2 &amp; 3\end{pmatrix} = \begin{pmatrix}2 &amp; 3 &amp; 1\\ 3 &amp; 1 &amp; 2\end{pmatrix}$ — uchala jadvalda ham $1 \mapsto 2$, $2 \mapsto 3$, $3 \mapsto 1$. Python da <code>{3: 1, 1: 2, 2: 3}</code> lug‘at <code>{1: 2, 2: 3, 3: 1}</code> ga teng: kalitlar tartibi muhim emas.</p>
+        </div>
+        <p>Bu erkinlik 3.3-lemmaning isbotida kerak bo‘ladi (<a href="#s50">№&nbsp;50</a>): u yerda yuqori satrga $\psi(1), \ldots, \psi(n)$ sonlari qo‘yiladi — o‘sha $1, \ldots, n$ ning o‘zi, faqat boshqa tartibda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221">Biroq har qanday $k$ uchun $\varphi(k)$ soni bevosita $k$ ning ostida yozilgan bo‘lishini kuzatib borish kerak.</summary>
+      <div class="sent-body">
+        <p>Yagona qoida: ustunlarni uzib yubormaslik. Butun ustunlarning o‘rnini almashtirish mumkin, ammo faqat bir satr ichidagi sonlarnikini alohida almashtirish mumkin emas — aks holda $(k, \varphi(k))$ juftlar buziladi va boshqa o‘rniga qo‘yish hosil bo‘ladi.</p>
+        <div class="env warn" data-label="Ko‘p uchraydigan xato">
+          <p>$\begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$ da faqat yuqori satrdagi sonlarning o‘rnini almashtiramiz: $\begin{pmatrix}2 &amp; 1 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$ — endi $1 \mapsto 3$ va $2 \mapsto 2$: bu allaqachon boshqa o‘rniga qo‘yish. NumPy dagi o‘xshashi: <code>x</code> ni saralab, <code>y</code> ni o‘sha <code>argsort</code> bilan qayta tartiblashni unutish — belgilar obyektlardan «ajralib qoladi».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="Ta’rif (n-darajali o‘rniga qo‘yish)">$M$ to‘plamdagi barcha o‘rniga qo‘yishlar to‘plamini $S_n$ bilan belgilaymiz; bu to‘plamning elementlari <em>$n$-darajali o‘rniga qo‘yishlar</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $S_n$ — barcha $\{1, \ldots, n\} \to \{1, \ldots, n\}$ biyeksiyalar to‘plami (hozircha amallarsiz). $n$ indeks $M$ ning hajmini ko‘rsatadi; «daraja» — shunchaki o‘rni almashtiriladigan elementlar soni, daraja ko‘rsatkichi emas. $S_n$ da nechta element bor? $n!$ ta (1-mashq, <a href="#s61">№&nbsp;61</a>).</p>
+        <div class="env example" data-name="kichik n larda S_n">
+          <p><b>(a) Sonlarda.</b> $S_1 = \{\varepsilon\}$; $S_2 = \Bigl\{\begin{pmatrix}1 &amp; 2\\ 1 &amp; 2\end{pmatrix}, \begin{pmatrix}1 &amp; 2\\ 2 &amp; 1\end{pmatrix}\Bigr\}$; $S_3$ da oltita o‘rniga qo‘yish bor, pastki satrlari: $123$, $132$, $213$, $231$, $312$, $321$.</p>
+          <p><b>(b) Hayotdan.</b> $S_4$ — to‘rtta kitobni tokchadagi to‘rtta joyga qo‘yishning barcha usullari: $24$ ta usul.</p>
+          <p><b>(c) Dasturlashda.</b> <code>itertools.permutations(range(1, n + 1))</code> butun $S_n$ ni birma-bir sanab chiqadi; $n = 10$ bo‘lganda bu allaqachon $3\,628\,800$ ta kortej, shuning uchun masalalarda (masalan, kommivoyajer masalasida) o‘rniga qo‘yishlarni birma-bir ko‘rib chiqish faqat kichik $n$ uchun yaraydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Barcha $M \to M$ akslantirishlar (biyektiv bo‘lishi shart emas) to‘plami — $S_n$ emas: unda $n^n$ ta element bor. $n = 3$ bo‘lganda bu $27$ ta akslantirish, ulardan faqat $6$ tasi o‘rniga qo‘yish.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222">Agar $\varphi \in S_n$ bo‘lsa, u holda: (1) $\varphi$ — inyektiv akslantirish, ya’ni istalgan $i$, $k \in M$ uchun $\varphi(i) = \varphi(k)$ dan $i = k$ kelib chiqadi; (2) $\varphi$ — $M$ ni $M$ ning ustiga akslantirish, ya’ni $\{\varphi(1), \ldots, \varphi(n)\} = \{1, \ldots, n\}$.</summary>
+      <div class="sent-body">
+        <p>O‘rniga qo‘yish ta’rifi ikki shartga yoyib yozilgan. (1) — inyektivlik: teng obrazlar faqat teng argumentlarda bo‘ladi («har xillar har xillarga» bilan bir xil). (2) — syuryektivlik, «$M$ ning ustiga»: barcha qiymatlar to‘plami $M$ bilan ustma-ust tushadi. Jadvalda bu shuni anglatadi: pastki satrda (1) takrorlar yo‘q va (2) barcha $1, \ldots, n$ sonlari uchraydi.</p>
+        <p>Kitobda $\{\varphi(1), \ldots, \varphi(n)\} = \{1, \ldots, n\}$ formuladagi $=$ belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        <div class="env example" data-name="shartlarni tekshirish">
+          <p>Pastki satr $3, 1, 2$: takrorlar yo‘q — (1) bajarilgan; qiymatlar to‘plami $\{3, 1, 2\} = \{1, 2, 3\}$ — (2) bajarilgan. Pastki satr $3, 3, 2$: (1) buzilgan ($\varphi(1) = \varphi(2)$, lekin $1 \ne 2$), (2) ham ($1$ uchramaydi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222">$M$ chekli to‘plam bo‘lgani uchun (1) shartdan (2) shart kelib chiqadi va aksincha.</summary>
+      <div class="sent-body">
+        <p>Dirixle prinsipi. (1) ⇒ (2): agar $\varphi(1), \ldots, \varphi(n)$ obrazlar juft-juft har xil bo‘lsa, ular roppa-rosa $n$ ta, ularning hammasi $M$ da yotadi, $M$ da esa bor-yo‘g‘i $n$ ta element bor — demak, ular $M$ ni to‘liq to‘ldiradi. (2) ⇒ (1): agar $n$ ta obraz $M$ ning barcha $n$ ta elementini qoplasa, takrorlar bo‘lishi mumkin emas — aks holda har xil obrazlar $n$ tadan kam bo‘lar edi.</p>
+        <p>Amaliy xulosa: jadval o‘rniga qo‘yish ekanini tekshirish uchun bitta shart yetarli, masalan, «pastki satrda takrorlar yo‘q».</p>
+        <div class="env warn" data-label="Cheksiz to‘plamlar uchun noto‘g‘ri">
+          <p>$\mathbf{N}$ da $x \mapsto x + 1$ akslantirish inyektiv, lekin «ustiga» emas (nol hech narsaning obrazi emas); $x \mapsto \lfloor x/2 \rfloor$ — «ustiga», lekin inyektiv emas. Bu yerda $M$ ning chekliligi muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="Ta’rif (o‘rniga qo‘yishlar ko‘paytmasi)">$M$ to‘plamdagi ikki $\varphi$ va $\psi$ o‘rniga qo‘yishning $\varphi\psi$ ko‘paytmasi $\varphi$ va $\psi$ akslantirishlarning kompozitsiyasi sifatida ta’riflanadi $(\varphi\psi = \varphi \cdot \psi)$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Ko‘paytma» — $S_n$ dagi yangi amalning nomi; $\varphi\psi$ yozuvi (belgisiz) — 2-bobdagi $\varphi \cdot \psi$ kompozitsiyaning qisqartmasi (<a data-lesson="7.9"></a>). U yerda $(f \cdot g)(x) = f(g(x))$: <strong>avval o‘ng ko‘paytuvchi ta’sir qiladi</strong>. Demak, $\varphi\psi$ — «avval $\psi$, keyin $\varphi$».</p>
+        <div class="env example" data-name="ko‘paytma">
+          <p><b>(a) Sonlarda.</b> $\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$, $\psi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 1 &amp; 3 &amp; 2\end{pmatrix}$. U holda $\varphi\psi(1) = \varphi(1) = 2$, $\varphi\psi(2) = \varphi(3) = 1$, $\varphi\psi(3) = \varphi(2) = 3$: $\varphi\psi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 1 &amp; 3\end{pmatrix}$. $\psi\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 3 &amp; 2 &amp; 1\end{pmatrix}$ esa — <em>boshqa</em> o‘rniga qo‘yish.</p>
+          <p><b>(b) Hayotdan.</b> Sinfda ketma-ket ikki marta joy almashish: avval $\psi$ qoidasi bo‘yicha, keyin $\varphi$ qoidasi bo‘yicha — yakuniy joy almashish aynan $\varphi\psi$ dir.</p>
+          <p><b>(c) Dasturlashda.</b> O‘rniga qo‘yish-massivlar uchun (noldan) <code>(phi∘psi)[i] = phi[psi[i]]</code>, NumPy da — <code>phi[psi]</code>. Ma’lumotlarni ikki marta aralashtirish — o‘rniga qo‘yishlar ko‘paytmasi bilan bir marta aralashtirishning o‘zi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: tartib muhim">
+          <p>(a) dan ko‘rinib turganidek, $\varphi\psi \ne \psi\varphi$: o‘rniga qo‘yishlarni ko‘paytirish $S_3$ dayoq kommutativ emas. Boshqa darsliklarda (va dasturlarning bir qismida) teskari tartib — «avval chapdagisi» — qabul qilingan; begona matnni o‘qiyotganda kelishuvni har doim tekshiring.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="Ta’rif (o‘rniga qo‘yishlar ko‘paytmasi)">Shunday qilib, ta’rifga ko‘ra, $$\varphi\psi(i) = \varphi(\psi_{(i)}) \quad \text{barcha } i = 1, \ldots, n \text{ uchun}.$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda argument quyi indeks qilib bosilgan: $\varphi(\psi_{(i)})$. $\varphi(\psi(i))$ bo‘lishi kerak — $\psi$ ning $i$ nuqtadagi qiymati; paragrafning keyingi barcha joylarida bu formula shunday yozilgan.</p>
+        </div>
+        <p>Formula — o‘sha ta’rifning «nuqtama-nuqta» ko‘rinishi: $i$ ning $\varphi\psi$ dagi obrazini topish uchun $\psi(i)$ ni toping va uni $\varphi$ ga qo‘ying. Jadvallar bo‘yicha: $i$ ni $\psi$ ning yuqori satridan izlaymiz, uning ostidagi sonni o‘qiymiz, shu sonni $\varphi$ ning yuqori satridan izlaymiz va javobni uning ostidan o‘qiymiz.</p>
+        <div class="env example" data-name="jadvallar bo‘yicha">
+          <p>$\psi = \begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 3 &amp; 1 &amp; 4 &amp; 2\end{pmatrix}$, $\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 2 &amp; 1 &amp; 3 &amp; 4\end{pmatrix}$: $1 \xrightarrow{\psi} 3 \xrightarrow{\varphi} 3$, $2 \to 1 \to 2$, $3 \to 4 \to 4$, $4 \to 2 \to 1$; natijada $\varphi\psi = \begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 3 &amp; 2 &amp; 4 &amp; 1\end{pmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222">$M$ to‘plamni o‘zining ustiga istalgan ikki inyektiv akslantirishning kompozitsiyasi $M$ to‘plamni o‘zining ustiga inyektiv akslantirishdir.</summary>
+      <div class="sent-body">
+        <p>Bu 2-bobning 3.10-natijasi (<a data-lesson="7.9"></a>): o‘rniga qo‘yishlar kompozitsiyasi — o‘rniga qo‘yish. Tekshirish ikki satrda. Inyektivlik: agar $\varphi(\psi(i)) = \varphi(\psi(k))$ bo‘lsa, $\psi(i) = \psi(k)$ bo‘ladi ($\varphi$ inyektiv), so‘ng $i = k$ ($\psi$ inyektiv). «Ustiga»: istalgan $j \in M$ uchun $\varphi(l) = j$ bo‘ladigan $l$ bor, $l$ uchun esa $\psi(i) = l$ bo‘ladigan $i$ bor; u holda $\varphi\psi(i) = j$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222">Demak, $S_n$ dan olingan istalgan ikki $\varphi$, $\psi$ o‘rniga qo‘yish uchun $\varphi\psi \in S_n$ ga egamiz.</summary>
+      <div class="sent-body">
+        <p>Xulosa: $S_n$ to‘plam ko‘paytirishga nisbatan <em>yopiq</em>, ya’ni ko‘paytirish — $S_n$ dagi binar amal (<a data-lesson="7.12"></a>). Bu gruppa uchun zarur shartlarning birinchisi (3.1-teorema, <a href="#s17">№&nbsp;17</a>).</p>
+        <div class="env example" data-name="yopiqlik">
+          <p><a href="#s9">№&nbsp;9</a> ga berilgan misoldan: $\varphi\psi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 1 &amp; 3\end{pmatrix}$ — pastki satrda takrorlar yo‘q, bu yana $S_3$ ning elementi. Kodda: <code>sorted(phi[psi]) == list(range(n))</code> har doim rost.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222">$M$ to‘plamni o‘zining ustiga ayniy akslantirishni $\varepsilon$ bilan belgilaymiz: $$\varepsilon(i) = i \quad \text{barcha } i = 1, \ldots, n \text{ uchun}, \quad \text{ya’ni} \quad \varepsilon = \begin{pmatrix}1 &amp; 2 &amp; \ldots &amp; n\\ 1 &amp; 2 &amp; \ldots &amp; n\end{pmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$\varepsilon$ — «hech narsani o‘zgartirma» o‘rniga qo‘yishi: har bir element o‘z joyida qoladi; 2-bobda u $i_M$ bilan belgilangan edi. Jadvalda pastki satr yuqorisi bilan bir xil. Kodda — <code>np.arange(n)</code>; sinfda — «hamma o‘z joyida qoladi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222">Ko‘rish osonki, $S_n$ dan olingan istalgan $\varphi$ o‘rniga qo‘yish uchun $\varphi\varepsilon = \varepsilon\varphi = \varphi$, ya’ni $\varepsilon$ ko‘paytirishga nisbatan neytral elementdir.</summary>
+      <div class="sent-body">
+        <p>«Ko‘rish osonki» — ko‘paytma ta’rifi bo‘yicha tekshirish: har bir $i$ uchun $\varphi\varepsilon(i) = \varphi(\varepsilon(i)) = \varphi(i)$ va $\varepsilon\varphi(i) = \varepsilon(\varphi(i)) = \varphi(i)$. Neytral element — <a data-lesson="7.12" data-case="gen"></a> dagi tushuncha: unga istalgan tomondan ko‘paytirish hech narsani o‘zgartirmaydi, xuddi sonlarni $1$ ga ko‘paytirish kabi. Kitobda satr ko‘chirilgan joyda $=$ belgisi takrorlangan, iqtibosda — bir marta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222">Agar $\varphi$ — $M$ to‘plamdagi o‘rniga qo‘yish bo‘lsa, u holda $\varphi^{-1}$ ham $M$ to‘plamdagi o‘rniga qo‘yish bo‘ladi va $\varphi\varphi^{-1} = \varepsilon = \varphi^{-1}\varphi$.</summary>
+      <div class="sent-body">
+        <p>Biyeksiya teskarilanuvchi: $\varphi^{-1}$ har bir $j$ songa $\varphi(i) = j$ bo‘ladigan yagona $i$ ni mos qo‘yadi («qayerga kelgan bo‘lsa — qayerdan kelgan»). Bu 2-bobning 3.14- va 3.18-natijalari (<a data-lesson="7.9"></a>): o‘rniga qo‘yishning inversiyasi — o‘rniga qo‘yish, uning $\varphi$ bilan ikkala tartibdagi kompozitsiyalari esa ayniy akslantirishni beradi.</p>
+        <div class="env example" data-name="teskari o‘rniga qo‘yish">
+          <p>$\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$: $\varphi(3) = 1$, demak, $\varphi^{-1}(1) = 3$; xuddi shunday $\varphi^{-1}(2) = 1$, $\varphi^{-1}(3) = 2$. Tekshirish: $\varphi\varphi^{-1}(1) = \varphi(3) = 1$ va hokazo. NumPy da teskari o‘rniga qo‘yish — <code>np.argsort(p)</code>: u aralashtirishni «bekor qiladi».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222">Bunda $$\varphi^{-1} = \begin{pmatrix}\varphi(1) &amp; \ldots &amp; \varphi(n)\\ 1 &amp; \ldots &amp; n\end{pmatrix} = \begin{pmatrix}1 &amp; \ldots &amp; n\\ \varphi^{-1}(1) &amp; \ldots &amp; \varphi^{-1}(n)\end{pmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Retsept: <strong>jadvalni ag‘daring</strong> — satrlarning o‘rnini almashtiring (birinchi tenglik), so‘ng ustunlarni yuqori satr tartib bilan keladigan qilib joylashtiring (ikkinchi tenglik; <a href="#s4">№&nbsp;4</a> ga ko‘ra bunga ruxsat bor).</p>
+        <div class="env example" data-name="jadvalni ag‘darish">
+          <p>$\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 3 &amp; 1 &amp; 4 &amp; 2\end{pmatrix}$ ⇒ $\varphi^{-1} = \begin{pmatrix}3 &amp; 1 &amp; 4 &amp; 2\\ 1 &amp; 2 &amp; 3 &amp; 4\end{pmatrix} = \begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 2 &amp; 4 &amp; 1 &amp; 3\end{pmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="perm-product" data-config='{"fig": 1}'>
+      <p class="figcaption">1-rasm. O‘rniga qo‘yishlar ko‘paytmasi — ikki qatlam strelkalar: avval $\psi$ (yuqori qatlam), keyin $\varphi$ (pastki qatlam). «φψ / ψφ» almashtirgichi tartibni o‘zgartiradi va natija odatda o‘zgaradi — ko‘paytirish kommutativ emas. «Yangi φ» va «Yangi ψ» tugmalari tasodifiy o‘rniga qo‘yishlarni tanlaydi, «φ = ψ⁻¹» esa $\varphi$ ni $\psi$ ga teskari qiladi — shunda ko‘paytma $\varepsilon$ ga teng. Tabloda ishoralar ko‘rsatiladi: har doim $\operatorname{sgn}(\varphi\psi) = \operatorname{sgn}\varphi \cdot \operatorname{sgn}\psi$ (3.3-lemma).</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="3.1-teorema">3.1-TEOREMA. <em>$\langle S_n, \cdot, {}^{-1}\rangle$ algebra gruppadir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Algebra» (<a data-lesson="7.14"></a>) — amallari bo‘lgan to‘plam: bu yerda $S_n$, binar $\cdot$ amal (ko‘paytirish-kompozitsiya) va unar ${}^{-1}$ amal (teskarisini olish). «Gruppa» (<a data-lesson="7.15"></a>) — shunday tipli algebraki, unda ko‘paytirish assotsiativ, neytral element bor va har bir $\varphi$ uchun $\varphi\varphi^{-1} = \varepsilon = \varphi^{-1}\varphi$.</p>
+        <div class="env example" data-name="o‘rniga qo‘yishlar gruppasi">
+          <p><b>(a) Sonlarda.</b> $S_2$ — ikki $\varepsilon$ va $\tau = \begin{pmatrix}1 &amp; 2\\ 2 &amp; 1\end{pmatrix}$ elementdan iborat gruppa, $\tau\tau = \varepsilon$; u $\langle\{1, -1\}, \cdot\rangle$ ga izomorf. $S_3$ — kommutativ bo‘lmagan eng kichik gruppa (6 ta element).</p>
+          <p><b>(b) Hayotdan.</b> Rubik kubigini burish va aylantirishlar — undagi yopishqoq rangli qog‘ozchalarning o‘rniga qo‘yishlari; yurishlarning istalgan ikki ketma-ketligini birin-ketin bajarish mumkin, istalganini esa «bekor qilish» mumkin. Yurishlar ketma-ketliklari bilan hosil bo‘ladigan barcha o‘rniga qo‘yishlar katta o‘rniga qo‘yishlar gruppasining qism gruppasini tashkil etadi.</p>
+          <p><b>(c) Dasturlash va ML da.</b> Kirishlar tartibiga bog‘liq bo‘lmagan modellar (DeepSets, pozitsion kodlashsiz e’tibor mexanizmi) $S_n$ gruppaning obyektlar to‘plamiga ta’siri orqali tavsiflanadi: istalgan $\sigma \in S_n$ o‘rniga qo‘yishda natija o‘zgarmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Barcha $M \to M$ akslantirishlar to‘plami kompozitsiya bilan $n \ge 2$ bo‘lganda gruppa emas: $x \mapsto 1$ o‘zgarmas akslantirishning teskarisi yo‘q. Teskarilanuvchanlikni aynan biyektivlik beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="3.1-teoremaning isboti"><span class="sp">Isbot.</span> Yuqorida biz $S_n$ to‘plam $\cdot$, ${}^{-1}$ bosh amallarga nisbatan yopiq ekanini aniqladik.</summary>
+      <div class="sent-body">
+        <p>1-qadam: amallar haqiqatan ham $S_n$ da aniqlangan — o‘rniga qo‘yishlar ko‘paytmasi o‘rniga qo‘yishdir (<a href="#s12">№&nbsp;12</a>), o‘rniga qo‘yishning teskarisi ham o‘rniga qo‘yish (<a href="#s15">№&nbsp;15</a>). «Bosh amallar» — algebra signaturasiga kiruvchi amallar (<a data-lesson="7.14"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="3.1-teoremaning isboti">2.3-teoremaga ko‘ra, funksiyalar kompozitsiyasi assotsiativ.</summary>
+      <div class="sent-body">
+        <p>2-qadam: $\varphi(\psi\chi) = (\varphi\psi)\chi$ assotsiativlik. Ikkala tomon ham $i$ nuqtada $\varphi(\psi(\chi(i)))$ ni beradi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Havola noaniq. 2-bobda kompozitsiyaning assotsiativligi — bu 2.2-teorema (2-§, munosabatlar uchun; <a data-lesson="7.8"></a>) va 3.5-teorema (3-§, funksiyalar uchun; <a data-lesson="7.9"></a>); 2-bob 2-§ da 2.3 raqami ostida boshqa tasdiq turibdi — $(R \cdot S)^{\smile} = S^{\smile} \cdot R^{\smile}$. Ma’no jihatidan 2-bobning 3.5-teoremasi (bevosita funksiyalar kompozitsiyasi haqida) yoki 2.2-teorema (funksiyalar — munosabatlarning xususiy holi) mos keladi; muallif qaysi raqamni nazarda tutganini matndan aniqlab bo‘lmaydi. 6-bob ichidagi 2.3 raqami ham to‘g‘ri kelmaydi: bu teskarilanuvchi matritsalar haqidagi 2.3-natija (<a data-lesson="7.30"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="3.1-teoremaning isboti">Demak, o‘rniga qo‘yishlarni ko‘paytirish amali assotsiativ.</summary>
+      <div class="sent-body">
+        <p>O‘rniga qo‘yishlar — funksiyalarning xususiy holi, ularni ko‘paytirish esa kompozitsiyaning xususiy holi, shuning uchun umumiy xossa ularga ham o‘tadi. Assotsiativlik tufayli $\varphi_1\varphi_2\cdots\varphi_m$ ko‘paytmani qavslarsiz yozish mumkin — bu 4- va 5-mashqlarda kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="3.1-teoremaning isboti">$\varepsilon$ ayniy o‘rniga qo‘yish ko‘paytirishga nisbatan neytral elementdir va $S_n$ dan olingan istalgan $\varphi$ o‘rniga qo‘yish uchun $\varphi\varphi^{-1} = \varepsilon = \varphi^{-1}\varphi$ tenglik bajariladi.</summary>
+      <div class="sent-body">
+        <p>3-qadam: gruppaning qolgan aksiomalari — neytral element (<a href="#s14">№&nbsp;14</a>) va teskarilar (<a href="#s15">№&nbsp;15</a>). Hammasi yuqorida tekshirib bo‘lingan; isbot faqat faktlarni jamlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="3.1-teoremaning isboti">Shunday qilib, $\langle S_n, \cdot, {}^{-1}\rangle$ algebra gruppadir. $\square$</summary>
+      <div class="sent-body">
+        <p>Xulosa: 3-bobdagi gruppa ta’rifining barcha shartlari bajarilgan — yopiqlik, assotsiativlik, neytral element, teskarilar. Bu gruppaning tartibi $|S_n| = n!$ (1-mashq).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="Ta’rif (n-darajali simmetrik gruppa)">TA’RIF. $\langle S_n, \cdot, {}^{-1}\rangle$ gruppa <em>$n$-darajali simmetrik gruppa</em> deb ataladi va $\mathscr{S}_n$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $S_n$ (tik $S$) — o‘rniga qo‘yishlar to‘plami, $\mathscr{S}_n$ (qo‘lyozma) — o‘sha majmuaning amallar bilan birga olingani, ya’ni gruppa. «To‘plam — undagi algebra» farqi Kulikovda hamma joyda shunday ($F$ va $\mathscr{F}$). «Simmetrik» — chunki bu hech qanday qo‘shimcha tuzilmasi bo‘lmagan to‘plamning barcha «simmetriyalari» (o‘rin almashtirishlari) gruppasi. 3-bobda u misol sifatida uchragan edi (<a data-lesson="7.15"></a>).</p>
+        <div class="env example" data-name="simmetrik gruppa">
+          <p><b>(a) Sonlarda.</b> $\mathscr{S}_3$: 6 ta element, ular orasida $\varepsilon$, uchta transpozitsiya (ikki sonning o‘rnini almashtiradi) va ikkita «sikl» — $1 \to 2 \to 3 \to 1$ va $1 \to 3 \to 2 \to 1$ bor.</p>
+          <p><b>(b) Hayotdan.</b> $\mathscr{S}_3$ — muntazam uchburchakning barcha simmetriyalari (3 ta burish va 3 ta aks ettirish), agar $1, 2, 3$ uchlarning qayerga o‘tishi kuzatilsa (3-bob 3-§ ning 11-mashqi).</p>
+          <p><b>(c) Dasturlashda.</b> SymPy: <code>SymmetricGroup(4).order()</code> natijasi $24$; <code>Permutation([2, 0, 1])</code> — bu gruppaning elementi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\varphi * \psi = \varphi$ amali («chapdagisini olamiz») berilgan $S_n$ to‘plam — gruppa emas: $n \ge 2$ bo‘lganda neytral element yo‘q ($\psi \ne \varepsilon$ uchun $\varepsilon * \psi = \varepsilon \ne \psi$). Simmetrik gruppa — $S_n$ ning aynan kompozitsiya bilan olingani.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="222" data-role="Ta’rif (birlik element)">$\varepsilon$ element bu <em>gruppaning</em> <em>birlik elementi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda oxirgi «gruppi» («gruppaning») so‘zi ham kursiv bilan terilgan, vaholanki, atama faqat «birlik element». Iqtibos kitobdagi terishni takrorlaydi.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> «Birlik» — chunki amal ko‘paytirish deb ataladi, multiplikativ gruppaning neytral elementini esa birlik deb atash qabul qilingan. Bu o‘sha $\varepsilon$, faqat gruppadagi roliga ko‘ra atalgan.</p>
+        <div class="env example" data-name="birlik">
+          <p><b>(a)</b> $\mathscr{S}_3$ da birlik — $\begin{pmatrix}1 &amp; 2 &amp; 3\\ 1 &amp; 2 &amp; 3\end{pmatrix}$. <b>(b)</b> Hech kim o‘rnidan turmaydigan «joy almashish». <b>(c)</b> <code>Permutation(<wbr>list(range(n))).<wbr>is_Identity</code> — <code>True</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{pmatrix}1 &amp; 2 &amp; 3\\ 1 &amp; 3 &amp; 2\end{pmatrix}$ o‘rniga qo‘yish $1$ sonini joyida qoldiradi, lekin gruppaning birligi emas: u $2$ va $3$ ni siljitadi va ayrim $\psi$ lar uchun $\varphi\psi \ne \psi$.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="parity">
+  <h2>Juft va toq o‘rniga qo‘yishlar</h2>
+  <div class="reader">
+    <p class="reader-h">Juft va toq o‘rniga qo‘yishlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223">$M = \{1, \ldots, n\}$ to‘plamdagi quyidagi o‘rniga qo‘yish berilgan bo‘lsin: $$\varphi = \begin{pmatrix}1 &amp; 2 &amp; \ldots &amp; n\\ \varphi(1) &amp; \varphi(2) &amp; \ldots &amp; \varphi(n)\end{pmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Yangi kichik paragrafning boshi: bitta o‘rniga qo‘yishni tayinlaymiz va uni yuqori satri <em>tartib bilan</em> yozilgan jadval orqali yozamiz. Bu muhim: keyin yuqori satrdagi sonlar ($i$ va $k$) tartibi ularning pastki satrdagi obrazlari ($\varphi(i)$ va $\varphi(k)$) tartibi bilan taqqoslanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223">$M$ to‘plamning har xil elementlaridan iborat biror tartiblanmagan $\{i, k\}$ juftni ko‘rib chiqamiz.</summary>
+      <div class="sent-body">
+        <p>«Tartiblanmagan» — $\{i, k\}$ va $\{k, i\}$ bitta juftning o‘zi (ikki elementli to‘plam), «har xil» — $i \ne k$. Bunday juftlar jami $\binom{n}{2} = \frac{n(n-1)}{2}$ ta: $n = 3$ bo‘lganda ular $\{1,2\}$, $\{1,3\}$, $\{2,3\}$; $n = 4$ bo‘lganda — oltita juft.</p>
+        <p>Nega tartiblanmagan? $i$ va $k$ ning o‘rni almashtirilganda $i - k$ va $\varphi(i) - \varphi(k)$ ayirmalarning <em>ikkalasi ham</em> ishorasini o‘zgartiradi, shuning uchun «ishoralar bir xilmi» degan savolning javobi tartibga bog‘liq emas — har bir juftni bir marta tekshirish yetarli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="Ta’rif (to‘g‘ri juft)">Agar $i - k$ va $\varphi(i) - \varphi(k)$ ayirmalarning ishorasi bir xil bo‘lsa, $\{i, k\}$ juft $\varphi$ o‘rniga qo‘yishga nisbatan <em>to‘g‘ri</em> juft deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $i - k$ ayirma ikki sondan qaysi biri yuqori satrda chaproqda turishini, $\varphi(i) - \varphi(k)$ ayirma esa qaysi birining obrazi katta ekanini ko‘rsatadi. «Ishorasi bir xil» — ikkalasi musbat yoki ikkalasi manfiy (nollar yo‘q: $i \ne k$ va $\varphi$ inyektiv). Boshqacha aytganda: agar $i &lt; k$ bo‘lsa, $\varphi(i) &lt; \varphi(k)$ bo‘ladi — o‘rniga qo‘yish bu juftning <em>tartibini saqlaydi</em>.</p>
+        <div class="env example" data-name="to‘g‘ri juftlar">
+          <p><b>(a) Sonlarda.</b> $\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$ uchun $\{1, 2\}$ juft to‘g‘ri: $1 - 2 = -1 &lt; 0$ va $2 - 3 = -1 &lt; 0$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki yuguruvchi: Anvar Botirdan oldin start oldi va marraga ham undan oldin yetib keldi — ularning «jufti» to‘g‘ri, quvib o‘tish bo‘lmagan.</p>
+          <p><b>(c) ML da.</b> Ranjirlash masalasida model etalondagidek tartiblagan obyektlar jufti — Kendall koeffitsiyentidagi «moslashgan» (concordant) juft.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>O‘sha $\varphi$ uchun $\{1, 3\}$ juft to‘g‘ri emas: $1 - 3 &lt; 0$, ammo $\varphi(1) - \varphi(3) = 2 - 1 &gt; 0$. To‘g‘rilik juftga <em>ham</em>, o‘rniga qo‘yishga ham bog‘liq: $\varepsilon$ da $\{1, 3\}$ juft to‘g‘ri.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="Ta’rif (noto‘g‘ri juft, inversiya)">Agar $i - k$ va $\varphi(i) - \varphi(k)$ ayirmalarning ishoralari har xil bo‘lsa, $\{i, k\}$ juft $\varphi$ o‘rniga qo‘yishga nisbatan <em>noto‘g‘ri</em> deyiladi yoki unda <em>inversiya</em> tashkil etadi deyiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Inversiya» (inversion, «ag‘darish») — o‘rniga qo‘yish tartibini <em>teskarisiga o‘zgartiradigan</em> juft: $i &lt; k$, lekin $\varphi(i) &gt; \varphi(k)$. Har bir juft yo to‘g‘ri, yo inversiya, uchinchisi yo‘q. Jadvalning pastki satri bo‘yicha (yuqorisi tartib bilan bo‘lganda) inversiya — katta son kichigidan chaproqda turgan o‘rinlar jufti.</p>
+        <div class="env example" data-name="inversiyalar">
+          <p><b>(a) Sonlarda.</b> $\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 3 &amp; 1 &amp; 4 &amp; 2\end{pmatrix}$: inversiyalar — $\{1, 2\}$ ($3 &gt; 1$), $\{1, 4\}$ ($3 &gt; 2$), $\{3, 4\}$ ($4 &gt; 2$); jami uchta.</p>
+          <p><b>(b) Hayotdan.</b> Trassada quvib o‘tish: Anvar Botirdan oldin start oldi, marraga esa undan keyin yetib keldi. Inversiyalar soni — quvib o‘tishlar soni.</p>
+          <p><b>(c) Dasturlashda.</b> Pufaksimon saralash qo‘shnilarning o‘rnini massivda qancha inversiya bo‘lsa, roppa-rosa shuncha marta almashtiradi; birlashtirish usuli bilan inversiyalarni sanash — $O(n \log n)$ da. Ikki ranjirlash orasidagi Kendall masofasi — birini ikkinchisiga o‘tkazadigan o‘rniga qo‘yishning inversiyalari soni.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 1 &amp; 3\end{pmatrix}$ dagi $\{1, 3\}$ juft — inversiya emas, garchi o‘rniga qo‘yish «nimanidir ko‘chirgan» bo‘lsa ham: $\varphi(1) = 2 &lt; 3 = \varphi(3)$. Inversiya — juftning xossasi, element siljigan-siljimaganining emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223">Masalan, $\begin{pmatrix}1 &amp; 2 &amp; 3\\ 1 &amp; 2 &amp; 3\end{pmatrix}$ ayniy o‘rniga qo‘yishda inversiyalar yo‘q.</summary>
+      <div class="sent-body">
+        <p>$\varepsilon$ uchun har doim $\varphi(i) - \varphi(k) = i - k$, har bir juftda ishoralar bir xil. Aksi ham to‘g‘ri: inversiyasiz yagona o‘rniga qo‘yish — $\varepsilon$ (pastki satr o‘suvchi va $1, \ldots, n$ dan iborat, demak, $1, 2, \ldots, n$ ga teng).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223">$\begin{pmatrix}1 &amp; 2 &amp; 3\\ 1 &amp; 3 &amp; 2\end{pmatrix}$ o‘rniga qo‘yishda faqat bitta inversiya bor.</summary>
+      <div class="sent-body">
+        <p>Uchala juftni tekshiramiz: $\{1, 2\}$: $1 &lt; 3$ — to‘g‘ri; $\{1, 3\}$: $1 &lt; 2$ — to‘g‘ri; $\{2, 3\}$: $3 &gt; 2$ — inversiya. Jami bitta. Bu $2$ va $3$ sonlarining transpozitsiyasi; 3.2-lemmaga ko‘ra (<a href="#s36">№&nbsp;36</a>) unda $2(3 - 2) - 1 = 1$ ta inversiya bo‘lishi kerak — mos keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223">$\begin{pmatrix}1 &amp; 2 &amp; 3\\ 3 &amp; 1 &amp; 2\end{pmatrix}$ o‘rniga qo‘yishda ikkita inversiya bor.</summary>
+      <div class="sent-body">
+        <p>Juftlar: $\{1, 2\}$: $3 &gt; 1$ — inversiya; $\{1, 3\}$: $3 &gt; 2$ — inversiya; $\{2, 3\}$: $1 &lt; 2$ — to‘g‘ri. Jami ikkita. To‘liqlik uchun — $S_3$ ning barcha oltita o‘rniga qo‘yishi (pastki satrlari): $123$ — 0, $132$ — 1, $213$ — 1, $231$ — 2, $312$ — 2, $321$ — 3 ta inversiya (to‘liq sanab chiqish bilan tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="Ta’rif (juft o‘rniga qo‘yish, toq o‘rniga qo‘yish)">Agar o‘rniga qo‘yishda inversiyalar soni juft bo‘lsa, u <em>juft</em> o‘rniga qo‘yish deb ataladi; agar o‘rniga qo‘yishda inversiyalar soni toq bo‘lsa, u <em>toq</em> o‘rniga qo‘yish deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Inversiyalar soni» — noto‘g‘ri juftlar soni. Juft-toqlik — inversiyalar sonini $2$ ga bo‘lgandagi qoldiq. Har bir o‘rniga qo‘yish ikki turdan roppa-rosa bittasiga tegishli. Nega sonning o‘zi emas, aynan juft-toqligi muhim? Ko‘paytirishda inversiyalar soni o‘zini murakkab tutadi, juft-toqlik esa — sodda: «juft × toq = toq» va hokazo (3.5- va 3.6-natijalar).</p>
+        <div class="env example" data-name="juft-toqlik">
+          <p><b>(a) Sonlarda.</b> $S_3$ dagi juftlari: $123$, $231$, $312$ (0, 2, 2 ta inversiya); toqlari: $132$, $213$, $321$ (1, 1, 3). Roppa-rosa yarmi — istalgan $n &gt; 1$ da shunday (2-mashq).</p>
+          <p><b>(b) Hayotdan.</b> «15 jumbog‘i»: faqat 14 va 15 toshlarining o‘rni almashtirilgan joylashuv yig‘ilgan holatga nisbatan toq — uni yig‘ib bo‘lmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.combinatorics.Permutation([2, 0, 1]).is_even</code> — <code>True</code> (bu noldan sanalgandagi $312$: ikkita inversiya).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>O‘rniga qo‘yishning juft-toqligi — siljigan elementlar sonining juft-toqligi emas: $\begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$ uchala elementni ham siljitadi (toq son), lekin unda ikkita inversiya bor — u juft.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223">Masalan, ayniy o‘rniga qo‘yish juftdir.</summary>
+      <div class="sent-body">
+        <p>$\varepsilon$ da nolta inversiya bor (<a href="#s29">№&nbsp;29</a>), $0$ esa — juft son.</p>
+      </div>
+    </details>
+
+    <div data-widget="perm-inversions" data-config='{"fig": 2}'>
+      <p class="figcaption">2-rasm. O‘rniga qo‘yish $i$ (yuqori qator) dan $\varphi(i)$ (pastki qator) ga chiziqlar ko‘rinishida: $\{i, k\}$ juft shunda va faqat shunda inversiya tashkil etadi, qachonki $i$ va $k$ dan chiqqan chiziqlar kesishsa, — kesishish nuqtalari belgilangan. Yuqori qatordagi ikkita sonni bosing — ularning obrazlari o‘rin almashadi (bu — $\varphi\tau$, ya’ni transpozitsiyaga ko‘paytirish) va juft-toqlik har doim o‘zgaradi (3.4-teorema, (4)). «Aralashtirish» tugmasi tasodifiy o‘rniga qo‘yishni oladi, «Boshidan» $\varepsilon$ ni qaytaradi; $n$ almashtirgichi darajani belgilaydi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="Ta’rif (transpozitsiya)">$$\begin{pmatrix}1 &amp; \ldots &amp; i &amp; \ldots &amp; k &amp; \ldots &amp; n\\ 1 &amp; \ldots &amp; k &amp; \ldots &amp; i &amp; \ldots &amp; n\end{pmatrix}$$ ko‘rinishidagi $\varphi$ o‘rniga qo‘yish <em>transpozitsiya</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Ko‘rinishidagi» — pastki satr hamma joyda yuqorisi bilan bir xil, faqat $i$ va $k$ o‘rinlarda sonlar almashgan: $i \mapsto k$, $k \mapsto i$. Ko‘p nuqtalar «qolganlarining hammasi o‘z joyida» degan ma’noni bildiradi. Transpozitsiya (transposition) — trivial bo‘lmagan eng sodda o‘rniga qo‘yish: ikki elementning o‘rnini almashtirish. Mashqlarda u $(i, k)$ deb yoziladi.</p>
+        <div class="env example" data-name="transpozitsiyalar">
+          <p><b>(a) Sonlarda.</b> $S_4$ da: $\begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 1 &amp; 4 &amp; 3 &amp; 2\end{pmatrix} = (2, 4)$. $S_n$ da jami $\binom{n}{2}$ ta transpozitsiya bor: $S_4$ da — oltita.</p>
+          <p><b>(b) Hayotdan.</b> Bir partadagi ikki qo‘shni joy almashdi, qolganlar o‘tiribdi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>a[i], a[k] = a[k], a[i]</code> — massivga transpozitsiyani qo‘llash; o‘rin almashtirishlar yordamidagi istalgan saralash — transpozitsiyalar ko‘paytmasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$ — transpozitsiya emas: uchta element siljiydi. $\varepsilon$ ham transpozitsiya emas: <em>har xil</em> elementlar jufti $i \ne k$ kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="Ta’rif (transpozitsiya)">Boshqacha aytganda, agar $M$ ning har xil elementlaridan iborat shunday $\{i, k\}$ juft mavjud bo‘lib, bu elementlar quyidagi shartlarni qanoatlantirsa, $\varphi$ o‘rniga qo‘yish <em>transpozitsiya</em> deb ataladi: $$\text{(1)}\quad \varphi(i) = k, \quad \varphi(k) = i, \quad \varphi(s) = s \ \text{ — har bir } s \in M \setminus \{i, k\} \text{ uchun}.$$</summary>
+      <div class="sent-body">
+        <p>O‘sha ta’rifning ko‘p nuqtalarsiz, formula bilan yozilgani. Uchta (1) shart: $i$ soni $k$ ga, $k$ soni esa $i$ ga o‘tadi, qolgan barcha $s$ lar qo‘zg‘almas. Bu yozuvdan isbotlarda foydalanish qulay: 3.2-lemma (1) shartlarga havola qiladi.</p>
+        <p>Foydali xossalar: $\tau$ transpozitsiya o‘ziga o‘zi teskari, $\tau\tau = \varepsilon$ (ikki marta almashtirish — avvalgi holatga qaytarish), shuning uchun $\tau^{-1} = \tau$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="3.2-lemma">3.2-LEMMA. <em>Istalgan transpozitsiya toq o‘rniga qo‘yishdir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Istalgan» — faqat qo‘shni juftlar uchun emas, balki barcha $n \ge 2$ va barcha $i \ne k$ juftlar uchun. Tasdiq o‘z-o‘zidan ravshan emas: bir-biridan uzoq $1$ va $n$ elementlarning o‘rnini almashtirish ko‘p inversiya hosil qiladi, lekin ularning soni har doim toq — $2(n - 1) - 1$.</p>
+        <div class="env example" data-name="transpozitsiyalarning toqligi">
+          <p><b>(a) Sonlarda.</b> $S_3$ dagi $(1, 3)$: pastki satr $3, 2, 1$ — inversiyalar $\{1,2\}$, $\{1,3\}$, $\{2,3\}$: uchta, $= 2(3 - 1) - 1$. $(2, 3)$: bitta inversiya. $S_4$ dagi $(1, 4)$: $4, 2, 3, 1$ — beshta inversiya.</p>
+          <p><b>(b) Hayotdan.</b> Yig‘ilgan «15 jumbog‘i»da istalgan ikki toshning o‘rni almashtirilsa (ularni chiqarib olib), holat toq bo‘lib qoladi.</p>
+          <p><b>(c) Dasturlashda.</b> Har bir <code>a[i], a[k] = a[k], a[i]</code> almashtirish ($i \ne k$ bo‘lganda) massivdagi inversiyalar sonining juft-toqligini o‘zgartiradi; shuning uchun massivni saralaydigan almashtirishlar sonining juft-toqligi algoritmga bog‘liq emas.</p>
+        </div>
+        <div class="env warn" data-label="Teskari tasdiqqa kontrmisol">
+          <p>Teskarisi noto‘g‘ri: toq o‘rniga qo‘yish transpozitsiya bo‘lishi shart emas. $\begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 2 &amp; 3 &amp; 4 &amp; 1\end{pmatrix}$ da uchta inversiya bor, lekin u to‘rttala elementni ham siljitadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="3.2-lemmaning isboti"><span class="sp">Isbot.</span> $\varphi$ — $i$ ni $k$ ga o‘tkazuvchi $(i \ne k)$, ya’ni (1) shartlarni qanoatlantiruvchi transpozitsiya bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Boshlanishi: ixtiyoriy transpozitsiyani olamiz va ta’rif bo‘yicha (<a href="#s35">№&nbsp;35</a>) uning $i$, $k$ juftini tayinlaymiz. Keyin uning inversiyalarini bevosita sanaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="3.2-lemmaning isboti">$i &lt; k$ deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Bu umumiylikni cheklamaydi: $i$ va $k$ ning o‘rnini almashtiradigan transpozitsiya $k$ va $i$ ning o‘rnini almashtiradigan transpozitsiyaning o‘zi ((1) shartlar simmetrik). Demak, ikki sondan kichigini $i$ deb atash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="3.2-lemmaning isboti">Ko‘rish osonki, $\{s, t\} \subset M$ juft, agar uning elementlaridan kamida bittasi $i$ yoki $k$ bo‘lsa, inversiya tashkil etishi mumkin; aks holda ikkala $s - t$ va $\varphi(s) - \varphi(t)$ ayirma bir-biriga teng.</summary>
+      <div class="sent-body">
+        <p>Ma’nosi: inversiyalar faqat $i$ yoki $k$ qatnashgan juftlarda bo‘lishi mumkin. Agar $s, t \notin \{i, k\}$ bo‘lsa, $\varphi(s) = s$, $\varphi(t) = t$ va $\varphi(s) - \varphi(t) = s - t$ — bir xil sonlar, ishoralari ham shubhasiz bir xil: juft to‘g‘ri.</p>
+        <div class="env warn" data-label="«Agar … mumkin»ni qanday o‘qish kerak">
+          <p>Bu yerda «<em>agar</em> … bo‘lsa, inversiya tashkil etishi mumkin» zaruriy shartni bildiradi: «inversiya <em>faqat</em> juftda $i$ yoki $k$ qatnashgandagina bo‘lishi mumkin». Bu har bir bunday juft inversiya degani emas (keyinroq ularning ko‘plari to‘g‘ri ekani ko‘rinadi).</p>
+        </div>
+        <p>$\{s, i\}$ va $\{s, k\}$ ko‘rinishidagi juftlarni ko‘rib chiqish qoldi; $s$ ning $i &lt; k$ ga nisbatan joylashishiga qarab uch hol bo‘lishi mumkin: $s$ soni $i$ dan chapda, $s$ soni $k$ dan o‘ngda, $s$ soni ularning orasida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="3.2-lemmaning isboti">Agar $i &lt; s$ yoki $k &lt; s$ bo‘lsa, $\{s, i\}$ va $\{k, s\}$ juftlar orasida inversiyalar yo‘q, chunki ikkala ayirma manfiy.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$i &lt; s$ yoki $k &lt; s$» deb bosilgan. «$s &lt; i$ yoki $k &lt; s$» bo‘lishi kerak — bu $s$ soni $[i, k]$ kesmadan <em>tashqarida</em> yotgan hol. $i &lt; s &lt; k$ bo‘lganda esa (bu bosilgan $i &lt; s$ shartga kiradi) inversiyalar aynan bor — keyingi ikki jumla shu haqda.</p>
+        </div>
+        <p>Tuzatilgan tasdiqni tekshirish. <b>$s &lt; i$ hol</b>: $\{s, i\}$ va $\{s, k\}$ juftlar. $\{s, i\}$ uchun: $s - i &lt; 0$ va $\varphi(s) - \varphi(i) = s - k &lt; 0$; $\{s, k\}$ uchun: $s - k &lt; 0$ va $\varphi(s) - \varphi(k) = s - i &lt; 0$. <b>$k &lt; s$ hol</b>: $\{i, s\}$ va $\{k, s\}$ juftlar. $\{i, s\}$ uchun: $i - s &lt; 0$ va $\varphi(i) - \varphi(s) = k - s &lt; 0$; $\{k, s\}$ uchun: $k - s &lt; 0$ va $\varphi(k) - \varphi(s) = i - s &lt; 0$. Hamma joyda «ikkala ayirma manfiy» (agar kichigidan kattasi ayirilsa) — ishoralar bir xil, inversiyalar yo‘q. Kitob juftlarni pala-partish nomlaydi («$\{s, i\}$ va $\{k, s\}$»), lekin tartiblanmagan juftlar uchun bular baribir $s$ ni hamda $i$, $k$ dan birini o‘z ichiga olgan o‘sha juftlardir.</p>
+        <div class="env example" data-name="S₅ dagi (2, 4) da tekshirish">
+          <p>$\varphi = (2, 4)$, pastki satr $1, 4, 3, 2, 5$. $s = 1 &lt; 2$ uchun: $\{1, 2\}$ ($1 &lt; 4$) va $\{1, 4\}$ ($1 &lt; 2$) juftlar — to‘g‘ri. $s = 5 &gt; 4$ uchun: $\{2, 5\}$ ($4 &lt; 5$) va $\{4, 5\}$ ($2 &lt; 5$) — to‘g‘ri.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="223" data-role="3.2-lemmaning isboti">Agar $i &lt; s \leqslant k$ bo‘lsa, $\{i, s\}$ juftlar orasida quyidagilar inversiyadir: $\{i, i + 1\}, \ldots, \{i, k\}$, jami $k - i$ ta inversiya.</summary>
+      <div class="sent-body">
+        <p>$i$ va $(i, k]$ dagi $s$ sondan tuzilgan juftlar. $s &lt; k$ bo‘lganda: $i - s &lt; 0$, ammo $\varphi(i) - \varphi(s) = k - s &gt; 0$ — ishoralar har xil. $s = k$ bo‘lganda: $i - k &lt; 0$, ammo $\varphi(i) - \varphi(k) = k - i &gt; 0$ — bu ham inversiya. Demak, $s = i + 1, \ldots, k$ bo‘lgan <em>barcha</em> $\{i, s\}$ juftlar — inversiyalar; ular $k - i$ ta. $\{i, k\}$ juft shu yerda sanalgan.</p>
+        <div class="env example" data-name="S₅ dagi (2, 4) da">
+          <p>Pastki satr $1, 4, 3, 2, 5$: $\{2, 3\}$ ($4 &gt; 3$) va $\{2, 4\}$ ($4 &gt; 2$) — inversiyalar, $k - i = 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="224" data-role="3.2-lemmaning isboti">Agar $i &lt; s &lt; k$ bo‘lsa, $\{s, k\}$ juftlar orasida $\{i + 1, k\}, \ldots, \{k - 1, k\}$ juftlar inversiyadir; jami $k - i - 1$ ta inversiya bor.</summary>
+      <div class="sent-body">
+        <p>$k$ va qat’iy $i$ bilan $k$ orasidagi $s$ sondan tuzilgan juftlar ($\{i, k\}$ juftni ikkinchi marta sanamaymiz). $s - k &lt; 0$, ammo $\varphi(s) - \varphi(k) = s - i &gt; 0$ — ishoralar har xil: har bir bunday juft — inversiya. Qat’iy $i$ bilan $k$ orasidagi sonlar roppa-rosa $k - i - 1$ ta.</p>
+        <div class="env example" data-name="S₅ dagi (2, 4) da">
+          <p>$s = 3$: $\{3, 4\}$ juft, $\varphi(3) = 3 &gt; 2 = \varphi(4)$ — inversiya; $k - i - 1 = 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="224" data-role="3.2-lemmaning isboti">Shunday qilib, $\varphi$ transpozitsiyada jami $(k - i) + (k - i - 1) = 2(k - i) - 1$ ta inversiya bor, demak, $\varphi$ — toq o‘rniga qo‘yish. $\square$</summary>
+      <div class="sent-body">
+        <p>Umumlashtiramiz: $i$, $k$ qatnashmagan juftlar — inversiyasiz; $s$ soni $[i, k]$ dan tashqarida bo‘lgan juftlar — inversiyasiz; $i &lt; s \le k$ dagi $\{i, s\}$ juftlar — $k - i$ ta inversiya; $i &lt; s &lt; k$ dagi $\{s, k\}$ juftlar — $k - i - 1$ ta inversiya. Boshqa juftlar yo‘q. $2(k - i) - 1$ yig‘indi — juft sondan bir kam, ya’ni toq son.</p>
+        <p>Kitobda $=$ belgisi satr ko‘chirilgan joyda takrorlangan, $(k - i)$ dagi minus va $(k - i - 1)$ dagi ikkinchi minus esa uzun tire bilan terilgan; iqtibosda — bitta $=$ belgisi va odatdagi minuslar. Formula $n \le 6$ dagi barcha transpozitsiyalarni sanab chiqish bilan tekshirilgan: $(i, k)$ transpozitsiyaning inversiyalari soni har doim $2(k - i) - 1$.</p>
+        <div class="env example" data-name="S₅ dagi (2, 4) da yakun">
+          <p>$2 + 1 = 3 = 2(4 - 2) - 1$ ta inversiya: $\{2,3\}$, $\{2,4\}$, $\{3,4\}$ — toq o‘rniga qo‘yish.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="sign">
+  <h2>O‘rniga qo‘yishning ishorasi</h2>
+  <div class="reader">
+    <p class="reader-h">O‘rniga qo‘yishning ishorasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="224" data-role="Ta’rif (ratsional sonning ishorasi)">Istalgan $a$ ratsional sonning ishorasi quyidagicha aniqlanadi: $$\operatorname{sign}(a) = \begin{cases}\phantom{-}1 &amp; a &gt; 0 \text{ uchun},\\ \phantom{-}0 &amp; a = 0 \text{ uchun},\\ -1 &amp; a &lt; 0 \text{ uchun}.\end{cases}$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\operatorname{sign}$ (lot. signum, «belgi») — $\mathbf{Q} \to \{1, 0, -1\}$ funksiya: u sonning kattaligini «unutadi» va faqat uning musbat, manfiy yoki nolga teng ekanini eslab qoladi. Ratsional sonlar olinishining sababi shuki, keyinroq ishora surati va maxraji butun bo‘lgan $\frac{i - k}{\varphi(i) - \varphi(k)}$ kasrlarga qo‘llanadi; $\mathbf{Q}$ ning tartiblanganligi — <a data-lesson="7.22" data-case="gen"></a> dan.</p>
+        <div class="env example" data-name="sonning ishorasi">
+          <p><b>(a) Sonlarda.</b> $\operatorname{sign}(3/4) = 1$, $\operatorname{sign}(-2) = -1$, $\operatorname{sign}(0) = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Hisobdagi balans: «plyusda», «nolda», «minusda» — bu balansning $\operatorname{sign}$ idir.</p>
+          <p><b>(c) Dasturlash va ML da.</b> <code>np.sign</code>; signSGD o‘qitish usulida qadam gradiyentning $\operatorname{sign}$ i bo‘yicha qo‘yiladi, L1-regulyarizatsiyadagi $|x|$ ning subgradiyenti esa $x \ne 0$ bo‘lganda $\operatorname{sign}(x)$ ga teng.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\operatorname{sign}$ — «$a/|a|$» bilan bir xil emas: bu formula $a = 0$ da aniqlanmagan, $\operatorname{sign}(0) = 0$ esa aniqlangan. Yana $\operatorname{sign}(a + b) \ne \operatorname{sign}(a) + \operatorname{sign}(b)$: $\operatorname{sign}(2 + (-1)) = 1$, ishoralar yig‘indisi esa $0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="224">Ko‘rish osonki, <em>istalgan ratsional $a$</em> va $b$ sonlar uchun $$\operatorname{sign}(ab) = \operatorname{sign}(a) \cdot \operatorname{sign}(b).$$</summary>
+      <div class="sent-body">
+        <p>Hollarni ko‘rib chiqish bilan tekshirish. Agar $a = 0$ yoki $b = 0$ bo‘lsa, $ab = 0$ bo‘ladi va ikkala tomon $0$ ga teng. Aks holda ishoralar qoidasi: «plyus karra plyus» va «minus karra minus» plyusni, har xil ishoralar minusni beradi; bu aynan $1 \cdot 1 = (-1)(-1) = 1$ va $1 \cdot (-1) = -1$. $(-a)(-b) = ab$ tenglik — istalgan halqaning xossasi (<a data-lesson="7.16"></a>), musbat sonlar ko‘paytmasining musbatligi esa — $\mathbf{Q}$ dagi tartibning xossasi (<a data-lesson="7.22"></a>).</p>
+        <p>Aynan kerak bo‘ladigan natija: $b \ne 0$ bo‘lganda $\operatorname{sign}\frac{a}{b} = \operatorname{sign}(a) \cdot \operatorname{sign}(b)$ (chunki $\operatorname{sign}\frac{1}{b} = \operatorname{sign} b$). Demak, $\operatorname{sign}\frac{i - k}{\varphi(i) - \varphi(k)} = 1$ tenglik shunda va faqat shunda bajariladi, qachonki ayirmalarning ishorasi bir xil, ya’ni juft to‘g‘ri bo‘lsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="224" data-role="Ta’rif (multiplikativlik xossasi)">Ishoraning <em>multiplikativlik xossasi</em> deb ataladigan bu xossasidan 3.3-lemmani isbotlashda foydalaniladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $f$ funksiyaning «multiplikativligi» — $f(xy) = f(x)f(y)$ xossa: funksiya ko‘paytmani ko‘paytmaga o‘tkazadi (lot. multiplicatio — ko‘paytirish). $\operatorname{sign}$ uchun bu — oldingi jumladagi tenglik.</p>
+        <div class="env example" data-name="multiplikativ funksiyalar">
+          <p><b>(a)</b> $|xy| = |x| \cdot |y|$ — modul multiplikativ; $\det(AB) = \det A \cdot \det B$ — determinant multiplikativ (<a data-lesson="7.33" data-case="prep"></a> da isbotlanadi). <b>(b)</b> Valyuta kursi: $3$ ga ko‘paytirilgan summani ayirboshlash — ayirboshlangan summani uch baravar oshirishning o‘zi. <b>(c)</b> Logarifm ko‘paytmani yig‘indiga o‘tkazadi — shuning uchun ML da haqiqatga o‘xshashlik (ehtimolliklar ko‘paytmasi) uning logarifmi bilan almashtiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$f(x) = x + 1$ multiplikativ emas: $f(2 \cdot 3) = 7$, ammo $f(2)f(3) = 12$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="224" data-role="Ta’rif (o‘rniga qo‘yishning ishorasi)">$S_n$ to‘plamni $\{1, -1\}$ to‘plamga quyidagi tenglik bilan aniqlanadigan akslantirishni $\operatorname{sgn}$ bilan belgilaymiz: $$\operatorname{sgn}\varphi = \begin{cases}\phantom{-}1, &amp; \text{agar } \varphi \text{ — juft o‘rniga qo‘yish bo‘lsa},\\ -1, &amp; \text{agar } \varphi \text{ — toq o‘rniga qo‘yish bo‘lsa}.\end{cases}$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> O‘rniga qo‘yishning ishorasi (sign, signature) — son bilan yozilgan juft-toqlik: juftiga $1$ ni, toqiga $-1$ ni mos qo‘yamiz. Boshqacha aytganda: $\operatorname{sgn}\varphi = (-1)^{N(\varphi)}$, bu yerda $N(\varphi)$ — inversiyalar soni. $\pm 1$ sonlari «juft/toq» so‘zlaridan qulayroq, chunki ularni ko‘paytirish mumkin — shunda «juft × toq = toq» qoidasi $1 \cdot (-1) = -1$ ga aylanadi. $\operatorname{sgn}$ belgilashi (o‘rniga qo‘yishlar uchun) $\operatorname{sign}$ dan (sonlar uchun) farq qiladi — Kulikovda bular har xil funksiyalar.</p>
+        <div class="env example" data-name="o‘rniga qo‘yishning ishorasi">
+          <p><b>(a) Sonlarda.</b> $\operatorname{sgn}\varepsilon = 1$; $\operatorname{sgn}\begin{pmatrix}1 &amp; 2 &amp; 3\\ 3 &amp; 1 &amp; 2\end{pmatrix} = (-1)^2 = 1$; $\operatorname{sgn}\begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 3 &amp; 1 &amp; 4 &amp; 2\end{pmatrix} = (-1)^3 = -1$.</p>
+          <p><b>(b) Hayotdan.</b> Aylanib chiqish yo‘nalishi: uchburchak uchlari juft o‘rniga qo‘yish bilan qayta raqamlansa, $1 \to 2 \to 3$ aylanib chiqish yo‘nalishini (soat mili bo‘yicha yoki unga qarshi) saqlaydi, toq o‘rniga qo‘yish bilan esa — o‘zgartiradi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.combinatorics.Permutation([2, 0, 3, 1]).signature()</code> natijasi $-1$; o‘rin almashtirish matritsasining <code>np.linalg.det</code> i ham shu son. Keyingi darsdagi determinant: $\det A = \sum_{\tau \in S_n} \operatorname{sgn}\tau \cdot \alpha_{1\tau(1)} \cdots \alpha_{n\tau(n)}$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\operatorname{sgn}$ — «inversiyalar sonining 2 modul bo‘yicha qiymati» emas: u boshqa funksiyaning qiymatlari $0$ va $1$ bo‘ladi, uning «multiplikativligi» esa 2 modul bo‘yicha qo‘shish ko‘rinishida bo‘lar edi. $\operatorname{sign}$ dan farqli o‘laroq, $\operatorname{sgn}$ ning qiymati hech qachon $0$ ga teng bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="224">Ko‘rish qiyin emaski, $\varphi$ o‘rniga qo‘yishning $(\operatorname{sgn}\varphi)$ ishorasi $M$ to‘plamning har xil elementlaridan iborat barcha mumkin bo‘lgan $\{i, k\}$ juftlarga mos keluvchi barcha $\frac{i - k}{\varphi(i) - \varphi(k)}$ sonlar ishoralarining ko‘paytmasiga teng, ya’ni $$\operatorname{sgn}\varphi = \prod\limits_{\substack{\{i,\, k\} \subset M\\ i \ne k}} \operatorname{sign}\frac{i - k}{\varphi(i) - \varphi(k)}.$$</summary>
+      <div class="sent-body">
+        <p>«Ko‘rish qiyin emaski» iborasining asosi. (1) Kasr $i$, $k$ ning tartibiga bog‘liq emas: ularning o‘rni almashtirilsa, suratning ham, maxrajning ham ishorasi o‘zgaradi. Shuning uchun ko‘paytuvchi <em>tartiblanmagan</em> juftga to‘g‘ri mos qo‘yilgan. (2) Maxraj nol emas ($\varphi$ inyektiv), surat ham. (3) $\operatorname{sign}$ ning multiplikativligiga ko‘ra (<a href="#s45">№&nbsp;45</a>) ayirmalarning ishorasi bir xil bo‘lsa (juft to‘g‘ri), ko‘paytuvchi $1$ ga, har xil bo‘lsa (inversiya), $-1$ ga teng. (4) $\pm 1$ ko‘paytuvchilarning ko‘paytmasi $(-1)^{m}$ ga teng, bu yerda $m$ — $-1$ ga teng ko‘paytuvchilar soni, ya’ni $m = N(\varphi)$; natijada $(-1)^{N(\varphi)} = \operatorname{sgn}\varphi$.</p>
+        <div class="env example" data-name="formula bo‘yicha">
+          <p>$\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 3 &amp; 1 &amp; 2\end{pmatrix}$: $\{1,2\}$: $\frac{-1}{3 - 1} &lt; 0$ → $-1$; $\{1,3\}$: $\frac{-2}{3 - 2} &lt; 0$ → $-1$; $\{2,3\}$: $\frac{-1}{1 - 2} &gt; 0$ → $1$. $(-1)(-1) \cdot 1 = 1$ ko‘paytma — o‘rniga qo‘yish juft, <a href="#s31">№&nbsp;31</a> da topilganidek.</p>
+        </div>
+        <p>Formula inversiyalarni sanashdan nimasi bilan yaxshiroq? Unda ishora ko‘paytma orqali ifodalangan — ko‘paytmalarni esa o‘zaro ko‘paytirish qulay: 3.3-lemmaning isboti shunga qurilgan. Formula $n \le 6$ dagi barcha o‘rniga qo‘yishlarni sanab chiqish bilan tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="224" data-role="3.3-lemma">3.3-LEMMA. <em>Ikki o‘rniga qo‘yish ko‘paytmasining ishorasi shu o‘rniga qo‘yishlar ishoralarining ko‘paytmasiga teng,</em> ya’ni $$\text{(1)}\quad \operatorname{sgn}(\varphi\psi) = \operatorname{sgn}\varphi \cdot \operatorname{sgn}\psi \quad (\varphi, \ \psi \in S_n).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Chapda — bitta $\varphi\psi$ o‘rniga qo‘yishning (kompozitsiyaning) ishorasi, o‘ngda — ikki $\pm 1$ sonning ko‘paytmasi. Tasdiq: $\operatorname{sgn}$ multiplikativ, ya’ni bu $\mathscr{S}_n$ gruppaning $\langle\{1, -1\}, \cdot\rangle$ gruppaga gomomorfizmi (<a data-lesson="7.15"></a>). O‘ngdagi ko‘paytuvchilar tartibi muhim emas (sonlarni ko‘paytirish kommutativ), garchi $\varphi\psi \ne \psi\varphi$ bo‘lsa ham — demak, har doim $\operatorname{sgn}(\varphi\psi) = \operatorname{sgn}(\psi\varphi)$.</p>
+        <div class="env example" data-name="ishoraning multiplikativligi">
+          <p><b>(a) Sonlarda.</b> $\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$ (2 ta inversiya, $+1$), $\psi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 1 &amp; 3 &amp; 2\end{pmatrix}$ (1 ta inversiya, $-1$). $\varphi\psi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 1 &amp; 3\end{pmatrix}$ — 1 ta inversiya, ishora $-1 = (+1)(-1)$. ✓</p>
+          <p><b>(b) Hayotdan.</b> Ketma-ket ikki marta joy almashish: agar har biri doira bo‘ylab aylanib chiqish yo‘nalishini o‘zgartirsa, ularning ketma-ketligi yo‘nalishni saqlaydi — «minus karra minus».</p>
+          <p><b>(c) Dasturlashda.</b> Bir necha o‘tishli saralash natijasidagi o‘rniga qo‘yishning ishorasi o‘tishlar ishoralarining ko‘paytmasiga teng; yetakchi element tanlanadigan LU-yoyilmada satrlarning yakuniy o‘rin almashtirishi ishorasi — barcha almashtirishlar ishoralarining ko‘paytmasi (har bir almashtirish $-1$ ni beradi) va determinant unga ko‘paytiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Inversiyalar soni multiplikativ ham, additiv ham emas: $\varphi = \psi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$ bo‘lganda ularning har birida 2 tadan inversiya bor, $\varphi\psi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 3 &amp; 1 &amp; 2\end{pmatrix}$ da ham 2 ta — $4$ ta ham, $2 + 2$ ta ham emas. Faqat juft-toqlik saqlanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="224–225" data-role="3.3-lemmaning isboti"><span class="sp">Isbot.</span> $\varphi$ o‘rniga qo‘yishni quyidagi ko‘rinishda ifodalash mumkin: $$\varphi = \begin{pmatrix}\psi(1) &amp; \ldots &amp; \psi(n)\\ \varphi\psi(1) &amp; \ldots &amp; \varphi\psi(n)\end{pmatrix}; \ \text{shuning uchun}$$ $$\operatorname{sgn}\varphi = \prod\limits_{\substack{\{i,\, k\} \subset M\\ i \ne k}} \operatorname{sign}\frac{\psi(i) - \psi(k)}{\varphi\psi(i) - \varphi\psi(k)};$$ demak, quyidagiga egamiz: $$\text{(2)}\quad \operatorname{sgn}\varphi \cdot \operatorname{sgn}\psi = \prod\limits_{\substack{\{i,\, k\} \subset M\\ i \ne k}} \operatorname{sign}\frac{\psi(i) - \psi(k)}{\varphi\psi(i) - \varphi\psi(k)} \times \prod\limits_{\substack{\{i,\, k\} \subset M\\ i \ne k}} \operatorname{sign}\frac{i - k}{\psi(i) - \psi(k)}.$$</summary>
+      <div class="sent-body">
+        <p>Jumla uzun, qismlab ko‘rib chiqamiz.</p>
+        <p><b>$\varphi$ uchun jadval.</b> Yuqori satrda $\psi(1), \ldots, \psi(n)$ turibdi — bular boshqa tartibdagi $1, \ldots, n$ sonlari ($\psi$ — o‘rniga qo‘yish), har bir $\psi(i)$ ning ostida esa uning obrazi $\varphi(\psi(i)) = \varphi\psi(i)$ yozilgan. Ustunlarning o‘rnini almashtirish mumkin (<a href="#s4">№&nbsp;4</a>), shuning uchun bu o‘sha $\varphi$ ning o‘zi.</p>
+        <p><b>$\operatorname{sgn}\varphi$ uchun formula.</b> <a href="#s48">№&nbsp;48</a> dagi formulani $\varphi$ ga qo‘llaymiz, lekin elementlar juftlarini $\{\psi(i), \psi(k)\}$ ko‘rinishida ko‘rib chiqamiz. Bunga haqlimiz: $\{i, k\}$ juft $M$ ning har xil elementlaridan iborat barcha juftlarni birma-bir bosib o‘tganda, $\{\psi(i), \psi(k)\}$ juft ham barcha shunday juftlarni, har birini roppa-rosa bir martadan, bosib o‘tadi ($\psi$ — biyeksiya). $\{a, b\} = \{\psi(i), \psi(k)\}$ juft uchun ko‘paytuvchi $\operatorname{sign}\frac{a - b}{\varphi(a) - \varphi(b)} = \operatorname{sign}\frac{\psi(i) - \psi(k)}{\varphi\psi(i) - \varphi\psi(k)}$ ga teng.</p>
+        <p><b>(2) formula.</b> Ikkinchi ko‘paytma — o‘sha <a href="#s48">№&nbsp;48</a> formulasi bo‘yicha $\operatorname{sgn}\psi$. Ikki tenglikni o‘zaro ko‘paytiramiz. Kitobda satr ko‘chirilgan joyda $\times$ belgisi takrorlangan; iqtibosda u bitta.</p>
+        <div class="env example" data-name="S₃ da tekshirish">
+          <p>$\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$, $\psi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 1 &amp; 3 &amp; 2\end{pmatrix}$: $\varphi = \begin{pmatrix}1 &amp; 3 &amp; 2\\ 2 &amp; 1 &amp; 3\end{pmatrix}$ (yuqori satr $\psi(1), \psi(2), \psi(3)$, pastkisi $\varphi\psi(1), \varphi\psi(2), \varphi\psi(3)$) — o‘sha ustunlarning o‘zi: $1 \mapsto 2$, $3 \mapsto 1$, $2 \mapsto 3$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.3-lemmaning isboti">$\operatorname{sign}$ ishoraning multiplikativlik xossasiga ko‘ra $$\operatorname{sign}\frac{\psi(i) - \psi(k)}{\varphi\psi(i) - \varphi\psi(k)} \cdot \operatorname{sign}\frac{i - k}{\psi(i) - \psi(k)} = \operatorname{sign}\left(\frac{\psi(i) - \psi(k)}{\varphi\psi(i) - \varphi\psi(k)} \cdot \frac{i - k}{\psi(i) - \psi(k)}\right) = \operatorname{sign}\frac{i - k}{\varphi\psi(i) - \varphi\psi(k)}.$$</summary>
+      <div class="sent-body">
+        <p>Bitta $\{i, k\}$ juft uchun: (2) dagi shu juftga mos keluvchi ikki ko‘paytuvchi o‘zaro ko‘paytiriladi. Birinchi tenglik — $\operatorname{sign}$ ning multiplikativligi (<a href="#s45">№&nbsp;45</a>), ikkinchisi — kasrni $\psi(i) - \psi(k) \ne 0$ ga qisqartirish. Kitobda satr ko‘chirilgan joyda $=$ belgisi takrorlangan; iqtibosda u bitta.</p>
+        <p>Buni hadma-had qo‘llash uchun (2) dagi ko‘paytmalar qayta guruhlanadi: juftlar bo‘yicha bir ko‘paytmani juftlar bo‘yicha ikkinchi ko‘paytmaga ko‘paytirish mos ko‘paytuvchilar ko‘paytmalarining juftlar bo‘yicha ko‘paytmasiga teng (sonlarni ko‘paytirish kommutativ va assotsiativ).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.3-lemmaning isboti">Shuning uchun (2) dan quyidagi kelib chiqadi: $$\operatorname{sgn}\varphi \cdot \operatorname{sgn}\psi = \prod\limits_{\substack{\{i,\, k\} \subset M\\ i \ne k}} \operatorname{sign}\frac{i - k}{\varphi\psi(i) - \varphi\psi(k)} = \operatorname{sgn}(\varphi\psi). \ \square$$</summary>
+      <div class="sent-body">
+        <p>Oxirgi tenglik — <a href="#s48">№&nbsp;48</a> formulasining $\varphi\psi$ o‘rniga qo‘yishga qo‘llanishi. Lemma isbotlandi. Isbotning g‘oyasi bir jumlada: o‘rniga qo‘yishning ishorasi — «ayirmalar nisbatlari» ishoralarining ko‘paytmasi, kompozitsiyada esa oraliq $\psi(i) - \psi(k)$ ayirmalar xuddi zanjir qoidasidagidek qisqarib ketadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.4-teorema">3.4-<span class="sp">TEOREMA.</span> <em>O‘rniga qo‘yishning ishorasi (</em>$\operatorname{sgn}$ <em>funksiya) quyidagi xossalarga ega:</em><br>(1) $\operatorname{sgn}$ <em>funksiya</em> <em>multiplikativ, ya’ni</em> <em>$S_n$ dan olingan istalgan $\varphi$, $\psi$ uchun</em> $\operatorname{sgn}(\varphi\psi) = \operatorname{sgn}\varphi \cdot \operatorname{sgn}\psi$;<br>(2) <em>transpozitsiyaning ishorasi</em> $(-1)$ ga teng;<br>(3) <em>o‘zaro teskari o‘rniga qo‘yishlarning ishorasi bir xil;</em><br>(4) <em>agar $\tau$ — transpozitsiya va $\varphi$ — $S_n$ dan olingan istalgan o‘rniga qo‘yish bo‘lsa, u holda</em> $\operatorname{sgn}(\tau\varphi) = \operatorname{sgn}(\varphi\tau) = -\operatorname{sgn}\varphi$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ishoraning barcha xossalari bir joyga jamlangan. (1) — 3.3-lemma funksiyaning xossasi ko‘rinishida. (2) — 3.2-lemma ishora tilida. (3) «O‘zaro teskari» — $\varphi$ va $\varphi^{-1}$: $\operatorname{sgn}\varphi^{-1} = \operatorname{sgn}\varphi$. (4) Istalgan tomondan transpozitsiyaga ko‘paytirish ishorani (juft-toqlikni) qarama-qarshisiga o‘zgartiradi. Kitobda (1) dagi $=$ belgisi satr ko‘chirilgan joyda takrorlangan, «$(-1)$» uzun tire bilan terilgan.</p>
+        <div class="env example" data-name="ishoraning xossalari">
+          <p><b>(a) Sonlarda.</b> $\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 3 &amp; 1 &amp; 4 &amp; 2\end{pmatrix}$, $\operatorname{sgn}\varphi = -1$; $\varphi^{-1} = \begin{pmatrix}1 &amp; 2 &amp; 3 &amp; 4\\ 2 &amp; 4 &amp; 1 &amp; 3\end{pmatrix}$ — inversiyalar $\{1,3\}$, $\{2,3\}$, $\{2,4\}$: uchta, ishora $-1$, (3) va’da qilganidek. $\tau = (1, 2)$ uchun: $\varphi\tau$ ning pastki satri $1, 3, 4, 2$ — ikkita inversiya, ishora $+1 = -\operatorname{sgn}\varphi$ (4).</p>
+          <p><b>(b) Hayotdan.</b> «15 jumbog‘i»: har bir yurish — «bo‘sh katak»ning qo‘shni tosh bilan transpozitsiyasi, shuning uchun joylashuvning juft-toqligi (bo‘sh katak o‘rnini hisobga olganda) oldindan aytib bo‘ladigan tarzda o‘zgaradi va joylashuvlarning yarmiga erishib bo‘lmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Ikki satrning o‘rni almashtirilganda determinant ishorasini o‘zgartiradi — bu determinant formulasining har bir qo‘shiluvchisiga qo‘llangan (4) xossa (<a data-lesson="7.32"></a>). <code>np.linalg.det</code> xuddi shunday hisoblaydi: LU-yoyilma va $(-1)^{\text{almashtirishlar soni}}$ ishora.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>(4) xossa o‘rniga qo‘yishga ko‘paytirish bo‘lsa-da, transpozitsiya bo‘lmagan amal uchun noto‘g‘ri: masalan, «bitta elementni ikki o‘ringa siljitish» — uzunligi 3 bo‘lgan siklga, ya’ni juft o‘rniga qo‘yishga ko‘paytirish, va ishora <em>o‘zgarmaydi</em>.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.4-teoremaning isboti"><span class="sp">Isbot.</span> (1) xossa 3.3-lemmaga ko‘ra bajariladi.</summary>
+      <div class="sent-body">
+        <p>(1) — aynan 3.3-lemmaning (1) tengligi (<a href="#s49">№&nbsp;49</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.4-teoremaning isboti">(2) xossa bevosita 3.2-lemmadan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Transpozitsiya toq (<a href="#s36">№&nbsp;36</a>), toq o‘rniga qo‘yishning ishorasi esa ta’rifga ko‘ra (<a href="#s47">№&nbsp;47</a>) $-1$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.4-teoremaning isboti">(1) xossaga ko‘ra istalgan $\varphi$ o‘rniga qo‘yish uchun $$\operatorname{sgn}(\varphi\varphi^{-1}) = \operatorname{sgn}\varphi \cdot \operatorname{sgn}\varphi^{-1} = \operatorname{sgn}\varepsilon = 1$$ tenglik o‘rinli.</summary>
+      <div class="sent-body">
+        <p>Zanjir: birinchi tenglik — multiplikativlik (1); ikkinchisi — $\varphi\varphi^{-1} = \varepsilon$ bo‘lgani uchun (<a href="#s15">№&nbsp;15</a>), demak, chap tomon $\operatorname{sgn}\varepsilon$ dir; uchinchisi — $\varepsilon$ juft (<a href="#s33">№&nbsp;33</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.4-teoremaning isboti">Demak, $\operatorname{sgn}\varphi = \operatorname{sgn}\varphi^{-1}$.</summary>
+      <div class="sent-body">
+        <p>$\{1, -1\}$ dan olingan ikki sonning ko‘paytmasi ular teng bo‘lgandagina $1$ ni beradi: $1 \cdot 1 = (-1)(-1) = 1$, ammo $1 \cdot (-1) = -1$. (3) xossa aynan shu.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.4-teoremaning isboti">(4) xossa bevosita (1) va (2) xossalardan kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>$\operatorname{sgn}(\tau\varphi) \overset{(1)}{=} \operatorname{sgn}\tau \cdot \operatorname{sgn}\varphi \overset{(2)}{=} -\operatorname{sgn}\varphi$ va xuddi shunday $\operatorname{sgn}(\varphi\tau) = \operatorname{sgn}\varphi \cdot \operatorname{sgn}\tau = -\operatorname{sgn}\varphi$. (4) xossa — 2-rasmda: ikki obrazning har bir o‘rin almashishi juft-toqlikni o‘zgartiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.5-natija">3.5-<span class="sp">NATIJA.</span> <em>Juft-toqligi bir xil bo‘lgan ikkita (yoki juft sondagi) o‘rniga qo‘yishning ko‘paytmasi juft o‘rniga qo‘yishdir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Juft-toqligi bir xil» — ikkalasi juft yoki ikkalasi toq. (1) bo‘yicha isbot: $1 \cdot 1 = 1$ va $(-1)(-1) = 1$. Qavs ichida — umumlashma: juft $2m$ sondagi toq o‘rniga qo‘yishlar $(-1)^{2m} = 1$ ni beradi; juftlarini esa istalgancha ko‘paytirish mumkin.</p>
+        <div class="env example" data-name="3.5-natija">
+          <p><b>(a)</b> $(1, 2)(2, 3) = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$ — ikki transpozitsiyaning ko‘paytmasi, ikkita inversiya, juft. <b>(b)</b> Navbatda ketma-ket ikki marta o‘rin almashtirish natijasi roppa-rosa bitta — ikki kishining o‘rin almashishi — bo‘la olmaydi. <b>(c)</b> Agar saralash algoritmi juft sondagi almashtirish bajargan bo‘lsa, dastlabki massiv saralanganidan juft o‘rniga qo‘yish bilan farq qilgan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Uchta toq o‘rniga qo‘yish (toq sondagi) toq o‘rniga qo‘yishni beradi: $(1,2)(1,2)(1,2) = (1, 2)$. Shuning uchun qavs ichida «juft sondagi» deyilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="3.6-natija">3.6-<span class="sp">NATIJA.</span> <em>Juft-toqligi har xil bo‘lgan ikki o‘rniga qo‘yishning ko‘paytmasi toq o‘rniga qo‘yishdir.</em></summary>
+      <div class="sent-body">
+        <p>(1) ga ko‘ra: $1 \cdot (-1) = (-1) \cdot 1 = -1$. Ko‘paytuvchilar tartibi muhim emas.</p>
+        <div class="env example" data-name="3.6-natija">
+          <p><b>(a)</b> $\begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$ (juft) karra $(2, 3)$ (toq) — $\begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 1 &amp; 3\end{pmatrix}$, bitta inversiya. <b>(b)</b> Allaqachon bajarilgan «doira bo‘ylab» juft joy almashishga yana bitta almashtirish qo‘shildi — natija toq. <b>(c)</b> Determinant formulasida (<a data-lesson="7.32"></a>) $\tau$ va $(1, 2)\tau$ uchun qo‘shiluvchilar qarama-qarshi ishoralar bilan kiradi; agar matritsaning birinchi va ikkinchi ustunlari teng bo‘lsa, ularning ko‘paytmalari bir xil — qo‘shiluvchilar shunday juft-juft qisqaradi va determinant nolga teng bo‘ladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Juft-toqligi bir xil o‘rniga qo‘yishlarning ko‘paytmasi hech qachon toq bo‘lmaydi — 3.6-natijani bir xil juft-toqlikka «ko‘chirib» bo‘lmaydi: $(1,2)(1,2) = \varepsilon$ — juft.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="1-mashq"><strong>1.</strong> $n$ ta elementdan iborat to‘plamda $n!$ ta o‘rniga qo‘yish mavjudligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Elementlarni raqamlab chiqamiz, shunda gap $S_n$ haqida boradi. $n$ bo‘yicha induksiya. $n = 1$ bo‘lganda o‘rniga qo‘yish bitta: $1! = 1$. $|S_{n-1}| = (n-1)!$ bo‘lsin. $\varphi \in S_n$ o‘rniga qo‘yishni shunday beramiz: $\varphi(n)$ qiymatni tanlaymiz — $n$ ta usul; shundan keyin $\varphi$ ning $\{1, \ldots, n-1\}$ dagi toraymasi — $n - 1$ elementli $M \setminus \{\varphi(n)\}$ to‘plamning ustiga biyeksiya, bunday biyeksiyalar esa $(n-1)!$ ta (farazga ko‘ra, qayta raqamlagandan keyin). Har xil tanlovlar har xil o‘rniga qo‘yishlarni beradi va har bir o‘rniga qo‘yish hosil bo‘ladi, shuning uchun $|S_n| = n \cdot (n-1)! = n!$.</p>
+        <p>Qisqaroq, ko‘paytirish qoidasi bo‘yicha: $\varphi(1)$ uchun — $n$ ta variant, $\varphi(2)$ uchun — $n - 1$ ta ($\varphi(1)$ ni takrorlash mumkin emas), …, $\varphi(n)$ uchun — $1$ ta. To‘liq sanab chiqish bilan tekshirilgan: $|S_2| = 2$, $|S_3| = 6$, $|S_4| = 24$, $|S_5| = 120$, $|S_6| = 720$. Bu 3-bob 3-§ ning 4-mashqi (<a data-lesson="7.15"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="225" data-role="2-mashq"><strong>2.</strong> $n &gt; 1$ bo‘lganda $\{1, 2, \ldots, n\}$ to‘plamdagi juft o‘rniga qo‘yishlar soni toq o‘rniga qo‘yishlar soniga teng ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $n &gt; 1$ bo‘lganda $\tau = (1, 2)$ transpozitsiya mavjud. $A_n$ — juft, $B_n$ — toq o‘rniga qo‘yishlar to‘plami bo‘lsin. $f(\varphi) = \tau\varphi$ akslantirish $A_n$ ni $B_n$ ga va $B_n$ ni $A_n$ ga o‘tkazadi (3.4-teorema, (4)). U o‘ziga o‘zi teskari: $f(f(\varphi)) = \tau\tau\varphi = \varepsilon\varphi = \varphi$. Demak, $f$ — $A_n \to B_n$ biyeksiya va $|A_n| = |B_n| = \frac{n!}{2}$ (1-mashq).</p>
+        <p>To‘liq sanab chiqish bilan tekshirilgan: $n = 2$: $1$ va $1$; $n = 3$: $3$ va $3$; $n = 4$: $12$ va $12$; $n = 5$: $60$ va $60$; $n = 6$: $360$ va $360$. $n &gt; 1$ shart zarur: $n = 1$ bo‘lganda yagona $\varepsilon$ o‘rniga qo‘yish juft, toqlari yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="226" data-role="3-mashq"><strong>3.</strong> $S_n$ dagi barcha juft o‘rniga qo‘yishlar to‘plami ko‘paytirishga va teskari element hosil qilish amaliga nisbatan yopiq ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Agar $\varphi$, $\psi$ juft bo‘lsa, u holda $\operatorname{sgn}(\varphi\psi) = 1 \cdot 1 = 1$ (3.4-teorema, (1) yoki 3.5-natija) — $\varphi\psi$ juft. Agar $\varphi$ juft bo‘lsa, u holda $\operatorname{sgn}\varphi^{-1} = \operatorname{sgn}\varphi = 1$ (3.4-teorema, (3)). Bundan tashqari, $\varepsilon$ juft. Demak, juft o‘rniga qo‘yishlar $\mathscr{S}_n$ gruppaning qism gruppasini tashkil etadi (<a data-lesson="7.15"></a>) — u <em>ishora almashinuvchi gruppa</em> (alternating group) $A_n$ deb ataladi, uning tartibi $n &gt; 1$ bo‘lganda $\frac{n!}{2}$.</p>
+        <p>Toq o‘rniga qo‘yishlar qism gruppa tashkil etmaydi: ikki toqning ko‘paytmasi juft (3.5-natija) va ular orasida $\varepsilon$ yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="226" data-role="4-mashq"><strong>4.</strong> $n &gt; 1$ bo‘lganda $S_n$ dan olingan har bir o‘rniga qo‘yishni $(k, k + 1)$ ko‘rinishidagi transpozitsiyalar ko‘paytmasi shaklida ifodalash mumkinligini ko‘rsating, bu yerda $1 \leqslant k &lt; n$.</summary>
+      <div class="sent-body">
+        <p>$(k, k + 1)$ — qo‘shni $k$ va $k + 1$ sonlarining transpozitsiyasi (belgilash haqida «Kulikov belgilashlari»ga qarang). $\sigma_k = (k, k + 1)$ deb belgilaymiz.</p>
+        <p><strong>Yechim («pufakcha»).</strong> $\varphi \ne \varepsilon$ va $N(\varphi) &gt; 0$ — inversiyalar soni bo‘lsin. U holda pastki satrda $\varphi(k) &gt; \varphi(k + 1)$ bo‘ladigan qo‘shni $k$, $k + 1$ o‘rinlar bor (agar pastki satr hech qayerda kamaymaganida, u $1, 2, \ldots, n$ bo‘lar edi). $\varphi\sigma_k$ o‘rniga qo‘yish $\varphi$ dan faqat $k$ va $k + 1$ dagi qiymatlari o‘rin almashgani bilan farq qiladi: $\varphi\sigma_k(k) = \varphi(k + 1)$, $\varphi\sigma_k(k + 1) = \varphi(k)$. $\{k, k + 1\}$ juft endi inversiya emas, qolgan barcha juftlar esa o‘z holatini saqladi ($s \notin \{k, k+1\}$ uchun $\{s, k\}$ va $\{s, k + 1\}$ juftlar shunchaki qiymatlarini almashdi). Demak, $N(\varphi\sigma_k) = N(\varphi) - 1$.</p>
+        <p>Qadamni $m = N(\varphi)$ marta takrorlab, $\varphi\sigma_{k_1}\sigma_{k_2}\cdots\sigma_{k_m} = \varepsilon$ ni hosil qilamiz. O‘ngdan $\sigma_{k_m}, \ldots, \sigma_{k_1}$ ga ko‘paytirib (har biri o‘ziga o‘zi teskari), $\varphi = \sigma_{k_m}\cdots\sigma_{k_2}\sigma_{k_1}$ ni topamiz. $\varphi = \varepsilon$ uchun $\varepsilon = \sigma_1\sigma_1$ ni olamiz — $n &gt; 1$ aynan shu yerda kerak.</p>
+        <div class="env example" data-name="312 ning yoyilmasi">
+          <p>$\varphi = \begin{pmatrix}1 &amp; 2 &amp; 3\\ 3 &amp; 1 &amp; 2\end{pmatrix}$: $1, 2$ o‘rinlarda $3 &gt; 1$ ⇒ $\varphi\sigma_1$ ning pastki satri $1, 3, 2$; $2, 3$ o‘rinlarda $3 &gt; 2$ ⇒ $\varphi\sigma_1\sigma_2 = \varepsilon$. Demak, $\varphi = \sigma_2\sigma_1 = (2, 3)(1, 2)$. Tekshirish: $1 \xrightarrow{(1,2)} 2 \xrightarrow{(2,3)} 3$, $2 \to 1 \to 1$, $3 \to 3 \to 2$ — pastki satr $3, 1, 2$. ✓</p>
+        </div>
+        <p>Bonus: ko‘paytuvchilar soni $N(\varphi)$ ga teng — va undan kam bo‘lishi mumkin emas, chunki $\sigma_k$ ga har bir ko‘paytirish inversiyalar sonini roppa-rosa $1$ ga o‘zgartiradi. Bu pufaksimon saralashda qo‘shnilar o‘rnini almashtirishning eng kam soni.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="226" data-role="5-mashq"><strong>5.</strong> $n &gt; 1$ bo‘lganda $S_n$ dan olingan har bir o‘rniga qo‘yishni $(1, k)$ ko‘rinishidagi transpozitsiyalar ko‘paytmasi shaklida yozish mumkinligini ko‘rsating, bu yerda $1 &lt; k \leqslant n$,</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bu mashq va paragrafning oxiri bo‘lsa-da, shart vergul bilan tugagan («$1 &lt; k \leqslant n$,»); nuqta bo‘lishi kerak. Sahifaning keyingi satri — allaqachon 4-§ ning sarlavhasi.</p>
+        </div>
+        <p><strong>Yechim.</strong> 4-mashqqa ko‘ra istalgan o‘rniga qo‘yish — (qo‘shni) transpozitsiyalar ko‘paytmasi. Istalgan $(i, k)$ transpozitsiyani $(1, j)$ ko‘rinishidagi transpozitsiyalar orqali ifodalash yetarli. Agar $i = 1$ yoki $k = 1$ bo‘lsa — u allaqachon shunday ko‘rinishda. Agar $i, k \ne 1$, $i \ne k$ bo‘lsa, u holda $$(i, k) = (1, i)(1, k)(1, i).$$ Tekshirish (birinchi bo‘lib o‘ngdagisi ta’sir qiladi): $i \to 1 \to k \to k$; $k \to k \to 1 \to i$; $1 \to i \to i \to 1$; qolgan $s$ lar qo‘zg‘almas. Bunday ifodalarni 4-mashqdagi yoyilmaga qo‘yib, talab qilinganini hosil qilamiz; $\varepsilon = (1, 2)(1, 2)$ uchun yana $n &gt; 1$ kerak.</p>
+        <div class="env example" data-name="312 ning yoyilmasi">
+          <p>$\begin{pmatrix}1 &amp; 2 &amp; 3\\ 3 &amp; 1 &amp; 2\end{pmatrix} = (2, 3)(1, 2) = (1, 2)(1, 3)(1, 2)(1, 2) = (1, 2)(1, 3)$. Tekshirish: $1 \xrightarrow{(1,3)} 3 \xrightarrow{(1,2)} 3$, $2 \to 2 \to 1$, $3 \to 1 \to 2$ — pastki satr $3, 1, 2$. ✓</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Ko‘paytmadagi tartib noto‘g‘ri">
+    <p>Kulikovda $\varphi\psi(i) = \varphi(\psi(i))$: birinchi bo‘lib o‘ngdagi o‘rniga qo‘yish ta’sir qiladi. «Chapdan o‘ngga» ko‘paytirsangiz, $\psi\varphi$ ni — odatda boshqa o‘rniga qo‘yishni — hosil qilasiz.</p>
+  </div>
+  <div class="env warn" data-label="Sonlarning o‘rni faqat bitta satrda almashtirilgan">
+    <p>Jadval ustunlarining o‘rnini almashtirish mumkin, bir satrdagi ayrim sonlarnikini esa — yo‘q: $\begin{pmatrix}1 &amp; 2 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix} \ne \begin{pmatrix}2 &amp; 1 &amp; 3\\ 2 &amp; 3 &amp; 1\end{pmatrix}$.</p>
+  </div>
+  <div class="env warn" data-label="Yuqori satri tartiblanmagan jadvaldagi inversiyalar">
+    <p>«Pastki satrda katta son kichigidan chaproqda» — faqat yuqori satri $1, 2, \ldots, n$ bo‘lgan jadval uchun qoida. Avval ustunlarni tartiblang.</p>
+  </div>
+  <div class="env warn" data-label="«Qo‘shnilar transpozitsiyasi — bitta inversiya, demak, uzoqdagilarniki — ko‘p va, ehtimol, juft sondagi»">
+    <p>Istalgan $(i, k)$ transpozitsiya $2(k - i) - 1$ ta inversiya beradi — har doim toq (3.2-lemma).</p>
+  </div>
+  <div class="env warn" data-label="sign bilan sgn ni adashtirish">
+    <p>$\operatorname{sign}$ — sonning ishorasi ($1$, $0$, $-1$); $\operatorname{sgn}$ — o‘rniga qo‘yishning ishorasi ($1$ yoki $-1$, nol bo‘lmaydi).</p>
+  </div>
+  <div class="env warn" data-label="Juft-toqlik = siljigan elementlar sonining juft-toqligi">
+    <p>$1 \to 2 \to 3 \to 1$ sikl uchta elementni siljitadi, lekin juft (ikkita inversiya). Juft-toqlik inversiyalar yoki yoyilmadagi transpozitsiyalar soni bo‘yicha aniqlanadi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>$\varphi(\psi(i))$ o‘rniga $\varphi(\psi_{(i)})$; kompozitsiyaning assotsiativligi uchun «2.3-teoremaga ko‘ra» degan havola (2-bobda bular 2.2- va 3.5-teoremalar); 3.2-lemma isbotida «$s &lt; i$ yoki $k &lt; s$» o‘rniga «$i &lt; s$ yoki $k &lt; s$»; 5-mashq oxiridagi vergul.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$M = \{1, \ldots, n\}$ to‘plamdagi <strong>o‘rniga qo‘yish</strong> — $M \to M$ biyeksiya; $\begin{pmatrix}1 &amp; \ldots &amp; n\\ \varphi(1) &amp; \ldots &amp; \varphi(n)\end{pmatrix}$ jadval bilan yoziladi, ustunlarning o‘rnini almashtirish mumkin. Chekli $M$ uchun inyektivlik «ustiga» bo‘lish bilan teng kuchli. $|S_n| = n!$.</li>
+      <li><strong>Ko‘paytma</strong> — kompozitsiya: $\varphi\psi(i) = \varphi(\psi(i))$, birinchi bo‘lib $\psi$ ta’sir qiladi; $n \ge 3$ bo‘lganda kommutativ emas. Teskarisi — «ag‘darilgan jadval». $\langle S_n, \cdot, {}^{-1}\rangle$ — gruppa (3.1-teorema), birligi $\varepsilon$ bo‘lgan $\mathscr{S}_n$ simmetrik gruppa.</li>
+      <li><strong>Inversiya</strong> — $i - k$ va $\varphi(i) - \varphi(k)$ ning ishoralari har xil bo‘lgan $\{i, k\}$ juft; o‘rniga qo‘yishning <strong>juft-toqligi</strong> — inversiyalar sonining juft-toqligi. $(i, k)$ transpozitsiyada $2(k - i) - 1$ ta inversiya bor va shuning uchun u toq (3.2-lemma).</li>
+      <li><strong>Ishora</strong> $\operatorname{sgn}\varphi = (-1)^{N(\varphi)} = \prod \operatorname{sign}\frac{i - k}{\varphi(i) - \varphi(k)}$; u multiplikativ: $\operatorname{sgn}(\varphi\psi) = \operatorname{sgn}\varphi \cdot \operatorname{sgn}\psi$ (3.3-lemma). Bundan (3.4-teorema): transpozitsiyaning ishorasi $-1$, $\operatorname{sgn}\varphi^{-1} = \operatorname{sgn}\varphi$, transpozitsiyaga ko‘paytirish ishorani o‘zgartiradi; 3.5- va 3.6-natijalar — juft-toqliklar qoidasi.</li>
+      <li><strong>Mashqlar:</strong> juft va toq o‘rniga qo‘yishlar teng miqdorda ($n &gt; 1$ bo‘lganda $n!/2$ tadan); juftlari $A_n$ qism gruppani tashkil etadi; har bir o‘rniga qo‘yish — qo‘shni $(k, k+1)$ transpozitsiyalarning ko‘paytmasi (ularning eng kam soni — inversiyalar soni) va $(1, k)$ transpozitsiyalarning ko‘paytmasi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi jadval $\\{1, 2, 3\\}$ to‘plamdagi o‘rniga qo‘yishni beradi?", "options": ["$\\begin{pmatrix}1 & 2 & 3\\\\ 2 & 2 & 1\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3\\\\ 3 & 1 & 2\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3\\\\ 1 & 3 & 4\\end{pmatrix}$", "$\\begin{pmatrix}1 & 1 & 3\\\\ 2 & 3 & 1\\end{pmatrix}$"], "answer": 1, "explain": "Pastki satrda $1, 2, 3$ sonlarining har biri roppa-rosa bir marta uchraydi, yuqori satr — barcha argumentlar. Birinchisida — $2$ takrorlangan, uchinchisida — $4 \\notin M$ soni bor, to‘rtinchisida $1$ ning ikkita obrazi bor."},
+      {"q": "$\\varphi = \\begin{pmatrix}1 & 2 & 3\\\\ 2 & 3 & 1\\end{pmatrix}$, $\\psi = \\begin{pmatrix}1 & 2 & 3\\\\ 1 & 3 & 2\\end{pmatrix}$. $\\varphi\\psi$ (Kulikov bo‘yicha) nimaga teng?", "options": ["$\\begin{pmatrix}1 & 2 & 3\\\\ 3 & 2 & 1\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3\\\\ 2 & 1 & 3\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3\\\\ 1 & 2 & 3\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3\\\\ 2 & 3 & 1\\end{pmatrix}$"], "answer": 1, "explain": "$\\varphi\\psi(i) = \\varphi(\\psi(i))$: $1 \\to 1 \\to 2$, $2 \\to 3 \\to 1$, $3 \\to 2 \\to 3$. Birinchi variant — bu $\\psi\\varphi$."},
+      {"q": "$\\begin{pmatrix}1 & 2 & 3 & 4\\\\ 3 & 1 & 4 & 2\\end{pmatrix}$ ga teskari o‘rniga qo‘yish — bu…", "options": ["$\\begin{pmatrix}1 & 2 & 3 & 4\\\\ 2 & 4 & 1 & 3\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3 & 4\\\\ 2 & 4 & 3 & 1\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3 & 4\\\\ 3 & 1 & 4 & 2\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3 & 4\\\\ 4 & 2 & 1 & 3\\end{pmatrix}$"], "answer": 0, "explain": "Jadvalni ag‘daramiz: $3 \\mapsto 1$, $1 \\mapsto 2$, $4 \\mapsto 3$, $2 \\mapsto 4$ va ustunlarni tartiblaymiz."},
+      {"q": "Pastki satri $3, 1, 4, 2$ bo‘lgan o‘rniga qo‘yishda nechta inversiya bor?", "options": ["$2$", "$3$", "$4$", "$1$"], "answer": 1, "explain": "Inversiyalar: $\\{1,2\\}$ ($3 &gt; 1$), $\\{1,4\\}$ ($3 &gt; 2$), $\\{3,4\\}$ ($4 &gt; 2$)."},
+      {"q": "$S_6$ dagi $(2, 5)$ transpozitsiyada nechta inversiya bor?", "options": ["$1$", "$3$", "$5$", "$6$"], "answer": 2, "explain": "3.2-lemmaga ko‘ra: $2(k - i) - 1 = 2 \\cdot 3 - 1 = 5$."},
+      {"q": "Qaysi o‘rniga qo‘yish juft?", "options": ["$\\begin{pmatrix}1 & 2 & 3\\\\ 3 & 2 & 1\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3\\\\ 2 & 3 & 1\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3\\\\ 1 & 3 & 2\\end{pmatrix}$", "$\\begin{pmatrix}1 & 2 & 3\\\\ 2 & 1 & 3\\end{pmatrix}$"], "answer": 1, "explain": "$231$ da ikkita inversiya bor ($\\{1,3\\}$ va $\\{2,3\\}$). $321$ da — uchta, $132$ va $213$ da — bittadan."},
+      {"q": "$\\operatorname{sgn}\\varphi = -1$, $\\operatorname{sgn}\\psi = -1$. $\\operatorname{sgn}(\\psi\\varphi^{-1})$ nimaga teng?", "options": ["$-1$", "$1$", "$0$", "$\\varphi$ va $\\psi$ ga bog‘liq"], "answer": 1, "explain": "$\\operatorname{sgn}\\varphi^{-1} = \\operatorname{sgn}\\varphi = -1$ (3.4-teorema, (3)), multiplikativlikka ko‘ra $(-1)(-1) = 1$."},
+      {"q": "$S_5$ da nechta juft o‘rniga qo‘yish bor?", "options": ["$120$", "$24$", "$60$", "$30$"], "answer": 2, "explain": "2-mashq: juft va toqlari teng miqdorda, $5!/2 = 60$."},
+      {"q": "Pastki satri $4, 3, 2, 1$ bo‘lgan o‘rniga qo‘yish uchun qo‘shni sonlarning kamida nechta $(k, k+1)$ transpozitsiyasi kerak?", "options": ["$3$", "$4$", "$6$", "$2$"], "answer": 2, "explain": "Eng kami — inversiyalar soni; $4321$ da barcha $\\binom{4}{2} = 6$ juft — inversiyalar."},
+      {"q": "3.2-lemma isbotining qayerida bosma xato bor?", "options": ["«$s &lt; i$ yoki $k &lt; s$» o‘rniga «$i &lt; s$ yoki $k &lt; s$»", "$2(k - i) - 1$ formulada", "transpozitsiyaning (1) ta’rifida", "$i &lt; k$ farazida"], "answer": 0, "explain": "Inversiyasiz juftlar — $s$ soni $[i, k]$ kesmadan tashqarida bo‘lganda: $s &lt; i$ yoki $s &gt; k$. $i &lt; s &lt; k$ bo‘lganda inversiyalar bor."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

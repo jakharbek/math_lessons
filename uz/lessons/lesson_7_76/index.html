@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.76">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.76 Haqiqiy sonlar maydoni ustidagi polinomlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n oltinchi bobining 2-§ «Haqiqiy sonlar maydoni ustidagi polinomlar» paragrafi jumlama-jumla: haqiqiy koeffitsiyentli polinom mavhum ildizlarining qo‘shmaligi, R ustida keltirilmaydigan birinchi va ikkinchi darajali polinomlar, chiziqli va kvadratik ko‘paytuvchilarga yoyish, ildizlar sonining juft-toqligi va barcha mashqlarning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_76/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Kompleks sonlar maydoni ustida hammasi oddiy: darajasi musbat bo‘lgan istalgan polinom $x - \alpha$ chiziqli ko‘paytuvchilarga yoyiladi (algebraning asosiy teoremasi, <a data-lesson="7.75"></a>). Lekin hayotda va dasturlarda koeffitsiyentlar deyarli har doim <em>haqiqiy</em>, ildizlar esa mavhum bo‘lishi mumkin: $x^2 + 1$ ning haqiqiy ildizlari yo‘q. Kulikov bu qisqa paragrafda shunda nima bo‘lishini ko‘rsatadi. Haqiqiy koeffitsiyentli polinomning mavhum ildizlari har doim <span class="term">qo‘shma juftliklar</span> $a \pm bi$ bo‘lib keladi; har bir juftlik haqiqiy kvadrat ko‘paytuvchi $(x - a)^2 + b^2$ ga birlashadi. Shuning uchun $\mathbf{R}$ ustida faqat birinchi darajali polinomlar va haqiqiy ildizlari yo‘q kvadrat uchhadlar keltirilmaydi, istalgan haqiqiy polinom esa — sonning, chiziqli va shunday kvadratik ko‘paytuvchilarning ko‘paytmasi. Bundan, masalan, toq darajali polinomning haqiqiy ildizi borligi darhol ko‘rinadi.</p>
+  <p>Oldingi darslarga tayanamiz: kompleks sonlar, qo‘shma son va uning xossalari (4.7.6-teorema) — <a data-lesson="7.24"></a>; halqaning assotsiatsiyalangan elementlari — <a data-lesson="7.66"></a>; polinomlar halqasi, ildiz, «$c_0$ — $f$ ning ildizi $\iff$ $x - c_0$ ikkihad $f$ ni bo‘ladi» teoremasi (14.1.11-teorema) — <a data-lesson="7.68"></a>; qoldiqli bo‘lish, keltirilmaydigan polinomlar va keltirilmaydigan ko‘paytuvchilarga yoyilmaning yagonaligi (14.2.1- va 14.2.11-teoremalar) — <a data-lesson="7.69"></a>; karrali ildizlar — <a data-lesson="7.71"></a>; Viyet formulalari — <a data-lesson="7.73"></a>; kompleks sonlar maydonining algebraik yopiqligi (shu bobning 1.7-teoremasi) — <a data-lesson="7.75"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>haqiqiy matritsalarning xos qiymatlari</strong>: elementlari haqiqiy bo‘lgan matritsaning xarakteristik polinomi haqiqiy koeffitsiyentlarga ega, shuning uchun kompleks xos qiymatlar $\lambda$, $\overline{\lambda}$ juftliklar bo‘lib keladi — <code>numpy.linalg.eigvals</code> ularni shunday chiqaradi ham; juftlik burilishga, haqiqiy qiymat esa o‘q bo‘ylab cho‘zilishga mos keladi;</li>
+    <li><strong>dinamika va turg‘unlik</strong>: chiziqli rekurrent ketma-ketlik, rekurrent tarmoqning (RNN) chiziqli qismi, raqamli filtr xarakteristik polinomning ildizlari birlik doira ichida yotganda turg‘un bo‘ladi; mavhum $a \pm bi$ juftlik so‘nuvchi yoki kuchayib boruvchi tebranishlarni beradi;</li>
+    <li><strong>Furye almashtirishi</strong>: haqiqiy signalning spektri qo‘shma-simmetrik, $X_{N-k} = \overline{X_k}$, — bu o‘sha lemmaning o‘zi: «haqiqiy koeffitsiyentli hisoblashda qo‘shmasiga o‘tishni hisoblashdan oldin ham, keyin ham bajarish mumkin»; shuning uchun <code>numpy.fft.rfft</code> spektrning faqat yarmini saqlaydi;</li>
+    <li><strong>sonli usullar</strong>: <code>numpy.roots</code>, ratsional kasrlarni eng sodda kasrlarga yoyish (integrallash, teskari Laplas almashtirishi) haqiqiy arifmetikadan chiqib ketmaslik uchun kompleks juftliklar o‘rniga haqiqiy kvadratik $(x - a)^2 + b^2$ ko‘paytuvchilar bilan ishlaydi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n oltinchi bobi «Kompleks sonlar maydoni va haqiqiy sonlar maydoni ustidagi polinomlar»ning 2-§ «Haqiqiy sonlar maydoni ustidagi polinomlar» paragrafi bo‘yicha boradi, 513–514-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’rif va teoremalarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikkita interaktiv rasm ildizlarning qo‘shma juftligi va polinomning haqiqiy koeffitsiyentlarini (1-rasm) hamda mashqlardagi polinomlarning $\mathbf{R}$ ustida keltirilmaydigan ko‘paytuvchilarga yoyilishini — grafik, kompleks tekislikdagi ildizlar va ildizlar sonining juft-toqligini (2-rasm) — ko‘rsatadi.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{R}$ (qo‘lyozma shaklidagi) — $\langle \mathbf{R}, +, -, \cdot, 1\rangle$ algebra sifatidagi haqiqiy sonlar maydoni, yarim qalin to‘g‘ri $\mathbf{R}$ esa — uning asosiy to‘plami; kompleks sonlar uchun $\mathscr{C}$ va $\mathbf{C}$ ham shunday, $\mathscr{Q}$ — ratsional sonlar maydoni. Shuning uchun bitta jumlada «$\mathscr{R}[x]$ halqa» ham, «$a, b \in \mathbf{R}$» ham uchraydi. Mavhum son — $b \neq 0$ bo‘lgan $a + bi$ kompleks son ($a = 0$ bo‘lgan «sof mavhum» bo‘lishi shart emas). $\overline{\alpha}$ dagi chiziqcha — qo‘shma son. $f$ va $g$ polinomlar <em>assotsiatsiyalangan</em>, agar $f = \varepsilon g$ bo‘lsa, bunda $\varepsilon$ — halqaning teskarilanuvchi elementi; $\mathscr{R}[x]$ da noldan farqli konstantalar teskarilanuvchi, demak, assotsiatsiyalanganlik — «noldan farqli son ko‘paytuvchisi aniqligidagi tenglik». «4.7.6-teorema», «14.2.11-teorema» havolalari — 4-bobning 7.6-teoremasi va 14-bobning 2.11-teoremasi; bob raqamisiz «1.7-teorema», «1.11-teorema» — shu bobning 1-§ dagi teoremalari.</p>
+  </div>
+</section>
+
+<section id="conjugate">
+  <h2>Haqiqiy koeffitsiyentli polinom mavhum ildizlarining qo‘shmaligi</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. HAQIQIY SONLAR MAYDONI USTIDAGI POLINOMLAR</p>
+    <p class="reader-h">Haqiqiy koeffitsiyentli polinom mavhum ildizlarining qo‘shmaligi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513">$\mathscr{R}[x]$ — $\mathscr{R}$ haqiqiy sonlar maydoni ustidagi polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun paragrafning sharti. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$\mathscr{R}$ — haqiqiy sonlar maydoni (<a data-lesson="7.23"></a>): sonlarni qo‘shish, ayirish, ko‘paytirish va noldan farqli sonlarga bo‘lish mumkin.</li>
+          <li>$\mathscr{R}[x]$ — <em>haqiqiy</em> $a_i \in \mathbf{R}$ koeffitsiyentli $f = a_0 + a_1x + \ldots + a_nx^n$ polinomlar halqasi (<a data-lesson="7.68"></a>). Masalan, $x^2 + 1$, $2x^3 - \pi x + \sqrt{2}$; $x - i$ esa $\mathscr{R}[x]$ da yotmaydi.</li>
+          <li>$\mathscr{R} \subset \mathscr{C}$ bo‘lgani uchun $\mathscr{R}[x]$ dan olingan har bir polinom — ayni paytda $\mathscr{C}[x]$ dan olingan polinom ham; unga kompleks sonlarni qo‘yish mumkin va uning kompleks ildizlari bor. Butun paragraf aynan shunga tayanadi: polinom «$\mathbf{R}$ ustida» yashaydi, uning ildizlarini esa «$\mathbf{C}$ da» izlaymiz.</li>
+        </ul>
+        <p>$\mathscr{R}[x]$ da istalgan maydon ustidagi polinomlar uchun isbotlangan hamma narsa ishlaydi (<a data-lesson="7.69"></a>): qoldiqli bo‘lish, Yevklid algoritmi, keltirilmaydigan ko‘paytuvchilarga bir qiymatli yoyish. Paragraf $\mathbf{R}$ ustida aynan <em>qaysi</em> polinomlar keltirilmaydi, degan savolga javob beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="Ta’rif (mavhum son)">Eslatib o‘tamiz, $a$, $b \in \mathbf{R}$ bo‘lgan $a + bi$ kompleks son, agar $b \neq 0$ bo‘lsa, mavhum deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$a + bi$ — kompleks sonning algebraik shakli (<a data-lesson="7.24"></a>): $a$ — haqiqiy qism, $b$ — $i$ mavhum birlik oldidagi koeffitsiyent, $i^2 = -1$. $a$ va $b$ sonlarning ikkalasi ham haqiqiy (yarim qalin $\mathbf{R}$ — haqiqiy sonlar to‘plami).</li>
+          <li><em>Mavhum</em> — «haqiqiy emas» degani: $b \neq 0$, $(a; b)$ nuqta haqiqiy o‘qdan tashqarida yotadi. Bunda haqiqiy qism $a$ istalgancha bo‘lishi mumkin: $3 + 2i$ — mavhum son. $a = 0$, $b \neq 0$ bo‘lgan xususiy hol <em>sof mavhum</em> deb ataladi.</li>
+          <li>Har bir kompleks son yo haqiqiy ($b = 0$), yo mavhum ($b \neq 0$) — uchinchisi yo‘q. Shuning uchun polinomning ildizlari haqiqiy va mavhum ildizlarga bo‘linadi, 2.6–2.8-natijalar aynan ularni sanaydi.</li>
+        </ul>
+        <div class="env example" data-name="mavhum son">
+          <p><b>(a) Sonlarda.</b> $2 - i$, $i$, $-1 + i\sqrt{3}$ — mavhum; $5$, $-\pi$, $0 + 0i = 0$ — mavhum emas (haqiqiy).</p>
+          <p><b>(b) Hayotdan.</b> Elektrotexnikada g‘altakning o‘zgaruvchan tokka qarshiligi — $i\omega L$, sof mavhum son: u tokning fazasini chorak davrga siljitadi, rezistorning haqiqiy qarshiligi esa fazani siljitmaydi. Mavhum qism — «buruvchi» tashkil etuvchi.</p>
+          <p><b>(c) Dasturlashda.</b> Python da <code>z = complex(3, 2)</code>; agar <code>z.imag != 0</code> bo‘lsa, son mavhum. NumPy da — <code>numpy.iscomplex(z)</code>: u <code>numpy.roots</code> qaytargan ildizlar massivi uchun mavhum ildizlarni haqiqiylaridan ajratadi (yo‘l qo‘yiladigan xato bilan, chunki yaxlitlashlar sababli «haqiqiy» ildiz ko‘pincha $10^{-16}$ tartibidagi mavhum qism bilan keladi).</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$0 \cdot i = 0$ soni «$i$ bilan» yozilgan, lekin mavhum emas: $b = 0$. Va aksincha, kompleks sonlarda $\sqrt{-4}$ — bu $\pm 2i$, ya’ni $i$ siz yozilgan bo‘lsa ham, mavhum sonlar. Yozuvning ko‘rinishi emas, faqat $b \neq 0$ sharti hal qiladi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi kursiv">
+          <p>Bu jumlada «mavhum» («mnimim») termini kitobda kursiv bilan emas, to‘g‘ri shriftda bosilgan: kitob uni yangidan kiritmaydi, balki eslatadi. «Ta’rif» roli shuning uchun qo‘yilganki, jumla 2.2-teorema va 2.6-natija bayonida ishlatilgan terminning ma’nosini beradi («agar $b \neq 0$ bo‘lsa, mavhum deb ataladi»).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="Ta’rif (qo‘shma kompleks son)">Agar $\alpha = a + bi$ bo‘lsa, u holda $\overline{\alpha}$ bilan qo‘shma kompleks $a - bi$ sonini belgilaymiz.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $a + bi$ ga qo‘shma son — $a - bi$: haqiqiy qismi o‘sha, $i$ oldidagi koeffitsiyenti qarama-qarshi. Tekislikda bu $(a; b)$ nuqtaning haqiqiy o‘qqa nisbatan $(a; -b)$ nuqtaga ko‘zgudagidek aks etishi. Harf ustidagi chiziqcha — shu amalning belgisi. Qo‘shmasiga o‘tish 4-bobda ta’riflangan (<a data-lesson="7.24"></a>), bu yerda faqat belgilash eslatiladi.</p>
+        <p>Asosiy xossalar (4.7.6-teorema): $\overline{z + z'} = \overline{z} + \overline{z'}$, $\overline{z z'} = \overline{z}\,\overline{z'}$, $\overline{\overline{z}} = z$, $\overline{z} = z \iff z \in \mathbf{R}$, $z\overline{z} = a^2 + b^2$. Oxirgisiga $z + \overline{z} = 2a$ ayniyatni qo‘shamiz: qo‘shma sonlarning yig‘indisi va ko‘paytmasi haqiqiy. Aynan shuning uchun $(x - z)(x - \overline{z}) = x^2 - 2ax + (a^2 + b^2) = (x - a)^2 + b^2$ — haqiqiy koeffitsiyentli polinom (bu — 2.3-teoremaning kaliti).</p>
+        <div class="env example" data-name="qo‘shma son">
+          <p><b>(a) Sonlarda.</b> $\overline{3 + 2i} = 3 - 2i$; $\overline{-i} = i$; $\overline{7} = 7$. $z = 1 + 2i$ uchun: $z + \overline{z} = 2$, $z\overline{z} = 1 + 4 = 5$ va $(x - z)(x - \overline{z}) = x^2 - 2x + 5 = (x - 1)^2 + 2^2$.</p>
+          <p><b>(b) Hayotdan.</b> Ko‘zgudek gorizontal sirtdagi (suvdagi) aks: suv ustida $b$ balandlikdagi nuqta $b$ «chuqurlikda» ko‘rinadi — bu uning qo‘shmasi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>(1+2j).conjugate()</code> ifodasi <code>(1-2j)</code> ni beradi; <code>numpy.conj</code> massivning har bir elementini qo‘shmasiga o‘tkazadi. Mashinaviy o‘qitishda qo‘shmasiga o‘tish kompleks vektorlarning $\langle u, v\rangle = \sum u_k\overline{v_k}$ ermit skalyar ko‘paytmasiga kiradi (signallar, kompleks neyron tarmoqlar).</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$a + bi$ ga qo‘shma son — bu $-a - bi$ ham (qarama-qarshi son, nolga nisbatan simmetriya), $-a + bi$ ham (mavhum o‘qqa nisbatan aks) emas. $z = 1 + 2i$ uchun: $-z = -1 - 2i$, $\overline{z} = 1 - 2i$ esa boshqa son. Ulardan faqat $\overline{z}$ da $z\overline{z}$ ko‘paytma haqiqiy: $z \cdot (-z) = 3 - 4i$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.1-lemma">2.1-LEMMA. <em>Agar $f$ — $\mathscr{R}[x]$ halqadan olingan polinom</em> va <em>$\alpha$ — ixtiyoriy kompleks son bo‘lsa, u holda $f(\overline{\alpha}) = \overline{f(\alpha)}$.</em></summary>
+      <div class="sent-body">
+        <p>«Haqiqiy koeffitsiyentli polinomda qo‘shma belgisini argumentga ko‘chirish mumkin». <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$f \in \mathscr{R}[x]$ — koeffitsiyentlar haqiqiy: bu asosiy shart.</li>
+          <li>$\alpha$ — <em>istalgan</em> kompleks son, ildiz bo‘lishi shart emas.</li>
+          <li>$f(\overline{\alpha})$ — avval argumentning qo‘shmasiga o‘tamiz, keyin polinomni hisoblaymiz; $\overline{f(\alpha)}$ — avval hisoblaymiz, keyin natijaning qo‘shmasiga o‘tamiz. Lemma: tartib muhim emas.</li>
+        </ul>
+        <p>Bu nega to‘g‘ri: $f(\alpha) = a_0 + a_1\alpha + \ldots + a_n\alpha^n$ — ko‘paytmalar yig‘indisi. Yig‘indining qo‘shmasi — qo‘shmalar yig‘indisi, ko‘paytmaning qo‘shmasi — qo‘shmalar ko‘paytmasi, $\overline{\alpha^k} = \overline{\alpha}^{\,k}$, haqiqiy koeffitsiyentlar esa qo‘shmasiga o‘tishda o‘zgarmaydi: $\overline{a_k} = a_k$. Yakunda $\overline{f(\alpha)} = a_0 + a_1\overline{\alpha} + \ldots + a_n\overline{\alpha}^{\,n} = f(\overline{\alpha})$.</p>
+        <div class="env example" data-name="2.1-lemma">
+          <p><b>(a) Sonlarda.</b> $f = x^2 - 2x + 5$, $\alpha = 2 + i$: $f(2 + i) = (3 + 4i) - (4 + 2i) + 5 = 4 + 2i$, shuningdek, $f(2 - i) = (3 - 4i) - (4 - 2i) + 5 = 4 - 2i = \overline{4 + 2i}$ — mos tushdi.</p>
+          <p><b>(b) Hayotdan.</b> Agar hisoblash qoidasi «halol» bo‘lsa (yuqori bilan pastni farqlamasa, uning barcha o‘zgarmaslari ko‘zgu o‘qida yotsa), aks ettirilgan kirish aks ettirilgan chiqishni beradi: masalaning ko‘zgu simmetriyasi javobning simmetriyasiga o‘tadi.</p>
+          <p><b>(c) Dasturlash va ML da.</b> Haqiqiy signalning diskret Furye almashtirishi: $\omega = e^{-2\pi i/N}$ bo‘lgan $X_k = \sum_t x_t\,\omega^{kt}$ — koeffitsiyentlari haqiqiy $x_t$ bo‘lgan polinomning $\omega^k$ nuqtadagi qiymati; $\overline{\omega^k} = \omega^{N-k}$ bo‘lgani uchun lemma $X_{N-k} = \overline{X_k}$ ni beradi. $(1, 2, 0, -1)$ signal uchun <code>numpy.fft.fft</code> ushbu $2,\ 1 - 3i,\ 0,\ 1 + 3i$ ni qaytaradi: ikkinchi va to‘rtinchi koeffitsiyentlar o‘zaro qo‘shma. Shuning uchun <code>numpy.fft.rfft</code> spektrning faqat yarmini saqlaydi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Haqiqiy koeffitsiyentlarsiz lemma noto‘g‘ri. $f = ix$ (koeffitsiyent $i$), $\alpha = 1$: $f(\overline{1}) = f(1) = i$, vaholanki $\overline{f(1)} = -i$. Yoki $f = x - i$, $\alpha = i$: $f(\overline{i}) = f(-i) = -2i$, vaholanki $\overline{f(i)} = \overline{0} = 0$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi kursiv">
+          <p>Shartning ikki qismi orasidagi «va» («i») bog‘lovchisi to‘g‘ri shriftda, lemma bayonining qolgan qismi — kursiv bilan bosilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.1-lemmaning isboti">Isboti bevosita 4.7.6-teoremadan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>4.7.6-teorema — 4-bobning 7.6-teoremasi (<a data-lesson="7.24"></a>): qo‘shmasiga o‘tishning xossalari. Uning uchta bandi kerak:</p>
+        <ul>
+          <li>(1) $\overline{z + z'} = \overline{z} + \overline{z'}$ — yig‘indining qo‘shmasi ($n + 1$ ta qo‘shiluvchi yig‘indisiga induksiya bilan qo‘llaymiz);</li>
+          <li>(3) $\overline{z z'} = \overline{z}\,\overline{z'}$ — ko‘paytmaning qo‘shmasi; bundan $\overline{a_k\alpha^k} = \overline{a_k}\;\overline{\alpha}^{\,k}$;</li>
+          <li>(5) $\overline{z} = z \iff z \in \mathbf{R}$ — haqiqiy koeffitsiyentlar qo‘zg‘almas: $\overline{a_k} = a_k$.</li>
+        </ul>
+        <p>To‘liq yozuv: $\overline{f(\alpha)} = \overline{\sum_{k=0}^n a_k\alpha^k} = \sum_{k=0}^n \overline{a_k}\;\overline{\alpha}^{\,k} = \sum_{k=0}^n a_k\overline{\alpha}^{\,k} = f(\overline{\alpha})$. «Bevosita» so‘zi halol aytilgan: qo‘shmasiga o‘tishning uch xossasidan boshqa hech narsa kerak emas.</p>
+        <p>Yuqoridan qarash: $z \mapsto \overline{z}$ qo‘shmasiga o‘tish — $\mathscr{C}$ maydonning har bir haqiqiy sonni o‘z joyida qoldiradigan avtomorfizmi. Istalgan bunday avtomorfizm haqiqiy koeffitsiyentli polinomni hisoblash bilan o‘rin almashinuvchidir.</p>
+        <div class="env note" data-label="Izoh">
+          <p>4-bobning 7.6-teoremasi matnida (1) va (3) bandlarda o‘ngdagi $z'$ ustidagi chiziqcha tushib qolgan (bu <a data-lesson="7.24" data-case="prep"></a> da qayd etilgan); bu yerda to‘g‘ri $\overline{z + z'} = \overline{z} + \overline{z'}$ va $\overline{zz'} = \overline{z}\,\overline{z'}$ formulalardan foydalaniladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.2-teorema">2.2-TEOREMA. <em>$f$ — $\mathscr{R}[x]$ halqadan olingan ixtiyoriy polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: haqiqiy koeffitsiyentli istalgan polinom — istalgan darajali, jumladan nol polinom va konstantalar (noldan farqli konstantaning ildizlari yo‘q va tasdiq bo‘sh ma’noda to‘g‘ri; nol polinomning ildizi — istalgan son, tasdiq bunda ham to‘g‘ri).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.2-teorema"><em>Agar $a + bi$ — $f$ polinomning mavhum ildizi bo‘lsa, u holda $a - bi$ ham shu polinomning ildizidir.</em></summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning bosh teoremasi: <strong>haqiqiy polinomning mavhum ildizlari qo‘shma juftliklar bo‘lib keladi</strong>. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$a + bi$ — mavhum ildiz»: $a$, $b \in \mathbf{R}$, $b \neq 0$ va $f(a + bi) = 0$.</li>
+          <li>«$a - bi$ ham ildiz»: $f(a - bi) = 0$. $b \neq 0$ bo‘lgani uchun bu — <em>boshqa</em> ildiz: $a - bi \neq a + bi$. Haqiqiy ildiz uchun ($b = 0$) tasdiq mazmunsiz — qo‘shmasi ildizning o‘zi bilan ustma-ust tushadi, teorema bayonida «mavhum» so‘zi shuning uchun turibdi ham.</li>
+          <li>Manzara: ildizlar to‘plami haqiqiy o‘qqa nisbatan simmetrik.</li>
+        </ul>
+        <div class="env example" data-name="2.2-teorema">
+          <p><b>(a) Sonlarda.</b> $f = x^3 - 3x^2 + 7x - 5 = (x - 1)(x^2 - 2x + 5)$: ildizlari $1$, $1 + 2i$, $1 - 2i$. Tekshirish: $f(1 + 2i) = (1 + 2i)^3 - 3(1 + 2i)^2 + 7(1 + 2i) - 5 = (-11 - 2i) - (-9 + 12i) + (7 + 14i) - 5 = 0$; <code>numpy.roots([1, -3, 7, -5])</code> ushbu $1 \pm 2i$ va $1$ ni chiqaradi.</p>
+          <p><b>(b) Hayotdan.</b> Prujinadagi yukning ishqalanishli tebranishi haqiqiy $m$, $c$, $k$ li $m\ddot{y} + c\dot{y} + ky = 0$ tenglama bilan tavsiflanadi; ishqalanish kuchsiz bo‘lganda $m\lambda^2 + c\lambda + k$ xarakteristik polinom $-\gamma \pm i\omega$ ildizlar juftligiga ega. Juftlik $e^{(-\gamma + i\omega)t}$ va $e^{(-\gamma - i\omega)t}$ dan haqiqiy $e^{-\gamma t}\cos\omega t$ harakat hosil bo‘lishi uchun kerak.</p>
+          <p><b>(c) Dasturlash va ML da.</b> $90^\circ$ ga burish matritsasi $\begin{pmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{pmatrix}$ ning xarakteristik polinomi $\lambda^2 + 1$, xos qiymatlari $\pm i$ — juftlik. Rekurrent tarmoqning vaznlar matritsasini tahlil qilishda $\lambda$, $\overline{\lambda}$ juftliklar yashirin holatning burilishlariga mos keladi; <code>numpy.linalg.eigvals</code> ularni yonma-yon qaytaradi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\mathbf{C}$ ustida teorema noto‘g‘ri: $x - i$ ning yagona ildizi $i$, uning qo‘shmasi $-i$ esa ildiz emas. $-i$ koeffitsiyent haqiqiy emas — $f \in \mathscr{R}[x]$ sharti muhim. Yana misol: $x^2 - (1 + 2i)x + 2i = (x - 1)(x - 2i)$ — $2i$ ildiz bor, $-2i$ yo‘q.</p>
+        </div>
+        <details class="deeper"><summary>Chuqurroq: juftliklar karralilikni saqlaydi</summary><div class="deeper-body">
+          <p>Teorema faqat «ham ildiz» deydi, lekin bundan ko‘prog‘i to‘g‘ri: $a + bi$ va $a - bi$ ning <em>karraliliklari</em> teng. Agar $f = (x - \alpha)^m g$, $g(\alpha) \neq 0$ bo‘lsa, barcha koeffitsiyentlarning qo‘shmasiga o‘tib ($f$ da ular haqiqiy), $f = (x - \overline{\alpha})^m\overline{g}$ va $\overline{g}(\overline{\alpha}) = \overline{g(\alpha)} \neq 0$ ni olamiz. Misol: $(x^2 + 1)^2(x - 2) = x^5 - 2x^4 + 2x^3 - 4x^2 + x - 2$ — $i$ va $-i$ ildizlarning ikkalasi ham ikki karrali (<code>sympy.roots</code> bilan tekshirilgan). Bu 2.6–2.8-natijalarda kerak bo‘ladi: karraliligi bilan sanalgan mavhum ildizlar juftliklarga bo‘linadi.</p>
+        </div></details>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.2-teoremaning isboti"><span class="sp">Isbot.</span> $a + bi$ — polinomning ildizi, ya’ni $f(a + bi) = 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shartni tenglik tiliga o‘tkazish: «ildiz bo‘lish» — polinomni nolga aylantirish degani (<a data-lesson="7.68"></a>). Mavhumlik ($b \neq 0$) isbotda ishlatilmaydi: mulohaza istalgan ildiz uchun yaraydi, shunchaki haqiqiy ildiz uchun u yangi hech narsa bermaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.2-teoremaning isboti">U holda, 2.1-lemmaga ko‘ra, $$f(a - bi) = f\overline{(a + bi)} = \overline{f(a + bi)} = \overline{0} = 0,$$ ya’ni $f(a - bi) = 0$. □</summary>
+      <div class="sent-body">
+        <p>To‘rt tenglikdan iborat zanjir — har birini ko‘rib chiqamiz.</p>
+        <ul>
+          <li>$f(a - bi) = f(\overline{a + bi})$: qo‘shma sonning ta’rifiga ko‘ra $a - bi = \overline{a + bi}$.</li>
+          <li>$f(\overline{a + bi}) = \overline{f(a + bi)}$: $\alpha = a + bi$ bo‘lgandagi 2.1-lemma; koeffitsiyentlarning haqiqiyligi aynan shu yerda kerak.</li>
+          <li>$\overline{f(a + bi)} = \overline{0}$: shartga ko‘ra $f(a + bi) = 0$.</li>
+          <li>$\overline{0} = 0$: nol — haqiqiy, qo‘shmasiga o‘tish uni o‘zgartirmaydi.</li>
+        </ul>
+        <p>□ belgisi — isbotning oxiri. Misolda tekshirish: $f = x^2 - 2x + 5$ va $1 + 2i$ ildiz uchun: $f(1 - 2i) = (1 - 2i)^2 - 2(1 - 2i) + 5 = (-3 - 4i) - 2 + 4i + 5 = 0$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Zanjirning ikkinchi hadida chiziqcha qavs ustida bosilgan: $f\overline{(a + bi)}$ — bu $f$ ning $\overline{a + bi} = a - bi$ nuqtadagi qiymati, ya’ni $f(\overline{a + bi})$, qiymatning qo‘shmasi emas. Uchinchi hadda chiziqcha butun $f(a + bi)$ ifodani qoplaydi — bu qiymatning qo‘shmasi. Chiziqchalar orasidagi farq — 2.1-lemmaning mohiyati ham shu.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="conjroots" data-config='{"fig": 1}'>
+      <p class="figcaption">1-rasm. $f = (x - c)(x - \alpha)(x - \beta)$ kub polinomning kompleks tekislikdagi ildizlari. Ko‘k $\alpha$ nuqtani va haqiqiy o‘qdagi $c$ nuqtani suring. «Qo‘shma juftlik» rejimida ikkinchi ildiz $\beta = \overline{\alpha}$ (to‘q sariq nuqta) — $\alpha$ ning ko‘zgudagi aksi (ularni punktir tutashtiradi) va $f$ ning barcha koeffitsiyentlari haqiqiy: $f = (x - c)\bigl[(x - a)^2 + b^2\bigr]$. «Erkin ildiz $\beta$» rejimida to‘q sariq nuqtani alohida surish mumkin, bo‘sh doiracha esa $\overline{\alpha}$ aksni ko‘rsatadi: koeffitsiyentlar faqat $\beta$ nuqta $\overline{\alpha}$ ga tushganda (yoki $\alpha$ va $\beta$ ning ikkalasi ham o‘qda bo‘lganda) haqiqiy bo‘ladi — bu teskari tomondan o‘qilgan 2.2-teorema.</p>
+    </div>
+  </div>
+</section>
+
+<section id="irreducible">
+  <h2>Haqiqiy sonlar maydoni ustida keltirilmaydigan polinomlar</h2>
+  <div class="reader">
+    <p class="reader-h">Haqiqiy sonlar maydoni ustida keltirilmaydigan polinomlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.3-teorema">2.3-TEOREMA. <em>$f$ — $\mathscr{R}$ haqiqiy sonlar maydoni ustida keltirilmaydigan, darajasi birdan katta bo‘lgan polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$f \in \mathscr{R}[x]$ va $\deg f &gt; 1$, ya’ni $\deg f \geqslant 2$.</li>
+          <li><em>$\mathscr{R}$ ustida keltirilmaydigan</em> (<a data-lesson="7.69"></a>): $f$ konstanta emas va $\mathscr{R}[x]$ dan olingan, darajalari kichikroq (musbat) bo‘lgan ikki polinom ko‘paytmasiga yoyilmaydi. Boshqacha aytganda: $f$ ning $\mathscr{R}[x]$ dagi istalgan bo‘luvchisi — yo noldan farqli konstanta, yo $f$ bilan assotsiatsiyalangan.</li>
+          <li>Keltirilmaslik maydonga bog‘liq: $x^2 - 2$ polinom $\mathbf{Q}$ ustida keltirilmaydi, lekin $\mathbf{R}$ ustida yoyiladi: $(x - \sqrt{2})(x + \sqrt{2})$; $x^2 + 1$ polinom $\mathbf{R}$ ustida keltirilmaydi, lekin $\mathbf{C}$ ustida $(x - i)(x + i)$ ga teng.</li>
+        </ul>
+        <p>«Darajasi birdan katta» sharti birinchi darajali polinomlarni chiqarib tashlaydi: ular har doim keltirilmaydi, lekin $(x - a)^2 + b^2$ ga o‘xshamaydi (daraja $1 \neq 2$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.3-teorema"><em>U holda shunday $a$, $b \in \mathbf{R}$ mavjudki, $b \neq 0$ va $f$ polinom $(x - a)^2 + b^2$ polinom bilan assotsiatsiyalangan.</em></summary>
+      <div class="sent-body">
+        <p>Xulosa: $\mathbf{R}$ ustida keltirilmaydigan, darajasi $\geqslant 2$ bo‘lgan polinom — bu (son ko‘paytuvchisi aniqligida) $(x - a)^2 + b^2$, $b \neq 0$ ko‘rinishidagi kvadrat uchhad. Xususan, <strong>uning darajasi roppa-rosa 2</strong>: $\mathbf{R}$ ustida $3, 4, \ldots$ darajali keltirilmaydigan polinomlar yo‘q. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Assotsiatsiyalangan» — teskarilanuvchi $\varepsilon$ bilan $f = \varepsilon\,[(x - a)^2 + b^2]$; $\mathscr{R}[x]$ da noldan farqli konstantalar teskarilanuvchi (<a data-lesson="7.66"></a>), demak, $f = d\,[(x - a)^2 + b^2]$, $d \in \mathbf{R}$, $d \neq 0$.</li>
+          <li>$(x - a)^2 + b^2 = x^2 - 2ax + (a^2 + b^2) = (x - (a + bi))(x - (a - bi))$ — ildizlari qo‘shma $a \pm bi$ bo‘lgan ikki chiziqli ko‘paytuvchining ko‘paytmasi.</li>
+          <li>$b \neq 0$: $b = 0$ bo‘lganda $(x - a)^2$ — keltiriladigan polinom hosil bo‘lar edi.</li>
+          <li>Diskriminant bilan bog‘liqlik: $px^2 + qx + r$ ($p \neq 0$) uchhad $\mathbf{R}$ ustida keltirilmaydi $\iff$ $q^2 - 4pr &lt; 0$, va u holda $px^2 + qx + r = p\bigl[(x - a)^2 + b^2\bigr]$, bunda $a = -\frac{q}{2p}$, $b = \frac{\sqrt{4pr - q^2}}{2|p|}$.</li>
+        </ul>
+        <div class="env example" data-name="2.3-teorema">
+          <p><b>(a) Sonlarda.</b> $f = 2x^2 - 4x + 10$: diskriminant $16 - 80 = -64 &lt; 0$, keltirilmaydi; $f = 2\bigl[(x - 1)^2 + 2^2\bigr]$ — $(x - 1)^2 + 2^2$ bilan assotsiatsiyalangan, $a = 1$, $b = 2$; ildizlari $1 \pm 2i$ (<code>sympy.roots</code> bilan tekshirilgan). Yana: $3x^2 + 6x + 15 = 3\bigl[(x + 1)^2 + 2^2\bigr]$, $a = -1$, $b = 2$.</p>
+          <p><b>(b) Hayotdan.</b> «O‘qqa chiqmaydigan tebranish» trayektoriyasi: haqiqiy ildizlari yo‘q kvadrat uchhad — butunlay o‘q ustida (yoki ostida) yotgan parabola, polga tegmaydigan to‘p kabi. Bunday parabolani $\mathbf{R}$ ustida ikki to‘g‘ri chiziqqa «kesib» bo‘lmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor(x**4 + 4)</code> ushbu $(x^2 - 2x + 2)(x^2 + 2x + 2)$ ni chiqaradi — ikkala ko‘paytuvchi ham $(x \mp 1)^2 + 1^2$ ko‘rinishida; $\mathbf{R}$ ustida ($\mathbf{Q}$ ustida ham) bundan maydaroq ko‘paytuvchilar yo‘q. Ratsional funksiyani eng sodda kasrlarga yoyishda (integrallar, boshqaruv nazariyasidagi teskari Laplas almashtirishi) maxraj aynan shunday kvadratik ko‘paytuvchilarga yoyiladi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Keltirilmaslik shartisiz xulosa noto‘g‘ri: $x^3 - 2 = (x - \sqrt[3]{2})(x^2 + \sqrt[3]{2}\,x + \sqrt[3]{4})$ — darajasi 3, hech qanday kvadrat uchhad bilan assotsiatsiyalangan emas. «Darajasi birdan katta» shartisiz ham: $x - 3$ keltirilmaydi, lekin darajasi 1. $\mathbf{Q}$ ustida esa teorema yolg‘on: $x^3 - 2$ polinom $\mathbf{Q}$ ustida keltirilmaydi (ratsional ildizlari yo‘q), darajasi esa 3 — demak, isbot nimadir aynan «haqiqiy» sonlarga xos narsadan foydalanishi shart (kompleks ildiz, 1.7-teorema).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi kursiv">
+          <p>Butun teorema bayoni, bog‘lovchilari («chto» va «i») bilan birga, — kursiv; «$a$, $b \in \mathbf{R}$» da yarim qalin to‘g‘ri $\mathbf{R}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.3-teoremaning isboti"><span class="sp">Isbot.</span> 1.7-teoremaga ko‘ra, $f$ polinom kamida bitta kompleks ildizga ega.</summary>
+      <div class="sent-body">
+        <p>Shu bobning 1.7-teoremasi (<a data-lesson="7.75"></a>): kompleks sonlar maydoni algebraik yopiq — $\mathscr{C}[x]$ dan olingan, darajasi musbat bo‘lgan istalgan polinomning $\mathbf{C}$ da kamida bitta ildizi bor. Uni $f$ ga qo‘llaymiz: $f$ ning darajasi $\geqslant 2 &gt; 0$, uning haqiqiy koeffitsiyentlari esa — kompleks sonlar, demak, $f \in \mathscr{C}[x]$. Bu — «og‘ir» teorema ishlatiladigan yagona joy: algebraning asosiy teoremasisiz $\mathbf{R}$ ustida 3, 4, … darajali keltirilmaydigan polinomlar yo‘qligini isbotlab bo‘lmaydi (yuqoridagi $\mathbf{Q}$ li kontrmisol).</p>
+        <p>Misol: $f = x^2 + x + 1$ ning $\mathbf{R}$ da ildizlari yo‘q, $\mathbf{C}$ da esa $-\frac{1}{2} + \frac{\sqrt{3}}{2}i$ ildizi bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.3-teoremaning isboti">$a,b \in \mathbf{R}$ bo‘lgan $a + bi$ — $f$ polinomning ildizi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Topilgan ildizga nom beramiz va uni algebraik shaklda yozamiz: istalgan kompleks son haqiqiy $a$, $b$ li $a + bi$ ko‘rinishiga ega (<a data-lesson="7.24"></a>). Hozircha $b$ haqida hech narsa ma’lum emas: ildiz haqiqiy bo‘lib chiqishi ham mumkin. $(x - a)^2 + b^2$ javobga aynan shu $a$ va $b$ kiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.3-teoremaning isboti">Agar $b = 0$ bo‘lsa, u holda $x - a$ ikkihad $f$ ni bo‘ladi, bu esa $f$ ning $\mathscr{R}$ ustida keltirilmasligi shartiga zid.</summary>
+      <div class="sent-body">
+        <p>Haqiqiy ildiz holini ko‘rib chiqish. Agar $b = 0$ bo‘lsa, u holda $a \in \mathbf{R}$ — $f$ ning haqiqiy ildizi va 14.1.11-teoremaga ko‘ra (<a data-lesson="7.68"></a>: $c_0$ — $f$ ning ildizi $\iff$ $x - c_0$ ikkihad $f$ ni bo‘ladi) $f = (x - a)\,g$, $g \in \mathscr{R}[x]$ ($a$ haqiqiy bo‘lgani uchun bo‘lish $\mathscr{R}[x]$ ichida bajariladi).</p>
+        <p>Nega bu ziddiyat: $\deg g = \deg f - 1 \geqslant 1$, demak, $f$ — darajalari musbat bo‘lgan ikki polinomning ko‘paytmasi, ya’ni keltiriladi. $\deg f &gt; 1$ sharti aynan shu yerda kerak: $\deg f = 1$ bo‘lganda $g$ konstantali $f = (x - a)\cdot g$ tenglik ziddiyat bermaydi.</p>
+        <div class="env note" data-label="Izoh">
+          <p>«$\deg g \geqslant 1$» qadamini kitob aytib o‘tmaydi, u esa muhim: usiz «$x - a$ ikkihad $f$ ni bo‘ladi» dan ziddiyat chiqmaydi ($x - a$ o‘zini o‘zi bo‘ladi). Misol: $f = x^2 - 4x + 3$ ning $1$ ildizi bor, $f = (x - 1)(x - 3)$ — ikkala ko‘paytuvchi ham 1-darajali, $f$ keltiriladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513" data-role="2.3-teoremaning isboti">Demak, $b \neq 0$.</summary>
+      <div class="sent-body">
+        <p>Teskarisini faraz qilish yo‘li bilan isbotning yakuni: $a + bi$ ildiz mavhum. Xulosa: <em>$\mathbf{R}$ ustida keltirilmaydigan, darajasi $\geqslant 2$ bo‘lgan polinomning haqiqiy ildizlari yo‘q</em>. U holda 2.2-teoremaga ko‘ra qo‘shma $a - bi$ ham ildiz va $f$ ning $(x - (a + bi))(x - (a - bi)) = (x - a)^2 + b^2$ ga bo‘linishini kutish tabiiy. Kitob bu bo‘linishni 2.2-teoremaga havola qilmasdan, to‘g‘ridan-to‘g‘ri qoldiqli bo‘lish bilan isbotlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="513–514" data-role="2.3-teoremaning isboti">$f$ va $(x - a)^2 + b$ polinomlarga qoldiqli bo‘lish haqidagi teoremani qo‘llaymiz.</summary>
+      <div class="sent-body">
+        <p>Qoldiqli bo‘lish haqidagi teorema — 14.2.1-teorema (<a data-lesson="7.69"></a>): $F[x]$ dan olingan noldan farqli $h$ va istalgan $f$ uchun $f = hq + r$ bo‘ladigan yagona $q$, $r$ mavjud, bunda $\deg r &lt; \deg h$ yoki $r = 0$. $h = (x - a)^2 + b^2$ bo‘luvchi — $\mathscr{R}[x]$ dan olingan 2-darajali, noldan farqli polinom, shuning uchun qoldiqning darajasi 1 dan yuqori emas: $r = cx + d$ ($c = 0$ yoki $r = 0$ bo‘lishi ham mumkin).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$(x - a)^2 + b$» deb bosilgan — $b$ ning daraja ko‘rsatkichi tushib qolgan. To‘g‘risi: $(x - a)^2 + b^2$; keyingi formulada va teorema bayonida aynan shu polinom turibdi. $(x - a)^2 + b$ bilan mulohaza ishlamaydi: $x = a + bi$ qo‘yilganda bu polinom nolga emas, $-b^2 + b$ ga teng.</p>
+        </div>
+        <p>Bo‘lishga misol: $x^4 + 4$ ni $(x - 1)^2 + 1^2 = x^2 - 2x + 2$ ga: bo‘linma $x^2 + 2x + 2$, qoldiq $0$ (<code>sympy.div</code> bilan tekshirilgan); $x^3$ ni $x^2 + 1$ ga: bo‘linma $x$, qoldiq $-x$, ya’ni $c = -1$, $d = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.3-teoremaning isboti">Bu teoremaga ko‘ra, $\mathscr{R}[x]$ halqada shunday $q(x)$ va $cx + d$ polinomlar mavjudki, $$f(x) = q(x)\,[(x - a)^2 + b^2] + (cx + d),\ c,\ d \in \mathbf{R}.$$</summary>
+      <div class="sent-body">
+        <p>Bo‘lish natijasi. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$q(x)$ — to‘liqsiz bo‘linma, $cx + d$ — qoldiq; ikkalasi ham $\mathscr{R}[x]$ da: haqiqiy koeffitsiyentli va bosh koeffitsiyenti 1 bo‘lgan polinomga bo‘lish $\mathbf{R}$ dan tashqariga olib chiqmaydi.</li>
+          <li>Qoldiq darhol $cx + d$ ko‘rinishida yozilgan — bu darajasi $&lt; 2$ bo‘lgan polinomning umumiy ko‘rinishi ($c = d = 0$ bo‘lgandagi $0$ ham kiradi).</li>
+          <li>Tenglik — $\mathscr{R}[x]$ dagi, demak, $\mathscr{C}[x]$ dagi ham ayniyat; unga kompleks sonlarni qo‘yish mumkin (qiymatni hisoblash — halqalar gomomorfizmi, <a data-lesson="7.68"></a>).</li>
+        </ul>
+        <div class="env note" data-label="Belgilashlar">
+          <p>Bu yerda $d$ harfi — qoldiqning ozod hadi; 2.5-teoremada o‘sha $d$ harfi $f$ ning bosh koeffitsiyentini bildiradi. Bular har xil sonlar.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.3-teoremaning isboti">Bu tenglikda $x = a + bi$ deb olib, quyidagini hosil qilamiz: $$f(a + bi) = c(a + bi) + d = 0,\quad (ca + d) + bci = 0.$$</summary>
+      <div class="sent-body">
+        <p>Ildizni qo‘yish. Birinchi qo‘shiluvchi nega yo‘qoladi: $(a + bi - a)^2 + b^2 = (bi)^2 + b^2 = -b^2 + b^2 = 0$ — bo‘luvchi $a + bi$ nuqtada nolga aylanadi va $q(a + bi)\cdot 0 = 0$. $a + bi$ ildiz bo‘lgani uchun chapda $f(a + bi) = 0$. $c(a + bi) + d = 0$ qoladi. Qavslarni ochib, haqiqiy va mavhum qismlarni guruhlaymiz: $ca + d + cbi = (ca + d) + bci$.</p>
+        <p>Misol: $f = x^3 + x + 2$, ildizi $\frac{1}{2} + \frac{\sqrt{7}}{2}i$, $(x - \tfrac{1}{2})^2 + \tfrac{7}{4} = x^2 - x + 2$; bo‘lish $f = (x + 1)(x^2 - x + 2) + 0$ ni beradi, ya’ni $c = d = 0$ — xuddi isbot bashorat qilganidek.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.3-teoremaning isboti">Bundan $ca + d = 0$, $bc = 0$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Kompleks son nolga teng bo‘ladi shunda va faqat shunda, qachonki uning haqiqiy qismi va $i$ oldidagi koeffitsiyenti nolga teng bo‘lsa (4.7.5-teorema (1), <a data-lesson="7.24"></a>). Bu yerda $ca + d$ va $bc$ haqiqiy sonlar ekani muhim: $a$, $b$, $c$, $d \in \mathbf{R}$. Shuning uchun $(ca + d) + (bc)i = 0 + 0i$ ikkita haqiqiy tenglama beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.3-teoremaning isboti">$b \neq 0$ bo‘lgani uchun $c = 0$ va $d = 0$.</summary>
+      <div class="sent-body">
+        <p>$bc = 0$ va $b \neq 0$ dan $\mathbf{R}$ maydonda (nolning bo‘luvchilari yo‘q) $c = 0$ ni olamiz; so‘ngra $ca + d = 0 + d = 0$ dan $d = 0$. Bu yerda yuqorida isbotlangan $b \neq 0$ ishlatiladi. Usiz xulosa noto‘g‘ri: haqiqiy ildiz uchun ($b = 0$) qoldiq noldan farqli bo‘lishi mumkin. Misol: $f = x - 2$, ildiz $a = 2$, $b = 0$; $(x - 2)^2 + 0^2$ ga bo‘lish $f = 0\cdot(x - 2)^2 + (x - 2)$ ni beradi, ya’ni $c = 1$, $d = -2$: $ca + d = 0$ va $bc = 0$ tengliklar bajarilgan, lekin $c \neq 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.3-teoremaning isboti">Shunday qilib, $$f(x) = q(x)\,[(x - a)^2 + b^2].$$</summary>
+      <div class="sent-body">
+        <p>Qoldiq nol — $(x - a)^2 + b^2$ kvadrat uchhad $\mathscr{R}[x]$ da $f$ ni bo‘ladi. Keltirilmasliksiz ham foydali umumiy xulosa: <strong>agar $a + bi$ ($b \neq 0$) — haqiqiy koeffitsiyentli polinomning ildizi bo‘lsa, u holda $f$ haqiqiy $(x - a)^2 + b^2$ uchhadga bo‘linadi</strong>. Misol: $1 + 2i$ ildizli $x^3 - 3x^2 + 7x - 5$ polinom $(x - 1)^2 + 4 = x^2 - 2x + 5$ ga bo‘linadi, bo‘linma $x - 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.3-teoremaning isboti">Shartga ko‘ra $f$ polinom $\mathscr{R}$ ustida keltirilmagani uchun $q(x)$ polinomning darajasi nolga teng.</summary>
+      <div class="sent-body">
+        <p>Agar $\deg q \geqslant 1$ bo‘lganida edi, $f = q\cdot[(x - a)^2 + b^2]$ tenglik $f$ ni darajalari musbat bo‘lgan ikki polinom ko‘paytmasiga yoygan bo‘lar edi ($\deg[(x - a)^2 + b^2] = 2$) — $f$ keltiriladigan bo‘lar edi. Demak, $\deg q = 0$: $q$ — noldan farqli konstanta ($q \neq 0$, aks holda $f = 0$, vaholanki $\deg f &gt; 1$). Shu bilan birga $\deg f = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.3-teoremaning isboti">Demak, $f$ polinom $(x - a)^2 + b^2$ polinom bilan assotsiatsiyalangan. □</summary>
+      <div class="sent-body">
+        <p>Noldan farqli $q$ konstanta — $\mathscr{R}[x]$ ning teskarilanuvchi elementi — bilan $f = q\,[(x - a)^2 + b^2]$; assotsiatsiyalanganlik shuning o‘zi (<a data-lesson="7.66"></a>). Isbotlangan $b \neq 0$ bilan birga teoremaning xulosasini olamiz. $q$ soni — $f$ ning bosh koeffitsiyenti.</p>
+        <p>Butun isbotning sxemasi: kompleks ildiz bor (1.7-teorema) → u haqiqiy emas (keltirilmaslik) → $f$ shu ildizli haqiqiy uchhadga bo‘linadi (qoldiqli bo‘lish va o‘rniga qo‘yish) → bo‘linma — konstanta (keltirilmaslik).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.4-natija">2.4-NATIJA. <em>$\mathscr{R}[x]$ halqada faqat birinchi darajali polinomlar va $(x - a)^2 + b^2$ ko‘rinishidagi polinomlar bilan assotsiatsiyalangan ikkinchi darajali polinomlar keltirilmaydi, bunda $a$, $b$ — istalgan haqiqiy sonlar va $b \neq 0$.</em></summary>
+      <div class="sent-body">
+        <p>$\mathbf{R}$ ustida keltirilmaydigan polinomlarning to‘liq ro‘yxati. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Faqat» — 2.3-teorema: darajasi $&gt; 1$ bo‘lgan keltirilmaydigan polinom $(x - a)^2 + b^2$, $b \neq 0$ bilan assotsiatsiyalangan; 0-darajali keltirilmaydigan polinomlar yo‘q (konstantalar — teskarilanuvchi yoki nol).</li>
+          <li>Aksincha, sanab o‘tilganlarning hammasi haqiqatan ham keltirilmaydi (kitob buni isbotlamaydi, lekin bu oson): birinchi darajali polinomni darajalari musbat bo‘lgan ikki polinom ko‘paytmasiga yoyib bo‘lmaydi — darajalar yig‘indisi kamida 2 bo‘lar edi; $b \neq 0$ bo‘lgan $p\,[(x - a)^2 + b^2]$ ning esa haqiqiy ildizlari yo‘q (uning ildizlari $a \pm bi$), shuning uchun u hech qanday chiziqli ko‘paytuvchiga bo‘linmaydi — ikkinchi darajali polinomning yoyilmasida esa albatta chiziqli ko‘paytuvchi bo‘ladi.</li>
+          <li>Amaliy alomat: $px^2 + qx + r$ kvadrat uchhad $\mathbf{R}$ ustida keltirilmaydi $\iff$ $q^2 - 4pr &lt; 0$.</li>
+        </ul>
+        <div class="env example" data-name="2.4-natija">
+          <p><b>(a) Sonlarda.</b> Keltirilmaydi: $3x - 7$; $x^2 + 1$ ($a = 0$, $b = 1$); $x^2 + x + 1 = (x + \frac{1}{2})^2 + (\frac{\sqrt{3}}{2})^2$. Keltiriladi: $x^2 - 1 = (x - 1)(x + 1)$; $x^4 + 1 = (x^2 - \sqrt{2}x + 1)(x^2 + \sqrt{2}x + 1)$ — garchi $x^4 + 1$ ning haqiqiy ildizlari bo‘lmasa ham!</p>
+          <p><b>(b) Hayotdan.</b> Haqiqiy ko‘phadlarning «atomlari» faqat ikki xil bo‘ladi: «to‘g‘ri chiziqlar» (chiziqli) va «o‘qqa tegmaydigan parabolalar». Istalgan ko‘phad ulardan yig‘iladi, xuddi molekula ikki element atomlaridan yig‘ilgani kabi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor_list(f, extension=...)</code> yoki sonli usulda: ildizlarni <code>numpy.roots</code> bilan topish, haqiqiylari $x - c$ ko‘paytuvchilarni, $a \pm bi$ qo‘shma juftliklar esa $x^2 - 2ax + (a^2 + b^2)$ ko‘paytuvchilarni beradi. <code>scipy.signal</code> da filtr uzatish funksiyasining haqiqiy shakli («ikkinchi tartibli seksiyalar», SOS) shunday quriladi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>«Haqiqiy ildizlari yo‘q $\Rightarrow$ keltirilmaydi» 2- va 3-darajalar uchun (istalgan maydon ustida) to‘g‘ri, lekin 4-daraja va undan katta juft darajalar uchun emas: $x^4 + 1$ va $x^4 + 4$ ning $\mathbf{R}$ da ildizlari yo‘q, lekin ular keltiriladi. $\mathbf{Q}$ ustida 2.4-natijadagi ro‘yxat noto‘g‘ri: $x^3 - 2$ (umuman, istalgan $n \geqslant 1$ uchun $x^n - 2$) Eyzenshteyn alomatiga ko‘ra (<a data-lesson="7.70"></a>) $\mathbf{Q}$ ustida keltirilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514">2.4-natija va 14.2.11-teoremadan quyidagi teorema kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi e’lon: keyingi 2.5-teorema — bu yoyilma haqidagi umumiy teorema (14.2.11-teorema, <a data-lesson="7.69"></a>: maydon ustidagi, darajasi musbat bo‘lgan istalgan polinom yagona usulda maydon elementi va <em>normalangan</em> keltirilmaydigan polinomlar ko‘paytmasi ko‘rinishida ifodalanadi), unga $\mathbf{R}$ ustida keltirilmaydigan polinomlarning 2.4-natijadagi ro‘yxati qo‘yilgan.</p>
+        <p>Aynan qanday: $\mathbf{R}$ ustidagi normalangan (bosh koeffitsiyenti 1 bo‘lgan) keltirilmaydigan polinom — yo $x - c$, yo $(x - a)^2 + b^2$ bilan assotsiatsiyalangan va normalangan, demak, unga teng polinom (assotsiatsiyalangan ikki normalangan polinom ustma-ust tushadi: konstanta-ko‘paytuvchi 1 ga teng bo‘lishi shart). Kitobda 2.5-teoremaning alohida isboti yo‘q — shu jumla uning o‘rnini bosadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.5-teorema">2.5-TEOREMA. <em>$\mathscr{R}[x]$ halqadan olingan, darajasi musbat bo‘lgan istalgan $f$ polinomni yagona usulda haqiqiy son va $\mathscr{R}$ ustida keltirilmaydigan, darajasi ikkidan yuqori bo‘lmagan polinomlar ko‘paytmasi ko‘rinishida ifodalash mumkin:</em> $$f = d\prod_k [(x - a_k)^2 + b_k^2] \prod_s (x - c_s),\quad \text{bunda}\quad b_k \neq 0.$$</summary>
+      <div class="sent-body">
+        <p>Haqiqiy polinomning $\mathbf{R}$ ustida ko‘paytuvchilarga yoyilmasi. <strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$d$ — haqiqiy son; bosh koeffitsiyentlarni solishtirsak, $d$ — $f$ ning bosh koeffitsiyenti.</li>
+          <li>$\prod_k [(x - a_k)^2 + b_k^2]$ — keltirilmaydigan kvadratik ko‘paytuvchilar ko‘paytmasi; har biri mavhum ildizlarning $a_k \pm b_ki$ juftligiga mos keladi. Ko‘paytuvchilar takrorlanishi mumkin (karrali juftliklar).</li>
+          <li>$\prod_s (x - c_s)$ — chiziqli ko‘paytuvchilar ko‘paytmasi; $c_s$ — $f$ ning haqiqiy ildizlari (karralilikka qarab takrorlangan holda).</li>
+          <li>Ko‘paytmalardan biri bo‘sh (1 ga teng) bo‘lishi mumkin: $x^2 + 1$ da chiziqli ko‘paytuvchilar, $x^3 - x$ da kvadratik ko‘paytuvchilar yo‘q.</li>
+          <li>«Yagona usulda» — ko‘paytuvchilar tartibi aniqligida: $d$ soni, $(a_k, b_k)$ juftliklar majmuasi ($b_k &gt; 0$ bo‘lganda, chunki $b_k^2 = (-b_k)^2$) va $c_s$ lar majmuasi bir qiymatli aniqlangan.</li>
+          <li>Darajalar: $\deg f = 2K + S$, bunda $K$ — kvadratik, $S$ — chiziqli ko‘paytuvchilar soni. 2.6–2.8-natijalar shundan chiqadi.</li>
+        </ul>
+        <div class="env example" data-name="2.5-teorema">
+          <p><b>(a) Sonlarda.</b> $2x^3 - 2 = 2(x - 1)\bigl[(x + \tfrac{1}{2})^2 + (\tfrac{\sqrt{3}}{2})^2\bigr]$: $d = 2$, $c_1 = 1$, $a_1 = -\frac{1}{2}$, $b_1 = \frac{\sqrt{3}}{2}$. Yana: $x^5 - 2x^4 + 2x^3 - 4x^2 + x - 2 = (x - 2)\,[(x - 0)^2 + 1^2]^2$ — kvadratik ko‘paytuvchi takrorlanadi.</p>
+          <p><b>(b) Hayotdan.</b> Butun son yagona usulda tub sonlar ko‘paytmasiga yoyilgani kabi (arifmetikaning asosiy teoremasi), haqiqiy ko‘phad ham ikki turdagi «tub» ko‘paytuvchilar ko‘paytmasiga yoyiladi.</p>
+          <p><b>(c) Dasturlash va ML da.</b> Yuqori tartibli filtr (rekurrent model) <code>scipy.signal</code> da ikkinchi tartibli seksiyalar kaskadi bilan amalga oshiriladi (<code>tf2sos</code>): har bir seksiya — bitta $(x - a_k)^2 + b_k^2$ ko‘paytuvchi yoki chiziqli ko‘paytuvchilar jufti. Bu — aynan 2.5-teorema va shunda filtr yuqori darajali bitta polinom bilan qurilgandagiga qaraganda sonli jihatdan turg‘unroq bo‘ladi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Yagonalikdagi «tartib aniqligida» degan izohsiz bo‘lmaydi: $(x - 1)(x^2 + 1) = (x^2 + 1)(x - 1)$ — bitta yoyilmaning turli yozuvlari. $(x - a_k)^2 + b_k^2$ ko‘rinish (normalanganlik) talab qilinmasa, yagonalik butunlay yo‘qoladi: $x^2 + 1 = 2\cdot\bigl[\tfrac{1}{2}(x^2 + 1)\bigr]$. $\mathbf{Q}$ ustida esa darajasi $\leqslant 2$ bo‘lgan ko‘paytuvchilarga yoyilma umuman mavjud bo‘lmasligi mumkin: $x^3 - 2$ polinom $\mathbf{Q}$ ustida keltirilmaydi.</p>
+        </div>
+        <div class="env note" data-label="Izoh">
+          <p>Kitob «yagona usulda» iborasini 14.2.11-teoremadagi kabi tushunadi: ko‘paytuvchilar tartibi aniqligida, bunda ko‘paytuvchilarning o‘zi normalangan (bosh koeffitsiyenti 1) — ular aynan shuning uchun $(x - a_k)^2 + b_k^2$ va $x - c_s$ ko‘rinishida yozilgan, butun son ko‘paytuvchisi esa $d$ ga yig‘ilgan.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi kursiv">
+          <p>Alohida satrdagi formulada «bunda» («gde») so‘zi to‘g‘ri shriftda, teoremaning ikki nuqtagacha bo‘lgan so‘z bilan berilgan bayoni — kursiv bilan terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.6-natija">2.6-NATIJA. <em>Haqiqiy koeffitsiyentli istalgan polinom juft sondagi mavhum ildizlarga ega.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Mavhum ildizlar» — $\mathbf{C} \setminus \mathbf{R}$ dagi ildizlar, karraliligi bilan sanalganda. Isbot (kitobda yo‘q): 2.5-teorema yoyilmasida mavhum ildizlarni faqat kvadratik ko‘paytuvchilar beradi, har biri — roppa-rosa ikkita $a_k \pm b_ki$ ildizni ($b_k \neq 0$); chiziqli ko‘paytuvchilar haqiqiy ildizlarni beradi. Jami mavhum ildizlar $2K$ ta — juft son (0 ham bo‘lishi mumkin). 2.5-teoremasiz ham bo‘ladi: 2.2-teoremaga (va karralilik haqidagi izohga) ko‘ra mavhum ildizlar $\alpha \neq \overline{\alpha}$ juftliklarga bo‘linadi.</p>
+        <div class="env example" data-name="2.6-natija">
+          <p><b>(a) Sonlarda.</b> $x^3 - 3x^2 + 7x - 5$: mavhum ildizlar ikkita ($1 \pm 2i$). $x^4 + 4$: to‘rtta ($\pm 1 \pm i$). $x^3 - x$: nolta. $(x^2 + 1)^2(x - 2)$: karraliligi bilan to‘rtta ($i$, $i$, $-i$, $-i$), turlilari ikkita — bu ham juft.</p>
+          <p><b>(b) Hayotdan.</b> Ko‘zgu simmetriyali tasvir (suvda aks etgan qor uchquni): simmetriya o‘qidan tashqaridagi nuqtalar har doim juft-juft keladi, ularning soni juft; faqat o‘qning o‘zidagi nuqtalar soni toq bo‘lishi mumkin.</p>
+          <p><b>(c) Dasturlash va ML da.</b> Haqiqiy matritsaning haqiqiy bo‘lmagan kompleks xos qiymatlari soni juft; $3 \times 3$ matritsada ular 0 yoki 2 ta. NumPy da tekshirish: <code>numpy.linalg.eigvals(A)</code> qiymatlari orasida mavhum qismi moduli bo‘yicha $10^{-12}$ dan katta bo‘lganlari har doim juft sonda (xatolikni hisobga olganda).</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Kompleks koeffitsiyentli polinom uchun — noto‘g‘ri: $x - i$ ning mavhum ildizi bitta, $x^2 - (1 + 2i)x + 2i = (x - 1)(x - 2i)$ niki ham bitta.</p>
+        </div>
+        <div class="env note" data-label="Izoh">
+          <p>«Istalgan» so‘zi izoh talab qiladi: nol polinom har bir nuqtada nolga aylanadi va ildizlari soni aniqlanmagan; natija noldan farqli polinomlar haqida gapiradi (noldan farqli konstantaning mavhum ildizlari 0 ta). Ildizlar karralilikni hisobga olib sanaladi; darvoqe, bu yerda <em>turli</em> mavhum ildizlar soni ham juft.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.7-natija">2.7-NATIJA. <em>Haqiqiy koeffitsiyentli toq darajali polinom kamida bitta haqiqiy ildizga ega.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $n$ daraja toq, koeffitsiyentlar haqiqiy. Isbot: 2.5-teorema yoyilmasida $n = 2K + S$; $n$ toq bo‘lganda chiziqli ko‘paytuvchilar soni $S$ toq, demak, $S \geqslant 1$ va $c_1$ — haqiqiy ildiz. Boshqacha, 2.6-natija orqali: jami ildizlar (karraliligi bilan) $n$ ta — toq, mavhumlari juft sonda, demak, haqiqiylari toq sonda va kamida bitta.</p>
+        <p>Boshqa, «analitik» isbot: $n$ toq va bosh koeffitsiyent $&gt; 0$ bo‘lganda, $x \to -\infty$ da $f(x) \to -\infty$ va $x \to +\infty$ da $f(x) \to +\infty$; ishorasini o‘zgartiradigan uzluksiz funksiya nolga aylanadi (oraliq qiymat haqidagi teorema). Kitob algebra va algebraning asosiy teoremasi bilan kifoyalanadi.</p>
+        <div class="env example" data-name="2.7-natija">
+          <p><b>(a) Sonlarda.</b> $x^3 + x + 2$: ildizi $-1$. $x^5 - x - 1$: ildizlari radikallarda ifodalanmaydi, lekin haqiqiy ildizi bor — $\approx 1{,}1673$ (<code>numpy.roots</code>), qolgan to‘rttasi mavhum: $\approx 0{,}1812 \pm 1{,}0840i$ va $\approx -0{,}7649 \pm 0{,}3525i$.</p>
+          <p><b>(b) Hayotdan.</b> Uch o‘lchamli fazoning koordinatalar boshi atrofidagi istalgan burilishining o‘qi bor: $3 \times 3$ burish matritsasi haqiqiy, uning 3-darajali xarakteristik polinomi haqiqiy ildizga — 1 xos qiymatga — ega, xos vektor esa o‘qning o‘zidir. Masalan, o‘qlarning $x \to y \to z \to x$ siklik almashinuvi — $x = y = z$ to‘g‘ri chiziq atrofida $120^\circ$ ga burilish; xos qiymatlari $1$, $-\frac{1}{2} \pm \frac{\sqrt{3}}{2}i$.</p>
+          <p><b>(c) Dasturlash va ML da.</b> Toq tartibli haqiqiy matritsaning har doim haqiqiy xos qiymati va haqiqiy xos vektori bor. Ildiz topish usullari (biseksiya, <code>scipy.optimize.brentq</code>) toq darajali polinom uchun ishora almashadigan kesmani har doim topadi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Juft daraja uchun noto‘g‘ri: $x^2 + 1$, $x^4 + 4$ ning haqiqiy ildizlari yo‘q. Kompleks koeffitsiyentlar uchun ham: $x - i$ (darajasi 1) ning yagona ildizi $i$; $x^3 - i$ ning ildizlari $-i$, $\pm\frac{\sqrt{3}}{2} + \frac{1}{2}i$ — birortasi ham haqiqiy emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.8-natija">2.8-NATIJA. <em>$f$ — $\mathscr{R}[x]$ dan olingan $n$-darajali polinom bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: haqiqiy koeffitsiyentli, darajasi $n \geqslant 0$ bo‘lgan noldan farqli polinom. $n$ soni karralilikni hisobga olganda $\mathbf{C}$ dagi barcha ildizlar soniga teng (chiziqli ko‘paytuvchilarga yoyish, <a data-lesson="7.75"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2.8-natija"><em>$f$ polinom haqiqiy ildizlari sonining juft-toqligi $n$ sonining juft-toqligi bilan bir xil.</em></summary>
+      <div class="sent-body">
+        <p>2.7-natijaning umumlashmasi. Isbot: $n = S + 2K$ (haqiqiy ildizlar plyus mavhumlari, karraliligi bilan), demak, $S \equiv n \pmod 2$. <strong>Mayda detallarigacha:</strong> «juft-toqligi bir xil» — ikkalasi ham juft yoki ikkalasi ham toq; haqiqiy ildizlar soni $S$ ushbu $n$ dan $0, 2, 4, \ldots$ taga kam bo‘lishi mumkin, lekin toq songa kam bo‘la olmaydi.</p>
+        <div class="env example" data-name="2.8-natija">
+          <p><b>(a) Sonlarda.</b> $n = 4$: $x^4 - 1$ — ikkita haqiqiy ildiz ($\pm 1$); $x^4 + 4$ — nolta; $x^4 - 5x^2 + 4 = (x^2 - 1)(x^2 - 4)$ — to‘rtta. Uchta yoki bitta bo‘lishi mumkin emas. $n = 3$: $x^3 - x$ — uchta, $x^3 + x + 2$ — bitta.</p>
+          <p><b>(b) Hayotdan.</b> Parabola (2-darajali funksiya grafigi) o‘qni 0 yoki 2 marta kesadi (urinish ikki marta sanaladi); kub parabola — 1 yoki 3 marta. Kesishishlar soni juftlab «o‘zgaradi»: grafik yuqoriga siljitilganda ikki kesishish nuqtasi qo‘shilib, birga yo‘qoladi.</p>
+          <p><b>(c) Dasturlash va ML da.</b> Ildizlarni sonli izlashda bu — mantiqiy tekshiruv: agar 6-darajali haqiqiy polinom uchun dastur 3 ta haqiqiy ildiz topgan bo‘lsa, bitta ildiz yo‘qotilgan (yoki karrali ildiz yaxlitlashlar sababli bo‘linib ketgan).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Bu yerda ildizlarni albatta <em>karralilikni hisobga olib</em> sanash kerak — natija bayonida bu shart tushib qolgan (1.10-natijada kitob uni aytib o‘tadi: «agar har bir ildiz karraliligi qancha bo‘lsa, shuncha marta hisoblansa»). Har xil ildizlar sanalsa, tasdiq noto‘g‘ri: $x^4 + x^2 = x^2(x^2 + 1)$, $n = 4$, har xil haqiqiy ildiz esa bitta ($0$); karraliligi bilan ular ikkita — juft-toqligi $n$ niki bilan bir xil. $x^2$ da ham shunday: har xil ildiz bitta, karraliligi bilan ikkita.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Kompleks koeffitsiyentlar uchun noto‘g‘ri: $x^2 - (1 + 2i)x + 2i = (x - 1)(x - 2i)$ — darajasi 2, haqiqiy ildizi bitta.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="realfactor" data-config='{"fig": 2, "poly": 0}'>
+      <p class="figcaption">2-rasm. Mashqlar va natijalardagi polinomlarning $\mathbf{R}$ ustida keltirilmaydigan ko‘paytuvchilarga yoyilmasi. O‘tkazgich polinomni tanlaydi: «2 (a)»–«2 (d)», «3» va «1» — 2-, 3- va 1-mashqlarning polinomlari, $x^5 - x - 1$ — 2.7-natijaga misol, $x^4 + x^2$ — karrali ildizli misol («×2» belgisi). Yuqoridagi grafik — haqiqiy o‘qdagi $y = f(x)$: haqiqiy ildizlar ko‘k nuqtalar bilan belgilangan, ularga $x - c_s$ ko‘paytuvchilar mos keladi. Pastki panel — kompleks tekislikdagi barcha ildizlar: haqiqiylari (ko‘k) o‘qda, mavhumlari (to‘q sariq) — juft-juft, o‘qqa nisbatan simmetrik, juftlik punktir bilan tutashtirilgan va $(x - a_k)^2 + b_k^2$ ko‘paytuvchini beradi. Tablo $n$ darajani, karralilikni hisobga olgan haqiqiy va mavhum ildizlar sonini ko‘rsatadi: mavhumlari har doim juft sonda, haqiqiylari sonining juft-toqligi esa $n$ niki bilan bir xil (2.6–2.8-natijalar).</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="1-mashq"><strong>1.</strong> Ildizlari $i - 1$, $\pi$, $-1 + i\sqrt{3}$ bo‘lgan, haqiqiy koeffitsiyentli eng kichik darajali polinomni toping.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> 2.2-teoremaga ko‘ra mavhum $i - 1 = -1 + i$ ildiz bilan birga $-1 - i$ ham, $-1 + i\sqrt{3}$ bilan birga $-1 - i\sqrt{3}$ ham ildiz bo‘lishi shart. Juftliklar haqiqiy kvadratik ko‘paytuvchilarni beradi (2.3-teorema isbotidagi kabi):</p>
+        <div class="eq nonum plain">$$(x - (-1 + i))(x - (-1 - i)) = (x + 1)^2 + 1 = x^2 + 2x + 2,$$</div>
+        <div class="eq nonum plain">$$(x - (-1 + i\sqrt{3}))(x - (-1 - i\sqrt{3})) = (x + 1)^2 + 3 = x^2 + 2x + 4.$$</div>
+        <p>Haqiqiy $\pi$ ildiz $x - \pi$ ko‘paytuvchini beradi. Javob:</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$f = (x - \pi)(x^2 + 2x + 2)(x^2 + 2x + 4) = x^5 + (4 - \pi)x^4 + (10 - 4\pi)x^3 + (12 - 10\pi)x^2 + (8 - 12\pi)x - 8\pi.$$</div></div>
+        <p><b>Daraja nega eng kichik.</b> $g \in \mathscr{R}[x]$, $g \neq 0$ shu uch ildizga ega bo‘lsin. 2.3-teoremaga (uning isbotiga) ko‘ra $g$ polinom $x^2 + 2x + 2$ ga va $x^2 + 2x + 4$ ga, 14.1.11-teoremaga ko‘ra esa $x - \pi$ ga bo‘linadi. $\mathbf{R}$ ustida keltirilmaydigan bu uch ko‘paytuvchi juft-jufti bilan assotsiatsiyalangan emas, shuning uchun (yoyilmaning yagonaligi, 14.2.11-teorema) $g$ ularning ko‘paytmasi $f$ ga bo‘linadi va $\deg g \geqslant 5$. Eng kichik darajali polinom noldan farqli ko‘paytuvchi aniqligida yagona: $\lambda f$, $\lambda \in \mathbf{R}$, $\lambda \neq 0$; normalangani — $f$.</p>
+        <p><b>Tekshirish</b> ($(x - (-1 + i))(x - (-1 - i))(x - \pi)(x - (-1 + i\sqrt{3}))(x - (-1 - i\sqrt{3}))$ ko‘paytmaning <code>sympy.expand</code> bilan yoyilishi): o‘sha polinom; $(x^2 + 2x + 2)(x^2 + 2x + 4) = x^4 + 4x^3 + 10x^2 + 12x + 8$.</p>
+        <div class="env note" data-label="Tuzoq">
+          <p>$(x - (i - 1))(x - \pi)(x - (-1 + i\sqrt{3}))$ javobi — 3-darajali, lekin uning koeffitsiyentlari haqiqiy emas. $\pi$ esa — haqiqiy son, uning jufti yo‘q; shuning uchun daraja 6 emas, 5.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2-mashq"><strong>2.</strong> Quyidagi polinomlarni haqiqiy sonlar maydoni ustida keltirilmaydigan ko‘paytuvchilarga yoying:</summary>
+      <div class="sent-body">
+        <p>(a)–(d) bandlar uchun umumiy reja: 2.4-natijaga ko‘ra $\mathbf{R}$ ustida keltirilmaydiganlar — chiziqli ko‘paytuvchilar va diskriminanti manfiy kvadrat uchhadlar; yoyishni barcha ko‘paytuvchilar shunday bo‘lguncha davom ettiramiz (2.5-teorema). Usullar: ratsional ildiz (ozod had bo‘luvchilarini sanab chiqish), «$A^2 - B^2$» to‘la kvadratini ajratish, qaytma polinom uchun $t = x + \frac{1}{x}$ almashtirish. Barcha javoblar <code>sympy.factor(f, extension=...)</code> bilan va ko‘paytirib tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2-mashq (a)">(a) $x^3 + x + 2$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Ozod hadning $\pm 1$, $\pm 2$ bo‘luvchilarini sinaymiz: $f(-1) = -1 - 1 + 2 = 0$. $x + 1$ ga bo‘lamiz (Gorner sxemasi, <a data-lesson="7.71"></a>): $x^3 + x + 2 = (x + 1)(x^2 - x + 2)$. Uchhadning diskriminanti $1 - 8 = -7 &lt; 0$ — keltirilmaydi; $x^2 - x + 2 = (x - \frac{1}{2})^2 + (\frac{\sqrt{7}}{2})^2$.</p>
+        <p><b>Javob:</b> $x^3 + x + 2 = (x + 1)(x^2 - x + 2)$. Ildizlar: $-1$ va $\frac{1}{2} \pm \frac{\sqrt{7}}{2}i$ — 3-daraja toq, haqiqiy ildiz bor (2.7-natija).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2-mashq (b)">(b) $x^4 + 2x^2 + 4$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Haqiqiy ildizlar yo‘q ($x^4 + 2x^2 + 4 \geqslant 4$), lekin bu polinom keltirilmaydi degani emas. To‘la kvadratgacha to‘ldiramiz: $x^4 + 2x^2 + 4 = (x^2 + 2)^2 - 2x^2 = (x^2 + 2)^2 - (\sqrt{2}x)^2$. Kvadratlar ayirmasi:</p>
+        <div class="eq nonum plain">$$x^4 + 2x^2 + 4 = (x^2 - \sqrt{2}x + 2)(x^2 + \sqrt{2}x + 2).$$</div>
+        <p>Ikkala uchhadning diskriminanti $2 - 8 = -6 &lt; 0$ — keltirilmaydi. Ildizlar $\pm\frac{\sqrt{2}}{2} \pm \frac{\sqrt{6}}{2}i$: ikki qo‘shma juftlik, haqiqiy ildizlar 0 ta — juft, $n = 4$ kabi.</p>
+        <p><b>Javob:</b> $(x^2 - \sqrt{2}x + 2)(x^2 + \sqrt{2}x + 2)$. $\mathbf{Q}$ ustida polinom keltirilmaydi (<code>sympy.factor</code> kengaytmasiz uni yoymaydi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2-mashq (c)">(c) $x^5 - 1$;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $x^5 - 1 = (x - 1)(x^4 + x^3 + x^2 + x + 1)$. Ikkinchi ko‘paytuvchi — qaytma; $x^2$ ga bo‘lamiz va $t = x + \frac{1}{x}$ deb olamiz: $x^2 + x + 1 + \frac{1}{x} + \frac{1}{x^2} = t^2 + t - 1$. Ildizlar $t_{1,2} = \frac{-1 \pm \sqrt{5}}{2}$, shuning uchun</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$x^4 + x^3 + x^2 + x + 1 = (x^2 - t_1x + 1)(x^2 - t_2x + 1) = \Bigl(x^2 + \tfrac{1 - \sqrt{5}}{2}x + 1\Bigr)\Bigl(x^2 + \tfrac{1 + \sqrt{5}}{2}x + 1\Bigr).$$</div></div>
+        <p>$|t_1| \approx 0{,}618$ va $|t_2| \approx 1{,}618$ 2 dan kichik bo‘lgani uchun diskriminantlar $t_{1,2}^2 - 4 &lt; 0$: ikkala uchhad ham keltirilmaydi. Boshqacha: $x^5 = 1$ ning ildizlari — $e^{2\pi ik/5}$ (<a data-lesson="7.25"></a>), $k = 1, 4$ va $k = 2, 3$ juftliklar $x^2 - 2\cos 72^\circ\,x + 1$ va $x^2 - 2\cos 144^\circ\,x + 1$ ni beradi, bunda $2\cos 72^\circ = \frac{\sqrt{5} - 1}{2}$.</p>
+        <p><b>Javob:</b> $x^5 - 1 = (x - 1)\Bigl(x^2 + \frac{1 - \sqrt{5}}{2}x + 1\Bigr)\Bigl(x^2 + \frac{1 + \sqrt{5}}{2}x + 1\Bigr)$. <code>sympy.factor(x**5 - 1, extension=sqrt(5))</code> va <code>numpy.roots</code> bilan tekshirilgan: ildizlar $1$, $0{,}309 \pm 0{,}951i$, $-0{,}809 \pm 0{,}588i$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>514-betda $x^5$ dagi $5$ ko‘rsatkich ostida ortiqcha, tagiga chizilganga o‘xshash chiziq bor (bo‘yoq dog‘i). Iqtibosda — $x^5$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="2-mashq (d)">(d) $x^4 - x^2 + 1$.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Yana kvadratgacha to‘ldiramiz: $x^4 - x^2 + 1 = (x^2 + 1)^2 - 3x^2 = (x^2 + 1)^2 - (\sqrt{3}x)^2$, bundan</p>
+        <div class="eq nonum plain">$$x^4 - x^2 + 1 = (x^2 - \sqrt{3}x + 1)(x^2 + \sqrt{3}x + 1).$$</div>
+        <p>Diskriminantlar $3 - 4 = -1 &lt; 0$ — keltirilmaydi. Ildizlar $\pm\frac{\sqrt{3}}{2} \pm \frac{1}{2}i$ — birning 12-darajali boshlang‘ich ildizlari ($x^4 - x^2 + 1$ polinom $x^6 + 1$ ni bo‘ladi).</p>
+        <p><b>Javob:</b> $(x^2 - \sqrt{3}x + 1)(x^2 + \sqrt{3}x + 1)$. Tuzoq: «$(x^2 - 1)^2 + x^2$» to‘ldirishi $\mathbf{R}$ ustida bu yo‘l bilan yoyilmaydigan kvadratlar yig‘indisini beradi — ayirmali variant kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="3-mashq"><strong>3.</strong> $x^4 + 4$ polinomni keltirilmaydigan ko‘paytuvchilarga yoying:</summary>
+      <div class="sent-body">
+        <p>Kalit — Sofi Jermen ayniyati: $x^4 + 4 = (x^2 + 2)^2 - 4x^2 = (x^2 - 2x + 2)(x^2 + 2x + 2)$. Ildizlar: $x^4 = -4$, $x = \pm 1 \pm i$ (tekshirish: $(1 + i)^2 = 2i$, $(2i)^2 = -4$). Bitta polinomning o‘zi maydonga qarab turlicha yoyiladi — (a)–(c) bandlar aynan shuni ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="3-mashq (a)">(a) $\mathscr{C}$ maydon ustida;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $\mathbf{C}$ ustida faqat chiziqli polinomlar keltirilmaydi (algebraning asosiy teoremasi, <a data-lesson="7.75"></a>), shuning uchun ildizlar bo‘yicha yoyamiz:</p>
+        <div class="table-wrap"><div class="eq nonum plain">$$x^4 + 4 = (x - 1 - i)(x - 1 + i)(x + 1 - i)(x + 1 + i).$$</div></div>
+        <p>Tekshirish: $(x - 1 - i)(x - 1 + i) = (x - 1)^2 + 1 = x^2 - 2x + 2$, $(x + 1 - i)(x + 1 + i) = x^2 + 2x + 2$, ko‘paytma $x^4 + 4$ (<code>sympy.factor(x**4 + 4, extension=I)</code>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="3-mashq (b)">(b) $\mathscr{R}$ maydon ustida;</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Qo‘shma juftliklarni birlashtiramiz: $x^4 + 4 = (x^2 - 2x + 2)(x^2 + 2x + 2) = [(x - 1)^2 + 1^2]\,[(x + 1)^2 + 1^2]$ — $d = 1$, $a_1 = 1$, $a_2 = -1$, $b_1 = b_2 = 1$ bo‘lgan aynan 2.5-teorema ko‘rinishi. Diskriminantlar $4 - 8 = -4 &lt; 0$: ikkala ko‘paytuvchi ham keltirilmaydi (2.4-natija).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="514" data-role="3-mashq (c)">(c) $\mathscr{Q}$ maydon ustida.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> (b) dagi ko‘paytuvchilarning koeffitsiyentlari ratsional (hatto butun), shuning uchun o‘sha yoyilmaning o‘zi $\mathbf{Q}$ ustida ham yaraydi: $x^4 + 4 = (x^2 - 2x + 2)(x^2 + 2x + 2)$. Har bir ko‘paytuvchi $\mathbf{Q}$ ustida keltirilmaydi: u ikkinchi darajali va $\mathbf{Q}$ ustidagi yoyilma ratsional ildiz bergan bo‘lar edi, uning esa hatto haqiqiy ildizlari ham yo‘q. Bu qiziq hol: $x^4 + 4$ ning ratsional ildizlari bo‘lmasa ham, u $\mathbf{Q}$ ustida <em>keltiriladi</em>, — $x^4 + 2$ dan farqli o‘laroq: u $\mathbf{Q}$ ustida keltirilmaydi ($p = 2$ bilan Eyzenshteyn alomati), garchi $\mathbf{R}$ ustida yoyilsa ham: $(x^2 - \sqrt[4]{8}\,x + \sqrt{2})(x^2 + \sqrt[4]{8}\,x + \sqrt{2})$.</p>
+        <div class="env note" data-label="Belgilashlar">
+          <p>(a)–(c) bandlardagi qo‘lyozma shaklidagi $\mathscr{C}$, $\mathscr{R}$ va $\mathscr{Q}$ — algebra sifatidagi maydonlarning nomlari; ularning asosiy to‘plamlari — $\mathbf{C}$, $\mathbf{R}$, $\mathbf{Q}$. Skanda qo‘lyozma shaklidagi $\mathscr{Q}$ qo‘shni harflardan to‘qroq ko‘rinadi, lekin bu yarim qalin shrift emas, harfning o‘z shakli: xuddi shunday oddiy $\mathscr{Q}$ 479-betdagi mashqlarda ham turibdi (<a data-lesson="7.70"></a>), ularning balandligi va chiziq qalinligi bir xil.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Haqiqiy ildizlari yo‘q — demak, keltirilmaydi»">
+    <p>2- va 3-darajalar uchun to‘g‘ri, lekin 4 va undan yuqori juft darajalar uchun emas. $x^4 + 4$, $x^4 + 2x^2 + 4$, $x^4 - x^2 + 1$ polinomlarning haqiqiy ildizlari yo‘q, lekin ular $\mathbf{R}$ ustida ikki kvadratik ko‘paytuvchiga yoyiladi. $\mathbf{R}$ ustida faqat 1- va 2-darajali polinomlargina keltirilmaydigan bo‘lishi mumkin (2.4-natija).</p>
+  </div>
+  <div class="env warn" data-label="Qo‘shma juftlik — faqat koeffitsiyentlar haqiqiy bo‘lganda">
+    <p>$x - i$ ning $i$ ildizi bor, $-i$ esa ildiz emas. 2.2-teorema va 2.6–2.8-natijalar $f \in \mathscr{R}[x]$ bo‘lishini talab qiladi.</p>
+  </div>
+  <div class="env warn" data-label="Mavhum ≠ sof mavhum">
+    <p>Mavhum son — $a$ istalgan, $b \neq 0$ bo‘lgan $a + bi$: $1 + 2i$ mavhum. Sof mavhum — $a = 0$ bo‘lgan xususiy hol.</p>
+  </div>
+  <div class="env warn" data-label="Ildizlar karraliligi bilan sanaladi">
+    <p>2.6–2.8-natijalarda ildizlar soni — karralilikni hisobga olib: $x^4 + x^2 = x^2(x^2 + 1)$ ning har xil haqiqiy ildizi bitta, karraliligi bilan esa — ikkita, juft-toqligi $n = 4$ niki bilan bir xil.</p>
+  </div>
+  <div class="env warn" data-label="Assotsiatsiyalangan — teng degani emas">
+    <p>$2x^2 - 4x + 10$ polinom $(x - 1)^2 + 4$ ga teng emas, u bilan assotsiatsiyalangan: $2$ ko‘paytuvchi bilan farq qiladi. 2.5-teoremada barcha son ko‘paytuvchilari $d$ ga yig‘ilgan, keltirilmaydigan ko‘paytuvchilar esa normalangan.</p>
+  </div>
+  <div class="env warn" data-label="1-mashqda daraja 3 ham, 6 ham emas, 5">
+    <p>Mavhum ildizlarga qo‘shma juftlari kerak, haqiqiy $\pi$ ga esa — yo‘q: $(x - \pi)(x^2 + 2x + 2)(x^2 + 2x + 4)$.</p>
+  </div>
+  <div class="env warn" data-label="Q ustida 2.3-teorema noto‘g‘ri">
+    <p>$x^3 - 2$ polinom $\mathbf{Q}$ ustida keltirilmaydi, darajasi esa 3. 2.3-teoremaning isboti kompleks ildiz haqidagi 1.7-teoremadan va $\mathbf{R} \subset \mathbf{C}$ joylashdan muhim tarzda foydalanadi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar, terishning o‘ziga xosliklari va izohlar">
+    <p>Bosma xato: $(x - a)^2 + b^2$ o‘rniga «$(x - a)^2 + b$» (<a href="#s16">№&nbsp;16</a>). Bosma nuqsoni: «$x^5 - 1$» dagi ko‘rsatkich ostidagi dog‘-chiziq (<a href="#s35">№&nbsp;35</a>). Terishning o‘ziga xosligi: «$f\overline{(a + bi)}$» dagi qavs ustidagi chiziqcha (<a href="#s9">№&nbsp;9</a>). Kitobdagi kursiv: «mavhum» termini to‘g‘ri shriftda (<a href="#s2">№&nbsp;2</a>); 2.1-lemmada to‘g‘ri shriftdagi «va» bog‘lovchisi (<a href="#s4">№&nbsp;4</a>); 2.3-teoremada kursiv «chto» va «i» (<a href="#s11">№&nbsp;11</a>); 2.5-teorema formulasida to‘g‘ri shriftdagi «bunda» (<a href="#s26">№&nbsp;26</a>). Kitobdagi noaniqlik: 2.8-natijada ildizlar karraliligi bilan sanalishi aytilmagan, busiz esa u noto‘g‘ri (<a href="#s30">№&nbsp;30</a>). Izohlar: 2.1-lemma isboti havola qiladigan 4.7.6-teoremada tushib qolgan chiziqcha (<a href="#s5">№&nbsp;5</a>); $b = 0$ holida $\deg g \geqslant 1$ aytib o‘tilmagan (<a href="#s14">№&nbsp;14</a>); 2.5-teoremadagi yagonalik — normalangan ko‘paytuvchilar tartibi aniqligida (<a href="#s26">№&nbsp;26</a>); 2.6-natijada nol polinom va ildizlarni karraliligi bilan sanash (<a href="#s27">№&nbsp;27</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>2.1-lemma</strong>: $f \in \mathscr{R}[x]$ va istalgan $\alpha \in \mathbf{C}$ uchun $f(\overline{\alpha}) = \overline{f(\alpha)}$ — haqiqiy koeffitsiyentli polinomda qo‘shma belgisini argumentga ko‘chirish mumkin (4.7.6-teorema).</li>
+      <li><strong>2.2-teorema</strong>: haqiqiy koeffitsiyentli polinomning mavhum ildizlari $a \pm bi$ qo‘shma juftliklar bo‘lib keladi (karraliligi bir xil); juftlik haqiqiy $(x - a)^2 + b^2 = x^2 - 2ax + a^2 + b^2$ ko‘paytuvchini beradi.</li>
+      <li><strong>2.3-teorema va 2.4-natija</strong>: $\mathbf{R}$ ustida faqat 1-darajali polinomlar va $(x - a)^2 + b^2$, $b \neq 0$ bilan assotsiatsiyalangan polinomlar (diskriminanti manfiy kvadrat uchhadlar) keltirilmaydi. Isbot: kompleks ildiz (1.7-teorema), $(x - a)^2 + b^2$ ga qoldiqli bo‘lish va $x = a + bi$ ni qo‘yish.</li>
+      <li><strong>2.5-teorema</strong>: $f = d\prod_k[(x - a_k)^2 + b_k^2]\prod_s(x - c_s)$, $b_k \neq 0$, yagona usulda (tartib aniqligida); $d$ — bosh koeffitsiyent, $n = 2K + S$.</li>
+      <li><strong>2.6–2.8-natijalar</strong> (ildizlar karraliligi bilan): mavhum ildizlar juft sonda; toq darajali polinomning haqiqiy ildizi bor; haqiqiy ildizlar sonining juft-toqligi $n$ niki bilan bir xil.</li>
+      <li>Mashqlarning javoblari: 1 — $(x - \pi)(x^2 + 2x + 2)(x^2 + 2x + 4)$; 2 (a) $(x + 1)(x^2 - x + 2)$, (b) $(x^2 - \sqrt{2}x + 2)(x^2 + \sqrt{2}x + 2)$, (c) $(x - 1)\bigl(x^2 + \frac{1 - \sqrt{5}}{2}x + 1\bigr)\bigl(x^2 + \frac{1 + \sqrt{5}}{2}x + 1\bigr)$, (d) $(x^2 - \sqrt{3}x + 1)(x^2 + \sqrt{3}x + 1)$; 3 — $\mathbf{C}$ ustida $(x - 1 - i)(x - 1 + i)(x + 1 - i)(x + 1 + i)$, $\mathbf{R}$ ustida va $\mathbf{Q}$ ustida $(x^2 - 2x + 2)(x^2 + 2x + 2)$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Sonlardan qaysi biri mavhum (Kulikov ma’nosida)?", "options": ["$0 \\cdot i$", "$3 + 2i$", "$-5$", "$\\sqrt{4}$"], "answer": 1, "explain": "Mavhum son — $b \\neq 0$ bo‘lgan $a + bi$; $3 + 2i$ da $b = 2$. Haqiqiy qism istalgancha bo‘lishi mumkin."},
+      {"q": "Haqiqiy koeffitsiyentli polinomning $2 - 3i$ ildizi bor. Yana qaysi son albatta ildiz bo‘ladi?", "options": ["$-2 + 3i$", "$2 + 3i$", "$-2 - 3i$", "$3 - 2i$"], "answer": 1, "explain": "2.2-teorema: $a + bi$ bilan birga qo‘shma $a - bi$ ham ildiz; $2 - 3i$ uchun bu — $2 + 3i$."},
+      {"q": "Qaysi polinom uchun $f(\\overline{\\alpha}) = \\overline{f(\\alpha)}$ (2.1-lemma) biror $\\alpha$ da noto‘g‘ri bo‘ladi?", "options": ["$x^2 + 1$", "$x^3 - \\pi x$", "$ix$", "$5$"], "answer": 2, "explain": "$ix$ ning koeffitsiyenti haqiqiy emas: $f(1) = i$, vaholanki $\\overline{f(1)} = -i$."},
+      {"q": "Qaysi polinom $\\mathbf{R}$ ustida keltirilmaydi?", "options": ["$x^4 + 4$", "$x^2 - 2$", "$x^2 + x + 1$", "$x^3 + 1$"], "answer": 2, "explain": "Diskriminant $1 - 4 = -3 &lt; 0$. $x^4 + 4 = (x^2 - 2x + 2)(x^2 + 2x + 2)$, $x^2 - 2 = (x - \\sqrt{2})(x + \\sqrt{2})$, $x^3 + 1 = (x + 1)(x^2 - x + 1)$."},
+      {"q": "$\\mathbf{R}$ ustida keltirilmaydigan polinomning darajasi ko‘pi bilan nechaga teng bo‘lishi mumkin?", "options": ["1", "2", "3", "istalgancha"], "answer": 1, "explain": "2.4-natija: faqat 1-darajali polinomlar va $d[(x - a)^2 + b^2]$, $b \\neq 0$ ko‘rinishidagi 2-darajali polinomlar keltirilmaydi."},
+      {"q": "5-darajali haqiqiy polinom nechta haqiqiy ildizga (karraliligi bilan) ega bo‘lishi mumkin?", "options": ["0, 2 yoki 4 ta", "1, 3 yoki 5 ta", "roppa-rosa 5 ta", "0 dan 5 gacha istalgancha"], "answer": 1, "explain": "2.8-natija: haqiqiy ildizlar sonining juft-toqligi $n = 5$ niki bilan bir xil; nolta bo‘lishi mumkin emas (2.7-natija)."},
+      {"q": "Ildizlari $i - 1$, $\\pi$, $-1 + i\\sqrt{3}$ bo‘lgan haqiqiy koeffitsiyentli polinomning eng kichik darajasi nechaga teng?", "options": ["3", "4", "5", "6"], "answer": 2, "explain": "Yana $-1 - i$ va $-1 - i\\sqrt{3}$ kerak: $(x - \\pi)(x^2 + 2x + 2)(x^2 + 2x + 4)$, darajasi 5."},
+      {"q": "$x^4 + 4$ polinom $\\mathbf{Q}$ ustida qanday yoyiladi?", "options": ["keltirilmaydi", "$(x^2 + 2)^2$", "$(x^2 - 2x + 2)(x^2 + 2x + 2)$", "$(x - 1 - i)(x - 1 + i)(x + 1 - i)(x + 1 + i)$"], "answer": 2, "explain": "Sofi Jermen ayniyati: $x^4 + 4 = (x^2 + 2)^2 - (2x)^2$. Ko‘paytuvchilar ratsional koeffitsiyentli va $\\mathbf{Q}$ da ildizlari yo‘q — keltirilmaydi."},
+      {"q": "2.3-teorema isbotida $f = q\\,[(x - a)^2 + b^2] + (cx + d)$ bo‘lishdan keyin $x = a + bi$ qo‘yiladi. Nega bundan $c = d = 0$ kelib chiqadi?", "options": ["chunki $f$ keltirilmaydi", "chunki $(ca + d) + bci = 0$ va $b \\neq 0$", "chunki $q = 0$", "Viyet teoremasiga ko‘ra"], "answer": 1, "explain": "Haqiqiy va mavhum qismlar nolga teng: $ca + d = 0$, $bc = 0$; $b \\neq 0$ bo‘lganda $c = 0$ ni, so‘ngra $d = 0$ ni olamiz."},
+      {"q": "Nega haqiqiy $3 \\times 3$ matritsaning har doim haqiqiy xos qiymati bor?", "options": ["uning determinanti haqiqiy", "xarakteristik polinomi haqiqiy koeffitsiyentli va toq darajali (2.7-natija)", "uning barcha xos qiymatlari haqiqiy", "$\\alpha = 0$ bo‘lgandagi 2.1-lemmaga ko‘ra"], "answer": 1, "explain": "Haqiqiy koeffitsiyentli 3-darajali xarakteristik polinomning kamida bitta haqiqiy ildizi bor."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

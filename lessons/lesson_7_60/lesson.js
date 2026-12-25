@@ -49,21 +49,21 @@
     },
     uz: {
       fig: (n) => n + '-rasm',
-      t1: '$1, \\ldots, m$ sonlar orasida chegirmalarning keltirilgan sistemasi',
+      t1: '$1, \\ldots, m$ sonlari orasida chegirmalarning keltirilgan sistemasi',
       t2: '$m$ modul bo‘yicha $a^k$ darajalar qoldiqlar aylanasida',
       aria1: '1 dan m gacha sonli kataklar; m bilan o‘zaro tub sonlar ajratilgan',
       aria2: 'Aylanadagi m modul bo‘yicha qoldiqlar va a ning ketma-ket darajalari orasidagi strelkalar',
       mod: '$m$ modul', mul: '$a$ ko‘paytuvchi', base: '$a$ asos',
       step: 'Qadam', reset: 'Qaytadan',
       phi: '$\\varphi(m)$', formula: '$m\\prod(1 - 1/p)$', sum: 'yig‘indi / $\\frac{1}{2}m\\varphi(m)$',
-      k: '$k$ qadam', val: '$a^k \\bmod m$', ord: '$d$ tartib',
+      k: '$k$-qadam', val: '$a^k \\bmod m$', ord: '$d$ tartib',
       gridNote: (m, a, g, list) => (g === 1
-        ? 'Ko‘k sonlar — $' + m + '$ modul bo‘yicha chegirmalarning keltirilgan sistemasi. To‘q sariq yozuvlar $' + a + 'b \\bmod ' + m + '$: ' + list + ' — o‘sha sonlar boshqa tartibda (3.4-taklif).'
-        : '$(' + a + ', ' + m + ') = ' + g + ' \\neq 1$: $' + a + '$ ga ko‘paytirish keltirilgan sistemani o‘rin almashtirmaydi, yozuvlar ko‘rsatilmaydi. $' + m + '$ bilan o‘zaro tub $a$ ni tanlang.'),
-      cycStart: (a, m) => 'Boshlanishi: $a^0 = 1$. $' + m + '$ modul bo‘yicha $a = ' + a + '$ ga ko‘paytirish uchun «Qadam» tugmasini bosing.',
+        ? 'Ko‘k sonlar — $' + m + '$ modul bo‘yicha chegirmalarning keltirilgan sistemasi. To‘q sariq yozuvlar $' + a + 'b \\bmod ' + m + '$: ' + list + ' — o‘sha sonlar boshqa tartibda (3.4-tasdiq).'
+        : '$(' + a + ', ' + m + ') = ' + g + ' \\neq 1$: $' + a + '$ ga ko‘paytirish keltirilgan sistemaning o‘rinlarini almashtirmaydi, yozuvlar ko‘rsatilmaydi. $' + m + '$ bilan o‘zaro tub $a$ ni tanlang.'),
+      cycStart: (a, m) => 'Boshlanishi: $a^0 = 1$. «Qadam» tugmasini bosing: natija $' + m + '$ modul bo‘yicha $a = ' + a + '$ ga ko‘paytiriladi.',
       cycGo: (a, m, k, v) => '$' + a + '^{' + k + '} \\equiv ' + v + '\\,(\\mathrm{mod}\\,' + m + ')$.',
       cycDone: (a, m, d, f) => '$1$ ga qaytdik: $' + a + '^{' + d + '} \\equiv 1\\,(\\mathrm{mod}\\,' + m + ')$. $d = ' + d + '$ tartib $\\varphi(' + m + ') = ' + f + '$ ni bo‘ladi, shuning uchun $' + a + '^{' + f + '} \\equiv 1$ ham — Eyler teoremasi.',
-      cycLoop: (a, m, g, k) => '$(' + a + ', ' + m + ') = ' + g + ' &gt; 1$: darajalar siklga tushdi ($' + k + '$-qadamdan qiymatlar takrorlanadi), lekin yo‘l $1$ ga qaytmaydi — har bir $a^k$, $k \\geqslant 1$, daraja ' + g + ' ga bo‘linadi.',
+      cycLoop: (a, m, g, k) => '$(' + a + ', ' + m + ') = ' + g + ' &gt; 1$: darajalar siklga tushdi ($' + k + '$-qadamdan qiymatlar takrorlanadi), lekin yo‘l $1$ ga qaytmaydi — har bir $a^k$, $k \\geqslant 1$, darajasi ' + g + ' ga bo‘linadi.',
       none: '—',
     },
   });

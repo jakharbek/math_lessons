@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.44">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.44 Teskarilanuvchi operatorlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi sakkizinchi bobining 4-§ «Teskarilanuvchi operatorlar» paragrafi jumlama-jumla: teskarilanuvchi va teskari operator, teskarilanuvchanlikning oltita teng kuchli sharti (4.1-teorema), vektor fazoning avtomorfizmlar gruppasi, GL(n, F) to‘la chiziqli gruppa va uning teskarilanuvchi operatorlar gruppasi bilan izomorfizmi, barcha to‘qqizta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_44/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Agar $\varphi(\boldsymbol{x})$ natija bo‘yicha dastlabki $\boldsymbol{x}$ vektor har doim bir qiymatli tiklansa, chiziqli operatorni «bekor qilish» mumkin. Bunday operatorlar <span class="term">teskarilanuvchi</span> (invertible), bekor qiluvchi operator esa <span class="term">teskari</span> (inverse) operator deb ataladi: $\varphi^{-1}$. Paragrafning asosiy natijasi — 4.1-teorema: chekli o‘lchamli fazo operatori uchun ko‘rinishidan turlicha bo‘lgan olti xossa — teskarilanuvchanlik, o‘zaro bir qiymatlilik, nol yadro, nol defekt, to‘la rang, matritsaning teskarilanuvchanligi — aslida bitta xossaning o‘zi. So‘ng kitob barcha teskarilanuvchi operatorlarni $\mathscr{A}\mathit{ut}\,\mathscr{V}$ gruppaga yig‘adi va uning teskarilanuvchi matritsalarning $GL(n, \mathscr{F})$ <span class="term">to‘la chiziqli gruppasi</span>ga (general linear group) izomorf ekanini isbotlaydi.</p>
+  <p>Sakkizinchi bobning oldingi paragraflariga tayanamiz: chiziqli operator, yadro va obraz, rang va defekt, rang va defekt yig‘indisi haqidagi 1.4-teorema — <a data-lesson="7.41"></a>; operator matritsasi, 2.1-, 2.3-, 2.6-teoremalar — <a data-lesson="7.42"></a>; operatorlar ko‘paytmasi, $\mathit{End}\,\mathscr{V}$ algebrasi va uning to‘la matritsalar algebrasi bilan izomorfizmi haqidagi 3.3-teorema — <a data-lesson="7.43"></a>. Avvalgi boblardan quyidagilar kerak: teskarilanuvchi funksiyalar va kompozitsiyaning assotsiativligi — <a data-lesson="7.9"></a>; algebralarning izomorfizmi va avtomorfizmi — <a data-lesson="7.14"></a>; gruppalar va gruppalar gomomorfizmi haqidagi 3.1-teorema — <a data-lesson="7.15"></a>; teskarilanuvchi matritsalar va $GL(n, \mathscr{F})$ gruppa — <a data-lesson="7.30"></a>; matritsa rangi — <a data-lesson="7.28"></a>; bazis va o‘lcham — <a data-lesson="7.37"></a>; vektor fazolar izomorfizmi — <a data-lesson="7.38"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>sistemalarni yechish va teskarisini topish</strong>: <code>numpy.linalg.solve(A, b)</code> faqat teskarilanuvchi $A$ uchun ishlaydi; «teskarilanuvchimi» degan tekshirish — 4.1-teorema shartlaridan istalganini tekshirish (to‘la rang <code>matrix_rank(A) == n</code>, nol yadro, $\det A \ne 0$);</li>
+    <li><strong>ma’lumotlarni teskarilanuvchi almashtirishlar</strong>: bazisni almashtirish, oqartirish (whitening) $\boldsymbol{x} \mapsto \Sigma^{-1/2}\boldsymbol{x}$, ranglarni RGB ↔ YCbCr o‘tkazish — ularni axborot yo‘qotmasdan bekor qilish mumkin; kamroq sondagi komponentalarga PCA proyeksiyasini esa mumkin emas: uning yadrosi noldan farqli;</li>
+    <li>generativ modellardagi <strong>normallashtiruvchi oqimlar</strong> (normalizing flows) teskarilanuvchi qatlamlardan, jumladan $W \in GL(n, \mathscr{R})$ bo‘lgan teskarilanuvchi chiziqli $\boldsymbol{x} \mapsto W\boldsymbol{x}$ qatlamlardan quriladi; $(\varphi\psi)^{-1} = \psi^{-1}\varphi^{-1}$ formula (1-mashq) — qatlamlar zanjirining teskarisini topish qoidasi;</li>
+    <li><strong>$GL(n)$ gruppa</strong> — kompyuter grafikasi va robototexnika tili: burishlar, masshtablashlar, ekran siljitishlari — $GL(2, \mathscr{R})$ va $GL(3, \mathscr{R})$ ning elementlari, almashtirishlar ketma-ketligini «bekor qilish» esa — teskarilarini teskari tartibda qo‘llash demakdir.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) sakkizinchi bobi «Chiziqli operatorlar»ning 4-§ «Teskarilanuvchi operatorlar» paragrafi bo‘yicha boradi, 303–307-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’rif va teoremalarga esa kontrmisollar. Kitobdagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan (bosilmay qolgan harflar tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm teskarilanuvchi va aynigan operatorlar tekislikka qanday ta’sir qilishini hamda operatorlar ko‘paytmasining teskarisi qanday topilishini ko‘rsatadi. Oxirida — barcha to‘qqizta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{V}$, $\mathscr{U}$, $\mathscr{W}$ — $\mathscr{F}$ maydon ustidagi vektor fazolar, $V$, $U$, $W$ — ularning <em>asosiy to‘plamlari</em> (vektorlar to‘plamlari), $F$ — maydonning asosiy to‘plami. Vektorlar yarim qalin: $\boldsymbol{a}$, $\boldsymbol{b}$, $\boldsymbol{e}_1$; nol vektor — $\mathbf{0}$. $\varphi$, $\psi$, $\chi$ — chiziqli operatorlar (fazoning o‘ziga chiziqli akslantirishlari), $\varepsilon$ — ayniy operator: $\varepsilon(\boldsymbol{x}) = \boldsymbol{x}$.</p>
+    <p><strong>Operatorlar ko‘paytmasi</strong> (3-§) — kompozitsiya, bunda o‘ngdan chapga: $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$ — avval $\psi$, keyin $\varphi$ ta’sir qiladi.</p>
+    <p>$\mathrm{Ker}\,\varphi = \{\boldsymbol{x} \in V \mid \varphi(\boldsymbol{x}) = \mathbf{0}\}$ — yadro, $\mathrm{Im}\,\varphi = \{\varphi(\boldsymbol{x}) \mid \boldsymbol{x} \in V\}$ — obraz; $\varphi$ ning <em>defekti</em> — yadroning o‘lchami, $\varphi$ ning <em>rangi</em> — obrazning o‘lchami (1-§). $M(\varphi)$ — operatorning tayinlangan $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisga nisbatan matritsasi: uning $k$-<em>ustuni</em> — $\varphi(\boldsymbol{e}_k)$ vektorning koordinatalar ustuni (2-§); $E$ — birlik matritsa, $F^{n \times n}$ — $\mathscr{F}$ ustidagi $n \times n$-matritsalar to‘plami. $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ — $\mathscr{V}$ fazoning barcha chiziqli operatorlari to‘plami, $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ — undagi vektor fazo, $\mathit{End}\,\mathscr{V}$ — chiziqli operatorlar algebrasi, $\mathfrak{M}(n, \mathscr{F})$ — to‘la matritsalar algebrasi (3-§). $\square$ — isbotning oxiri.</p>
+    <p>Paragraf tayanadigan <strong>1–3-§ dagi faktlar</strong>: 1.4-teorema — chekli o‘lchamli fazo operatori uchun rang $+$ defekt $= \dim\mathscr{V}$; 2.1-teorema — $\varphi \mapsto M(\varphi)$ moslik $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ ning $F^{n \times n}$ ustiga biyeksiyasidir; 2.3-teorema — $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$; 2.6-teorema — operator rangi uning matritsasi rangiga teng; 3.3-teorema — $\varphi \mapsto M(\varphi)$ moslik $\mathit{End}\,\mathscr{V}$ algebraning $\mathfrak{M}(n, \mathscr{F})$ ustiga izomorfizmidir, xususan $M(\varphi\psi) = M(\varphi)M(\psi)$. Bu paragrafdagi «5.1-teorema» va «2.3-teorema» havolalari noto‘g‘ri joyni ko‘rsatadi — <a href="#s20">№&nbsp;20</a>, <a href="#s26">№&nbsp;26</a>, <a href="#s37">№&nbsp;37</a> tahlillaridagi izohlarga qarang.</p>
+  </div>
+</section>
+
+<section id="invertible">
+  <h2>Teskarilanuvchi operatorlar</h2>
+  <div class="reader">
+    <p class="reader-h">4-§. TESKARILANUVCHI OPERATORLAR</p>
+    <p class="reader-h">Teskarilanuvchi operatorlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303">$\varphi$ — $\mathscr{V}$ vektor fazoning chiziqli operatori va $\varepsilon$ — shu fazoning ayniy operatori bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki berilganlari. $\varphi$ chiziqli operator — $\mathscr{V}$ ning <em>o‘ziga</em> chiziqli akslantirishi: $\varphi(\boldsymbol{a} + \boldsymbol{b}) = \varphi(\boldsymbol{a}) + \varphi(\boldsymbol{b})$, $\varphi(\lambda\boldsymbol{a}) = \lambda\varphi(\boldsymbol{a})$ (<a data-lesson="7.41"></a>). $\varepsilon$ ayniy operator hech narsani o‘zgartirmaydi: barcha $\boldsymbol{x} \in V$ uchun $\varepsilon(\boldsymbol{x}) = \boldsymbol{x}$; u chiziqli va operatorlarni ko‘paytirishda bir rolini o‘ynaydi: $\varphi\varepsilon = \varepsilon\varphi = \varphi$.</p>
+        <p>Bu yerda $\mathscr{V}$ ning o‘lchami cheklanmagan: paragrafning ta’rifi va dastlabki tasdiqlari cheksiz o‘lchamli fazolar uchun ham yaraydi. Chekli o‘lchamlilik faqat 4.1-teoremada kerak bo‘ladi.</p>
+        <p>Bu — kichik paragrafning umumiy sharti: bu yerda kiritilgan $\varphi$, $\varepsilon$ va $\mathscr{V}$ faqat teskarilanuvchanlik ta’rifiga (<a href="#s2">№&nbsp;2</a>) emas, balki yagonalik haqidagi tasdiq va uning asosiga (<a href="#s3">№&nbsp;3</a>, <a href="#s4">№&nbsp;4</a>) hamda teskari operator ta’rifiga (<a href="#s5">№&nbsp;5</a>) ham kerak. Shuning uchun jumlaning roli ko‘rsatilmagan — u «Matn», 3-§ dagi (<a data-lesson="7.43"></a>) ikki ta’rif oldidagi «$\mathfrak{A}$ va $\mathfrak{A}'$ — … chiziqli algebralar bo‘lsin» sharti kabi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="Ta’rif (teskarilanuvchi operator)">$\varphi$ operator <em>teskarilanuvchi</em> deb ataladi, agar $\mathscr{V}$ fazoning shunday $\psi$ chiziqli operatori mavjud bo‘lsaki, $$\text{(1)}\quad \varphi\psi = \varepsilon,\ \ \psi\varphi = \varepsilon,$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«shunday $\psi$ chiziqli operator mavjud» — teskarilanuvchanlik ikkinchi operatorning mavjudligi haqidagi tasdiqdir; $\varphi$ ning o‘zi ko‘rinishidan teskarilanuvchi deb «belgilanmagan»;</li>
+          <li>$\varphi\psi = \varepsilon$: barcha $\boldsymbol{x}$ uchun $\varphi(\psi(\boldsymbol{x})) = \boldsymbol{x}$ — avval $\psi$, keyin $\varphi$, va vektor joyiga qaytadi; demak, $\psi$ — $\varphi$ ga <em>o‘ng</em> teskari operator;</li>
+          <li>$\psi\varphi = \varepsilon$: $\psi(\varphi(\boldsymbol{x})) = \boldsymbol{x}$ — $\psi$ operator $\varphi$ ning ta’sirini bekor qiladi; $\psi$ — <em>chap</em> teskari operator;</li>
+          <li>(1) tengliklarning <em>ikkalasi</em> talab qilinadi. Cheksiz o‘lchamli fazoda bittasi yetarli emas — quyidagi kontrmisolga qarang; chekli o‘lchamlida biridan ikkinchisi kelib chiqadi (4-mashq, <a href="#s52">№&nbsp;52</a>);</li>
+          <li>$\psi$ albatta $\mathscr{V}$ fazoning chiziqli operatori bo‘lishi kerak. Aslida bu cheklov emas: agar $\psi$ akslantirish (1) ni qanoatlantirsa, u o‘z-o‘zidan chiziqlidir, — $\psi(\boldsymbol{a} + \boldsymbol{b}) = \psi(\varphi\psi(\boldsymbol{a}) + \varphi\psi(\boldsymbol{b})) = \psi\varphi(\psi(\boldsymbol{a}) + \psi(\boldsymbol{b})) = \psi(\boldsymbol{a}) + \psi(\boldsymbol{b})$, $\lambda\boldsymbol{a}$ uchun ham xuddi shunday.</li>
+        </ul>
+        <p>Bu — <a data-lesson="7.9" data-case="gen"></a> dagi teskarilanuvchi funksiyaning xususiy holi: ikki tomonlama teskarisi bor $f$ funksiya teskarilanuvchidir. Yangiligi faqat bitta — hammasi chiziqli operatorlar olami ichida.</p>
+        <div class="env example" data-name="teskarilanuvchi operatorlar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ da $\varphi(x_1, x_2) = (2x_1 + x_2,\ x_1 + x_2)$ operator teskarilanuvchi: $\psi(y_1, y_2) = (y_1 - y_2,\ -y_1 + 2y_2)$. Tekshirish: $\varphi(\psi(\boldsymbol{y})) = (2y_1 - 2y_2 - y_1 + 2y_2,\ y_1 - y_2 - y_1 + 2y_2) = (y_1, y_2)$ va $\psi(\varphi(\boldsymbol{x})) = (2x_1 + x_2 - x_1 - x_2,\ -2x_1 - x_2 + 2x_1 + 2x_2) = (x_1, x_2)$. Tekislikni $90^\circ$ ga burish teskarilanuvchi: teskarisi — $-90^\circ$ ga burish.</p>
+          <p><b>(b) Hayotdan.</b> Narxlarni kurs bo‘yicha rubldan dollarga o‘tkazish — chiziqli operator, unga teskarisi — o‘sha kurs bo‘yicha orqaga o‘tkazish. «Har bir harfni 3 ga siljitish» shifri teskarilanuvchi ($-3$ ga siljitish), garchi u chiziqli bo‘lmasa ham.</p>
+          <p><b>(c) Dasturlashda.</b> JPEG da ranglarni RGB → YCbCr almashtirish — teskarilanuvchi $3 \times 3$-matritsaga ko‘paytirish; dekoder teskari matritsaga ko‘paytiradi. NumPy da: <code>A_inv = np.linalg.inv(A)</code>, va <code>A @ A_inv</code>, <code>A_inv @ A</code> — birlik matritsalar (yaxlitlash aniqligida).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\varphi(x_1, x_2) = (x_1, 0)$ proyeksiya teskarilanuvchi emas: $\varphi(0, 1) = \varphi(0, 2) = \mathbf{0}$, va hech qanday $\psi$ ham $(0, 1)$ ni, ham $(0, 2)$ ni qaytara olmaydi. <strong>Bitta tenglik yetarli emas:</strong> $\mathscr{R}$ ustidagi barcha ko‘phadlar fazosida $D(p) = p'$ (hosila) va $J(p) = \int_0^x p(t)\,dt$ bo‘lsin. U holda $DJ = \varepsilon$ (integralning hosilasi — dastlabki ko‘phad), lekin $JD \ne \varepsilon$: $JD(1) = J(0) = 0 \ne 1$. $D$ ham, $J$ ham teskarilanuvchi emas: $D$ inyektiv emas ($D(1) = D(2)$), $J$ «ustiga» emas ($1$ konstanta — ozod hadi nol bo‘lgan integral emas).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Jumla (1) formulada vergul bilan tugaydi, keyingi bet esa bosh harfli yangi jumla bilan, xat boshidan boshlanadi. Ma’nosiga ko‘ra (1) dan keyin nuqta turishi kerak; iqtibos bosilganicha keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304">(1) shartlarni qanoatlantiruvchi $\psi$ operator faqat bitta mavjud.</summary>
+      <div class="sent-body">
+        <p><strong>Yagonalik</strong> haqidagi tasdiq: teskarilanuvchi operatorning «ikki tomonlama bekor qiluvchisi» roppa-rosa bitta. Busiz «<em>teskari</em> operator» deb gapirish va $\varphi^{-1}$ belgilashni (<a href="#s5">№&nbsp;5</a>) kiritish mumkin bo‘lmas edi. Isboti — keyingi jumla; u na chiziqlilikdan, na chekli o‘lchamlilikdan foydalanadi, faqat kompozitsiyaning assotsiativligi kerak. Bu — gruppada teskari elementning yagonaligi (3.2-xossa, <a data-lesson="7.15"></a>) va teskari matritsaning yagonaligi (<a data-lesson="7.30"></a>) uchun qilingan hisobning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304">Haqiqatan ham, agar $\psi_1$ operator $\varphi\psi_1 = \varepsilon$, $\psi_1\varphi = \varepsilon$ shartlarni qanoatlantirsa, u holda $$\psi_1 = \psi_1\varepsilon = \psi_1(\varphi\psi) = (\psi_1\varphi)\psi = \varepsilon\psi = \psi,\ \text{ya’ni}\ \psi_1 = \psi.$$</summary>
+      <div class="sent-body">
+        <p>Zanjirning bo‘g‘inlar bo‘yicha tahlili:</p>
+        <ol>
+          <li>$\psi_1 = \psi_1\varepsilon$ — $\varepsilon$ ko‘paytirishda neytral: $\psi_1(\varepsilon(\boldsymbol{x})) = \psi_1(\boldsymbol{x})$;</li>
+          <li>$\psi_1\varepsilon = \psi_1(\varphi\psi)$ — $\psi$ uchun (1) dan $\varepsilon = \varphi\psi$ ni qo‘ydik;</li>
+          <li>$\psi_1(\varphi\psi) = (\psi_1\varphi)\psi$ — kompozitsiyaning assotsiativligi (2-bobning 3.5-teoremasi, <a data-lesson="7.9"></a>);</li>
+          <li>$(\psi_1\varphi)\psi = \varepsilon\psi$ — $\psi_1$ ga qo‘yilgan shart bo‘yicha: $\psi_1\varphi = \varepsilon$;</li>
+          <li>$\varepsilon\psi = \psi$ — yana $\varepsilon$ ning neytralligi.</li>
+        </ol>
+        <p>E’tibor bering: shartlarning faqat <em>yarmi</em> ishlatildi — $\psi$ ning o‘ng sharti ($\varphi\psi = \varepsilon$), $\psi_1$ ning chap sharti ($\psi_1\varphi = \varepsilon$). Demak, kuchliroq tasdiq to‘g‘ri: <strong>istalgan chap teskari operator istalgan o‘ng teskari operator bilan ustma-ust tushadi</strong>, agar ikkalasi mavjud bo‘lsa. Bu faktdan 2-mashqda foydalanamiz.</p>
+        <div class="env example" data-name="teskari operatorning yagonaligi">
+          <p><b>(a) Sonlarda.</b> $\varphi(x_1, x_2) = (2x_1 + x_2, x_1 + x_2)$ uchun $\varphi\psi = \varepsilon$ shart matritsalarda — $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}X = E$; bu — yagona $X = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 2\end{bmatrix}$ yechimga ega sistema, boshqa teskarisi yo‘q.</p>
+          <p><b>(b) Hayotdan.</b> Agar Anya ham, Boris ham 3 ga siljitilgan Sezar shifrini «bekor qila» olsa, ularning usullari istalgan matnda bir xil natija beradi — $-3$ ga siljitish.</p>
+          <p><b>(c) Dasturlashda.</b> Shuning uchun <code>np.linalg.inv</code> funksiya <em>bitta</em> matritsa qaytarishga haqli: uni qaysi algoritm hisoblamasin (Gauss, LU, QR), javob bir xil — yaxlitlash xatolari aniqligida.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="Ta’rif (teskari operator)">(1) shartlarni qanoatlantiruvchi $\psi$ chiziqli operator $\varphi$ <em>operatorga teskari operator</em> deb ataladi va $\varphi^{-1}$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «$\varphi$ operatorga teskari» — (1) dagi o‘sha yagona $\psi$; bunday nom berish mumkinligini oldingi jumla ta’minlaydi. $\varphi^{-1}$ belgilash — teskari funksiya va teskari matritsadagi kabi. (1) tengliklar endi shunday o‘qiladi: $\varphi\varphi^{-1} = \varphi^{-1}\varphi = \varepsilon$. (1) shartlarning simmetriyasidan kelib chiqadi: $\varphi^{-1}$ ham teskarilanuvchi va $(\varphi^{-1})^{-1} = \varphi$.</p>
+        <div class="env example" data-name="teskari operatorlar">
+          <p><b>(a) Sonlarda.</b> Tekislikni $90^\circ$ ga $\rho$ burish: $\rho(x_1, x_2) = (-x_2, x_1)$, $\rho^{-1}(x_1, x_2) = (x_2, -x_1)$ — $-90^\circ$ ga burish; $\rho^4 = \varepsilon$ bo‘lgani uchun yana $\rho^{-1} = \rho^3$ ham. $\sigma(x_1, x_2) = (x_1 + x_2, x_2)$ siljitish — $\sigma^{-1}(x_1, x_2) = (x_1 - x_2, x_2)$. $\mathscr{R}^1$ to‘g‘ri chiziqdagi $x \mapsto 5x$ cho‘zish — teskarisi $x \mapsto \frac15 x$.</p>
+          <p><b>(b) Hayotdan.</b> Haroratni «gradusning o‘ndan bir ulushlari» shkalasidan odatdagisiga ($x \mapsto x/10$) va orqaga ($x \mapsto 10x$) o‘tkazish.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Belgilarni standartlashtirish $x \mapsto x/\sigma$ — chiziqli operator; <code>StandardScaler.inverse_transform</code> teskarisini, $x \mapsto \sigma x$ ni qo‘llaydi (o‘rtachaga siljitish endi chiziqli emas, affin almashtirishdir).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\varphi^{-1}$ ni 2-bobdagi «to‘la proobraz» bilan adashtirmang: $\{\boldsymbol{x} \mid \varphi(\boldsymbol{x}) = \boldsymbol{b}\}$ to‘plam uchun $\varphi^{-1}(\boldsymbol{b})$ yozuvi istalgan $\varphi$ uchun ma’noga ega (1-§ da $\mathrm{Ker}\,\varphi = \varphi^{-1}(\mathbf{0})$ shunday yozilgan), $\varphi^{-1}$ operator esa faqat teskarilanuvchi operator uchun mavjud. $\varphi(x_1, x_2) = (x_1, 0)$ proyeksiya uchun $\varphi^{-1}(\mathbf{0}) = \{(0, t)\}$ to‘plam — butun bir to‘g‘ri chiziq, $\varphi^{-1}$ operator esa yo‘q. Va $\varphi^{-1}$ — «$1/\varphi$» emas: operatorga bo‘lib bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="inv-op" data-config='{"fig": 1}'>
+      <p class="figcaption">Tekislikning teskarilanuvchi va aynigan operatori. Slayderlar $\boldsymbol{e}_1$, $\boldsymbol{e}_2$ bazisga nisbatan $M(\varphi)$ matritsani beradi; Kulikov bo‘yicha uning birinchi ustuni — $\varphi(\boldsymbol{e}_1)$ ning koordinatalari (ko‘k strelka), ikkinchisi — $\varphi(\boldsymbol{e}_2)$ ning koordinatalari (to‘q sariq strelka). Punktir bilan — birlik kvadrat, bo‘yalgani — uning obrazi, ingichka chiziqlar — koordinata to‘rining obrazi. Tabloda determinant, rang va defekt ko‘rsatiladi; agar operator teskarilanuvchi bo‘lsa, shu yerda — $M(\varphi^{-1})$ matritsa (satrlar bo‘yicha) ham, «$\varphi^{-1}$ ni qo‘llash» katagi esa obrazni joyiga qaytaradi. «Burish», «siljitish», «cho‘zish», «aynigan» tugmalari tayyor matritsalarni beradi; aynigan operatorda tekislik to‘g‘ri chiziqqa siqiladi, $\mathrm{Ker}\,\varphi$ yadro esa feruza to‘g‘ri chiziq bilan ko‘rsatilgan — 4.1-teoremaning (c)–(f) shartlari bilan solishtiring.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teorema">4.1-TEOREMA. <em>$\varphi$ — chekli o‘lchamli nolmas $\mathscr{V}$ vektor fazoning chiziqli operatori bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Teoremaning sharti. «Chekli o‘lchamli» — $\mathscr{V}$ ning chekli $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisi bor, aks holda rang, defekt va operator matritsasi ((d)–(f) shartlar) aniqlanmagan va 1.4-teorema ishlamaydi. «Nolmas» — $n \geqslant 1$: nol fazoda bazis ham, matritsa ham yo‘q; aytgancha, u yerda yagona $\varphi = \varepsilon$ operator trivial ravishda teskarilanuvchi.</p>
+        <div class="env example" data-name="teoremani qo‘llash mumkin bo‘lgan fazolar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$, $\mathscr{R}^3$, $\mathbf{Z}_2^4$, darajasi $\leqslant 3$ bo‘lgan ko‘phadlar fazosi (o‘lchami $4$).</p>
+          <p><b>(b) Hayotdan.</b> $n$ ta tovardan iborat «savat»: miqdorlar vektori — $n$ o‘lchamli fazoning elementi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $\mathbf{R}^d$ belgilar fazosi chekli o‘lchamli, shuning uchun qatlamlarning kvadrat vazn matritsalari uchun teoremadagi barcha teng kuchliliklar to‘g‘ri.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Barcha ko‘phadlar fazosi cheksiz o‘lchamli va uning uchun teorema noto‘g‘ri: $J(p) = \int_0^x p$ operator inyektiv ($\mathrm{Ker}\,J = \{\mathbf{0}\}$, (c) shart), lekin teskarilanuvchi emas — uning obrazida $\ne 0$ konstantalar yo‘q. Chekli o‘lchamlilik — muhim shart.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teorema"><em>U holda quyidagi shartlar teng kuchli</em>:<br>(a) <em>$\varphi$ operator teskarilanuvchi</em>;<br>(b) $\varphi$ <em>— $\mathscr{V}$ ning $\mathscr{V}$ ustiga inyektiv akslantirishi</em>;<br>(c) $\mathrm{Ker}\,\varphi = \{\mathbf{0}\}$;<br>(d) <em>defekt</em> $\varphi = 0$;<br>(e) <em>rang</em> $\varphi = \dim\mathscr{V}$;<br>(f) <em>$\varphi$ operatorning $\mathscr{V}$ fazoning istalgan bazisiga nisbatan matritsasi teskarilanuvchi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Teng kuchli» — istalgan shartdan istalgan boshqasi kelib chiqadi. Isbot doira bo‘ylab boradi: (a) ⇒ (b) ⇒ (c) ⇒ (d) ⇒ (e) ⇒ (f) ⇒ (a): o‘ttizta o‘rniga oltita implikatsiya yetarli.</p>
+        <ul>
+          <li>(a) — algebraik: ikki tomonlama teskarisi bor;</li>
+          <li>(b) — to‘plamlar nazariyasi tilida: $\varphi$ — $V$ ning $V$ ustiga biyeksiyasi («inyektiv» — turli vektorlar turli vektorlarga o‘tadi, «ustiga» — har bir vektor qandaydir vektorning obrazi);</li>
+          <li>(c) — faqat nol vektor nolga o‘tadi; (d) — xuddi shuning o‘zi o‘lchamlar tilida: $\dim\mathscr{K}\mathit{er}\,\varphi = 0$;</li>
+          <li>(e) — obraz — butun fazo (o‘lchami bo‘yicha); (f) — matritsaviy: $M(\varphi)$ teskarilanuvchi, ya’ni $\det M(\varphi) \ne 0$ (<a data-lesson="7.33"></a>).</li>
+        </ul>
+        <p>Eng kutilmagani: (c) — <em>bitta</em> $\varphi(\boldsymbol{x}) = \mathbf{0}$ tenglamani tekshirish — birdaniga ham inyektivlikni, ham syuryektivlikni beradi. Bu — sof chekli o‘lchamli hodisa: 1.4-teoremaga ko‘ra yadroda o‘lcham «yo‘qotib», obrazda uni yo‘qotmaslik mumkin emas.</p>
+        <div class="env example" data-name="4.1-teorema amalda">
+          <p><b>(a) Sonlarda.</b> $\varphi(x_1, x_2) = (2x_1 + x_2, x_1 + x_2)$: $M(\varphi) = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}$, $\det = 1 \ne 0$ — (f) bajarilgan, demak, $\mathrm{Ker}\,\varphi = \{\mathbf{0}\}$, rang $= 2$ va $\varphi$ teskarilanuvchi. $\chi(x_1, x_2) = (x_1 + 2x_2, 2x_1 + 4x_2)$ uchun: $\det\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix} = 0$, $\mathrm{Ker}\,\chi = \{(2t, -t)\}$, defekt $1$, rang $1 &lt; 2$ — oltala shart bir vaqtda buzilgan.</p>
+          <p><b>(b) Hayotdan.</b> $30^\circ$ ga burilgan fotoni orqaga burish mumkin; bitta piksellar chizig‘iga «siqilgan» fotoni (devordagi soyani) esa — yo‘q: yadro noldan farqli, «chuqurlik» haqidagi axborot yo‘qolgan.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Multikollinearlik: agar bitta belgi boshqa ikkitasining yig‘indisi bo‘lsa, $X^{\mathsf T}X$ matritsa aynigan (yadrosi noldan farqli) va $X^{\mathsf T}X\boldsymbol{w} = X^{\mathsf T}\boldsymbol{y}$ normal tenglama yagona yechimga ega emas; <code>np.linalg.matrix_rank</code> belgilar sonidan kichik rangni ko‘rsatadi — bu (e) shart.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Chekli o‘lchamlilik bo‘lmasa: ko‘phadlarda $J(p) = \int_0^x p$ (c) ni qanoatlantiradi, lekin (a) ni ham, (b) ni ham qanoatlantirmaydi. Turli fazolarning $\mathscr{R}^2 \to \mathscr{R}^3$ akslantirishi uchun, $(x_1, x_2) \mapsto (x_1, x_2, 0)$, yadro nol, teskarisi esa yo‘q — teorema operatorlar, ya’ni fazoning <em>o‘ziga</em> akslantirishlari haqida gapiradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti"><span class="sp">Isbot</span>. $\varphi$ — teskarilanuvchi operator va $\psi$ — $\varphi$ ga teskari operator bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Doiraning boshlanishi: (a) ⇒ (b) qadam. (a) ni faraz qilamiz va teskari operatorga $\psi$ nomini beramiz (bu — $\varphi^{-1}$). Endi (b) shartning ikki yarmini tekshirish kerak: inyektivlik (<a href="#s9">№&nbsp;9</a>, <a href="#s10">№&nbsp;10</a>) va $\varphi$ ning «ustiga» akslantirish ekani (<a href="#s11">№&nbsp;11</a>, <a href="#s12">№&nbsp;12</a>). Bu qadamda chekli o‘lchamlilik kerak emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">$\varphi$ ning inyektiv ekanini, ya’ni istalgan $\boldsymbol{a}, \boldsymbol{b} \in V$ uchun $\varphi(\boldsymbol{a}) = \varphi(\boldsymbol{b})$ dan $\boldsymbol{a} = \boldsymbol{b}$ kelib chiqishini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Inyektivlik ta’rifini eslatamiz (<a data-lesson="7.9"></a>): faqat teng vektorlarning obrazlari teng bo‘ladi. $V$ — $\mathscr{V}$ fazoning asosiy to‘plami; kitob bu yerda $\mathscr{V}$ emas, $V$ deb yozadi, chunki gap to‘plam elementlari sifatidagi vektorlar haqida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">Haqiqatan ham, agar $\varphi(\boldsymbol{a}) = \varphi(\boldsymbol{b})$ bo‘lsa, u holda $$\psi(\varphi(\boldsymbol{a})) = \psi(\varphi(\boldsymbol{b}),\ (\psi\varphi)(\boldsymbol{a}) = (\psi\varphi)(\boldsymbol{b}),\ \varepsilon(\boldsymbol{a}) = \varepsilon(\boldsymbol{b}),\ \boldsymbol{a} = \boldsymbol{b}.$$</summary>
+      <div class="sent-body">
+        <p>To‘rt tenglikdan iborat zanjir, har biri oldingisidan kelib chiqadi:</p>
+        <ol>
+          <li>ikkala tomonga $\psi$ ni qo‘lladik — teng vektorlarning obrazlari teng (bu istalgan funksiya uchun to‘g‘ri);</li>
+          <li>ko‘paytma ta’rifi bo‘yicha qayta yozdik: $\psi(\varphi(\boldsymbol{x})) = (\psi\varphi)(\boldsymbol{x})$;</li>
+          <li>$\psi\varphi = \varepsilon$ — (1) dagi ikkinchi tenglik;</li>
+          <li>$\varepsilon(\boldsymbol{x}) = \boldsymbol{x}$.</li>
+        </ol>
+        <p>Inyektivlik uchun faqat <em>chap</em> teskari operator ($\psi\varphi = \varepsilon$) kerak bo‘ldi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Birinchi tenglikning o‘ng tomonida yopuvchi qavs yetishmaydi: «$\psi(\varphi(\boldsymbol{b})$» bosilgan, $\psi(\varphi(\boldsymbol{b}))$ bo‘lishi kerak. Iqtibos bosilganicha keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">Bundan tashqari, $\varphi$ — $V$ ustiga akslantirish, ya’ni istalgan $\boldsymbol{a} \in V$ uchun proobraz mavjud.</summary>
+      <div class="sent-body">
+        <p>(b) ning ikkinchi yarmi: syuryektivlik. $\boldsymbol{a}$ vektorning «proobrazi» — $\varphi(\boldsymbol{x}) = \boldsymbol{a}$ bo‘ladigan $\boldsymbol{x}$. Nomzodni teskari operator aytib turadi: $\boldsymbol{x} = \psi(\boldsymbol{a})$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">Haqiqatan ham, $$\varphi(\psi(\boldsymbol{a})) = (\varphi\psi)\boldsymbol{a} = \varepsilon\boldsymbol{a} = \boldsymbol{a},$$ ya’ni $\psi(\boldsymbol{a})$ — $\varphi$ akslantirishda $\boldsymbol{a}$ elementning proobrazi.</summary>
+      <div class="sent-body">
+        <p><em>O‘ng</em> teskari operator ishlatiladi: $\varphi\psi = \varepsilon$. $\boldsymbol{a}$ atrofida qavssiz $(\varphi\psi)\boldsymbol{a}$ yozuvi — $(\varphi\psi)(\boldsymbol{a})$ ning o‘zi; kitob ko‘pincha shunday qisqartiradi. Shunday qilib, (a) ⇒ (b) isbotlandi: chap teskari operator inyektivlikni, o‘ngi syuryektivlikni berdi.</p>
+        <p><strong>Sonlarda tekshirish.</strong> $\varphi(x_1, x_2) = (2x_1 + x_2, x_1 + x_2)$, $\boldsymbol{a} = (3, 2)$: $\psi(\boldsymbol{a}) = (3 - 2, -3 + 4) = (1, 1)$, va haqiqatan ham $\varphi(1, 1) = (3, 2)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">Agar $\varphi$ inyeksiya bo‘lsa, u holda $\mathbf{0}$ nol vektor $\varphi$ akslantirishda yagona proobrazga ega, ya’ni $\mathrm{Ker}\,\varphi = \{\mathbf{0}\}$.</summary>
+      <div class="sent-body">
+        <p>(b) ⇒ (c) qadam. $\mathbf{0}$ ning bitta proobrazi albatta bor: istalgan chiziqli operator uchun $\varphi(\mathbf{0}) = \mathbf{0}$ ($\varphi(\mathbf{0}) = \varphi(0\cdot\mathbf{0}) = 0\cdot\varphi(\mathbf{0}) = \mathbf{0}$). Inyektivlik ikkinchisini taqiqlaydi. Yadro — aynan nolning barcha proobrazlari to‘plami, $\mathrm{Ker}\,\varphi = \varphi^{-1}(\mathbf{0})$ (1-§), shuning uchun u bitta $\mathbf{0}$ dan iborat. (b) dan faqat inyektivlik ishlatildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">Agar $\mathrm{Ker}\,\varphi = \{\mathbf{0}\}$ bo‘lsa, u holda $\varphi$ operator yadrosining o‘lchami nolga teng, ya’ni defekt $\varphi = 0$.</summary>
+      <div class="sent-body">
+        <p>(c) ⇒ (d) qadam. $\{\mathbf{0}\}$ qism fazo — nol fazo, kelishuvga ko‘ra uning o‘lchami $0$ (nol fazoning bazisi yo‘q, <a data-lesson="7.37"></a>), defekt esa ta’rifga ko‘ra — $\mathscr{K}\mathit{er}\,\varphi$ yadroning o‘lchami. Qadam teskari tomonga ham to‘g‘ri: faqat nol qism fazoning o‘lchami nolga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">Agar defekt $\varphi = 0$ bo‘lsa, u holda 1.4-teoremaga ko‘ra rang $\varphi = \dim\mathscr{V}$.</summary>
+      <div class="sent-body">
+        <p>(d) ⇒ (e) qadam. 1.4-teorema (<a data-lesson="7.41"></a>): rang $\varphi$ $+$ defekt $\varphi$ $= \dim\mathscr{V}$; defekt $0$ bo‘lganda rang $= \dim\mathscr{V}$ hosil bo‘ladi. <strong>Chekli o‘lchamlilik ilk bor shu yerda kerak</strong> — 1.4-teorema chekli o‘lchamli fazo haqida. Ma’nosi: $\mathscr{I}\mathit{m}\,\varphi$ obraz — to‘la o‘lchamli qism fazo, demak, u $\mathscr{V}$ bilan ustma-ust tushadi; operator — «ustiga».</p>
+        <p><strong>Tekshirish.</strong> $\chi(x_1, x_2) = (x_1 + 2x_2, 2x_1 + 4x_2)$ uchun defekt $1$, rang $1$, $1 + 1 = 2 = \dim\mathscr{R}^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">Rang $\varphi = \dim\mathscr{V} = n$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>(e) ⇒ (f) qadam. O‘lchamga $n$ nomi berildi; fazo nolmas bo‘lgani uchun $n \geqslant 1$. Operatorning istalgan bazisga nisbatan matritsasi teskarilanuvchi ekanini isbotlash kerak; shuning uchun keyingi jumladagi bazis ixtiyoriy.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">$\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\mathscr{V}$ fazoning tayinlangan bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>«Tayinlangan» — tanlangan va bundan keyin o‘zgarmaydi, lekin <em>ixtiyoriy</em> tanlangan; u uchun isbotlanadigan hamma narsa istalgan bazis uchun to‘g‘ri — (f) dagi «istalgan bazisga nisbatan» shunday hosil bo‘ladi. $M(\varphi)$ matritsa — $n \times n$, uning $k$-ustuni — $\varphi(\boldsymbol{e}_k)$ ning koordinatalari.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$» dagi ko‘p nuqta satr ko‘chirilganda takrorlangan (satr oxirida va keyingi satr boshida «…»); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">2.6-teoremaga ko‘ra $M(\varphi)$ matritsaning rangi $\varphi$ operatorning rangiga va, demak, $n$ ga teng.</summary>
+      <div class="sent-body">
+        <p>2.6-teorema (<a data-lesson="7.42"></a>): chekli o‘lchamli nolmas fazo operatorining rangi uning matritsasi rangiga teng. Sababi: $M(\varphi)$ ning ustunlari — obrazni yasovchi $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ vektorlarning koordinatalar ustunlari; koordinatalarga o‘tish esa chiziqli bog‘liqlikni saqlaydi (izomorfizm, <a data-lesson="7.38"></a>). Natijada: $n$ rangli $n \times n$-matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">Shunday qilib, $M(\varphi)$ matritsaning satrlari chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>Matritsa rangi — ham satr rangi, ham ustun rangi: ular teng (<a data-lesson="7.28"></a>). Satrlar $n$ ta va satrlar sistemasining rangi $n$ — demak, satrlar sistemasi chiziqli erkli (aks holda bitta satrni qolganlari orqali ifodalash mumkin bo‘lar va rang $n$ dan kichik bo‘lar edi). E’tibor bering: Kulikovda obrazlarning koordinatalari $M(\varphi)$ ning <em>ustunlarida</em> turadi, xulosa esa satrlar haqida qilingan — bu o‘tishni aynan satr va ustun ranglarining tengligi ta’minlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">Demak, 5.1-teoremaga ko‘ra $M(\varphi)$ matritsa teskarilanuvchi.</summary>
+      <div class="sent-body">
+        <p>Kerakli fakt: satrlari chiziqli erkli kvadrat matritsa teskarilanuvchi. Kitobda bu — 6-bobning 2.8-teoremasi «(a) $A$ matritsa teskarilanuvchi; (b) $A$ matritsaning satrlari (ustunlari) chiziqli erkli; …» (<a data-lesson="7.30"></a>); shuning o‘zi 6-bobning 5.10-teoremasiga ham kiradi (<a data-lesson="7.33"></a>). (e) ⇒ (f) qadam isbotlandi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«5.1-teoremaga ko‘ra» havolasi noto‘g‘ri: 8-bobda 5.1-teorema yo‘q (5-§ da 5.1-tasdiq bor — xos vektorlar haqida), 6-bobning 5-§ ida esa 5.1 raqami determinantni yoyish haqidagi lemmada. Kerakli teorema — 6.2.8 (6-bobning 2.8-teoremasi); 6.5.10-teorema ham to‘g‘ri keladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="304" data-role="4.1-teoremaning isboti">$M(\varphi)$ matritsa teskarilanuvchi va $B$ — unga teskari matritsa deb faraz qilaylik, ya’ni $$M(\varphi)B = E\ \text{va}\ BM(\varphi) = E.$$</summary>
+      <div class="sent-body">
+        <p>Doiraning oxirgi qadami: (f) ⇒ (a). (f) dan matritsaning tayinlangan $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisga nisbatan teskarilanuvchanligini olamiz (bitta bazisga nisbatan — shuning o‘zi yetarli). $B = M(\varphi)^{-1}$; ikki tenglik — teskari matritsaning ta’rifi (<a data-lesson="7.30"></a>). Reja: matritsasi $B$ bo‘lgan operatorni topish va uning $\varphi$ ga teskari ekanini ko‘rsatish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.1-teoremaning isboti">2.1-teoremaga ko‘ra $\mathscr{V}$ fazoning shunday $\psi$ chiziqli operatori mavjudki, $B$ — $\psi$ operatorning tayinlangan bazisga nisbatan matritsasi, ya’ni $B = M(\varphi)$.</summary>
+      <div class="sent-body">
+        <p>2.1-teorema (<a data-lesson="7.42"></a>): $\psi \mapsto M(\psi)$ moslik — operatorlar to‘plamining $F^{n \times n}$ ustiga <em>biyeksiyasi</em>. «Ustiga» degani: istalgan $B$ matritsa uchun $M(\psi) = B$ bo‘ladigan $\psi$ operator topiladi — uning $k$-obrazi, ya’ni $\psi(\boldsymbol{e}_k)$ vektor, $B$ matritsaning $k$-ustuni bilan beriladi.</p>
+        <p><strong>Misol.</strong> $M(\varphi) = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}$, $B = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 2\end{bmatrix}$; shu matritsali $\psi$ operator: $\psi(\boldsymbol{e}_1) = \boldsymbol{e}_1 - \boldsymbol{e}_2$, $\psi(\boldsymbol{e}_2) = -\boldsymbol{e}_1 + 2\boldsymbol{e}_2$, ya’ni $\psi(y_1, y_2) = (y_1 - y_2, -y_1 + 2y_2)$ — <a href="#s2">№&nbsp;2</a> ga doir misoldagi o‘sha teskari operator.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Oxirida «$B = M(\varphi)$» bosilgan, $B = M(\psi)$ bo‘lishi kerak: $B$ — $\psi$ operatorning matritsasi (jumla boshida shunday deyilgan ham), $M(\varphi)$ esa — $B$ ga teskari matritsa. $B = M(\varphi)$ tenglik faqat $M(\varphi)^2 = E$ bo‘lgandagina to‘g‘ri bo‘lar edi. Bu jumladagi $\psi$ (ikki marta) va $M(\varphi)$ dagi $\varphi$ harflari skanning kattalashtirilgan parchasida aniq farqlanadi. Iqtibos bosilganicha keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.1-teoremaning isboti">Bundan tashqari, $M(\varepsilon) = E$, demak, $$M(\varphi)M(\psi) = M(\varepsilon)\ \text{va}\ M(\psi)M(\varphi) = M(\varepsilon).$$</summary>
+      <div class="sent-body">
+        <p>$M(\varepsilon) = E$: $\varepsilon(\boldsymbol{e}_k) = \boldsymbol{e}_k$, $\boldsymbol{e}_k$ ning koordinatalar ustuni — birlik matritsaning $k$-ustuni. So‘ng <a href="#s21">№&nbsp;21</a> dagi $M(\varphi)B = E$, $BM(\varphi) = E$ tengliklarga $B = M(\psi)$ (<a href="#s22">№&nbsp;22</a> ning to‘g‘ri ma’nosi) va $E = M(\varepsilon)$ qo‘yilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.1-teoremaning isboti">3.3-teoremaga ko‘ra $M(\varphi)M(\psi) = M(\varphi\psi)$ va $M(\psi)M(\varphi) = M(\psi\varphi)$, shuning uchun $$M(\varphi\psi) = M(\varepsilon),\ \ M(\psi\varphi) = M(\varepsilon).$$</summary>
+      <div class="sent-body">
+        <p>3.3-teorema (<a data-lesson="7.43"></a>): operatorlar ko‘paytmasining matritsasi matritsalar ko‘paytmasiga teng, $M(\varphi\psi) = M(\varphi)M(\psi)$ — ko‘paytuvchilar tartibi saqlanadi, chunki kompozitsiya ham, matritsalarni ko‘paytirish ham «o‘ngdan chapga ta’sir qiladi»: $M((\varphi\psi)(\boldsymbol{x})) = M(\varphi)M(\psi)M(\boldsymbol{x})$.</p>
+        <p><strong>Tekshirish.</strong> $M(\varphi)M(\psi) = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; -1\\ -1 &amp; 2\end{bmatrix} = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix}$, boshqa tartibda ham — $E$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Birinchi formuladagi «=» belgisi satr ko‘chirilganda takrorlangan; iqtibosda u bir marta berilgan. Alohida satrdagi formulada «$(\varepsilon)$» oldidagi $M$ ustida skanda shtrixga o‘xshash dog‘-nuqta ko‘rinadi; bu matn belgisi emas, iqtibosda u yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.1-teoremaning isboti">2.1-teoremaga ko‘ra bundan $\varphi\psi = \boldsymbol{\varepsilon}$ va $\psi\varphi = \varepsilon$ tengliklar kelib chiqadi, ya’ni $\varphi$ operator teskarilanuvchi. $\square$</summary>
+      <div class="sent-body">
+        <p>Endi 2.1-teoremadagi $\chi \mapsto M(\chi)$ moslikning <em>inyektivligi</em> ishlaydi: turli operatorlarning matritsalari turlicha, shuning uchun $M(\varphi\psi) = M(\varepsilon)$ dan $\varphi\psi = \varepsilon$ kelib chiqadi, xuddi shunday $\psi\varphi = \varepsilon$ ham. Bu — aynan (1) shartlar: $\varphi$ teskarilanuvchi va $\varphi^{-1} = \psi$. Doira yopildi: (f) ⇒ (a), va oltala shart teng kuchli.</p>
+        <p>Yo‘l-yo‘lakay $M(\varphi^{-1}) = M(\varphi)^{-1}$ formula isbotlandi: teskari operatorning matritsasi — teskari matritsa.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Birinchi $\varepsilon$ harfi («$\varphi\psi = \boldsymbol{\varepsilon}$» dagi) yarim qalin, ikkinchisi oddiy bosilgan; skan parchasida chiziq qalinligidagi farq yaqqol. Belgilash bitta — $\varepsilon$ ayniy operator. Iqtibosda yarim qalin harf saqlangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="deeper"><summary>Cheksiz o‘lchamli fazoda doira nima uchun uziladi</summary><div class="deeper-body">
+      <p>(a) ⇒ (b) ⇒ (c) qadamlar har doim to‘g‘ri. (c) ⇒ (a) buziladi: 1.4-teoremasiz nol yadro obrazning butun fazo ekaniga kafolat bermaydi. Ketma-ketliklarni siljitish operatori $(x_1, x_2, \ldots) \mapsto (0, x_1, x_2, \ldots)$ inyektiv, lekin «ustiga» emas; chapga siljitish $(x_1, x_2, \ldots) \mapsto (x_2, x_3, \ldots)$ — «ustiga», lekin inyektiv emas. Ularning bir tartibdagi ko‘paytmasi — $\varepsilon$, boshqa tartibda — birinchi koordinatani nolga aylantirish. Chekli o‘lchamli holda bunday bo‘lishi mumkin emas va bu — $\mathbf{R}^n$ dagi chiziqli algebra shunchalik «qulay»ligining sabablaridan biri.</p>
+    </div></details>
+  </div>
+</section>
+<section id="gl">
+  <h2>To‘la chiziqli gruppa</h2>
+  <div class="reader">
+    <p class="reader-h">To‘la chiziqli gruppa.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305">5.1-teoremaga ko‘ra $\mathscr{F}$ maydon ustidagi barcha teskarilanuvchi $n \times n$-matritsalar to‘plami ko‘paytirish va teskari elementni hosil qilish amallariga nisbatan gruppadir.</summary>
+      <div class="sent-body">
+        <p>6-bobdan eslatma (<a data-lesson="7.30"></a>): u yerda teskarilanuvchi $n \times n$-matritsalar to‘plami $GL(n, \mathscr{F})$ bilan belgilangan va $\langle GL(n, \mathscr{F}), \cdot, {}^{-1}\rangle$ algebra gruppa ekani isbotlangan. Tekshirish qisqa: teskarilanuvchi matritsalar ko‘paytmasi teskarilanuvchi ($(AB)^{-1} = B^{-1}A^{-1}$), teskarilanuvchi matritsaning teskarisi teskarilanuvchi, matritsalarni ko‘paytirish assotsiativ, $E$ — birlik element. Ikkala amal ochiq nomlangan — «ko‘paytirish» (binar) va «teskarisini hosil qilish» (unar): Kulikovda gruppa — ikkita bosh amalli algebra (<a data-lesson="7.15"></a>).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«5.1-teoremaga ko‘ra» havolasi noto‘g‘ri (<a href="#s20">№&nbsp;20</a> dagi kabi): kerakli fakt — 6-bobning 2.2-teoremasi, «$\langle GL(n, \mathscr{F}), \cdot, {}^{-1}\rangle$ algebra gruppadir» (6.2.2-teorema, <a data-lesson="7.30"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="Ta’rif (maydon ustidagi n-darajali to‘la chiziqli gruppa)">TA’RIF. $\mathscr{F}$ maydon ustidagi barcha teskarilanuvchi $n \times n$-matritsalarning multiplikativ gruppasi <em>$\mathscr{F}$ maydon ustidagi $n$-darajali to‘la chiziqli gruppa</em> deb ataladi va $GL(n, \mathscr{F})$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«multiplikativ» — gruppa amali qo‘shish emas, (matritsalarni) ko‘paytirish ko‘rinishida yozilgan;</li>
+          <li>«to‘la chiziqli» — inglizcha general linear group, $GL$ harflari shundan; «to‘la» — qism gruppa emas (masalan, faqat determinanti $1$ bo‘lganlar emas), <em>barcha</em> teskarilanuvchi matritsalar olinadi;</li>
+          <li>«$n$-darajali» — matritsalarning $n \times n$ o‘lchami; «$\mathscr{F}$ maydon ustidagi» — matritsalar elementlari $F$ dan;</li>
+          <li>bitta $GL(n, \mathscr{F})$ belgilash ham to‘plam, ham gruppa uchun xizmat qiladi — kitob ularni kontekstga qarab farqlaydi.</li>
+        </ul>
+        <div class="env example" data-name="to‘la chiziqli gruppalar">
+          <p><b>(a) Sonlarda.</b> $GL(1, \mathscr{R})$ — ko‘paytirishli nolmas haqiqiy sonlar. $GL(2, \mathbf{Z}_2)$ $6$ ta matritsadan iborat ($\mathbf{Z}_2$ ustidagi $16$ ta $2 \times 2$ matritsadan oltitasining determinanti $\ne 0$) va $S_3$ o‘rniga qo‘yishlar gruppasiga izomorf; $|GL(2, \mathbf{Z}_3)| = (9 - 1)(9 - 3) = 48$, umumiy holda esa $|GL(n, \mathbf{Z}_p)| = (p^n - 1)(p^n - p)\cdots(p^n - p^{n-1})$ — birinchi satrni noldan farqli, har bir keyingisini esa oldingilarning chiziqli qobig‘idan tashqarida tanlaymiz. $6$ va $48$ sonlari birma-bir sanab tekshirilgan.</p>
+          <p><b>(b) Hayotdan.</b> $n$ ta kanaldan iborat signalni chiziqli va yo‘qotishsiz (qayta dekodlash mumkin bo‘ladigan qilib) «qayta kodlash»ning barcha usullari $GL(n, \mathscr{R})$ ni tashkil qiladi.</p>
+          <p><b>(c) Dasturlashda.</b> Kompyuter grafikasidagi almashtirish matritsalari (burish, masshtab, ekran siljishi) — $GL(2, \mathscr{R})$ va $GL(3, \mathscr{R})$ ning elementlari; kriptografiyada Xill shifri $GL(n, \mathbf{Z}_{26})$ dagi, aniqrog‘i, $26$ modul bo‘yicha teskarilanuvchi matritsalardan foydalanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}$ ustidagi barcha $2 \times 2$-matritsalar ko‘paytirish bilan gruppa emas: $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ ning teskarisi yo‘q. Teskarilanuvchi matritsalar <em>qo‘shish</em> bilan ham gruppa emas: $E + (-E) = 0$ teskarilanuvchi emas, to‘plam yopiq emas. $GL(2, \mathscr{R})$ esa kommutativ emas: $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix} = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}$, teskari tartibda esa $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 2\end{bmatrix}$.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «Multiplikativnaya» so‘zida ikkinchi «i» to‘liq bosilmagan (tik chiziqlari uzilgan, diagonali deyarli ko‘rinmaydi), «OPREDELENIYE» so‘zida ikkinchi «E» oxirigacha bosilmagan. «oboznachayetsya» oldidagi «i» («va») bog‘lovchisining ham diagonali yo‘q — ikkita tik chiziq ko‘rinadi. Kattalashtirilgan parchada o‘ng tik chiziqning tepasida va chap tik chiziqning pastida do‘ngliklar qolgan — bular diagonal tutashgan joylar, o‘sha betdagi «i $\psi\varphi = \varepsilon$» dagi shubhasiz «i» da bo‘lgani kabi; «oboznachayetsya»dagi «n» harfidagidek o‘rtadagi ko‘ndalang chiziqcha esa yo‘q. Demak, bu bosilgan «n» emas, chala bosilgan «i». Iqtibosda harflar tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305">$\mathscr{V}$ vektor fazoning istalgan teskarilanuvchi operatori shu fazoning avtomorfizmi ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Vektor fazoning <strong>avtomorfizmi</strong> — fazoning o‘zining ustiga izomorfizmi (<a data-lesson="7.14"></a>, <a data-lesson="7.38"></a>): $\mathscr{V}$ ning $\mathscr{V}$ ustiga qo‘shish va skalyarlarga ko‘paytirishni saqlaydigan inyektiv akslantirishi. Teskarilanuvchi operator ta’rifga ko‘ra chiziqli, 4.1-teorema isbotining (a) ⇒ (b) qadamiga ko‘ra (<a href="#s9">№&nbsp;9</a>–<a href="#s12">№&nbsp;12</a>) esa u inyektiv va «ustiga» — u yerda chekli o‘lchamlilik ishlatilmagan edi. Bu — 3-mashqning o‘zi (<a href="#s51">№&nbsp;51</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305">Aksincha: $\mathscr{V}$ fazoning istalgan avtomorfizmi teskarilanuvchi operatordir.</summary>
+      <div class="sent-body">
+        <p>$f$ avtomorfizm — biyeksiya, shuning uchun uning $ff^{-1} = f^{-1}f = \varepsilon$ bo‘lgan $f^{-1}$ teskari funksiyasi bor (<a data-lesson="7.9"></a>). $f^{-1}$ ning chiziqliligi qoladi: izomorfizmga teskarisi — izomorfizm (<a data-lesson="7.38" data-case="gen"></a> dagi xossa; bevosita hisob — <a href="#s2">№&nbsp;2</a> tahlilida). Ikki jumlaning xulosasi: <strong>teskarilanuvchi operatorlar — aynan avtomorfizmlar</strong>; keyingi jumladagi belgilash shundan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305">$\mathscr{V}$ vektor fazoning barcha teskarilanuvchi operatorlari to‘plami $\mathrm{Aut}\,\mathscr{V}$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>$\mathrm{Aut}$ — «automorphism»dan. Bu — $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ ning qism to‘plami. Misol: $\mathscr{V} = \mathbf{Z}_2^2$ uchun barcha operatorlar $16$ ta (har bir matritsaga bittadan, 2.1-teorema), $\mathrm{Aut}\,\mathscr{V}$ da esa — $6$ ta. $\mathscr{V} = \mathscr{R}^1$ uchun operatorlar — $x \mapsto \lambda x$ ko‘paytirishlar, $\mathrm{Aut}\,\mathscr{V}$ — ulardan $\lambda \ne 0$ bo‘lganlari.</p>
+        <p>E’tibor bering: $\mathrm{Aut}\,\mathscr{V}$ — $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ ning qism fazosi emas: unda nol operator yo‘q va teskarilanuvchi operatorlar yig‘indisi teskarilanuvchi bo‘lmasligi mumkin ($\varepsilon + (-\varepsilon) = 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305">$\langle\mathrm{Aut}\,\mathscr{V},\ \cdot,\ {}^{-1}\rangle$ algebrani qaraymiz, bunda $\cdot$ — $\mathscr{V}$ fazoning chiziqli operatorlarini ko‘paytirish binar amali va ${}^{-1}$ — berilgan operatorga teskari operatorni hosil qilish amali; bu algebrani $\mathscr{A}\mathit{ut}\,\mathscr{V}$ simvoli bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$\mathrm{Aut}\,\mathscr{V}$ to‘plam ikkita amal bilan ta’minlanadi — Kulikovda istalgan gruppa shunday tuzilgan (<a data-lesson="7.15"></a>): binar «$\cdot$» — $\varphi\psi$ kompozitsiya, unar «${}^{-1}$» — $\varphi \mapsto \varphi^{-1}$. Bu <em>algebra</em> bo‘lishi uchun amallar $\mathrm{Aut}\,\mathscr{V}$ dan tashqariga chiqarmasligi kerak; bu 4.2-teorema isbotining boshida tekshiriladi (<a href="#s34">№&nbsp;34</a>–<a href="#s36">№&nbsp;36</a>).</p>
+        <p>Shriftlar farqi kitobning hamma joyidagi kabi: tik $\mathrm{Aut}\,\mathscr{V}$ — to‘plam, qo‘lyozma $\mathscr{A}\mathit{ut}\,\mathscr{V}$ — undagi algebra ($V$ va $\mathscr{V}$, $\mathrm{Hom}$ va $\mathscr{H}\mathit{om}$ bilan solishtiring).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.2-teorema">4.2-TEOREMA. <em>$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazo bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: fazo <em>istalgan</em> — chekli o‘lchamlilik talab qilinmaydi (4.1- va 4.3-teoremalardan farqli). Isbot faqat teskarilanuvchanlik ta’rifidan foydalanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.2-teorema"><em>U holda $\mathscr{A}\mathit{ut}\,\mathscr{V}$ algebra gruppadir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Gruppa (<a data-lesson="7.15"></a>) — ko‘paytirishi assotsiativ, $e$ neytral elementi bor va $aa^{-1} = a^{-1}a = e$ bo‘lgan $\langle G, \cdot, {}^{-1}\rangle$ algebra. Bu yerda $e = \varepsilon$. $\mathscr{A}\mathit{ut}\,\mathscr{V}$ gruppa fazoning <em>avtomorfizmlar gruppasi</em> (automorphism group), shuningdek, fazoning to‘la chiziqli gruppasi, $GL(\mathscr{V})$, deb ataladi.</p>
+        <div class="env example" data-name="avtomorfizmlar gruppalari">
+          <p><b>(a) Sonlarda.</b> $\mathscr{A}\mathit{ut}\,\mathbf{Z}_2^2$ — $6$ ta operator; masalan, $(x_1, x_2) \mapsto (x_2, x_1)$ operator o‘ziga o‘zi teskari, $(x_1, x_2) \mapsto (x_1 + x_2, x_1)$ ning tartibi esa $3$: uch marta qo‘llansa, $\varepsilon$ ni beradi.</p>
+          <p><b>(b) Hayotdan.</b> Ekranning barcha teskarilanuvchi chiziqli almashtirishlarini (burish, aks ettirish, cho‘zish, siljitish) kombinatsiyalash va bekor qilish mumkin — gruppa xossalari aynan shu.</p>
+          <p><b>(c) Dasturlashda.</b> Grafik kutubxonalarda transformatsiyalar matritsa ko‘rinishida saqlanadi va ko‘paytirish bilan tuziladi; «invert» metodi har bir aynimagan transformatsiyada bor, aynigani (masshtab $0$) esa xato beradi: u gruppadan tashqarida.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Barcha chiziqli operatorlar ko‘paytirish bilan gruppa tashkil qilmaydi: nol operatorning va proyeksiyaning teskarisi yo‘q. <em>Qo‘shish</em> bilan $\mathrm{Aut}\,\mathscr{V}$ esa algebra emas: $\varepsilon + (-\varepsilon) = 0$ yig‘indi teskarilanuvchi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.2-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{V}$ fazoning teskarilanuvchi operatorlaridan iborat $\mathrm{Aut}\,\mathscr{V}$ to‘plam $\cdot$ va ${}^{-1}$ amallarga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p>Birinchi kerak bo‘lgani: $\langle\mathrm{Aut}\,\mathscr{V}, \cdot, {}^{-1}\rangle$ — haqiqatan ham algebra, ya’ni ikkala amal to‘plamdan tashqariga chiqarmaydi. Bu — tasdiq; u keyingi ikki jumlada isbotlanadi — ${}^{-1}$ uchun va $\cdot$ uchun alohida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.2-teoremaning isboti">Haqiqatan ham, agar $\varphi$ teskarilanuvchi operator bo‘lsa, u holda $\varphi^{-1}$ teskarilanuvchi operatordir, chunki $\varphi\varphi^{-1} = \varphi^{-1}\varphi = \varepsilon$.</summary>
+      <div class="sent-body">
+        <p>«Boshqa tomondan» o‘qilgan o‘sha ikki tenglik: $\varphi^{-1}$ operator uchun teskari operator rolini $\varphi$ o‘ynaydi. (1) shartlar simmetrik, shuning uchun $\varphi^{-1} \in \mathrm{Aut}\,\mathscr{V}$ va $(\varphi^{-1})^{-1} = \varphi$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«=» belgisi satr ko‘chirilganda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.2-teoremaning isboti">Bundan tashqari, agar $\varphi$ va $\psi$ teskarilanuvchi operatorlar bo‘lsa, u holda ularning ko‘paytmasi teskarilanuvchi chiziqli operatordir, chunki $$(\varphi\psi)(\psi^{-1}\varphi^{-1}) = \varepsilon\ \text{va}\ (\psi^{-1}\varphi^{-1})(\varphi\psi) = \varepsilon.$$</summary>
+      <div class="sent-body">
+        <p>Chiziqli operatorlar ko‘paytmasi chiziqli (3.1-tasdiq, <a data-lesson="7.43"></a>). Teskarisiga nomzod — $\psi^{-1}\varphi^{-1}$, ko‘paytuvchilar <em>teskari tartibda</em>. Assotsiativlik bo‘yicha tekshirish: $(\varphi\psi)(\psi^{-1}\varphi^{-1}) = \varphi(\psi\psi^{-1})\varphi^{-1} = \varphi\varepsilon\varphi^{-1} = \varphi\varphi^{-1} = \varepsilon$, boshqa tartibda ham xuddi shunday. Bu — 1-mashq (<a href="#s49">№&nbsp;49</a>).</p>
+        <p><strong>Obrazli misol.</strong> Ertalab avval paypoq, keyin botinka kiyiladi; kechqurun avval botinka, keyin paypoq yechiladi. Zanjirni «bekor qilish» teskari tartibda boradi.</p>
+        <div class="env warn" data-label="Ko‘p uchraydigan xato">
+          <p>Umumiy holda $(\varphi\psi)^{-1} \ne \varphi^{-1}\psi^{-1}$: $A = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$, $B = \begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$ uchun $(AB)^{-1} = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 2\end{bmatrix} = B^{-1}A^{-1}$, ammo $A^{-1}B^{-1} = \begin{bmatrix}2 &amp; -1\\ -1 &amp; 1\end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="compose-inv" data-config='{"fig": 2}'>
+      <p class="figcaption">Teskarilanuvchi operatorlar ko‘paytmasi va unga teskari operator. $\varphi$ uchun va $\psi$ uchun operatorni «burish» ($90^\circ$ ga), «siljitish», «cho‘zish» ($x_1$ bo‘yicha ikki marta), «aks ettirish» ($x_1$ o‘qiga nisbatan) tugmalari bilan tanlang. «Qadam» tugmasi birlik kvadratni (punktir) zanjir bo‘ylab olib o‘tadi: kvadrat → $\psi$ → $\varphi$ (bu — $(\varphi\psi)(\text{kvadrat})$, chunki Kulikovda $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$) → $\varphi^{-1}$ → $\psi^{-1}$ — va kvadrat joyiga qaytadi: $(\varphi\psi)^{-1} = \psi^{-1}\varphi^{-1}$. Bo‘yalgani — kvadratning joriy obrazi, ingichka kontur — oldingi qadamdagi obraz, ko‘k va to‘q sariq strelkalar — $\boldsymbol{e}_1$ va $\boldsymbol{e}_2$ ning obrazlari. «Boshidan» tugmasi boshlanishga qaytaradi. «$\psi\varphi$ bilan solishtirish» katagi kvadratning $\psi\varphi$ dagi obrazini to‘q sariq punktir bilan chizadi; tabloda $M(\varphi\psi) = M(\varphi)M(\psi)$ va $M(\psi\varphi)$ matritsalar satrlar bo‘yicha ko‘rsatiladi — odatda ular turlicha.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305" data-role="4.2-teoremaning isboti">2.3-teoremaga ko‘ra chiziqli operatorlarni ko‘paytirish assotsiativdir.</summary>
+      <div class="sent-body">
+        <p>Gruppaning birinchi aksiomasi. Operatorlarni ko‘paytirish — akslantirishlar kompozitsiyasi, funksiyalar kompozitsiyasi esa assotsiativ: $\varphi(\psi\chi) = (\varphi\psi)\chi$, ikkala tomon $\boldsymbol{x}$ ni $\varphi(\psi(\chi(\boldsymbol{x})))$ ga o‘tkazadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Havola noto‘g‘ri: 8-bobning 2.3-teoremasi — koordinatalar ustunlari haqida, $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$ (<a data-lesson="7.42"></a>); assotsiativlik u yerda isbotlanmaydi. Funksiyalar kompozitsiyasining assotsiativligi — 2-bobning 3.5-teoremasi, «Funksiyalar kompozitsiyasi assotsiativlik xossasiga ega» (2.3.5-teorema, <a data-lesson="7.9"></a>); aftidan, «2.3.5» raqamida oxirgi raqam tushib qolgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="305–306" data-role="4.2-teoremaning isboti">$\varepsilon$ ayniy operator teskarilanuvchi va ko‘paytirishga nisbatan neytral elementdir, ya’ni istalgan $\varphi$ chiziqli operator uchun $\varphi\varepsilon = \varepsilon\varphi = \varphi$.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi aksioma. $\varepsilon \in \mathrm{Aut}\,\mathscr{V}$, chunki $\varepsilon\varepsilon = \varepsilon$ — u o‘ziga o‘zi teskari. Neytrallik: $(\varphi\varepsilon)(\boldsymbol{x}) = \varphi(\varepsilon(\boldsymbol{x})) = \varphi(\boldsymbol{x})$ va $(\varepsilon\varphi)(\boldsymbol{x}) = \varepsilon(\varphi(\boldsymbol{x})) = \varphi(\boldsymbol{x})$. Matritsalarda — $AE = EA = A$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.2-teoremaning isboti">Nihoyat, istalgan $\varphi$ teskarilanuvchi operator uchun $\varphi\varphi^{-1} = \varphi^{-1}\varphi = \varepsilon$ tengliklar bajariladi.</summary>
+      <div class="sent-body">
+        <p>Uchinchi aksioma — $\varphi^{-1}$ ta’rifining o‘zidan ((1) shartlar). Gruppaning unar amali aynan «${}^{-1}$», shuning uchun aksioma u orqali yozilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.2-teoremaning isboti">Shunday qilib, $\mathscr{A}\mathit{ut}\,\mathscr{V}$ algebraning bosh amallari gruppaning barcha aksiomalarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Yakun: yopiqlik (<a href="#s35">№&nbsp;35</a>, <a href="#s36">№&nbsp;36</a>), assotsiativlik (<a href="#s37">№&nbsp;37</a>), neytral element (<a href="#s38">№&nbsp;38</a>), teskari elementlar (<a href="#s39">№&nbsp;39</a>). «Bosh amallar» — algebra yozuvida sanab o‘tilganlari: $\cdot$ va ${}^{-1}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.2-teoremaning isboti">Demak, bu algebra gruppadir. $\square$</summary>
+      <div class="sent-body">
+        <p>Gruppa ta’rifi bo‘yicha xulosa. Gruppa $\dim\mathscr{V} = 2$ bo‘lgandayoq kommutativ emas (<a href="#s27">№&nbsp;27</a> tahlilidagi misol va 2-rasm); $\dim\mathscr{V} = 1$ bo‘lganda u kommutativ — bu maydonning multiplikativ gruppasi: $\mathscr{A}\mathit{ut}\,\mathscr{V} \cong \langle F\backslash\{0\}, \cdot, {}^{-1}\rangle$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.3-teorema">4.3-TEOREMA. <em>$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi $n$ o‘lchamli nolmas vektor fazo bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: $\dim\mathscr{V} = n \geqslant 1$ — operatorlarning matritsalari haqida gapirish uchun bazis kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.3-teorema"><em>U holda $\mathscr{A}\mathit{ut}\,\mathscr{V}$ gruppa $GL(n, \mathscr{F})$ to‘la chiziqli matritsalar gruppasiga izomorf.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Izomorf» — gruppalarning bosh amallarini saqlaydigan biyeksiya mavjud (<a data-lesson="7.15"></a>); demak, algebra nuqtayi nazaridan teskarilanuvchi operatorlar gruppasi va teskarilanuvchi matritsalar gruppasi — bir narsaning o‘zi. «To‘la chiziqli matritsalar gruppasi» — ta’rifdagi (<a href="#s27">№&nbsp;27</a>) $GL(n, \mathscr{F})$. Teorema — 3.3-teoremaning ($\mathit{End}\,\mathscr{V} \cong \mathfrak{M}(n, \mathscr{F})$ algebralar izomorfizmi) gruppalardagi «egizagi»: teskarilanuvchi elementlar bilan cheklanamiz.</p>
+        <div class="env example" data-name="izomorfizm amalda">
+          <p><b>(a) Sonlarda.</b> Tekislikni $90^\circ$ ga $\rho$ burish ↔ $\begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$; $\rho^2$ ($180^\circ$ ga burish) ↔ shu matritsaning kvadrati $-E$; $\rho^{-1}$ ↔ teskarisi $\begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}$. $|\mathrm{Aut}\,\mathbf{Z}_2^2| = |GL(2, \mathbf{Z}_2)| = 6$.</p>
+          <p><b>(b) Hayotdan.</b> Manipulyator robot harakatlari ketma-ketligini so‘zlar bilan («burish, cho‘zish») yoki matritsalar bilan tavsiflash va ularning zanjirlarini matritsalarni ko‘paytirib tuzish mumkin: natija bir xil.</p>
+          <p><b>(c) Dasturlashda.</b> Shuning uchun kod almashtirishni <code>(n, n)</code> massivi sifatida saqlaydi: kompozitsiya — <code>A @ B</code>, teskarisi — <code>np.linalg.inv(A)</code>. Tartibni yodda tutish muhim: «avval <code>B</code>, keyin <code>A</code>» — bu <code>A @ B</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Izomorfizm bazis tanlanishiga bog‘liq, izomorflikning o‘zi esa — yo‘q. «$n$ o‘lchamli» shartisiz tasdiq ma’nosini yo‘qotadi: barcha ko‘phadlar fazosining avtomorfizmlar gruppasi hech bir $GL(n, \mathscr{F})$ ga izomorf emas — hech bo‘lmaganda shuning uchunki, $\mathscr{F} = \mathbf{Z}_2$ bo‘lganda u cheksiz, $GL(n, \mathbf{Z}_2)$ lar esa chekli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.3-teoremaning isboti"><span class="sp">Isbot</span>. $\Phi(\varphi) = M(\varphi)$ tenglik bilan aniqlanadigan $$\Phi\colon \mathrm{Aut}\,\mathscr{V} \to \mathrm{GL}\,(n,\mathscr{F}),$$ biyektiv akslantirishni qaraymiz, bunda $M(\varphi)$ — $\varphi$ chiziqli operatorning $\mathscr{V}$ fazoning tayinlangan bazisiga nisbatan matritsasi.</summary>
+      <div class="sent-body">
+        <p>$\Phi$ nima uchun aniqlangan va biyektiv — kitob izohsiz «biyektiv» deydi. Asosi:</p>
+        <ul>
+          <li>$\Phi$ ning qiymatlari $GL(n, \mathscr{F})$ da yotadi: agar $\varphi$ teskarilanuvchi bo‘lsa, $M(\varphi)$ teskarilanuvchi — 4.1-teorema, (a) ⇒ (f);</li>
+          <li>inyektiv: $\varphi \mapsto M(\varphi)$ barcha operatorlarda inyektiv (2.1-teorema), teskarilanuvchilarida esa ayniqsa;</li>
+          <li>«ustiga»: $A \in GL(n, \mathscr{F})$ uchun 2.1-teoremaga ko‘ra $M(\varphi) = A$ bo‘lgan $\varphi$ operator bor, 4.1-teoremaga ko‘ra, (f) ⇒ (a), u teskarilanuvchi, ya’ni $\varphi \in \mathrm{Aut}\,\mathscr{V}$.</li>
+        </ul>
+        <p>Shunday qilib, $\Phi$ — 2.1-teoremadagi biyeksiyaning $\mathrm{Aut}\,\mathscr{V}$ bilan toraymasi va u $GL(n, \mathscr{F})$ ustiga biyektiv.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Alohida satrdagi formulada $\mathrm{GL}$ tik shriftda terilgan va «$(n,\mathscr{F})$» da verguldan keyin bo‘sh joy yo‘q, paragrafning qolgan qismida esa — kursiv $GL(n, \mathscr{F})$. Belgilash bitta; iqtibos bosilganicha keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.3-teoremaning isboti">3.3-teoremaga ko‘ra istalgan $\varphi, \psi \in \mathrm{Aut}\,\mathscr{V}$ uchun $$M(\varphi\psi) = M(\varphi)M(\psi).$$</summary>
+      <div class="sent-body">
+        <p>3.3-teorema (<a data-lesson="7.43"></a>) istalgan operatorlar uchun to‘g‘ri, demak, teskarilanuvchilari uchun ham. Tekshirish: $\rho$ — $90^\circ$ ga burish, $\sigma(x_1, x_2) = (x_1 + x_2, x_2)$; $(\rho\sigma)(x_1, x_2) = \rho(x_1 + x_2, x_2) = (-x_2, x_1 + x_2)$, matritsa $\begin{bmatrix}0 &amp; -1\\ 1 &amp; 1\end{bmatrix}$, va $\begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix} = \begin{bmatrix}0 &amp; -1\\ 1 &amp; 1\end{bmatrix}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.3-teoremaning isboti">Demak, istalgan $\varphi$, $\psi$ teskarilanuvchi operatorlar uchun $\Phi(\varphi\psi) = \Phi(\varphi)\Phi(\psi)$ ga egamiz.</summary>
+      <div class="sent-body">
+        <p>O‘sha tenglik $\Phi$ belgilashlarida: $\Phi$ binar amalni saqlaydi. <a href="#s36">№&nbsp;36</a> ga ko‘ra $\varphi\psi \in \mathrm{Aut}\,\mathscr{V}$, shuning uchun chap tomon aniqlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.3-teoremaning isboti">3.3.1-teoremaga ko‘ra bundan $\Phi$ gomomorfizm ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>3-bobning 3.1-teoremasi (<a data-lesson="7.15"></a>): gruppani gruppaga binar amalni saqlab o‘tkazadigan akslantirish birlik elementni birlik elementga o‘tkazadi va gomomorfizmdir — ya’ni unar amalni ham saqlaydi: $\Phi(\varphi^{-1}) = \Phi(\varphi)^{-1}$. $M(\varphi^{-1}) = M(\varphi)^{-1}$ ni alohida tekshirish kerak emas (garchi bu 4.1-teorema isbotidan ham ko‘rinib tursa-da, <a href="#s25">№&nbsp;25</a>). Kitobdagi havola to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4.3-teoremaning isboti">Demak, $\Phi$ — $\mathscr{A}\mathit{ut}\,\mathscr{V}$ gruppaning $GL(n, \mathscr{F})$ gruppa ustiga izomorfizmidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Gruppalar izomorfizmi — biyektiv (inyektiv va «ustiga») gomomorfizm. Biyektivlik — <a href="#s44">№&nbsp;44</a>, gomomorfizm — <a href="#s47">№&nbsp;47</a>. Teorema isbotlandi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="1-mashq"><strong>1.</strong> $\varphi$, $\psi$ — vektor fazoning teskarilanuvchi chiziqli operatorlari bo‘lsin. $\varphi\psi$ teskarilanuvchi chiziqli operator ekanini va $(\varphi\psi)^{-1} = \psi^{-1}\varphi^{-1}$ tenglikni isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\varphi\psi$ chiziqli (3.1-tasdiq). $\chi = \psi^{-1}\varphi^{-1}$ deb olamiz. Assotsiativlikka ko‘ra $(\varphi\psi)\chi = \varphi(\psi\psi^{-1})\varphi^{-1} = \varphi\varepsilon\varphi^{-1} = \varphi\varphi^{-1} = \varepsilon$ va $\chi(\varphi\psi) = \psi^{-1}(\varphi^{-1}\varphi)\psi = \psi^{-1}\varepsilon\psi = \psi^{-1}\psi = \varepsilon$. Demak, $\chi$ operator $\varphi\psi$ uchun (1) shartlarni qanoatlantiradi: $\varphi\psi$ teskarilanuvchi va teskari operatorning yagonaligiga ko‘ra (<a href="#s4">№&nbsp;4</a>) $(\varphi\psi)^{-1} = \chi = \psi^{-1}\varphi^{-1}$. Chekli o‘lchamlilik kerak emas.</p>
+        <p><strong>Tekshirish.</strong> $A = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$, $B = \begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$: $AB = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}$, $(AB)^{-1} = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 2\end{bmatrix}$, $B^{-1}A^{-1} = \begin{bmatrix}1 &amp; 0\\ -1 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; -1\\ 0 &amp; 1\end{bmatrix} = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 2\end{bmatrix}$ — mos keldi (dastur bilan ham tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="2-mashq"><strong>2.</strong> Vektor fazoning $\varphi$, $\psi$ chiziqli operatorlari teskarilanuvchi bo‘lishi uchun $\varphi\psi$ va $\psi\varphi$ operatorlar teskarilanuvchi bo‘lishi zarur va yetarli ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Zarurligi: agar $\varphi$, $\psi$ teskarilanuvchi bo‘lsa, 1-mashqqa ko‘ra $\varphi\psi$ va $\psi\varphi$ teskarilanuvchi.</p>
+        <p>Yetarliligi: $\alpha = (\varphi\psi)^{-1}$, $\beta = (\psi\varphi)^{-1}$ bo‘lsin. $\varphi(\psi\alpha) = (\varphi\psi)\alpha = \varepsilon$ dan — $\varphi$ ning o‘ng teskarisi $\psi\alpha$ bor; $(\beta\psi)\varphi = \beta(\psi\varphi) = \varepsilon$ dan — chap teskarisi $\beta\psi$ bor. <a href="#s4">№&nbsp;4</a> dagi hisobga ko‘ra chap va o‘ng teskari operatorlar ustma-ust tushadi: $\beta\psi = (\beta\psi)\varepsilon = (\beta\psi)(\varphi\psi\alpha) = ((\beta\psi)\varphi)(\psi\alpha) = \psi\alpha$. Demak, $\psi\alpha$ — ikki tomonlama teskari operator, $\varphi$ teskarilanuvchi. $\psi$ uchun ham shunday: $\psi(\varphi\beta) = \varepsilon$ va $(\alpha\varphi)\psi = \varepsilon$. Chekli o‘lchamlilik ishlatilmaydi.</p>
+        <div class="env warn" data-label="Ikkala ko‘paytma ham kerak">
+          <p>Agar fazo cheksiz o‘lchamli bo‘lsa, bitta $\varphi\psi$ ning teskarilanuvchanligi yetarli emas: ko‘phadlarda $DJ = \varepsilon$ teskarilanuvchi, $D$ va $J$ esa — yo‘q (<a href="#s2">№&nbsp;2</a> tahlili). Chekli o‘lchamli fazoda bittasi yetarli — 4-mashqqa qarang.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="3-mashq"><strong>3.</strong> $\varphi$ — $\mathscr{V}$ vektor fazoning teskarilanuvchi operatori bo‘lsin. $\varphi$ — $\mathscr{V}$ ning $\mathscr{V}$ ustiga izomorfizmi ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Vektor fazolar izomorfizmi (<a data-lesson="7.38"></a>) — qo‘shish va skalyarlarga ko‘paytirishni saqlaydigan, «ustiga» bo‘lgan inyektiv akslantirish. Amallarning saqlanishi — $\varphi$ ning chiziqliligi (teskarilanuvchi operator ta’rifga ko‘ra chiziqli). Inyektivlik va «ustiga» 4.1-teoremaning (a) ⇒ (b) qadamida isbotlangan (<a href="#s9">№&nbsp;9</a>–<a href="#s12">№&nbsp;12</a>); u yerda chekli o‘lchamlilik ishlatilmagan, shuning uchun xulosa istalgan $\mathscr{V}$ uchun to‘g‘ri. <a href="#s28">№&nbsp;28</a> dagi tasdiq ham shu.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="4-mashq"><strong>4.</strong> $\varphi$, $\psi$ — chekli o‘lchamli $\mathscr{V}$ vektor fazoning chiziqli operatorlari bo‘lsin. Agar $\varphi\psi$ — $\mathscr{V}$ fazoning ayniy operatori bo‘lsa, $\varphi$ va $\psi$ teskarilanuvchi ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Agar $\mathscr{V}$ nol fazo bo‘lsa, yagona operator — $\varepsilon$, u teskarilanuvchi. $\mathscr{V}$ nolmas bo‘lsin. $\psi$ inyektiv: $\psi(\boldsymbol{a}) = \psi(\boldsymbol{b})$ dan $\boldsymbol{a} = \varphi\psi(\boldsymbol{a}) = \varphi\psi(\boldsymbol{b}) = \boldsymbol{b}$ kelib chiqadi. Demak, $\mathrm{Ker}\,\psi = \{\mathbf{0}\}$ va 4.1-teoremaga ko‘ra, (c) ⇒ (a), $\psi$ teskarilanuvchi. U holda $\varphi = \varphi\varepsilon = \varphi(\psi\psi^{-1}) = (\varphi\psi)\psi^{-1} = \psi^{-1}$ — teskarilanuvchi operatorning teskarisi sifatida teskarilanuvchi, va $\varphi^{-1} = \psi$.</p>
+        <p>Xulosa: chekli o‘lchamli fazoda <strong>bir tomonlama teskari operator yetarli</strong>; boshqa tomoni o‘z-o‘zidan chiqadi. Matritsalarda: $AB = E$ dan $BA = E$ kelib chiqadi.</p>
+        <div class="env warn" data-label="Chekli o‘lchamlilik muhim">
+          <p>Kontrmisol — barcha ko‘phadlar fazosidagi o‘sha $D$ (hosila) va $J$ ($\int_0^x$ integral): $DJ = \varepsilon$, lekin $D$ va $J$ teskarilanuvchi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="5-mashq"><strong>5.</strong> $\varphi$, $\psi$ — vektor fazoning chiziqli operatorlari bo‘lsin. Agar $\mathrm{Ker}\,\varphi = \mathrm{Ker}\,\psi = \{0\}$ bo‘lsa, u holda $\mathrm{Ker}\,(\varphi\psi) = \{0\}$ ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $(\varphi\psi)(\boldsymbol{x}) = \mathbf{0}$, ya’ni $\varphi(\psi(\boldsymbol{x})) = \mathbf{0}$ bo‘lsin. U holda $\psi(\boldsymbol{x}) \in \mathrm{Ker}\,\varphi = \{\mathbf{0}\}$, ya’ni $\psi(\boldsymbol{x}) = \mathbf{0}$, bundan $\boldsymbol{x} \in \mathrm{Ker}\,\psi = \{\mathbf{0}\}$. Demak, $\mathrm{Ker}\,(\varphi\psi) = \{\mathbf{0}\}$ ($\mathbf{0}$ har doim yadroda yotadi). Funksiyalar tilida: inyeksiyalar kompozitsiyasi — inyeksiya (2-bobning 3.9-teoremasi, <a data-lesson="7.9"></a>). Chekli o‘lchamlilik kerak emas.</p>
+        <p><strong>Tekshirish.</strong> Ko‘phadlarda $J$ inyektiv, $J^2(p) = \int_0^x\!\int_0^t p$ ham: $J^2(p) = 0$ faqat $p = 0$ bo‘lganda.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Mashqlarda (mayda shrift) $\{0\}$ dagi nol oddiy shriftda terilgan, garchi bu nol vektor bo‘lsa ham; 4.1-teorema va uning isbotida — yarim qalin $\{\mathbf{0}\}$. Iqtibos bosilganicha keltirilgan. Mazmunan bu mashq 1-§ ning u yerda boshqacha ifodalangan 9-mashqini (<a data-lesson="7.41"></a>) takrorlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="6-mashq"><strong>6.</strong> $\varphi$ — $\mathscr{U}$ vektor fazoning $\mathscr{V}$ vektor fazoga chiziqli akslantirishi va $\psi$ — $\mathscr{V}$ ning $\mathscr{W}$ vektor fazoga chiziqli akslantirishi bo‘lsin. Agar $\mathrm{Ker}\,\varphi = \{0\}$ va $\mathrm{Ker}\,\psi = \{0'\}$ bo‘lsa, u holda $\mathrm{Ker}\,(\psi\varphi) = \{0\}$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Belgilashlarning ma’nosi.</strong> Endi uchta turli fazo: $\varphi\colon \mathscr{U} \to \mathscr{V}$, $\psi\colon \mathscr{V} \to \mathscr{W}$, ko‘paytma $\psi\varphi\colon \mathscr{U} \to \mathscr{W}$, $(\psi\varphi)(\boldsymbol{x}) = \psi(\varphi(\boldsymbol{x}))$. $\varphi$ ning yadrosi $U$ da yotadi, shuning uchun $0$ — $\mathscr{U}$ ning nol vektori; $\psi$ ning yadrosi $V$ da yotadi va uning noli — $\mathscr{V}$ ning nol vektori, adashtirmaslik uchun $0'$ bilan belgilangan. $\psi\varphi$ ning yadrosi yana $U$ da.</p>
+        <p><strong>Yechim.</strong> Agar $\psi(\varphi(\boldsymbol{x}))$ — $\mathscr{W}$ ning nol vektori bo‘lsa, u holda $\varphi(\boldsymbol{x}) \in \mathrm{Ker}\,\psi = \{0'\}$, ya’ni $\varphi(\boldsymbol{x}) = 0'$, bundan $\boldsymbol{x} \in \mathrm{Ker}\,\varphi = \{0\}$. Shunday qilib, $\mathrm{Ker}\,(\psi\varphi) = \{0\}$ — 5-mashqdagi mulohazaning o‘zi, faqat qayerda qaysi nol ekani diqqat bilan hisobga olingan.</p>
+        <p><strong>Misol.</strong> $\varphi\colon \mathscr{R}^1 \to \mathscr{R}^2$, $x \mapsto (x, 2x)$; $\psi\colon \mathscr{R}^2 \to \mathscr{R}^3$, $(y_1, y_2) \mapsto (y_1, y_2, y_1 + y_2)$; ikkalasining yadrosi nol, $\psi\varphi(x) = (x, 2x, 3x)$ — faqat $x = 0$ bo‘lganda nol.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\mathrm{Ker}\,\psi = \{0'\}$» dagi «=» belgisi satr ko‘chirilganda takrorlangan; iqtibosda u bir marta berilgan. Nollar 5-mashqdagi kabi oddiy shriftda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="7-mashq"><strong>7.</strong> $\varphi$ — chekli o‘lchamli vektor fazoning teskarilanuvchi, $\psi$ — ixtiyoriy chiziqli operatori bo‘lsin. $\text{rang}\,(\varphi\psi) = \text{rang}\,(\psi\varphi) = \text{rang}\,\psi$ ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Rang — obrazning o‘lchami.</p>
+        <ul>
+          <li>$\mathrm{Im}\,(\psi\varphi) = \psi(\varphi(V)) = \psi(V) = \mathrm{Im}\,\psi$, chunki $\varphi$ — «ustiga» akslantirish ($\varphi(V) = V$, 4.1-teorema). Demak, $\text{rang}\,(\psi\varphi) = \text{rang}\,\psi$.</li>
+          <li>$\mathrm{Im}\,(\varphi\psi) = \varphi(\mathrm{Im}\,\psi)$. $\varphi$ ning $\mathscr{I}\mathit{m}\,\psi$ qism fazo bilan toraymasi — bu qism fazoning $\varphi(\mathrm{Im}\,\psi)$ ustiga inyektiv chiziqli akslantirishi, ya’ni izomorfizm; izomorf fazolarning o‘lchamlari teng (<a data-lesson="7.38"></a>). Aniqroq: agar $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_r$ — $\mathscr{I}\mathit{m}\,\psi$ ning bazisi bo‘lsa, u holda $\varphi(\boldsymbol{b}_1), \ldots, \varphi(\boldsymbol{b}_r)$ vektorlar $\varphi(\mathrm{Im}\,\psi)$ ni yasaydi va chiziqli erkli ($\sum\lambda_i\varphi(\boldsymbol{b}_i) = \mathbf{0}$ dan $\sum\lambda_i\boldsymbol{b}_i \in \mathrm{Ker}\,\varphi = \{\mathbf{0}\}$ kelib chiqadi). Demak, $\text{rang}\,(\varphi\psi) = r = \text{rang}\,\psi$.</li>
+        </ul>
+        <p><strong>Matritsalarda:</strong> teskarilanuvchi matritsaga chapdan yoki o‘ngdan ko‘paytirish rangni o‘zgartirmaydi. <strong>Tekshirish</strong> (dastur bilan): $M(\varphi) = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}$, $M(\psi) = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ — $M(\varphi)M(\psi)$, $M(\psi)M(\varphi)$ va $M(\psi)$ ning ranglari barchasi $1$ ga teng. Xuddi shu tasdiq — 2-§ ning 6-mashqi (<a data-lesson="7.42"></a>).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«rang $(\varphi\psi)$» dan keyingi «=» belgisi satr ko‘chirilganda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="306" data-role="8-mashq"><strong>8.</strong> Chekli o‘lchamli $\mathscr{V}$ vektor fazoning chiziqli operatori teskarilanuvchi bo‘lishi uchun u $\mathscr{V}$ fazo vektorlarining har bir chiziqli erkli sistemasini shu fazo vektorlarining chiziqli erkli sistemasiga o‘tkazishi zarur va yetarli ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Zarurligi: $\varphi$ teskarilanuvchi va $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ chiziqli erkli bo‘lsin. Agar $\lambda_1\varphi(\boldsymbol{a}_1) + \ldots + \lambda_m\varphi(\boldsymbol{a}_m) = \mathbf{0}$ bo‘lsa, chiziqlilikka ko‘ra $\varphi(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m) = \mathbf{0}$, ya’ni $\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m \in \mathrm{Ker}\,\varphi = \{\mathbf{0}\}$, va barcha $\lambda_i = 0$. Demak, $\varphi(\boldsymbol{a}_1), \ldots, \varphi(\boldsymbol{a}_m)$ erkli.</p>
+        <p>Yetarliligi: agar $\mathscr{V}$ nol fazo bo‘lsa, $\varphi = \varepsilon$ teskarilanuvchi. Aks holda istalgan $\boldsymbol{a} \ne \mathbf{0}$ ni olamiz: bitta $\boldsymbol{a}$ vektordan iborat sistema erkli, demak, $\varphi(\boldsymbol{a})$ sistema ham erkli, ya’ni $\varphi(\boldsymbol{a}) \ne \mathbf{0}$. Shuning uchun $\mathrm{Ker}\,\varphi = \{\mathbf{0}\}$ va 4.1-teoremaga ko‘ra $\varphi$ teskarilanuvchi. (Boshqa yo‘l: bazis obrazi — $n$ ta erkli vektor, rang $\varphi = n$, (e) shart.)</p>
+        <p><strong>Misol.</strong> $(x_1, x_2) \mapsto (x_1, 0)$ proyeksiya erkli $(1, 0)$, $(0, 1)$ ni bog‘liq $(1, 0)$, $\mathbf{0}$ ga o‘tkazadi — va teskarilanuvchi emas.</p>
+        <div class="env warn" data-label="Chekli o‘lchamlilik muhim">
+          <p>Ko‘phadlar fazosida $J(p) = \int_0^x p$ erkli sistemalarni erkli sistemalarga o‘tkazadi (uning yadrosi nol), lekin teskarilanuvchi emas. Yetarlilik qadami 4.1-teoremaga tayanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="9-mashq"><strong>9.</strong> $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ — $\mathscr{V}$ fazoning barcha chiziqli operatorlarining vektor fazosi bo‘lsin. $\varphi$ — $\mathscr{V}$ fazoning tayinlangan, $\psi$ — ixtiyoriy chiziqli operatori bo‘lsin. $\psi \longmapsto \varphi\psi$ akslantirish $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ fazoning chiziqli operatori ekanini isbotlang. Agar $\varphi$ teskarilanuvchi operator bo‘lsa, $\{\varphi\psi \mid \psi \in \mathrm{Hom}(\mathscr{V}, \mathscr{V})\}$ to‘plam $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ vektor fazoning barcha chiziqli operatorlari to‘plami bilan ustma-ust tushishini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Ma’nosi.</strong> $L_\varphi(\psi) = \varphi\psi$ deb belgilaymiz — «$\varphi$ ga chapdan ko‘paytirish». Bu — $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ operatorlar fazosining o‘ziga akslantirishi; uning argumentlari ham, qiymatlari ham $\mathscr{V}$ fazo operatorlarining o‘zidir.</p>
+        <p><strong>Yechim, 1-qism.</strong> $L_\varphi$ chiziqli: $L_\varphi(\psi_1 + \psi_2) = \varphi(\psi_1 + \psi_2) = \varphi\psi_1 + \varphi\psi_2$ — 3-§ dagi (2) bichiziqlilik sharti, $\chi(\varphi + \psi) = \chi\varphi + \chi\psi$ (<a data-lesson="7.43"></a>); $L_\varphi(\lambda\psi) = \varphi(\lambda\psi) = \lambda(\varphi\psi)$ — o‘sha yerdagi (3) shart. $\varphi\psi$ qiymatlar 3.1-tasdiqqa ko‘ra $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ da yotadi.</p>
+        <p><strong>2-qism.</strong> $\varphi$ teskarilanuvchi bo‘lsin. $\{\varphi\psi\} \subset \mathrm{Hom}(\mathscr{V}, \mathscr{V})$ — 1-qismdan. Aksincha, istalgan $\chi$ operatorni $\chi = \varepsilon\chi = (\varphi\varphi^{-1})\chi = \varphi(\varphi^{-1}\chi)$ ko‘rinishida, ya’ni $\psi = \varphi^{-1}\chi$ bo‘lganda $\chi = L_\varphi(\psi)$ ko‘rinishida ifodalash mumkin. Demak, $\{\varphi\psi \mid \psi \in \mathrm{Hom}(\mathscr{V}, \mathscr{V})\}$ to‘plam — butun $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$: $L_\varphi$ — «ustiga» akslantirish. Bundan ham ko‘prog‘i, $L_\varphi$ teskarilanuvchi: $L_{\varphi^{-1}}L_\varphi = L_\varphi L_{\varphi^{-1}} = \varepsilon$, ya’ni $L_\varphi \in \mathrm{Aut}\,\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$.</p>
+        <p><strong>Teskarisi</strong> (so‘ralmaydi, lekin foydali): agar $\mathscr{V}$ chekli o‘lchamli va $L_\varphi$ «ustiga» bo‘lsa, u holda biror $\psi$ uchun $\varepsilon = \varphi\psi$ va 4-mashqqa ko‘ra $\varphi$ teskarilanuvchi.</p>
+        <p><strong>Matritsalarda tekshirish</strong> (dastur bilan): $\dim\mathscr{V} = 2$ bo‘lganda $\mathscr{H}\mathit{om}$ fazo to‘rt o‘lchamli va $L_\varphi$ ning $E_{11}, E_{21}, E_{12}, E_{22}$ matritsaviy birliklardan iborat bazisdagi matritsasi — blokli $\begin{bmatrix}A &amp; 0\\ 0 &amp; A\end{bmatrix}$ ($\psi$ matritsasining ustunlari $A = M(\varphi)$ ga mustaqil ko‘paytiriladi); $A = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ uchun uning determinanti $(\det A)^2 = 1 \ne 0$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$\{\varphi\psi\}$ to‘plam $\mathscr{V}$ fazoning operatorlaridan, ya’ni $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ fazoning <em>elementlaridan</em> iborat, bu ikkinchi fazoning operatorlaridan emas. Aniq ifodalanishi: «$\{\varphi\psi \mid \psi \in \mathrm{Hom}(\mathscr{V}, \mathscr{V})\}$ to‘plam $\mathscr{V}$ vektor fazoning barcha chiziqli operatorlari to‘plami, ya’ni $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ bilan ustma-ust tushadi». Yuqorida aynan shu isbotlandi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Bitta $\varphi\psi = \varepsilon$ tenglik yetarli">
+    <p>Cheksiz o‘lchamli fazoda — yo‘q: $DJ = \varepsilon$, lekin $D$ ham, $J$ ham teskarilanuvchi emas. Chekli o‘lchamlida — ha (4-mashq), lekin bu ta’rif emas, teorema.</p>
+  </div>
+  <div class="env warn" data-label="Yadro nol — demak, teskarilanuvchi">
+    <p>Faqat chekli o‘lchamli fazo operatori uchun (4.1-teorema) va faqat fazoning o‘ziga akslantirishi uchun. $\mathscr{R}^2 \to \mathscr{R}^3$ joylash va ko‘phadlardagi $J$ integral nol yadroga ega, lekin teskarilanuvchi emas.</p>
+  </div>
+  <div class="env warn" data-label="$(\varphi\psi)^{-1} = \varphi^{-1}\psi^{-1}$">
+    <p>Tartib o‘zgaradi: $(\varphi\psi)^{-1} = \psi^{-1}\varphi^{-1}$. $\varphi^{-1}\psi^{-1}$ bilan mos kelish faqat o‘rin almashinuvchi $\varphi$, $\psi$ uchun bo‘ladi.</p>
+  </div>
+  <div class="env warn" data-label="$\varphi\psi$ ko‘paytmadagi tartib">
+    <p>Kulikovda $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$ — <em>avval</em> $\psi$. Va $M(\varphi\psi) = M(\varphi)M(\psi)$ xuddi shu tartibda. $n \geqslant 2$ bo‘lganda $GL(n, \mathscr{F})$ gruppa kommutativ emas, tartib muhim.</p>
+  </div>
+  <div class="env warn" data-label="$\mathrm{Aut}\,\mathscr{V}$ — qism fazo">
+    <p>Yo‘q: nol operator teskarilanuvchi emas, teskarilanuvchilar yig‘indisi teskarilanuvchi bo‘lmasligi mumkin. $\mathrm{Aut}\,\mathscr{V}$ ko‘paytirish va teskarisini olishga nisbatan yopiq — bu vektor fazo emas, gruppa.</p>
+  </div>
+  <div class="env warn" data-label="$\varphi^{-1}(\boldsymbol{b})$ har doim teskari operatorni bildiradi">
+    <p>1-§ dagi $\varphi^{-1}(\mathbf{0}) = \mathrm{Ker}\,\varphi$ yozuvi — to‘plamning to‘la proobrazi, u istalgan operatorda bor. $\varphi^{-1}$ operator esa — faqat teskarilanuvchisida.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar">
+    <p>(1) formuladan keyin nuqta o‘rniga vergul; «$\psi(\varphi(\boldsymbol{b})$» da qavs tushib qolgan; $B = M(\psi)$ o‘rniga «$B = M(\varphi)$»; 4.1-teorema isboti oxirida yarim qalin $\boldsymbol{\varepsilon}$; «5.1-teorema» (6.2.8 va 6.2.2 bo‘lishi kerak) va «2.3-teorema» (2.3.5 bo‘lishi kerak) havolalari; 9-mashqda «$\mathscr{V}$ fazoning operatorlari» o‘rniga «$\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ fazoning operatorlari».</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Teskarilanuvchi operator</strong>: $\varphi\psi = \psi\varphi = \varepsilon$ bo‘lgan chiziqli $\psi$ mavjud. Bunday $\psi$ yagona — $\varphi^{-1}$ <strong>teskari operator</strong>; istalgan chap teskari operator istalgan o‘ngi bilan ustma-ust tushadi.</li>
+      <li><strong>4.1-teorema</strong> (chekli o‘lchamli nolmas $\mathscr{V}$): teng kuchli shartlar — (a) $\varphi$ teskarilanuvchi; (b) $\varphi$ — $V$ ning $V$ ustiga biyeksiyasi; (c) $\mathrm{Ker}\,\varphi = \{\mathbf{0}\}$; (d) defekt $0$; (e) rang $= \dim\mathscr{V}$; (f) $M(\varphi)$ teskarilanuvchi (istalgan bazisda). Yo‘l-yo‘lakay $M(\varphi^{-1}) = M(\varphi)^{-1}$.</li>
+      <li><strong>$GL(n, \mathscr{F})$</strong> — to‘la chiziqli gruppa: ko‘paytirishli barcha teskarilanuvchi $n \times n$-matritsalar; $|GL(2, \mathbf{Z}_2)| = 6$, $n \geqslant 2$ bo‘lganda kommutativ emas.</li>
+      <li>Teskarilanuvchi operatorlar — avtomorfizmlar; ularning $\mathrm{Aut}\,\mathscr{V}$ to‘plami ko‘paytirish va teskarisini olish bilan — $\mathscr{A}\mathit{ut}\,\mathscr{V}$ gruppa (<strong>4.2-teorema</strong>, istalgan $\mathscr{V}$ uchun); $(\varphi\psi)^{-1} = \psi^{-1}\varphi^{-1}$.</li>
+      <li><strong>4.3-teorema:</strong> $\dim\mathscr{V} = n \geqslant 1$ bo‘lganda $\varphi \mapsto M(\varphi)$ akslantirish — $\mathscr{A}\mathit{ut}\,\mathscr{V} \cong GL(n, \mathscr{F})$ izomorfizm.</li>
+      <li>Mashqlar: chekli o‘lchamli fazoda bir tomonlama teskari operator yetarli (4); teskarilanuvchi operator ko‘paytirishda rangni o‘zgartirmaydi (7) va chiziqli erklilikni saqlaydi (8); teskarilanuvchi $\varphi$ ga ko‘paytirish — operatorlar fazosining avtomorfizmi (9).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\mathscr{R}^2$ tekislikning qaysi operatori teskarilanuvchi?", "options": ["$(x_1, x_2) \\mapsto (x_1, 0)$", "$(x_1, x_2) \\mapsto (x_1 + 2x_2, 2x_1 + 4x_2)$", "$(x_1, x_2) \\mapsto (x_1 + x_2, x_2)$", "$(x_1, x_2) \\mapsto (0, 0)$"], "answer": 2, "explain": "Siljitish: matritsasi $\\begin{bmatrix}1 & 1\\\\ 0 & 1\\end{bmatrix}$, determinanti $1$, teskarisi $(x_1, x_2) \\mapsto (x_1 - x_2, x_2)$. Qolganlarining yadrosi noldan farqli."},
+      {"q": "$\\varphi(x_1, x_2) = (2x_1 + x_2, x_1 + x_2)$ ga teskari operator nimaga teng?", "options": ["$(x_1 - x_2, -x_1 + 2x_2)$", "$(x_1 + x_2, x_1 + 2x_2)$", "$(\\tfrac12 x_1 + x_2, x_1 + x_2)$", "teskarisi yo‘q"], "answer": 0, "explain": "$M(\\varphi)^{-1} = \\begin{bmatrix}1 & -1\\\\ -1 & 2\\end{bmatrix}$; $(1, 1)$ da tekshirish: teskarisi $(1 - 1, -1 + 2) = (0, 1)$ ni beradi, va $\\varphi(0, 1) = (1, 1)$."},
+      {"q": "$\\mathscr{R}^5$ fazoning $\\varphi$ operatorining defekti $2$. Uning rangi qancha va u teskarilanuvchimi?", "options": ["rang $5$, teskarilanuvchi", "rang $3$, teskarilanuvchi emas", "rang $2$, teskarilanuvchi emas", "rang $3$, teskarilanuvchi"], "answer": 1, "explain": "1.4-teorema: rang $= 5 - 2 = 3 &lt; 5$; (e) shart buzilgan — operator teskarilanuvchi emas."},
+      {"q": "Qaysi shart chekli o‘lchamli nolmas fazo operatorining teskarilanuvchanligiga teng kuchli EMAS?", "options": ["$\\mathrm{Ker}\\,\\varphi = \\{\\mathbf{0}\\}$", "$\\det M(\\varphi) \\ne 0$", "barcha $\\boldsymbol{a} \\ne \\mathbf{0}$ uchun $\\varphi(\\boldsymbol{a}) \\ne \\boldsymbol{a}$", "rang $\\varphi = \\dim\\mathscr{V}$"], "answer": 2, "explain": "Qo‘zg‘almas nolmas vektorlarning yo‘qligi $\\varphi$ ning emas, $\\varphi - \\varepsilon$ ning teskarilanuvchanligini bildiradi: masalan, nol operator hech narsani joyida qoldirmaydi va teskarilanuvchi emas."},
+      {"q": "Teskarilanuvchi $\\varphi$, $\\psi$ uchun $(\\varphi\\psi)^{-1}$ nimaga teng?", "options": ["$\\varphi^{-1}\\psi^{-1}$", "$\\psi^{-1}\\varphi^{-1}$", "$\\psi\\varphi$", "$(\\psi\\varphi)^{-1}$"], "answer": 1, "explain": "1-mashq: $(\\varphi\\psi)(\\psi^{-1}\\varphi^{-1}) = \\varphi\\varepsilon\\varphi^{-1} = \\varepsilon$ — tartib teskarisiga almashadi."},
+      {"q": "Barcha ko‘phadlar fazosida $D(p) = p'$, $J(p) = \\int_0^x p$. Qaysi biri to‘g‘ri?", "options": ["$D$ va $J$ o‘zaro teskari", "$DJ = \\varepsilon$, lekin $JD \\ne \\varepsilon$", "$JD = \\varepsilon$, lekin $DJ \\ne \\varepsilon$", "$J$ teskarilanuvchi, chunki $\\mathrm{Ker}\\,J = \\{\\mathbf{0}\\}$"], "answer": 1, "explain": "Integralning hosilasi — dastlabki ko‘phad, lekin $JD(1) = 0$. Fazo cheksiz o‘lchamli va $J$ ning nol yadrosi teskarilanuvchanlikni bermaydi."},
+      {"q": "$GL(2, \\mathbf{Z}_2)$ gruppada nechta element bor?", "options": ["$4$", "$6$", "$8$", "$16$"], "answer": 1, "explain": "$(2^2 - 1)(2^2 - 2) = 3 \\cdot 2 = 6$: birinchi satr — istalgan nolmas, ikkinchisi — birinchisiga karrali bo‘lmagan satr."},
+      {"q": "Qaysi to‘plam ko‘paytirish bilan gruppa tashkil qiladi?", "options": ["$\\mathscr{R}$ ustidagi barcha $2 \\times 2$-matritsalar", "$\\mathscr{R}^2$ ning barcha chiziqli operatorlari", "istalgan $\\mathscr{V}$ vektor fazo uchun $\\mathrm{Aut}\\,\\mathscr{V}$", "$\\mathscr{R}$ ustidagi determinanti $0$ bo‘lgan $2 \\times 2$-matritsalar"], "answer": 2, "explain": "4.2-teorema — chekli o‘lchamlilik shartisiz. Dastlabki ikkitasida teskarilanuvchi bo‘lmagan elementlar bor, to‘rtinchisida hatto $E$ ham yo‘q."},
+      {"q": "$\\varphi$ teskarilanuvchi, $\\mathscr{R}^4$ da rang $\\psi = 2$. $\\varphi\\psi$ ning rangi nimaga teng?", "options": ["$4$", "$2$", "$0$", "$\\varphi$ ga bog‘liq"], "answer": 1, "explain": "7-mashq: teskarilanuvchi operatorga (istalgan tomondan) ko‘paytirish rangni o‘zgartirmaydi."},
+      {"q": "4.3-teoremadagi $\\Phi(\\varphi) = M(\\varphi)$ akslantirish — qaysi gruppalarning izomorfizmi?", "options": ["qo‘shish bo‘yicha $\\mathscr{H}\\mathit{om}(\\mathscr{V}, \\mathscr{V})$ va $F^{n \\times n}$", "$\\mathscr{A}\\mathit{ut}\\,\\mathscr{V}$ va $GL(n, \\mathscr{F})$", "$\\mathscr{A}\\mathit{ut}\\,\\mathscr{V}$ va $\\mathfrak{M}(n, \\mathscr{F})$", "$GL(n, \\mathscr{F})$ va $GL(n + 1, \\mathscr{F})$"], "answer": 1, "explain": "Algebralarning $\\mathit{End}\\,\\mathscr{V} \\cong \\mathfrak{M}(n, \\mathscr{F})$ izomorfizmining (3.3-teorema) teskarilanuvchi elementlar bilan toraymasi; $\\mathfrak{M}(n, \\mathscr{F})$ — gruppa emas."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,1601 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.66">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.66 Bosh ideallar halqalari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n uchinchi bobining 3-§ «Bosh ideallar halqalari» paragrafi jumlama-jumla: kommutativ halqada bo‘linish, teskarilanuvchi va assotsiatsiyalangan elementlar, butunlik sohasining tub va murakkab elementlari, bosh ideallarning bo‘linishi va kirish munosabati, bosh ideallar halqalari, o‘suvchi zanjirlarning uzilishi, faktoriallik, Yevklid halqalari, butun Gauss sonlari halqasi va barcha sakkizta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_66/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Butun sonlarda hamma narsa «maktabdagidek» ko‘paytuvchilarga ajraladi: $12 = 2 \cdot 2 \cdot 3$, tub sonlarga boshqa yoyilma yo‘q. Bu paragraf <em>nega</em> shunday ekanini aniqlaydi va javobni boshqa halqalarga ko‘chiradi. Kalit — <span class="term">bosh ideallar</span> (principal ideals): $b \mid a$ bo‘linish — ideallarning $(a) \subset (b)$ kirishi bilan aynan bir narsa. Agar halqada har bir ideal bosh bo‘lsa (<span class="term">bosh ideallar halqasi</span>, principal ideal domain, PID), ideallar zanjirlari uziladi, demak, istalgan element tub ko‘paytuvchilarga yoyiladi, buning ustiga, bir qiymatli yoyiladi (<span class="term">faktorial halqa</span>, unique factorization domain, UFD). Eng qulay alomat — qoldiqli bo‘lish: <span class="term">Yevklid halqasi</span> (Euclidean domain) hamisha bosh ideallar halqasidir. Shu yo‘l bilan birdaniga $\mathfrak{Z}$ butun sonlar ham, $\mathfrak{Z}[i] = \{m + ni\}$ butun Gauss sonlari ham qamrab olinadi.</p>
+  <p>Nimalarga tayanamiz: halqalar, butunlik sohasi ($0 \ne 1$ bo‘lgan, nolning bo‘luvchilari yo‘q kommutativ halqa), qism halqalar — <a data-lesson="7.16"></a>; gruppalar — <a data-lesson="7.15"></a>; nolli natural sonlar va eng kichik element prinsipi (4.3.11-teorema) — <a data-lesson="7.20"></a>; $\mathfrak{Z}$ da qoldiqli bo‘lish (4.4.4-teorema) — <a data-lesson="7.21"></a>; kompleks sonlar va modul — <a data-lesson="7.24"></a>; tub sonlar va arifmetikaning asosiy teoremasi — <a data-lesson="7.53"></a>; eng katta umumiy bo‘luvchi va uning chiziqli ifodasi — <a data-lesson="7.54"></a>; Yevklid algoritmi — <a data-lesson="7.55"></a>; halqa ideallari, $(a)$ bosh ideal, faktor-halqa — shu bobning 1-§ i, <a data-lesson="7.64"></a>; nisbatlar maydoni — <a data-lesson="7.65"></a>. Halqalardagi eng katta umumiy bo‘luvchi — keyingi paragraf, <a data-lesson="7.67"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>ko‘phadlar uchun Yevklid algoritmi</strong>: maydon ustidagi $F[x]$ ko‘phadlar halqasi — Yevklid halqasi ($h$ rolini daraja o‘ynaydi); <code>sympy.gcd</code>, ratsional funksiyalarni qisqartirish, Rid — Solomon va BCH kodlari shunga tayanadi (xatolar lokatori ko‘phadini izlash — Yevklid algoritmining o‘zi);</li>
+    <li><strong>butun Gauss sonlari</strong>: tub $p \equiv 1\,(\mathrm{mod}\,4)$ uchun $p = (a + bi)(a - bi)$ yoyilma $\mathfrak{Z}[i]$ dagi birgina Yevklid algoritmi bilan $p = a^2 + b^2$ ni topib beradi; $\mathbf{Z}[i]$ va $\mathbf{Z}[\omega]$ panjaralar — kvadratura amplituda modulyatsiyasi (QAM) hamda kodlash va vektorlarni kvantlashdagi oltiburchakli panjaralarning asosi;</li>
+    <li><strong>kriptografiya</strong>: yoyilmaning bir qiymatliligi — RSA va faktorlash masalalari tayanadigan narsa; u buziladigan halqalar ($\mathbf{Z}[\sqrt{-5}]$ kabi) — sonlar nazariyasida ideallar kiritilishiga sabab;</li>
+    <li><strong>zanjirlarning uzilishi</strong>: «o‘suvchi zanjir cheksiz bo‘la olmaydi» — kamayib boruvchi nomanfiy kattalik (sikl varianti) orqali algoritmning tugashini isbotlash usulining o‘zi: Yevklidda bu — $h(r) &lt; h(b)$.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n uchinchi bobi «Halqalar»ning 3-§ «Bosh ideallar halqalari» paragrafi bo‘yicha boradi, 445–453-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, misollar, kontrmisollar, isbotlardagi har bir qadamning asoslanishi va mashqlarning to‘liq yechimlari. Kitob formulalaridagi bosma xatolar va noaniqliklar iqtiboslarda qanday bosilgan bo‘lsa, shunday qoldirilgan, barcha bosma xatolar tahlilda qayd etilgan.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{K}$ — halqa, $K$ — uning asosiy to‘plami, $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$. $\mathfrak{Z}$ — butun sonlar halqasi, $\mathbf{Z}$ — butun sonlar to‘plami, $\mathbf{N}$ — <em>nol bilan birga</em> natural sonlar to‘plami, $\mathbf{Q}$ — ratsional sonlar to‘plami, $\mathscr{Q}$ — ratsional sonlar maydoni, $\mathscr{C}$ — kompleks sonlar maydoni (halqasi). $b \mid a$ — «$b$ element $a$ ni bo‘ladi», $a \mathrel{\vdots} b$ — «$a$ element $b$ ga bo‘linadi», $b \nmid a$ — «$b$ element $a$ ni bo‘lmaydi». $a \sim b$ — «$a$ va $b$ assotsiatsiyalangan», $a \nsim b$ — «assotsiatsiyalangan emas». $(a) = \{ma \mid m \in K\}$ — $a$ yasagan bosh ideal; $(a, b) = \{ax + by \mid x, y \in K\}$ — $a$ va $b$ yasagan ideal (juftlik ham, EKUB ham emas). $\subset$ belgisi Kulikovda — qat’iy bo‘lmagan kirish (tenglik ham bo‘lishi mumkin), $\mathrel{\underset{\ne}{\subset}}$ — qat’iy kirish (hozir $\subsetneq$ deb yoziladi). Kulikovdagi «tub element» — hozir <em>keltirilmaydigan</em> (irreducible) deb ataladigan element; bosh ideallar halqalarida bu tushunchalar ustma-ust tushadi (3.10-tasdiq).</p>
+  </div>
+</section>
+
+<section id="divisibility">
+  <h2>Kommutativ halqada bo‘linishning eng sodda xossalari</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. BOSH IDEALLAR HALQALARI</p>
+    <p class="reader-h">Kommutativ halqada bo‘linishning eng sodda xossalari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445">$\mathscr{K}$ — kommutativ halqa, $a$, $b$ — uning elementlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragrafning umumiy sharti: halqa <em>kommutativ</em> ($ab = ba$) va Kulikovda hamisha bo‘lganidek, birlik elementi $1$ bor (signaturasi $\langle K, +, -, \cdot, 1\rangle$, <a data-lesson="7.16"></a>). Kommutativlik «bo‘luvchi» tushunchasi chap va o‘ng bo‘luvchilarga ajralib ketmasligi uchun kerak: kommutativ bo‘lmagan halqada $a = bc$ va $a = cb$ — har xil shartlar.</p>
+        <p>$a$, $b$ harflari — ixtiyoriy elementlar; keyingi ta’riflar aynan ular uchun ifodalangan. Keyinroq (ikkinchi kichik paragrafdan boshlab) halqa yana butunlik sohasi ham bo‘ladi — u yerda bo‘linish o‘zini butun sonlardagidek tutadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="Ta’rif (bo‘luvchi, karrali)">TA’RIF. Agar $\mathscr{K}$ da $a = bc$ bo‘ladigan $c$ element mavjud bo‘lsa, $b$ element <em>$a$ ning bo‘luvchisi</em>, $a$ element esa <em>$b$ ga karrali</em> element deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Maktabdagi bo‘linishning istalgan kommutativ halqaga ko‘chirilishi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$a$ ning bo‘luvchisi»</strong> — $b$ element $a$ ga «ko‘paytuvchi bo‘lib kiradi»; bitta munosabat ikki tomondan o‘qiladi: $b$ — $a$ ning bo‘luvchisi $\iff$ $a$ — $b$ ga karrali.</li>
+          <li><strong>«$\mathscr{K}$ da mavjud»</strong> — $c$ bo‘linma <em>halqaning ichidan</em> izlanadi. Shuning uchun bo‘linish halqaga bog‘liq: $3 \mid 1$ munosabat $\mathscr{Q}$ maydonda o‘rinli ($1 = 3 \cdot \frac{1}{3}$), lekin $\mathfrak{Z}$ da o‘rinli emas.</li>
+          <li><strong>«$a = bc$»</strong> — yagona shart; hech qanday «$0$ qoldiq» ham, $c$ ning yagonaligi ham talab qilinmaydi.</li>
+        </ul>
+        <div class="env example" data-name="turli halqalardagi bo‘luvchilar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da: $-4$ — $12$ ning bo‘luvchisi ($12 = (-4)(-3)$); $0$ — istalgan $b$ ga karrali ($0 = b \cdot 0$); $0$ faqat $0$ ni bo‘ladi. $\mathfrak{Z}[i]$ da: $1 + i$ — $2$ ning bo‘luvchisi, chunki $2 = (1 + i)(1 - i)$. $\mathbf{Z}_6$ da: $2$ element $4$ ni bo‘ladi ($4 = 2 \cdot 2$) va $2$ element $2 \cdot 5 = 10 \equiv 4$ ni bo‘ladi — bitta bo‘linuvchining bir nechta «bo‘linmasi» bo‘lishi mumkin.</p>
+          <p><b>(b) Hayotdan.</b> O‘lchami $30 \times 30$ sm bo‘lgan plitka uzunligi $b \cdot c$ bo‘lgan devorga qirqilmasdan teriladi: devor uzunligi — $30$ ga karrali, $30$ esa — uning bo‘luvchisi; «$c$ mavjud» — bir qatordagi plitkalar soni.</p>
+          <p><b>(c) Dasturlashda.</b> <code>a % b == 0</code> ifoda $\mathfrak{Z}$ da bo‘linishni tekshiradi ($b \ne 0$ uchun); ko‘phadlar uchun — qoldig‘i nol bo‘lgan <code>sympy.div(f, g)</code>, ya’ni $\mathscr{Q}[x]$ halqada $f = g \cdot c$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$2$ soni $3$ ni $\mathfrak{Z}$ da bo‘lmaydi: $3 = 2c$ tenglamaning butun yechimi yo‘q. $\mathscr{Q}$ maydonda esa o‘sha $2$ ning o‘zi $3$ ni bo‘ladi ($c = \frac{3}{2}$). Bo‘linish — elementlar juftligi <em>va</em> halqaning xossasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445">$b \mid a$ yozuv $b$ element $a$ ning bo‘luvchisi ekanini anglatadi.</summary>
+      <div class="sent-body">
+        <p>Belgilash: vertikal chiziq, bo‘luvchi chapda. $3 \mid 12$ yozuv «uch o‘n ikkini bo‘ladi» deb o‘qiladi. Bu — son emas, <em>mulohaza</em> (rost yoki yolg‘on): $3 \mid 12$ — rost, $12 / 3 = 4$ esa — son. Inkori $b \nmid a$ deb yoziladi (u 3.8-teoremaning isbotida paydo bo‘ladi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445">$a \mathrel{\vdots} b$ yozuv $a$ element $b$ ga bo‘linishini yoki $a$ element $b$ ga karrali ekanini anglatadi.</summary>
+      <div class="sent-body">
+        <p>Xuddi shu munosabatning «boshqa tomondan» ikkinchi belgilanishi: $a \mathrel{\vdots} b \iff b \mid a$. Uch nuqtadan iborat belgi — maktabdagi «qoldiqsiz bo‘linadi». Misol: $12 \mathrel{\vdots} 3$ va $3 \mid 12$ — bitta tasdiqning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="Ta’rif (umumiy bo‘luvchi)">Agar $c \mid a$ va $c \mid b$ (yoki $a \mathrel{\vdots} c$ va $b \mathrel{\vdots} c$) bo‘lsa, $c$ element $a$ va $b$ ning <em>umumiy bo‘luvchisi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: <strong>«umumiy»</strong> — birdaniga <em>ikkala</em> elementni ham bo‘ladi; qavs ichida shart ikkinchi belgilashda takrorlangan.</p>
+        <div class="env example" data-name="umumiy bo‘luvchilar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da $12$ va $18$ ning umumiy bo‘luvchilari: $\pm 1, \pm 2, \pm 3, \pm 6$. $\mathfrak{Z}[i]$ da $2$ va $1 + 3i$ ning umumiy bo‘luvchisi — $1 + i$: $2 = (1 + i)(1 - i)$, $1 + 3i = (1 + i)(2 + i)$.</p>
+          <p><b>(b) Hayotdan.</b> Uzunligi $120$ va $180$ sm bo‘lgan ikki taxta qoldiqsiz bir xil bo‘laklarga arralanadi: bo‘lak uzunligi — umumiy bo‘luvchi (masalan, $30$ yoki $60$ sm).</p>
+          <p><b>(c) Dasturlashda.</b> <code>[d for d in range(1, 19) if 12 % d == 0 and 18 % d == 0]</code> → <code>[1, 2, 3, 6]</code> — musbat umumiy bo‘luvchilar.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$4$ — $12$ ning bo‘luvchisi, lekin $12$ va $18$ ning umumiy bo‘luvchisi emas: $4 \nmid 18$. Teskarilanuvchi elementlar ($\mathfrak{Z}$ da $\pm 1$) — har qanday elementlarning umumiy bo‘luvchilari (quyidagi <a href="#s9">№&nbsp;9</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="Ta’rif (umumiy bo‘luvchi)">Halqaning bir nechta elementining umumiy bo‘luvchisi ham shunga o‘xshash ta’riflanadi.</summary>
+      <div class="sent-body">
+        <p>$a_1, \ldots, a_n$ uchun: agar barcha $k = 1, \ldots, n$ da $c \mid a_k$ bo‘lsa, $c$ — umumiy bo‘luvchi. Misol: $\mathfrak{Z}$ da $6$, $10$, $15$ ning umumiy bo‘luvchilari — faqat $\pm 1$, vaholanki ulardan har ikkitasining umumiy bo‘luvchisi bor ($2$, $3$ yoki $5$). Keyingi paragrafda (<a data-lesson="7.67"></a>) umumiy bo‘luvchilar orasidan eng kattasi tanlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="Ta’rif (assotsiatsiyalangan elementlar)">Agar $a \mid b$ va $b \mid a$ bo‘lsa, $\mathscr{K}$ halqaning $a$ va $b$ elementlari $\mathscr{K}$ da <em>assotsiatsiyalangan</em> elementlar deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Assotsiatsiyalangan elementlar — «bo‘linish nuqtayi nazaridan bir xil» elementlar: ular aynan bir xil elementlarni bo‘ladi va aynan bir xil elementlarga bo‘linadi (3.5-tasdiq). Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$a \mid b$ va $b \mid a$»</strong> — ikki tomonlama bo‘linish: biror $x, y \in K$ uchun $b = ax$ va $a = by$.</li>
+          <li><strong>«$\mathscr{K}$ da»</strong> — yana halqaga bog‘liq. Belgilanishi (3.6-tasdiqning isbotida kiritilgan): $a \sim b$.</li>
+        </ul>
+        <div class="env example" data-name="assotsiatsiyalangan elementlar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da: $a \sim b \iff b = \pm a$ ($6 \sim -6$). $\mathfrak{Z}[i]$ da: $1 + i \sim 1 - i$, chunki $1 - i = -i(1 + i)$ va $1 + i = i(1 - i)$; noldan farqli har bir Gauss soniga assotsiatsiyalangan sonlar roppa-rosa to‘rtta: $z, -z, iz, -iz$. $\mathscr{Q}[x]$ da: $2x + 2 \sim x + 1$.</p>
+          <p><b>(b) Hayotdan.</b> Buxgalteriyada so‘mdagi summa va o‘sha summaning «teskari ishora bilan» yozilgani (debet/kredit) — har xil yozuvlar, lekin qarz kattaligi bitta: ishora — «teskarilanuvchi ko‘paytuvchi».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Xos vektor noldan farqli ko‘paytuvchi aniqligida aniqlangan: turli mashinalarda <code>numpy.linalg.eig</code> qaytaradigan <code>v</code> va <code>-v</code> — «assotsiatsiyalangan» javoblar; xuddi shunday, ko‘phadlarning EKUBi konstanta aniqligida aniqlangan va <code>sympy.gcd</code> bosh koeffitsiyentni normallaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{Z}$ da $2$ va $4$ assotsiatsiyalangan emas: $2 \mid 4$, lekin $4 \nmid 2$. $\mathscr{Q}$ maydonda esa ular assotsiatsiyalangan ($2 = 4 \cdot \frac{1}{2}$): maydonda noldan farqli istalgan ikki element assotsiatsiyalangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="Ta’rif (teskarilanuvchi element, birning bo‘luvchisi)">Agar $\mathscr{K}$ da $ab = 1$ bo‘ladigan $b$ element mavjud bo‘lsa, $a$ element $\mathscr{K}$ da <em>teskarilanuvchi</em> element yoki <em>birning bo‘luvchisi</em> deb ataladi; bu holda $b = a^{-1}$ deb yoziladi.</summary>
+      <div class="sent-body">
+        <p>Teskarilanuvchi element (unit) — halqa ichida unga bo‘lish mumkin bo‘lgan element. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Teskarilanuvchi … yoki birning bo‘luvchisi»</strong> — bitta narsaning ikki nomi: $ab = 1$ aynan $a \mid 1$ ni anglatadi. («Nolning bo‘luvchisi» bilan adashtirmang: u — butunlay boshqa tushuncha.)</li>
+          <li><strong>«$b = a^{-1}$»</strong> — teskari element yagona: agar $ab = ab' = 1$ bo‘lsa, $b' = b'(ab) = (b'a)b = b$; shuning uchun belgilash to‘g‘ri aniqlangan.</li>
+        </ul>
+        <div class="env example" data-name="teskarilanuvchi elementlar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da faqat $\pm 1$ teskarilanuvchi. $\mathfrak{Z}[i]$ da — $\pm 1, \pm i$ (2-mashq). $\mathbf{Z}_{12}$ da — $1, 5, 7, 11$ (<a data-lesson="7.60"></a>). $\mathscr{Q}[x]$ da — noldan farqli konstantalar. Maydonda — noldan farqli barcha elementlar.</p>
+          <p><b>(b) Hayotdan.</b> $90^\circ$ ga burish teskarilanuvchi (orqaga $90^\circ$ ga burish mumkin), «nuqtaga siqib tashlash» esa — yo‘q: teskarilanuvchi amallar — bekor qilish mumkin bo‘lgan amallar.</p>
+          <p><b>(c) Dasturlashda.</b> <code>pow(5, -1, 12)</code> → <code>5</code> ($5 \cdot 5 = 25 \equiv 1$); <code>pow(4, -1, 12)</code> esa <code>ValueError</code> xatosini beradi: $4$ soni $12$ modul bo‘yicha teskarilanuvchi emas. <code>numpy.linalg.inv</code> dagi teskarilanuvchi matritsa — (kommutativ bo‘lmagan) matritsalar halqasining teskarilanuvchi elementi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$2$ soni $\mathfrak{Z}$ da teskarilanmas: $2b = 1$ ning butun yechimi yo‘q. Lekin $2$ soni $\mathscr{Q}$ da ham, $\mathbf{Z}_5$ da ham teskarilanuvchi ($2 \cdot 3 = 6 \equiv 1$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446">Birning bo‘luvchisi halqaning istalgan elementini bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Agar $ab = 1$ bo‘lsa, istalgan $x$ uchun $x = x \cdot 1 = a(bx)$, ya’ni $a \mid x$, bo‘linma — $bx = a^{-1}x$. Misol: $\mathfrak{Z}[i]$ da $i \mid 3 + 5i$, bo‘linma — $-i(3 + 5i) = 5 - 3i$; tekshirish: $i(5 - 3i) = 5i + 3 = 3 + 5i$. Shuning uchun teskarilanuvchi elementlar — «qiziq bo‘lmagan» bo‘luvchilar: ular hammada bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446">Agar $\mathscr{K}$ maydon bo‘lsa, uning noldan farqli istalgan elementi teskarilanuvchidir.</summary>
+      <div class="sent-body">
+        <p>Bu — maydon ta’rifining o‘zi (<a data-lesson="7.22"></a>): har bir $a \ne 0$ uchun $a^{-1}$ bor. Oldingi jumla bilan birga: maydonda noldan farqli istalgan element istalgan elementni bo‘ladi va bo‘linish nazariyasi ma’nosini yo‘qotadi. Shuning uchun u $\mathfrak{Z}$ bilan maydonlar «orasidagi» halqalarda qiziqarli: $\mathfrak{Z}[i]$, $F[x]$, $\mathbf{Z}[\sqrt{-5}]$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446">Kommutativ halqada bo‘linishning eng sodda xossalarini ko‘rib chiqamiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: bundan keyin kitob isbotini o‘quvchiga qoldiradigan beshta tasdiq (isbotlari — quyidagi tahlillarda) va isbotli ikkita tasdiq (3.6, 3.7) keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.1-tasdiq">3.1-TASDIQ. <em>Halqada bo‘linish munosabati refleksiv va tranzitiv, ya’ni oldtartibdir.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Refleksiv»</strong> — istalgan $a$ uchun $a \mid a$: $a = a \cdot 1$.</li>
+          <li><strong>«Tranzitiv»</strong> — $a \mid b$ va $b \mid c$ dan $a \mid c$ kelib chiqadi: agar $b = ax$, $c = by$ bo‘lsa, $c = a(xy)$.</li>
+          <li><strong>«Oldtartib»</strong> — refleksiv va tranzitiv munosabat (<a data-lesson="7.11"></a>). Antisimmetriklik yo‘q: $2 \mid -2$ va $-2 \mid 2$, lekin $2 \ne -2$. Antisimmetriklikni buzadigan elementlarni aynan assotsiatsiyalanganlik «yopishtiradi».</li>
+        </ul>
+        <div class="env example" data-name="bo‘linish — oldtartib">
+          <p><b>(a) Sonlarda.</b> $3 \mid 6$, $6 \mid 24$, demak, $3 \mid 24$ ($24 = 3 \cdot 8$, $8 = 2 \cdot 4$ — bo‘linmalar ko‘paytmasi). $\mathfrak{Z}[i]$ da: $1 + i \mid 2$, $2 \mid 4 + 2i$, demak, $1 + i \mid 4 + 2i$: $4 + 2i = (1 + i)(3 - i)$.</p>
+          <p><b>(b) Hayotdan.</b> «Butun son marta joylashadi»: quti yashikka, yashik esa konteynerga aynan butun son marta joylashsa, quti ham konteynerga butun son marta joylashadi.</p>
+          <p><b>(c) Dasturlashda.</b> Kron jadvali: davri $5$ minut bo‘lgan vazifa har $15$ minutda ham ishga tushadi, u esa — har $60$ minutda; demak, birinchisi ham har soat boshida ishga tushadi ($5 \mid 15 \mid 60$).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: tartib emas">
+          <p>Antisimmetriklik buzilgan: $3 \ne -3$ bo‘lgani holda $3 \mid -3$ va $-3 \mid 3$. Natural sonlarda (minuslar yo‘q $\mathbf{N}$ da) bo‘linish — endi qisman tartib.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.2-tasdiq">3.2-TASDIQ. <em>Halqaning ikki yoki bir nechta elementining umumiy bo‘luvchisi shu elementlar yig‘indisi va ko‘paytmasining bo‘luvchisidir.</em></summary>
+      <div class="sent-body">
+        <p>Isbot: agar $a = cx$, $b = cy$ bo‘lsa, $a + b = c(x + y)$ va $ab = (cx)b = c(xb)$; bir nechta element uchun — induksiya bo‘yicha xuddi shu. Yo‘l-yo‘lakay: $c \mid a - b = c(x - y)$ va istalgan $u$, $v$ da $c \mid ua + vb$ — bu 3.10-tasdiqda kerak bo‘ladi.</p>
+        <div class="env example" data-name="yig‘indi va ko‘paytmaning bo‘luvchisi">
+          <p><b>(a) Sonlarda.</b> $3 \mid 12$, $3 \mid 21$ ⇒ $3 \mid 33$ va $3 \mid 252$. $\mathfrak{Z}[i]$ da: $1 + i$ element $2$ ni ham, $1 + 3i$ ni ham bo‘ladi, demak, $3 + 3i = (1 + i) \cdot 3$ ni ham bo‘ladi.</p>
+          <p><b>(b) Hayotdan.</b> Agar ikkala summa ham butun sondagi yuztalik kupyuralar bilan ifodalansa, ularning yig‘indisi ham, ayirmasi ham shunday ifodalanadi.</p>
+          <p><b>(c) Dasturlashda.</b> Ikkala qo‘shiluvchi juft bo‘lsa, yig‘indining juftligini <code>(a + b) % 2</code> bilan tekshirish shart emas; modul bo‘yicha nazorat yig‘indilari shu xossaga qurilgan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: teskarisi noto‘g‘ri">
+          <p>Yig‘indining bo‘luvchisi umumiy bo‘luvchi bo‘lishi shart emas: $5 \mid 2 + 3$, lekin $5 \nmid 2$. Ko‘paytmaning bo‘luvchisi esa faqat bosh ideallar halqasining tub elementlari uchun ko‘paytuvchilardan birining bo‘luvchisi bo‘ladi (3.10-tasdiq), lekin hamisha emas: $6 \mid 4 \cdot 9$, ammo $6 \nmid 4$ va $6 \nmid 9$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.3-tasdiq">3.3-TASDIQ. <em>Agar $c$ element $a_1, \ldots, a_n$ elementlardan kamida bittasini bo‘lsa, u shu elementlarning ko‘paytmasini ham bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Isbot: agar $a_k = cx$ bo‘lsa, $a_1 \ldots a_n = c \cdot (x \prod_{j \ne k} a_j)$ — kommutativlik va assotsiativlikka ko‘ra $c$ ko‘paytuvchi oldinga chiqariladi.</p>
+        <div class="env example" data-name="bitta ko‘paytuvchining bo‘luvchisi">
+          <p><b>(a) Sonlarda.</b> $7 \mid 14$, demak, $7 \mid 14 \cdot 3 \cdot 5 = 210$. $\mathfrak{Z}[i]$ da: $2 + i \mid 5$, demak, $2 + i \mid 5 \cdot (3 - i) = 15 - 5i$.</p>
+          <p><b>(b) Hayotdan.</b> Agar to‘g‘ri to‘rtburchak shaklidagi yer uchastkasining eni o‘nlab metrlarning butun soniga teng bo‘lsa, uning yuzi (eni × bo‘yi, bo‘yi butun bo‘lganda) — $10$ m li «yo‘laklar»ning butun soni: bitta ko‘paytuvchining bo‘linishi ko‘paytmaga o‘tadi.</p>
+          <p><b>(c) Dasturlashda.</b> Sonlar orasida $10$ ga karrali son bo‘lishi bilanoq <code>math.prod(nums)</code> ko‘paytma $10$ ga bo‘linadi — ulkan ko‘paytmani hisoblamasa ham bo‘ladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: teskarisi noto‘g‘ri">
+          <p>$6 \mid 2 \cdot 3$, lekin $6$ soni $2$ ni ham, $3$ ni ham bo‘lmaydi. Teskari tasdiq («ko‘paytmani bo‘ladi ⇒ ko‘paytuvchini bo‘ladi») faqat bosh ideallar halqasidagi tub elementlar uchun to‘g‘ri — bu 3.11-tasdiq.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.4-tasdiq">3.4-TASDIQ. <em>Kommutativ halqada assotsiatsiyalanganlik munosabati ekvivalentlik munosabatidir.</em></summary>
+      <div class="sent-body">
+        <p>Isbot: refleksivlik — $a \mid a$; simmetriklik — «$a \mid b$ va $b \mid a$» sharti simmetrik; tranzitivlik — $a \sim b$, $b \sim c$ dan bo‘linishning tranzitivligiga ko‘ra (3.1-tasdiq) $a \mid c$ va $c \mid a$. Ekvivalentlik sinflari (<a data-lesson="7.10"></a>) — «teskarilanuvchi ko‘paytuvchi aniqligidagi elementlar».</p>
+        <div class="env example" data-name="assotsiatsiyalangan elementlar sinflari">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da sinflar: $\{0\}$, $\{1, -1\}$, $\{2, -2\}$, …; har bir sinfning vakili — natural son. $\mathfrak{Z}[i]$ da $1 + 2i$ ning sinfi: $\{1 + 2i, -1 - 2i, -2 + i, 2 - i\}$.</p>
+          <p><b>(b) Hayotdan.</b> Bitta ko‘cha bo‘ylab «shimolga» va «janubga» yo‘nalishlari — bitta to‘g‘ri chiziq: oriyentatsiya (ishora) — teskarilanuvchi ko‘paytuvchi.</p>
+          <p><b>(c) Dasturlashda.</b> Normallash: butun sonlar uchun <code>abs(n)</code>, ko‘phadlar uchun bosh koeffitsiyentga bo‘lish (<code>Poly.monic()</code>) — sinfning kanonik vakilini tanlash.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Assotsiatsiyalanganlik — tenglik emas: $2 \sim -2$, lekin $2 \ne -2$. «Modul bo‘yicha tenglik» ham emas: $\mathfrak{Z}$ da $2$ va $4$ har xil sinflarda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.5-tasdiq">3.5-TASDIQ. <em>Agar $a$ element $b$ bilan assotsiatsiyalangan va $b \mid c$ bo‘lsa, $a \mid c$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Isbot: $a \sim b$ dan $a \mid b$ chiqadi, qolgani — tranzitivlik (3.1-tasdiq): $a \mid b \mid c$. Ma’nosi: assotsiatsiyalangan elementlar aynan bir xil elementlarni bo‘ladi, shuning uchun bo‘linish masalalarida ularni bir-biri bilan almashtirish mumkin.</p>
+        <div class="env example" data-name="assotsiatsiyalangan elementga almashtirish">
+          <p><b>(a) Sonlarda.</b> $-3 \sim 3$ va $3 \mid 15$, demak, $-3 \mid 15$. $\mathfrak{Z}[i]$ da: $1 - i \sim 1 + i$ va $1 + i \mid 2$, demak, $1 - i \mid 2$: $2 = (1 - i)(1 + i)$.</p>
+          <p><b>(b) Hayotdan.</b> Agar summa «$100$ so‘m qarz»ga bo‘linsa, u «$-100$ so‘m»ga ham bo‘linadi.</p>
+          <p><b>(c) Dasturlashda.</b> Python da <code>n % -3 == 0</code> sharti <code>n % 3 == 0</code> ga teng kuchli — bo‘luvchining ishorasi bo‘linishga ta’sir qilmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $a$ element $b$ ni faqat bo‘lsa, lekin u bilan assotsiatsiyalangan bo‘lmasa, «teskari tomonga» ular har xil: $2 \mid 4$ va $2 \mid 6$, lekin $4 \nmid 6$. «Bu element nimalarni bo‘ladi» degan masalalarda $2$ ni $4$ ga almashtirib bo‘lmaydi; $4$ ni $-4$ ga almashtirish — mumkin.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="Tasdiqning isboti">3.1 — 3.5-tasdiqlarning isboti o‘quvchiga havola qilinadi.</summary>
+      <div class="sent-body">
+        <p>Isbotlar yuqorida har bir tasdiqning tahlilida keltirilgan: hammasi $a = a \cdot 1$, $c = a(xy)$, $a + b = c(x + y)$ tengliklarga hamda ko‘paytirishning assotsiativligi va kommutativligiga keladi. Nolning bo‘luvchilari yo‘qligidan hech qayerda foydalanilmaydi — bu beshta tasdiq istalgan kommutativ halqada, hatto $\mathbf{Z}_6$ da ham to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiq">3.6-TASDIQ. <em>Butunlik sohasida $a$ va $b$ elementlar shunda va faqat shunda assotsiatsiyalangan bo‘ladi, qachonki $a = ub$ bo‘ladigan, halqada teskarilanuvchi $u$ element mavjud bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>Qulay mezon: assotsiatsiyalangan elementlar teskarilanuvchi ko‘paytuvchi bilan farq qiladi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Butunlik sohasida»</strong> — $0 \ne 1$ bo‘lgan, nolning bo‘luvchilari yo‘q kommutativ halqa (<a data-lesson="7.16"></a>); bu yerda qisqartirish mumkin: $ax = ay$, $a \ne 0$ ⇒ $x = y$. Bu shartsiz tasdiq noto‘g‘ri (kontrmisol quyida).</li>
+          <li><strong>«Shunda va faqat shunda»</strong> — ikki implikatsiya: $a \sim b$ ⇒ teskarilanuvchi $u$ bilan $a = ub$, va teskarisi.</li>
+          <li><strong>«$a = ub$»</strong> — simmetriyaga ko‘ra bunda $b = u^{-1}a$ ham o‘rinli.</li>
+        </ul>
+        <div class="env example" data-name="teskarilanuvchi ko‘paytuvchi">
+          <p><b>(a) Sonlarda.</b> $-6 = (-1) \cdot 6$; $\mathfrak{Z}[i]$ da: $-2 + i = i(1 + 2i)$, shunday qilib, $-2 + i \sim 1 + 2i$; $\mathscr{Q}[x]$ da: $3x - 6 = 3(x - 2)$.</p>
+          <p><b>(b) Hayotdan.</b> «$4$ porsiyaga» mo‘ljallangan retsept va miqdorlari ikki barobar oshirilgan «$8$ porsiyaga» retsept — teskarilanuvchi $2$ ko‘paytuvchi aniqligida bitta retsept (kasrlar maydonida).</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $w^\top x = 0$ ajratuvchi gipertekislikning $w$ va $-w$ vaznlari bitta tekislikni beradi; $w$ va $3w$ ham shunday: $\|w\| = 1$ normallash vakilni tanlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Butunlik sohasidan tashqaridagi kontrmisol">
+          <p>Butunlik sohasidan tashqarida «$a$ ga qisqartirish» qadamini bajarib bo‘lmaydi va mezon buzilishi mumkin. $\mathbf{Z}_6$ da u hali tasodifan to‘g‘ri: $2 \sim 4$ ($4 = 2 \cdot 2$, $2 = 4 \cdot 2$, axir $8 \equiv 2$) va teskarilanuvchi $5$ bilan $4 = 5 \cdot 2$. Lekin (nolning bo‘luvchilari bor) shunday halqa misoli ma’lumki, unda $x$ va $xy$ elementlar bir-birini bo‘ladi, $x = u \cdot xy$ bo‘ladigan teskarilanuvchi $u$ esa yo‘q: $\mathbf{Q}[x, y, z]/(x - xyz)$ — bu yerda $x = xy \cdot z$ va $xy = x \cdot y$. Shuning uchun 3.6-tasdiqdagi «butunlik sohasi» sharti isbot uchun muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti"><span class="sp">Isbot.</span> $\mathscr{K}$ — butunlik sohasi, $a$, $b$ esa $\mathscr{K}$ da assotsiatsiyalangan elementlar bo‘lsin, $a \sim b$.</summary>
+      <div class="sent-body">
+        <p>To‘g‘ri implikatsiyadan boshlaymiz: $a \sim b$ berilgan, $a = ub$ bo‘ladigan teskarilanuvchi $u$ ni topish kerak. Assotsiatsiyalanganlik uchun $\sim$ belgisi ham shu yerda kiritiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti">Agar $a$, $b$ elementlardan biri nolga teng bo‘lsa, ikkinchisi ham albatta nolga teng bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Nol holi alohida ko‘rib chiqiladi, chunki nolga qisqartirib bo‘lmaydi. Agar $a = 0$ bo‘lsa, $a \mid b$ dan $b = 0 \cdot x = 0$ ni olamiz; agar $b = 0$ bo‘lsa, $b \mid a$ dan xuddi shunday $a = 0$. Nol faqat nolni bo‘ladi, shuning uchun u faqat o‘zi bilan assotsiatsiyalangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti">U holda $a = 1_{\mathscr{K}} \cdot b$.</summary>
+      <div class="sent-body">
+        <p>Ikkalasi ham nolga teng va $0 = 1_{\mathscr{K}} \cdot 0$; $\mathscr{K}$ halqaning $1_{\mathscr{K}}$ birligi teskarilanuvchi ($1 \cdot 1 = 1$), shunday qilib, $u = 1_{\mathscr{K}}$ yaroqli. Nol holi yopildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti">$a \sim b$ va $a \neq 0$, $b \neq 0$ deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Asosiy hol. $a$ ning noldan farqliligi ikki jumladan keyin qisqartirish uchun kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti">U holda noldan farqli shunday $u$ va $v$ elementlar mavjudki, $a = ub$ va $b = va$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rifni ochib yozdik: $b \mid a$ dan $a = ub$, $a \mid b$ dan $b = va$ chiqadi. Ular noldan farqli, chunki aks holda $a = 0$ yoki $b = 0$ bo‘lardi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $b = va$ tenglik satr ko‘chirilishida bo‘lingan bo‘lib, «$=$» belgisi satr oxirida ham, keyingi satr boshida ham qo‘yilgan («$b =$ / $= va$»); iqtibosda belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti">Demak, $a = uva$ va $a(uv - 1) = 0$.</summary>
+      <div class="sent-body">
+        <p>$b = va$ ni $a = ub$ ga qo‘ydik: $a = u(va) = (uv)a$. O‘tkazdik: $a \cdot uv - a \cdot 1 = 0$, distributivlik va kommutativlikka ko‘ra $a(uv - 1) = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti">$\mathscr{K}$ butunlik sohasi va $a \neq 0$ bo‘lgani uchun oxirgi tenglikdan $uv - 1 = 0$ va $uv = 1$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Nolning bo‘luvchilari yo‘qligi aynan shu yerda ishlaydi: $a \cdot (uv - 1)$ ko‘paytma nolga teng, birinchi ko‘paytuvchi noldan farqli — demak, ikkinchisi nol. Bundan $uv = 1$: $u$ teskarilanuvchi, $u^{-1} = v$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti">Shunday qilib, $u$ element $\mathscr{K}$ da teskarilanuvchi va $a = ub$.</summary>
+      <div class="sent-body">
+        <p>To‘g‘ri implikatsiya isbotlandi. Misol: $\mathfrak{Z}[i]$ da $a = -2 + i$, $b = 1 + 2i$: $u = i$ da $a = ub$, $v = -i$ da $b = va$ va $uv = -i^2 = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti">Endi $a = \varepsilon b$ deb faraz qilamiz, bunda $\varepsilon$ — $\mathscr{K}$ halqaning teskarilanuvchi elementi; u holda $b = \varepsilon^{-1}a$.</summary>
+      <div class="sent-body">
+        <p>Teskari implikatsiya. $a = \varepsilon b$ ni $\varepsilon^{-1}$ ga ko‘paytirdik: $\varepsilon^{-1}a = (\varepsilon^{-1}\varepsilon)b = b$. $\varepsilon$ harfi ($u$ o‘rniga) — teskarilanuvchi elementning an’anaviy belgisi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.6-tasdiqning isboti">Demak, $a$ va $b$ elementlar $\mathscr{K}$ da assotsiatsiyalangan. □</summary>
+      <div class="sent-body">
+        <p>$a = \varepsilon b$ tenglik $b \mid a$ ni, $b = \varepsilon^{-1}a$ tenglik $a \mid b$ ni anglatadi — bu $a \sim b$ ning ta’rifi. Isbotning bu yarmi istalgan kommutativ halqada to‘g‘ri; butunlik sohasi faqat birinchi yarmi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.7-tasdiq">3.7-TASDIQ. <em>$A$ — $\mathscr{K}$ kommutativ halqaning barcha teskarilanuvchi elementlari to‘plami bo‘lsin, $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$.</em></summary>
+      <div class="sent-body">
+        <p>Tasdiqning sharti: $A \subset K$ — teskarilanuvchi elementlar to‘plami (ingliz tilidagi adabiyotda — $K^\times$ yoki $U(K)$, «birliklar gruppasi»). $1 \in A$, shunday qilib, $A$ bo‘sh emas.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\mathscr{K} = \langle K, \ldots\rangle$ tenglik satr ko‘chirilishida bo‘lingan bo‘lib, «$=$» belgisi satr oxirida ham, keyingi satr boshida ham qo‘yilgan; iqtibosda belgi bir marta berilgan. Halqa signaturasidagi ayirish belgisi butun kitobdagi kabi uzun tire bilan bosilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.7-tasdiq"><em>U holda $\langle A, \cdot, {}^{-1}\rangle$ algebra gruppadir, bu yerda ${}^{-1}$ — $A$ dan olingan $a$ elementga $a^{-1}$ teskari elementni mos qo‘yadigan unar amal.</em></summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: <strong>yopiqlik</strong> — agar $a, b \in A$ bo‘lsa, $ab \in A$, chunki $(ab)(b^{-1}a^{-1}) = 1$; <strong>${}^{-1}$ amal $A$ dan tashqariga chiqarmaydi</strong> — $a^{-1}$ teskarilanuvchi (uning teskarisi — $a$); <strong>assotsiativlik</strong> — halqadan meros bo‘lib o‘tadi; <strong>neytral element</strong> — $1 \in A$. Gruppa abel gruppasidir, chunki halqa kommutativ (<a data-lesson="7.15"></a>).</p>
+        <div class="env example" data-name="teskarilanuvchi elementlar gruppalari">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$: $A = \{1, -1\}$ — $2$-tartibli siklik gruppa. $\mathfrak{Z}[i]$: $A = \{1, i, -1, -i\}$ — $4$-tartibli siklik gruppa, yasovchisi — $i$. $\mathbf{Z}_{12}$: $A = \{1, 5, 7, 11\}$ — tartibi $\varphi(12) = 4$, har bir element o‘ziga teskari (<a data-lesson="7.60"></a>).</p>
+          <p><b>(b) Hayotdan.</b> «Narx ustida» teskarilanuvchi amallar: narxni $2$ ga, so‘ng $\frac{1}{2}$ ga ko‘paytirish — boshlang‘ich holatga qaytish; teskarilanuvchi amallarning kompozitsiyasi ham teskarilanuvchi.</p>
+          <p><b>(c) Dasturlashda.</b> $m$ modul bo‘yicha teskarilanuvchi qoldiqlar — gruppa: RSA (<code>pow(e, -1, phi)</code>) va multiplikativ xeshlash shunga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p><em>Teskarilanmas</em> elementlar to‘plami gruppa emas: $\mathfrak{Z}$ da u $1$ ni o‘z ichiga olmaydi; umuman, halqada teskarilanmas elementlar (masalan, $0$) bo‘lsa, $\langle K, \cdot\rangle$ gruppa emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446" data-role="3.7-tasdiqning isboti">3.7-tasdiqning isboti o‘quvchiga havola qilinadi.</summary>
+      <div class="sent-body">
+        <p>Isbot — oldingi iqtibosning tahlilida: $A$ ning ko‘paytirishga va teskarisini olishga nisbatan yopiqligi, assotsiativlik va $1 \in A$ tekshirilgan. $(ab)^{-1} = b^{-1}a^{-1}$ dagi tartibga e’tibor bering — kommutativ halqada u muhim emas, lekin xuddi shu formula tartib muhim bo‘lgan teskarilanuvchi matritsalar uchun ham to‘g‘ri (<a data-lesson="7.30"></a>).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="prime-elements">
+  <h2>Butunlik sohasining tub va murakkab elementlari</h2>
+  <div class="reader">
+    <p class="reader-h">Butunlik sohasining tub va murakkab elementlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446">$\mathscr{K}$ — butunlik sohasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning umumiy sharti: bundan keyin halqa — butunlik sohasi (kommutativ, $0 \ne 1$, nolning bo‘luvchilari yo‘q). Bu 3.6-tasdiq (assotsiatsiyalangan elementlar teskarilanuvchi ko‘paytuvchi bilan farq qiladi) va 3.8-teoremadagi qisqartirish uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="446–447" data-role="Ta’rif (trivial bo‘luvchi)">Halqaning har qanday $a$ elementi halqaning istalgan teskarilanuvchi elementiga (halqa birining istalgan bo‘luvchisiga) va halqaning $a$ bilan assotsiatsiyalangan har bir elementiga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>Ta’rifga tayyorgarlik: <em>istalgan</em> elementda bor bo‘lgan bo‘luvchilar sanab o‘tilgan. Asoslash: teskarilanuvchi $\varepsilon$ hamma narsani bo‘ladi (<a href="#s9">№&nbsp;9</a>); assotsiatsiyalangan $b \sim a$ element assotsiatsiyalanganlik ta’rifiga ko‘ra $a$ ni bo‘ladi. Keyingi jumla bu bo‘luvchilarni «trivial» deb ataydi va ushbu jumlasiz tushunarsiz bo‘lib qoladi («Bunday bo‘luvchilar …»), shuning uchun iqtibosning roli — ta’rif.</p>
+        <p>Misol: $\mathfrak{Z}$ da $6$ uchun bular $\pm 1$ (teskarilanuvchi) va $\pm 6$ (assotsiatsiyalangan). $\mathfrak{Z}[i]$ da $1 + i$ uchun — $\pm 1, \pm i$ va $\pm(1 + i), \pm(1 - i)$ (axir $i(1 + i) = -1 + i = -(1 - i)$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447" data-role="Ta’rif (trivial bo‘luvchi)">Bunday bo‘luvchilar <em>$a$ elementning trivial bo‘luvchilari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha: <strong>«trivial»</strong> — «hech narsadan xabar bermaydigan», ular $a$ ning tuzilishi haqida hech narsa aytmaydi; $a$ elementning $d$ bo‘luvchisi trivial bo‘ladi, agar $d$ teskarilanuvchi yoki $d \sim a$ bo‘lsa.</p>
+        <div class="env example" data-name="trivial bo‘luvchilar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da $12$ ning trivial bo‘luvchilari: $\pm 1, \pm 12$; qolgan bo‘luvchilari $\pm 2, \pm 3, \pm 4, \pm 6$ — notrivial. $\mathscr{Q}[x]$ da $x^2 - 1$ niki: noldan farqli konstantalar va $c(x^2 - 1)$; $x - 1$, $x + 1$ esa — notrivial.</p>
+          <p><b>(b) Hayotdan.</b> $12$ kishilik jamoani hamisha $12$ kishidan $1$ guruhga yoki bir kishidan $12$ guruhga «bo‘lish» mumkin — bular trivial bo‘lishlar; qiziqarlilari — $2 \times 6$, $3 \times 4$.</p>
+          <p><b>(c) Dasturlashda.</b> Faktorlashda bo‘luvchilarni sanab chiqish $2$ dan boshlanib, $\sqrt{n}$ da tugaydi: $1$ va $n$ ni (trivial bo‘luvchilarni) tekshirish ma’nosiz.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$2$ soni — $6$ ning notrivial bo‘luvchisi: u teskarilanmas va $2 \nsim 6$ ($6 \nmid 2$). $-6$ esa — $6$ dan «farq qilsa» ham, $6$ ning trivial bo‘luvchisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447" data-role="Ta’rif (xos bo‘luvchi)">TA’RIF. <em>$a$ elementning xos bo‘luvchisi</em> deb uning istalgan notrivial bo‘luvchisiga, ya’ni $a$ bilan assotsiatsiyalanmagan va $\mathscr{K}$ halqada teskarilanmas bo‘luvchisiga aytiladi.</summary>
+      <div class="sent-body">
+        <p>Xos (proper) bo‘luvchi — $a$ ni haqiqatan ham «parchalaydigan» bo‘luvchi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Bo‘luvchi»</strong> — $b \mid a$;</li>
+          <li><strong>«$a$ bilan assotsiatsiyalanmagan»</strong> — $a \nmid b$, ya’ni $b$ bo‘linish bo‘yicha $a$ dan «qat’iy kichik»;</li>
+          <li><strong>«teskarilanmas»</strong> — $b \nmid 1$, ya’ni $b$ «bo‘sh» ko‘paytuvchi emas.</li>
+        </ul>
+        <div class="env example" data-name="xos bo‘luvchilar">
+          <p><b>(a) Sonlarda.</b> $12$ ning xos bo‘luvchilari: $\pm 2, \pm 3, \pm 4, \pm 6$. $\mathfrak{Z}$ da $5$ ning xos bo‘luvchilari yo‘q, $\mathfrak{Z}[i]$ da esa bor: $2 + i$ va $2 - i$, chunki $5 = (2 + i)(2 - i)$ va hech bir ko‘paytuvchi teskarilanuvchi emas (normasi $5 \ne 1$). $0$ uchun xos bo‘luvchi — noldan farqli istalgan teskarilanmas element: $0 = 2 \cdot 0$.</p>
+          <p><b>(b) Hayotdan.</b> $12$ shishali yashikni $2$, $3$, $4$ yoki $6$ tadan bir xil o‘ramlardan yig‘ish mumkin — bular yashikning xos «bo‘luvchilari».</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.divisors(12)[1:-1]</code> → <code>[2, 3, 4, 6]</code> — musbat xos bo‘luvchilar.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$-1$ va $-12$ — $12$ ning bo‘luvchilari, lekin xos emas: birinchisi teskarilanuvchi, ikkinchisi $12$ bilan assotsiatsiyalangan. Maydonda xos bo‘luvchilar umuman yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447" data-role="Ta’rif (murakkab element, keltiriladigan element)">TA’RIF. $\mathscr{K}$ butunlik sohasining elementi, agar u noldan farqli bo‘lsa va uni $\mathscr{K}$ halqaning ikki teskarilanmas elementi ko‘paytmasi ko‘rinishida ifodalash mumkin bo‘lsa, <em>murakkab</em> yoki <em>$\mathscr{K}$ da keltiriladigan</em> element deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Noldan farqli»</strong> — nol ataylab chiqarib tashlangan: $0 = 2 \cdot 0$ — teskarilanmas elementlar ko‘paytmasi, lekin nol alohida sinf tashkil etadi (<a href="#s43">№&nbsp;43</a>).</li>
+          <li><strong>«Ikki teskarilanmas elementning»</strong> — $a = bc$, $b \nmid 1$, $c \nmid 1$. Teskarilanuvchi ko‘paytuvchili ko‘paytma hisobga olinmaydi: $6 = (-1)(-6)$ hech narsani yoymaydi.</li>
+          <li><strong>«$\mathscr{K}$ da keltiriladigan»</strong> — ikkinchi nomi (reducible); halqaga bog‘liq.</li>
+        </ul>
+        <div class="env example" data-name="murakkab elementlar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da $6 = 2 \cdot 3$; $\mathfrak{Z}[i]$ da $5 = (2 + i)(2 - i)$ — $\mathfrak{Z}$ da tub bo‘lgan $5$ soni $\mathfrak{Z}[i]$ da murakkab; $2 = -i(1 + i)^2 = (1 + i)(1 - i)$ ham shunday; $\mathscr{Q}[x]$ da $x^2 - 1 = (x - 1)(x + 1)$; $x^2 + 1$ ko‘phad $\mathscr{C}[x]$ da murakkab: $(x - i)(x + i)$.</p>
+          <p><b>(b) Hayotdan.</b> Har biri biror narsani anglatadigan «ikki so‘zdan» iborat murakkab parol-ibora; «so‘z × bo‘shliq» bo‘laklash hisoblanmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factorint(6)</code> → <code>{2: 1, 3: 1}</code>; <code>sympy.factor_list(x**2 + 1, gaussian=True)</code> esa $x^2 + 1$ ni $\mathbf{Q}(i)$ ustida ko‘paytuvchilarga ajratadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$7 = 1 \cdot 7 = (-1)(-7)$ — $\mathfrak{Z}$ da murakkab emas: har bir yoyilmada ko‘paytuvchilardan biri teskarilanuvchi. $2x + 2 = 2(x + 1)$ — $\mathfrak{Z}[x]$ da murakkab ($2$ teskarilanmas), lekin $\mathscr{Q}[x]$ da murakkab emas ($2$ teskarilanuvchi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447" data-role="Ta’rif (murakkab element)">Boshqacha aytganda, butunlik sohasining elementi, agar u noldan farqli bo‘lsa va uni ikki xos bo‘luvchining ko‘paytmasi ko‘rinishida ifodalash mumkin bo‘lsa, <em>murakkab</em> element deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Teng kuchli ta’rif. Nega «teskarilanmas ko‘paytuvchilar» bilan «xos bo‘luvchilar» — bir narsa: $a = bc \ne 0$, $b$ va $c$ teskarilanmas bo‘lsin. U holda $b \mid a$; agar $b \sim a$ bo‘lganida edi, teskarilanuvchi $u$ bilan $a = ub$ bo‘lardi (3.6-tasdiq) va $bc = ub$, $b \ne 0$ dan qisqartirib $c = u$ ni olardik — u teskarilanuvchi, ziddiyat. Demak, $b$ (xuddi shunday $c$ ham) — xos bo‘luvchi. Aksincha, xos bo‘luvchilar ta’rifga ko‘ra teskarilanmas.</p>
+        <p>Misol: $12 = 3 \cdot 4$ — ikkalasi ham $12$ ning xos bo‘luvchilari. $b$ ga qisqartirishda yana butunlik sohasidan foydalaniladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447" data-role="Ta’rif (tub element, keltirilmaydigan element)">TA’RIF. $\mathscr{K}$ butunlik sohasining elementi, agar u noldan farqli, teskarilanmas bo‘lsa va faqat trivial bo‘luvchilarga ega bo‘lsa, <em>tub</em> yoki <em>$\mathscr{K}$ da keltirilmaydigan</em> element deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Tub element — bo‘linishning «atomi». Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Noldan farqli, teskarilanmas»</strong> — $0$ va teskarilanuvchi elementlar chiqarib tashlangan ($1$ soni tub hisoblanmagani kabi);</li>
+          <li><strong>«faqat trivial bo‘luvchilar»</strong> — har bir $d$ bo‘luvchi yo teskarilanuvchi, yoki $d \sim p$; teng kuchlisi: $p$ ni ikki teskarilanmas elementning ko‘paytmasi ko‘rinishida ifodalab bo‘lmaydi.</li>
+        </ul>
+        <div class="env example" data-name="tub elementlar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da: $\pm 2, \pm 3, \pm 5, \ldots$. $\mathfrak{Z}[i]$ da: $1 + i$ (normasi $2$ — tub son, demak, yoyib bo‘lmaydi), $3$ (normasi $9$, normasi $3$ bo‘lgan elementlar esa yo‘q: $m^2 + n^2 = 3$ yechimga ega emas), $2 + i$; lekin $2$ ham, $5$ ham emas. $\mathscr{Q}[x]$ da: $x - 1$, $x^2 + 1$, $x^2 - 2$.</p>
+          <p><b>(b) Hayotdan.</b> Kimyoviy elementlar — qolgan barcha moddalar tuzilgan «tub» moddalar; suv $\mathrm{H_2O}$ — «murakkab».</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.isprime(7)</code>; ko‘phadlar uchun — $\mathbf{Q}$ ustida <code>Poly(x**2 + 1, x).is_irreducible</code> → <code>True</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol va atamalar">
+          <p>$2$ element $\mathfrak{Z}[i]$ da tub emas: $2 = (1 + i)(1 - i)$. Zamonaviy atamalar <em>keltirilmaydigan</em> elementni (bu yerdagi kabi) va <em>tub</em> elementni ($p \mid ab$ dan $p \mid a$ yoki $p \mid b$ kelib chiqadi) farqlaydi. $\mathbf{Z}[\sqrt{-5}]$ da $2$ element keltirilmaydigan, lekin zamonaviy ma’noda tub emas: $2 \mid 6 = (1 + \sqrt{-5})(1 - \sqrt{-5})$, ammo ko‘paytuvchilardan hech biri $2$ ga bo‘linmaydi. Bosh ideallar halqalarida bu tushunchalar ustma-ust tushadi — bu 3.10-tasdiq.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447">Istalgan maydonda tub elementlar ham, murakkab elementlar ham yo‘qligini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>Maydonda noldan farqli har bir element teskarilanuvchi, tub va murakkab elementlar esa ta’rifga ko‘ra noldan farqli va teskarilanmas (murakkab element — teskarilanmas elementlar ko‘paytmasiga yoyilgani uchun, demak, o‘zi ham teskarilanmas: $bc \cdot x = 1$ bo‘lgan $bc$ ko‘paytma $b \cdot (cx) = 1$ ni bergan bo‘lardi). Demak, maydonda bunday elementlar yo‘q.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «chto» so‘zida «t» harfi ustki chizig‘ining chap yarmi bosilmay qolgan va so‘z «chgo» ga o‘xshaydi. Bu — chala bosilgan «t», «g» literasi emas: skanda ustki chiziqning oyoqchadan o‘ngdagi qismi 7–8 nuqta — o‘sha betdagi «t» harfidagi kabi (7–8), «g» harfida esa («ego», «Drugimi» so‘zlarida) — 10; oyoqcha oldida aynan yo‘q yarmining eniga teng bo‘sh oraliq bor. Xuddi shunday chala bosilish, faqat boshqa tomondan, — «elementi» so‘zida (<a href="#s42">№&nbsp;42</a>). Tarjimada to‘g‘ri so‘zning ma’nosi berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447" data-role="1-misol"><span class="sp">Misollar.</span> 1. Butun sonlarning $\mathfrak{Z}$ halqasida $0$ va $\pm 1$ dan farqli $p$ element shunda va faqat shunda tub bo‘ladi, qachonki uning bo‘luvchilari faqat $\pm 1$, $\pm p$ elementlar bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Tub elementning $\mathfrak{Z}$ dagi ta’rifi: teskarilanuvchi elementlar — $\pm 1$, $p$ bilan assotsiatsiyalanganlari — $\pm p$; demak, trivial bo‘luvchilar — roppa-rosa $\pm 1, \pm p$. Shunday qilib, manfiy sonlar ham tub bo‘lib chiqadi: $-7$ — $\mathfrak{Z}$ ning tub elementi (o‘n birinchi bobda faqat natural sonlar tub deb atalgan edi, <a data-lesson="7.53"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447" data-role="1-misol">$\mathfrak{Z}$ halqada tub bo‘lgan sonlar — bular $\pm 2$, $\pm 3$, $\pm 5$, $\ldots$</summary>
+      <div class="sent-body">
+        <p>Ya’ni tub sonlar va ularga qarama-qarshi sonlar. $\pm 5$ uchun tekshirish: $5$ ning bo‘luvchilari — $\pm 1, \pm 5$, va hammasi trivial. Jumla kitobdagi kabi nuqtasiz, ko‘p nuqta bilan tugaydi: ro‘yxat cheksiz (tub sonlar to‘plamining cheksizligi haqidagi Yevklid teoremasi, <a data-lesson="7.57"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447" data-role="2-misol">2. $\mathfrak{Z}$ halqada $6$ element murakkab, chunki $6 = 2 \cdot 3$ va $2$, $3$ — teskarilanmas elementlar.</summary>
+      <div class="sent-body">
+        <p>Ta’rifni bevosita tekshirish: $6 \ne 0$, $6 = 2 \cdot 3$, $2$ ham, $3$ ham $\pm 1$ ga teng emas. Boshqa yoyilmalar — $(-2)(-3)$, $1 \cdot 6$ (yaramaydi: $1$ teskarilanuvchi).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «elementi» so‘zida «t» harfi ustki chizig‘ining o‘ng yarmi bosilmay qolgan (litera «1» ga o‘xshaydi); tarjimada to‘g‘ri so‘zning ma’nosi berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447">Butunlik sohasining barcha elementlari to‘plami to‘rt sinfga ajraladi: 1) bitta elementdan — noldan iborat to‘plam; 2) barcha teskarilanuvchi elementlar to‘plami (birning barcha bo‘luvchilari to‘plami); 3) barcha tub elementlar to‘plami; 4) barcha murakkab elementlar to‘plami.</summary>
+      <div class="sent-body">
+        <p>Bo‘laklash (<a data-lesson="7.10"></a>): har bir element roppa-rosa bitta sinfda. Nega: noldan farqli teskarilanmas $a$ yo ikki teskarilanmas elementning ko‘paytmasiga yoyiladi (murakkab), yoki yoyilmaydi — unda istalgan $d$ bo‘luvchi, $a = dc$, trivial: agar $d$ teskarilanmas bo‘lsa, $c$ teskarilanuvchi va $d \sim a$ (tub). Sinflar ta’riflarga ko‘ra kesishmaydi.</p>
+        <p>$\mathfrak{Z}$ dagi misol: $\{0\}$; $\{1, -1\}$; $\{\pm 2, \pm 3, \pm 5, \ldots\}$; $\{\pm 4, \pm 6, \pm 8, \pm 9, \ldots\}$. $\mathfrak{Z}[i]$ da: $0$; $\pm 1, \pm i$; $1 + i, 3, 2 + i, \ldots$; $2, 5, 4 + 3i, \ldots$</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447">Oxirgi ikki sinf bo‘sh bo‘lishi mumkin (agar butunlik sohasi maydon bo‘lsa).</summary>
+      <div class="sent-body">
+        <p><a href="#s39">№&nbsp;39</a> ning takrori: maydonda sinflar bor-yo‘g‘i ikkita — $\{0\}$ va noldan farqli barcha (teskarilanuvchi) elementlar. Misol: $\mathscr{Q}$, $\mathbf{Z}_7$. Teskarisi ham to‘g‘ri: agar butunlik sohasida tub va murakkab elementlar bo‘lmasa, noldan farqli har bir element teskarilanuvchi va bu — maydon.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447" data-role="3.8-teorema">3.8-TEOREMA. <em>$\mathscr{K}$ — butunlik sohasi, $a$, $b \in K$ va $1$ — $\mathscr{K}$ halqaning birligi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti. Teoremaning o‘zi — «bo‘linish ↔ bosh ideallar» lug‘ati. 1-§ dan eslatma (<a data-lesson="7.64"></a>): $(a) = \{ma \mid m \in K\}$ bosh ideal — $a$ ning barcha karralilari; $(1) = K$, $(0) = \{0\}$. Birlik alohida tilga olingan, chunki teorema ifodasida $(1)$ ideal paydo bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="447–448" data-role="3.8-teorema"><em>U holda</em>:<br>(1) $b \mid a$ <em>shunda va faqat shunda, qachonki</em> $(a) \subset (b)$ bo‘lsa;<br>(2) $a \mid 1$ <em>shunda va faqat shunda, qachonki</em> $(a) = (1)$ bo‘lsa;<br>(3) $a \sim b$ <em>shunda va faqat shunda, qachonki</em> $(a) = (b)$ bo‘lsa;<br>(4) <em>agar $b$ — $a$ ning xos bo‘luvchisi bo‘lsa, u holda</em> $(a) \mathrel{\underset{\ne}{\subset}} (b)$;<br>(5) $(a) \mathrel{\underset{\ne}{\subset}} (b)$ <em>shunda va faqat shunda, qachonki</em> $b \mid a$ <em>bo‘lib,</em> $a$ element $b$ <em>ni bo‘lmasa</em>.</summary>
+      <div class="sent-body">
+        <p>Bo‘linish tilidan ideallar tiliga beshta tarjima. Bunday eslab qolinadi: <strong>«bo‘luvchi katta, karrali kichik»</strong> — element bo‘linish bo‘yicha qancha «kichik» bo‘lsa, uning ideali shuncha <em>katta</em>.</p>
+        <ul>
+          <li><strong>(1)</strong> $b \mid a \iff (a) \subset (b)$: $a$ ning barcha karralilari — $b$ ning ham karralilari. Misol: $3 \mid 12$ va $(12) = \{\ldots, -12, 0, 12, 24, \ldots\} \subset (3)$.</li>
+          <li><strong>(2)</strong> teskarilanuvchi elementlar — aynan ideali butun halqa bo‘lgan elementlar: $(-1) = \mathbf{Z}$, $(i) = \mathbf{Z}[i]$.</li>
+          <li><strong>(3)</strong> assotsiatsiyalangan elementlar bitta idealni yasaydi: $(6) = (-6)$, $(1 + i) = (1 - i)$. Shuning uchun bosh ideal — «teskarilanuvchi ko‘paytuvchi aniqligidagi element».</li>
+          <li><strong>(4)</strong> xos bo‘luvchi qat’iy kattaroq ideal beradi: $(12) \mathrel{\underset{\ne}{\subset}} (4)$, axir $4 \notin (12)$.</li>
+          <li><strong>(5)</strong> qat’iy kirish — bir tomonlama bo‘linish.</li>
+        </ul>
+        <div class="env example" data-name="bo‘linish va ideallar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da: $(12) \mathrel{\underset{\ne}{\subset}} (6) \mathrel{\underset{\ne}{\subset}} (3) \mathrel{\underset{\ne}{\subset}} (1)$ — $3 \mid 6 \mid 12$ bo‘luvchilar zanjirining «to‘ntarilgani». $\mathscr{Q}[x]$ da: $(x^2 - 1) \mathrel{\underset{\ne}{\subset}} (x - 1)$.</p>
+          <p><b>(b) Hayotdan.</b> Faqat $1000$ so‘mlik kupyuralar bilan to‘lash mumkin bo‘lgan summalar to‘plami $500$ so‘mlik kupyuralar bilan to‘lanadigan summalar to‘plamiga kiradi: $500 \mid 1000$ ⇔ $(1000) \subset (500)$.</p>
+          <p><b>(c) Dasturlashda.</b> <code>set(range(0, 100, 12)) &lt;= set(range(0, 100, 6))</code> → <code>True</code>: $12$ ning karralilari — $6$ ning karralilari to‘plamining qism to‘plami.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: teskari tomonga">
+          <p>$3 &lt; 12$ bo‘lsa ham, $(3) \not\subset (12)$: «kattaligi bo‘yicha katta» bilan «bo‘linish bo‘yicha katta» — har xil narsalar. $4 \mid 12$ bo‘lgani holda $(4) \ne (12)$: ideallar tengligi faqat assotsiatsiyalangan elementlarda bo‘ladi (3-band).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.8-teoremaning isboti"><span class="sp">Isbot.</span> (1) $b \mid a$, ya’ni $K$ da $a = bc$ bo‘ladigan $c$ element mavjud bo‘lsin; u holda $a \in (b)$; $$(a) = \{ma \mid m \in K\} = \{mcb \mid m \in K\} \subset \{lb \mid l \in K\} = (b)$$ va, demak, $(a) \subset (b)$.</summary>
+      <div class="sent-body">
+        <p>(1) ning to‘g‘ri qismi. $(a)$ ning har bir elementi $ma = m(bc) = (mc)b$ ko‘rinishda — $b$ ga karrali (ko‘paytuvchi $l = mc$). O‘rtadagi to‘plamlar shunday yozilganki, ko‘rinib turibdi: $\{mcb\}$ — barcha $\{lb\}$ ning qismi (faqat $mc$ ko‘rinishidagi $l$ lar olinadi). Misol: $a = 12$, $b = 3$, $c = 4$: $m \cdot 12 = (4m) \cdot 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.8-teoremaning isboti">Endi $(a) \subset (b)$ deb faraz qilaylik; u holda $a \in (b)$ va, demak, $K$ dan olingan biror $c$ uchun $a = bc$, ya’ni $b \mid a$;<br>(2) agar $a \mid 1$ bo‘lsa, (1) ga ko‘ra $(1) \subset (a)$.</summary>
+      <div class="sent-body">
+        <p>(1) ning teskari qismi: $a = a \cdot 1 \in (a) \subset (b)$, $(b)$ ning elementlari esa — $b$ ga karrali elementlar. Band nuqtali vergul bilan tugaydi, keyingi «(2) agar …» bandi esa kichik harf bilan boshlanadi: (1) bandning oxiri va (2) bandning boshi — bitta jumla, shuning uchun ular bitta iqtibosda; kitobda (2) band yangi satrdan boshlanadi, iqtibosda bu satr ko‘chirish bilan berilgan. <a href="#s50">№&nbsp;50</a>, <a href="#s51">№&nbsp;51</a> va <a href="#s52">№&nbsp;52</a> iqtiboslar ham shunday tuzilgan.</p>
+        <p>$(a, b)$ juftlik o‘rniga $(1, a)$ qo‘yilgan (1) band: «$a$ element $1$ ni bo‘ladi» ⇔ «$(1) \subset (a)$». Bu yerda «(1) ga ko‘ra» — teoremaning (1) bandiga havola, formuladagi «$(1)$» esa — birlik yasagan ideal; adashtirmang.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.8-teoremaning isboti">Bundan tashqari, $(1) = K$ bo‘lgani uchun $(a) \subset (1)$; demak, $(a) = (1)$.</summary>
+      <div class="sent-body">
+        <p>$(1) = \{m \cdot 1\} = K$ — butun halqa, istalgan ideal esa unda yotadi. Ikki tomonlama kirish tenglikni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.8-teoremaning isboti">Agar $(a) = (1)$ bo‘lsa, (1) ga ko‘ra $a \mid 1$;<br>(3) agar $a \sim b$, ya’ni $a \mid b$ va $b \mid a$ bo‘lsa, u holda (2) ga ko‘ra $(b) \subset (a)$ va $(a) \subset (b)$, demak, $(a) = (b)$.</summary>
+      <div class="sent-body">
+        <p>Aksincha: $(1) \subset (a)$ dan (1) bandga ko‘ra $a \mid 1$. Misol: $(i) = \mathbf{Z}[i]$ va haqiqatan ham $i \cdot (-i) = 1$.</p>
+        <p>(1) bandga ko‘ra $a \mid b$ munosabat $(b) \subset (a)$ ni, $b \mid a$ esa $(a) \subset (b)$ ni beradi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(2) ga ko‘ra» deb bosilgan, lekin ikkala kirish ham (1) banddan kelib chiqadi ((2) band — birning bo‘luvchilari haqida). To‘g‘risi: «u holda (1) ga ko‘ra $(b) \subset (a)$ va $(a) \subset (b)$».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.8-teoremaning isboti">Agar $(a) = (b)$ bo‘lsa, $a \in (b)$ va $b \in (a)$, shuning uchun $b \mid a$ va $a \mid b$, demak, $a \sim b$;<br>(4) $b$ — $a$ ning xos bo‘luvchisi, ya’ni $b \nmid 1$, $b \nsim a$ va $b \mid a$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$a \in (a) = (b)$ — $b$ ga karrali; $b \in (b) = (a)$ — $a$ ga karrali. Bu — assotsiatsiyalanganlik ta’rifi.</p>
+        <p>Xos bo‘luvchi ta’rifi (<a href="#s35">№&nbsp;35</a>) ochib yozilgan: bo‘luvchi, teskarilanmas ($b \nmid 1$), assotsiatsiyalanmagan. (4) band uchun $b \nmid 1$ shart kerak bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.8-teoremaning isboti">U holda (1) va (3) ga ko‘ra $(b) \neq (a)$ va $(a) \subset (b)$, demak, $(a) \mathrel{\underset{\ne}{\subset}} (b)$;<br>(5) agar $(a) \mathrel{\underset{\ne}{\subset}} (b)$ bo‘lsa, (1) ga ko‘ra $b \mid a$ va (3) ga ko‘ra $a \nsim b$, demak, $b \nmid a$.</summary>
+      <div class="sent-body">
+        <p>(1) ga ko‘ra $b \mid a$ ⇒ $(a) \subset (b)$; (3) ga ko‘ra $b \nsim a$ ⇒ $(b) \ne (a)$. Kirish va teng emaslik birga — qat’iy kirish.</p>
+        <p>Kirishdan (1) ga ko‘ra $b \mid a$, ideallarning teng emasligidan (3) ga ko‘ra $a \nsim b$ chiqadi. $b \mid a$ bo‘lib, elementlar assotsiatsiyalanmagan ekan, assotsiatsiyalanganlikning ikkinchi yarmi bajarilmaydi: $a \nmid b$ — (5) da aynan shu talab qilinadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«demak, $b \nmid a$» deb bosilgan, bu esa hozirgina olingan $b \mid a$ ga zid. To‘g‘risi: «demak, $a \nmid b$» — teoremaning (5) bandi aynan shuni tasdiqlaydi («$a$ element $b$ ni bo‘lmaydi»).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.8-teoremaning isboti">Teskarisi (1) va (3) dan kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>Agar $b \mid a$ va $a \nmid b$ bo‘lsa, (1) ga ko‘ra $(a) \subset (b)$; bunda $a \nsim b$, demak, (3) ga ko‘ra $(a) \ne (b)$: kirish qat’iy. E’tibor bering: (4) bandda implikatsiya faqat bir tomonga, chunki $(a) \mathrel{\underset{\ne}{\subset}} (b)$ qat’iy kirish teskarilanuvchi $b$ ga ham yo‘l qo‘yadi: $(6) \mathrel{\underset{\ne}{\subset}} (1)$, lekin $1$ — $6$ ning xos bo‘luvchisi emas.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="pid">
+  <h2>Bosh ideallar halqalari</h2>
+  <div class="reader">
+    <p class="reader-h">Bosh ideallar halqalari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448">Butunlik sohalari sinfida har bir ideali bosh bo‘ladigan halqalarni ajratib olish va o‘rganish zarur.</summary>
+      <div class="sent-body">
+        <p>Motivatsiya. 3.8-teorema bo‘linishni bosh ideallar tiliga o‘girdi. Agar boshqa ideallar bo‘lmasa, ideallar haqidagi istalgan savol (masalan, «$a$ va $b$ yasagan ideal») elementlarning bo‘linishiga keltiriladi. $\mathfrak{Z}$ da xuddi shunday (<a data-lesson="7.53"></a>): har bir ideal — $n\mathbf{Z}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="Ta’rif (bosh ideallar halqasi)">TA’RIF. <em>Bosh ideallar halqasi</em> deb har bir ideali bosh bo‘lgan butunlik sohasiga aytiladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Butunlik sohasi»</strong> — $0 \ne 1$ bo‘lgan, nolning bo‘luvchilari yo‘q kommutativ halqa;</li>
+          <li><strong>«har bir ideali»</strong> — $(0) = \{0\}$ va $(1) = K$ ham shunga kiradi;</li>
+          <li><strong>«bosh»</strong> — bitta element yasagan: $I = (c) = \{mc \mid m \in K\}$.</li>
+        </ul>
+        <div class="env example" data-name="bosh ideallar halqalari">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$: $(4, 6) = \{4x + 6y\} = (2)$ ideal. $\mathfrak{Z}[i]$: $(3, 1 + i) = (1)$, chunki $3 - (1 + i)(1 - i) = 1$. $\mathscr{Q}[x]$: $(x^2 - 1, x^2 + x) = (x + 1)$. Uchalasi ham — Yevklid halqalari (3.14-teorema).</p>
+          <p><b>(b) Hayotdan.</b> $4$ va $6$ so‘mlik tangalar (qaytim bilan) aynan bitta $2$ so‘mlik tanga to‘lay oladigan summalarni to‘lashga imkon beradi: summalar «ideali»ni bitta nominal yasaydi — $\mathrm{EKUB}(4, 6) = 2$.</p>
+          <p><b>(c) Dasturlashda.</b> <code>math.gcd(4, 6)</code> → <code>2</code> — $(4, 6)$ idealning yasovchisi; kengaytirilgan Yevklid algoritmi koeffitsiyentlarni ham beradi: $2 = 4 \cdot (-1) + 6 \cdot 1$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\mathfrak{Z}[x]$ — bosh ideallar halqasi emas: $(2, x)$ ideal (ozod hadi juft ko‘phadlar) bosh emas: uning yasovchisi $2$ ni ham, $x$ ni ham bo‘lishi, ya’ni $\pm 1$ bo‘lishi kerak edi, lekin $1 \notin (2, x)$. $\mathbf{Z}[\sqrt{-5}]$ ham emas: $(2, 1 + \sqrt{-5})$ ideal bosh emas. $\mathbf{Z}_6$ da barcha ideallar bosh, lekin bu butunlik sohasi emas ($2 \cdot 3 = 0$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="1-misol"><span class="sp">Misollar.</span> 1. Istalgan maydon bosh ideallar halqasidir.</summary>
+      <div class="sent-body">
+        <p>$F$ maydonda ideallar bor-yo‘g‘i ikkita: $(0)$ va $(1) = F$. Agar $I$ ideal $a \ne 0$ ni o‘z ichiga olsa, istalgan $x$ uchun: $x = (xa^{-1})a \in I$, ya’ni $I = F = (1)$. Ikkalasi ham bosh. Misol: $\mathscr{Q}$ da $\frac{2}{3}$ ni o‘z ichiga olgan ideal — butun $\mathscr{Q}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="2-misol">2. Butun sonlarning $\mathfrak{Z}$ halqasi bosh ideallar halqasidir.</summary>
+      <div class="sent-body">
+        <p>Bu o‘n birinchi bobda isbotlangan (<a data-lesson="7.53"></a>): noldan farqli $I$ ideal $(n)$ ga teng, bu yerda $n$ — $I$ dagi eng kichik musbat son. Bu paragrafda o‘sha fakt 3.16-natija sifatida yangidan olinadi: $\mathfrak{Z}$ — Yevklid halqasi. Misol: $(12, 18, 27) = \{12x + 18y + 27z\} = (3)$ ideal.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448">Eslatib o‘tamizki, $(a, b) = \{ax + by \mid x, y \in K\}$ to‘plam, bu yerda $a$, $b$ — $K$ ning tayinlangan elementlari, $\mathscr{K}$ kommutativ halqaning idealidir.</summary>
+      <div class="sent-body">
+        <p>1-§ dan eslatma (<a data-lesson="7.64"></a>): $(a, b)$ — $a$ va $b$ ni o‘z ichiga olgan eng kichik ideal. Tekshirish: $(ax + by) - (ax' + by') = a(x - x') + b(y - y')$ ayirma — yana shu ko‘rinishda; $m$ ga ko‘paytma: $m(ax + by) = a(mx) + b(my)$. U $a = a \cdot 1 + b \cdot 0$ ni va $b$ ni o‘z ichiga oladi.</p>
+        <div class="env warn" data-label="EKUB bilan adashtirmang">
+          <p>12-bobda (<a data-lesson="7.60"></a>) $(a, b)$ sonni — eng katta umumiy bo‘luvchini bildirgan edi. Bu yerda $(a, b)$ — to‘plam. Bog‘lanish: bosh ideallar halqasida $(a, b) = (d)$, bunda $d$ — $a$ va $b$ ning eng katta umumiy bo‘luvchisi (4-§, <a data-lesson="7.67"></a>). $\mathfrak{Z}$ da: $(12, 18) = (6)$ ideal.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448">Bosh ideallar halqalarining xossalarini ko‘rib chiqamiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. Bundan keyin — tub elementlarning asosiy xossasi (3.9–3.11-tasdiqlar, «Yevklid lemmasi») va ideallar zanjirlarining uzilishi (3.12-tasdiq). Bular — yoyilma haqidagi 3.13-teoremaning ikki poydevor g‘ishti: zanjirlarning uzilishi yoyilmaning <em>mavjudligini</em>, Yevklid lemmasi esa <em>yagonaligini</em> beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.9-tasdiq">3.9-TASDIQ. <em>$p$ — $\mathscr{K}$ bosh ideallar halqasining tub elementi va $a \in K$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: $p$ — tub (keltirilmaydigan) element, $a$ — bosh ideallar halqasining istalgan elementi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.9-tasdiq"><em>Agar $p$ element $a$ ni bo‘lmasa, $(p, a) = (1)$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Ma’nosi: $a$ ni bo‘lmaydigan tub element u bilan «o‘zaro tub», buning ustiga, kuchli shaklda — $1$ chiziqli ifodalanadi: $1 = up + va$. Mayda detallarigacha: <strong>«$(p, a) = (1)$»</strong> — $p$ va $a$ yasagan ideal butun halqaga teng, ya’ni $1 \in (p, a)$.</p>
+        <div class="env example" data-name="tub element va birning chiziqli ifodasi">
+          <p><b>(a) Sonlarda.</b> $p = 7$, $a = 10$: $1 = 3 \cdot 7 + (-2) \cdot 10$. $\mathfrak{Z}[i]$ da: $p = 1 + i$, $a = 3$ ($1 + i \nmid 3$, chunki $\frac{3}{1 + i} = \frac{3 - 3i}{2} \notin \mathbf{Z}[i]$): $1 = 3 - (1 - i)(1 + i)$.</p>
+          <p><b>(b) Hayotdan.</b> Agar $7$ zinapoyalik qadam $10$ ga butun son marta joylashmasa, $7$ tadan yuqoriga va $10$ tadan pastga yurib, roppa-rosa bitta zinapoyaga siljish mumkin: $3 \cdot 7 - 2 \cdot 10 = 1$.</p>
+          <p><b>(c) Dasturlashda.</b> Kengaytirilgan Yevklid algoritmi: <code>sympy.gcdex(7, 10)</code> → <code>(3, -2, 1)</code>; bundan $10$ ga $7$ modul bo‘yicha teskarisi: $-2 \equiv 5$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Tublik shartisiz noto‘g‘ri: $4 \nmid 6$, lekin $(4, 6) = (2) \ne (1)$. «Bosh ideallar» shartisiz ham noto‘g‘ri: $\mathfrak{Z}[x]$ da $2$ element tub va $2 \nmid x$, lekin $(2, x) \ne (1)$ — bu ozod hadi juft ko‘phadlar ideali.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.9-tasdiqning isboti"><span class="sp">Isbot.</span> Shartga ko‘ra $\mathscr{K}$ halqaning har bir ideali — bosh.</summary>
+      <div class="sent-body">
+        <p>Halqa haqida ma’lum bo‘lgan yagona narsadan — bosh ideallar halqasining ta’rifidan — foydalanamiz va uni $(p, a)$ idealga qo‘llaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.9-tasdiqning isboti">Demak, $\mathscr{K}$ da $(p, a) = (c)$ bo‘ladigan $c$ element mavjud.</summary>
+      <div class="sent-body">
+        <p>$c$ — $(p, a)$ idealning yasovchisi. $\mathfrak{Z}$ da $p = 7$, $a = 10$ bo‘lganda bu $c = \pm 1$; $p = 7$, $a = 14$ bo‘lganda — $c = \pm 7$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="448" data-role="3.9-tasdiqning isboti">$c$ element $p$ va $a$ elementlarni bo‘ladi: $$\text{(1)}\quad c \mid p,\ c \mid a.$$</summary>
+      <div class="sent-body">
+        <p>$p \in (p, a) = (c)$ — demak, $p$ element $c$ ga karrali; $a$ uchun ham shunday. (Bu — 3.8-teoremaning (1) bandi: $(p) \subset (c)$.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.9-tasdiqning isboti">$c$ — tub $p$ elementning bo‘luvchisi bo‘lgani uchun $c \sim p$ yoki $c$ element $1$ ni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Tub elementning faqat trivial bo‘luvchilari bor: u bilan assotsiatsiyalangan yoki teskarilanuvchi («$1$ ni bo‘ladi») elementlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.9-tasdiqning isboti">Agar $c \sim p$ bo‘lsa, $p \mid c$ bo‘ladi va (1) ga ko‘ra $c \mid a$ bo‘lgani uchun $p \mid a$, bu esa shartga zid.</summary>
+      <div class="sent-body">
+        <p>Assotsiatsiyalanganlik $p \mid c$ ni beradi, qolgani — tranzitivlik (3.1- yoki 3.5-tasdiq): $p \mid c \mid a$. Lekin shartga ko‘ra $p \nmid a$. Bu hol mumkin emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.9-tasdiqning isboti">Shuning uchun $c$ element $1$ ni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi hol qoldi: $c$ teskarilanuvchi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.9-tasdiqning isboti">Demak, $(c) = (1)$ va $(p, a) = (1)$. □</summary>
+      <div class="sent-body">
+        <p>3.8-teoremaning (2) bandiga ko‘ra: $c \mid 1 \iff (c) = (1)$. Demak, $(p, a) = (c) = (1)$ va biror $u$, $v$ uchun $1 = up + va$ — bundan keyin aynan shundan foydalaniladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.10-tasdiq">3.10-TASDIQ. <em>$p$ — $\mathscr{K}$ bosh ideallar halqasining tub elementi va $a$, $b \in K$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Bosh ideallar halqalari uchun «Yevklid lemmasi»ning sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.10-tasdiq"><em>Agar $p$ element $ab$ ni bo‘lsa, $p$ element $a$ ni yoki $b$ ni bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Yevklid lemmasi: ko‘paytmani bo‘ladigan tub element ko‘paytuvchilardan birini bo‘ladi. Zamonaviy atamalarda: bosh ideallar halqasida keltirilmaydigan element tub bo‘ladi. Bu — yoyilma yagonaligining bosh quroli (3.13-teorema).</p>
+        <div class="env example" data-name="Yevklid lemmasi">
+          <p><b>(a) Sonlarda.</b> $7 \mid 6 \cdot 35 = 210$, va $7 \mid 35$. $\mathfrak{Z}[i]$ da: $2 + i \mid (1 + 2i)(1 + 3i) = -5 + 5i$ (bo‘linma $-1 + 3i$), va $2 + i \mid 1 + 3i$ ($1 + 3i = (2 + i)(1 + i)$).</p>
+          <p><b>(b) Hayotdan.</b> Agar har biri $b$ so‘m bo‘lgan $a$ dona bir xil tovar uchun umumiy hisob $7$ ga (tub songa) bo‘linsa, yo tovarlar soni, yoki narx $7$ ga bo‘linadi.</p>
+          <p><b>(c) Dasturlashda.</b> O‘lchami tub $p$ bo‘lgan xesh-jadval: agar $p \mid k \cdot s$ bo‘lsa ($s$ qadam $p$ ga karrali emas), $p \mid k$ — shuning uchun $s$ aylanib chiqish qadami qaytib kelguncha barcha $p$ katakdan o‘tadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Murakkab element uchun noto‘g‘ri: $6 \mid 4 \cdot 9$, lekin $6 \nmid 4$, $6 \nmid 9$. Bosh ideallar halqalaridan tashqarida hatto keltirilmaydigan elementlar uchun ham noto‘g‘ri: $\mathbf{Z}[\sqrt{-5}]$ da keltirilmaydigan $2$ element $6 = (1 + \sqrt{-5})(1 - \sqrt{-5})$ ni bo‘ladi, lekin hech bir ko‘paytuvchini bo‘lmaydi ($\frac{1 \pm \sqrt{-5}}{2} \notin \mathbf{Z}[\sqrt{-5}]$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.10-tasdiqning isboti"><span class="sp">Isbot.</span> Agar $p$ element $a$ ni bo‘lmasa, 3.9-tasdiqqa ko‘ra $(p, a) = (1)$.</summary>
+      <div class="sent-body">
+        <p>Agar $p \mid a$ bo‘lsa, isbotlaydigan narsa yo‘q; shuning uchun $p \nmid a$ holni ko‘ramiz va oldingi tasdiqdan foydalanamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.10-tasdiqning isboti">Demak, $K$ da shunday $u$, $v$ elementlar mavjudki, $up + va = 1$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>$1 \in (1) = (p, a) = \{px + ay\}$, shunday qilib, $1 = up + va$ (koeffitsiyentlar qayta nomlangan). Misol: $p = 7$, $a = 10$: $u = 3$, $v = -2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.10-tasdiqning isboti">Tenglikning ikkala tomonini $b$ ga ko‘paytirib, $upb + vab = b$ ni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Isbotdagi usul: $b = b \cdot 1 = b(up + va)$. Endi $b$ element $p$ va $ab$ orqali yozilgan. Misol: $b = 21$: $3 \cdot 7 \cdot 21 - 2 \cdot 10 \cdot 21 = 441 - 420 = 21$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.10-tasdiqning isboti">Demak, agar $p$ element $ab$ ni bo‘lsa, $p$ element $upb + vab$ ni va $b$ ni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>$p \mid upb$ ($p$ ko‘paytuvchi ko‘rinib turibdi), $p \mid vab$ (chunki $p \mid ab$); 3.2-tasdiqqa ko‘ra $p$ yig‘indini bo‘ladi, yig‘indi esa $b$ ga teng. Misol: $7 \mid 10 \cdot 21 = 210$, va $7 \mid 21$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.10-tasdiqning isboti">Shunday qilib, agar $p \nmid a$ bo‘lsa, $p \mid b$ bo‘ladi. □</summary>
+      <div class="sent-body">
+        <p>Yakun: $p \mid ab$ bo‘lganda yo $p \mid a$, yoki (agar bunday bo‘lmasa) $p \mid b$. «$p$ element $a$ ni yoki $b$ ni bo‘ladi» degani aynan shu.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.11-tasdiq">3.11-TASDIQ. <em>$p$ — $\mathscr{K}$ bosh ideallar halqasining tub elementi va $a_1, \ldots, a_n \in K$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Yevklid lemmasini $n$ ta ko‘paytuvchiga umumlashtirishning sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.11-tasdiq"><em>Agar $p$ element $a_1 a_2 \ldots a_n$ ko‘paytmani bo‘lsa, $p$ element $a_1, \ldots, a_n$ ko‘paytuvchilardan kamida bittasini bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Misol: $5 \mid 4 \cdot 6 \cdot 15 = 360$, va $5 \mid 15$. $\mathfrak{Z}[i]$ da: $1 + i \mid 3 \cdot (2 + i) \cdot (3 + i) = 3 \cdot (5 + 5i)$, va $1 + i \mid 3 + i = (1 + i)(2 - i)$. Dasturlashda bo‘linishga ko‘paytuvchilardan qaysi biri «aybdor» ekani shunday topiladi: har biri alohida tekshiriladi (tub $p$ uchun <code>any(x % p == 0 for x in xs)</code> ifoda <code>prod(xs) % p == 0</code> ga teng kuchli).</p>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Murakkab $p = 4$ uchun: $4 \mid 2 \cdot 2 \cdot 3$, lekin $4$ soni $2$ ni ham, $3$ ni ham bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.11-tasdiqning isboti">Bu tasdiqning isboti 3.10-tasdiq asosida $n$ bo‘yicha induksiya bilan olib boriladi.</summary>
+      <div class="sent-body">
+        <p>Induksiya: $n = 1$ da tasdiq ravshan. $n - 1$ ta ko‘paytuvchi uchun to‘g‘ri bo‘lsin; $p \mid (a_1 \ldots a_{n-1}) \cdot a_n$. 3.10-tasdiqqa ko‘ra $p \mid a_1 \ldots a_{n-1}$ yoki $p \mid a_n$; birinchi holda induksiya faraziga ko‘ra $p$ element $a_1, \ldots, a_{n-1}$ lardan birini bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="Ta’rif (ideallarning o‘suvchi zanjiri)">TA’RIF. Halqa bosh ideallarining $(a_1), (a_2), (a_3), \ldots$ ketma-ketligi, agar $$\text{(1)}\quad (a_1) \mathrel{\underset{\ne}{\subset}} (a_2) \mathrel{\underset{\ne}{\subset}} (a_3) \mathrel{\underset{\ne}{\subset}} \ldots$$ bo‘lsa, <em>ideallarning o‘suvchi zanjiri</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«Bosh ideallar ketma-ketligi»</strong> — chekli yoki cheksiz; ko‘p nuqta — «va hokazo, hadlar bor ekan».</li>
+          <li><strong>$\mathrel{\underset{\ne}{\subset}}$</strong> — har bir kirish <em>qat’iy</em>: keyingi ideal kattaroq. Elementlar tilida (3.8-teorema (5)): $a_{k+1} \mid a_k$, lekin $a_k \nmid a_{k+1}$ — har bir keyingi element — oldingisining xos «bo‘lagi» (yoki teskarilanuvchi element).</li>
+        </ul>
+        <div class="env example" data-name="o‘suvchi zanjirlar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da $(360) \mathrel{\underset{\ne}{\subset}} (180) \mathrel{\underset{\ne}{\subset}} (60) \mathrel{\underset{\ne}{\subset}} (20) \mathrel{\underset{\ne}{\subset}} (4) \mathrel{\underset{\ne}{\subset}} (2) \mathrel{\underset{\ne}{\subset}} (1)$ — har qadamda tub songa bo‘lamiz. $\mathfrak{Z}[i]$ da: $(4) \mathrel{\underset{\ne}{\subset}} (2 + 2i) \mathrel{\underset{\ne}{\subset}} (2) \mathrel{\underset{\ne}{\subset}} (1 + i) \mathrel{\underset{\ne}{\subset}} (1)$.</p>
+          <p><b>(b) Hayotdan.</b> Mexanizmni qismlarga ajratish: uzel → kichik uzel → detal; har qadamda kamida bitta tarkibiy qism olib tashlanadi va ajratish tugaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Bo‘lib ko‘rish usulidagi <code>n, n // p1, n // p1 // p2, …</code> qatori — ideallarning o‘suvchi zanjirining o‘zi; <code>while n &gt; 1</code> sikli tugaydi (2-rasm).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(2) \subset (2) \subset (2) \subset \ldots$ — o‘suvchi zanjir emas: kirishlar qat’iy emas. $(2) \mathrel{\underset{\ne}{\subset}} (4)$ — noto‘g‘ri yozuv: $(4) \subset (2)$, aksincha emas.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda (1) formula jumla oxirida nuqtasiz turibdi; $\mathrel{\underset{\ne}{\subset}}$ belgisi tagiga $\ne$ yozilgan $\subset$ shaklida terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.12-tasdiq">3.12-TASDIQ. <em>Bosh ideallar halqasida ideallarning o‘suvchi zanjiri cheksiz bo‘la olmaydi.</em></summary>
+      <div class="sent-body">
+        <p>O‘suvchi zanjirlarning uzilish sharti (ascending chain condition): bu xossa barcha ideallar uchun bajariladigan halqalar Nyoter halqalari deb ataladi. Mayda detallarigacha: <strong>«cheksiz bo‘la olmaydi»</strong> — istalgan $(a_1) \mathrel{\underset{\ne}{\subset}} (a_2) \mathrel{\underset{\ne}{\subset}} \ldots$ zanjir chekli sondagi bo‘g‘inlardan iborat.</p>
+        <div class="env example" data-name="zanjirlarning uzilishi">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da $(n)$ dan boshlanadigan zanjirda, $n \ne 0$, ko‘pi bilan $\Omega(n) + 1$ ta bo‘g‘in bor ($\Omega(n)$ — takrorlari bilan hisoblangan tub ko‘paytuvchilar soni): agar $a_{k+1}$ teskarilanuvchi bo‘lmasa, har qadamda $|a_{k+1}| &lt; |a_k|$. $360 = 2^3 \cdot 3^2 \cdot 5$ uchun — ko‘pi bilan $7$ ta bo‘g‘in. Oldiga $(0)$ qo‘yilgan zanjir bitta bo‘g‘inga uzunroq.</p>
+          <p><b>(b) Hayotdan.</b> Istalgan shokolad plitkasini faqat chekli son marta sindirish mumkin — undan keyin «tub» bo‘lakchalar keladi.</p>
+          <p><b>(c) Dasturlashda.</b> Sikllarning tugashini «variant» orqali isbotlash: natural kattalik qat’iy kamayadi (Yevklidda — $|r|$), demak, qadamlar soni chekli.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: bosh ideallar halqalaridan tashqarida">
+          <p>$\mathbf{Z} + x\mathbf{Q}[x]$ butunlik sohasida (koeffitsiyentlari ratsional, ozod hadi butun ko‘phadlar) $(x) \mathrel{\underset{\ne}{\subset}} (\frac{x}{2}) \mathrel{\underset{\ne}{\subset}} (\frac{x}{4}) \mathrel{\underset{\ne}{\subset}} \ldots$ zanjir cheksiz: $\frac{x}{2^k} = 2 \cdot \frac{x}{2^{k+1}}$, $2$ esa u yerda teskarilanmas. Bu halqa — bosh ideallar halqasi emas va unda $x$ element tub ko‘paytuvchilarga umuman yoyilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.12-tasdiqning isboti"><span class="sp">Isbot.</span> (1) — $\mathscr{K}$ bosh ideallar halqasining o‘suvchi zanjiri bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifdagi ixtiyoriy (1) o‘suvchi zanjirni olamiz; uning oxirgi bo‘g‘ini borligini isbotlaymiz. «$\mathscr{K}$ bosh ideallar halqasining» so‘zlari halqaga tegishli: bu — bosh ideallar halqasi bo‘lgan $\mathscr{K}$ halqa ideallarining zanjiri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.12-tasdiqning isboti">(1) zanjirdagi barcha ideallarning birlashmasini $I$ bilan belgilaymiz, ya’ni $$\text{(2)}\quad I = \mathop{\cup}\limits_{i} (a_i).$$</summary>
+      <div class="sent-body">
+        <p>$I$ — kamida bitta bo‘g‘inda yotgan barcha elementlar. Misol: $(8) \mathrel{\underset{\ne}{\subset}} (4) \mathrel{\underset{\ne}{\subset}} (2)$ zanjir uchun birlashma — $(2)$ (oxirgi bo‘g‘in). Ixtiyoriy ideallarning birlashmasi odatda ideal emas ($(2) \cup (3)$ to‘plam $2 + 3 = 5$ ni o‘z ichiga olmaydi), lekin zanjir uchun — ideal.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.12-tasdiqning isboti">Bevosita tekshirish $I$ to‘plam ayirishga nisbatan yopiq va $\mathscr{K}$ halqa elementlariga ko‘paytirishlarga nisbatan turg‘un ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>Tekshirish: agar $x \in (a_j)$, $y \in (a_k)$ va, aytaylik, $j \leqslant k$ bo‘lsa, $(a_j) \subset (a_k)$ va ikkalasi ham $(a_k)$ idealda yotadi; demak, $x - y \in (a_k) \subset I$. Kalit — bo‘g‘inlar ichma-ich joylashgan: istalgan ikkitasi ulardan kattasida yotadi. Ko‘paytirish: $mx \in (a_j) \subset I$. Bular — 1-§ dagi idealning ikki sharti (<a data-lesson="7.64"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.12-tasdiqning isboti">Shuning uchun $I$ — $\mathscr{K}$ halqaning ideali, buning ustiga, bosh idealidir.</summary>
+      <div class="sent-body">
+        <p>Ideal ekani — oldingi tekshirishga ko‘ra (va $I \ne \varnothing$); bosh ekani — bosh ideallar halqasida barcha ideallar bosh bo‘lgani uchun. Halqa haqidagi farazdan faqat shu yerda foydalaniladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.12-tasdiqning isboti">Demak, $K$ da $I = (c)$ bo‘ladigan $c$ element bor.</summary>
+      <div class="sent-body">
+        <p>Birlashmaning yasovchisi. $360$ li misolda bu — $c = \pm 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.12-tasdiqning isboti">(2) ga ko‘ra $c \in (a_m)$ bo‘ladigan $m$ indeks topiladi.</summary>
+      <div class="sent-body">
+        <p>$c \in (c) = I$, $I$ esa — bo‘g‘inlar birlashmasi, demak, $c$ qaysidir $(a_m)$ bo‘g‘inda yotadi. Aynan shu yerda cheksiz birlashma bitta bo‘g‘inga «yig‘iladi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.12-tasdiqning isboti">$c \in (a_m)$ va $a_m \in I = (c)$ bo‘lgani uchun $I = (a_m) = (c)$.</summary>
+      <div class="sent-body">
+        <p>$c \in (a_m)$ ⇒ $(c) \subset (a_m)$; $a_m \in (c)$ ⇒ $(a_m) \subset (c)$ (3.8-teorema (1) ning «element idealda yotadi ⇔ u yasagan ideal shu idealda yotadi» shakli). Demak, $(a_m) = (c) = I$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «Tak» so‘zida «a» harfining pastki o‘ng cheti bosilmay qolgan (litera «ə» ga o‘xshaydi); tarjimada to‘g‘ri so‘zning ma’nosi berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449" data-role="3.12-tasdiqning isboti">Demak, $(a_m)$ ideal (1) zanjirdagi oxirgi bo‘g‘indir. □</summary>
+      <div class="sent-body">
+        <p>Agar $(a_{m+1}) \supsetneq (a_m) = I$ bo‘g‘in bo‘lganida edi, $(a_{m+1}) \subset I$ bo‘lardi (birlashmaning qismi sifatida) — ziddiyat. Demak, $(a_m)$ dan keyin bo‘g‘inlar yo‘q va zanjir chekli. E’tibor bering: isbot <em>nechta</em> bo‘g‘in borligini aytmaydi; $\mathfrak{Z}$ dagi $\Omega(n) + 1$ baho — qo‘shimcha ma’lumot.</p>
+      </div>
+    </details>
+
+    <div data-widget="ideal-chain" data-config='{"fig": 2, "n": 360}'>
+      <p class="figcaption">2-rasm. $\mathfrak{Z}$ halqaning $(n)$ ni o‘z ichiga olgan $(d)$ bosh ideallari — $n$ sonining har bir musbat $d$ bo‘luvchisiga bittadan; qavat $d$ ning takrorlari bilan hisoblangan tub ko‘paytuvchilari soni bilan belgilanadi: yuqorida $(1)$ (birorta ham ko‘paytuvchi yo‘q), pastda $(n)$ (hammasi), kesmalar $(d)$ va $(d/p)$ ni tutashtiradi. Bitta $(n) \subsetneq \ldots \subsetneq (1)$ o‘suvchi zanjir ko‘k rang bilan ajratilgan; «Boshqa zanjir» tugmasi tub ko‘paytuvchilarga bo‘lish tartiblarini birma-bir almashtirib ko‘rsatadi. Istalgan zanjir uziladi (3.12-tasdiq) va undagi qadamlar soni — $n$ ning takrorlari bilan hisoblangan tub ko‘paytuvchilari soni (3.13-teorema); u tabloda «$\Omega(n)$ qadam» deb ko‘rsatilgan.</p>
+    </div>
+  </div>
+</section>
+
+<section id="factorial">
+  <h2>Bosh ideallar halqasining faktorialligi</h2>
+  <div class="reader">
+    <p class="reader-h">Bosh ideallar halqasining faktorialligi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="449–450">Maqsadimiz — butun sonlarning $\mathfrak{Z}$ halqasi elementlarini tub ko‘paytuvchilarga yoyishning mavjudligi va yagonaligi haqidagi teoremani bosh ideallar halqalariga umumlashtirish.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning maqsadi — arifmetikaning asosiy teoremasi (<a data-lesson="7.53"></a>: har bir butun $n \ne 0, \pm 1$ — tub sonlar ko‘paytmasi, bu yoyilma tartib va ishoralar aniqligida yagona) istalgan bosh ideallar halqasi uchun. Avval teskarilanuvchi elementlari bor halqada «yagona» degani nimani anglatishini puxta aytib olish kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="Ta’rif (tub ko‘paytuvchilarga bir qiymatli yoyilma)">TA’RIF. Agar quyidagi shartlar bajarilsa, $\mathscr{K}$ butunlik sohasining $a$ elementi tub ko‘paytuvchilarga bir qiymatli yoyilmaga ega deyiladi:<br>(1) $\mathscr{K}$ da $a = \prod\limits_{i=1}^{m} p_i$ bo‘ladigan $p_i$ tub elementlar mavjud;<br>(2) agar $a = \prod\limits_{i=1}^{n} q_i$ — boshqa yoyilma bo‘lib, undagi $q_i$ lar $\mathscr{K}$ ning tub elementlari bo‘lsa, u holda $m = n$ va mos raqamlashda $i = 1, \ldots, m$ uchun $p_i \sim q_i$.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>(1) Mavjudlik</strong> — $a = p_1 p_2 \ldots p_m$, barcha $p_i$ lar tub (takrorlanishi mumkin: $12 = 2 \cdot 2 \cdot 3$).</li>
+          <li><strong>(2) «$m = n$»</strong> — tub ko‘paytuvchilar soni yoyilmaga bog‘liq emas.</li>
+          <li><strong>«Mos raqamlashda»</strong> — ko‘paytuvchilar tartibi muhim emas: $6 = 2 \cdot 3 = 3 \cdot 2$.</li>
+          <li><strong>«$p_i \sim q_i$»</strong> — ko‘paytuvchilar faqat teskarilanuvchi elementlar aniqligida bir xil: $6 = 2 \cdot 3 = (-2)(-3)$ — o‘sha yoyilmaning o‘zi.</li>
+        </ul>
+        <div class="env example" data-name="bir qiymatli yoyilma">
+          <p><b>(a) Sonlarda.</b> $-12 = (-2) \cdot 2 \cdot 3 = 2 \cdot 2 \cdot (-3)$ — bitta yoyilma ($m = 3$, ko‘paytuvchilar juft-jufti bilan assotsiatsiyalangan). $\mathfrak{Z}[i]$ da: $5 = (2 + i)(2 - i) = (1 + 2i)(1 - 2i)$ — bu ham bitta yoyilma: $1 + 2i = i(2 - i)$, $1 - 2i = -i(2 + i)$. $10 = (1 + i)(1 - i)(2 + i)(2 - i)$.</p>
+          <p><b>(b) Hayotdan.</b> Molekula tarkibi: $\mathrm{C_2H_6O}$ — qaysi tartibda sanamang, ikkita uglerod, oltita vodorod, bitta kislorod atomi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factorint(-12)</code> → <code>{-1: 1, 2: 2, 3: 1}</code>: teskarilanuvchi $-1$ ko‘paytuvchi alohida chiqarilgan, tub sonlarning karraliliklari bilan majmuasi esa — kanonik kalit (sonlar «tarkibi bo‘yicha» shunday taqqoslanadi).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}[\sqrt{-5}]$ da: $6 = 2 \cdot 3 = (1 + \sqrt{-5})(1 - \sqrt{-5})$, to‘rtala ko‘paytuvchi ham tub (keltirilmaydigan; normalari $4, 9, 6, 6$, normasi $2$ va $3$ bo‘lgan elementlar esa yo‘q), lekin $2$ element $1 + \sqrt{-5}$ bilan ham, $1 - \sqrt{-5}$ bilan ham assotsiatsiyalangan emas (u yerda faqat $\pm 1$ teskarilanuvchi). (2) shart buzilgan. $4$ bilan shunga o‘xshash misol — 5-mashq.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «tub ko‘paytuvchilarga bir qiymatli yoyilma» termini kursiv bilan ajratilmagan (paragrafning boshqa ta’riflaridan farqli o‘laroq). $\prod$ ko‘paytmalarning chegaralari belgi ustida va ostida terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="Ta’rif (faktorial halqa)">TA’RIF. Agar $\mathscr{K}$ halqa butunlik sohasi bo‘lsa va halqaning noldan farqli har qanday teskarilanmas elementi tub ko‘paytuvchilarga bir qiymatli yoyilmaga ega bo‘lsa, u <em>faktorial</em> halqa deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Faktorial halqa (UFD) — «arifmetikaning asosiy teoremasi» to‘g‘ri bo‘lgan halqa. Mayda detallarigacha: <strong>«noldan farqli teskarilanmas»</strong> — $0$ va teskarilanuvchi elementlar yoyilmaydi (tub elementlar ko‘paytmasi noldan farqli va teskarilanmas); <strong>«har qanday»</strong> — istisnosiz.</p>
+        <div class="env example" data-name="faktorial halqalar">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$, $\mathfrak{Z}[i]$, $F$ maydon ustidagi $F[x]$ (Yevklid halqalari, 3.15-natija). $\mathfrak{Z}[x]$ ham faktorial (14-bob), vaholanki u bosh ideallar halqasi emas: faktoriallik — kuchsizroq xossa.</p>
+          <p><b>(b) Hayotdan.</b> Natural sonning tub ko‘paytuvchilarga «yoyilmasi» shtrix-kod kabi: ikki son shunda va faqat shunda teng bo‘ladi, qachonki tub sonlarning karraliliklari bilan majmualari ustma-ust tushsa.</p>
+          <p><b>(c) Dasturlashda.</b> EKUB va EKUK ni yoyilmalar orqali (daraja ko‘rsatkichlarining <code>min</code> va <code>max</code> i) topish faqat faktorial halqalarda ishlaydi; ko‘p o‘zgaruvchili ko‘phadlar uchun <code>sympy.gcd</code> shunga qurilgan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\mathbf{Z}[\sqrt{-5}]$ va $\mathbf{Z}[i\sqrt{3}]$ (5-mashq): yoyilma mavjud, lekin yagona emas. $\mathbf{Z} + x\mathbf{Q}[x]$: $x$ ning yoyilmasi umuman yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450">Istalgan maydon faktorial halqa ekanini qayd etamiz, chunki uning noldan farqli teskarilanmas elementlari yo‘q.</summary>
+      <div class="sent-body">
+        <p>«Noldan farqli har qanday teskarilanmas element …» sharti bo‘sh tarzda bajariladi: bunday elementlar yo‘q. Misol: $\mathscr{Q}$, $\mathbf{Z}_7$, $\mathscr{C}$ «trivial» ravishda faktorial.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="3.13-teorema">3.13-TEOREMA. <em>Bosh ideallar halqasi faktorialdir.</em></summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh teoremasi: PID ⇒ UFD. Mayda detallarigacha: (1) yoyilmaning mavjudligini — zanjirlarning uzilishi orqali (3.12-tasdiq), (2) yagonaligini — Yevklid lemmasi orqali (3.11-tasdiq) isbotlash kerak.</p>
+        <div class="env example" data-name="bosh ideallar halqalarida yoyilma">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ da $360 = 2^3 \cdot 3^2 \cdot 5$. $\mathfrak{Z}[i]$ da: $10 = (1 + i)(1 - i)(2 + i)(2 - i) = -i(1 + i)^2(2 + i)(2 - i)$. $\mathscr{Q}[x]$ da: $x^4 - 1 = (x - 1)(x + 1)(x^2 + 1)$.</p>
+          <p><b>(b) Hayotdan.</b> Istalgan buyurtma «atomar» pozitsiyalarga tartib va o‘ram (ishoralar) aniqligida yagona usulda ajratiladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor(x**4 - 1)</code> va <code>sympy.factorint(360)</code> — to‘g‘riligi (javobning yagonaligi) shu teoremaga tayanadigan algoritmlar.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: teskarisi noto‘g‘ri">
+          <p>Faktorial halqa bosh ideallar halqasi bo‘lishi shart emas: $\mathfrak{Z}[x]$ faktorial, lekin $(2, x)$ ideal bosh emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="3.13-teoremaning isboti"><span class="sp">Isbot.</span> $\mathscr{K}$ — bosh ideallar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bosh ideallar halqasi ta’rifga ko‘ra butunlik sohasi; faktoriallikning birinchi sharti bajarilgan. Yoyilma qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="3.13-teoremaning isboti">Halqaning noldan farqli har qanday teskarilanmas elementi tub ko‘paytuvchilarga yoyilmaga ega ekanini isbotlashimiz kerak.</summary>
+      <div class="sent-body">
+        <p>Birinchi qism — mavjudlik (ta’rifning (1) sharti). Bir qiymatlilik — «bir qiymatliligini isbotlaymiz» so‘zlaridan boshlab (<a href="#s103">№&nbsp;103</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="3.13-teoremaning isboti">$\mathscr{K}$ da noldan farqli, teskarilanmas va $\mathscr{K}$ da tub ko‘paytuvchilarga yoyilmaydigan $a$ element mavjud deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Teskarisini faraz qilish yo‘li bilan isbot. «Tub ko‘paytuvchilarga yoyilmaydigan» — tub elementlar ko‘paytmasi ko‘rinishida yozib bo‘lmaydigan (xususan, $a$ ning o‘zi tub emas: tub element — bitta ko‘paytuvchidan iborat ko‘paytma).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="3.13-teoremaning isboti">U holda $a$ element murakkabdir.</summary>
+      <div class="sent-body">
+        <p>To‘rt sinfga bo‘laklashga ko‘ra (<a href="#s43">№&nbsp;43</a>): $a \ne 0$, u teskarilanmas va tub emas — demak, murakkab.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="3.13-teoremaning isboti">Demak, uni ikki xos bo‘luvchining ko‘paytmasi $a = a_1b_1$ ko‘rinishida ifodalash mumkin va 3.8-teoremaning (4) bandiga ko‘ra $(a) \mathrel{\underset{\ne}{\subset}} (a_1)$.</summary>
+      <div class="sent-body">
+        <p>Murakkab element ta’rifining ikkinchi shakli (<a href="#s37">№&nbsp;37</a>), so‘ng 3.8-teorema (4): xos bo‘luvchi qat’iy kattaroq idealni yasaydi. Xuddi shu narsa $b_1$ uchun ham to‘g‘ri: $(a) \mathrel{\underset{\ne}{\subset}} (b_1)$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda tagiga $\ne$ belgisi yozilgan $(a) \mathrel{\underset{\ne}{\subset}} (a_1)$ formula «3.8-teoremaning (4) …» so‘zlari bilan birga alohida satrga chiqarilgan; iqtibosda u satr ichida berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="3.13-teoremaning isboti">$a_1$, $b_1$ ko‘paytuvchilardan kamida bittasi, masalan $a_1$, tub ko‘paytuvchilarga yoyilmaga ega emas.</summary>
+      <div class="sent-body">
+        <p>Agar ikkalasi ham yoyilganida edi, $a = a_1b_1$ ham yoyilgan bo‘lardi: ikki yoyilmaning ko‘paytmasi — yoyilma. «Masalan, $a_1$» — umumiylikni cheklamagan holda (aks holda qayta nomlaymiz). Muhimi: $a_1$ ham noldan farqli va teskarilanmas (xos bo‘luvchi), shunday qilib, mulohazani takrorlash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="3.13-teoremaning isboti">Demak, $a_1$ ni ikki xos ko‘paytuvchining ko‘paytmasi ko‘rinishida ifodalash mumkin: $$a_1 = a_2b_2,\ \ (a_1) \mathrel{\underset{\ne}{\subset}} (a_2)$$ va hokazo.</summary>
+      <div class="sent-body">
+        <p>$a_1$ uchun ham o‘sha qadam: u murakkab (tub ko‘paytuvchilarga yoyilmaydi, demak, tub emas), $a_1 = a_2b_2$, va $a_2$ yana yoyilmaydi. «Va hokazo» — $a, a_1, a_2, \ldots$ ketma-ketlikni induktiv qurish, bunda har bir keyingisi — oldingisining yoyilmaydigan xos bo‘luvchisi. (Qat’iy aytganda: har qadamda ikki ko‘paytuvchidan biri tanlanadi; bu — ketma-ketlikning rekursiv ta’rifi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450" data-role="3.13-teoremaning isboti">Shunday qilib, $\mathscr{K}$ halqa ideallarining cheksiz o‘suvchi $$(a) \mathrel{\underset{\ne}{\subset}} (a_1) \mathrel{\underset{\ne}{\subset}} (a_2) \mathrel{\underset{\ne}{\subset}} \ldots$$ zanjiri mavjud, bu esa 3.12-tasdiqqa ko‘ra mumkin emas.</summary>
+      <div class="sent-body">
+        <p>Jarayon to‘xtamaydi, chunki har qadamda element yoyilmaydi, demak, murakkab. Bosh ideallarning cheksiz qat’iy o‘suvchi zanjiri hosil bo‘ldi — 3.12-tasdiqqa zid. $\mathbf{Z} + x\mathbf{Q}[x]$ halqada (3.12 ga kontrmisol) $a = x$ bilan aynan shunday bo‘ladi: $x = 2 \cdot \frac{x}{2}$, $\frac{x}{2} = 2 \cdot \frac{x}{4}$, …</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="450–451" data-role="3.13-teoremaning isboti">Demak, $\mathscr{K}$ halqaning noldan farqli har qanday teskarilanmas elementi tub ko‘paytuvchilarga yoyilmaga ega.</summary>
+      <div class="sent-body">
+        <p>Mavjudlik isbotlandi. 2-rasmda bu $\mathfrak{Z}$ misolida ko‘rinadi: $(360) \mathrel{\underset{\ne}{\subset}} \ldots \mathrel{\underset{\ne}{\subset}} (1)$ zanjir bo‘ylab tub ko‘paytuvchilarga bo‘lish tugaydi, ko‘paytuvchilar esa — yoyilma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">Tub ko‘paytuvchilarga yoyilmaning bir qiymatliligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism — ta’rifning (2) sharti: bitta elementning istalgan ikki yoyilmasi tartib va assotsiatsiyalanganlik aniqligida ustma-ust tushadi. Yoyilmalardan biridagi ko‘paytuvchilar soni bo‘yicha induksiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">Agar $a$ — tub element bo‘lsa, teorema to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Induksiya bazasi: $n = 1$, $a = p_1$. Nega boshqa $a = q_1 \ldots q_s$ yoyilma ham bitta ko‘paytuvchidan iborat: agar $s \geqslant 2$ bo‘lsa, $a = q_1 \cdot (q_2 \ldots q_s)$ — ikki teskarilanmas elementning ko‘paytmasi (tub elementlar ko‘paytmasi teskarilanmas) va $a$ tub emas, murakkab bo‘lardi. Demak, $s = 1$ va $q_1 = a = p_1$.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Kitob bazani asoslamasdan ta’kidlaydi; bu — xato emas, tushirib qoldirilgan qisqa qadam. Keltirilgan mulohaza uni to‘ldiradi: tub elementning bir nechta tub element ko‘paytmasiga ikkinchi yoyilmasi bo‘lishini istisno qilish kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">Teorema $n$ ta tub ko‘paytuvchining ko‘paytmasi ko‘rinishida ifodalanadigan elementlar uchun to‘g‘ri deb faraz qilamiz va u holda teorema $n + 1$ ta tub ko‘paytuvchining ko‘paytmasi ko‘rinishida ifodalanadigan elementlar uchun ham to‘g‘ri ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Induksiya qadami: faraz — $n$ ta ko‘paytuvchidan iborat <em>biror</em> yoyilmasi bo‘lgan barcha elementlar uchun bir qiymatlilik. Induksiya taqqoslanayotgan ikki yoyilmadan birining (birinchisining) uzunligi bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">$a$ elementning tub ko‘paytuvchilarga istalgan ikki yoyilmasi berilgan bo‘lsin: $$\text{(1)}\quad a = p_1 \ldots p_np_{n+1} = q_1 \ldots q_sq_{s+1}.$$</summary>
+      <div class="sent-body">
+        <p>Birinchi yoyilma — $n + 1$ ta ko‘paytuvchidan, ikkinchisi — qandaydir $s + 1$ ta ko‘paytuvchidan ($s \geqslant 0$; $s = 0$ da ikkinchi yoyilma — bitta tub $q_1$, u holda, bazadagi kabi, $n \geqslant 1$ bo‘lganda $a$ ham tub, ham murakkab bo‘lardi — bu mumkin emas; shunday qilib, $s \geqslant 1$). Misol: $a = 60 = 2 \cdot 2 \cdot 3 \cdot 5 = (-3) \cdot 5 \cdot (-2) \cdot 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">Tub $p_{n+1}$ element $q_1 \ldots q_{s+1}$ ko‘paytmani bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Chunki bu ko‘paytma $a = (p_1 \ldots p_n) \cdot p_{n+1}$ ga teng. Misolda: $p_4 = 5$ soni $(-3) \cdot 5 \cdot (-2) \cdot 2$ ni bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">Demak, 3.14-tasdiqqa ko‘ra, u $q_1, \ldots, q_{s+1}$ ko‘paytuvchilardan kamida bittasini, masalan $q_{s+1}$ ni bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Bir nechta ko‘paytuvchi uchun Yevklid lemmasi. «Masalan, $q_{s+1}$» — $q$ larni bo‘linadigan ko‘paytuvchi oxirida turadigan qilib qayta raqamlaymiz (tartib muhim emas, halqa kommutativ).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«3.14-tasdiqqa ko‘ra» deb bosilgan, lekin paragrafda 3.14-tasdiq yo‘q (3.14 — Yevklid halqalari haqidagi teorema, u quyida va boshqa narsa haqida). Kerakli da’vo — 3.11-tasdiq (ko‘paytmani bo‘ladigan tub element ko‘paytuvchilardan birini bo‘ladi). To‘g‘risi: «3.11-tasdiqqa ko‘ra».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">$p_{n+1}$ va $q_{s+1}$ tub bo‘lgani uchun $q_{s+1} = up_{n+1}$, bu yerda $u$ — halqaning teskarilanuvchi elementi.</summary>
+      <div class="sent-body">
+        <p>$p_{n+1}$ — tub $q_{s+1}$ elementning bo‘luvchisi, demak, trivial: teskarilanuvchi yoki assotsiatsiyalangan. U teskarilanuvchi bo‘la olmaydi (tub element teskarilanmas), demak, $p_{n+1} \sim q_{s+1}$ va 3.6-tasdiqqa ko‘ra teskarilanuvchi $u$ bilan $q_{s+1} = up_{n+1}$. Misolda: $q = 5$, $u = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">(1) tenglikning ikkala tomonini $p_{n+1}$ ga qisqartirib, quyidagini hosil qilamiz: $$p_1 \ldots p_n = q_1 \ldots (uq_s).$$</summary>
+      <div class="sent-body">
+        <p>$p_1 \ldots p_n \cdot p_{n+1} = q_1 \ldots q_s \cdot u p_{n+1}$; butunlik sohasida $p_{n+1} \ne 0$ ga qisqartirish qonuniy. Teskarilanuvchi $u$ ni $q_s$ ga qo‘shib yozdik: $uq_s$ — yana tub element ($q_s$ bilan assotsiatsiyalangan), shunday qilib, o‘ng tomonda — $s$ ta tub ko‘paytuvchidan iborat yoyilma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">Demak, induksiya faraziga ko‘ra $n = s$ va mos raqamlashda $i = 1, \ldots, n$ uchun $p_i \sim q_i$.</summary>
+      <div class="sent-body">
+        <p>$p_1 \ldots p_n$ elementning $n$ ta tub ko‘paytuvchidan iborat yoyilmasi bor, demak, u uchun bir qiymatlilik to‘g‘ri: ikkinchi $q_1, \ldots, q_{s-1}, uq_s$ yoyilmada ham ko‘paytuvchilar soni shuncha va ularning har biri mos $p_i$ bilan assotsiatsiyalangan. $uq_s \sim q_s$ bo‘lgani uchun $p_i \sim q_i$ deb yozish mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">Bundan tashqari, $p_{n+1} \sim q_{n+1}$.</summary>
+      <div class="sent-body">
+        <p>$q_{s+1} = up_{n+1}$ va $s = n$ dan: $q_{s+1} = q_{n+1}$. Shunday qilib, barcha $n + 1$ ta juftlik assotsiatsiyalangan va ko‘paytuvchilar sonlari teng: $n + 1 = s + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.13-teoremaning isboti">Induksiya to‘la o‘tkazildi. □</summary>
+      <div class="sent-body">
+        <p>Induksiyaga ko‘ra bir qiymatlilik yoyilmasi istalgan uzunlikdagi elementlar uchun to‘g‘ri; mavjudlik bilan birga bu — faktoriallik. Yakun: PID ⇒ UFD. Xususan, arifmetikaning asosiy teoremasi yangidan isbotlandi (3.16-natija).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="euclidean">
+  <h2>Yevklid halqalari</h2>
+  <div class="reader">
+    <p class="reader-h">Yevklid halqalari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451">$\mathbf{N}$ — barcha natural sonlar to‘plami, $K$ esa — $\mathscr{K}$ halqaning asosiy to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rif oldidagi shart. Kulikovda $\mathbf{N} = \{0, 1, 2, \ldots\}$ — nol bilan (<a data-lesson="7.18"></a>); bu $(\beta)$ shart uchun muhim: $h(0) = 0$ qiymat $\mathbf{N}$ da yotishi kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="Ta’rif (Yevklid halqasi)">TA’RIF. Agar $K$ to‘plamni $\mathbf{N}$ ga akslantiradigan va quyidagi shartlarni qanoatlantiradigan $h$ akslantirish mavjud bo‘lsa, $\mathscr{K}$ butunlik sohasi <em>Yevklid halqasi</em> deb ataladi:<br>($\alpha$) $K$ dan olingan istalgan $a$, $b$ uchun, $b \neq 0$ bo‘lganda, $K$ da shunday $q$, $r$ elementlar mavjudki, $a = bq + r$ va $h(r) &lt; h(b)$ bo‘ladi;<br>($\beta$) $K$ dan olingan istalgan $a$ uchun $h(a) = 0$ tenglik shunda va faqat shunda bajariladi, qachonki $a = 0$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Yevklid halqasi — qoldiqli bo‘lish mavjud bo‘lgan halqa, bunda qoldiqning «o‘lchami» $h$ funksiya (Yevklid normasi) bilan o‘lchanadi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$K$ to‘plamning $\mathbf{N}$ ga $h$ akslantirishi»</strong> — har bir elementga «o‘lcham» — natural son mos qo‘yilgan: $\mathfrak{Z}$ da $|a|$, $\mathfrak{Z}[i]$ da $|a|^2$. (Ko‘phadlar uchun $h(f) = 2^{\deg f}$, $h(0) = 0$ qulay.)</li>
+          <li><strong>($\alpha$)</strong> — qoldiqli bo‘lish: $q$ bo‘linma va $r$ qoldiq mavjud, bunda qoldiq bo‘luvchidan «kichik». Yagonalik talab qilinmaydi.</li>
+          <li><strong>($\beta$)</strong> — $0$ o‘lcham faqat nolda. Shundan 3.14-teoremaning isbotida noldan farqli elementlar uchun $h \geqslant 1$.</li>
+        </ul>
+        <div class="env example" data-name="Yevklid halqalari">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$, $h(a) = |a|$: $-17 = 5 \cdot (-4) + 3$, $h(3) = 3 &lt; 5$. $\mathfrak{Z}[i]$, $h = |a|^2$: $11 + 3i = (1 + 8i)(1 - i) + (2 - 4i)$, $h(2 - 4i) = 20 &lt; h(1 + 8i) = 65$. $\mathscr{Q}[x]$, bunda $h(f) = 2^{\deg f}$, $h(0) = 0$: $x^3 + 2x = (x^2 + 1) \cdot x + x$, $h(x) = 2 &lt; h(x^2 + 1) = 4$.</p>
+          <p><b>(b) Hayotdan.</b> $17$ ta konfetni $5$ bolaga teng bo‘lib berish: har biriga $3$ tadan, qoldiq $2 &lt; 5$ — «bitta to‘liq aylanadan kam».</p>
+          <p><b>(c) Dasturlashda.</b> <code>divmod(-17, 5)</code> → <code>(-4, 3)</code>; <code>sympy.div(x**3 + 2*x, x**2 + 1)</code> → <code>(x, x)</code>: $x$ qoldiqning darajasi $2$ dan kichik. Yevklid algoritmi istalgan Yevklid halqasida ishlaydi — ko‘phadlar uchun <code>sympy.gcd</code>, Gauss sonlari uchun <code>sympy.gcd</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\mathfrak{Z}[x]$ hech qanday $h$ funksiya uchun Yevklid halqasi emas: aks holda 3.14-teoremaga ko‘ra u bosh ideallar halqasi bo‘lardi, $(2, x)$ ideal esa bosh emas. $h = a^2 + 5b^2$ bilan olingan $\mathbf{Z}[\sqrt{-5}]$: $\frac{1 + \sqrt{-5}}{2}$ panjaraning eng yaqin nuqtasidan $\frac{1}{4} + \frac{5}{4} = \frac{3}{2} &gt; 1$ norma qadar uzoqda, $a = 1 + \sqrt{-5}$, $b = 2$ bo‘lganda $(\alpha)$ shart buziladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="Misol"><span class="sp">Misol.</span> $h$ — butun sonlar to‘plami $\mathbf{Z}$ ning $\mathbf{N}$ ga $h(a) = |a|$ bo‘ladigan akslantirishi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Absolyut qiymat: $h(-7) = 7$, $h(0) = 0$. Qiymatlari — natural sonlar (nol bilan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="Misol">Qoldiqli bo‘lish haqidagi teoremaga ko‘ra (qarang: 4.4.4-teorema) $h$ akslantirish ($\alpha$) va ($\beta$) shartlarni qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>4.4.4-teorema (<a data-lesson="7.21"></a>): $b &gt; 0$ uchun $a = bq + r$, $0 \leqslant r &lt; b$ bo‘ladigan $q$, $r$ bor. $b &lt; 0$ uchun $-b &gt; 0$ ga bo‘lamiz: $a = (-b)q + r = b(-q) + r$, $0 \leqslant r &lt; |b|$. Ikkala holda ham $h(r) = r &lt; |b| = h(b)$ — bu $(\alpha)$. $(\beta)$ shart: $|a| = 0 \iff a = 0$. Misol: $a = 17$, $b = -5$: $17 = (-5)(-3) + 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="Misol">Demak, $\mathfrak{Z}$ — Yevklid halqasi.</summary>
+      <div class="sent-body">
+        <p>$\mathfrak{Z}$ — butunlik sohasi (<a data-lesson="7.21"></a>) va $(\alpha)$, $(\beta)$ shartli $h$ topildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.14-teorema">3.14-TEOREMA. <em>Yevklid halqasi bosh ideallar halqasidir.</em></summary>
+      <div class="sent-body">
+        <p>Halqaning bosh ideallar halqasi ekanini isbotlashning eng qulay usuli: qoldiqli bo‘lishni ko‘rsatish. Mayda detallarigacha: noldan farqli istalgan idealning yasovchisi — uning $h$ o‘lchami eng kichik bo‘lgan noldan farqli elementi ($\mathfrak{Z}$ da — idealning eng kichik musbat soni bo‘lgani kabi).</p>
+        <div class="env example" data-name="yasovchi — o‘lchami eng kichik element">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{Z}$ dagi $(12, 18)$ ideal: moduli eng kichik bo‘lgan noldan farqli element — $\pm 6$, va $(12, 18) = (6)$. $\mathfrak{Z}[i]$ dagi $(2, 1 + 3i)$ ideal: $h(2) = 4$, $h(1 + 3i) = 10$, lekin idealda $h = 2$ bo‘lgan $1 + 3i - 2 \cdot i = 1 + i$ bor; unda $h = 1$ bo‘lgan (teskarilanuvchi) elementlar yo‘q, axir $1 + i$ element $2$ ni ham, $1 + 3i$ ni ham bo‘ladi; demak, ideal $(1 + i)$ ga teng.</p>
+          <p><b>(b) Hayotdan.</b> $500$ va $200$ lik kupyuralar bilan qaytim olib to‘plash mumkin bo‘lgan eng kichik summa — $100$; qolgan barcha summalar unga karrali.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.gcd(x**2 - 1, x**2 + x)</code> → <code>x + 1</code> — idealdagi eng kichik darajali ko‘phad, u idealning yasovchisi hamdir.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: teskarisi noto‘g‘ri">
+          <p>Hech qanday $h$ funksiya uchun Yevklid halqasi bo‘lmaydigan bosh ideallar halqalari bor: klassik misol — $\mathbf{Z}\bigl[\frac{1 + \sqrt{-19}}{2}\bigr]$. Shunday qilib, 3.14-teorema — yetarli shart, mezon emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.14-teoremaning isboti"><span class="sp">Isbot.</span> $\mathscr{K}$ — Yevklid halqasi, $h$ esa — $K$ to‘plamning $\mathbf{N}$ ga ($\alpha$) va ($\beta$) shartlarni qanoatlantiradigan akslantirishi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$h$ Yevklid normasini tayinlaymiz. Halqa ta’rifga ko‘ra butunlik sohasi, shunday qilib, isbotlash qoldi: har bir ideal bosh.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.14-teoremaning isboti">Nol ideal, ravshanki, — bosh ideal.</summary>
+      <div class="sent-body">
+        <p>$\{0\} = (0) = \{m \cdot 0\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.14-teoremaning isboti">$M$ — $\mathscr{K}$ halqaning noldan farqli ideali bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>«Noldan farqli» — $0$ dan farqli kamida bitta elementi bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451" data-role="3.14-teoremaning isboti">$M$ ideal bosh ekanini isbotlashimiz kerak.</summary>
+      <div class="sent-body">
+        <p>Reja: $M$ da o‘lchami eng kichik bo‘lgan $b$ elementni topish va $M = (b)$ ni ko‘rsatish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="451–452" data-role="3.14-teoremaning isboti">$M \setminus \{0\}$ — bo‘sh bo‘lmagan to‘plam bo‘lgani uchun ($\beta$) ga ko‘ra $h(M \setminus \{0\})$ — $\mathbf{N} \setminus \{0\}$ to‘plamning bo‘sh bo‘lmagan qism to‘plami, demak, 4.3.11-teoremaga ko‘ra $h(M \setminus \{0\})$ eng kichik elementga ega.</summary>
+      <div class="sent-body">
+        <p>$h(M \setminus \{0\})$ — idealning noldan farqli elementlari o‘lchamlari to‘plami. $(\beta)$ ga ko‘ra ulardan hech biri $0$ ga teng emas. 4.3.11-teorema (<a data-lesson="7.20"></a>): $\mathbf{N}$ to‘la tartiblangan — bo‘sh bo‘lmagan har bir qism to‘plami eng kichik elementga ega. Misol: $\mathfrak{Z}$ dagi $(12, 18)$ ideal uchun bu to‘plam $\{6, 12, 18, \ldots\}$, eng kichik element — $6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.14-teoremaning isboti">Demak, $M$ da noldan farqli shunday $b$ element mavjudki, $$\text{(1)}\quad M \setminus \{0\}\ \text{dan olingan istalgan}\ x\ \text{uchun}\ h(b) \leqslant h(x).$$</summary>
+      <div class="sent-body">
+        <p>Eng kichik qiymatning proobrazini olamiz: $b \in M$, $b \ne 0$, o‘lchami minimal. U yagona bo‘lmasligi mumkin ($\mathfrak{Z}$ da $6$ ham, $-6$ ham mos keladi) — istalgani yaraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.14-teoremaning isboti">$M = (b)$ ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>$(b) \subset M$ kirish ravshan ($b \in M$, ideal esa ko‘paytirishga nisbatan turg‘un), kitob uni oxirida qayd etadi; asosiysi — $M \subset (b)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.14-teoremaning isboti">$a$ — $M \setminus \{0\}$ to‘plamning ixtiyoriy elementi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$b \mid a$ ekanini ko‘rsatamiz. (Nol shundoq ham $b$ ga bo‘linadi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.14-teoremaning isboti">($\alpha$) shartga ko‘ra $K$ da shunday $q$ va $r$ elementlar mavjudki, $$\text{(2)}\quad a = bq + r\ \text{va}\ h(r) &lt; h(b).$$</summary>
+      <div class="sent-body">
+        <p>$a$ ni $b \ne 0$ ga qoldiqli bo‘lamiz. Misol: $M = (12, 18)$, $b = 6$, $a = 30$: $30 = 6 \cdot 5 + 0$; «yomon» nomzod $b = 12$ bilan: $18 = 12 \cdot 1 + 6$ — $6 \in M$ qoldiq kichikroq, demak, $12$ eng kichik emas edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.14-teoremaning isboti">$M$ — ideal va $a$, $b \in M$ bo‘lgani uchun $r = a - bq \in M$ va (1), (2) ga ko‘ra quyidagiga egamiz: $$\text{(3)}\quad r \notin M \setminus \{0\}.$$</summary>
+      <div class="sent-body">
+        <p>$bq \in M$ (idealning ko‘paytirishga nisbatan turg‘unligi), $a - bq \in M$ (ayirishga nisbatan yopiqligi). Agar $r \in M \setminus \{0\}$ bo‘lganida edi, (1) ga ko‘ra $h(b) \leqslant h(r)$, (2) ga ko‘ra esa $h(r) &lt; h(b)$ bo‘lardi — ziddiyat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.14-teoremaning isboti">Demak, $r = 0$ va $a = bq$.</summary>
+      <div class="sent-body">
+        <p>$r \in M$, lekin $M \setminus \{0\}$ da emas, demak, $r = 0$; (2) dan $a = bq$, ya’ni $b \mid a$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.14-teoremaning isboti">$a$ — $M$ to‘plamning noldan farqli ixtiyoriy elementi bo‘lgani uchun esa $M \subset (b)$.</summary>
+      <div class="sent-body">
+        <p>$M$ ning noldan farqli barcha elementlari — $b$ ga karrali; nol ham shunday ($0 = b \cdot 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.14-teoremaning isboti">$b \in M$ bo‘lgani uchun $M = (b)$; demak, $\mathscr{K}$ Yevklid halqasining istalgan ideali boshdir. □</summary>
+      <div class="sent-body">
+        <p>$b \in M$ ⇒ $(b) \subset M$; $M \subset (b)$ bilan birga — tenglik. Nol ideal avvalroq ko‘rib chiqilgan. Teorema isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.15-natija">3.15-NATIJA. <em>Istalgan Yevklid halqasi faktorialdir.</em></summary>
+      <div class="sent-body">
+        <p>Zanjir: Yevklid halqasi ⇒ bosh ideallar halqasi (3.14-teorema) ⇒ faktorial (3.13-teorema). Misollar: $\mathfrak{Z}$, $\mathfrak{Z}[i]$, $F[x]$, 6- va 8-mashqlardagi halqalar. Teskarisiga kontrmisol: $\mathfrak{Z}[x]$ faktorial, lekin Yevklid halqasi emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="3.16-natija">3.16-NATIJA. <em>Butun sonlarning $\mathfrak{Z}$ halqasi bosh ideallar halqasidir va, demak, faktorialdir.</em></summary>
+      <div class="sent-body">
+        <p>Yuqoridagi misolga ko‘ra $\mathfrak{Z}$ — Yevklid halqasi; 3.14-teorema va 3.15-natijani qo‘llaymiz. Bu — arifmetikaning asosiy teoremasining yangi isboti (<a data-lesson="7.53"></a>): butun sonning tub ko‘paytuvchilarga yoyilmasi tartib va ishoralar aniqligida yagona. Misol: $-60 = (-2) \cdot 2 \cdot 3 \cdot 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol"><span class="sp">Misol.</span> $\mathbf{Z}[i] = \{m + ni \mid m, n \in \mathbf{Z}\}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun Gauss sonlari — haqiqiy va mavhum qismlari butun bo‘lgan kompleks sonlar, kompleks tekislikdagi butun sonli panjara nuqtalari (1-rasm). Ularni bikvadratik o‘zarolik qonuni munosabati bilan o‘rgangan K. F. Gauss nomi bilan atalgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">$\mathbf{Z}[i]$ to‘plam kompleks sonlarning $\mathscr{C}$ halqasida yopiq.</summary>
+      <div class="sent-body">
+        <p>Halqa amallariga nisbatan yopiq: $(m + ni) \pm (m' + n'i) = (m \pm m') + (n \pm n')i$, $(m + ni)(m' + n'i) = (mm' - nn') + (mn' + nm')i$ — qismlari yana butun; $1 = 1 + 0i \in \mathbf{Z}[i]$. Misol: $(2 + i)(3 - i) = 7 + i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">Shuning uchun $\mathfrak{Z}[i] = \langle \mathbf{Z}[i], +, -, \cdot, 1\rangle$ algebra $\mathscr{C}$ halqaning qism halqasidir.</summary>
+      <div class="sent-body">
+        <p>Amallari o‘sha bo‘lgan yopiq qism to‘plam — qism algebra, ya’ni qism halqa (<a data-lesson="7.16"></a>). Maydonning qism halqasi sifatida u — butunlik sohasi: nolning bo‘luvchilari $\mathscr{C}$ da ham yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Ta’rif (butun Gauss sonlari halqasi)">Bu halqa <em>butun Gauss sonlari halqasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Termin misol ichida kursiv bilan «deb ataladi» orqali kiritilgan, shuning uchun iqtibosning roli — ta’rif. Mayda detallarigacha: <strong>«butun»</strong> — qismlari butun (<a data-lesson="7.65"></a> da ko‘rilgan, shu halqaning nisbatlar maydoni bo‘lgan $\mathbf{Q}(i)$ «ratsional Gauss sonlari»dan farqli o‘laroq); <strong>«Gauss»</strong> — Gauss nomi bilan.</p>
+        <div class="env example" data-name="butun Gauss sonlari">
+          <p><b>(a) Sonlarda.</b> $3 - 2i$, $i$, $5$ — butun Gauss sonlari; $\frac{1}{2} + i$ va $\sqrt{2}$ — yo‘q. $(1 + i)^2 = 2i$, $(2 + i)(2 - i) = 5$.</p>
+          <p><b>(b) Hayotdan.</b> Shahar ko‘chalari to‘rining chorrahalari (Manxetten): butun koordinatali $(m, n)$ nuqtalar; $i$ ga ko‘paytirish — xaritani $90^\circ$ ga burish.</p>
+          <p><b>(c) Dasturlash va aloqada.</b> QAM-16 signali yulduz turkumi — $\pm 1 \pm i$, $\pm 1 \pm 3i$, $\pm 3 \pm i$, $\pm 3 \pm 3i$ nuqtalar — (siljitilgan) $\mathbf{Z}[i]$ panjaraning qism to‘plami; Python da: <code>complex(3, -2)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}[\frac{1}{2}i] = \{m + \frac{n}{2}i\}$ — halqa emas: $(\frac{1}{2}i)^2 = -\frac{1}{4}$ bunday ko‘rinishga ega emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">$\mathfrak{Z}[i]$ halqa Yevklid halqasi ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Reja: $h$ sifatida modul kvadratini (normani) olish hamda $(\beta)$ va $(\alpha)$ ni tekshirish. Bundan (3.15-natija) — $\mathfrak{Z}[i]$ da tub ko‘paytuvchilarga yoyilmaning bir qiymatliligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">$\mathbf{Z}[i]$ to‘plamning $\mathbf{N}$ ga shunday $h$ akslantirishini ko‘rib chiqamizki, $a = m + ni$ bo‘lganda $h(a) = |a|^2 = m^2 + n^2$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Norma: $h(3 - 2i) = 13$, $h(1 + i) = 2$, $h(i) = 1$. Qiymatlari natural, chunki $m$, $n$ butun. Asosiy xossasi — multiplikativlik $h(ab) = h(a)h(b)$ (ko‘paytmaning moduli modullar ko‘paytmasiga teng); u nega faqat normasi $1$ bo‘lgan elementlar teskarilanuvchi ekanini tushuntiradi (2-mashq).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">($\beta$) shart, ravshanki, bajariladi.</summary>
+      <div class="sent-body">
+        <p>Butun $m$, $n$ uchun $m^2 + n^2 = 0$ faqat $m = n = 0$ bo‘lganda bajariladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">$h$ uchun ($\alpha$) shart bajarilishini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>G‘oya (1-rasm): kompleks sonlar maydonida aniq bo‘lish va bo‘linmani panjaraning eng yaqin nuqtasigacha yaxlitlash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">$a$, $b \in \mathbf{Z}[i]$ va $b \neq 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ixtiyoriy bo‘linuvchi va noldan farqli bo‘luvchi. Tekshirish uchun misol: $a = 11 + 3i$, $b = 1 + 8i$ (1-rasmning boshlang‘ich holati).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">U holda $a/b = \sigma + \tau i$, bu yerda $\sigma$, $\tau \in \mathbf{Q}$.</summary>
+      <div class="sent-body">
+        <p>$\frac{a}{b} = \frac{a\bar{b}}{b\bar{b}} = \frac{a\bar{b}}{|b|^2}$ — surat butun Gauss soni, maxraj natural, shuning uchun qismlari ratsional. Misol: $\frac{11 + 3i}{1 + 8i} = \frac{(11 + 3i)(1 - 8i)}{65} = \frac{35 - 85i}{65} = \frac{7}{13} - \frac{17}{13}i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">Shunday $s$ va $t$ butun sonlar mavjudki, $|s - \sigma| \leqslant \frac{1}{2}$ va $|t - \tau| \leqslant \frac{1}{2}$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Eng yaqin butun songacha yaxlitlash (yarim bo‘lganda — ikkitasidan istalgani). Misol: $\sigma = \frac{7}{13} \approx 0{,}54$ → $s = 1$; $\tau = -\frac{17}{13} \approx -1{,}31$ → $t = -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">$\alpha = \sigma - s$ va $\beta = \tau - t$ deb olamiz.</summary>
+      <div class="sent-body">
+        <p>Yaxlitlash xatolari: $|\alpha| \leqslant \frac{1}{2}$, $|\beta| \leqslant \frac{1}{2}$. Misol: $\alpha = \frac{7}{13} - 1 = -\frac{6}{13}$, $\beta = -\frac{17}{13} + 1 = -\frac{4}{13}$. (Bu yerda $\alpha$, $\beta$ harflari — sonlar, ta’rifning $(\alpha)$, $(\beta)$ shartlari bilan adashtirmang.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">U holda $a = b(s + \alpha + (t + \beta)i) = bq + r$, bu yerda $q = s + ti$ va $r = b(\alpha + \beta i)$; bunda $q = s + ti \in \mathbf{Z}[i]$ va $r = a - bq \in \mathbf{Z}[i]$.</summary>
+      <div class="sent-body">
+        <p>$a = b \cdot \frac{a}{b} = b(\sigma + \tau i)$, hamda $\sigma = s + \alpha$, $\tau = t + \beta$. Ochib yozamiz: $b(s + ti) + b(\alpha + \beta i)$. $q$ bo‘linma qurilishiga ko‘ra butun; $r$ qoldiq — butun Gauss sonlarining ayirmasi, demak, butun Gauss soni (vaholanki $\alpha$, $\beta$ kasr sonlar!). Misol: $q = 1 - i$, $bq = (1 + 8i)(1 - i) = 9 + 7i$, $r = 11 + 3i - (9 + 7i) = 2 - 4i$; va $b(\alpha + \beta i) = (1 + 8i)\left(-\frac{6}{13} - \frac{4}{13}i\right) = \frac{-6 - 4i - 48i + 32}{13} = 2 - 4i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">Shuning uchun $$h(r) = |r|^2 = |b|^2(\alpha^2 + \beta^2) \leqslant \frac{1}{2}|b|^2 = \frac{1}{2}h(b)$$ va $h(r) &lt; h(b)$, ya’ni $h$ akslantirish ($\alpha$) shartni ham qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>$|r|^2 = |b|^2|\alpha + \beta i|^2$ va $\alpha^2 + \beta^2 \leqslant \frac{1}{4} + \frac{1}{4} = \frac{1}{2}$. Qat’iy $h(r) &lt; h(b)$ — chunki $h(b) &gt; 0$. Misol: $h(r) = 4 + 16 = 20 \leqslant \frac{65}{2}$. Geometrik jihatdan: $\frac{a}{b}$ nuqta panjaraning tomoni $1$ bo‘lgan kvadratida yotadi va eng yaqin uchgacha masofasi diagonalning yarmi $\frac{\sqrt{2}}{2}$ dan oshmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452" data-role="Misol">Shunday qilib, butun Gauss sonlari halqasi Yevklid halqasidir.</summary>
+      <div class="sent-body">
+        <p>Demak, $\mathfrak{Z}[i]$ — bosh ideallar halqasi va faktorial. Undagi Yevklid algoritmi (1-rasm, «Yevklid qadami» tugmasi): $11 + 3i = (1 + 8i)(1 - i) + (2 - 4i)$, $1 + 8i = (2 - 4i)(-1 + i) + (-1 + 2i)$, $2 - 4i = (-1 + 2i)(-2) + 0$. Noldan farqli oxirgi $-1 + 2i$ qoldiq (normasi $5$) — umumiy bo‘luvchi: $11 + 3i = (-1 + 2i)(-1 - 5i)$, $1 + 8i = (-1 + 2i)(3 - 2i)$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ruscha matndagi «yevklidovim» so‘zining birinchi «v» harfi ustida ikki nuqta (chang dog‘lari) ko‘rinadi, shu sababli so‘z «yo» harfi bilan boshlangandek tuyuladi; bu «yo» literasi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="gauss-division" data-config='{"fig": 1, "a": [11, 3], "b": [1, 8]}'>
+      <p class="figcaption">1-rasm. $\mathfrak{Z}[i]$ da qoldiqli bo‘lish. Matn rangidagi mayda nuqtalar — butun Gauss sonlari, ko‘k nuqtalar — $b$ bo‘luvchining $bq$ karralilari (ular burilgan va cho‘zilgan panjara hosil qiladi), bo‘yalgan parallelogramm — bu panjaraning $a$ tushgan katagi. To‘q sariq nuqta — $a$ bo‘linuvchi, yirik ko‘k nuqta — unga eng yaqin $bq$ karrali, to‘q sariq strelka — $r = a - bq$ qoldiq; markazi $a$, radiusi $|b|$ bo‘lgan punktir aylana doimo $bq$ ni o‘z ichiga oladi, ya’ni $h(r) &lt; h(b)$. «Re $a$», «Im $a$», «Re $b$», «Im $b$» slayderlari sonlarni o‘zgartiradi; «Yevklid qadami» tugmasi $(a, b)$ juftlikni $(b, r)$ ga almashtiradi, «Qaytadan» boshlang‘ich juftlikni qaytaradi. $a = 11 + 3i$, $b = 1 + 8i$ bo‘lganda algoritm uch qadamda $0$ qoldiqqa keladi; noldan farqli oxirgi qoldiq — $-1 + 2i$.</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="452–453" data-role="1-mashq"><strong>1.</strong> $K$ — $n$ maxraji toq bo‘lgan barcha $m/n$ ratsional sonlar to‘plami, $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ esa — ratsional sonlar maydoni $\mathscr{Q}$ ning qism halqasi bo‘lsin. $\mathscr{K}$ bosh ideallar halqasi ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bu halqa $\mathbf{Z}_{(2)}$ bilan belgilanadi («$2$ da lokallashtirilgan butun sonlar»).</p>
+        <p><b>1. Qism halqa va butunlik sohasi.</b> $\frac{m}{n} \pm \frac{m'}{n'} = \frac{mn' \pm m'n}{nn'}$, $\frac{m}{n} \cdot \frac{m'}{n'} = \frac{mm'}{nn'}$ — $nn'$ maxraj toq; $1 = \frac{1}{1} \in K$. Maydonning qism halqasi — butunlik sohasi.</p>
+        <p><b>2. Teskarilanuvchi elementlar.</b> $\frac{m}{n}$ (qisqarmas, $n$ toq) element $K$ da teskarilanuvchi $\iff$ $\frac{n}{m} \in K$ $\iff$ $m$ toq. Masalan, $\frac{3}{5}$ teskarilanuvchi, $\frac{2}{3}$ — yo‘q.</p>
+        <p><b>3. Elementlarning ko‘rinishi.</b> $K$ dan olingan har bir $x \ne 0$ yagona usulda $x = 2^k u$ ko‘rinishida yoziladi, $k \in \mathbf{N}$, $u$ teskarilanuvchi: $k$ — suratdagi ikkining daraja ko‘rsatkichi. Masalan, $\frac{12}{5} = 2^2 \cdot \frac{3}{5}$. 3.8-teoremaga ko‘ra $(x) = (2^k)$.</p>
+        <p><b>4. Ideallar.</b> $I \ne (0)$ — ideal, $k$ — $I$ ning noldan farqli elementlaridagi ikkining eng kichik daraja ko‘rsatkichi (4.3.11-teorema), $x = 2^k u \in I$ bo‘lsin. U holda $2^k = xu^{-1} \in I$, shunday qilib, $(2^k) \subset I$; istalgan $y = 2^j v \in I$, $y \ne 0$ uchun $j \geqslant k$ va $y = 2^k \cdot 2^{j-k}v \in (2^k)$. Demak, $I = (2^k)$. Barcha ideallar: $(0) \subsetneq \ldots \subsetneq (8) \subsetneq (4) \subsetneq (2) \subsetneq (1)$ — bosh ideallar halqasi. Misol: $\frac{6}{5}$ va $\frac{4}{3}$ yasagan ideal $(2)$ ga teng. (Assotsiatsiyalanganlik aniqligida yagona tub element — $2$; masalan, $3 = 3 \cdot 1$ bu yerda teskarilanuvchi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="453" data-role="2-mashq"><strong>2.</strong> $\mathfrak{Z}[i]$ — butun Gauss sonlari halqasi bo‘lsin. Bu halqaning teskarilanuvchi elementlarini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> $1, -1, i, -i$.</p>
+        <p><strong>Yechim.</strong> Agar $ab = 1$ bo‘lsa, $h(a)h(b) = h(ab) = h(1) = 1$ (norma multiplikativ: $|ab|^2 = |a|^2|b|^2$), $h(a), h(b)$ esa — natural sonlar, demak, $h(a) = m^2 + n^2 = 1$. Yechimlari: $(m, n) = (\pm 1, 0), (0, \pm 1)$. To‘rttalasi ham haqiqatan teskarilanuvchi: $1 \cdot 1 = (-1)(-1) = i \cdot (-i) = 1$. Teskarilanuvchi elementlar gruppasi (3.7-tasdiq) — $i$ yasagan $4$-tartibli siklik gruppa. $|m|, |n| \leqslant 3$ bo‘yicha sanab chiqib tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="453" data-role="3-mashq"><strong>3.</strong> Butun Gauss sonlari halqasining $(3)$ ideal bo‘yicha $\mathfrak{Z}[i]/(3)$ faktor-halqasi to‘qqiz elementli maydon ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> <b>To‘qqiz element.</b> $a + bi \in (3)$ $\iff$ $a + bi = 3(c + di)$ $\iff$ $3 \mid a$ va $3 \mid b$. Shuning uchun $a + bi + (3)$ sinflar aynan $a \equiv a'$, $b \equiv b'\,(\mathrm{mod}\,3)$ bo‘lganda ustma-ust tushadi; vakillari — $a + bi$, $a, b \in \{0, 1, 2\}$, ular $9$ ta.</p>
+        <p><b>Maydon.</b> 1-usul: $3$ — $\mathfrak{Z}[i]$ ning tub elementi (agar teskarilanmas ko‘paytuvchilar bilan $3 = \alpha\beta$ bo‘lsa, $h(\alpha) = h(\beta) = 3$ bo‘ladi, lekin $m^2 + n^2 = 3$ yechimga ega emas). $\bar{a} \ne \bar{0}$ sinf uchun $3 \nmid a$ ga egamiz va 3.9-tasdiqqa ko‘ra $1 = 3u + av$, ya’ni $\bar{a} \cdot \bar{v} = \bar{1}$ — teskari element topildi. 2-usul (oshkor): $(a + bi)(a - bi) = a^2 + b^2$, agar $a$, $b$ dan kamida bittasi $3$ ga karrali bo‘lmasa, $a^2 + b^2 \not\equiv 0\,(\mathrm{mod}\,3)$ ($3$ modul bo‘yicha kvadratlar — $0$ va $1$). Demak, $(a + bi)^{-1} = (a - bi)(a^2 + b^2)^{-1}$. Misol: $(1 + i)^{-1} = (1 - i) \cdot 2^{-1} = 2(1 - i) = 2 - 2i \equiv 2 + i$; tekshirish: $(1 + i)(2 + i) = 1 + 3i \equiv 1$. Halqa kommutativ va $\bar{1} \ne \bar{0}$ — bu $9$ elementli maydon (sinflarning barcha juftliklarini sanab chiqib tekshirilgan).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha matndagi «gaussovix» so‘zida («gaue-sovix» deb ko‘chirilgan) birinchi «s» o‘rniga «e» bosilgan: skanda bu literaning «e» harfidagi kabi gorizontal chizig‘i bor, keyingi «s» da esa yo‘q. Tarjimada to‘g‘ri so‘zning ma’nosi berilgan; to‘g‘risi — 2- va 4-mashqlardagi kabi «gaussovix».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="453" data-role="4-mashq"><strong>4.</strong> Isbotlang: butun Gauss sonlari halqasining $(n)$ ideal bo‘yicha $\mathfrak{Z}[i]/(n)$ faktor-halqasi shunda va faqat shunda maydon bo‘ladi, qachonki $n$ — ikki butun son kvadratlarining yig‘indisiga teng bo‘lmagan tub son bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim</strong> (natural $n$ uchun; $(n) = (-n)$, shunday qilib, ishora muhim emas).</p>
+        <p><b>Yetarlilik.</b> $n = p$ — tub son va $p \ne x^2 + y^2$ bo‘lsin. U holda $p$ — $\mathfrak{Z}[i]$ ning tub elementi: agar teskarilanmas ko‘paytuvchilar bilan $p = \alpha\beta$ bo‘lsa, $h(\alpha)h(\beta) = p^2$ va $h(\alpha) = p$, ya’ni $p = m^2 + n'^2$ — ziddiyat. 3-mashqdagi kabi, 3.9-tasdiqqa ko‘ra noldan farqli har bir sinf teskarilanuvchi; $\mathfrak{Z}[i]/(p)$ — $p^2$ elementli maydon.</p>
+        <p><b>Zaruriylik.</b> (a) $n = 0$: faktor-halqa $\mathfrak{Z}[i]$ ga izomorf, bu esa maydon emas ($2$ teskarilanmas). (b) $n = 1$: faktor-halqa nol halqa, maydonda esa $0 \ne 1$. (c) $n = n_1 n_2$, $1 &lt; n_1, n_2 &lt; n$: $\bar{n}_1 \cdot \bar{n}_2 = \bar{0}$, bunda $\bar{n}_1 \ne \bar{0}$ ($\mathfrak{Z}[i]$ da $n \nmid n_1$, axir $\frac{n_1}{n}$ butun emas) — nolning bo‘luvchilari. (d) $n = p = x^2 + y^2$ tub son: $(x + yi)(x - yi) = p \equiv 0$, va $p \nmid x + yi$ (aks holda $p \mid x$ va $p \mid y$, demak, $p^2 \mid x^2 + y^2 = p$) — yana nolning bo‘luvchilari. Maydonda esa nolning bo‘luvchilari yo‘q.</p>
+        <p>$n = 1, \ldots, 31$ uchun sanab chiqib tekshirilgan: faktor-halqa aynan $n = 3, 7, 11, 19, 23, 31$ bo‘lganda maydon bo‘lib chiqadi. Ferma — Eyler teoremasiga ko‘ra ikki kvadrat yig‘indisi bo‘lmagan tub sonlar — aynan $4k + 3$ ko‘rinishidagi tub sonlar; $2 = 1^2 + 1^2$ va, masalan, $5 = 1^2 + 2^2$, $13 = 2^2 + 3^2$ — kvadratlar yig‘indilari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="453" data-role="5-mashq"><strong>5.</strong> $K = \{a + bi\sqrt{3} \mid a, b \in \mathbf{Z}\}$ va $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — kompleks sonlar maydonining qism halqasi bo‘lsin. $\mathscr{K}$ halqada noldan farqli har qanday teskarilanmas element tub ko‘paytuvchilarga yoyilishini, lekin hamisha ham bir qiymatli yoyilavermasligini ko‘rsating. Xususan, $4 = 2 \cdot 2 = (1 + i\sqrt{3})(1 - i\sqrt{3})$ — $4$ sonining tub ko‘paytuvchilar ko‘paytmasiga ikkita yoyilmasi ekanini, bunda $2$ soni $1 \pm i\sqrt{3}$ bilan assotsiatsiyalanmaganini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $N(a + bi\sqrt{3}) = |a + bi\sqrt{3}|^2 = a^2 + 3b^2 \in \mathbf{N}$ norma multiplikativ.</p>
+        <p><b>Teskarilanuvchi elementlar.</b> $N(x)N(x^{-1}) = 1$ ⇒ $a^2 + 3b^2 = 1$ ⇒ $x = \pm 1$.</p>
+        <p><b>Yoyilmaning mavjudligi</b> — norma bo‘yicha induksiya bilan. Agar $x \ne 0$ teskarilanmas va tub bo‘lmasa, teskarilanmas $y$, $z$ bilan $x = yz$; u holda $N(y), N(z) \geqslant 2$ va $N(y), N(z) &lt; N(x)$. Induksiya faraziga ko‘ra $y$ va $z$ yoyiladi, demak, $x$ ham yoyiladi. (Uzilishni normaning natural son ekani va qat’iy kamayishi ta’minlaydi.)</p>
+        <p><b>Bir qiymatli emasligi.</b> $(1 + i\sqrt{3})(1 - i\sqrt{3}) = 1 + 3 = 4 = 2 \cdot 2$. Barcha ko‘paytuvchilar tub: har birining normasi $4$, teskarilanmas elementlar ko‘paytmasiga yoyish normasi $2$ bo‘lgan ko‘paytuvchilarni talab qilardi, $a^2 + 3b^2 = 2$ esa butun sonlarda yechimga ega emas. $2 \nsim 1 \pm i\sqrt{3}$: assotsiatsiyalangan elementlar $\pm 1$ ko‘paytuvchi bilan farq qiladi (3.6-tasdiq), $\pm 2 \ne 1 \pm i\sqrt{3}$ esa. Shunday qilib, $\mathscr{K}$ faktorial emas, demak (3.13-teorema), bosh ideallar halqasi ham emas: masalan, $(2, 1 + i\sqrt{3})$ ideal bosh emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="453" data-role="6-mashq"><strong>6.</strong> $K$ — $a + ib\sqrt{3}$ ko‘rinishidagi barcha kompleks sonlar to‘plami bo‘lsin, bu yerda $a$ va $b$ — yo ikkalasi ham butun, yoki ikkalasi ham toq butun sonlarning yarmi. $\mathscr{K}$ — asosiy to‘plami $K$ bo‘lgan, kompleks sonlar maydonining qism halqasi bo‘lsin. $\mathscr{K}$ halqa Yevklid halqasi ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bu — butun Eyzenshteyn sonlari halqasi $\mathbf{Z}[\omega]$, $\omega = \frac{-1 + i\sqrt{3}}{2}$: $m + n\omega = \left(m - \frac{n}{2}\right) + \frac{n}{2}\,i\sqrt{3}$ — $n$ juft bo‘lganda ikkala qism ham butun, toq bo‘lganda esa ikkalasi ham yarim butun. Ko‘paytirishga nisbatan yopiqlik $\omega^2 = -1 - \omega$ dan kelib chiqadi (masala shartining o‘zi ham $\mathscr{K}$ — qism halqa ekanini aytadi).</p>
+        <p><b>Norma.</b> $h(a + ib\sqrt{3}) = a^2 + 3b^2$. Yarim butun $a = \frac{2k + 1}{2}$, $b = \frac{2l + 1}{2}$ uchun: $a^2 + 3b^2 = \frac{(2k + 1)^2 + 3(2l + 1)^2}{4}$, surat $\equiv 1 + 3 = 4\,(\mathrm{mod}\,8)$ bo‘lib, $4$ ga bo‘linadi — qiymat natural. $(\beta)$: $h(x) = 0 \iff x = 0$.</p>
+        <p><b>$(\alpha)$ shart.</b> $\frac{a}{b} = \sigma + \tau i\sqrt{3}$, $\sigma, \tau \in \mathbf{Q}$. $|\tau - t| \leqslant \frac{1}{4}$ bo‘ladigan $t \in \frac{1}{2}\mathbf{Z}$ ni tanlaymiz; $|\sigma - s| \leqslant \frac{1}{2}$ bo‘ladigan qilib, agar $t$ butun bo‘lsa, butun $s$ ni, yarim butun bo‘lsa, yarim butun $s$ ni tanlaymiz. U holda $q = s + ti\sqrt{3} \in K$ va $h\left(\frac{a}{b} - q\right) = (\sigma - s)^2 + 3(\tau - t)^2 \leqslant \frac{1}{4} + \frac{3}{16} = \frac{7}{16} &lt; 1$. $r = a - bq = b\left(\frac{a}{b} - q\right) \in K$ uchun $h(r) \leqslant \frac{7}{16}h(b) &lt; h(b)$ ni olamiz. Misol: $a = 5$, $b = 1 + i\sqrt{3}$: $\frac{5}{b} = \frac{5}{4} - \frac{5}{4}i\sqrt{3}$, $t = -1$, $s = 1$, $q = 1 - i\sqrt{3}$, $bq = 4$, $r = 1$, $h(r) = 1 &lt; 4$. (Eng yomon holdagi aniq baho — $\frac{1}{3}$: oltiburchakli panjara uchburchagining markazi; to‘r bo‘yicha sanab chiqish $0{,}3175 &lt; \frac{1}{3}$ ni berdi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="453" data-role="7-mashq"><strong>7.</strong> Isbotlang: $\mathscr{K}$ bosh ideallar halqasining $p$ elementi shunda va faqat shunda tub bo‘ladi, qachonki $\mathscr{K}/(p)$ faktor-halqa butunlik sohasi bo‘lsa.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$p = 0$ uchun tasdiq noto‘g‘ri: $\mathscr{K}/(0) \cong \mathscr{K}$ — butunlik sohasi, $0$ esa ta’rifga ko‘ra tub emas. $p \ne 0$ shart kerak: «$\mathscr{K}$ bosh ideallar halqasining noldan farqli $p$ elementi shunda va faqat shunda tub bo‘ladi, qachonki $\mathscr{K}/(p)$ butunlik sohasi bo‘lsa». (Teskarilanuvchi $p$ o‘z-o‘zidan istisno bo‘ladi: u holda $\mathscr{K}/(p)$ — nol halqa, butunlik sohasida esa $0 \ne 1$.)</p>
+        </div>
+        <p><strong>Yechim</strong> ($p \ne 0$). <b>⇒</b> $p$ tub bo‘lsin. U teskarilanmas, shuning uchun $(p) \ne (1)$ (3.8-teorema (2)) va $\mathscr{K}/(p)$ da $\bar{1} \ne \bar{0}$. Faktor-halqa kommutativ. Agar $\bar{a}\bar{b} = \bar{0}$ bo‘lsa, $p \mid ab$ va 3.10-tasdiqqa ko‘ra $p \mid a$ yoki $p \mid b$, ya’ni $\bar{a} = \bar{0}$ yoki $\bar{b} = \bar{0}$ — nolning bo‘luvchilari yo‘q.</p>
+        <p><b>⇐</b> $\mathscr{K}/(p)$ — butunlik sohasi bo‘lsin. U holda $\bar{1} \ne \bar{0}$, ya’ni $p$ teskarilanmas; shartga ko‘ra $p \ne 0$. $d \mid p$, $p = de$ bo‘lsin. U holda $\bar{d}\bar{e} = \bar{0}$, demak, $p \mid d$ yoki $p \mid e$. Agar $p \mid d$ bo‘lsa, $d \sim p$. Agar $e = pf$ bo‘lsa, $p = dpf$, $p \ne 0$ ga qisqartirsak, $df = 1$ — $d$ teskarilanuvchi. Barcha bo‘luvchilar trivial: $p$ tub. Misol: $\mathfrak{Z}/(5)$ — maydon, $\mathfrak{Z}/(6)$ — yo‘q ($\bar{2}\bar{3} = \bar{0}$); $\mathfrak{Z}[i]/(2)$ — butunlik sohasi emas: $(1 + i)^2 = 2i \equiv 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="453" data-role="8-mashq"><strong>8.</strong> $\mathbf{Z}[\sqrt{2}] = \{m + n\sqrt{2} \mid m, n \in \mathbf{Z}\}$ bo‘lsin va $\mathfrak{Z}[\sqrt{2}]$ — haqiqiy sonlar maydonining asosiy to‘plami $\mathbf{Z}[\sqrt{2}]$ bo‘lgan qism halqasi bo‘lsin. $\mathfrak{Z}[\sqrt{2}]$ halqa Yevklid halqasi ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $h(m + n\sqrt{2}) = |m^2 - 2n^2|$ deb olamiz — bu $N(x) = x\bar{x}$ «norma»ning moduli, bu yerda $\overline{m + n\sqrt{2}} = m - n\sqrt{2}$; $N$ multiplikativ ($\overline{xy} = \bar{x}\bar{y}$).</p>
+        <p><b>$(\beta)$:</b> butun $m, n$ lar bilan $m^2 = 2n^2$ faqat $m = n = 0$ bo‘lganda mumkin ($\sqrt{2}$ irratsional).</p>
+        <p><b>$(\alpha)$:</b> $b \ne 0$ bo‘lganda: $\frac{a}{b} = \frac{a\bar{b}}{N(b)} = \sigma + \tau\sqrt{2}$, $\sigma, \tau \in \mathbf{Q}$ ($(\beta)$ ga ko‘ra $N(b) \ne 0$). Yaxlitlaymiz: $|\sigma - s| \leqslant \frac{1}{2}$, $|\tau - t| \leqslant \frac{1}{2}$, $q = s + t\sqrt{2}$, $r = a - bq = b(\alpha + \beta\sqrt{2})$, $\alpha = \sigma - s$, $\beta = \tau - t$. U holda $h(r) = h(b)\,|\alpha^2 - 2\beta^2| \leqslant h(b)\max\left(\alpha^2, 2\beta^2\right) \leqslant \frac{1}{2}h(b) &lt; h(b)$. Misol: $a = 7 + 3\sqrt{2}$, $b = 1 + 2\sqrt{2}$ ($h(b) = 7$): $\frac{a}{b} = \frac{5}{7} + \frac{11}{7}\sqrt{2}$, $q = 1 + 2\sqrt{2}$, $bq = 9 + 4\sqrt{2}$, $r = -2 - \sqrt{2}$, $h(r) = |4 - 2| = 2 &lt; 7$.</p>
+        <p>Xususiyati: $\mathfrak{Z}[i]$ dan farqli o‘laroq, bu yerda teskarilanuvchi elementlar cheksiz ko‘p: $(1 + \sqrt{2})(-1 + \sqrt{2}) = 1$, va barcha $(1 + \sqrt{2})^k$ darajalar teskarilanuvchi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «mnojestvom» so‘zida ($\mathbf{Z}[\sqrt{2}]$ oldida) «v» harfi to‘liq bosilmagan: oyoqchasi uzilgan, halqachasining yuqori qismi ko‘rinmaydi va litera «ɛ» ga o‘xshaydi; o‘rnida boshqa harf yo‘q. Tarjimada to‘g‘ri so‘zning ma’nosi berilgan. O‘sha satrdagi «chisel» so‘zida «s» harfi ichida chang dog‘i ko‘rinadi (litera chiziqchali «s» ga o‘xshaydi); bu boshqa harf emas.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Kirish yo‘nalishini adashtirish">
+    <p>$b \mid a \iff (a) \subset (b)$: bo‘luvchi <em>kattaroq</em> idealni yasaydi. $(12) \subset (3)$, aksincha emas. O‘suvchi ideallar zanjiri — bo‘linish bo‘yicha <em>kamayuvchi</em> elementlar zanjiri.</p>
+  </div>
+  <div class="env warn" data-label="Kulikovdagi «tub» = keltirilmaydigan">
+    <p>Tub element ta’rifi — «faqat trivial bo‘luvchilar» (keltirilmaslik). «$p \mid ab$ ⇒ $p \mid a$ yoki $p \mid b$» xossasi — teorema (3.10-tasdiq), u ham faqat bosh ideallar halqalarida. $\mathbf{Z}[\sqrt{-5}]$ da keltirilmaydigan $2$ element bu xossaga ega emas.</p>
+  </div>
+  <div class="env warn" data-label="Bir qiymatlilik — teskarilanuvchi elementlar aniqligida">
+    <p>$\mathfrak{Z}[i]$ da $5 = (2 + i)(2 - i) = (1 + 2i)(1 - 2i)$ — <em>bitta</em> yoyilma: $1 + 2i = i(2 - i)$. Ko‘paytuvchilarni assotsiatsiyalanganlik va tartib aniqligida taqqoslash kerak.</p>
+  </div>
+  <div class="env warn" data-label="$\mathfrak{Z}$ da tub element Gauss sonlari halqasida tub bo‘lishi shart emas">
+    <p>$2 = (1 + i)(1 - i)$, $5 = (2 + i)(2 - i)$, $13 = (3 + 2i)(3 - 2i)$ — $\mathfrak{Z}[i]$ da murakkab; $3$, $7$, $11$ — tubligicha qoladi. Tublik halqaga bog‘liq.</p>
+  </div>
+  <div class="env warn" data-label="Teskari implikatsiya noto‘g‘ri">
+    <p>Yevklid halqasi ⇒ bosh ideallar halqasi ⇒ faktorial, lekin aksincha emas: $\mathfrak{Z}[x]$ faktorial va bosh ideallar halqasi emas; $\mathbf{Z}\bigl[\frac{1 + \sqrt{-19}}{2}\bigr]$ — bosh ideallar halqasi, lekin Yevklid halqasi emas.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: 3.8-teoremaning isbotida «(1) ga ko‘ra» o‘rniga «(2) ga ko‘ra» (<a href="#s50">№&nbsp;50</a>); o‘sha yerda «$a \nmid b$» o‘rniga «$b \nmid a$» (<a href="#s52">№&nbsp;52</a>); «3.11» o‘rniga «3.14-tasdiqqa ko‘ra» (<a href="#s108">№&nbsp;108</a>); 3-mashqda ruscha «gaussovix» o‘rniga «gauesovix» (<a href="#s152">№&nbsp;152</a>). Bosma nuqsonlari (ruscha so‘zlarda): «chgo» ga o‘xshash «chto» (<a href="#s39">№&nbsp;39</a>), «elementi» (<a href="#s42">№&nbsp;42</a>), «Tak» (<a href="#s87">№&nbsp;87</a>), 8-mashqdagi «mnojestvom» (<a href="#s157">№&nbsp;157</a>). Noaniqlik: 7-mashq $p = 0$ bo‘lganda noto‘g‘ri (<a href="#s156">№&nbsp;156</a>). 3.13-teoremadagi induksiya bazasi asoslanmasdan ta’kidlangan (<a href="#s104">№&nbsp;104</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Kommutativ halqada <strong>bo‘linish</strong>: $b \mid a \iff a = bc$; bu — oldtartib (3.1). <strong>Teskarilanuvchi</strong> elementlar ($ab = 1$) hamma narsani bo‘ladi va gruppa tashkil etadi (3.7); <strong>assotsiatsiyalangan</strong> elementlar ($a \mid b$, $b \mid a$) butunlik sohasida teskarilanuvchi ko‘paytuvchi bilan farq qiladi (3.6).</li>
+      <li>Butunlik sohasida elementlar to‘rt sinfga ajraladi: $0$, teskarilanuvchi, <strong>tub</strong> (faqat trivial bo‘luvchilar), <strong>murakkab</strong> (ikki teskarilanmas elementning ko‘paytmasi) elementlar.</li>
+      <li><strong>3.8-teorema:</strong> $b \mid a \iff (a) \subset (b)$; $a \sim b \iff (a) = (b)$; $a$ teskarilanuvchi $\iff (a) = (1)$; xos bo‘luvchi — qat’iy kattaroq ideal.</li>
+      <li><strong>Bosh ideallar halqasi</strong> — har bir ideali $(c)$ ko‘rinishidagi butunlik sohasi. Unda tub $p \nmid a$ ⇒ $(p, a) = (1)$ (3.9), Yevklid lemmasi $p \mid ab$ ⇒ $p \mid a$ yoki $p \mid b$ (3.10–3.11), ideallarning o‘suvchi zanjirlari uziladi (3.12).</li>
+      <li><strong>3.13-teorema:</strong> bosh ideallar halqasi faktorial — tub ko‘paytuvchilarga yoyilma mavjud (zanjirlarning uzilishi) hamda tartib va assotsiatsiyalanganlik aniqligida yagona (Yevklid lemmasi).</li>
+      <li><strong>Yevklid halqasi</strong> (qoldiqli bo‘lish, $h(r) &lt; h(b)$) — bosh ideallar halqasi (3.14) va faktorial (3.15): $|a|$ bilan $\mathfrak{Z}$, $|a|^2$ bilan $\mathfrak{Z}[i]$ ($a/b$ ni panjaraning eng yaqin nuqtasigacha yaxlitlash), shuningdek, 6- va 8-mashqlardagi halqalar.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\mathfrak{Z}[i]$ halqada qaysi elementlar teskarilanuvchi?", "options": ["$\\pm 1$", "$\\pm 1, \\pm i$", "noldan farqli barcha elementlar", "$\\pm 1, \\pm i, \\pm 1 \\pm i$"], "answer": 1, "explain": "$ab = 1$ ⇒ $|a|^2|b|^2 = 1$ ⇒ $m^2 + n^2 = 1$: bular $\\pm 1, \\pm i$ (2-mashq)."},
+      {"q": "$\\mathfrak{Z}$ da qaysi kirish to‘g‘ri?", "options": ["$(3) \\subset (12)$", "$(12) \\subset (3)$", "$(12) = (3)$", "$(3) \\subset (5)$"], "answer": 1, "explain": "3.8-teorema (1): $b \\mid a \\iff (a) \\subset (b)$; $3 \\mid 12$, demak, $(12) \\subset (3)$."},
+      {"q": "$\\mathfrak{Z}[i]$ da qaysi element $1 + 2i$ bilan assotsiatsiyalangan?", "options": ["$2 + i$", "$-2 + i$", "$1 - 2i$", "$2 - 4i$"], "answer": 1, "explain": "$i(1 + 2i) = i - 2 = -2 + i$; assotsiatsiyalangan elementlar teskarilanuvchi $\\pm 1, \\pm i$ ko‘paytuvchi bilan farq qiladi."},
+      {"q": "Sonlardan qaysi biri — $\\mathfrak{Z}[i]$ halqaning tub elementi?", "options": ["$2$", "$5$", "$3$", "$13$"], "answer": 2, "explain": "$2 = (1 + i)(1 - i)$, $5 = (2 + i)(2 - i)$, $13 = (3 + 2i)(3 - 2i)$; $3$ ning normasi $9$, normasi $3$ bo‘lgan elementlar esa yo‘q."},
+      {"q": "Kulikovda murakkab element tub elementdan nimasi bilan farq qiladi?", "options": ["murakkab element $2$ ga bo‘linadi", "murakkab element — ikki teskarilanmas elementning ko‘paytmasi", "tub elementning bo‘luvchilari yo‘q", "tub element teskarilanuvchi"], "answer": 1, "explain": "Murakkab: $a \\ne 0$, teskarilanmas $b$, $c$ bilan $a = bc$. Tub: $\\ne 0$, teskarilanmas va faqat trivial bo‘luvchilarga ega."},
+      {"q": "Bosh ideallar halqasida tub $p$ element $ab$ ni bo‘ladi. Bundan nima kelib chiqadi?", "options": ["$p \\mid a$ va $p \\mid b$", "$p \\mid a$ yoki $p \\mid b$", "$p = ab$", "hech narsa"], "answer": 1, "explain": "3.10-tasdiq (Yevklid lemmasi): $(p, a) = (1)$, ya’ni $up + va = 1$ va $b = upb + vab$ orqali."},
+      {"q": "$\\mathfrak{Z}[i]$ da $11 + 3i$ ni $1 + 8i$ ga bo‘lishdagi qoldiq (bo‘linma — panjaraning $a/b$ ga eng yaqin nuqtasi):", "options": ["$2 - 4i$", "$-1 + 2i$", "$3 + i$", "$0$"], "answer": 0, "explain": "$\\frac{11 + 3i}{1 + 8i} = \\frac{7}{13} - \\frac{17}{13}i$, $q = 1 - i$, $bq = 9 + 7i$, $r = 2 - 4i$, $h(r) = 20 &lt; 65$."},
+      {"q": "Qaysi zanjir — $\\mathfrak{Z}$ da ideallarning o‘suvchi zanjiri?", "options": ["$(2) \\subsetneq (4) \\subsetneq (8)$", "$(8) \\subsetneq (4) \\subsetneq (2)$", "$(2) \\subset (2) \\subset (2)$", "$(3) \\subsetneq (6)$"], "answer": 1, "explain": "$4 \\mid 8$ ⇒ $(8) \\subset (4)$, kirishlar esa qat’iy, chunki $8 \\nmid 4$. Zanjir $(1)$ da uziladi (3.12-tasdiq)."},
+      {"q": "Nega $\\mathbf{Z}[i\\sqrt{3}]$ da yoyilma bir qiymatli emas?", "options": ["u yerda tub elementlar yo‘q", "$4 = 2 \\cdot 2 = (1 + i\\sqrt{3})(1 - i\\sqrt{3})$ va $2 \\nsim 1 \\pm i\\sqrt{3}$", "u butunlik sohasi emas", "u yerda barcha elementlar teskarilanuvchi"], "answer": 1, "explain": "To‘rttala ko‘paytuvchi ham tub (normasi $4$, normasi $2$ bo‘lgan elementlar yo‘q), faqat $\\pm 1$ teskarilanuvchi (5-mashq)."},
+      {"q": "Qaysi tasdiq to‘g‘ri?", "options": ["faktorial ⇒ Yevklid halqasi", "bosh ideallar halqasi ⇒ Yevklid halqasi", "Yevklid halqasi ⇒ bosh ideallar halqasi", "faktorial ⇒ bosh ideallar halqasi"], "answer": 2, "explain": "3.14-teorema. Teskarilari noto‘g‘ri: $\\mathfrak{Z}[x]$ faktorial, lekin bosh ideallar halqasi emas."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

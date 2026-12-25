@@ -62,11 +62,11 @@
       sk: (k) => '$S_{' + k + '}$ dagi hadlar',
       degf: '$\\deg f$', degg: '$\\deg g$', degfg: '$\\deg(fg)$',
       none: 'yo‘q',
-      hint1: (k, list, nf, d) => '$S_{' + k + '}$ diagonal: $i + j = ' + k + '$. ' + (list ? 'Uning hadlari: $' + list + '$. ' : 'Unda hadlar yo‘q. ') + (nf ? 'Normal ko‘rinish (diagonallar bo‘yicha): $f = ' + nf + '$; daraja $' + d + '$ — nolmas hadi bor eng uzoq diagonal raqami.' : 'Barcha koeffitsiyentlar nol — daraja aniqlanmagan.') + ' Koeffitsiyentni o‘zgartirish uchun panjara tuguniga bosing: $0 \\to 1 \\to -1 \\to 2 \\to 0$.',
+      hint1: (k, list, nf, d) => '$S_{' + k + '}$ diagonal: $i + j = ' + k + '$. ' + (list ? 'Uning hadlari: $' + list + '$. ' : 'Unda hadlar yo‘q. ') + (nf ? 'Normal tasvir (diagonallar bo‘yicha): $f = ' + nf + '$; daraja $' + d + '$ — nolmas hadi bor eng uzoq diagonal raqami.' : 'Barcha koeffitsiyentlar nol — daraja aniqlanmagan.') + ' Koeffitsiyentni o‘zgartirish uchun panjara tuguniga bosing: $0 \\to 1 \\to -1 \\to 2 \\to 0$.',
       hint2: (eq, lost) => '$' + eq + '$. ' + lost,
-      lostNone: 'Bosh hadlar yo‘qolmadi: $\\deg(fg) = \\deg f + \\deg g$ (1.7-teorema (3): koeffitsiyentlar halqasida nol bo‘luvchilar yo‘q yoki bosh koeffitsiyentlar ko‘paytmasi nolmas).',
-      lostSome: (n) => 'Bo‘sh doirachalar — koeffitsiyenti $' + n + '$ moduli bo‘yicha $0$ bo‘lib qolgan hadlar: $\\deg(fg) < \\deg f + \\deg g$. Bu mumkin, chunki $\\mathbf{Z}_{' + n + '}$ butunlik sohasi emas (1.7-teorema (2) faqat tengsizlik beradi).',
-      lostAll: (n) => 'Ko‘paytmaning barcha hadlari $' + n + '$ moduli bo‘yicha nolga aylandi: $fg = 0$, ko‘paytma darajasi aniqlanmagan — 1.7-teorema (2) dagi «$f \\cdot g$ — nolmas polinom» sharti muhim.',
+      lostNone: 'Bosh hadlar yo‘qolmadi: $\\deg(fg) = \\deg f + \\deg g$ (1.7-teorema (3): koeffitsiyentlar halqasida nolning bo‘luvchilari yo‘q yoki bosh koeffitsiyentlar ko‘paytmasi nolmas).',
+      lostSome: (n) => 'Bo‘sh doirachalar — koeffitsiyenti $' + n + '$ modul bo‘yicha $0$ bo‘lib qolgan hadlar: $\\deg(fg) < \\deg f + \\deg g$. Bu mumkin, chunki $\\mathbf{Z}_{' + n + '}$ butunlik sohasi emas (1.7-teorema (2) faqat tengsizlik beradi).',
+      lostAll: (n) => 'Ko‘paytmaning barcha hadlari $' + n + '$ modul bo‘yicha nolga aylandi: $fg = 0$, ko‘paytma darajasi aniqlanmagan — 1.7-teorema (2) dagi «$f \\cdot g$ — nolmas polinom» sharti muhim.',
     },
   });
 

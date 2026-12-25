@@ -96,7 +96,7 @@
       note2start: (a) => '$2$ dan $' + a + '$ gacha sonlar yozildi. «Qadam» ni bosing: birinchi o‘chirilmagan son — tub son $2$, uning karralilarini o‘chiramiz.',
       note2step: (p, list, more) => 'Tub son $p = ' + p + '$: karralilar o‘chirildi: ' + list + (more ? ' va yana ' + more + ' ta' : '') + '. Birinchi yangi o‘chirilgan son — $p^2 = ' + p * p + '$: $' + p + '$ ning kichikroq karralilari avvalroq o‘chirilgan.',
       note2none: (p) => 'Tub son $p = ' + p + '$: yangi karralilar yo‘q — $' + p + '$ ning barcha karralilari allaqachon o‘chirilgan.',
-      note2done: (p, a, cnt) => 'Keyingi o‘chirilmagan son $' + p + '$ va $' + p + '^2 > ' + a + '$: 1.12-taklifga ko‘ra qolgan barcha sonlar tub. $' + a + '$ gacha tub sonlar: ' + cnt + ' ta.',
+      note2done: (p, a, cnt) => 'Keyingi o‘chirilmagan son $' + p + '$ va $' + p + '^2 > ' + a + '$: 1.12-tasdiqqa ko‘ra qolgan barcha sonlar tub. $' + a + '$ gacha tub sonlar: ' + cnt + ' ta.',
       note2over: (a, cnt) => 'G‘alvir tugadi: $' + a + '$ gacha o‘chirilmagan barcha sonlar tub, ular ' + cnt + ' ta.',
       dash: '—',
     },

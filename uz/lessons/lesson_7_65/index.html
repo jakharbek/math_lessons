@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.65">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.65 Butunlik sohasining nisbatlar maydoni — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n uchinchi bobining 2-§ «Butunlik sohasining nisbatlar maydoni» paragrafi jumlama-jumla: nisbatlar maydonining ta’rifi, kasrlarni ⟨a, b⟩ juftlar sinflari sifatida qurish, nisbatlar maydonining mavjudligi haqidagi 2.1-teorema va izomorfizm aniqligida yagonaligi haqidagi 2.2-teorema, barcha to‘rtta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_65/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Butun sonlar ichida bo‘lish mumkin emas: $3 : 4$ — butun son emas. $\frac{3}{4}$ kasrlar «surat, maxraj» <em>juftlari</em> sifatida paydo bo‘ladi, bunda $\frac34$ va $\frac68$ — bitta kasrning o‘zi. Paragraf maktabdan ma’lum shu g‘oyani umumiy teoremaga aylantiradi: istalgan <span class="term">butunlik sohasini</span> (integral domain) — nolning bo‘luvchilari bo‘lmagan kommutativ halqani — har bir elementi halqa elementlarining $a \cdot b^{-1}$ nisbati bo‘lgan maydonga joylash mumkin. Bunday maydon <span class="term">nisbatlar maydoni</span> (field of fractions, field of quotients) deb ataladi. U $\langle a, b\rangle$, $b \neq 0$ juftlarning $ad = bc$ «ko‘ndalang ko‘paytirish» munosabati bo‘yicha sinflari to‘plami sifatida quriladi va halqada ayniy bo‘lgan izomorfizm aniqligida yagonadir.</p>
+  <p>Oldingi darslarga tayanamiz: binar munosabatlar va tartiblangan juftlar — <a data-lesson="7.8"></a>; funksiyalar, inyeksiyalar va syuryeksiyalar — <a data-lesson="7.9"></a>; ekvivalentlik munosabati va faktor-to‘plam — <a data-lesson="7.10"></a>; kongruensiya va faktor-to‘plamdagi amal haqidagi 3-bobning 1.9-teoremasi — <a data-lesson="7.12"></a>; algebralar, izomorfizmlar, qism algebralar va faktor-algebralar — <a data-lesson="7.14"></a>; halqalar, butunlik sohalari, nolning bo‘luvchilari, gomomorfizmlar va qism halqalar — <a data-lesson="7.16"></a>; maydonlar va ratsional sonlar maydoni (Kulikov nisbatlar maydoni ta’rifini ilk bor o‘sha yerda bergan va shu paragrafdagi isbotlarga havola qilgan) — <a data-lesson="7.22"></a>; kompleks sonlar maydoni — <a data-lesson="7.24"></a>. Bobning qo‘shni paragraflari: ideallar va faktor-halqalar — <a data-lesson="7.64"></a>, bosh ideallar halqalari — <a data-lesson="7.66"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>aniq arifmetika</strong>: Python dagi <code>fractions.Fraction</code>, SymPy va Julia dagi <code>Rational</code> kasrni butun sonlar jufti sifatida saqlaydi va kasrlarni ko‘ndalang ko‘paytirib taqqoslaydi — aynan shu paragrafdagi qurilish bo‘yicha; yaxlitlash xatolarisiz hisoblash shunday bajariladi (chiziqli sistemalarning aniq yechuvchilari, algoritmlarni tekshirish);</li>
+    <li><strong>ratsional funksiyalar</strong>: ko‘phadlar halqasining nisbatlar maydoni — $p(x)/q(x)$ kasrlar; bular filtrlar va avtoregressiya modellarining $H(z) = B(z)/A(z)$ uzatish funksiyalari, Pade approksimatsiyalari va neyron tarmoqlarning ratsional faollashtirish funksiyalaridir;</li>
+    <li><strong>kompyuter algebrasi</strong>: <code>sympy.cancel</code>, <code>together</code> va ifodalarni soddalashtirish ko‘phadlar halqasining nisbatlar maydonida ishlaydi; nisbatlar maydonining yagonaligi bitta ifodaning turli ko‘rinishlari o‘zaro mos ekanini kafolatlaydi;</li>
+    <li><strong>«ekvivalentlik sinfi — yangi obyekt» degan umumiy usul</strong>: modul bo‘yicha qoldiqlardagi shablonning o‘zi — juftlar, ekvivalentlik munosabati, amallarning vakilga bog‘liq emasligini tekshirish (kongruensiya); undan istalgan «normallashtirilgan» ma’lumot tiplarini aniqlashda foydalaniladi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n uchinchi bobi «Halqalar»ning 2-§ «Butunlik sohasining nisbatlar maydoni» paragrafi bo‘yicha boradi, 439–445-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobning bosma xatolari va bosma nuqsonlari qanday bosilgan bo‘lsa, shunday qoldirilgan (bosilmay qolgan harflar tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm $[a, b]$ sinf koordinatalar boshidan o‘tuvchi to‘g‘ri chiziq bo‘lgan panjaradagi $\langle a, b\rangle$ juftlarni hamda sinflarning yig‘indisi va ko‘paytmasi vakillarning tanlanishiga bog‘liq emasligini ko‘rsatadi. Oxirida — barcha to‘rtta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Qo‘lyozma harflar — algebralar (halqalar va maydonlar): $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — asosiy to‘plami $K$ bo‘lgan halqa, $\mathscr{F}$, $\mathscr{F}_1$, $\mathscr{P}$ — asosiy to‘plamlari $F$, $F_1$, $P$ bo‘lgan maydonlar. $K^* = K \setminus \{0\}$ — noldan farqli elementlar. $\langle a, b\rangle$ — tartiblangan juft, $[a, b]$ — uning ekvivalentlik sinfi (bo‘lajak $\frac{a}{b}$ kasr), $\bar{a} = [a, 1]$. $\oplus$, $\ominus$, $\odot$ doirachalar — 2.1-teoremada juftlar ustidagi amallar va 2.2-teoremada ikkinchi $\mathscr{P}$ maydonning amallari. $b^{-1}$ — maydondagi teskari element (qaysi maydon ekani yonidagi amal belgisidan ko‘rinadi). $\mathrm{Dom}\, h$ va $\mathrm{Im}\, h$ — akslantirishning aniqlanish sohasi va qiymatlar to‘plami. Yarim qalin $\mathbf{Z}$, $\mathbf{Q}$ — butun va ratsional sonlar to‘plamlari; $\mathfrak{Z}$ — butun sonlar halqasi, $\mathscr{Q}$, $\mathscr{R}$, $\mathscr{C}$ — ratsional, haqiqiy va kompleks sonlar maydonlari. «3.1.9-teorema» — 3-bob 1-§ ining 1.9-teoremasi. 2.1- va 2.2-teoremalarning isbotlaridagi (1), (2), … formula raqamlari har birining o‘ziniki.</p>
+  </div>
+</section>
+
+<section id="field">
+  <h2>Butunlik sohasining nisbatlar maydoni</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. BUTUNLIK SOHASINING NISBATLAR MAYDONI</p>
+    <p class="reader-h">Butunlik sohasining nisbatlar maydoni.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439">Butunlik sohasini maydonga joylash imkoniyati haqidagi masala juda muhimdir.</summary>
+      <div class="sent-body">
+        <p>Kirish jumlasi paragrafning vazifasini qo‘yadi. $\mathscr{K}$ butunlik sohasini maydonga <strong>joylash</strong> — shunday maydon topish demakki, unda $\mathscr{K}$ (yoki $\mathscr{K}$ ga izomorf halqa) qism halqa bo‘lib o‘tirsin: elementlar ham, qo‘shish va ko‘paytirish ham o‘sha, lekin qo‘shimcha ravishda har bir noldan farqli element teskarilanuvchi.</p>
+        <p>Nega masala «juda muhim»: halqada bo‘lish mumkin emas, maydonda esa mumkin. Butun sonlarning $\mathfrak{Z}$ halqasidan ratsional sonlar maydoni (<a data-lesson="7.22"></a>), ko‘phadlar halqasidan — $p(x)/q(x)$ ratsional funksiyalar maydoni, Gauss sonlarining $\mathfrak{Z}[i]$ halqasidan — $\mathscr{Q}(i)$ maydon (2-mashq) shu yo‘l bilan hosil bo‘ladi. <a data-lesson="7.22"></a> da Kulikov nisbatlar maydonining ta’rifini va shu paragrafdagi ikkala teoremani ifodalab bo‘lgan, isbotlarni esa «13-bobda» berishni va’da qilgan edi — ular shu yerda berilgan.</p>
+        <p>Zaruriy shart darhol ko‘rinadi: maydonning qism halqasida nolning bo‘luvchilari yo‘q (agar $ab = 0$ va $a \neq 0$ bo‘lsa, $b = a^{-1}ab = 0$ bo‘ladi). Shuning uchun faqat butunlik sohalarini (<a data-lesson="7.16"></a>) maydonga joylash ma’noga ega: $2 \cdot 3 = 0$ bo‘lgan $\mathbf{Z}_6$ halqani hech qanday maydonga joylab bo‘lmaydi. Paragraf bu shart yetarli ham ekanini ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="Ta’rif (nisbatlar maydoni)">TA’RIF. Agar quyidagi shartlar bajarilsa, $\mathscr{F}$ maydon <em>$\mathscr{K}$ butunlik sohasining nisbatlar maydoni</em> deb ataladi:<br>(α) $\mathscr{K}$ — $\mathscr{F}$ maydonning qism halqasi;<br>(β) $F$ dan olingan istalgan $x$ uchun $K$ da shunday $a$ va $b$ elementlar mavjudki, $x = a \cdot b^{-1}$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{K}$ butunlik sohasining <strong>nisbatlar maydoni</strong> — $\mathscr{K}$ ni o‘z ichiga olgan va «ortiqcha hech narsasi yo‘q» maydon: uning har bir elementi — halqaning ikki elementi nisbati. Mayda detallarigacha:</p>
+        <ul>
+          <li>«$\mathscr{F}$ maydon» — kommutativ halqa, $0 \neq 1$, har bir noldan farqli element teskarilanuvchi (<a data-lesson="7.22"></a>); $F$ — uning asosiy to‘plami (tik harf — to‘plam, qo‘lyozma harf — algebra, Kulikovda hamma joyda bo‘lgani kabi);</li>
+          <li>(α) «$\mathscr{K}$ — $\mathscr{F}$ maydonning qism halqasi» — $K \subset F$, $\mathscr{K}$ ning amallari — $\mathscr{F}$ amallarining cheklanmalari, birlik umumiy (<a data-lesson="7.16"></a>). «Joylash» shuning o‘zi;</li>
+          <li>(β) «$F$ dan olingan istalgan $x$ uchun $K$ da shunday $a$ va $b$ mavjudki, $x = a \cdot b^{-1}$ bo‘ladi» — minimallik sharti. Bu yerda $b^{-1}$ — $b$ ning $\mathscr{F}$ <em>maydondagi</em> teskarisi (halqaning o‘zida u bo‘lmasligi mumkin), shuning uchun $b \neq 0$ ekani aytmasdan nazarda tutiladi;</li>
+          <li>«nisbatlar» so‘zining o‘zi: $a \cdot b^{-1}$ — $a/b$ nisbat. Ifodalash yagona emas: $c \neq 0$ bo‘lganda $a \cdot b^{-1} = (ac)(bc)^{-1}$.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathscr{Q}$ — $\mathfrak{Z}$ halqaning nisbatlar maydoni: $\mathfrak{Z} \subset \mathscr{Q}$ va istalgan ratsional son $\frac{p}{q} = p \cdot q^{-1}$. $\mathscr{Q}(i)$ maydon — Gauss butun sonlari $\mathfrak{Z}[i]$ halqasining nisbatlar maydoni: $\frac34 + \frac56 i = (9 + 10i) \cdot 12^{-1}$ (2-mashq).</li>
+          <li><strong>Hayotdan.</strong> Pitsa ulushlari: butun pitsalarni qo‘shish va ko‘paytirish mumkin, lekin «uchta pitsani to‘rt kishiga bo‘lish» butun sonlarda mumkin emas. $\frac{a}{b}$ kasrlar — bu bo‘lish har doim bajariladigan minimal kengaytma; kasrlardan boshqa hech narsa qo‘shish kerak emas.</li>
+          <li><strong>Dasturlashdan va ML dan.</strong> Python dagi <code>fractions.Fraction</code> tipi — <code>int</code> halqasining nisbatlar maydoni: yaxlitlash xatolarisiz aniq arifmetika. Raqamli filtrning $H(z) = B(z)/A(z)$ uzatish funksiyasi (IIR filtrlar, avtoregressiya modellari) — ko‘phadlar halqasi nisbatlar maydonining elementi; SymPy da u bilan <code>cancel</code> va <code>together</code> funksiyalari ishlaydi.</li>
+        </ol>
+        <p>Kontrmisollar. (1) Haqiqiy sonlarning $\mathscr{R}$ maydoni $\mathfrak{Z}$ ni qism halqa sifatida o‘z ichiga oladi, (α) sharti bajarilgan, lekin (β) — yo‘q: butun $p, q$ larda $\sqrt{2} \neq p \cdot q^{-1}$. Demak, $\mathscr{R}$ — $\mathfrak{Z}$ halqaning nisbatlar maydoni emas, balki «haddan tashqari katta» maydon. (2) $\mathfrak{Z}$ halqa o‘zi uchun (β) ni qanoatlantiradi ($n = n \cdot 1^{-1}$), lekin maydon emas: $2$ teskarilanuvchi emas. (3) $\mathbf{Z}_6$ halqaning nisbatlar maydoni umuman yo‘q — uni hech qanday maydonga joylab bo‘lmaydi (<a href="#s1">№&nbsp;1</a>).</p>
+        <div class="env note" data-label="4-bobning 5-§ i bilan solishtiring">
+          <p><a data-lesson="7.22"></a> da xuddi shu ta’rif biroz boshqacha bosilgan edi: «$\mathscr{K}$ halqaning shunday $a$, $b$ elementlari mavjud». Ma’nosi bir xil.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «takiye» («shunday») so‘zining oxirgi harfi noaniq bosilgan (o‘rtasida chiziqchasi bor «o» ga o‘xshaydi); matn bir ma’noli o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teorema">2.1-TEOREMA. <em>Istalgan butunlik sohasi uchun nisbatlar maydoni mavjud.</em></summary>
+      <div class="sent-body">
+        <p>Paragrafning asosiy teoremasi: <strong>istalgan</strong> butunlik sohasini maydonga joylash mumkin, bunda maydonning har bir elementi halqa elementlarining nisbati bo‘ladi. Mayda detallarigacha:</p>
+        <ul>
+          <li>«istalgan butunlik sohasi uchun» — nolning bo‘luvchilari bo‘lmagan, $0 \neq 1$ shartli kommutativ halqa (<a data-lesson="7.16"></a>). Uchala shart ham kerak: maydonda ko‘paytirish kommutativ, $0 \neq 1$ va nolning bo‘luvchilari yo‘q, shuning uchun maydonning qism halqasi albatta butunlik sohasi bo‘ladi (<a href="#s1">№&nbsp;1</a>). Teorema teskarisini tasdiqlaydi;</li>
+          <li>«nisbatlar maydoni mavjud» — ta’rifning (α), (β) shartlariga (<a href="#s2">№&nbsp;2</a>) ega $\mathscr{F}$ maydon mavjud. Bu yerda yagonalik haqida gap yo‘q — u 2.2-teoremada (<a href="#s73">№&nbsp;73</a>–<a href="#s75">75</a>).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathfrak{Z} \rightsquigarrow \mathscr{Q}$; Gauss butun sonlari $\mathfrak{Z}[i]$ halqasi $\rightsquigarrow \mathscr{Q}(i)$; $\mathfrak{Z}[\sqrt{2}] = \{m + n\sqrt{2}\}$ halqa $\rightsquigarrow \mathscr{Q}(\sqrt{2})$: masalan, $\frac{1}{1 + \sqrt{2}} = -1 + \sqrt{2}$, $\frac{1}{3 + \sqrt{2}} = (3 - \sqrt{2}) \cdot 7^{-1}$ esa.</li>
+          <li><strong>Hayotdan.</strong> Xaritalar masshtabi va retseptlar proporsiyalari: «$3$ qism unga $2$ qism suv» — $\langle 3, 2\rangle$ juft, «$6$ ga $4$» esa — xuddi o‘sha proporsiya. Teorema aytadiki, bunday proporsiyalar har doim ham qo‘shish, ham bo‘lish mumkin bo‘lgan sonlar sistemasini hosil qiladi.</li>
+          <li><strong>Dasturlashdan va ML dan.</strong> $\mathbf{R}(x)$ ratsional funksiyalar maydoni — $\mathbf{R}[x]$ halqaning nisbatlar maydoni: Pade approksimatsiyalari va ratsional faollashtirish funksiyalari (Padé activation units) shunda ishlaydi. Kompyuter algebrasi (SymPy, Mathematica) nisbatlar maydoni elementlarini aynan shu paragrafdagi qurilish bo‘yicha «surat, maxraj» juftlari bilan ifodalaydi.</li>
+        </ol>
+        <p>Sharti kuchsizlantirilgan teoremaga kontrmisol: nolning bo‘luvchilari bor halqa uchun nisbatlar maydoni mavjud emas — $\mathbf{Z}_6$ da $2 \cdot 3 = 0$, maydonda esa noldan farqli elementlarning ko‘paytmasi noldan farqli. Nolning bo‘luvchilari bo‘lmagan nokommutativ halqa (masalan, butun koeffitsiyentli kvaternionlar) uchun nisbatlar «maydoni» endi kommutativ bo‘lmaydi — jism hosil bo‘ladi.</p>
+        <p>Isbot rejasi (<a href="#s4">№&nbsp;4</a>–<a href="#s71">71</a>): (1) $\langle a, b\rangle$, $b \neq 0$ juftlar — «formal kasrlar»; (2) $ad = bc$ taqqoslama munosabati — «kasrlar tengligi»; (3) juftlar ustidagi amallar va taqqoslama kongruensiya ekanini tekshirish; (4) $\mathscr{F}_1$ faktor-algebra — maydon; (5) unda $\mathscr{K}$ halqaning $\mathscr{K}_1$ nusxasi bor; (6) nusxa $\mathscr{K}$ ning o‘zi bilan almashtiriladi va $\mathscr{K}$ ni endi tom ma’noda o‘z ichiga olgan $\mathscr{F}$ maydon olinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti"><span class="sp">Isbot.</span> $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — butunlik sohasi bo‘lsin, shuningdek, quyidagilar berilgan bo‘lsin: $K^* = K \setminus \{0\}$ va $$K \times K^* = \{\langle a, b\rangle \mid a \in K,\ b \in K^*\}.$$</summary>
+      <div class="sent-body">
+        <p>1-qadam — kasrlar uchun xomashyo. $K^*$ — halqaning noldan farqli elementlari («joiz maxrajlar»), $K \times K^*$ — $b \neq 0$ bo‘lgan barcha tartiblangan $\langle a, b\rangle$ juftlar: juftni hali hisoblab bo‘lmaydigan formal $\frac{a}{b}$ kasr deb tasavvur qilish kerak — $\mathscr{K}$ da bo‘lish yo‘q.</p>
+        <p>Nega $b \neq 0$: maxraji $0$ bo‘lgan kasr ma’noga ega emas, quyida (<a href="#s43">№&nbsp;43</a>) esa bu $a \neq 0$ bo‘lganda $\langle b, a\rangle$ juft joiz bo‘lishi uchun kerak bo‘ladi. $\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ belgilash — halqaning $(2, 1, 2, 0)$ tipli algebra sifatidagi yozuvi (<a data-lesson="7.16"></a>); burchakli qavslar Kulikovda tartiblangan juftni bildiradi (<a data-lesson="7.8"></a>).</p>
+        <p>Misol: $\mathfrak{Z}$ uchun bular ikkinchi koordinatasi noldan farqli butun sonlar juftlari — tekislikda panjaraning $b = 0$ o‘qdagilaridan boshqa barcha nuqtalari (quyidagi 1-rasm).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">$K \times K^*$ to‘plamda $\equiv$ binar munosabatni quyidagicha aniqlaymiz: $$\langle a, b\rangle \equiv \langle c, d\rangle \text{ shunda va faqat shunda, qachonki } ad = bc \text{ bo‘lsa}.$$</summary>
+      <div class="sent-body">
+        <p>2-qadam — «kasrlar tengligi». Maktabdan ma’lum $\frac{a}{b} = \frac{c}{d} \iff ad = bc$ qoida (ko‘ndalang ko‘paytirish) ta’rif sifatida olinadi, chunki u bo‘lishni talab qilmaydi — faqat halqadagi ko‘paytirishni talab qiladi.</p>
+        <p>$\mathfrak{Z}$ dagi misollar: $\langle 1, 2\rangle \equiv \langle 2, 4\rangle$ ($1 \cdot 4 = 2 \cdot 2$), $\langle 1, 2\rangle \equiv \langle -3, -6\rangle$ ($1 \cdot (-6) = 2 \cdot (-3)$), lekin $\langle 1, 2\rangle \not\equiv \langle 2, 3\rangle$ ($3 \neq 4$). Geometrik jihatdan $\langle a, b\rangle \equiv \langle c, d\rangle$ yozuvi $(b, a)$ va $(d, c)$ nuqtalar koordinatalar boshidan o‘tuvchi bitta to‘g‘ri chiziqda yotishini bildiradi: $ad - bc = 0$ — determinantning nolga tengligi.</p>
+        <p>Juftlar tengligidan farqi: $\langle 1, 2\rangle \neq \langle 2, 4\rangle$ — juftlar sifatida teng emas, lekin ular taqqoslanadi. $\equiv$ belgisi modul bo‘yicha taqqoslamalardagi (<a data-lesson="7.58"></a>) belgining o‘zi, ammo bu yerda ma’nosi boshqa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Uni <em>$K \times K^*$ dagi taqqoslama munosabati</em> deb ataymiz.</summary>
+      <div class="sent-body">
+        <p><a href="#s5">№&nbsp;5</a> dagi munosabatning nomi: $K \times K^*$ dagi <strong>taqqoslama munosabati</strong>. Kulikov kursiv bilan termin kiritadi, lekin bu 2.1-teoremaning isboti ichida, shuning uchun iqtibosning roli — isbot. «Taqqoslama» so‘zi modul bo‘yicha taqqoslamalarga o‘xshashlikni ta’kidlaydi: u yerda ham, bu yerda ham munosabat kongruensiya, faktor-to‘plam esa yangi algebra bo‘lib chiqadi (<a data-lesson="7.14"></a>, <a data-lesson="7.59"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Taqqoslama munosabati refleksiv, simmetrik va tranzitivdir.</summary>
+      <div class="sent-body">
+        <p>E’lon: taqqoslama munosabati — ekvivalentlik (<a data-lesson="7.10"></a>). Bu sinflarga o‘tish uchun kerak: to‘plam faqat ekvivalentlik bo‘yicha kesishmaydigan sinflarga bo‘linadi. Isbot — <a href="#s8">№&nbsp;8</a>–<a href="#s13">13</a> da.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Refleksivlik va simmetriklik ravshan.</summary>
+      <div class="sent-body">
+        <p>Refleksivlik: $\langle a, b\rangle \equiv \langle a, b\rangle$, chunki $ab = ba$ — bu yerda $\mathscr{K}$ dagi ko‘paytirishning kommutativligi ishlaydi. Simmetriklik: agar $ad = bc$ bo‘lsa, $cb = da$ bo‘ladi — o‘ngdan chapga o‘qilgan o‘sha tenglik (yana kommutativlik). Kommutativliksiz refleksivlikning o‘ziyoq buzilishi mumkin edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Tranzitivlik xossasi ham o‘rinli.</summary>
+      <div class="sent-body">
+        <p>Tranzitivlik — ekvivalentlikni tekshirishda butunlik sohasi kerak bo‘ladigan yagona joy. Quyida (<a href="#s12">№&nbsp;12</a>) noldan farqli ko‘paytuvchiga qisqartirish bo‘ladi, u esa faqat nolning bo‘luvchilari bo‘lmaganda qonuniydir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Haqiqatan ham, shartlardan $ad = bc$, $cf = de$, $d \neq 0$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Tranzitivlik shartlari: $\langle a, b\rangle \equiv \langle c, d\rangle$ va $\langle c, d\rangle \equiv \langle e, f\rangle$ (Kulikov ularni yozib ko‘rsatmagan). Ta’rifga ko‘ra (<a href="#s5">№&nbsp;5</a>) bular $ad = bc$ va $cf = de$. $d \neq 0$ esa $\langle c, d\rangle \in K \times K^*$ bo‘lgani uchun. Maqsad: $af = be$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Birinchi tenglikning ikkala tomonini $f$ ga, ikkinchi tenglikning ikkala tomonini esa $b$ ga ko‘paytirib, quyidagini olamiz: $adf = bcf$, $bcf = bed$ va, demak, $adf = bed$.</summary>
+      <div class="sent-body">
+        <p>Tenglashtirish qadami: ikkala tenglik umumiy $bcf$ hadga keltiriladi. Tenglikning ikkala tomonini bitta elementga ko‘paytirish istalgan halqada qonuniy. Ikkinchisi: $cf = de$ ni $b$ ga ko‘paytirsak — $bcf = bde$, Kulikovda $bed$ deb yozilgan (kommutativlik). Umumiy qismli ikki tenglikdan odatdagi tenglikning tranzitivligiga ko‘ra $adf = bed$, ya’ni $d \cdot (af) = d \cdot (be)$ olinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Oxirgi tenglikdan $af = be$ kelib chiqadi, chunki $\mathscr{K}$ — butunlik sohasi va $d \neq 0$.</summary>
+      <div class="sent-body">
+        <p>$d$ ga qisqartirish: $d(af - be) = 0$, $d \neq 0$, butunlik sohasida esa ko‘paytma faqat ko‘paytuvchilardan biri nol bo‘lgandagina nolga teng — demak, $af - be = 0$. Bu yerda aynan nolning bo‘luvchilari yo‘qligi ishlaydi.</p>
+        <p>$\mathbf{Z}_6$ dagi kontrmisol (variantlarni to‘la ko‘rib chiqib tekshirilgan): $\langle 0, 1\rangle \equiv \langle 0, 2\rangle$ ($0 \cdot 2 = 1 \cdot 0$), $\langle 0, 2\rangle \equiv \langle 3, 1\rangle$ ($0 \cdot 1 = 2 \cdot 3 = 6 = 0$), lekin $\langle 0, 1\rangle \not\equiv \langle 3, 1\rangle$ ($0 \cdot 1 = 0 \neq 3 = 1 \cdot 3$). $d = 2$ ga qisqartirib bo‘lmaydi: $2$ — nolning bo‘luvchisi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Demak, $\langle a, b\rangle \equiv \langle e, f\rangle$.</summary>
+      <div class="sent-body">
+        <p>Xulosa: $af = be$ — ta’rifga ko‘ra (<a href="#s5">№&nbsp;5</a>) bu $\langle a, b\rangle \equiv \langle e, f\rangle$ ning o‘zi. Tranzitivlik isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Shunday qilib, taqqoslama munosabati $K \times K^*$ to‘plamdagi ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <p><a href="#s7">№&nbsp;7</a>–<a href="#s13">13</a> ning yakuni: refleksivlik, simmetriklik va tranzitivlik — ekvivalentlik ta’rifining o‘zi (<a data-lesson="7.10"></a>). Demak, $K \times K^*$ taqqoslanadigan juftlar sinflariga bo‘linadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">$\langle a, b\rangle$ juftni o‘z ichiga olgan ekvivalentlik sinfi $[a, b]$ bilan, $K \times K^*/{\equiv}$ faktor-to‘plam — $F_1$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar. $\langle a, b\rangle$ juftning sinfi — kvadrat qavslar $[a, b]$: bu $ad = bc$ bo‘lgan barcha $\langle c, d\rangle$ juftlar to‘plami. $\mathfrak{Z}$ uchun: $[1, 2] = \{\langle 1, 2\rangle, \langle 2, 4\rangle, \langle -1, -2\rangle, \langle 3, 6\rangle, \ldots\}$ — koordinatalar boshidan o‘tuvchi bitta to‘g‘ri chiziqdagi panjara nuqtalari (boshning o‘zisiz). $K \times K^*/{\equiv}$ faktor-to‘plam — barcha sinflar to‘plami (<a data-lesson="7.10"></a>), Kulikov uni $F_1$ deb ataydi. Bo‘lajak kasrlar shular: $\frac12$ kasr — juft emas, balki juftlarning butun bir sinfi.</p>
+        <p>$F_1$ dagi $1$ indeks — bu maydonning faqat birinchi varianti bo‘lgani uchun; yakuniy $F$ maydon <a href="#s56">№&nbsp;56</a> da paydo bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="439" data-role="2.1-teoremaning isboti">Ta’kidlaymizki, $F_1$ dan olingan istalgan $[a, b]$ va $[c, d]$ uchun $$\text{(1)}\quad [a, b] = [c, d] \text{ shunda va faqat shunda, qachonki } ad = bc \text{ bo‘lsa}.$$</summary>
+      <div class="sent-body">
+        <p>(1) formula — boshqacha ifodalash: ikki sinf shunda va faqat shunda teng, qachonki ularning vakillari taqqoslansa (istalgan ekvivalentlik sinflarining xossasi, <a data-lesson="7.10"></a>), taqqoslanuvchanlik esa ta’rifga ko‘ra — $ad = bc$. Bu keyingi barcha tekshirishlarning asosiy vositasi: kasrlar tengligi hech qanday bo‘linmani hisoblamasdan, ko‘ndalang ko‘paytirib tekshiriladi.</p>
+        <p>Misol: $[2, 6] = [-1, -3]$, chunki $2 \cdot (-3) = 6 \cdot (-1) = -6$.</p>
+      </div>
+    </details>
+
+    <div data-widget="pair-lattice" data-config='{"fig": 1, "a": 1, "b": 2, "c": -2, "d": -4}'>
+      <p class="figcaption">1-rasm. $\mathfrak{Z}$ halqaning $\langle a, b\rangle$ jufti $(b, a)$ nuqta bilan tasvirlangan: gorizontal bo‘yicha — $b$ maxraj, vertikal bo‘yicha — $a$ surat; vertikal $b = 0$ o‘q chiqarib tashlangan — unda juftlar yo‘q. Slayderlar ikkita juftni beradi: $\langle a, b\rangle$ — katta ko‘k nuqta, $\langle c, d\rangle$ — to‘q sariq nuqta. Koordinatalar boshi va $(b, a)$ nuqta orqali o‘tuvchi ko‘k to‘g‘ri chiziq — $[a, b]$ sinf: undagi barcha panjara nuqtalari (ko‘kka bo‘yalgan) $\langle a, b\rangle$ bilan taqqoslanadi, chunki $ad = bc$ tenglik $(b, a)$ va $(d, c)$ nuqtalar koordinatalar boshi bilan bitta to‘g‘ri chiziqda yotishini bildiradi. «Qisqartirish» tugmasi ikkinchi juft o‘rniga birinchi juft sinfining qisqarmas vakilini (maxraji musbat) qo‘yadi, «−2 ga ko‘paytirish» — $\langle -2a, -2b\rangle$ juftni (agar u oynaga sig‘sa). Tabloda: $ad$, $bc$, juftlar taqqoslanadimi va sinfning qisqarmas vakili.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">$K \times K^*$ to‘plamda $\oplus$, $\ominus$, $\odot$ amallarni aniqlaymiz: $$\langle a, b\rangle \oplus \langle c, d\rangle = \langle ad + bc, bd\rangle;$$ $$\ominus \langle a, b\rangle = \langle -a, b\rangle;$$ $$\langle a, b\rangle \odot \langle c, d\rangle = \langle ac, bd\rangle.$$</summary>
+      <div class="sent-body">
+        <p>3-qadam — maktab qoidalaridan ko‘chirib olingan, formal kasrlar ustidagi amallar: $\frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd}$, $-\frac{a}{b} = \frac{-a}{b}$, $\frac{a}{b} \cdot \frac{c}{d} = \frac{ac}{bd}$. $\oplus$, $\ominus$, $\odot$ doirachalar bular sinflar ustidagi emas, <em>juftlar</em> ustidagi amallar ekanini eslatadi: juftlarda $\langle 1, 2\rangle \oplus \langle 1, 2\rangle = \langle 4, 4\rangle$, $\langle 1, 1\rangle$ emas — bu yerda juftlar tengligi tom ma’noda.</p>
+        <p>$\mathfrak{Z}$ dagi misol: $\langle 1, 2\rangle \oplus \langle 1, 3\rangle = \langle 1 \cdot 3 + 2 \cdot 1, 6\rangle = \langle 5, 6\rangle$, $\langle 1, 2\rangle \odot \langle 1, 3\rangle = \langle 1, 6\rangle$, $\ominus\langle 1, 2\rangle = \langle -1, 2\rangle$.</p>
+        <div class="env warn" data-label="Nega «surat qo‘shuv surat» emas">
+          <p>Jozibali $\langle a + c, b + d\rangle$ amal («medianta») juftlarda aniqlangan, lekin taqqoslama munosabati bilan muvofiq emas: $\langle 1, 2\rangle \equiv \langle 2, 4\rangle$, biroq $\langle 1 + 1, 2 + 3\rangle = \langle 2, 5\rangle$ va $\langle 2 + 1, 4 + 3\rangle = \langle 3, 7\rangle$ taqqoslanmaydi ($2 \cdot 7 = 14 \neq 15 = 5 \cdot 3$). Shuning uchun kasrlarda bunday amal yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">$\mathscr{K}$ butunlik sohasi bo‘lgani uchun $b \neq 0$ va $d \neq 0$ dan $bd \neq 0$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Amallar $K \times K^*$ dan tashqariga chiqarmasligini tekshirish: natijalarning ikkinchi koordinatalari — $bd$, $b$, $bd$, va $bd \neq 0$ bo‘lishi kerak. Bu aynan nolning bo‘luvchilari yo‘qligidir. $\mathbf{Z}_6$ dagi kontrmisol: $\langle 1, 2\rangle \odot \langle 1, 3\rangle = \langle 1, 6\rangle = \langle 1, 0\rangle$ — maxraj nolga aylandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">Demak, $K \times K^*$ to‘plam $\oplus$, $\ominus$ va $\odot$ amallarga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p><a href="#s18">№&nbsp;18</a> dan xulosa: $\ominus$ da maxraj o‘zgarmaydi, $\oplus$ va $\odot$ da u $bd \neq 0$ ga teng. Demak, $\oplus$, $\ominus$, $\odot$ — $K \times K^*$ dagi amallar (<a data-lesson="7.12"></a>): natija yana ikkinchi koordinatasi noldan farqli juft.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«$K \times K^*$» dagi ikkinchi $K$ harfida (440-bet, abzasning ikkinchi satri) vertikal chiziq to‘liq bosilmagan, harf kichik «k» ga o‘xshaydi. Ma’nosi va qo‘shni satrlarga ko‘ra bu $K$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">Qo‘shish va ko‘paytirish amallari kommutativ ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Kommutativlik: $\langle c, d\rangle \oplus \langle a, b\rangle = \langle cb + da, db\rangle = \langle ad + bc, bd\rangle$ — $\mathscr{K}$ dagi qo‘shish va ko‘paytirishning kommutativligiga ko‘ra $\langle a, b\rangle \oplus \langle c, d\rangle$ ning o‘zi; $\odot$ uchun — $\langle ca, db\rangle = \langle ac, bd\rangle$. Bu faqat taqqoslanuvchanlik emas, balki juftlar tengligi. U <a href="#s22">№&nbsp;22</a> da faqat bitta argumentni o‘zgartirish uchun kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">$K \times K^*$ dagi taqqoslama munosabati $\oplus$, $\ominus$ va $\odot$ amallarga nisbatan kongruensiya ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Keyingi qadamning maqsadi — kongruensiya (<a data-lesson="7.12"></a>, <a data-lesson="7.14"></a>): amallar bilan muvofiq ekvivalentlik — argumentlarning taqqoslanishidan natijalarning taqqoslanishi kelib chiqadi. Shunda amallarni sinflarga ko‘chirish mumkin: natija sinflar qaysi juftlar bilan ifodalanganiga bog‘liq bo‘lmaydi. Busiz «kasrlar yig‘indisi» kasrning yozilishiga bog‘liq bo‘lar edi (<a href="#s17">№&nbsp;17</a> dagi medianta kabi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">Qo‘shish va ko‘paytirish amallari kommutativligini hisobga olsak, $$\text{(2)}\quad \langle a, b\rangle \equiv \langle a', b'\rangle$$ shartdan quyidagi munosabatlar kelib chiqishini ko‘rsatish yetarli: $$\text{(3)}\quad \langle a, b\rangle \oplus \langle c, d\rangle \equiv \langle a', b'\rangle \oplus \langle c, d\rangle;$$ $$\text{(4)}\quad \ominus \langle a, b\rangle \equiv \ominus \langle a', b'\rangle;$$ $$\text{(5)}\quad \langle a, b\rangle \odot \langle c, d\rangle \equiv \langle a', b'\rangle \odot \langle c, d\rangle.$$</summary>
+      <div class="sent-body">
+        <p>Tekshirishni soddalashtirish. Kongruensiya ta’rifiga ko‘ra $\oplus$ uchun quyidagi kerak: $\langle a, b\rangle \equiv \langle a', b'\rangle$ va $\langle c, d\rangle \equiv \langle c', d'\rangle$ dan $\langle a, b\rangle \oplus \langle c, d\rangle \equiv \langle a', b'\rangle \oplus \langle c', d'\rangle$ kelib chiqsin. Argumentlarni bittalab o‘zgartirish yetarli: (3) $\langle a, b\rangle \oplus \langle c, d\rangle \equiv \langle a', b'\rangle \oplus \langle c, d\rangle$ ni beradi; kommutativlikka (<a href="#s20">№&nbsp;20</a>) va (3) ga ko‘ra $\langle a', b'\rangle \oplus \langle c, d\rangle = \langle c, d\rangle \oplus \langle a', b'\rangle \equiv \langle c', d'\rangle \oplus \langle a', b'\rangle$; tranzitivlikka ko‘ra — kerakli natija. $\odot$ uchun — (5) bilan xuddi shunday. Unar $\ominus$ ning bitta argumenti bor — (4).</p>
+        <p>(2)–(5) raqamlar — 2.1-teorema isboti ichidagi formulalar raqamlari; (1) raqam — <a href="#s16">№&nbsp;16</a> dagi formulaniki.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">(3) ni tekshirish quyidagi munosabat o‘rinli ekanini ko‘rsatishga keltiriladi: $$\langle ad + bc, bd\rangle \equiv \langle a'd + b'c, b'd\rangle.$$</summary>
+      <div class="sent-body">
+        <p>(3) ni $\oplus$ ta’rifi (<a href="#s17">№&nbsp;17</a>) bo‘yicha ochamiz: chapda $\langle ad + bc, bd\rangle$, o‘ngda — $a, b$ o‘rnida $a', b'$ bilan xuddi shunday.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«(3)» raqamida raqam noaniq bosilgan (uzilgan «8» ga o‘xshaydi). Ma’nosi va (3)–(5) ro‘yxatiga ko‘ra bu $3$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">Bu munosabat quyidagi tenglikka keltiriladi: $$(ad + bc)b'd = (a'd + b'c)bd,$$ u esa, o‘z navbatida, $ab'd^2 = a'bd^2$ tenglikka keltiriladi; bu tenglik $ab' = a'b$ tenglikdan hosil bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Juftlarning ta’rif bo‘yicha taqqoslanishi (<a href="#s5">№&nbsp;5</a>): birinchi juftning birinchi koordinatasi bilan ikkinchisining ikkinchi koordinatasi ko‘paytmasi birinchisining ikkinchi koordinatasi bilan ikkinchisining birinchi koordinatasi ko‘paytmasiga teng — $(ad + bc)b'd = bd(a'd + b'c)$. Qavslarni ochamiz: $ab'd^2 + bcb'd = a'bd^2 + bb'cd$. Chap va o‘ngdagi $bb'cd$ hadlar bir xil (kommutativlik), ularni qisqartirish mumkin, $ab'd^2 = a'bd^2$ qoladi (SymPy bilan simvolli ham tekshirilgan). U esa $ab' = a'b$ ni $d^2$ ga ko‘paytirishdan hosil bo‘ladi. Yo‘nalishga e’tibor bering: bizga «keltiriladi» emas, «kelib chiqadi» kerak — va bu yerda u to‘g‘ri, chunki keltirishning har bir qadami teskarilanadi (bir xil hadni qo‘shish).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «ochered» («navbat») so‘zida «r» harfi uzilib bosilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">Oxirgi tenglik (2) shartdan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(2) shart, ya’ni $\langle a, b\rangle \equiv \langle a', b'\rangle$, ta’rifga ko‘ra $ab' = ba'$ ni, ya’ni $ab' = a'b$ ni bildiradi. (3) ning zanjiri tutashdi. Sonli tekshirish: $\langle 1, 2\rangle \equiv \langle 2, 4\rangle$, $\langle 1, 2\rangle \oplus \langle 1, 3\rangle = \langle 5, 6\rangle$ va $\langle 2, 4\rangle \oplus \langle 1, 3\rangle = \langle 10, 12\rangle$ — taqqoslanadi: $5 \cdot 12 = 6 \cdot 10$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">(4) ni tekshirish quyidagi munosabat o‘rinli ekanini ko‘rsatishga keltiriladi: $$\langle -a, b\rangle \equiv \langle -a', b'\rangle,$$ u $(-a)b' = (-a')b$ tenglikka, bu tenglik esa, o‘z navbatida, (2) shartga ko‘ra to‘g‘ri bo‘lgan $ab' = a'b$ tenglikka keltiriladi.</summary>
+      <div class="sent-body">
+        <p>(4): $\ominus$ birinchi koordinataning ishorasini o‘zgartiradi. $\langle -a, b\rangle \equiv \langle -a', b'\rangle$ taqqoslanish — bu $(-a)b' = b(-a')$, ya’ni $-(ab') = -(a'b)$ (halqadagi ishoralar xossalari, 3-bobning 4.1-teoremasi, <a data-lesson="7.16"></a>), bu esa $ab' = a'b$ ga teng kuchli. Misol: $\langle 1, 2\rangle \equiv \langle 2, 4\rangle$ va $\langle -1, 2\rangle \equiv \langle -2, 4\rangle$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$(-a)b'$ da minus bilan $a$ orasida ortiqcha nuqta ko‘rinadi — bu bo‘yoq dog‘i, ko‘paytirish belgisi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="440" data-role="2.1-teoremaning isboti">(5) ni tekshirish quyidagi munosabat o‘rinli ekanini ko‘rsatishga keltiriladi: $$\langle ac, bd\rangle \equiv \langle a'c, b'd\rangle,$$ u $ac \cdot b'd = a'c \cdot bd$ tenglikka keltiriladi, bu tenglik esa, o‘z navbatida, (2) shartga ko‘ra to‘g‘ri bo‘lgan $ab' = a'b$ tenglikdan hosil bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>(5): $ac \cdot b'd = (ab') \cdot cd$ va $a'c \cdot bd = (a'b) \cdot cd$ — ko‘paytuvchilar o‘rnini almashtirish (ko‘paytirishning kommutativligi va assotsiativligi). Demak, $ab' = a'b$ ni $cd$ ga ko‘paytirishdan kerakli tenglik hosil bo‘ladi. Misol: $\langle 1, 2\rangle \odot \langle 1, 3\rangle = \langle 1, 6\rangle$, $\langle 2, 4\rangle \odot \langle 1, 3\rangle = \langle 2, 12\rangle$, $1 \cdot 12 = 6 \cdot 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">Shunday qilib, $K \times K^*$ to‘plamdagi taqqoslama munosabati $\oplus$, $\ominus$, $\odot$ amallarga nisbatan kongruensiya ekani aniqlandi.</summary>
+      <div class="sent-body">
+        <p><a href="#s21">№&nbsp;21</a>–<a href="#s27">27</a> ning yakuni: taqqoslama munosabati uchala amal bilan muvofiq — bu $\langle K \times K^*, \oplus, \ominus, \odot\rangle$ algebradagi kongruensiya.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «kongruensiyey» («kongruensiya») so‘zida (441-betning ikkinchi satri) «i» harfi uzilib bosilgan; matn bir ma’noli o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">Kongruensiyalar haqidagi 3.1.9-teoremaga ko‘ra $F_1$ faktor-to‘plamda $+$, $-$, $\cdot$ <em>amallar</em> quyidagi formulalar bilan aniqlanadi: $$\text{(6)}\quad [a, b] + [c, d] = [ad + bc, bd];$$ $$\text{(7)}\quad -[a, b] = [-a, b];$$ $$\text{(8)}\quad [a, b] \cdot [c, d] = [ac, bd],$$ bunda shunday aniqlangan amallarning qiymatlari mos ravishda $[a, b]$ va $[c, d]$ ekvivalentlik sinflaridan $\langle a, b\rangle$ va $\langle c, d\rangle$ juftlarning tasodifiy tanlanishiga bog‘liq emas.</summary>
+      <div class="sent-body">
+        <p>4-qadam — sinflardagi amallar. 3.1.9-teorema — 3-bob 1-§ ining 1.9-teoremasi (<a data-lesson="7.12"></a>): agar $R$ — $\top$ amalga nisbatan kongruensiya bo‘lsa, $(a/R) \top^* (b/R) = (a \top b)/R$ faktor-to‘plamda amalni to‘g‘ri aniqlaydi. Bu yerda $a/R$ — $[a, b]$ sinf, shuning uchun (6)–(8) — ta’riflar: yig‘indining sinfi — vakillar $\oplus$ natijasining sinfi va hokazo.</p>
+        <p>«Juftlarning tasodifiy tanlanishiga bog‘liq emas» — kongruensiyaning ma’nosi: $[1, 2] + [1, 3] = [5, 6]$, va agar boshqa $\langle 2, 4\rangle$, $\langle -1, -3\rangle$ vakillarni olsak, $[2 \cdot (-3) + 4 \cdot (-1), -12] = [-10, -12] = [5, 6]$ hosil bo‘ladi. Bu maktabdagi $\frac12 + \frac13 = \frac56$ ning o‘zi (<code>Fraction</code> bilan tekshirilgan).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>3-bobning 1.9-teoremasi binar amal uchun ifodalangan; unar $-$ uchun ((7) formula) uning o‘xshashi kerak, Kulikov uni 3-bobning 2-§ ida istalgan o‘rinli amallar uchun beradi (faktor-algebra, <a data-lesson="7.14"></a>). Isboti xuddi shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="pair-ops" data-config='{"fig": 2, "a": 1, "b": 2, "c": 1, "d": 3}'>
+      <p class="figcaption">2-rasm. $[a, b]$ va $[c, d]$ sinflar slayderlar bilan (maxrajlari musbat), amal esa $\oplus$ / $\odot$ almashtirgichi bilan tanlanadi. Sinflarning vakillari — $\langle ka, kb\rangle$ va $\langle mc, md\rangle$ juftlar, $k, m$ ko‘paytuvchilar slayderlar bilan $\pm 1, \pm 2, \pm 3$ dan tanlanadi. Ko‘k nuqtalar — vakillarning barcha $36$ varianti uchun amal natijalari (ba’zilari ustma-ust tushadi), 1-rasmdagidek tasvirlangan: gorizontal bo‘yicha maxraj, vertikal bo‘yicha surat; to‘q sariq nuqta — tanlangan $k$ va $m$ uchun natija. Barcha nuqtalar koordinatalar boshidan o‘tuvchi bitta ko‘k to‘g‘ri chiziqda yotadi, ya’ni barcha natijalar o‘zaro taqqoslanadi — taqqoslama munosabati kongruensiya ekani va sinflardagi (6), (8) amallar to‘g‘ri aniqlangani shuni bildiradi. Tabloda: tanlangan vakillar, natija va uning sinfining qisqarmas vakili.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">$K$ dan olingan istalgan $a$ element uchun $\bar{a} = [a, 1]$ deb olamiz, xususan, $\bar{0} = [0, 1]$, $\bar{1} = [1, 1]$.</summary>
+      <div class="sent-body">
+        <p>«Butun» kasrlar uchun belgilash: $\bar{a} = [a, 1]$ — $\frac{a}{1}$ kasrning sinfi. Ustidagi chiziq — qo‘shma ham, chegirmalar sinfi ham emas, balki «$a$ elementning $F_1$ dagi obrazi» belgisi. Xususan, $\bar{0}$ va $\bar{1}$ — bo‘lajak maydonning noli va birligiga nomzodlar. $a \mapsto \bar{a}$ akslantirish keyin joylash bo‘lib chiqadi (<a href="#s45">№&nbsp;45</a>–<a href="#s53">53</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">(1) ga asosan quyidagi xulosaga kelamiz: $$[a, b] = \bar{0} \text{ shunda va faqat shunda, qachonki } a = 0 \text{ bo‘lsa};$$ $$[a, b] = \bar{1} \text{ shunda va faqat shunda, qachonki } a = b \text{ bo‘lsa};$$ $$\text{istalgan } c \neq 0 \text{ uchun } [a, b] = [ac, bc].$$</summary>
+      <div class="sent-body">
+        <p>(1) formulaning (<a href="#s16">№&nbsp;16</a>) uchta natijasi, har biri bir satrlik:</p>
+        <ul>
+          <li>$[a, b] = [0, 1] \iff a \cdot 1 = b \cdot 0 = 0 \iff a = 0$: kasr shunda va faqat shunda nolga teng, qachonki surati nol bo‘lsa;</li>
+          <li>$[a, b] = [1, 1] \iff a \cdot 1 = b \cdot 1 \iff a = b$;</li>
+          <li>$c \neq 0$ bo‘lganda $[a, b] = [ac, bc]$: $a \cdot bc = b \cdot ac$ — «kasrning asosiy xossasi», qisqartirish va kengaytirish; $c \neq 0$ sharti $\langle ac, bc\rangle$ juft $K \times K^*$ da yotishi uchun kerak.</li>
+        </ul>
+        <p>Misol: $[0, 5] = \bar{0}$, $[7, 7] = \bar{1}$, $[2, 3] = [6, 9] = [-2, -3]$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">$\mathscr{F}_1 = \langle F_1, +, -, \cdot, \bar{1}\rangle$ algebra <em>maydon</em> ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Maqsad: $\mathscr{F}_1 = \langle F_1, +, -, \cdot, \bar{1}\rangle$ — maydon. Maydon ta’rifiga ko‘ra (<a data-lesson="7.22"></a>) quyidagilarni tekshirish kerak: (a) additiv abel gruppasi (<a href="#s33">№&nbsp;33</a>–<a href="#s34">34</a>); (b) ko‘paytirish bo‘yicha kommutativ monoid (<a href="#s35">№&nbsp;35</a>–<a href="#s36">36</a>); (d) distributivlik (<a href="#s37">№&nbsp;37</a>–<a href="#s39">39</a>); (e) $\bar{0} \neq \bar{1}$ (<a href="#s41">№&nbsp;41</a>); (f) noldan farqli elementlarning teskarilanuvchanligi (<a href="#s42">№&nbsp;42</a>–<a href="#s43">43</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">Bevosita tekshirish ko‘rsatadiki, $\mathscr{F}_1$ da qo‘shish kommutativ va assotsiativ, $\bar{0}$ — qo‘shishga nisbatan neytral element va $F_1$ dan olingan istalgan $[a, b]$ uchun quyidagiga egamiz: $$[a, b] + (-[a, b]) = \bar{0}.$$</summary>
+      <div class="sent-body">
+        <p>«Bevosita tekshirish» — uni yozib chiqamiz.</p>
+        <ul>
+          <li>Kommutativlik — <a href="#s20">№&nbsp;20</a> dan.</li>
+          <li>Assotsiativlik: $([a, b] + [c, d]) + [e, f] = [(ad + bc)f + bde, bdf] = [adf + bcf + bde, bdf]$ va $[a, b] + ([c, d] + [e, f]) = [a \cdot df + b(cf + de), bdf]$ — ayni bir narsa.</li>
+          <li>Nol: $[a, b] + [0, 1] = [a \cdot 1 + b \cdot 0, b] = [a, b]$.</li>
+          <li>Qarama-qarshi element: <a href="#s31">№&nbsp;31</a> ga ko‘ra $[a, b] + [-a, b] = [ab - ba, b^2] = [0, b^2] = \bar{0}$.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">Demak, $\langle F_1, +, -\rangle$ algebra <em>abel gruppasidir</em>.</summary>
+      <div class="sent-body">
+        <p>Xulosa: <a href="#s33">№&nbsp;33</a> dagi to‘rtta xossa — $\langle F_1, +, -\rangle$ abel gruppasining aksiomalari (<a data-lesson="7.15"></a>): assotsiativlik, neytral element, qarama-qarshi element, kommutativlik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">Bevosita tekshirish, shuningdek, $\mathscr{F}_1$ da ko‘paytirish kommutativ va assotsiativ ekanini hamda $\bar{1}$ ko‘paytirishga nisbatan neytral element ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytirish uchun tekshirish: $[a, b] \cdot [c, d] = [ac, bd] = [ca, db] = [c, d] \cdot [a, b]$; $([a, b][c, d])[e, f] = [ace, bdf] = [a, b]([c, d][e, f])$; $[a, b] \cdot [1, 1] = [a, b]$. Hammasi $\mathscr{K}$ dagi xuddi shu xossalardan kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">Demak, $\langle F_1, \cdot, \bar{1}\rangle$ algebra <em>kommutativ monoiddir</em>.</summary>
+      <div class="sent-body">
+        <p>Kommutativ monoid (<a data-lesson="7.14"></a>): neytral elementi bor assotsiativ kommutativ amal. Bu yerda teskarilanuvchanlik hali tasdiqlanmaydi — u <a href="#s42">№&nbsp;42</a> da bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">$\mathscr{F}_1$ da ko‘paytirish qo‘shishga nisbatan distributiv ekanini, ya’ni $F_1$ dan olingan istalgan $[a, b]$, $[c, d]$, $[e, f]$ uchun quyidagi bajarilishini ko‘rsatamiz: $$([a, b] + [c, d])[e, f] = [a, b][e, f] + [c, d][e, f].$$</summary>
+      <div class="sent-body">
+        <p>Distributivlik — halqaning oxirgi aksiomasi. Ikkinchi $[e, f]([a, b] + [c, d]) = \ldots$ distributivlikni tekshirish shart emas: ko‘paytirish kommutativ (<a href="#s35">№&nbsp;35</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="441" data-role="2.1-teoremaning isboti">Quyidagini ko‘rsatish zarur: $$[ade + bce, bdf] = [ae \cdot df + ce \cdot bf, bf \cdot df],$$ yoki $$\langle ade + bce, bdf\rangle \equiv \langle (ade + bce)f, bdf \cdot f\rangle \quad (f \neq 0).$$</summary>
+      <div class="sent-body">
+        <p>Ikkala qismini ochamiz. Chapda: $[a, b] + [c, d] = [ad + bc, bd]$, uni $[e, f]$ ga ko‘paytiramiz — $[ade + bce, bdf]$. O‘ngda: $[ae, bf] + [ce, df] = [ae \cdot df + bf \cdot ce, bf \cdot df]$. O‘ngdagi birinchi koordinata $f(ade + bce)$ ga, ikkinchisi — $bdf \cdot f$ ga teng: o‘ng juft chap juftning ikkala koordinatasini $f$ ga ko‘paytirishdan hosil bo‘ladi. Ikkinchi satr shundan: (1) ga ko‘ra sinflarning tengligi — juftlarning taqqoslanishi. $(f \neq 0)$ izohi $f$ maxraj ekanini eslatadi.</p>
+        <p>Simvolli tekshirish (SymPy): $(ade + bce) \cdot (bf \cdot df) - bdf \cdot (ae \cdot df + ce \cdot bf) = 0$ ayniy bajariladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Oxirgi munosabat $f \neq 0$ bo‘lganda istalgan $a_1$, $b_1$, $f$ uchun $\langle a_1, b_1\rangle \equiv \langle a_1f, b_1f\rangle$ ekanidan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Oxirgi qadam — «kasrning asosiy xossasi» (<a href="#s31">№&nbsp;31</a>, uchinchi satr): $a_1 \cdot b_1 f = b_1 \cdot a_1 f$. U $a_1 = ade + bce$, $b_1 = bdf$ bilan qo‘llanadi. $a_1, b_1$ dagi indekslar — $a, b$ bilan adashtirmaslik uchun olingan yangi harflar, xolos.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula satrdan satrga ko‘chirilgan, $\equiv$ belgisi keyingi satr boshida takrorlangan; iqtibosda belgi bitta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Shunday qilib, $\mathscr{F}_1$ algebra <em>kommutativ halqadir</em>.</summary>
+      <div class="sent-body">
+        <p>Jamlaymiz: qo‘shish bo‘yicha abel gruppasi (<a href="#s34">№&nbsp;34</a>), ko‘paytirish bo‘yicha kommutativ monoid (<a href="#s36">№&nbsp;36</a>), distributivlik (<a href="#s37">№&nbsp;37</a>–<a href="#s39">39</a>) — kommutativ halqaning ta’rifi aynan shu (<a data-lesson="7.16"></a>). Maydongacha ikki shart qoldi: $\bar{0} \neq \bar{1}$ va noldan farqli elementlarning teskarilanuvchanligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">$\mathscr{F}_1$ halqada $\bar{0} \neq \bar{1}$ shart bajariladi, chunki $\mathscr{F}$ maydonda $0 \cdot 1 \neq 1 \cdot 1$.</summary>
+      <div class="sent-body">
+        <p>(1) ga ko‘ra $\bar{0} = [0, 1]$ va $\bar{1} = [1, 1]$ shunda va faqat shunda teng, qachonki $0 \cdot 1 = 1 \cdot 1$, ya’ni $0 = 1$ bo‘lsa. Butunlik sohasida esa ta’rifga ko‘ra $0 \neq 1$ (<a data-lesson="7.16"></a>). Demak, $\bar{0} \neq \bar{1}$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$\mathscr{F}$ maydonda» deb bosilgan, ammo bu paytda hali hech qanday $\mathscr{F}$ maydon yo‘q (u <a href="#s61">№&nbsp;61</a> da paydo bo‘ladi va uning birligi qurilishiga ko‘ra $\mathscr{K}$ dan olingan). $0 \cdot 1 \neq 1 \cdot 1$ tengsizlik $\mathscr{K}$ halqada bajariladi; to‘g‘risi: «chunki $\mathscr{K}$ halqada $0 \cdot 1 \neq 1 \cdot 1$».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">$\mathscr{F}_1$ halqada $\bar{0}$ dan farqli istalgan element teskarilanuvchi.</summary>
+      <div class="sent-body">
+        <p>Maydonning oxirgi sharti: har bir noldan farqli element teskarilanuvchi. Butun qurilish aynan shuning uchun barpo etilgan — $\mathscr{K}$ da odatda faqat kam sonli elementlar teskarilanuvchi ($\mathfrak{Z}$ da — faqat $\pm 1$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Haqiqatan ham, agar $[a, b] \neq \bar{0}$ bo‘lsa, u holda $a \neq 0$, $[b, a] \in F_1$ va $[a, b] \cdot [b, a] = \bar{1}$.</summary>
+      <div class="sent-body">
+        <p>Kasrning teskarisi — «ag‘darilgan» kasr. Qadamlar: $[a, b] \neq \bar{0}$ sharti <a href="#s31">№&nbsp;31</a> ga ko‘ra $a \neq 0$ ni bildiradi; shuning uchun $\langle b, a\rangle \in K \times K^*$ — juftni ag‘darish mumkin (maxrajning noldan farqli bo‘lishi mana shu yerda kerak); nihoyat, <a href="#s31">№&nbsp;31</a> ga ko‘ra $[a, b] \cdot [b, a] = [ab, ba] = \bar{1}$ ($ab = ba$). Misol: $[2, 3]^{-1} = [3, 2]$, $[0, 3]$ esa — nol, uni ag‘darib bo‘lmaydi: $\langle 3, 0\rangle \notin K \times K^*$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Shunday qilib, $\mathscr{F}_1$ algebra maydon ekani aniqlandi.</summary>
+      <div class="sent-body">
+        <p><a href="#s32">№&nbsp;32</a>–<a href="#s43">43</a> ning yakuni: $\mathscr{F}_1$ — $\bar{0} \neq \bar{1}$ shartli va har bir noldan farqli elementi teskarilanuvchi bo‘lgan kommutativ halqa, ya’ni maydon (<a data-lesson="7.22"></a>). Lekin hali nisbatlar maydoni emas: $\mathscr{K}$ uning qism halqasi emas — $F_1$ ning elementlari $K$ ning elementlari emas, balki juftlar sinflaridir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">$\mathscr{F}_1$ maydon $\mathscr{K}$ halqaga izomorf qism halqani o‘z ichiga oladi.</summary>
+      <div class="sent-body">
+        <p>5-qadam: $\mathscr{F}_1$ da $\mathscr{K}$ halqaning <em>nusxasi</em> bor. Bu «izomorfizm aniqligidagi» joylash: $\mathscr{K}$ halqaning o‘zi $\mathscr{F}_1$ da yotmaydi, lekin unga izomorf halqa yotadi. $\mathfrak{Z}$ uchun: $5$ butun songa $\frac51 = [5, 1]$ kasr mos keladi, bular turli obyektlar (son va juftlar sinfi), lekin o‘zini bir xil tutadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Haqiqatan ham, $K_1 = \{[a, 1] \mid a \in K\}$ to‘plamni ko‘rib chiqamiz.</summary>
+      <div class="sent-body">
+        <p>$K_1$ — «maxraji $1$ bo‘lgan kasrlar», ya’ni barcha $\bar{a}$ lar (<a href="#s30">№&nbsp;30</a>) to‘plami. $\mathfrak{Z}$ uchun: $[3, 1]$, lekin $[6, 2] = [3, 1]$ ham $K_1$ da yotadi — tegishlilik juftning ko‘rinishi bilan emas, sinf bilan aniqlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Bu to‘plam $\mathscr{F}_1$ da yopiq, chunki $K_1$ dan olingan istalgan $[a, 1]$, $[b, 1]$ uchun $$\text{(9)}\quad [a, 1] + [b, 1] = [a + b, 1],\ -[a, 1] = [-a, 1],\ [a, 1][b, 1] = [ab, 1],\ [1, 1] \in K_1$$</summary>
+      <div class="sent-body">
+        <p>$\mathscr{F}_1$ algebrada yopiqlik (<a data-lesson="7.14"></a>) — barcha bosh amallarga nisbatan, jumladan, nol o‘rinlisiga (birlikka) nisbatan ham. Tekshirish — (6)–(8) bo‘yicha: $[a, 1] + [b, 1] = [a \cdot 1 + 1 \cdot b, 1 \cdot 1] = [a + b, 1]$; $-[a, 1] = [-a, 1]$; $[a, 1][b, 1] = [ab, 1]$; $\bar{1} = [1, 1] \in K_1$. (9) formulalar yopiqlikdan ko‘prog‘ini aytadi: $\bar{a}$ lar ustidagi amallar $a$ lar ustidagi amallarni takrorlaydi — bu <a href="#s51">№&nbsp;51</a> da kerak bo‘ladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi va bosma nuqsoni">
+          <p>Kitobda (9) formula bir satrga sig‘magan va ikkinchi satrda davom ettirilgan (belgi takrorlanmagan); iqtibosda — bitta satrda. Birinchi satrdagi $[b, 1]$ ning yopuvchi qavsi siniq bosilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Demak, $\mathscr{K}_1 = \langle K_1, +, -, \cdot, \bar{1}\rangle$ algebra $\mathscr{F}_1$ maydonning qism halqasidir.</summary>
+      <div class="sent-body">
+        <p>Algebrada yopiq qism to‘plam amallarning cheklanmalari bilan birga — qism algebra, halqaning qism algebrasi esa — qism halqa (<a data-lesson="7.14"></a>, <a data-lesson="7.16"></a>). Qism halqaning birligi — o‘sha $\bar{1}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti"><em>$K_1$ to‘plamni $K$ ga akslantiruvchi $h_1$ akslantirishni</em> quyidagicha aniqlaymiz: $$K \text{ dan olingan har bir } a \text{ uchun } h_1([a, 1]) = a.$$</summary>
+      <div class="sent-body">
+        <p>$h_1$ «ustidagi chiziqni olib tashlaydi»: $\bar{a} \mapsto a$. Ta’rif to‘g‘ri aniqlangan, chunki $[a, 1] = [b, 1]$ dan $a \cdot 1 = 1 \cdot b$, ya’ni $a = b$ kelib chiqadi: $K_1$ dan olingan sinf $a$ ni bir qiymatli aniqlaydi. Kursiv bilan berilgan termindagi «$K$ ga» so‘zlari faqat qiymatlar $K$ da yotishini bildiradi; akslantirish «ustiga» ekani <a href="#s50">№&nbsp;50</a> da ma’lum bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Ravshanki, $h_1$ — $K_1$ to‘plamning $K$ ustiga inyektiv akslantirishidir.</summary>
+      <div class="sent-body">
+        <p>Inyektivlik — to‘g‘ri aniqlanganlikdagi (<a href="#s49">№&nbsp;49</a>) kuzatuvning o‘zi: turli $\bar{a} \neq \bar{b}$ lar $a \neq b$ ni bildiradi. «$K$ ustiga»: har bir $a \in K$ — $\bar{a}$ ning obrazi. Demak, $h_1$ — $a \mapsto \bar{a}$ ga teskari bo‘lgan $K_1 \to K$ biyeksiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">(9) ga ko‘ra $h_1$ akslantirish $\mathscr{K}_1$ halqaning bosh amallarini saqlaydi, ya’ni $$h_1(\bar{a} + \bar{b}) = a + b,\ h_1(-\bar{a}) = -a,\ h_1(\bar{a}\bar{b}) = ab,\ h_1(\bar{1}) = 1.$$</summary>
+      <div class="sent-body">
+        <p>$h_1$ orqali o‘qilgan (9) formulalar: $h_1([a + b, 1]) = a + b$ va hokazo. Bu halqaning bosh amallarini — yig‘indi, qarama-qarshi element, ko‘paytma va birlikni — saqlaydigan akslantirish ta’rifining aynan o‘zi (<a data-lesson="7.16"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Shunday qilib, $h_1$ — $\mathscr{K}_1$ halqaning $\mathscr{K}$ halqa ustiga <em>izomorfizmidir</em>.</summary>
+      <div class="sent-body">
+        <p>Halqaning halqa ustiga inyektiv gomomorfizmi — izomorfizm (<a data-lesson="7.16"></a> dagi ta’rif). Shunday qilib, $\mathscr{K}_1 \cong \mathscr{K}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Demak, $\mathscr{F}_1$ maydon dastlabki $\mathscr{K}$ halqaga izomorf $\mathscr{K}_1$ qism halqani o‘z ichiga oladi.</summary>
+      <div class="sent-body">
+        <p>5-qadamning yakuni. Ko‘p maqsadlar uchun shu yetarli: darsliklarda ko‘pincha shunday yoziladi ham — «$a$ ni $\frac{a}{1}$ bilan aynanlashtiramiz». Kulikov esa $\mathscr{K} \subset \mathscr{F}$ tom ma’noda bajarilishini talab qiladi (ta’rifning (α) sharti), shuning uchun yana bir, 6-qadamni qo‘yadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Endi $\mathscr{F}_1$ maydon asosida $\mathscr{F}_1$ maydonga izomorf va $\mathscr{K}$ qism halqani o‘z ichiga olgan yangi maydon qurish zarur.</summary>
+      <div class="sent-body">
+        <p>6-qadam — «ko‘chirib o‘tqazish»: maydon ichidagi $\mathscr{K}_1$ izomorf nusxa $\mathscr{K}$ halqaning o‘zi bilan almashtiriladi. Yangi maydonga talablar: $\mathscr{F}_1$ ga izomorf (demak, u ham maydon) va $\mathscr{K}$ ni qism halqa sifatida o‘z ichiga oladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">Buning uchun $F_1$ to‘plamda har bir $[a, 1]$ elementni $a$ element ($[a, 1]$ elementning $h_1$ akslantirishdagi obrazi) bilan almashtiramiz, $F_1$ to‘plamning qolgan barcha elementlarini esa o‘zgarishsiz qoldiramiz.</summary>
+      <div class="sent-body">
+        <p>G‘oya: $F_1$ to‘plamdan barcha $[a, 1]$ sinflar olib tashlanadi va ularning o‘rniga $a$ elementlarning o‘zi qo‘yiladi. Qolgan sinflar — $[1, 2]$ kabi «haqiqiy» kasrlar — qanday bo‘lsa, shunday qoladi. $\mathfrak{Z}$ uchun: yangi to‘plamda $\ldots, -1, 0, 1, 2, \ldots$ sonlar va $[1, 2], [2, 3], \ldots$ sinflar — maxraji $1$ gacha qisqarmaydigan ratsional sonlar — yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">$F = (F_1 \setminus K_1) \cup K$ deb olamiz.</summary>
+      <div class="sent-body">
+        <p><a href="#s55">№&nbsp;55</a> ning formal yozuvi: $F_1 \setminus K_1$ — «butun bo‘lmagan» kasrlar, ularga $K$ qo‘shilgan.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$K$ to‘plam $F_1 \setminus K_1$ bilan kesishmasligi aytmasdan faraz qilinadi. Formal jihatdan bu kafolatlanmagan: $K$ ning elementlari — ixtiyoriy obyektlar va ulardan birortasi $[a, b] \notin K_1$ sinf bilan ustma-ust tushib qolishi mumkin (to‘plamlar nazariyasi nuqtayi nazaridan «tasodif»). U holda <a href="#s57">№&nbsp;57</a> dagi $h$ inyektiv bo‘lmaydi. Odatdagi tuzatish: $F_1 \setminus K_1$ o‘rniga uning $K$ bilan aniq kesishmaydigan nusxasini, masalan, $(F_1 \setminus K_1) \times \{K\}$ ni olish (oxirgi koordinatasi $K$ bo‘lgan juftlar regulyarlik aksiomasiga ko‘ra $K$ da yota olmaydi) yoki shunchaki kesishma yo‘qligini shart qilib qo‘yish. Teoremaning mazmuniga bu ta’sir qilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">$F_1$ to‘plamning $F$ ustiga quyidagi akslantirishini $h$ bilan belgilaymiz: $$h(x) = \begin{cases} h_1(x), &amp; x \in K_1 \text{ bo‘lsa},\\ x, &amp; x \in F_1 \setminus K_1 \text{ bo‘lsa}.\end{cases}$$</summary>
+      <div class="sent-body">
+        <p>$h$ — «qayta nomlash»: $K_1$ dagi sinflar $K$ ning mos elementlari bilan almashtiriladi ($h_1$ orqali), qolganlari joyida qoladi. Figurali qavs — funksiyani hollar bo‘yicha aniqlash. «$F$ ustiga»: $F$ ning har bir elementi — yo $a \in K$ ($\bar{a}$ ning obrazi), yo $F_1 \setminus K_1$ ning elementi (o‘zining obrazi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="442" data-role="2.1-teoremaning isboti">$h$ akslantirish — $F_1$ to‘plamning $F$ ustiga $h_1$ akslantirishni davom ettiruvchi <em>inyektiv akslantirishidir</em>.</summary>
+      <div class="sent-body">
+        <p>Inyektivlik: $K_1$ da $h$ akslantirish inyektiv $h_1$ bilan ustma-ust tushadi, $F_1 \setminus K_1$ da esa — ayniy; ikki qismning obrazlari — $K$ va $F_1 \setminus K_1$ — kesishmaydi (<a href="#s56">№&nbsp;56</a> dagi shart bilan). «$h_1$ ni davom ettiruvchi» — $h$ ning $K_1$ ga cheklanmasi $h_1$ ga teng (<a data-lesson="7.9"></a>). Shunday qilib, $h$ — $F_1 \to F$ biyeksiya va $h^{-1}$ mavjud.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">$F$ to‘plamda $+$, $-$, $\cdot$ <em>amallarni</em> quyidagi formulalar bilan aniqlaymiz: $$\begin{array}{ll} &amp; \alpha + \beta = h(h^{-1}(\alpha) + h^{-1}(\beta)),\\ (\ast) &amp; -\alpha = h(-h^{-1}(\alpha)),\\ &amp; \alpha \cdot \beta = h(h^{-1}(\alpha) \cdot h^{-1}(\beta)) \quad (\alpha,\ \beta \in F).\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Strukturani biyeksiya bo‘yicha ko‘chirish: $\alpha, \beta \in F$ ni qo‘shish uchun ular $F_1$ ga qaytariladi ($h^{-1}$), o‘sha yerda qo‘shiladi va natija orqaga ko‘chiriladi ($h$). Maydon bilan biyeksiyada bo‘lgan istalgan to‘plamga maydon strukturasi shunday ko‘chiriladi. $(\ast)$ yulduzcha — uchta formuladan iborat butun guruhning belgisi. Yunoncha $\alpha, \beta$ — $F$ ning elementlari ($K$ dagi sonlar ham, kasrlar ham), $a, b \in K$ bilan adashtirmaslik uchun.</p>
+        <p>$\mathfrak{Z}$ dagi misol: $2 + [1, 2] = h(h^{-1}(2) + [1, 2]) = h([2, 1] + [1, 2]) = h([5, 2]) = [5, 2]$ — «$2 + \frac12 = \frac52$»; $[1, 2] + [1, 2] = h([4, 4]) = h([1, 1]) = 1$ esa — natija yana $K$ dagi son.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">$1 = h(\bar{1})$ ekanini ta’kidlaymiz.</summary>
+      <div class="sent-body">
+        <p>Yangi maydonning birligi — eskisining $\bar{1}$ birligi obrazi: $h(\bar{1}) = h_1([1, 1]) = 1$ — $\mathscr{K}$ halqaning birligi. $\mathscr{K}$ ning qism halqa bo‘lishini mumkin qiladigan narsa ham shu (qism halqaning birligi halqaning birligi bilan ustma-ust tushadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">$\mathscr{F} = \langle F, +, -, \cdot, 1\rangle$ algebrani ko‘rib chiqamiz.</summary>
+      <div class="sent-body">
+        <p>Halqalar bilan bir xil $(2, 1, 2, 0)$ tipli $\mathscr{F}$ algebra kiritiladi. U maydon ekani hali isbotlanmagan — bu faqat <a href="#s59">№&nbsp;59</a> dagi amallar va ajratilgan $1$ elementga ega $F$ to‘plam.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">$(\ast)$ formulalarga asosan quyidagi formulalar to‘g‘ri degan xulosaga kelamiz: $$\begin{array}{ll} h^{-1}(\alpha + \beta) = h^{-1}(\alpha) + h^{-1}(\beta), &amp; \\ h^{-1}(-\alpha) = -h^{-1}(\alpha) &amp; (\alpha,\ \beta \in F),\\ h^{-1}(\alpha\beta) = h^{-1}(\alpha) \cdot h^{-1}(\beta), &amp; \\ h^{-1}(1) = \bar{1}. &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p>$(\ast)$ formulalarning ikkala tomoniga $h^{-1}$ ni qo‘llaymiz: $h^{-1}(\alpha + \beta) = h^{-1}(h(\ldots)) = h^{-1}(\alpha) + h^{-1}(\beta)$ va hokazo; oxirgisi — <a href="#s60">№&nbsp;60</a> dan. $(\alpha,\ \beta \in F)$ izohi to‘rtala formulaga tegishli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">Bu formulalar $h^{-1}$ — $\mathscr{F}$ algebraning $\mathscr{F}_1$ maydon ustiga <em>izomorfizmi</em> ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p><a href="#s62">№&nbsp;62</a> dagi to‘rtta formula — barcha bosh amallarning saqlanishi, $h^{-1}$ esa — $F \to F_1$ biyeksiya. Ta’rifga ko‘ra (<a data-lesson="7.14"></a>) bu algebralar izomorfizmi. «Algebraning» so‘zi aniq tanlangan: $\mathscr{F}$ maydon ekani hali isbotlanmagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">Demak, $\mathscr{F}$ algebra maydondir.</summary>
+      <div class="sent-body">
+        <p>Izomorfizm amallar orqali ifodalanadigan barcha ayniyat va xossalarni ko‘chiradi (<a data-lesson="7.14"></a>, <a data-lesson="7.16"></a>): assotsiativlik, kommutativlik, distributivlik, neytral elementlar, teskarilanuvchanlik. Misol: agar $\alpha \neq 0$ bo‘lsa, $h^{-1}(\alpha) \neq \bar{0}$ element $\mathscr{F}_1$ da teskarilanuvchi, uning teskarisidan olingan $h$ qiymati esa — $\alpha$ ning teskarisi. Shuning uchun $\mathscr{F}_1$ maydonga izomorf $\mathscr{F}$ — maydon.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">Bunda $\mathscr{K}$ — $\mathscr{F}$ maydonning qism halqasidir, chunki $K \subset F$ va $(\ast)$ formulalarga ko‘ra $\mathscr{F}$ dagi $+$, $-$, $\cdot$ amallar $\mathscr{K}$ halqaning tegishli bosh amallarini davom ettiradi.</summary>
+      <div class="sent-body">
+        <p>Nisbatlar maydoni ta’rifining (α) sharti. $K \subset F$ — qurilishiga ko‘ra (<a href="#s56">№&nbsp;56</a>). Qolgani: $\mathscr{F}$ amallarining $K$ ga cheklanmalari — $\mathscr{K}$ ning amallari; tekshirish — <a href="#s66">№&nbsp;66</a> da. Birlik umumiy (<a href="#s60">№&nbsp;60</a>).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\subset$ belgisi satrdan satrga ko‘chirishda takrorlangan («$K \subset$ / $\subset F$»); iqtibosda u bitta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">Haqiqatan ham, $K$ dan olingan istalgan $\alpha$, $\beta$ uchun quyidagiga egamiz: $$\alpha + \beta = h([\alpha, 1] + [\beta, 1]) = h([\alpha + \beta, 1]) = \alpha + \beta;$$ $$-\alpha = h(-[\alpha, 1]) = h([-\alpha, 1]) = -\alpha;$$ $$\alpha \cdot \beta = h([\alpha, 1] \cdot [\beta, 1]) = h([\alpha\beta, 1]) = \alpha\beta.$$</summary>
+      <div class="sent-body">
+        <p>Hisoblash: $\alpha \in K$ uchun $h^{-1}(\alpha) = [\alpha, 1]$, (9) bo‘yicha qo‘shamiz va $h$ orqali qaytaramiz: $[\alpha + \beta, 1] \in K_1$ sinf $\alpha + \beta \in K$ ga o‘tadi. Har bir satrda chapda — $\mathscr{F}$ dagi amal, o‘ngda — $\mathscr{K}$ dagi amal: Kulikov ularni bitta belgi bilan yozadi, zanjir esa belgini farqlamasa ham bo‘lishini ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">$F$ dan olingan har bir $x$ elementni $\mathscr{K}$ halqa elementlarining nisbati ko‘rinishida ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>Nisbatlar maydoni ta’rifining (β) sharti: $F$ ning har bir elementi — $a, b \in K$, $b \neq 0$ bo‘lgan $a \cdot b^{-1}$ nisbat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">Haqiqatan ham, agar $h^{-1}(x) = [a, b]$ (bunda $a$, $b \in K$ va $b \neq 0$) bo‘lsa, u holda $$[a, b] = [a, 1] \cdot [1, b] \text{ va } h^{-1}(x) = \bar{a} \cdot (\bar{b})^{-1}.$$</summary>
+      <div class="sent-body">
+        <p>Kasrni yoyish: (8) ga ko‘ra $[a, 1] \cdot [1, b] = [a, b]$, $[1, b]$ esa — $[b, 1] = \bar{b}$ ning teskarisi (<a href="#s43">№&nbsp;43</a>). Demak, $[a, b] = \bar{a} \cdot \bar{b}^{-1}$ — «$\frac{a}{b} = a \cdot \frac{1}{b}$». Misol: $[2, 3] = [2, 1] \cdot [1, 3]$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $h^{-1}(x) = [a, b]$ dagi $=$ belgisi satrdan satrga ko‘chirishda takrorlangan; iqtibosda u bitta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">Demak, $$x = h(\bar{a} \cdot \bar{b}^{-1}) = h(\bar{a}) \cdot h(\bar{b}^{-1}) = a \cdot b^{-1},\ \text{ya’ni}\ x = a \cdot b^{-1}.$$</summary>
+      <div class="sent-body">
+        <p>$h$ izomorfizm orqali ko‘chirish: $h$ ko‘paytirishni va teskari elementlarni saqlaydi, $h(\bar{a}) = a$, $h(\bar{b}^{-1}) = h(\bar{b})^{-1} = b^{-1}$ (teskarisi endi $\mathscr{F}$ maydonda). Demak, $x = a \cdot b^{-1}$. $\mathfrak{Z}$ da: $[2, 3] \in F$ element — $2 \cdot 3^{-1}$, bunda $3^{-1} = [1, 3]$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Formulaning «ya’ni $x = a \cdot b^{-1}$» degan oxiri olingan tenglikni takrorlaydi — kitobda shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">Shunday qilib, $\mathscr{F}$ quyidagi shartlarni qanoatlantiruvchi maydon ekani aniqlandi: (α) $\mathscr{K}$ — $\mathscr{F}$ maydonning qism halqasi; (β) $F$ dan olingan har qanday $x$ uchun $K$ da shunday $a$, $b$ elementlar mavjudki, $x = a \cdot b^{-1}$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Jamlaymiz: ta’rifning (<a href="#s2">№&nbsp;2</a>) ikkala sharti tekshirildi — (α) <a href="#s65">№&nbsp;65</a>–<a href="#s66">66</a> da, (β) <a href="#s67">№&nbsp;67</a>–<a href="#s69">69</a> da.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443" data-role="2.1-teoremaning isboti">Demak, $\mathscr{F}$ — $\mathscr{K}$ butunlik sohasi uchun nisbatlar maydonidir. □</summary>
+      <div class="sent-body">
+        <p>2.1-teorema isbotlandi: qurilgan $\mathscr{F}$ maydon — $\mathscr{K}$ butunlik sohasining nisbatlar maydoni. □ belgisi — isbotning oxiri.</p>
+        <p>$\mathfrak{Z}$ uchun nima hosil bo‘ldi: $F$ butun sonlardan va maxraji $\pm 1$ dan farqli qisqarmas kasrlar sinflaridan iborat — bu ratsional sonlar maydoni (<a data-lesson="7.22"></a>). Ko‘phadlarning $\mathbf{R}[x]$ halqasi uchun — ratsional funksiyalar maydoni, $\mathfrak{Z}[i]$ uchun — $\mathscr{Q}(i)$ maydon (2-mashq).</p>
+        <details class="deeper"><summary>Shu usulning umumiy ko‘rinishi: lokalizatsiya</summary><div class="deeper-body">
+          <p>Agar maxrajlarni butun $K^*$ dan emas, balki ko‘paytirishga nisbatan yopiq va $1$ ni o‘z ichiga olgan $S \subset K^*$ qism to‘plamdan olishga ruxsat berilsa, o‘sha qurilish $S^{-1}K$ halqani — <strong>lokalizatsiyani</strong> — beradi. Masalan, $S = \{1, 2, 4, 8, \ldots\}$ bo‘lganda $\mathfrak{Z}$ dan $\frac{m}{2^k}$ ikkilik kasrlar hosil bo‘ladi — suzuvchi nuqtali ikkilik arifmetikada (razryadlar yetarli bo‘lsa) aniq ifodalanadigan sonlar aynan shular. Nolning bo‘luvchilari bor halqalar uchun munosabatni o‘zgartirishga to‘g‘ri keladi: agar qandaydir $s \in S$ uchun $s(ad - bc) = 0$ bo‘lsa, $\langle a, b\rangle \sim \langle c, d\rangle$ — <a href="#s12">№&nbsp;12</a> dagi tranzitivlik buzilishi shu tarzda chetlab o‘tiladi.</p>
+        </div></details>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="isomorphism">
+  <h2>Nisbatlar maydonlarining izomorfizmi</h2>
+  <div class="reader">
+    <p class="reader-h">Nisbatlar maydonlarining izomorfizmi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="443">Har qanday butunlik sohasi izomorfizm aniqligida yagona nisbatlar maydoniga ega ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning rejasi. «Izomorfizm aniqligida yagona» degani: bitta halqaning istalgan ikki nisbatlar maydoni izomorf, bunda (2.2-teorema) izomorfizm halqa elementlariga tegmaydi. Shuning uchun «<em>aynan o‘sha</em> nisbatlar maydoni» deyish mumkin — masalan, $\mathfrak{Z}$ halqaning nisbatlar maydoni sifatida «ratsional sonlar maydoni» (<a data-lesson="7.22"></a>) — uning aynan qaysi qurilish bilan olinganini: <a href="#s4">№&nbsp;4</a>–<a href="#s71">71</a> dagidek juftlar sinflari bilanmi yoki boshqachami — aniqlashtirmasdan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teorema">2.2-TEOREMA. <em>$\mathscr{K} = \langle K, +, -, \cdot, 1\rangle$ — butunlik sohasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning birinchi sharti: $\mathscr{K}$ — o‘z amallariga ega butunlik sohasi. Uning amallari odatdagi $+$, $-$, $\cdot$ belgilari bilan yozilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teorema"><em>$\mathscr{F} = \langle F, \boldsymbol{+}, \boldsymbol{-}, \cdot, 1\rangle$</em> va <em>$\mathscr{P} = \langle P, \oplus, \ominus, \odot, 1\rangle$ — $\mathscr{K}$ halqaning nisbatlar maydonlari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Ikkinchi shart: ayni bir halqaning ikkita nisbatlar maydoni, bunda ulardagi amallar turlicha belgilangan — $\mathscr{F}$ da $+$, $-$, $\cdot$ belgilari bilan, $\mathscr{P}$ da esa $\oplus$, $\ominus$, $\odot$ doirachalar bilan. Bu maydonlar mutlaqo turlicha tuzilgan bo‘lishi mumkinligini ta’kidlaydi; ularning umumiy tomoni bitta — ikkalasi ham $\mathscr{K}$ ni qism halqa sifatida o‘z ichiga oladi, ya’ni $K$ ning elementlarida $+$ ham, $\oplus$ ham ayni bir natijani beradi. Ikkala maydonning birligi — $\mathscr{K}$ halqaning $1$ birligi (qism halqaning birligi halqaning birligi bilan ustma-ust tushadi).</p>
+        <p>$\mathfrak{Z}$ halqaning ikki xil nisbatlar maydoniga misol: (1) 2.1-teorema isbotidagi $F$ maydon — butun sonlar va juftlar sinflari; (2) $p/q$ ko‘rinishidagi haqiqiy sonlarning $\mathscr{Q} \subset \mathscr{R}$ qism maydoni (cheksiz davriy o‘nli kasrlar). To‘plam sifatida ular turlicha, lekin teorema ular orasida izomorfizm beradi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$\mathscr{F} = \langle F, \boldsymbol{+}, \boldsymbol{-}, \cdot, 1\rangle$ yozuvidagi $\boldsymbol{+}$ va $\boldsymbol{-}$ belgilari bir satr yuqoridagi $\mathscr{K}$ halqa yozuvidagi xuddi shu belgilardan farqli ravishda yarim qalin bosilgan: skan bo‘yicha yarim qalin plyus och plyusdan yirikroq va ikki baravardan ko‘proq qalin (36×35 px va 215 px² o‘rniga 44×43 px va 486 px² bo‘yoq), minus ham shunday (118 px² o‘rniga 271 px²); iqtibosda bu yarim qalin belgilar bilan berilgan. Bu ma’noni o‘zgartirmaydi: $\mathscr{K}$ ni o‘z ichiga olgan $\mathscr{F}$ maydonda $K$ ning elementlarini qo‘shish halqadagi qo‘shish bilan ustma-ust tushadi. Bir satr yuqorida va keyinroq isbotda (<a href="#s89">№&nbsp;89</a>: $h(x + y)$) bo‘lgani kabi, och $\mathscr{F} = \langle F, +, -, \cdot, 1\rangle$ bo‘lishi kerak. Kitobda maydonlar yozuvlari orasidagi «i» («va») bog‘lovchisi kursiv emas, tik.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teorema"><em>U holda $\mathscr{F}$ maydonning $\mathscr{P}$ maydon ustiga $\mathscr{K}$ halqaning har bir elementini o‘ziga o‘tkazadigan izomorfizmi mavjud.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning xulosasi. Mayda detallarigacha:</p>
+        <ul>
+          <li>«$\mathscr{F}$ maydonning $\mathscr{P}$ maydon ustiga izomorfizmi» — amallarni saqlaydigan $h\colon F \to P$ biyeksiya: $h(x + y) = h(x) \oplus h(y)$ va hokazo (<a data-lesson="7.16"></a>);</li>
+          <li>«$\mathscr{K}$ halqaning har bir elementini o‘ziga o‘tkazadigan» — $a \in K$ bo‘lganda $h(a) = a$: izomorfizm halqada ayniy. Bu maydonlarning shunchaki izomorfligidan kuchliroq: bunday izomorfizm <em>yagona</em> ($h = \mathrm{id}$ bo‘lgandagi 3-mashq), shuning uchun nisbatlar maydoni «kanonik» aniqlangan.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathfrak{Z}$ uchun izomorfizm 2.1-teorema qurilishidagi $[3, 4]$ sinfni $0{,}75$ haqiqiy songa, butun $5$ ni esa $5$ ga o‘tkazadi. $\mathfrak{Z}[i]$ uchun: $[1 + 2i,\ 3 - i]$ sinfni — $\frac{1 + 2i}{3 - i} = \frac{1 + 7i}{10}$ kompleks songa.</li>
+          <li><strong>Hayotdan.</strong> Pitsaning ayni bir ulushi $\frac34$, $0{,}75$, $75\,\%$ yoki «uch chorak» deb yoziladi. Kasrlarning turli «amalga oshirilishlari» — turli nisbatlar maydonlari, teorema esa ular orasidagi o‘tish bir qiymatli va qo‘shish hamda ko‘paytirish bilan muvofiq ekanini kafolatlaydi.</li>
+          <li><strong>Dasturlashdan.</strong> Python dagi <code>fractions.Fraction</code> maxraji musbat qisqarmas juftni, <code>sympy.Rational</code> esa o‘z juftini saqlaydi; <code>Fraction(3, 4)</code> $\to$ <code>Rational(3, 4)</code> o‘tish — butun sonlarda ayniy izomorfizm. Shuning uchun kutubxonalar aniq kasrlarni ma’nosini yo‘qotmasdan almasha oladi.</li>
+        </ol>
+        <p>Shartni kuchsizlantirishga kontrmisol: «har bir element — nisbat» degan (β) shartisiz yagonalik yo‘q. $\mathscr{Q}$ va $\mathscr{R}$ maydonlarning ikkalasi ham $\mathfrak{Z}$ ni qism halqa sifatida o‘z ichiga oladi, lekin izomorf emas ($\mathscr{Q}$ sanoqli, $\mathscr{R}$ — yo‘q). Nisbatlar maydonini yagona qiladigan narsa ham (β) minimallik sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti"><span class="sp">Isbot.</span> Shartga ko‘ra, $\mathscr{F}$ — nisbatlar maydoni, demak, quyidagi shartlar bajariladi:<br>(α) $\mathscr{K}$ — $\mathscr{F}$ maydonning qism halqasi;<br>(β) $F$ dan olingan istalgan $x$ uchun $K$ da shunday $a$, $b$ elementlar mavjudki, $x = a \cdot b^{-1}$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>Isbot $\mathscr{F}$ uchun ta’rifni (<a href="#s2">№&nbsp;2</a>) o‘sha (α), (β) belgilari bilan yozib chiqishdan boshlanadi. $b^{-1}$ teskari elementlar bu yerda $\mathscr{F}$ maydonda hisoblanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">So‘ngra, shartga ko‘ra, $\mathscr{P}$ — $\mathscr{K}$ halqaning boshqa nisbatlar maydoni, demak, quyidagi shartlar bajariladi:<br>(γ) $\mathscr{K}$ — $\mathscr{P}$ maydonning qism halqasi;<br>(δ) $P$ dan olingan istalgan $y$ uchun $K$ da shunday $a_1$, $b_1$ elementlar mavjudki, $y = a_1 \odot b_1^{-1}$ bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{P}$ uchun o‘sha shartlar, (γ), (δ) belgilari bilan. Muhimi: (δ) dagi $b_1^{-1}$ teskari element — $\mathscr{P}$ maydonda, $\odot$ ko‘paytirishga nisbatan. Kulikovda $b^{-1}$ belgilash ikkala maydon uchun bir xil; qaysi maydon nazarda tutilgani yonidagi amal belgisidan ($\cdot$ yoki $\odot$) ko‘rinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">$h$ <em>munosabatni</em> quyidagicha aniqlaymiz: $$\text{(1)}\quad K \text{ dan olingan istalgan } a,\ b \text{ uchun } h(a \cdot b^{-1}) = a \odot b^{-1}.$$</summary>
+      <div class="sent-body">
+        <p>Izomorfizm g‘oyasi: «$\mathscr{F}$ da hisoblangan $a/b$ nisbat $\mathscr{P}$ da hisoblangan $a/b$ nisbatga o‘tadi». «Munosabat» so‘zi aniq tanlangan: $h$ ning funksiya ekani isbotlanmaguncha, bu faqat $\langle a \cdot b^{-1},\ a \odot b^{-1}\rangle$ juftlar to‘plami (<a data-lesson="7.8"></a>).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$K$ dan olingan istalgan $a$, $b$ uchun» — aslida «$K$ dan olingan istalgan $a$ va $K^*$ dan olingan istalgan $b$ uchun», ya’ni $b \neq 0$ bo‘lishi kerak: aks holda $b^{-1}$ mavjud emas. (1) da chapdagi $b^{-1}$ — $\mathscr{F}$ dagi teskari element, o‘ngdagisi — $\mathscr{P}$ dagi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">$h$ — $F$ ni $P$ ga akslantirish ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Birinchi vazifa: $h$ — $F$ dan $P$ ga funksiya (akslantirish), ya’ni har bir $x \in F$ ga $P$ ning roppa-rosa bitta elementi mos qo‘yilgan. «Kamida bitta»ni (β) beradi, «ko‘pi bilan bitta»ni isbotlash kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">(1) tenglik $x$ elementning $x = a \cdot b^{-1}$ ko‘rinishidagi muayyan ifodasiga bog‘liq bo‘lmagan yagona $h(x)$ qiymatni aniqlashini ko‘rsatish kerak.</summary>
+      <div class="sent-body">
+        <p>Bu to‘g‘ri aniqlanganlik masalasi: $x$ element ko‘p $x = a \cdot b^{-1}$ yozuvlarga ega (masalan, $\frac12 = \frac24$) va (1) ning o‘ng qismi yozuvga bog‘liq bo‘lib qolishi mumkin edi. Kasrlar ustidagi amallardagi (<a href="#s21">№&nbsp;21</a>) masalaning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">Haqiqatan ham, agar $x = c \cdot d^{-1}\,(c,\ d \in K)$ — $x$ elementning istalgan boshqa shunday ifodasi bo‘lsa, u holda $a \cdot b^{-1} = c \cdot d^{-1}$.</summary>
+      <div class="sent-body">
+        <p>$x$ ikkita yozuvga ega bo‘lsin; u holda, ravshanki, ular $F$ ning elementlari sifatida o‘zaro teng. Qavs ichidagi $(c,\ d \in K)$ yozuvi — $c$, $d$ ham halqadan ekaniga izoh (va yana $d \neq 0$).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $x = c \cdot d^{-1}$ dagi $=$ belgisi satrdan satrga ko‘chirishda takrorlangan; iqtibosda u bitta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">Demak, (α) ga ko‘ra $a \cdot d = b \cdot c$.</summary>
+      <div class="sent-body">
+        <p>$a \cdot b^{-1} = c \cdot d^{-1}$ ni $\mathscr{F}$ maydonda $bd$ ga ko‘paytiramiz: $ad = bc$. Bu $K$ ning $\mathscr{F}$ dagi ko‘paytirish bilan hisoblangan elementlari tengligi; (α) ga ko‘ra $\mathscr{F}$ dagi ko‘paytirish $K$ ning elementlarida $\mathscr{K}$ dagi ko‘paytirish bilan ustma-ust tushadi, shuning uchun $a \cdot d = b \cdot c$ — halqaning o‘zidagi tenglik. (α) ga havolaning roli shunda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">(γ) ga ko‘ra bundan $a \odot b^{-1} = c \odot b^{-1}$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Teskari yo‘l, lekin endi $\mathscr{P}$ da: (γ) ga ko‘ra $a \odot d = b \odot c$ (halqadagi o‘sha tenglik). Uni $b^{-1} \odot d^{-1}$ ga ($\mathscr{P}$ dagi teskari elementlar) ko‘paytirib, $a \odot b^{-1} = c \odot d^{-1}$ ni olamiz.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$a \odot b^{-1} = c \odot b^{-1}$ bosilgan; $a \odot b^{-1} = c \odot d^{-1}$ bo‘lishi kerak — keyingi formulada (<a href="#s84">№&nbsp;84</a>) shunday. Bosilgan tenglik $a = c$ ni bildirgan bo‘lar edi, bu esa, umuman aytganda, noto‘g‘ri: $\frac12 = \frac24$, lekin $1 \neq 2$.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «otsyuda» («bundan») so‘zida «t» harfi to‘liq bosilmagan (ruscha «g» harfiga o‘xshaydi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">Shuning uchun $$h(a \cdot b^{-1}) = a \odot b^{-1} = c \odot d^{-1} = h(c \cdot d^{-1}).$$</summary>
+      <div class="sent-body">
+        <p>To‘g‘ri aniqlanganlikni jamlaymiz: $h(x)$ qiymat $x$ ning istalgan yozuvi uchun bir xil. Misol: bir maydondagi $\frac12 = \frac24$ ikkinchisida $1 \odot 2^{-1} = 2 \odot 4^{-1}$ ga o‘tadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">Shunday qilib, $h$ akslantirish (funksiya) ekani aniqlandi.</summary>
+      <div class="sent-body">
+        <p><a href="#s79">№&nbsp;79</a>–<a href="#s84">84</a> ning yakuni: $h$ munosabat funksional — har bir $x$ ga roppa-rosa bitta qiymat mos qo‘yilgan (<a data-lesson="7.9"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">(1) ga va (β) shartga ko‘ra $\mathrm{Dom}\, h = F$.</summary>
+      <div class="sent-body">
+        <p>$\mathrm{Dom}\, h$ — aniqlanish sohasi (<a data-lesson="7.9"></a>). (β) ga ko‘ra har bir $x \in F$ element $a \cdot b^{-1}$ yozuvga, demak, (1) ga ko‘ra $h(x)$ qiymatga ega. Shunday qilib, $h$ butun $F$ da aniqlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">(1) ga va (δ) shartga ko‘ra $\mathrm{Im}\, h = P$.</summary>
+      <div class="sent-body">
+        <p>$\mathrm{Im}\, h$ — qiymatlar to‘plami. (δ) ga ko‘ra har bir $y \in P$ element $a_1 \odot b_1^{-1}$ ko‘rinishiga ega, bu esa $h(a_1 \cdot b_1^{-1})$. Demak, $h$ — syuryeksiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">Demak, $h$ — $F$ to‘plamning $P$ ustiga akslantirishidir.</summary>
+      <div class="sent-body">
+        <p>«Ustiga» (syuryeksiya, <a data-lesson="7.9"></a>): $\mathrm{Dom}\, h = F$ va $\mathrm{Im}\, h = P$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">Bevosita tekshirish ko‘rsatadiki, $h$ — $\mathscr{F}$ maydonning $\mathscr{P}$ maydon ustiga gomomorfizmi, ya’ni $F$ dan olingan istalgan $x$, $y$ uchun quyidagi shartlar bajariladi: $$h(x + y) = h(x) \oplus h(y),\ h(-x) = \ominus h(x),\ h(x \cdot y) h(x) \odot h(y),\ h(1_{\mathscr{F}}) = 1_{\mathscr{P}}.$$</summary>
+      <div class="sent-body">
+        <p>«Bevosita tekshirish» — qo‘shish uchun yozib chiqamiz. $x = a \cdot b^{-1}$, $y = c \cdot d^{-1}$ bo‘lsin. $\mathscr{F}$ maydonda: $x + y = (ad + bc) \cdot (bd)^{-1}$ (istalgan maydonda o‘rinli bo‘lgan umumiy maxrajga keltirish). (1) ga ko‘ra $h(x + y) = (ad + bc) \odot (bd)^{-1}$, o‘sha qoidaga ko‘ra $\mathscr{P}$ da bu $(a \odot b^{-1}) \oplus (c \odot d^{-1}) = h(x) \oplus h(y)$. Bu yerda muhimi: (α) va (γ) ga ko‘ra $ad + bc$ va $bd$ — $\mathscr{F}$ da hisoblansa ham, $\mathscr{P}$ da hisoblansa ham, $K$ ning ayni bir elementlari. Shunga o‘xshash, $-x = (-a) \cdot b^{-1}$, $xy = (ac)(bd)^{-1}$, $1 = 1 \cdot 1^{-1}$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Uchinchi shartda tenglik belgisi tushib qolgan: $h(x \cdot y) h(x) \odot h(y)$ bosilgan, $h(x \cdot y) = h(x) \odot h(y)$ bo‘lishi kerak.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula ikki satrga bo‘lingan (belgi takrorlanmagan); iqtibosda — bitta satrda. $1_{\mathscr{F}}$ va $1_{\mathscr{P}}$ — maydonlarning birliklari; (α) va (γ) ga ko‘ra ikkalasi ham $\mathscr{K}$ halqaning $1$ birligiga teng.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">$h$ akslantirish inyektiv.</summary>
+      <div class="sent-body">
+        <p>Izomorfizmning oxirgi xossasi — inyektivlik (<a data-lesson="7.9"></a>): turli elementlar turli elementlarga o‘tadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">Haqiqatan ham, agar $F$ dan olingan qandaydir $a \cdot b^{-1}$ va $c \cdot d^{-1}$ elementlar uchun quyidagi o‘rinli bo‘lsa: $$\text{(2)}\quad h(a \cdot b^{-1}) = h(c \cdot d^{-1}),$$ u holda (1) ga ko‘ra $\mathscr{P}$ maydonda $a \odot b^{-1} = c \odot d^{-1}$ tenglik bajariladi.</summary>
+      <div class="sent-body">
+        <p>Inyektivlik «teskari yo‘nalishda» isbotlanadi: obrazlarning tengligi (2) dan — proobrazlarning tengligi (3). (1) ga ko‘ra obrazlar — $a \odot b^{-1}$ va $c \odot d^{-1}$. (1)–(3) raqamlash bu yerda o‘ziniki, 2.2-teorema isboti ichida.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$a \odot b^{-1} = c \odot d^{-1}$ tenglikdagi $=$ belgisi kitobda satrdan satrga ko‘chirishda takrorlangan; iqtibosda u bitta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="444" data-role="2.2-teoremaning isboti">(δ) ga ko‘ra bundan $a \cdot d = b \cdot c$ tenglik kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{P}$ maydonda $b \odot d$ ga ko‘paytirsak: $a \odot d = b \odot c$, bu esa (γ) ga ko‘ra — halqadagi $a \cdot d = b \cdot c$ tenglik.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Havola (γ) ga — «$\mathscr{K}$ — $\mathscr{P}$ maydonning qism halqasi»ga — bo‘lishi kerak, <a href="#s83">№&nbsp;83</a> dagi ko‘zgusimon qadamdagi kabi. (δ) shart ($P$ ning har bir elementi — nisbat) bu yerda ishlatilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="2.2-teoremaning isboti">(α) ga ko‘ra oxirgi tenglikdan quyidagi kelib chiqadi: $$\text{(3)}\quad a \cdot b^{-1} = c \cdot d^{-1}.$$</summary>
+      <div class="sent-body">
+        <p>Teskari yo‘nalishdagi <a href="#s82">№&nbsp;82</a> qadam: $ad = bc$ tenglik $\mathscr{K}$ da bajariladi, demak, (α) ga ko‘ra $\mathscr{F}$ da ham; uni $\mathscr{F}$ da $b^{-1}d^{-1}$ ga ko‘paytirib, (3) ni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="2.2-teoremaning isboti">Shunday qilib, $F$ to‘plamning istalgan $a \cdot b^{-1}$ va $c \cdot d^{-1}$ elementlari uchun (2) dan (3) kelib chiqishi aniqlandi.</summary>
+      <div class="sent-body">
+        <p>Yakun: $h(x) = h(x')$ dan $x = x'$ kelib chiqadi — inyektivlik ta’rifi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="2.2-teoremaning isboti">Demak, $h$ — inyektiv akslantirish.</summary>
+      <div class="sent-body">
+        <p><a href="#s94">№&nbsp;94</a> dan xulosa. <a href="#s88">№&nbsp;88</a> bilan birga $h$ — $F \to P$ biyeksiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="2.2-teoremaning isboti">Bundan tashqari, $h$ — gomomorfizm.</summary>
+      <div class="sent-body">
+        <p><a href="#s89">№&nbsp;89</a> ga havola.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="2.2-teoremaning isboti">Demak, $h$ — $\mathscr{F}$ maydonning $\mathscr{P}$ maydon ustiga izomorfizmidir.</summary>
+      <div class="sent-body">
+        <p>Maydonning maydon ustiga inyektiv gomomorfizmi — izomorfizm (halqalar uchun ta’rif, <a data-lesson="7.16"></a>; maydon — halqaning xususiy holi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="2.2-teoremaning isboti">Nihoyat, (1) ga ko‘ra $K$ dan olingan istalgan $a$ uchun $h(a) = a$, ya’ni $h$ akslantirish $\mathscr{K}$ halqaning har bir elementini o‘ziga o‘tkazadi. □.</summary>
+      <div class="sent-body">
+        <p>Teoremaning oxirgi tasdig‘i: $b = 1$ bo‘lganda (1) formula $h(a \cdot 1^{-1}) = a \odot 1^{-1}$ ni, ya’ni $h(a) = a$ ni beradi — halqa elementlari joyida qoladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Isbot oxiri belgisi □ dan keyin nuqta turibdi — kitobda shunday.</p>
+        </div>
+        <p>Shunday qilib, nisbatlar maydoni halqada ayniy bo‘lgan izomorfizm aniqligida yagona. Xususan, 2.1-teoremada qurilgan $\mathscr{F}$ maydon — «aynan o‘sha» nisbatlar maydoni, va <a href="#s1">№&nbsp;1</a> dagi masala to‘la hal bo‘ldi: butunlik sohasi maydonga joylanadi va bunday minimal maydon mohiyatan yagona.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="1-mashq"><strong>1.</strong> $\mathscr{K}$ — $\mathscr{F}$ maydonning qism halqasi va $K$ — uning asosiy to‘plami bo‘lsin. $\mathscr{P}$ — $\mathscr{F}$ maydonning $K$ to‘plam yasagan qism maydoni bo‘lsin, demak, $\mathscr{P}$ — $\mathscr{F}$ maydonning $K$ to‘plamni o‘z ichiga olgan barcha qism maydonlari kesishmasi. $\mathscr{P}$ — $\mathscr{K}$ halqaning nisbatlar maydoni ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $Q = \{a \cdot b^{-1} \mid a \in K,\ b \in K \setminus \{0\}\}$ bo‘lsin (hisoblashlar $\mathscr{F}$ da). $P = Q$ ekanini ko‘rsatamiz.</p>
+        <ol>
+          <li><strong>$Q$ — $\mathscr{F}$ maydonning $K$ ni o‘z ichiga olgan qism maydonining asosiy to‘plami.</strong> $a = a \cdot 1^{-1}$, shuning uchun $K \subset Q$, xususan, $0, 1 \in Q$. Yopiqlik: $ab^{-1} + cd^{-1} = (ad + bc)(bd)^{-1}$, $-(ab^{-1}) = (-a)b^{-1}$, $ab^{-1} \cdot cd^{-1} = (ac)(bd)^{-1}$ va $bd \neq 0$ (maydonda nolning bo‘luvchilari yo‘q); agar $ab^{-1} \neq 0$ bo‘lsa, u holda $a \neq 0$ va $(ab^{-1})^{-1} = ba^{-1} \in Q$.</li>
+          <li><strong>$Q \subset P$.</strong> $\mathscr{P}$ — $K$ ni o‘z ichiga olgan qism maydon; $K$ dan olingan har bir $b \neq 0$ bilan birga unda $b^{-1}$ ham, $ab^{-1}$ ko‘paytmalar ham yotadi.</li>
+          <li><strong>$P \subset Q$.</strong> $P$ — $K$ ni o‘z ichiga olgan barcha qism maydonlarning kesishmasi, ulardan biri esa — $Q$ (1-qadam).</li>
+        </ol>
+        <p>Demak, $P = Q$. Endi ta’rifni (<a href="#s2">№&nbsp;2</a>) tekshiramiz: (α) $K \subset P$ va $\mathscr{K}$ ning amallari — $\mathscr{F}$ amallarining, demak, $\mathscr{P}$ amallarining ham cheklanmalari; (β) $P = Q$ ning har bir elementi $ab^{-1}$ ko‘rinishiga ega. Yo‘l-yo‘lakay: $\mathscr{K}$ maydonning qism halqasi sifatida butunlik sohasidir (<a href="#s1">№&nbsp;1</a>), shuning uchun nisbatlar maydoni tushunchasini unga qo‘llash mumkin. □</p>
+        <p>Misol: $\mathscr{F} = \mathscr{R}$, $\mathscr{K} = \mathfrak{Z}$ — yasalgan qism maydon $\mathscr{Q}$; $\mathscr{K} = \mathfrak{Z}[\sqrt{2}]$ — yasalgan qism maydon $\mathscr{Q}(\sqrt{2})$. Xulosa: agar halqa allaqachon biror maydonda yotsa, nisbatlar maydoni — halqani o‘z ichiga olgan eng kichik maydon.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="2-mashq"><strong>2.</strong> $\mathbf{Z}[i] = \{m + ni \mid m,\ n \in \mathbf{Z}\}$ va $\mathfrak{Z}[i]$ — kompleks sonlar maydonining asosiy to‘plami $\mathbf{Z}[i]$ bo‘lgan qism halqasi bo‘lsin. $\mathscr{Q}(i) = \{a + bi \mid a,\ b \in \mathbf{Q}\}$ va $\mathscr{Q}(i)$ — kompleks sonlar maydonining asosiy to‘plami $\mathbf{Q}(i)$ bo‘lgan qism maydoni bo‘lsin. $\mathscr{Q}(i)$ — $\mathfrak{Z}[i]$ halqaning nisbatlar maydoni ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\mathbf{Z}[i]$ — Gauss butun sonlari, $\mathbf{Q}(i)$ — koordinatalari ratsional kompleks sonlar.</p>
+        <ol>
+          <li><strong>$\mathscr{Q}(i)$ — $\mathscr{C}$ maydonning qism maydoni.</strong> Ratsional $a, b$ li $a + bi$ sonlarning yig‘indisi, ayirmasi va ko‘paytmasi yana shunday: $(a + bi)(c + di) = (ac - bd) + (ad + bc)i$; $1 \in \mathbf{Q}(i)$. Teskari element: agar $a + bi \neq 0$ bo‘lsa, u holda $a^2 + b^2 \neq 0$ va $(a + bi)^{-1} = \frac{a}{a^2 + b^2} - \frac{b}{a^2 + b^2}\,i \in \mathbf{Q}(i)$.</li>
+          <li><strong>(α)</strong> $\mathbf{Z}[i] \subset \mathbf{Q}(i)$, amallar o‘sha — kompleks sonlar ustidagi amallar; demak, $\mathfrak{Z}[i]$ — $\mathscr{Q}(i)$ maydonning qism halqasi.</li>
+          <li><strong>(β)</strong> $a = \frac{p}{n}$, $b = \frac{q}{n}$ — $n \in \mathbf{N}$ umumiy maxrajli yozuv bo‘lsin, $p, q \in \mathbf{Z}$. U holda $a + bi = (p + qi) \cdot n^{-1}$, bunda $p + qi \in \mathbf{Z}[i]$ va $n = n + 0i \in \mathbf{Z}[i]$, $n \neq 0$. □</li>
+        </ol>
+        <p>Misol: $\frac34 + \frac56 i = (9 + 10i) \cdot 12^{-1}$; va aksincha, Gauss butun sonlarining nisbati — $\mathbf{Q}(i)$ ning elementi: $\frac{1 + 2i}{3 - i} = \frac{(1 + 2i)(3 + i)}{10} = \frac{1}{10} + \frac{7}{10}i$ (hisoblab tekshirilgan). Boshqa yo‘l — 1-mashq: $\mathscr{Q}(i)$ — $\mathscr{C}$ maydonning $\mathbf{Z}[i]$ yasagan qism maydoni ($i$ ni o‘z ichiga olgan istalgan qism maydon $\mathbf{Q}$ ni, demak, $\mathbf{Q}(i)$ ni ham o‘z ichiga oladi).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\mathscr{Q}(i) = \{a + bi \mid a,\ b \in \mathbf{Q}\}$ … bo‘lsin» tengligining chap tomonida qo‘lyozma $\mathscr{Q}$ — maydon (algebra) belgisi — bosilgan. Ma’nosi va jumlaning davomiga («asosiy to‘plami $\mathbf{Q}(i)$ bo‘lgan») ko‘ra bu yerda to‘plam aniqlanadi, va yarim qalin $\mathbf{Q}(i) = \{a + bi \mid a,\ b \in \mathbf{Q}\}$ bo‘lishi kerak — mashq boshidagi $\mathbf{Z}[i] = \{m + ni \mid \ldots\}$ kabi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="3-mashq"><strong>3.</strong> $\mathscr{P}$ va $\mathscr{P}'$ — mos ravishda $\mathscr{K}$ va $\mathscr{K}'$ butunlik sohalari uchun nisbatlar maydonlari va $h$ — $\mathscr{K}$ ning $\mathscr{K}'$ ustiga izomorfizmi bo‘lsin. $\mathscr{P}$ maydonning $\mathscr{P}'$ ustiga $h$ izomorfizmni davom ettiruvchi yagona izomorfizmi mavjudligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\mathscr{P}'$ ning amallarini o‘sha belgilar bilan belgilaymiz; $\mathscr{K}'$ — $\mathscr{P}'$ ning qism halqasi. $a, b \in K$, $b \neq 0$ uchun $H(a b^{-1}) = h(a)\, h(b)^{-1}$ deb aniqlaymiz.</p>
+        <ol>
+          <li><strong>To‘g‘ri aniqlanganlik.</strong> $h(b) \neq 0$: izomorfizm inyektiv va $h(0) = 0$. Agar $ab^{-1} = cd^{-1}$ bo‘lsa, $K$ da $ad = bc$, demak, $h(a)h(d) = h(b)h(c)$ va $h(a)h(b)^{-1} = h(c)h(d)^{-1}$ — <a href="#s82">№&nbsp;82</a>–<a href="#s84">84</a> dagi kabi. $P$ ning har bir elementi $ab^{-1}$ ko‘rinishiga ega ((β) shart), shuning uchun $H$ butun $P$ da aniqlangan.</li>
+          <li><strong>$h$ ni davom ettiradi:</strong> $H(a) = H(a \cdot 1^{-1}) = h(a)\, h(1)^{-1} = h(a)$, chunki $h(1) = 1$.</li>
+          <li><strong>Gomomorfizm</strong> — <a href="#s89">№&nbsp;89</a> dagi kabi: $H(ab^{-1} + cd^{-1}) = H((ad + bc)(bd)^{-1}) = h(ad + bc)\,h(bd)^{-1} = (h(a)h(d) + h(b)h(c))(h(b)h(d))^{-1} = H(ab^{-1}) + H(cd^{-1})$; $-$, $\cdot$ va $1$ uchun ham shunday.</li>
+          <li><strong>Biyeksiya.</strong> Ustiga: $y \in P'$ element $a', b' \in K'$ bo‘lgan $a'b'^{-1}$ ga teng, $a' = h(a)$, $b' = h(b)$, $b \neq 0$ bo‘lgani uchun esa $y = H(ab^{-1})$. Inyektivlik: $H(ab^{-1}) = H(cd^{-1})$ $\Rightarrow$ $h(ad) = h(bc)$ $\Rightarrow$ $ad = bc$ $\Rightarrow$ $ab^{-1} = cd^{-1}$.</li>
+          <li><strong>Yagonalik.</strong> $h$ ni davom ettiruvchi istalgan $G$ izomorfizm ko‘paytirishni va teskari elementlarni saqlaydi: $G(ab^{-1}) = G(a)\,G(b)^{-1} = h(a)\,h(b)^{-1} = H(ab^{-1})$. □</li>
+        </ol>
+        <p>Xususiy hol $\mathscr{K}' = \mathscr{K}$, $h = \mathrm{id}$ — izomorfizmning yagonaligi bilan birga 2.2-teorema. Misol: $\mathfrak{Z}[i]$ halqaning $m + ni \mapsto m - ni$ qo‘shmasiga o‘tish avtomorfizmi $\mathscr{Q}(i)$ maydonning yagona avtomorfizmigacha — $a + bi \mapsto a - bi$ qo‘shmasiga o‘tishgacha — davom ettiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="445" data-role="4-mashq"><strong>4.</strong> $\mathscr{P}$ — $\mathscr{K}$ butunlik sohasining nisbatlar maydoni va $\varphi$ — $\mathscr{K}$ ning $\mathscr{F}$ maydonga monomorfizmi bo‘lsin. $\varphi$ ni $\mathscr{P}$ maydonning $\mathscr{F}$ maydonga monomorfizmigacha davom ettirish mumkinligini, shu bilan birga bu faqat yagona usulda bajarilishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\Phi(ab^{-1}) = \varphi(a)\, \varphi(b)^{-1}$ deb aniqlaymiz (chapda — $\mathscr{P}$ dagi nisbat, o‘ngda — $\mathscr{F}$ dagi), $a, b \in K$, $b \neq 0$.</p>
+        <ol>
+          <li><strong>To‘g‘ri aniqlanganlik:</strong> $\varphi(b) \neq 0$, chunki monomorfizm inyektiv va $\varphi(0) = 0$; agar $ab^{-1} = cd^{-1}$ bo‘lsa, u holda $ad = bc$, $\varphi(a)\varphi(d) = \varphi(b)\varphi(c)$ va $\varphi(a)\varphi(b)^{-1} = \varphi(c)\varphi(d)^{-1}$.</li>
+          <li><strong>Davom ettirish:</strong> $\Phi(a) = \varphi(a)\varphi(1)^{-1} = \varphi(a)$, chunki halqalar gomomorfizmi $1$ ni $1$ ga o‘tkazadi.</li>
+          <li><strong>Gomomorfizm</strong> — $h$ o‘rnida $\varphi$ bilan 3-mashqning (3-qadam) hisob-kitoblari.</li>
+          <li><strong>Inyektivlik:</strong> $\Phi(ab^{-1}) = \Phi(cd^{-1})$ $\Rightarrow$ $\varphi(ad) = \varphi(bc)$ $\Rightarrow$ $ad = bc$ $\Rightarrow$ $ab^{-1} = cd^{-1}$. (Qisqaroq ham mumkin: maydon gomomorfizmining yadrosi — ideal, maydonning ideallari esa faqat $\{0\}$ va butun maydon, <a data-lesson="7.64"></a>; $1 \mapsto 1 \neq 0$.)</li>
+          <li><strong>Yagonalik:</strong> $\varphi$ ni davom ettiruvchi istalgan $\Psi$ monomorfizm $\Psi(ab^{-1}) = \Psi(a)\Psi(b)^{-1} = \varphi(a)\varphi(b)^{-1}$ ni beradi. □</li>
+        </ol>
+        <p>Misol: $\mathscr{K}$ — ratsional koeffitsiyentli ko‘phadlar halqasi, $\mathscr{F} = \mathscr{R}$, $\varphi(p) = p(\pi)$. Bu monomorfizm: $\pi$ transsendent, ya’ni ratsional koeffitsiyentli noldan farqli ko‘phadning ildizi emas. U holda $\Phi\bigl(\frac{p}{q}\bigr) = \frac{p(\pi)}{q(\pi)}$ — ratsional funksiyaga $\pi$ ni qo‘yish, va maxraj nolga aylanmaydi. Haqiqiy koeffitsiyentli ko‘phadlar uchun bunday emas: $\varphi(x - \pi) = 0$.</p>
+        <p>«Monomorfizm» sharti kerak: $\mathfrak{Z} \to \mathbf{Z}_5$ gomomorfizm (qoldiq olish) monomorfizm emas va uni $\mathscr{Q}$ ga davom ettirib bo‘lmaydi — $\frac15$ kasrni $1 \cdot 0^{-1}$ ga jo‘natishga to‘g‘ri kelar edi. Mashqdan xulosa: nisbatlar maydoni — halqa joylanadigan <em>eng kichik</em> maydon: halqani maydonga istalgan joylash yagona usulda nisbatlar maydoni orqali o‘tadi.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Kasr — bu $\langle a, b\rangle$ juft">
+    <p>Kasr — juftlarning $[a, b]$ sinfi: $\langle 1, 2\rangle$ va $\langle 2, 4\rangle$ juftlar turlicha, lekin bitta kasrni ifodalaydi (<a href="#s15">№&nbsp;15</a>). Shuning uchun kasrlar ustidagi har bir amalning vakillarga bog‘liq emasligini tekshirishga to‘g‘ri keladi (<a href="#s21">№&nbsp;21</a>–<a href="#s29">29</a>).</p>
+  </div>
+  <div class="env warn" data-label="Suratlarni va maxrajlarni qo‘shish">
+    <p>$\langle a + c, b + d\rangle$ taqqoslama munosabati bilan muvofiq emas: $\langle 1, 2\rangle \equiv \langle 2, 4\rangle$, lekin $\langle 2, 5\rangle \not\equiv \langle 3, 7\rangle$ (<a href="#s17">№&nbsp;17</a>). To‘g‘risi — $\langle ad + bc, bd\rangle$.</p>
+  </div>
+  <div class="env warn" data-label="Istalgan kommutativ halqaning nisbatlar maydoni bor">
+    <p>Faqat butunlik sohasiniki bor. $\mathbf{Z}_6$ da $ad = bc$ munosabat tranzitiv emas ($\langle 0, 1\rangle \equiv \langle 0, 2\rangle \equiv \langle 3, 1\rangle$, lekin $\langle 0, 1\rangle \not\equiv \langle 3, 1\rangle$, <a href="#s12">№&nbsp;12</a>), maxrajlar esa nolga aylanishi mumkin: $2 \cdot 3 = 0$ (<a href="#s18">№&nbsp;18</a>).</p>
+  </div>
+  <div class="env warn" data-label="Halqani o‘z ichiga olgan istalgan maydon — uning nisbatlar maydoni">
+    <p>Yana (β) shart ham kerak: har bir element — nisbat. $\mathscr{R} \supset \mathfrak{Z}$, lekin $\sqrt{2}$ butun sonlar nisbati emas va $\mathscr{R}$ — $\mathfrak{Z}$ halqaning nisbatlar maydoni emas (<a href="#s2">№&nbsp;2</a>).</p>
+  </div>
+  <div class="env warn" data-label="$\mathscr{F}_1$ maydon $\mathscr{K}$ ni allaqachon o‘z ichiga oladi">
+    <p>U faqat $\mathscr{K}_1 = \{[a, 1]\}$ izomorf nusxani o‘z ichiga oladi; $K \subset F$ ni hosil qilish uchun Kulikov nusxani halqaning o‘zi bilan almashtiradi (<a href="#s54">№&nbsp;54</a>–<a href="#s58">58</a>).</p>
+  </div>
+  <div class="env warn" data-label="Bitta halqaning nisbatlar maydonlari shunchaki izomorf">
+    <p>2.2-teorema ko‘proq narsa beradi: halqada ayniy bo‘lgan izomorfizm, va u yagona (3-mashq). (β) shartisiz izomorflikning o‘zi ham bo‘lmas edi: $\mathscr{Q}$ va $\mathscr{R}$ ning ikkalasi ham $\mathfrak{Z}$ ni o‘z ichiga oladi, lekin izomorf emas (<a href="#s75">№&nbsp;75</a>).</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: $\mathscr{F}$ maydon yozuvidagi yarim qalin $\boldsymbol{+}$, $\boldsymbol{-}$ belgilari (<a href="#s74">№&nbsp;74</a>); $c \odot d^{-1}$ o‘rniga $c \odot b^{-1}$ (<a href="#s83">№&nbsp;83</a>); $h(x \cdot y) = h(x) \odot h(y)$ da $=$ belgisi tushib qolgan (<a href="#s89">№&nbsp;89</a>); (γ) o‘rniga (δ) ga havola (<a href="#s92">№&nbsp;92</a>); to‘plamni aniqlashda $\mathbf{Q}(i)$ o‘rniga $\mathscr{Q}(i)$ (<a href="#s100">№&nbsp;100</a>). Noaniqliklar: «$\mathscr{K}$ halqada» o‘rniga «$\mathscr{F}$ maydonda» (<a href="#s41">№&nbsp;41</a>); $K$ to‘plam $F_1 \setminus K_1$ bilan kesishmasligi shart qilib aytilmagan (<a href="#s56">№&nbsp;56</a>); 2.2-teoremaning (1) formulasida $b \neq 0$ kerak (<a href="#s78">№&nbsp;78</a>); 3-bobning 1.9-teoremasi — binar amallar haqida, unar $-$ uchun uning o‘xshashi kerak (<a href="#s29">№&nbsp;29</a>). Bosma nuqsonlari: «takiye» (<a href="#s2">№&nbsp;2</a>), $K \times K^*$ dagi $K$ harfi (<a href="#s19">№&nbsp;19</a>), «(3)» dagi raqam (<a href="#s23">№&nbsp;23</a>), «ochered» (<a href="#s24">№&nbsp;24</a>), $(-a)b'$ dagi ortiqcha nuqta (<a href="#s26">№&nbsp;26</a>), «kongruensiyey» (<a href="#s28">№&nbsp;28</a>), (9) dagi qavs (<a href="#s47">№&nbsp;47</a>), «otsyuda» (<a href="#s83">№&nbsp;83</a>).</p>
+    <p>Qo‘shnilaridan quyuqroq bosilgan ayrim harflar (masalan, <a href="#s70">№&nbsp;70</a> dagi $a$ va ruscha «s», <a href="#s37">№&nbsp;37</a> dagi $e$, <a href="#s84">№&nbsp;84</a>, <a href="#s91">№&nbsp;91</a> dagi $c$ va $d$) — yarim qalin emas, och literalar: o‘lchami va shakliga ko‘ra ular och shrift bilan bir xil (kitobning yarim qalin kursiv harflari sezilarli darajada kengroq), chiziqning yo‘g‘onlashishi esa matnning quyuqroq bosilgan oddiy harflaridagidan ortiq emas.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\mathscr{K}$ butunlik sohasining <strong>nisbatlar maydoni</strong> — shunday $\mathscr{F}$ maydonki, uning uchun (α) $\mathscr{K}$ — $\mathscr{F}$ ning qism halqasi va (β) har bir $x \in F$ element $a \cdot b^{-1}$ ga teng, $a, b \in K$. Misol: $\mathfrak{Z}$ uchun $\mathscr{Q}$, $\mathfrak{Z}[i]$ uchun $\mathscr{Q}(i)$.</li>
+      <li><strong>2.1-teorema (mavjudlik).</strong> $\langle a, b\rangle$, $b \neq 0$ juftlar; $\langle a, b\rangle \equiv \langle c, d\rangle \iff ad = bc$ taqqoslama — ekvivalentlik (tranzitivlik nolning bo‘luvchilari yo‘qligini talab qiladi); $\langle ad + bc, bd\rangle$, $\langle -a, b\rangle$, $\langle ac, bd\rangle$ amallar; taqqoslama — kongruensiya, shuning uchun $[a, b]$ sinflar $[a, b]^{-1} = [b, a]$ bo‘lgan $\mathscr{F}_1$ maydonni hosil qiladi.</li>
+      <li>$a \mapsto [a, 1]$ — $\mathscr{K}$ ning $\mathscr{K}_1$ qism halqa ustiga izomorfizmi; $[a, 1]$ ni $a$ ga almashtirib va amallarni biyeksiya bo‘yicha ko‘chirib, $[a, b] = a \cdot b^{-1}$ bo‘lgan $\mathscr{F} \supset \mathscr{K}$ maydonni olamiz.</li>
+      <li><strong>2.2-teorema (yagonalik).</strong> Ikkita $\mathscr{F}$, $\mathscr{P}$ nisbatlar maydoni uchun $h(a \cdot b^{-1}) = a \odot b^{-1}$ formula $K$ da ayniy bo‘lgan izomorfizmni to‘g‘ri aniqlaydi; u yagona.</li>
+      <li><strong>Mashqlar:</strong> halqa yasagan qism maydon — uning nisbatlar maydoni; halqalar izomorfizmi va halqaning maydonga monomorfizmi nisbatlar maydoniga yagona usulda davom ettiriladi: $ab^{-1} \mapsto \varphi(a)\varphi(b)^{-1}$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\mathfrak{Z}$ halqaning qaysi juftlari $\\langle 2, 3\\rangle$ bilan taqqoslanadi?", "options": ["$\\langle 3, 2\\rangle$", "$\\langle -4, -6\\rangle$", "$\\langle 3, 4\\rangle$", "$\\langle 2, 0\\rangle$"], "answer": 1, "explain": "$2 \\cdot (-6) = 3 \\cdot (-4) = -12$. $\\langle 3, 4\\rangle$ juft uchun: $2 \\cdot 4 \\neq 3 \\cdot 3$; $\\langle 2, 0\\rangle$ esa $K \\times K^*$ da umuman yotmaydi."},
+      {"q": "(6) formulaga ko‘ra $[1, 2] + [1, 3]$ yig‘indi nimaga teng?", "options": ["$[2, 5]$", "$[5, 6]$", "$[1, 6]$", "$[2, 6]$"], "answer": 1, "explain": "$[1 \\cdot 3 + 2 \\cdot 1, 2 \\cdot 3] = [5, 6]$ — maktabdagi $\\frac12 + \\frac13 = \\frac56$."},
+      {"q": "2.1-teorema isbotining qayerida nolning bo‘luvchilari yo‘qligidan foydalaniladi?", "options": ["Faqat refleksivlikda", "Tranzitivlikda va $bd \\neq 0$ ekanida", "Qo‘shishning kommutativligida", "Hech qayerda, kommutativlik yetarli"], "answer": 1, "explain": "$d \\cdot af = d \\cdot be$ ni $d \\neq 0$ ga qisqartirish (tranzitivlik) va $K \\times K^*$ ning yopiqligi: $b, d \\neq 0$ dan $bd \\neq 0$ kelib chiqadi."},
+      {"q": "Nega $\\langle a + c, b + d\\rangle$ amal sinflarda amalni aniqlamaydi?", "options": ["U nokommutativ", "U taqqoslama munosabati bilan muvofiq emas", "Faqat unda maxraj nol bo‘lib qolishi mumkin", "U assotsiativ emas"], "answer": 1, "explain": "$\\langle 1, 2\\rangle \\equiv \\langle 2, 4\\rangle$, lekin $\\langle 1, 3\\rangle$ bilan $\\langle 2, 5\\rangle$ va $\\langle 3, 7\\rangle$ hosil bo‘ladi, ular esa taqqoslanmaydi: $14 \\neq 15$."},
+      {"q": "$\\mathscr{F}_1$ da $[a, b] \\neq \\bar{0}$ ning teskarisi qaysi element?", "options": ["$[-a, b]$", "$[b, a]$", "$[1, ab]$", "$[a, b]$"], "answer": 1, "explain": "$a \\neq 0$, shuning uchun $\\langle b, a\\rangle \\in K \\times K^*$ va $[a, b] \\cdot [b, a] = [ab, ba] = \\bar{1}$."},
+      {"q": "$\\mathscr{R}$ maydon $\\mathfrak{Z}$ halqaning nisbatlar maydoni bo‘ladimi?", "options": ["Ha, u $\\mathfrak{Z}$ ni o‘z ichiga oladi", "Yo‘q: har bir element ham butun sonlar nisbati emas", "Ha, 2.2-teoremaga ko‘ra", "Yo‘q: $\\mathfrak{Z}$ butunlik sohasi emas"], "answer": 1, "explain": "(α) shart bajarilgan, lekin (β) — yo‘q: butun $p, q$ larda $\\sqrt{2} \\neq p \\cdot q^{-1}$."},
+      {"q": "$\\mathbf{Z}_6$ halqaning nisbatlar maydoni mavjudmi?", "options": ["Ha, bu $\\mathbf{Z}_6$", "Ha, bu $\\mathbf{Q}$", "Yo‘q: $\\mathbf{Z}_6$ da nolning bo‘luvchilari bor", "Yo‘q: $\\mathbf{Z}_6$ chekli"], "answer": 2, "explain": "$2 \\cdot 3 = 0$, maydonda esa noldan farqli elementlarning ko‘paytmasi noldan farqli, shuning uchun $\\mathbf{Z}_6$ hech qanday maydonga joylanmaydi. Cheklilikning bunga aloqasi yo‘q: $\\mathbf{Z}_5$ ning o‘zi maydon va o‘zining nisbatlar maydoni."},
+      {"q": "2.2-teorema nimani tasdiqlaydi?", "options": ["Nisbatlar maydoni mavjud", "Halqaning istalgan ikki nisbatlar maydoni halqa elementlarini joyida qoldiradigan izomorfizm bilan izomorf", "Nisbatlar maydoni halqa bilan ustma-ust tushadi", "Istalgan maydon — o‘z qism halqasining nisbatlar maydoni"], "answer": 1, "explain": "$h(a \\cdot b^{-1}) = a \\odot b^{-1}$ izomorfizm; $b = 1$ bo‘lganda $h(a) = a$ ni olamiz."},
+      {"q": "Gauss butun sonlarining $\\mathfrak{Z}[i]$ halqasi nisbatlar maydoni qaysi maydon?", "options": ["$\\mathscr{C}$", "$\\mathscr{Q}$", "$\\mathscr{Q}(i)$", "$\\mathscr{R}$"], "answer": 2, "explain": "2-mashq: $\\frac{p}{n} + \\frac{q}{n} i = (p + qi) \\cdot n^{-1}$; $\\mathscr{C}$ haddan tashqari katta — $\\sqrt{2}$ Gauss butun sonlari nisbati emas."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

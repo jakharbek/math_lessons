@@ -48,19 +48,19 @@
     uz: {
       fig: (n) => n + '-rasm',
       t1: 'Umumiy bo‘luvchilar — EKUB bo‘luvchilari, umumiy karralilar — EKUK karralilari',
-      t2: 'Butun gauss sonlari halqasi $\\mathbf{Z}[i]$ da Yevklid algoritmi',
+      t2: 'Butun Gauss sonlari halqasi $\\mathbf{Z}[i]$ da Yevklid algoritmi',
       aria1: 'N sonining bo‘luvchilari diagrammasi: nuqtalar — bo‘luvchilar, kesmalar — tub songa ko‘paytirish',
-      aria2: 'Butun gauss sonlari panjarasi, bo‘linuvchi, bo‘luvchi, uning karralilari va qoldiq',
-      N: '$N$ son', a: '$a$ element', b: '$b$ element', pair: '$a$, $b$ juftlik',
+      aria2: 'Butun Gauss sonlari panjarasi, bo‘linuvchi, bo‘luvchi, uning karralilari va qoldiq',
+      N: '$N$ soni', a: '$a$ element', b: '$b$ element', pair: '$a$, $b$ juftlik',
       step: 'Qadam', reset: 'Qaytadan',
-      gcd: 'EKUB', lcm: 'EKUK', cd: 'umumiy bo‘luvchilar', prod: 'EKUB · EKUK = ab',
+      gcd: 'EKUB', lcm: 'EKUK', cd: 'umumiy bo‘luvchilar soni', prod: 'EKUB · EKUK = ab',
       k: 'qadam', q: '$q$ bo‘linma', r: '$r$ qoldiq', norms: '$N(r)$ / $N(y)$',
-      latNote: (a, b, g, l, cds, cms, N) => '$' + a + '$ va $' + b + '$ ning umumiy bo‘luvchilari: ' + cds + ' — aynan $\\text{EKUB} = ' + g + '$ ning bo‘luvchilari (4.1-taklif). '
-        + (l <= N ? '$' + N + '$ bo‘luvchilari orasidagi umumiy karralilar: ' + cms + ' — $\\text{EKUK} = ' + l + '$ ning karralilari (4.8-taklif). ' : '$\\text{EKUK} = ' + l + '$ soni $' + N + '$ ni bo‘lmaydi, shuning uchun diagrammada umumiy karralilar yo‘q. ')
-        + '4.14-taklifni tekshirish: $' + g + ' \\cdot ' + l + ' = ' + a + ' \\cdot ' + b + '$.',
+      latNote: (a, b, g, l, cds, cms, N) => '$' + a + '$ va $' + b + '$ ning umumiy bo‘luvchilari: ' + cds + ' — aynan $\\text{EKUB} = ' + g + '$ ning bo‘luvchilari (4.1-tasdiq). '
+        + (l <= N ? '$' + N + '$ bo‘luvchilari orasidagi umumiy karralilar: ' + cms + ' — $\\text{EKUK} = ' + l + '$ ning karralilari (4.8-tasdiq). ' : '$\\text{EKUK} = ' + l + '$ soni $' + N + '$ ni bo‘lmaydi, shuning uchun diagrammada umumiy karralilar yo‘q. ')
+        + '4.14-tasdiqni tekshirish: $' + g + ' \\cdot ' + l + ' = ' + a + ' \\cdot ' + b + '$.',
       gStart: (a, b) => 'Boshlanishi: $a = ' + a + '$ (ko‘k nuqta), $b = ' + b + '$ (to‘q sariq). «Qadam» tugmasini bosing: $a$ ni $b$ ga qoldiqli bo‘lamiz.',
       gStep: (x, y, q, r, nr, ny) => '$' + x + ' = (' + y + ')(' + q + ') + (' + r + ')$. $q$ bo‘linma — $x/y$ ga eng yaqin panjara nuqtasi; to‘q sariq chiziqlar — $y$ ning karralilari, ko‘k strelka — $yq$ dan $x$ gacha $r$ qoldiq: $N(r) = ' + nr + ' &lt; N(y) = ' + ny + '$.',
-      gDone: (g, assoc, la, lb, a, b) => 'Qoldiq $0$ bo‘ldi: oxirgi noldan farqli qoldiq $' + g + '$ — eng katta umumiy bo‘luvchi, unga assotsiirlanganlar bilan birga: ' + assoc + '. 4.4-teorema: $(' + la + ')(' + a + ') + (' + lb + ')(' + b + ') = ' + g + '$.',
+      gDone: (g, assoc, la, lb, a, b) => 'Qoldiq $0$ bo‘ldi: noldan farqli oxirgi qoldiq $' + g + '$ — eng katta umumiy bo‘luvchi, u bilan assotsiatsiyalanganlar bilan birga: ' + assoc + '. 4.4-teorema: $(' + la + ')(' + a + ') + (' + lb + ')(' + b + ') = ' + g + '$.',
     },
   });
 

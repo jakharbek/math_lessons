@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.40">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.40 Yevklid vektor fazolari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi yettinchi bobining 6-§ «Yevklid vektor fazolari» paragrafi jumlama-jumla: musbat aniqlangan skalyar ko‘paytirish, vektorning normasi, Koshi — Bunyakovskiy va uchburchak tengsizliklari, ortonormal bazis, proyeksiyalar sifatidagi koordinatalar, Yevklid fazolarining izomorfizmlari va barcha o‘n ikkita mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_40/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">5-§ da skalyar ko‘paytirish istalgan maydon ustida berilgan edi va o‘zini g‘alati tutishi mumkin edi: nolmas vektorning skalyar kvadrati nol yoki manfiy bo‘lib chiqishi mumkin edi. Bu paragraf haqiqiy sonlar maydonini oladi va <span class="term">musbat aniqlanganlikni</span> talab qiladi: har qanday nolmas $\boldsymbol{a}$ uchun $\boldsymbol{a}\cdot\boldsymbol{a} &gt; 0$. Shunday qilib <span class="term">Yevklid fazosi</span> (Euclidean space) hosil bo‘ladi — unda vektorning uzunligi (<span class="term">norma</span>, norm) bor, Koshi — Bunyakovskiy tengsizligi va uchburchak tengsizligi bajariladi, <span class="term">ortonormal bazis</span> (orthonormal basis) mavjud, vektorning bunday bazisdagi koordinatalari esa — shunchaki uning bazis vektorlari bilan skalyar ko‘paytmalari. Paragrafning yakuni: bir xil o‘lchamli barcha Yevklid fazolari «bir xil» — har biri standart $\mathscr{E}_n$ ga izomorf.</p>
+  <p>Yettinchi bobning oldingi paragraflariga tayanamiz: vektor fazo va uning asosiy to‘plami — <a data-lesson="7.35"></a>; qism fazolar, chiziqli qobiq, yig‘indi va to‘g‘ri yig‘indi — <a data-lesson="7.36"></a>; bazis, o‘lcham, to‘g‘ri yig‘indining o‘lchami haqidagi 3.4-xossa — <a data-lesson="7.37"></a>; vektor fazolarning izomorfizmlari, 4.3- va 4.6-teoremalar hamda 4.1–4.4-xossalar — <a data-lesson="7.38"></a>; skalyar ko‘paytirish, ortogonal sistemalar, ortogonallashtirish jarayoni, ortogonal to‘ldiruvchi va 5.3-, 5.5-, 5.8-natijalar — <a data-lesson="7.39"></a>. Arifmetik fazo — <a data-lesson="7.26" data-case="gen"></a>; standart skalyar ko‘paytirishni kitob birinchi marta 5-§ dagi misolda tilga oladi (<a data-lesson="7.39"></a>), $\alpha_1\beta_1 + \ldots + \alpha_n\beta_n$ formula ko‘rinishida esa 6.1-teoremaning isbotida yozadi (<a href="#s6">№&nbsp;6</a>); maydon — <a data-lesson="7.22" data-case="gen"></a>; ekvivalentlik munosabati — <a data-lesson="7.10" data-case="gen"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>uzunliklar va masofalar</strong>: $\|\boldsymbol{x}\| = \sqrt{x_1^2 + \ldots + x_n^2}$ Yevklid normasi — bu <code>numpy.linalg.norm(x)</code>; $\|\boldsymbol{x} - \boldsymbol{y}\|$ masofa $k$ ta eng yaqin qo‘shni usulida va $k$ ta o‘rtacha (k-means) usulida ishlatiladi; L2-regulyarizatsiya (ridge, weight decay) $\|\boldsymbol{w}\|^2$ uchun jarima soladi;</li>
+    <li>matn va rasm embeddinglarining <strong>kosinus yaqinligi</strong> $\cos\varphi = \dfrac{\boldsymbol{a}\cdot\boldsymbol{b}}{\|\boldsymbol{a}\|\,\|\boldsymbol{b}\|}$ faqat Koshi — Bunyakovskiy tengsizligi tufayli to‘g‘ri aniqlangan: bu tengsizlik kasrning $[-1; 1]$ da yotishini kafolatlaydi;</li>
+    <li><strong>ortonormal bazislar</strong>: QR-yoyilma (<code>numpy.linalg.qr</code>), PCA dagi bosh komponentalar, simmetrik matritsaning xos vektorlari — bularning hammasi ortonormal sistemalar; vektorning bunday bazisdagi koordinatasi — bitta skalyar ko‘paytma (6.4-xossa), shuning uchun bosh komponentalarga proyeksiya — bu shunchaki <code>X @ V</code>;</li>
+    <li><strong>$\mathscr{E}_n$ bilan izomorfizm</strong> (6.4-teorema) nima uchun chekli o‘lchamli istalgan «skalyar ko‘paytmali fazolar»ni — ko‘phadlar, signallar, belgilarni — ortonormal bazis tanlangandan keyin oddiy sonlar massivlari sifatida saqlash va skalyar ko‘paytmani $\sum \xi_i\eta_i$ formula bilan hisoblash mumkinligini tushuntiradi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) yettinchi bobi «Vektor fazolar»ning 6-§ «Yevklid vektor fazolari» paragrafi bo‘yicha boradi, 276–282-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar tahlilda qayd etilgan, formulalardagilari qanday bosilgan bo‘lsa, shunday qoldirilgan; bosilmay qolgan harflar tiklangan va bu ham qayd etilgan. Ikkita interaktiv rasm normani, Koshi — Bunyakovskiy va uchburchak tengsizliklarini hamda ortonormal bazis va koordinata-proyeksiyalarni ko‘rsatadi. Oxirida — barcha o‘n ikkita mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{V}$, $\mathscr{U}$, $\mathscr{W}$ — vektor fazolar, $V$, $U$, $W$ — ularning <em>asosiy to‘plamlari</em> (vektorlar to‘plamlari); $\mathscr{L}$ — asosiy to‘plami $L$ bo‘lgan qism fazo. $\mathscr{R}$ — haqiqiy sonlar maydoni, $\mathbf{R}$ — uning asosiy to‘plami; $\mathscr{R}^n$ — $(\alpha_1, \ldots, \alpha_n)$ satrlarning arifmetik fazosi, $\mathbf{R}^n$ — shu satrlar to‘plami; $\mathscr{Q}$ — ratsional sonlar maydoni. Vektorlar yarim qalin kursivda terilgan: $\boldsymbol{a}$, $\boldsymbol{b}$, $\boldsymbol{e}_i$; $\mathbf{0}$ — nol vektor.</p>
+    <p><strong>Skalyar ko‘paytirish</strong> (5-§): simmetrik ($\boldsymbol{a}\cdot\boldsymbol{b} = \boldsymbol{b}\cdot\boldsymbol{a}$) va birinchi argument bo‘yicha chiziqli bo‘lgan $V \times V \to F$, $(\boldsymbol{a}, \boldsymbol{b}) \mapsto \boldsymbol{a}\cdot\boldsymbol{b}$ akslantirish: $(\alpha\boldsymbol{a} + \beta\boldsymbol{b})\cdot\boldsymbol{c} = \alpha(\boldsymbol{a}\cdot\boldsymbol{c}) + \beta(\boldsymbol{b}\cdot\boldsymbol{c})$ — demak, ikkinchi argument bo‘yicha ham chiziqli (<em>bichiziqlilik</em>). Nuqta ko‘pincha tushirib qoldiriladi: $\boldsymbol{ab} = \boldsymbol{a}\cdot\boldsymbol{b}$, $\boldsymbol{aa} = \boldsymbol{a}^2$ — <em>skalyar kvadrat</em>. $\mathscr{F}^n$ da <strong>standart</strong> skalyar ko‘paytirish: $(\alpha_1, \ldots, \alpha_n)(\beta_1, \ldots, \beta_n) = \alpha_1\beta_1 + \ldots + \alpha_n\beta_n$. Agar har bir nolmas $\boldsymbol{a}$ uchun $\boldsymbol{a}\cdot\boldsymbol{a} \ne 0$ bo‘lsa, ko‘paytirish <strong>aynimagan</strong>.</p>
+    <p>Agar $\boldsymbol{ab} = 0$ bo‘lsa, vektorlar <strong>ortogonal</strong>, $\boldsymbol{a} \perp \boldsymbol{b}$; agar sistemaning istalgan ikki vektori ortogonal bo‘lsa, sistema <strong>ortogonal</strong> (bitta nolmas vektordan iborat sistema ortogonal hisoblanadi). $\mathscr{L}^\perp$ — $\mathscr{L}$ ning <strong>ortogonal to‘ldiruvchisi</strong>: $L$ dan olingan har bir vektorga ortogonal bo‘lgan barcha vektorlar. $\mathscr{L} \oplus \mathscr{M}$ — to‘g‘ri yig‘indi, $\dim$ — o‘lcham, $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ — chiziqli qobiq. $\mathscr{U} \cong \mathscr{V}$ — fazolar izomorf; $gf$ — «avval $f$, keyin $g$» kompozitsiyasi. $\square$ — isbotning oxiri.</p>
+    <p>Paragraf havola qiladigan <strong>3–5-§ lardagi faktlar</strong>: 3.4-xossa — $\dim(\mathscr{U} \oplus \mathscr{L}) = \dim\mathscr{U} + \dim\mathscr{L}$; 4.3-teorema — tayinlangan bazisda «vektor $\mapsto$ uning koordinatalar satri» akslantirishi $n$ o‘lchamli fazoning $\mathscr{F}^n$ ustiga izomorfizmidir; 4.1–4.4-xossalar — izomorfizmlar kompozitsiyasi va izomorfizmga teskari akslantirish — izomorfizmlar, izomorflik — ekvivalentlik munosabati, izomorfizm bazisni bazisga o‘tkazadi; 4.6-teorema — chekli o‘lchamli fazolar o‘lchamlari teng bo‘lganda va faqat shunda izomorf; 5.3-natija — aynimagan skalyar ko‘paytirishli $n$ o‘lchamli fazoda $n$ ta nolmas vektorning istalgan ortogonal sistemasi ortogonal bazisdir; 5.4-teorema — nolmas vektorlarning ortogonal sistemasini ortogonal bazisgacha to‘ldirish mumkin; 5.5-natija — aynimagan skalyar ko‘paytirishli chekli o‘lchamli nolmas fazoning ortogonal bazisi bor; 5.8-natija — agar $\mathscr{V}$ chekli o‘lchamli, ko‘paytirish esa aynimagan bo‘lsa, u holda $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$.</p>
+  </div>
+</section>
+
+<section id="euclid">
+  <h2>Yevklid vektor fazosi</h2>
+  <div class="reader">
+    <p class="reader-h">6-§. YEVKLID VEKTOR FAZOLARI</p>
+    <p class="reader-h">Yevklid vektor fazosi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="Ta’rif (haqiqiy vektor fazo)">$\mathscr{V}$ — haqiqiy sonlar maydoni $\mathscr{R}$ ustidagi skalyar ko‘paytmali vektor fazo bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Paragrafning dastlabki ma’lumotlari. 5-§ da $\mathscr{F}$ maydon istalgan edi — masalan, $\mathbf{Z}_2$ yoki $\mathscr{Q}$. Endi maydon tayinlangan: $\mathscr{R}$, haqiqiy sonlar. Bu muhim, chunki butun paragraf tayanadigan «$\boldsymbol{a}\cdot\boldsymbol{a} &gt; 0$» va «arifmetik kvadrat ildiz» so‘zlari faqat tartiblangan maydonda ma’noga ega.</p>
+        <p>«Skalyar ko‘paytmali» — $\mathscr{V}$ da allaqachon qandaydir $V \times V \to \mathbf{R}$ akslantirish berilgan, u simmetrik va bichiziqli (5-§ dagi (1), (2) shartlar). U aynan qanday bo‘lishi hozircha aytilmagan; ayni bir vektor fazoni turli skalyar ko‘paytirishlar bilan ta’minlash mumkin.</p>
+        <div class="env example" data-name="$\mathscr{R}$ ustidagi skalyar ko‘paytmali vektor fazolar">
+          <p><b>(a) Sonlarda.</b> $(\alpha_1, \alpha_2)(\beta_1, \beta_2) = \alpha_1\beta_1 + \alpha_2\beta_2$ standart ko‘paytirishli $\mathscr{R}^2$; $\alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirishli o‘sha $\mathscr{R}^2$ ham 5-§ ma’nosida «skalyar ko‘paytmali fazo».</p>
+          <p><b>(b) Hayotdan.</b> Tekislikdagi kuch vektorlari odatdagi «uzunliklar ko‘paytmasi karra burchak kosinusi» bilan.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.dot(a, b)</code> amali bilan olingan $n$ uzunlikdagi <code>float</code> massivlar.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="Ta’rif (haqiqiy vektor fazo)">Bunday fazo <em>haqiqiy vektor fazo</em> deb ham ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Bunday» — $\mathscr{R}$ ustidagi skalyar ko‘paytmali vektor fazo. «Haqiqiy» (real vector space) so‘zi faqat skalyarlar maydonini ko‘rsatadi; bu yerda skalyar ko‘paytirishga 5-§ shartlaridan boshqa hech qanday shart qo‘yilmagan. Kursiv — atama kiritilayotganining belgisi.</p>
+        <div class="env example" data-name="haqiqiy fazolar">
+          <p><b>(a) Sonlarda.</b> Standart skalyar ko‘paytirishli $\mathscr{R}^3$; $\alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirishli $\mathscr{R}^2$ ham haqiqiy fazo (garchi, keyinroq ko‘ramizki, Yevklid fazosi emas).</p>
+          <p><b>(b) Hayotdan.</b> Tovarlar savatining narxlar fazosi: narxlar — haqiqiy sonlar, «narxlar × miqdorlar» skalyar ko‘paytmasi — qiymat.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> <code>X @ w</code> bilan olingan $\mathbf{R}^d$ belgilar fazosi — skalyar ko‘paytmali haqiqiy fazo.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Standart skalyar ko‘paytirishli $\mathscr{Q}^2$ — haqiqiy fazo emas: skalyarlar faqat ratsional (bu 7-mashqdagi fazo). Standart ko‘paytirishli $\mathbf{Z}_2^3$ ham haqiqiy fazo emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="Ta’rif (Yevklid vektor fazosi)">TA’RIF. $\mathscr{R}$ maydon ustidagi musbat aniqlangan skalyar ko‘paytirishli (ya’ni istalgan $\boldsymbol{a} \in V\backslash\{\mathbf{0}\}$ uchun $\boldsymbol{a}\cdot\boldsymbol{a} &gt; \mathbf{0}$) vektor fazo <em>Yevklid vektor fazosi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$\mathscr{R}$ maydon ustidagi» — skalyarlar haqiqiy;</li>
+          <li>«musbat aniqlangan» (positive definite) — qavs ichida ochib berilgan: <em>har bir nolmas</em> vektorning skalyar kvadrati qat’iy musbat;</li>
+          <li>$V\backslash\{\mathbf{0}\}$ — nol vektorsiz asosiy to‘plam; $\mathbf{0}$ ning o‘zi uchun shart talab qilinmaydi — 5.1-tasdiqqa ko‘ra har doim $\mathbf{0}\cdot\mathbf{0} = 0$;</li>
+          <li>Yevklid fazosi — haqiqiy fazoning xususiy holi: 5-§ shartlariga bitta tengsizlik qo‘shilgan.</li>
+        </ul>
+        <p>Musbat aniqlanganlik 5-§ dagi aynimaganlikdan ($\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{a}\cdot\boldsymbol{a} \ne 0$) kuchliroq: «noldan katta»dan «nolga teng emas» kelib chiqadi. Shuning uchun Yevklid fazosida 5-§ ning aynimagan ko‘paytirish haqidagi barcha teoremalari to‘g‘ri — paragraf ulardan foydalanadi ham (6.3-teorema, 6.1-, 6.2-, 6.5-xossalar).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\boldsymbol{a}\cdot\boldsymbol{a} &gt; \mathbf{0}$» dagi nol nol vektor kabi yarim qalin terilgan, holbuki $\boldsymbol{a}\cdot\boldsymbol{a}$ — son va u $0$ soni bilan taqqoslanadi; «$\{\mathbf{0}\}$» dagi yarim qalin nol esa to‘g‘ri — bu nol vektor. Qanday bosilgan bo‘lsa, shunday keltirilgan.</p>
+        </div>
+        <div class="env example" data-name="Yevklid fazolari">
+          <p><b>(a) Sonlarda.</b> Standart ko‘paytirishli $\mathscr{R}^2$: koordinatalardan kamida bittasi nol bo‘lmasa, $(\alpha_1, \alpha_2)^2 = \alpha_1^2 + \alpha_2^2 &gt; 0$ (6.1-teorema). $(\alpha_1, \alpha_2)(\beta_1, \beta_2) = 2\alpha_1\beta_1 + 3\alpha_2\beta_2$ ko‘paytirish ham musbat aniqlangan.</p>
+          <p><b>(b) Hayotdan.</b> Maktab geometriyasining odatdagi tekisligi: $\boldsymbol{a}\cdot\boldsymbol{a} = |\boldsymbol{a}|^2$ — strelka uzunligining kvadrati, u istalgan nolmas strelkada musbat. Nomi ham shundan: Yevklid geometriyasi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $\boldsymbol{x}^{\mathsf T}\Sigma^{-1}\boldsymbol{y}$ ko‘paytirishli $\mathbf{R}^d$, bu yerda $\Sigma$ — aynimagan kovariatsion matritsa: u musbat aniqlangan, $\sqrt{(\boldsymbol{x} - \boldsymbol{y})^{\mathsf T}\Sigma^{-1}(\boldsymbol{x} - \boldsymbol{y})}$ esa — Maxalanobis masofasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\boldsymbol{a}\boldsymbol{b} = \alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirishli $\mathscr{R}^2$ (nisbiylik nazariyasidagi Minkovskiy fazosi) — Yevklid fazosi emas: $(0, 1)^2 = -1 &lt; 0$, $(1, 1)$ esa nolmas vektor bo‘lsa ham, uning skalyar kvadrati $1 - 1 = 0$. $\mathscr{R}^2$ da $\alpha_1\beta_1$ ko‘paytirish ham yaramaydi: $(0, 1)^2 = 0$. $zw$ ko‘paytirishli $\mathscr{C}^1$ ham Yevklid fazosi emas — maydon $\mathscr{R}$ emas, buning ustiga $i \cdot i = -1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="6.1-teorema">6.1-TEOREMA. <em>$\mathscr{R}$ maydon ustidagi standart skalyar ko‘paytirishli arifmetik vektor fazo Yevklid fazosidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «$\mathscr{R}$ ustidagi arifmetik vektor fazo» — $\mathscr{R}^n$, ya’ni koordinatalar bo‘yicha bajariladigan amalli $(\alpha_1, \ldots, \alpha_n)$ satrlar (<a data-lesson="7.26"></a>). «Standart skalyar ko‘paytirish» — mos koordinatalar ko‘paytmalarining yig‘indisi. Tasdiq: bunday ko‘paytirish musbat aniqlangan. Demak, bizda Yevklid fazolarining cheksiz seriyasi bor — har bir $n$ uchun bittadan.</p>
+        <div class="env example" data-name="6.1-teorema amalda">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{a} = (3, -4)$: $\boldsymbol{aa} = 9 + 16 = 25 &gt; 0$. $\boldsymbol{a} = (0; 0; 0{,}1)$: $\boldsymbol{aa} = 0{,}01 &gt; 0$ — hatto juda kichik nolmas vektorning ham kvadrati musbat.</p>
+          <p><b>(b) Hayotdan.</b> Uch shahar bo‘yicha ob-havo prognozining $(2, -1, 0)$ gradus og‘ishi: kvadratlar yig‘indisi $5 &gt; 0$ — «xato bor», u faqat ideal prognozda nol bo‘ladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $\sum (y_i - \hat y_i)^2$ xatolar kvadratlari yig‘indisi — bu $\boldsymbol{r}$ qoldiqlar vektori uchun $\boldsymbol{r}\cdot\boldsymbol{r}$; 6.1-teorema aytadiki, u faqat qoldiqlar nol bo‘lganda nolga teng.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Boshqa maydon ustida tasdiq noto‘g‘ri: standart ko‘paytirishli $\mathbf{Z}_2^2$ da $(1, 1)\cdot(1, 1) = 1 + 1 = 0$; $\mathscr{C}^2$ da esa $(1, i)\cdot(1, i) = 1 + i^2 = 0$. Bundan tashqari, bu maydonlarda «$&gt; 0$» aniqlanmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="6.1-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{V} = \mathscr{R}^n$ — standart skalyar ko‘paytirishli arifmetik vektor fazo va $\boldsymbol{a} = (\alpha_1, \ldots, \alpha_n)$, $\boldsymbol{b} = (\beta_1, \ldots, \beta_n)$ — shu fazoning vektorlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar kiritiladi: ikkita ixtiyoriy vektor va ularning koordinatalari. $\boldsymbol{b}$ vektor faqat skalyar ko‘paytmaning umumiy formulasini yozish uchun kerak (<a href="#s6">№&nbsp;6</a>); musbat aniqlanganlikning o‘zi uchun bitta $\boldsymbol{a}$ yetarli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="6.1-teoremaning isboti">Standart skalyar ko‘paytirish ta’rifiga ko‘ra, $\boldsymbol{ab} = \alpha_1\beta_1 + \ldots + \alpha_n\beta_n$.</summary>
+      <div class="sent-body">
+        <p>Bu shunchaki $\boldsymbol{a}$ va $\boldsymbol{b}$ uchun yozilgan ta’rif (vektorlar orasidagi nuqta tushirib qoldirilgan: $\boldsymbol{ab} = \boldsymbol{a}\cdot\boldsymbol{b}$). Misol: $(1, 2, 3)(4, 0, -1) = 4 + 0 - 3 = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="6.1-teoremaning isboti">Demak, $\boldsymbol{aa} = \alpha_1^2 + \ldots + \alpha_n^2$.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{b} = \boldsymbol{a}$, ya’ni $\beta_i = \alpha_i$ deb qo‘yildi: har bir qo‘shiluvchi $\alpha_i\alpha_i = \alpha_i^2$. Skalyar kvadrat — koordinatalar kvadratlarining yig‘indisi; $\mathscr{R}^2$ da bu uzunlik kvadrati uchun Pifagor teoremasi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «=» belgisi satr ko‘chirilgan joyda takrorlangan («$\boldsymbol{aa} =$ / $= \alpha_1^2 + \ldots$»); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="6.1-teoremaning isboti">$\alpha_1, \ldots, \alpha_n$ haqiqiy sonlar bo‘lgani uchun esa $\mathscr{V}$ fazoning istalgan nolmas $\boldsymbol{a}$ vektori uchun $\boldsymbol{aa} &gt; 0$. $\square$</summary>
+      <div class="sent-body">
+        <p>Kitob o‘quvchiga qoldirgan qadam batafsil. Haqiqiy sonning kvadrati manfiy emas: $\alpha_i^2 \geqslant 0$. $\boldsymbol{a}$ vektor nolmas — demak, kamida bitta koordinata $\alpha_k \ne 0$ va u holda $\alpha_k^2 &gt; 0$. Orasida musbati bor nomanfiy sonlarning yig‘indisi musbat: $\boldsymbol{aa} \geqslant \alpha_k^2 &gt; 0$. Bu aynan Yevklid fazosining ta’rifi (<a href="#s3">№&nbsp;3</a>).</p>
+        <p>«Haqiqiy sonlar» qayerda ishlatilgan: $\mathscr{C}$ da kvadrat manfiy bo‘lishi mumkin ($i^2 = -1$), $\mathbf{Z}_p$ da kvadratlar yig‘indisi nolga aylanishi mumkin. $\mathscr{Q}$ da mulohaza ham o‘tadi — shuning uchun 7-mashqdagi $\mathscr{Q}^2$ «deyarli Yevklid fazosi», lekin maydon boshqa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="Ta’rif (n o‘lchamli standart Yevklid fazosi)">TA’RIF. Standart skalyar ko‘paytirishli $\mathscr{R}^n$ arifmetik vektor fazo <em>$n$ o‘lchamli standart Yevklid fazosi</em> deb ataladi va $\mathscr{E}_n$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$\mathscr{R}^n$ belgilashda qo‘lyozma $\mathscr{R}$ harfining yuqori qismi juda xira bosilgan va belgi boshqa harfga o‘xshaydi; ma’nosi va matnning qolgan qismiga ko‘ra bu $\mathscr{R}^n$, iqtibosda aynan shu tiklangan.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> $\mathscr{E}_n$ — bu aniq $\sum\alpha_i\beta_i$ skalyar ko‘paytirish bilan birga olingan $\mathscr{R}^n$. «$n$ o‘lchamli» — $\mathscr{R}^n$ ning o‘lchami $n$ ga teng (standart bazis $(1, 0, \ldots, 0), \ldots, (0, \ldots, 0, 1)$). «Standart» — o‘sha $\mathscr{R}^n$ dagi boshqa Yevklid strukturalaridan farqli ravishda. Paragraf oxirida (6.4-teorema) istalgan $n$ o‘lchamli Yevklid fazosi $\mathscr{E}_n$ «kabi tuzilgani» ma’lum bo‘ladi.</p>
+        <div class="env example" data-name="standart Yevklid fazolari">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_2$: $(1, 2)\cdot(3, -1) = 3 - 2 = 1$; $\mathscr{E}_3$: $(1, 1, 1)^2 = 3$.</p>
+          <p><b>(b) Hayotdan.</b> $\mathscr{E}_3$ — uzunlik birligi «metr» bo‘lgan to‘g‘ri burchakli koordinatalardagi fizik fazo modeli.</p>
+          <p><b>(c) Dasturlashda.</b> $n$ uzunlikdagi massivlarda <code>np.dot</code> — $\mathscr{E}_n$ dagi skalyar ko‘paytirishning aynan o‘zi; <code>np.linalg.norm</code> — $\mathscr{E}_n$ dagi norma.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$2\alpha_1\beta_1 + 3\alpha_2\beta_2$ ko‘paytirishli $\mathscr{R}^2$ — Yevklid fazosi, lekin $\mathscr{E}_2$ emas: skalyar ko‘paytirish boshqa ($(1, 0)$ ning kvadrati $1$ emas, $2$). U $\mathscr{E}_2$ ga izomorf bo‘ladi (6.4-teorema), teng esa — yo‘q. «Ko‘paytirishsiz» $\mathscr{R}^n$ ham — $\mathscr{E}_n$ emas, shunchaki vektor fazo.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="Misol"><span class="sp">Misol</span>. Bitta haqiqiy $x$ o‘zgaruvchining $[0, 1]$ kesmada uzluksiz bo‘lgan barcha haqiqiy funksiyalari to‘plami $V$ ni qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Cheksiz o‘lchamli Yevklid fazosiga misol. Bu yerda vektorlar — funksiyalar: $x^2$, $\sin x$, $e^x$, $|x - 1/2|$ va hokazo; har biri $[0, 1]$ da berilgan va uzluksiz. $C[0, 1]$ belgilash — bu to‘plamning umumqabul qilingan nomi.</p>
+        <p>Funksiyalarning uzluksizligi muhim: <a href="#s12">№&nbsp;12</a> dagi integral ular uchun mavjud, musbat aniqlanganlik (quyida) esa uzluksizlikka tayanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="Misol">$V$ to‘plam qo‘shish va haqiqiy sonlarga ko‘paytirishlarga nisbatan $\mathscr{R}$ ustidagi (cheksiz o‘lchamli) vektor fazodir.</summary>
+      <div class="sent-body">
+        <p>Amallar — nuqtama-nuqta: $(f + g)(x) = f(x) + g(x)$, $(\lambda f)(x) = \lambda f(x)$. Uzluksiz funksiyalarning yig‘indisi va karralisi uzluksiz, shuning uchun amallar $V$ dan tashqariga chiqarmaydi; vektor fazo aksiomalari (<a data-lesson="7.35"></a>) nuqtama-nuqta tekshiriladi, nol vektor — aynan $0$ ga teng funksiya.</p>
+        <p>«Cheksiz o‘lchamli»: $1, x, x^2, \ldots, x^m$ funksiyalar istalgan $m$ da chiziqli erkli — darajasi $m$ dan oshmaydigan, butun kesmada nolga teng ko‘phadning barcha koeffitsiyentlari nol (nolmas ko‘phadning ildizlari darajasidan ko‘p emas). Demak, chekli bazis yo‘q. Shuning uchun bu paragrafning <em>chekli o‘lchamli</em> fazolar haqidagi teoremalari (6.3-teorema, 6.1-, 6.2-, 6.5-xossalar, 6.4-teorema) bu misolga taalluqli emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="Misol">$fg = \int_0^1 f(x)\,g(x)\,dx$ formula $V$ da skalyar ko‘paytirishni aniqlaydi.</summary>
+      <div class="sent-body">
+        <p>5-§ shartlarini tekshirish. <b>(1) Simmetriklik:</b> $f(x)g(x) = g(x)f(x)$, integrallar teng. <b>(2) Chiziqlilik:</b> $\int_0^1(\alpha f + \beta g)h\,dx = \alpha\int_0^1 fh\,dx + \beta\int_0^1 gh\,dx$ — integralning chiziqliligi. Qiymatlar — haqiqiy sonlar, demak, bu $V \times V \to \mathbf{R}$ akslantirish.</p>
+        <p><b>Musbat aniqlanganlik</b> (kitob uni aytib o‘tmaydi, lekin usiz <a href="#s13">№&nbsp;13</a> dagi xulosa to‘g‘ri emas): $ff = \int_0^1 f(x)^2\,dx \geqslant 0$. Agar $f \ne 0$ bo‘lsa, qandaydir nuqtada $f(x_0) \ne 0$; uzluksizlikka ko‘ra $x_0$ atrofidagi uzunligi $\delta &gt; 0$ bo‘lgan biror kesmada $f(x)^2 &gt; f(x_0)^2/2$ va integral $\delta f(x_0)^2/2 &gt; 0$ dan kichik emas.</p>
+        <div class="env example" data-name="hisoblashlar">
+          <p><b>(a) Sonlarda.</b> $x \cdot x^2 = \int_0^1 x^3\,dx = 1/4$; $1 \cdot 1 = 1$; $x \cdot x = 1/3$; $(2x - 1)\cdot 1 = \int_0^1(2x - 1)\,dx = 0$ — $2x - 1$ va $1$ funksiyalar ortogonal.</p>
+          <p><b>(b) Hayotdan.</b> Agar $f$ va $g$ — ikki tovush signalining bir soniyadagi grafiklari bo‘lsa, $fg$ — ularning «o‘xshashligi» o‘lchovi: turli chastotali $\sin 2\pi x$ va $\sin 4\pi x$ sinusoidalar ortogonal ($\int_0^1 \sin 2\pi x\sin 4\pi x\,dx = 0$) — Furye qatori shunga tayanadi.</p>
+          <p><b>(c) Dasturlashda.</b> Sonli usulda: mayda $x$ to‘rda <code>np.trapz(f(x) * g(x), x)</code>; mashinaviy o‘qitishda funksiyalarning bunday skalyar ko‘paytmalari yadroli usullar asosida yotadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $V$ da uzilishli funksiyalarga yo‘l qo‘yilsa, musbatlik buziladi: $1/2$ nuqtada $1$ ga va qolgan nuqtalarda $0$ ga teng funksiya nolmas, lekin $\int_0^1 f^2\,dx = 0$. Shuning uchun misolda uzluksizlik sharti turibdi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="Misol">Shunday qilib, skalyar ko‘paytmali Yevklid vektor fazosini hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Misolning yakuni: haqiqiy fazo, ko‘paytirish musbat aniqlangan (<a href="#s12">№&nbsp;12</a> tahliliga qarang) — demak, <a href="#s3">№&nbsp;3</a> ta’rifga ko‘ra fazo — Yevklid fazosi. «Skalyar ko‘paytmali» so‘zlari bu yerda faqat Yevklid fazosi — ko‘paytirish <em>bilan birga</em> olingan fazo ekanini takrorlaydi: boshqa ko‘paytirishli o‘sha $V$ boshqa Yevklid fazosi bo‘lardi (yoki umuman Yevklid fazosi bo‘lmasdi).</p>
+        <p>Bu fazodagi norma — $\|f\| = \sqrt{\int_0^1 f^2\,dx}$ — funksiyaning «o‘rtacha kvadratik» kattaligi; masalan, $\|x\| = 1/\sqrt3 \approx 0{,}577$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="norm">
+  <h2>Vektor normasi</h2>
+  <div class="reader">
+    <p class="reader-h">Vektor normasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277">$\mathscr{V}$ — Yevklid vektor fazosi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning sharti: bundan buyon barcha vektorlar — chekli yoki cheksiz o‘lchamli bitta $\mathscr{V}$ Yevklid fazosidan (masalan, $\mathscr{E}_n$ yoki misoldagi funksiyalar fazosi). Musbat aniqlanganlik darhol kerak bo‘ladi: usiz keyingi ta’rifda ildiz chiqarib bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="Ta’rif (vektorning normasi)">TA’RIF. <em>Yevklid fazosi vektorining normasi</em> deb vektorning skalyar kvadratidan olingan arifmetik kvadrat ildizga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Vektorning skalyar kvadrati» — $\boldsymbol{a}\cdot\boldsymbol{a}$, haqiqiy son;</li>
+          <li>«arifmetik kvadrat ildiz» — kvadrati berilgan songa teng <em>nomanfiy</em> son; u faqat nomanfiy sonlar uchun mavjud va bu yerda bu ta’minlangan: $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{a}\cdot\boldsymbol{a} &gt; 0$, shuningdek $\mathbf{0}\cdot\mathbf{0} = 0$;</li>
+          <li>norma (norm) — strelka uzunligining umumlashmasi: $\mathscr{E}_2$ da bu $\sqrt{\alpha_1^2 + \alpha_2^2}$, aynan Pifagor teoremasi bo‘yicha uzunlik.</li>
+        </ul>
+        <div class="env example" data-name="normalar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_2$ da: $\|(3, 4)\| = \sqrt{9 + 16} = 5$; $\mathscr{E}_3$ da: $\|(1, 2, 2)\| = \sqrt{9} = 3$; $\mathscr{E}_4$ da $\|(1, 1, 1, 1)\| = 2$.</p>
+          <p><b>(b) Hayotdan.</b> Sharqqa 3 km va shimolga 4 km ko‘chish — to‘g‘ri chiziq bo‘yicha 5 km: ko‘chish vektorining normasi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> <code>np.linalg.norm(w)</code> — vaznlar vektorining Yevklid normasi; embeddingni normalash <code>x / np.linalg.norm(x)</code> normaga bo‘ladi; RMSE — xatolar vektorining $\sqrt{n}$ ga bo‘lingan normasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirishli fazoda «norma» aniqlanmagan: $(0, 1)$ ning skalyar kvadrati $-1$, haqiqiy ildiz yo‘q. Shuning uchun ta’rif faqat Yevklid fazolari uchun berilgan. $-5$ ham, garchi $(-5)^2 = 25$ bo‘lsa-da, $(3, 4)$ vektorning normasi emas: arifmetik ildiz olinadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="Ta’rif (vektorning normasi)">Vektorning normasi $\|\boldsymbol{a}\|$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Belgilash — qo‘sh vertikal chiziqlar. Yakka chiziqlar $|\cdot|$ sonning moduli uchun qoldirilgan: 6.2-teoremada ikkala yozuv yonma-yon uchraydi, $\|\lambda\boldsymbol{a}\| = |\lambda|\,\|\boldsymbol{a}\|$. Adabiyotda vektor uzunligi uchun $|\boldsymbol{a}|$ ham uchraydi — Kulikovda bunday yozilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="Ta’rif (vektorning normasi)">Ta’rifga ko‘ra, $\|\boldsymbol{a}\| = \sqrt{\boldsymbol{a}\cdot\boldsymbol{a}}$.</summary>
+      <div class="sent-body">
+        <p>So‘z bilan berilgan ta’rif formulaga o‘girilgan. $\sqrt{\ }$ belgisi bu yerda aynan arifmetik ildizni bildiradi. Misol: misoldagi funksiyalar fazosida $\|x\| = \sqrt{\int_0^1 x^2\,dx} = \sqrt{1/3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277">Demak, $\|\boldsymbol{a}\|^2 = \boldsymbol{a}\cdot\boldsymbol{a}$.</summary>
+      <div class="sent-body">
+        <p>Ikkala tomon kvadratga ko‘tarildi: $t \geqslant 0$ bo‘lganda $(\sqrt{t})^2 = t$. Bu formula — paragrafning bosh quroli: normaning kvadrati bilan bichiziqlilik orqali, ildizlarsiz ishlash qulay. Uchburchak tengsizligi (<a href="#s33">№&nbsp;33</a>) va 1–3-mashqlar shunday isbotlanadi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «=» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="Ta’rif (normalangan vektor)">TA’RIF. Agar $\|\boldsymbol{a}\| = 1$ bo‘lsa, $\boldsymbol{a}$ vektor <em>normalangan</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Normalangan (normalized, unit) vektor — uzunligi bir bo‘lgan vektor. Teng kuchli shart: $\boldsymbol{a}\cdot\boldsymbol{a} = 1$ ($\|\boldsymbol{a}\| \geqslant 0$ bo‘lgani uchun $\|\boldsymbol{a}\| = 1$ va $\|\boldsymbol{a}\|^2 = 1$ tengliklar teng kuchli). Istalgan nolmas vektorni <em>normalash</em> — normasiga bo‘lish — mumkin: 6.2-teoremaning (2) bandiga ko‘ra $\|\boldsymbol{a}\|^{-1}\boldsymbol{a}$ normalangan. 6.3-teoremada shunday qilinadi.</p>
+        <div class="env example" data-name="normalangan vektorlar">
+          <p><b>(a) Sonlarda.</b> $(0{,}6; 0{,}8)$: $0{,}36 + 0{,}64 = 1$; $\bigl(\tfrac{1}{\sqrt2}, -\tfrac{1}{\sqrt2}\bigr)$; $(1, 0, 0)$. Normalash: $(3, 4) \mapsto (3/5, 4/5)$.</p>
+          <p><b>(b) Hayotdan.</b> Kompasning «shimoli-sharqqa» yo‘nalishi — birlik strelka $\bigl(\tfrac{1}{\sqrt2}, \tfrac{1}{\sqrt2}\bigr)$: unda faqat yo‘nalish bor, masofa yo‘q.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Embeddinglar ko‘pincha normalanadi (L2-normalization), shunda kosinus yaqinligi — shunchaki skalyar ko‘paytma; vektor bazalarida eng yaqin qo‘shnilarni qidirish va CLIP ning yo‘qotish funksiyasi shunday tuzilgan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(1, 1)$ normalangan emas: $\|(1, 1)\| = \sqrt2$. $(1/2, 1/2)$ vektor ham normalangan emas: «koordinatalar yig‘indisi 1» — «norma 1» degani emas, $\|(1/2, 1/2)\| = 1/\sqrt2$. Nol vektorni normalab bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277">Quyidagi teorema vektor normasining asosiy xossalarini ifodalaydi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. 6.2-teoremaning (1), (2), (4) xossalari — funksional analizda ixtiyoriy «norma»ni aniqlaydigan aksiomalar; (3) xossa — Koshi — Bunyakovskiy tengsizligi — norma bilan skalyar ko‘paytma orasidagi ko‘prik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="6.2-teorema">6.2-TEOREMA. <em>Agar $\boldsymbol{a}$, $\boldsymbol{b}$ — Yevklid fazosining vektorlari va $\lambda \in \mathbf{R}$ bo‘lsa, u holda:</em><br>(1) $\|\boldsymbol{a}\| \geqslant 0$, <em>shu bilan birga $\|\boldsymbol{a}\| = 0$ tenglik shunda va faqat shunda bajariladi, qachonki</em> $\boldsymbol{a} = \mathbf{0}$ <em>bo‘lsa</em>;<br>(2) $\|\lambda\boldsymbol{a}\| = |\lambda|\,\|\boldsymbol{a}\|$;<br>(3) $|\boldsymbol{a}\cdot\boldsymbol{b}| \leqslant \|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|$ (<em>Koshi — Bunyakovskiy tengsizligi</em>);<br>(4) $\|\boldsymbol{a} + \boldsymbol{b}\| \leqslant \|\boldsymbol{a}\| + \|\boldsymbol{b}\|$ (<em>uchburchak tengsizligi</em>).</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li><b>(1)</b> Norma nomanfiy va faqat nol vektorda nolga aylanadi — «faqat nuqtaning uzunligi nol bo‘ladi».</li>
+          <li><b>(2)</b> Bir jinslilik: $\lambda$ marta cho‘zish uzunlikni $|\lambda|$ ga ko‘paytiradi; $\lambda$ ning ishorasi (teskari burish) uzunlikni o‘zgartirmaydi.</li>
+          <li><b>(3)</b> Koshi — Bunyakovskiy tengsizligi (Cauchy–Schwarz inequality): skalyar ko‘paytmaning moduli normalar ko‘paytmasidan katta emas. Bundan $-1 \leqslant \dfrac{\boldsymbol{ab}}{\|\boldsymbol{a}\|\,\|\boldsymbol{b}\|} \leqslant 1$ va bu kasrni vektorlar orasidagi burchakning kosinusi deb e’lon qilish mumkin — burchak istalgan Yevklid fazosida shunday kiritiladi. Tenglik — aynan chiziqli bog‘liq vektorlar uchun (10-mashq).</li>
+          <li><b>(4)</b> Uchburchak tengsizligi (triangle inequality): uchburchakning tomoni qolgan ikki tomon yig‘indisidan uzun emas — to‘g‘ri yo‘l boshqa joy orqali o‘tadigan yo‘ldan uzun emas.</li>
+        </ul>
+        <div class="env example" data-name="sonlarda tekshirish">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{a} = (1, 2)$, $\boldsymbol{b} = (3, -1)$: $\boldsymbol{ab} = 1$, $\|\boldsymbol{a}\| = \sqrt5$, $\|\boldsymbol{b}\| = \sqrt{10}$, $\|\boldsymbol{a}\|\,\|\boldsymbol{b}\| = \sqrt{50} \approx 7{,}07 \geqslant 1$; $\boldsymbol{a} + \boldsymbol{b} = (4, 1)$, $\|\boldsymbol{a} + \boldsymbol{b}\| = \sqrt{17} \approx 4{,}12 \leqslant \sqrt5 + \sqrt{10} \approx 5{,}40$; $\|{-2}\boldsymbol{a}\| = \|(-2, -4)\| = \sqrt{20} = 2\sqrt5$.</p>
+          <p><b>(b) Hayotdan.</b> Moskvadan Qozonga to‘g‘ridan-to‘g‘ri yo‘l Nijniy Novgorod orqali o‘tadigan yo‘ldan uzun emas — ko‘chish vektorlari uchun uchburchak tengsizligi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Koshi — Bunyakovskiy tengsizligi kosinus yaqinligi $[-1; 1]$ da yotishini kafolatlaydi, Pirson korrelyatsiya koeffitsiyenti (markazlashtirilgan vektorlar orasidagi kosinus) ham shunday. Uchburchak tengsizligi $\|\boldsymbol{x} - \boldsymbol{y}\|$ ni metrikaga aylantiradi — qo‘shnilarni qidirishni tezlashtirish usullari (KD- va ball-daraxtlar) shunga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Musbat aniqlanganliksiz teorema buziladi. $\alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirishli $\mathscr{R}^2$ da $\boldsymbol{a} = (1, 1)$, $\boldsymbol{b} = (1, 0)$ uchun: $\boldsymbol{aa} = 0$, $\boldsymbol{a}$ ning «normasi» $0$ ga teng, holbuki $\boldsymbol{a} \ne \mathbf{0}$ ((1) buziladi), shuningdek $|\boldsymbol{ab}| = 1 &gt; 0 \cdot 1$ ((3) buziladi). «$\|\boldsymbol{a} + \boldsymbol{b}\| = \|\boldsymbol{a}\| + \|\boldsymbol{b}\|$» ham umumiy holda noto‘g‘ri: $\|(1, 0) + (0, 1)\| = \sqrt2 \ne 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="6.2-teoremaning isboti"><span class="sp">Isbot</span>. Yevklid fazosida skalyar ko‘paytirish musbat aniqlangan, ya’ni $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\|\boldsymbol{a}\| = \rlap{\kern{0.2em}\raisebox{-0.75em}{\scriptsize +}}\sqrt{\boldsymbol{a}\cdot\boldsymbol{a}} &gt; 0$.</summary>
+      <div class="sent-body">
+        <p>(1) bandning birinchi yarmi. $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda skalyar kvadrat musbat (<a href="#s3">№&nbsp;3</a> ta’rif), musbat sondan olingan arifmetik ildiz esa musbat.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda ildiz belgisi ostida kichik «+» turibdi — Kulikov arifmetik (nomanfiy) ildizni shunday belgilaydi. Iqtibosda u xuddi shunday — ildiz belgisi ostiga, uning quyi uchi yoniga qo‘yilgan; <a href="#s17">№&nbsp;17</a> da o‘sha ildizda plyus yo‘q — kitobda ham shunday. Satr ko‘chirilgan joydagi «=» belgisi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="6.2-teoremaning isboti">Bundan tashqari, $\boldsymbol{a} = \mathbf{0}$ bo‘lganda $\|\boldsymbol{a}\| = 0$.</summary>
+      <div class="sent-body">
+        <p>(1) bandning ikkinchi yarmi: $\mathbf{0}\cdot\mathbf{0} = 0$ (5.1-tasdiq: istalgan $\boldsymbol{a}$ uchun $\boldsymbol{a}\cdot\mathbf{0} = 0$), shuningdek $\sqrt0 = 0$. <a href="#s22">№&nbsp;22</a> bilan birga: norma har doim $\geqslant 0$ va aynan $\boldsymbol{a} = \mathbf{0}$ bo‘lganda $\|\boldsymbol{a}\| = 0$ — «bo‘lganda» qismini shu jumla, «faqat shunda» qismini oldingisi beradi (kontrapozitsiya bo‘yicha: agar $\boldsymbol{a} \ne \mathbf{0}$ bo‘lsa, u holda $\|\boldsymbol{a}\| \ne 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="6.2-teoremaning isboti">Norma ta’rifiga ko‘ra, $$\|\lambda\boldsymbol{a}\| = \rlap{\kern{0.2em}\raisebox{-0.75em}{\scriptsize +}}\sqrt{(\lambda\boldsymbol{a})(\lambda\boldsymbol{a})} = \rlap{\kern{0.2em}\raisebox{-0.75em}{\scriptsize +}}\sqrt{\lambda^2(\boldsymbol{aa})} = |\lambda|\rlap{\kern{0.2em}\raisebox{-0.75em}{\scriptsize +}}\sqrt{\boldsymbol{aa}} = |\lambda|\cdot\|\boldsymbol{a}\|,$$ ya’ni (2) bajariladi.</summary>
+      <div class="sent-body">
+        <p>Zanjir bo‘g‘inma-bo‘g‘in.</p>
+        <ul>
+          <li>Birinchi «=» — $\lambda\boldsymbol{a}$ vektor uchun norma ta’rifi.</li>
+          <li>Ikkinchisi — bichiziqlilik: $\lambda$ ko‘paytuvchi har bir ko‘paytuvchidan tashqariga chiqariladi, $(\lambda\boldsymbol{a})(\lambda\boldsymbol{a}) = \lambda\bigl(\boldsymbol{a}(\lambda\boldsymbol{a})\bigr) = \lambda^2(\boldsymbol{aa})$.</li>
+          <li>Uchinchisi — arifmetik ildizning xossasi: $s, t \geqslant 0$ bo‘lganda $\sqrt{st} = \sqrt s\sqrt t$ va $\sqrt{\lambda^2} = |\lambda|$ ($\lambda$ emas: $\lambda = -3$ bo‘lganda $9$ dan ildiz $3$ ga teng). «+» belgisi aynan shu yerda muhim.</li>
+          <li>To‘rtinchisi — yana norma ta’rifi.</li>
+        </ul>
+        <p>Misol: $\lambda = -2$, $\boldsymbol{a} = (3, 4)$: $\|(-6, -8)\| = 10 = |-2| \cdot 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="6.2-teoremaning isboti">Agar $\boldsymbol{a} = \mathbf{0}$ yoki $\boldsymbol{b} = \mathbf{0}$ bo‘lsa, (3) tengsizlik to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Agar $\boldsymbol{a} = \mathbf{0}$ bo‘lsa, u holda $\boldsymbol{ab} = 0$ (5.1-tasdiq) va $\|\boldsymbol{a}\| = 0$: tengsizlik $0 \leqslant 0$ ga aylanadi. $\boldsymbol{b} = \mathbf{0}$ bo‘lganda ham shunday. Bu maxsus hol ajratib olingan, chunki quyida $\|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|$ ga bo‘lishga to‘g‘ri keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="6.2-teoremaning isboti">Shuning uchun $\boldsymbol{a}$ va $\boldsymbol{b}$ — nolmas vektorlar deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Asosiy hol qoldi. U holda (1) bandga ko‘ra $\|\boldsymbol{a}\| &gt; 0$ va $\|\boldsymbol{b}\| &gt; 0$ — bu <a href="#s29">№&nbsp;29</a> da kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="277" data-role="6.2-teoremaning isboti">Istalgan $\alpha$ va $\beta$ haqiqiy sonlar uchun quyidagi tengsizlikka egamiz: $$(\alpha\boldsymbol{a} - \beta\boldsymbol{b})(\alpha\boldsymbol{a} - \beta\boldsymbol{b}) \geqslant 0.$$</summary>
+      <div class="sent-body">
+        <p>Asosiy g‘oya: <em>istalgan</em> vektorning skalyar kvadrati nomanfiy — bu musbat aniqlanganlik (nol vektor uchun — nolga tenglik). $\alpha\boldsymbol{a} - \beta\boldsymbol{b}$ vektor — $\boldsymbol{a}$ va $\boldsymbol{b}$ ning kombinatsiyasi, uning koeffitsiyentlarini keyinroq qulay qilib tanlaymiz. Bu (3) isbotidagi fazoning Yevklid fazosi ekani ishlatiladigan yagona joy.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.2-teoremaning isboti">$\alpha^2\boldsymbol{a}^2 - 2\alpha\beta\boldsymbol{ab} + \beta^2\boldsymbol{b}^2 \geqslant 0$ tengsizlikning chap tomonida qavslarni ochib va $\alpha = \|\boldsymbol{b}\|$ hamda $\beta = \|\boldsymbol{a}\|$ deb olib, quyidagilarni hosil qilamiz: $$2(\|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|)^2 - 2\|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|\cdot\boldsymbol{ab} \geqslant 0,$$ $$\|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|(\|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\| - \boldsymbol{ab}) \geqslant 0.$$</summary>
+      <div class="sent-body">
+        <p>Jumla bunday o‘qiladi: <a href="#s27">№&nbsp;27</a> tengsizlikning chap tomonida qavslarni ochib, $\alpha^2\boldsymbol{a}^2 - 2\alpha\beta\boldsymbol{ab} + \beta^2\boldsymbol{b}^2 \geqslant 0$ tengsizlikni hosil qilamiz; so‘ng aniq $\alpha$, $\beta$ larni qo‘yamiz.</p>
+        <p><b>Qavslarni ochish</b> — bichiziqlilik va simmetriklik: $(\alpha\boldsymbol{a} - \beta\boldsymbol{b})(\alpha\boldsymbol{a} - \beta\boldsymbol{b}) = \alpha^2\boldsymbol{aa} - \alpha\beta\boldsymbol{ab} - \beta\alpha\boldsymbol{ba} + \beta^2\boldsymbol{bb}$, shuningdek $\boldsymbol{ba} = \boldsymbol{ab}$.</p>
+        <p>$\alpha = \|\boldsymbol{b}\|$, $\beta = \|\boldsymbol{a}\|$ va $\boldsymbol{a}^2 = \|\boldsymbol{a}\|^2$, $\boldsymbol{b}^2 = \|\boldsymbol{b}\|^2$ ni <b>o‘rniga qo‘yish</b>: birinchi va uchinchi qo‘shiluvchilarning har biri $\|\boldsymbol{b}\|^2\|\boldsymbol{a}\|^2$ ga teng — birgalikda $2(\|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|)^2$; o‘rtadagisi — $-2\|\boldsymbol{b}\|\,\|\boldsymbol{a}\|\,\boldsymbol{ab}$. Ikkinchi satr — $2\|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|$ umumiy ko‘paytuvchi qavsdan chiqarildi va musbat $2$ soniga bo‘lindi.</p>
+        <p>Nega aynan shunday $\alpha$, $\beta$: ularda $\alpha\boldsymbol{a}$ va $\beta\boldsymbol{b}$ bir xil $\|\boldsymbol{a}\|\,\|\boldsymbol{b}\|$ normaga ega — «bir xil uzunlikdagi» vektorlar taqqoslanadi. (Boshqa klassik yo‘l — $t$ bo‘yicha $\|\boldsymbol{a} - t\boldsymbol{b}\|^2 \geqslant 0$ kvadrat uchhadni qarash va diskriminantning musbat bo‘lmasligini talab qilish.)</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\alpha^2\boldsymbol{a}^2 - 2\alpha\beta\boldsymbol{ab} + \beta^2\boldsymbol{b}^2$ dagi «+» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.2-teoremaning isboti">$\boldsymbol{a} \ne 0$ va $\boldsymbol{b} \ne 0$ bo‘lgani uchun $\|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\| \ne 0$, shuning uchun $$(5)\quad \boldsymbol{ab} \leqslant \|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|.$$</summary>
+      <div class="sent-body">
+        <p>(1) dan: $\|\boldsymbol{a}\| &gt; 0$ va $\|\boldsymbol{b}\| &gt; 0$, demak, ularning ko‘paytmasi musbat. $\|\boldsymbol{a}\|\,\|\boldsymbol{b}\|(\|\boldsymbol{a}\|\,\|\boldsymbol{b}\| - \boldsymbol{ab}) \geqslant 0$ tengsizlikni musbat songa bo‘lamiz — belgi saqlanadi: $\|\boldsymbol{a}\|\,\|\boldsymbol{b}\| - \boldsymbol{ab} \geqslant 0$. Bu (5) formula — (3) tengsizlikning modulsiz «yarmi».</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\boldsymbol{a} \ne 0$ va $\boldsymbol{b} \ne 0$» dagi nollar oddiy (qalin bo‘lmagan) shriftda bosilgan, holbuki gap $\mathbf{0}$ nol vektor haqida (<a href="#s25">№&nbsp;25</a> da u yarim qalin). Qanday bosilgan bo‘lsa, shunday keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.2-teoremaning isboti">Bu tengsizlikda $\boldsymbol{a}$ ni $-\boldsymbol{a}$ bilan almashtiramiz: $$-\boldsymbol{a}\cdot\boldsymbol{b} \leqslant \|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|.$$</summary>
+      <div class="sent-body">
+        <p>(5) tengsizlik <em>istalgan</em> nolmas $\boldsymbol{a}$ uchun, jumladan $-\boldsymbol{a}$ uchun ham isbotlangan. Chapda: $(-\boldsymbol{a})\boldsymbol{b} = -(\boldsymbol{ab})$ (chiziqlilik); o‘ngda: allaqachon isbotlangan (2) bandga ko‘ra $\|{-\boldsymbol{a}}\| = |-1|\,\|\boldsymbol{a}\| = \|\boldsymbol{a}\|$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.2-teoremaning isboti">Oxirgi ikki tengsizlik asosida (3) tengsizlik o‘rinli deb xulosa qilamiz.</summary>
+      <div class="sent-body">
+        <p>$|t| = \max(t, -t)$: agar ham $t \leqslant M$, ham $-t \leqslant M$ bo‘lsa, u holda $|t| \leqslant M$. Bu yerda $t = \boldsymbol{ab}$, $M = \|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|$. Koshi — Bunyakovskiy tengsizligi isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.2-teoremaning isboti">(4) tengsizlikni isbotlash uchun $\|\boldsymbol{a} + \boldsymbol{b}\|^2 \leqslant (\|\boldsymbol{a}\| + \|\boldsymbol{b}\|)^2$ ekanini ko‘rsatish yetarli.</summary>
+      <div class="sent-body">
+        <p>(4) ning ikkala tomoni nomanfiy, nomanfiy sonlar uchun esa $s \leqslant t \iff s^2 \leqslant t^2$ ($x^2$ funksiya $[0; +\infty)$ da o‘sadi). Kvadratlarga o‘tish ildizlarni yo‘qotadi: $\|\boldsymbol{a} + \boldsymbol{b}\|^2$ bichiziqlilik orqali ochiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.2-teoremaning isboti">$\|\boldsymbol{a} + \boldsymbol{b}\|^2 = (\boldsymbol{a} + \boldsymbol{b})(\boldsymbol{a} + \boldsymbol{b}) = \|\boldsymbol{a}\|^2 + \|\boldsymbol{b}\|^2 + 2\boldsymbol{ab}$ ekanini ko‘rish oson; shuning uchun $$\|\boldsymbol{a} + \boldsymbol{b}\|^2 = (\|\boldsymbol{a}\| + \|\boldsymbol{b}\|)^2 + 2(\boldsymbol{ab} - \|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|).$$</summary>
+      <div class="sent-body">
+        <p>Birinchi tenglik: $\|\boldsymbol{x}\|^2 = \boldsymbol{xx}$ (<a href="#s18">№&nbsp;18</a>). Ikkinchisi — qavslarni ochish: $\boldsymbol{aa} + \boldsymbol{ab} + \boldsymbol{ba} + \boldsymbol{bb}$ va $\boldsymbol{ba} = \boldsymbol{ab}$. Oxirgi formula — $2\|\boldsymbol{a}\|\,\|\boldsymbol{b}\|$ qo‘shildi va ayirildi: $\|\boldsymbol{a}\|^2 + \|\boldsymbol{b}\|^2 = (\|\boldsymbol{a}\| + \|\boldsymbol{b}\|)^2 - 2\|\boldsymbol{a}\|\,\|\boldsymbol{b}\|$.</p>
+        <p>Tekshirish: $\boldsymbol{a} = (1, 2)$, $\boldsymbol{b} = (3, -1)$: $\|\boldsymbol{a} + \boldsymbol{b}\|^2 = 17$; o‘ngda $5 + 10 + 2 \cdot 1 = 17$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$\|\boldsymbol{a}\|^2$ va $\|\boldsymbol{b}\|^2$ da ($+ 2\boldsymbol{ab}$ dan oldin), alohida satrdagi formulada esa $(\|\boldsymbol{a}\|$ da, $-\|\boldsymbol{a}\|$ da va oxirgi $\|\boldsymbol{b}\|$ da qo‘sh chiziqlar to‘liq bosilmagan — chiziqlardan biri xira yoki deyarli ko‘rinmaydi. Iqtibosda normaning qo‘sh chiziqlari tiklangan. Satr ko‘chirilgan joydagi «=» belgisi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.2-teoremaning isboti">(5) ga ko‘ra oxirgi tenglikning o‘ng tomonidagi ikkinchi qo‘shiluvchi noldan kichik yoki unga teng, demak, $$\|\boldsymbol{a} + \boldsymbol{b}\|^2 \leqslant (\|\boldsymbol{a}\| + \|\boldsymbol{b}\|)^2;$$ bundan (4) tengsizlik kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>(5) ga ko‘ra $\boldsymbol{ab} - \|\boldsymbol{a}\|\,\|\boldsymbol{b}\| \leqslant 0$, shuning uchun $2(\boldsymbol{ab} - \|\boldsymbol{a}\|\,\|\boldsymbol{b}\|)$ ni qo‘shish $(\|\boldsymbol{a}\| + \|\boldsymbol{b}\|)^2$ ni oshirmaydi. Ikkala tomondan arifmetik ildiz chiqarib (<a href="#s32">№&nbsp;32</a> ga qarang), (4) ni hosil qilamiz. E’tibor bering: uchburchak tengsizligi uchun (5) «yarmi»ning o‘zi yetdi — modul kerak bo‘lmadi.</p>
+        <p>(4) da tenglik qachon bo‘ladi? $\boldsymbol{ab} = \|\boldsymbol{a}\|\,\|\boldsymbol{b}\|$ bo‘lganda, ya’ni vektorlar bir yo‘nalishli bo‘lganda ($\boldsymbol{b} = t\boldsymbol{a}$, $t \geqslant 0$, yoki ulardan biri nol) — «uchburchak» kesmaga aylanib qoladi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobdagi «otsyuda» («bundan») so‘zining birinchi harfi to‘liq bosilmagan va «s» ga o‘xshaydi; tarjima tiklangan «otsyuda» bo‘yicha berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="norm-cs" data-config='{"fig": 1}'>
+      <p class="figcaption">Norma, Koshi — Bunyakovskiy va uchburchak tengsizliklari (6.2-teorema). $\boldsymbol{a}$ (ko‘k) va $\boldsymbol{b}$ (to‘q sariq) vektorlarning uchlarini suring; punktir bilan ularga qurilgan parallelogramm, uchinchi strelka bilan — $\boldsymbol{a} + \boldsymbol{b}$ yig‘indi ko‘rsatilgan. Tablo $|\boldsymbol{ab}|$ ni $\|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|$ bilan va $\|\boldsymbol{a} + \boldsymbol{b}\|$ ni $\|\boldsymbol{a}\| + \|\boldsymbol{b}\|$ bilan taqqoslaydi; vektorlar bir to‘g‘ri chiziqda bo‘lganda (3) da tenglikka erishiladi (10-mashq). «eng kichik norma $\boldsymbol{a} + \lambda\boldsymbol{b}$» bayroqchasi $\boldsymbol{a} + \lambda\boldsymbol{b}$ to‘g‘ri chiziqni va uning koordinatalar boshiga eng yaqin vektorini chizadi — u $\boldsymbol{a}$ ga emas, $\boldsymbol{b}$ ga ortogonal (5-mashq).</p>
+    </div>
+  </div>
+</section>
+<section id="orthonormal">
+  <h2>Yevklid fazosining ortonormal bazisi</h2>
+  <div class="reader">
+    <p class="reader-h">Yevklid fazosining ortonormal bazisi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278">Yevklid fazolari uchun asosiy tushunchalardan biri — ortonormal bazis tushunchasi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. 5-§ da ortogonal bazis bor edi — vektorlar juft-jufti bilan perpendikulyar. Endi norma bor, shuning uchun uzunlikning bir bo‘lishini ham talab qilish mumkin. Bunday bazis — o‘qlari bo‘yicha masshtabi bir xil to‘g‘ri burchakli koordinatalar sistemasining o‘xshashi va unda skalyar ko‘paytma «maktabdagi» formula bo‘yicha hisoblanadi (6.3-xossa).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="Ta’rif (ortonormal sistema)">TA’RIF. Agar Yevklid fazosi vektorlarining $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ sistemasi ortogonal bo‘lsa va uning har bir vektori normalangan bo‘lsa, u <em>ortonormal</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ikki shart: «ortogonal» — $i \ne k$ bo‘lganda $\boldsymbol{a}_i\boldsymbol{a}_k = 0$ (5-§ ta’rifi); «har bir vektor normalangan» — $\boldsymbol{a}_i\boldsymbol{a}_i = 1$. Birgalikda: $\boldsymbol{a}_i\boldsymbol{a}_k = \delta_{ik}$, bu yerda $\delta_{ik}$ — Kroneker belgisi ($i = k$ bo‘lganda $1$, aks holda $0$); juft-juft skalyar ko‘paytmalar matritsasi (Gram matritsasi) — birlik matritsa. Bunday sistemada nol vektor yo‘q (uning normasi $0$), shuning uchun 5.2-teoremaga ko‘ra ortonormal sistema chiziqli erkli.</p>
+        <div class="env example" data-name="ortonormal sistemalar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_2$ da: $(0{,}6; 0{,}8)$, $(-0{,}8; 0{,}6)$ — skalyar ko‘paytma $-0{,}48 + 0{,}48 = 0$, normalar $1$. $\mathscr{E}_3$ da: $(1, 0, 0)$, $(0, 1, 0)$ — bazis bo‘lmagan ikki vektorli sistema. Bitta $(0, 0, 1)$ vektor ham ortonormal sistema.</p>
+          <p><b>(b) Hayotdan.</b> Xaritadagi bir xil masshtabli «sharq» va «shimol» o‘qlari — har biri bo‘yicha qadam 1 km.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> <code>np.linalg.qr(A)</code> dagi $Q$ matritsaning va SVD dagi bosh komponentalar matritsasi $V$ ning ustunlari ortonormal: tekshirish — <code>np.allclose(Q.T @ Q, np.eye(k))</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(1, 0)$, $(0, 2)$ — ortogonal, lekin ortonormal emas: $\|(0, 2)\| = 2$. $(1, 0)$, $\bigl(\tfrac{1}{\sqrt2}, \tfrac{1}{\sqrt2}\bigr)$ — ikkala vektor normalangan, lekin $\boldsymbol{a}_1\boldsymbol{a}_2 = \tfrac{1}{\sqrt2} \ne 0$: ortogonal emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="Ta’rif (ortonormal bazis)">Vektorlarning fazoning bazisi bo‘lgan ortonormal sistemasi <em>fazoning ortonormal bazisi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ustiga-ustak butun fazoni yasaydigan ortonormal sistema (uning chiziqli erkliligi o‘z-o‘zidan bor). $n$ o‘lchamli fazoda bu — roppa-rosa $n$ ta juft-jufti bilan ortogonal birlik vektor (6.1-xossa).</p>
+        <div class="env example" data-name="ortonormal bazislar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_n$ fazoning $\boldsymbol{e}_1 = (1, 0, \ldots, 0), \ldots, \boldsymbol{e}_n = (0, \ldots, 0, 1)$ standart bazisi; istalgan $\varphi$ da $\mathscr{E}_2$ fazoning burilgan $(\cos\varphi, \sin\varphi)$, $(-\sin\varphi, \cos\varphi)$ bazisi.</p>
+          <p><b>(b) Hayotdan.</b> Xonadagi «o‘ngga — oldinga — yuqoriga» o‘qlari, metrlarda o‘lchangan.</p>
+          <p><b>(c) Signallarga ishlov berishda.</b> Diskret Furye almashtirishining bazisi ($\sqrt n$ ga normalangandan keyin) va Xaar veyvletlari bazisi — $\mathbf{R}^n$ yoki $\mathbf{C}^n$ ning ortonormal bazislari; JPEG siqish ortonormal kosinus bazisiga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{E}_3$ da $(1, 0, 0)$, $(0, 1, 0)$ sistema ortonormal, lekin bazis emas: $(0, 0, 1)$ vektor u orqali ifodalanmaydi. $\mathscr{E}_2$ fazoning $(1, 0)$, $(1, 1)$ bazisi — ortonormal emas (vektorlar ortogonal emas).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.3-teorema">6.3-TEOREMA. <em>Chekli o‘lchamli nolmas Yevklid vektor fazosi ortonormal bazisga ega.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Chekli o‘lchamli» — chekli bazis bor; «nolmas» — $\dim \geqslant 1$ (nol fazoning bazisi bo‘sh va normalaydigan narsa yo‘q). Tasdiq — mavjudlik haqida: har qanday shunday fazoda «birlik masshtabli to‘g‘ri burchakli koordinatalar» kiritish mumkin. Isbot konstruktiv: ortogonallashtirish (5-§) va normalash — Gram — Shmidt jarayonining aynan o‘zi.</p>
+        <div class="env example" data-name="ortonormal bazisni qanday topish mumkin">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_3$ dagi $x_1 + x_2 + x_3 = 0$ tekislik — ikki o‘lchamli Yevklid fazosi. Uning ortogonal bazisi $(1, -1, 0)$, $(1, 1, -2)$ (skalyar ko‘paytma $1 - 1 + 0 = 0$); normalangandan keyin: $\tfrac{1}{\sqrt2}(1, -1, 0)$, $\tfrac{1}{\sqrt6}(1, 1, -2)$.</p>
+          <p><b>(b) Hayotdan.</b> Qiya tomda 1 m qadamli «to‘g‘ri burchakli to‘r» chizib chiqish mumkin — tom tekisligining o‘z ortonormal bazisi bor.</p>
+          <p><b>(c) Dasturlashda.</b> <code>Q, R = np.linalg.qr(A)</code>: $Q$ ning ustunlari — $A$ ning ustunlar fazosining ortonormal bazisi (agar $A$ ning ustunlari chiziqli erkli bo‘lsa).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Chekli o‘lchamliliksiz tasdiq bunday ko‘rinishda kafolatlanmagan: misoldagi uzluksiz funksiyalar fazosida (<a href="#s10">№&nbsp;10</a>) cheksiz ortonormal sistemalar bor ($1$, $\sqrt3(2x - 1)$, …, Lejandr ko‘phadlari), lekin ulardan hech biri kitob ma’nosidagi (chekli chiziqli kombinatsiyalar) bazis emas — masalan, $e^x$ hech qanday ko‘phadga teng emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.3-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{V}$ — $n$ o‘lchamli Yevklid fazosi va $n &gt; 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart qayta yozildi: «chekli o‘lchamli» — $\dim\mathscr{V} = n$ chekli, «nolmas» — $n &gt; 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.3-teoremaning isboti">5.5-natijaga ko‘ra, $\mathscr{V}$ ortogonal bazisga ega; $$(1)\quad \boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$$ — shunday bazis bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>5.5-natija: <em>aynimagan</em> skalyar ko‘paytmali chekli o‘lchamli nolmas fazo ortogonal bazisga ega (uni ortogonallashtirish jarayoni istalgan bazisdan quradi, <a data-lesson="7.39"></a>). Shart bajarilgan: musbat aniqlangan ko‘paytirish aynimagan. Bazis vektorlari nolmas, shuning uchun $\|\boldsymbol{b}_i\| &gt; 0$ — normalarga bo‘lish mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="278" data-role="6.3-teoremaning isboti">(1) sistemani normalaymiz, ya’ni quyidagi sistemani tuzamiz: $$\boldsymbol{e}_1 = \|\boldsymbol{b}_1\|^{-1}\boldsymbol{b}_1, \ldots, \boldsymbol{e}_n = \|\boldsymbol{b}_n\|^{-1}\boldsymbol{b}_n.$$</summary>
+      <div class="sent-body">
+        <p>Har bir vektorni uning normasiga bo‘lamiz. $\|\boldsymbol{b}_i\|^{-1}$ — normaga teskari son; vektor oldiga skalyar sifatida qo‘yiladi. Misol: $\boldsymbol{b}_1 = (1, -1, 0)$, $\|\boldsymbol{b}_1\| = \sqrt2$, $\boldsymbol{e}_1 = \bigl(\tfrac{1}{\sqrt2}, -\tfrac{1}{\sqrt2}, 0\bigr)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.3-teoremaning isboti">Ko‘rish osonki, $$\boldsymbol{e}_i\boldsymbol{e}_k = \begin{cases}1, &amp; \text{agar}\quad i = k \text{ bo‘lsa},\\ 0, &amp; \text{agar}\quad i \ne k \text{ bo‘lsa}.\end{cases}$$</summary>
+      <div class="sent-body">
+        <p>Tekshirish. Bichiziqlilikka ko‘ra $\boldsymbol{e}_i\boldsymbol{e}_k = \|\boldsymbol{b}_i\|^{-1}\|\boldsymbol{b}_k\|^{-1}(\boldsymbol{b}_i\boldsymbol{b}_k)$. $i \ne k$ bo‘lganda ko‘paytuvchi $\boldsymbol{b}_i\boldsymbol{b}_k = 0$ ((1) bazis ortogonal). $i = k$ bo‘lganda: $\|\boldsymbol{b}_i\|^{-2}\,\|\boldsymbol{b}_i\|^2 = 1$. Boshqacha aytganda, 6.2-teoremaning (2) bandiga ko‘ra $\|\boldsymbol{e}_i\| = \|\boldsymbol{b}_i\|^{-1}\|\boldsymbol{b}_i\| = 1$, normalash esa — nolmas sonlarga ko‘paytirish — ortogonallikni buzmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.3-teoremaning isboti">Demak, $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ sistema $\mathscr{V}$ fazoning ortonormal bazisidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Ortonormallik — <a href="#s42">№&nbsp;42</a> dan. Nega bazis: $n$ o‘lchamli fazodagi $n$ ta nolmas juft-jufti bilan ortogonal vektor — 5.3-natijaga ko‘ra bazis (yoki soddaroq: $\boldsymbol{e}_i$ lar $\boldsymbol{b}_i$ lardan nolmas ko‘paytuvchilar bilan farq qiladi, shuning uchun $L(\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n) = L(\boldsymbol{b}_1, \ldots, \boldsymbol{b}_n) = V$, erklilik esa saqlanadi). Kitob bu qadamni izohsiz qoldiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279">Ortonormal bazisning ba’zi xossalarini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>6.1–6.5-xossalarga bog‘lovchi jumla: ortonormal bazisni qanday tanib olish, uni qanday to‘ldirish, unda skalyar ko‘paytma, norma va koordinatalarni qanday hisoblash hamda fazo qism fazo va uning ortogonal to‘ldiruvchisining to‘g‘ri yig‘indisiga qanday yoyilishi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.1-xossa">6.1-XOSSA. <em>Agar $\mathscr{V}$ — $n$ o‘lchamli nolmas Yevklid fazosi bo‘lsa, u holda $n$ ta vektorning istalgan ortonormal sistemasi $\mathscr{V}$ fazoning ortonormal bazisidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $n$ o‘lchamli fazoning $n$ ta vektori ortonormal bazis tashkil qilishini tekshirish uchun $\boldsymbol{a}_i\boldsymbol{a}_k = \delta_{ik}$ ni tekshirish yetarli — fazoni ular «o‘zlari» yasaydi. Bu yerda $n$ soni muhim: u o‘lcham bilan ustma-ust tushadi.</p>
+        <div class="env example" data-name="6.1-xossa">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_3$ da $\tfrac13(1, 2, 2)$, $\tfrac13(2, 1, -2)$, $\tfrac13(2, -2, 1)$: normalar $\sqrt9/3 = 1$, juft-juft ko‘paytmalar $\tfrac19(2 + 2 - 4) = 0$, $\tfrac19(2 - 4 + 2) = 0$, $\tfrac19(4 - 2 - 2) = 0$ — demak, bu ortonormal bazis, sistemalar yechmasdan.</p>
+          <p><b>(b) Hayotdan.</b> Agar xonada bir metrdan bo‘lgan uchta o‘zaro perpendikulyar tayoq topilsa, ular bilan istalgan joylashuvni o‘lchash mumkin — to‘rtinchisi kerak emas.</p>
+          <p><b>(c) Dasturlashda.</b> <code>Q.T @ Q == I</code> bo‘lgan kvadrat $Q$ matritsa (ortogonal matritsa) avtomatik ravishda teskarilanuvchi va $Q^{-1} = Q^{\mathsf T}$ — uning ustunlari ortonormal bazis tashkil qiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$n - 1$ ta vektor yetmaydi: $\mathscr{E}_3$ da $(1, 0, 0)$, $(0, 1, 0)$ — ortonormal, lekin bazis emas. Ortogonalliksiz «$n$ ta normalangan vektor» ham bazis bo‘lishi shart emas: $\mathscr{E}_2$ da $(1, 0)$, $(-1, 0)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.1-xossaning isboti">Bu xossa bevosita 5.3-natijadan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>5.3-natija: aynimagan skalyar ko‘paytirishli $n$ o‘lchamli nolmas fazoda $n$ ta <em>nolmas</em> vektorning istalgan ortogonal sistemasi — ortogonal bazis. Ortonormal sistema ortogonal, uning vektorlari esa nolmas (normalari $1$ ga teng); Yevklid ko‘paytirishi aynimagan. Demak, sistema — ortogonal bazis, ortonormal bo‘lgani uchun esa — ortonormal bazis. 5.3-natijaning o‘zi 5.2-teoremaga (nolmas vektorlarning ortogonal sistemasi chiziqli erkli) va $n$ o‘lchamli fazoning $n$ ta erkli vektori — bazis ekaniga tayanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.2-xossa">6.2-XOSSA. <em>Nolmas chekli o‘lchamli Yevklid fazosi vektorlarining bazis bo‘lmagan ortonormal sistemasini fazoning ortonormal bazisigacha to‘ldirish mumkin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «To‘ldirish» — shunday vektorlar qo‘shishki, eskilari o‘z joyida, boshida qolsin, butun sistema esa ortonormal bazisga aylansin. Bu chiziqli erkli sistemani bazisgacha to‘ldirish haqidagi teoremaning (3.6-teorema) ortonormal o‘xshashi.</p>
+        <div class="env example" data-name="ortonormal bazisgacha to‘ldirish">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_3$ da $\tfrac{1}{\sqrt2}(1, 1, 0)$ sistema $\tfrac{1}{\sqrt2}(1, -1, 0)$ va $(0, 0, 1)$ vektorlar bilan to‘ldiriladi.</p>
+          <p><b>(b) Hayotdan.</b> «Yo‘l bo‘ylab» yo‘nalishi berilgan; unga «yo‘lga ko‘ndalang» va «yuqoriga» yo‘nalishlari qo‘shiladi — yo‘lga bog‘langan koordinatalar sistemasi hosil bo‘ladi.</p>
+          <p><b>(c) Kompyuter grafikasida.</b> Kameraning qarash yo‘nalishi bo‘yicha kameraning ortonormal bazisi (look-at) quriladi: qarash vektori «o‘ngga» va «yuqoriga» vektorlari bilan to‘ldiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ortogonal, lekin ortonormal bo‘lmagan $(0, 2)$ sistemani saqlagan holda <em>ortonormal</em> bazisgacha to‘ldirib bo‘lmaydi: $(0, 2)$ vektorning o‘ziyoq normalangan emas. Avval uni normalash kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.2-xossaning isboti"><span class="sp">Isbot</span>. 5.4-teoremaga ko‘ra, $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m$ vektorlarning bazis bo‘lmagan ortonormal sistemasini fazoning $$\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{b}_{m+1}, \ldots, \boldsymbol{b}_n$$ ortogonal bazisigacha to‘ldirish mumkin.</summary>
+      <div class="sent-body">
+        <p>5.4-teorema: aynimagan skalyar ko‘paytirishli chekli o‘lchamli fazoda <em>nolmas</em> vektorlarning bazis bo‘lmagan ortogonal sistemasini ortogonal bazisgacha to‘ldirish mumkin. Shartlarni tekshirish: Yevklid ko‘paytirishi aynimagan; ortonormal sistema ortogonal va nolmas vektorlardan iborat. Qo‘shilgan $\boldsymbol{b}_{m+1}, \ldots, \boldsymbol{b}_n$ vektorlar nolmas va qolgan hamma vektorlarga ortogonal, lekin ularning normalari istalgancha bo‘lishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.2-xossaning isboti">Bu sistemaning $\boldsymbol{b}_{m+1}, \ldots, \boldsymbol{b}_n$ vektorlarini normalab, ya’ni $i = m + 1, \ldots, n$ uchun $\boldsymbol{b}_i$ ni $\|\boldsymbol{b}_i\|^{-1}\cdot\boldsymbol{b}_i$ bilan almashtirib, fazoning ortonormal bazisini hosil qilamiz. $\square$</summary>
+      <div class="sent-body">
+        <p>6.3-teoremadagidek: bazis vektorlarini nolmas sonlarga ko‘paytirish bazisni ham, ortogonallikni ham saqlaydi, normalar esa birga teng bo‘lib qoladi. Dastlabki $m$ ta vektorga tegmaymiz — ular allaqachon normalangan. Berilgan sistemadan boshlanadigan ortonormal bazis hosil bo‘ldi.</p>
+        <p>Misol: $\mathscr{E}_3$ da $\boldsymbol{b}_1 = \tfrac{1}{\sqrt2}(1, 1, 0)$ ga 5.4-teorema $\boldsymbol{b}_2 = (1, -1, 0)$, $\boldsymbol{b}_3 = (0, 0, 5)$ ni berishi mumkin edi; normalash: $\tfrac{1}{\sqrt2}(1, -1, 0)$, $(0, 0, 1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.3-xossa">6.3-XOSSA. Agar $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — Yevklid fazosining ortonormal bazisi va $$\boldsymbol{a} = \alpha_1\boldsymbol{e}_1 + \ldots + \alpha_n\boldsymbol{e}_n,\ \boldsymbol{b} = \beta_1\boldsymbol{e}_1 + \ldots + \beta_n\boldsymbol{e}_n$$ — fazoning vektorlari bo‘lsa, u holda $$\boldsymbol{ab} = \alpha_1\beta_1 + \ldots + \alpha_n\beta_n \ \text{va}\ \|\boldsymbol{a}\|^2 = \alpha_1^2 + \ldots + \alpha_n^2.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\alpha_i$, $\beta_i$ — vektorlarning ortonormal bazisdagi koordinatalari. Tasdiq: bunday bazisda skalyar ko‘paytma $\mathscr{E}_n$ dagi standart ko‘paytma kabi, normaning kvadrati esa koordinatalar kvadratlarining yig‘indisi kabi hisoblanadi (umumlashgan Pifagor teoremasi). 6.4-teoremaning urug‘i aynan shu.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda 6.3-xossaning matni boshqa xossalar kabi kursivda emas, tik shriftda terilgan; iqtibosda ham shunday.</p>
+        </div>
+        <div class="env example" data-name="6.3-xossa">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{e}_1 = (0{,}6; 0{,}8)$, $\boldsymbol{e}_2 = (-0{,}8; 0{,}6)$ bazis; $\boldsymbol{a} = 2\boldsymbol{e}_1 + \boldsymbol{e}_2 = (0{,}4; 2{,}2)$, $\boldsymbol{b} = \boldsymbol{e}_1 - 3\boldsymbol{e}_2 = (3; -1)$. Xossaga ko‘ra: $\boldsymbol{ab} = 2 \cdot 1 + 1 \cdot (-3) = -1$; bevosita: $0{,}4 \cdot 3 + 2{,}2 \cdot (-1) = -1$. $\|\boldsymbol{a}\|^2 = 4 + 1 = 5 = 0{,}16 + 4{,}84$.</p>
+          <p><b>(b) Hayotdan.</b> Xaritadagi masofani masshtabi bir xil istalgan perpendikulyar o‘qlarda Pifagor teoremasi bo‘yicha hisoblash mumkin — xoh «shimol — sharq» bo‘lsin, xoh ko‘chalar bo‘ylab burilgan o‘qlar.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Ortonormal komponentali PCA dan keyin obyektlar orasidagi skalyar ko‘paytmalar va masofalarni ularning yangi bazisdagi koordinatalari bo‘yicha hisoblash mumkin; oxirgi komponentalar tashlab yuborilsa, taqribiy qiymat hosil bo‘ladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ortonormal bo‘lmagan bazisda formula noto‘g‘ri. $\mathscr{E}_2$ da $\boldsymbol{c}_1 = (1, 0)$, $\boldsymbol{c}_2 = (1, 1)$ bazis: $\boldsymbol{c}_2$ vektorning koordinatalari $(0, 1)$, «formula» $\|\boldsymbol{c}_2\|^2 = 1$ ni beradi, aslida esa $2$. Hatto ortogonal $(2, 0)$, $(0, 1)$ bazisda ham: $\boldsymbol{a} = (2, 0)$ ning koordinatalari $(1, 0)$, lekin $\|\boldsymbol{a}\|^2 = 4 \ne 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.3-xossaning isboti">Bu xossa skalyar ko‘paytirishning bichiziqlilik xossasidan osongina kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Yozib chiqamiz: $\boldsymbol{ab} = \bigl(\sum_i \alpha_i\boldsymbol{e}_i\bigr)\bigl(\sum_k \beta_k\boldsymbol{e}_k\bigr) = \sum_i\sum_k \alpha_i\beta_k(\boldsymbol{e}_i\boldsymbol{e}_k)$ — bichiziqlilik qavslarni ko‘phadlar algebrasidagidek ochishga imkon beradi. $n^2$ ta qo‘shiluvchidan faqat $i = k$ bo‘lganlari qoladi ($i \ne k$ bo‘lganda $\boldsymbol{e}_i\boldsymbol{e}_k = 0$, shuningdek $\boldsymbol{e}_i\boldsymbol{e}_i = 1$): $\boldsymbol{ab} = \sum_i \alpha_i\beta_i$. $\boldsymbol{b} = \boldsymbol{a}$ bo‘lganda $\|\boldsymbol{a}\|^2 = \boldsymbol{aa} = \sum_i \alpha_i^2$ ni hosil qilamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.4-xossa">6.4-XOSSA. <em>Agar $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — Yevklid fazosining ortonormal bazisi va $\boldsymbol{a} = \alpha_1\boldsymbol{e}_1 + \ldots + \alpha_n\boldsymbol{e}_n$ bo‘lsa, u holda $i = 1, \ldots, n$</em> uchun <em>$\alpha_i = \boldsymbol{ae}_i$, ya’ni $\boldsymbol{a}$ vektorning koordinatalari uning bazis vektorlariga proyeksiyalaridir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\boldsymbol{ae}_i = \boldsymbol{a}\cdot\boldsymbol{e}_i$ — vektorning birlik vektor bilan skalyar ko‘paytmasi; geometrik jihatdan bu $\boldsymbol{a}$ ning $\boldsymbol{e}_i$ o‘qiga proyeksiyasining (ishorali) uzunligi: $\|\boldsymbol{a}\|\cos\varphi$. Xossa aytadiki, ortonormal bazisdagi koordinatalarni topish uchun chiziqli tenglamalar sistemasini yechish shart emas — $n$ ta skalyar ko‘paytma yetarli. Bundan $\boldsymbol{a} = (\boldsymbol{ae}_1)\boldsymbol{e}_1 + \ldots + (\boldsymbol{ae}_n)\boldsymbol{e}_n$ yoyilma formulasi kelib chiqadi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «dlya» («uchun») so‘zi kursivda terilgan matn o‘rtasida tik shriftda bosilgan; iqtibosda ham shunday.</p>
+        </div>
+        <div class="env example" data-name="proyeksiyalar sifatidagi koordinatalar">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{e}_1 = (0{,}6; 0{,}8)$, $\boldsymbol{e}_2 = (-0{,}8; 0{,}6)$ bazis, $\boldsymbol{a} = (0{,}4; 2{,}2)$ vektor: $\boldsymbol{ae}_1 = 0{,}24 + 1{,}76 = 2$, $\boldsymbol{ae}_2 = -0{,}32 + 1{,}32 = 1$ — koordinatalar $(2; 1)$, <a href="#s50">№&nbsp;50</a> ga berilgan misoldagidek.</p>
+          <p><b>(b) Hayotdan.</b> Samolyot tezligini uchish-qo‘nish yo‘lagiga nisbatan «yo‘lak bo‘ylab» va «yon» tashkil etuvchilarga ajratishadi — yo‘lak yo‘nalishiga va unga perpendikulyarga proyeksiyalar orqali.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Obyektning bosh komponentalar fazosidagi koordinatalari — <code>X @ V</code>: har bir son — belgilar satrining komponentaning birlik vektori bilan skalyar ko‘paytmasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ortonormal bo‘lmagan $\boldsymbol{c}_1 = (1, 0)$, $\boldsymbol{c}_2 = (1, 1)$ bazisda $\boldsymbol{a} = (0, 1) = -\boldsymbol{c}_1 + \boldsymbol{c}_2$ vektorning koordinatalari $(-1, 1)$, «proyeksiyalari» esa $\boldsymbol{ac}_1 = 0$, $\boldsymbol{ac}_2 = 1$ — ustma-ust tushmaydi. Ortogonal, lekin normalanmagan $\boldsymbol{b}_i$ bazisda $\alpha_i = \dfrac{\boldsymbol{ab}_i}{\boldsymbol{b}_i\boldsymbol{b}_i}$ to‘g‘ri — bu 5-§ dagi (5) formula (ortogonallashtirish) $\lambda_i$ koeffitsiyentlarining ko‘rinishi bilan bir xil.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.4-xossaning isboti"><span class="sp">Isbot</span>. $\alpha_i = \boldsymbol{ae}_i$ tenglik $\boldsymbol{a} = \alpha_1\boldsymbol{e}_1 + \ldots + \alpha_n\boldsymbol{e}_n$ tenglikni $\boldsymbol{e}_i$ vektorga skalyar ko‘paytirish natijasida hosil bo‘ladi. $\square$</summary>
+      <div class="sent-body">
+        <p>Batafsil: $\boldsymbol{ae}_i = \alpha_1(\boldsymbol{e}_1\boldsymbol{e}_i) + \ldots + \alpha_n(\boldsymbol{e}_n\boldsymbol{e}_i)$ — birinchi argument bo‘yicha chiziqlilik. $i$-qavsdan boshqa barcha qavslar $0$ ga teng, bundan tashqari, $\boldsymbol{e}_i\boldsymbol{e}_i = 1$; natijada $\alpha_i$ qoladi. Qisqaroq ham mumkin: bu $\boldsymbol{b} = \boldsymbol{e}_i$ bo‘lgandagi 6.3-xossa, bu vektorning koordinatalari $(0, \ldots, 1, \ldots, 0)$.</p>
+      </div>
+    </details>
+
+    <div data-widget="orthonormal" data-config='{"fig": 2}'>
+      <p class="figcaption">Ortonormal bazis va koordinata-proyeksiyalar (6.3-teorema, 6.3- va 6.4-xossalar). «burish» slayderi $\boldsymbol{b}_1$, $\boldsymbol{b}_2$ ortogonal bazisni aylantiradi, «$\boldsymbol{b}_1$ uzunligi» va «$\boldsymbol{b}_2$ uzunligi» slayderlari uning vektorlari uzunliklarini o‘zgartiradi; $\boldsymbol{a}$ vektor sichqoncha yoki barmoq bilan suriladi. «bazis» almashtirgichi: «ortogonal» — $\alpha_i$ koordinatalar va $\boldsymbol{ab}_i$ skalyar ko‘paytmalar farq qiladi; «ortonormal» — vektorlar normalangan, $\boldsymbol{e}_i = \|\boldsymbol{b}_i\|^{-1}\boldsymbol{b}_i$, va koordinatalar $\boldsymbol{ae}_i$ proyeksiyalar (punktir) bilan ustma-ust tushadi, bunda $\alpha_1^2 + \alpha_2^2 = \|\boldsymbol{a}\|^2$.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="279" data-role="6.5-xossa">6.5-XOSSA. <em>Agar $\mathscr{L}$ — chekli o‘lchamli $\mathscr{V}$ Yevklid fazosining qism fazosi bo‘lsa, u holda $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$ va</em> $\dim\mathscr{V} = \dim\mathscr{L} + \dim\mathscr{L}^\perp$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\mathscr{L}^\perp$ — ortogonal to‘ldiruvchi: $\mathscr{L}$ ning har bir vektoriga ortogonal bo‘lgan barcha vektorlar. $\mathscr{L} \oplus \mathscr{L}^\perp$ to‘g‘ri yig‘indi quyidagini bildiradi: har bir $\boldsymbol{v}$ vektor yagona usulda $\boldsymbol{v} = \boldsymbol{l} + \boldsymbol{x}$ ko‘rinishida yoyiladi, $\boldsymbol{l} \in L$, $\boldsymbol{x} \in L^\perp$; $\boldsymbol{l}$ — $\boldsymbol{v}$ ning $\mathscr{L}$ ga <em>ortogonal proyeksiyasi</em>. O‘lchamlar qo‘shiladi: $\mathscr{L}$ da nechta «o‘lchov» bo‘lsa, $\mathscr{L}^\perp$ ga $\dim\mathscr{V}$ gacha shuncha yetmaydi.</p>
+        <div class="env example" data-name="$\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$ yoyilma">
+          <p><b>(a) Sonlarda.</b> $\mathscr{V} = \mathscr{E}_3$, $\mathscr{L} = L\bigl((1, 1, 1)\bigr)$: $\mathscr{L}^\perp$ — $x_1 + x_2 + x_3 = 0$ tekislik, $1 + 2 = 3$. Vektor $(3, 0, 0) = (1, 1, 1) + (2, -1, -1)$, shuningdek $(2, -1, -1)\cdot(1, 1, 1) = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Shamol tezligi gorizontal (yer tekisligidagi) va vertikal (unga perpendikulyar) tashkil etuvchilarga yagona usulda yoyiladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Eng kichik kvadratlar usuli: javoblar vektori $\boldsymbol{y}$ ikki qismga yoyiladi: $X$ ning ustunlar fazosiga $\hat{\boldsymbol{y}}$ proyeksiya va shu fazoga ortogonal $\boldsymbol{y} - \hat{\boldsymbol{y}}$ qoldiq; ustunlar $\dim$ + qoldiqlar $\dim$ $= n$ — statistikadagi «$n - p$ ta erkinlik darajasi» shundan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Yevklid fazosi bo‘lish shartisiz (musbat aniqlanganliksiz, aniqrog‘i, $\mathscr{L}$ dagi aynimaganliksiz) xossa buziladi: $\alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirishli $\mathscr{R}^2$ da $\mathscr{L} = L\bigl((1, 1)\bigr)$ uchun $\mathscr{L}^\perp = \mathscr{L}$ hosil bo‘ladi (chunki $(1, 1)\cdot(1, 1) = 0$) va $\mathscr{L} + \mathscr{L}^\perp = \mathscr{L} \ne \mathscr{R}^2$. Misoldagi cheksiz o‘lchamli funksiyalar fazosida esa ko‘phadlarning $\mathscr{P}$ qism fazosi uchun $\mathscr{P}^\perp = \{0\}$ (bu Veyershtrass teoremasidan kelib chiqadi) va $\mathscr{P} \oplus \mathscr{P}^\perp = \mathscr{P}$ — butun fazo emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.5-xossaning isboti">Bu xossa bevosita 5.8-natija va 3.4-xossadan kelib chiqadi, chunki Yevklid fazosida skalyar ko‘paytirish aynimagandir.</summary>
+      <div class="sent-body">
+        <p>Ikkita havola — tasdiqning ikki qismi uchun. 5.8-natija: agar $\mathscr{L}$ — aynimagan skalyar ko‘paytirishli chekli o‘lchamli $\mathscr{V}$ fazoning qism fazosi bo‘lsa, u holda $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$. 3.4-xossa (<a data-lesson="7.37"></a>): chekli o‘lchamli qism fazolar to‘g‘ri yig‘indisining o‘lchami ularning o‘lchamlari yig‘indisiga teng. «Aynimagan» — chunki musbat aniqlangan: $\boldsymbol{aa} &gt; 0$ dan $\boldsymbol{aa} \ne 0$ kelib chiqadi. Aynimaganlikning $\mathscr{L}$ qism fazoga meros bo‘lib o‘tishi muhim — 5.8-natija keltirib chiqarilgan 5.6-teorema shunga tayanadi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="isomorphisms">
+  <h2>Yevklid fazolari izomorfizmlari</h2>
+  <div class="reader">
+    <p class="reader-h">Yevklid fazolari izomorfizmlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280">$\mathscr{U}$ va $\mathscr{V}$ — Yevklid fazolari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rif oldidagi shart: ikkita Yevklid fazosi, har birining o‘z asosiy to‘plami ($U$ va $V$) va o‘z skalyar ko‘paytirishi bor. Fazolar «turli tabiatli» bo‘lishi mumkin — masalan, $\mathscr{E}_2$ va $\mathscr{E}_3$ dagi $x_1 + x_2 + x_3 = 0$ tekislik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="Ta’rif (Yevklid fazolarining izomorfizmi)">TA’RIF. $\mathscr{U}$ Yevklid fazosining $\mathscr{V}$ ustiga $f$ akslantirishi, agar u inyektiv bo‘lsa va quyidagi shartlarni qanoatlantirsa, <em>izomorfizm</em> deb ataladi:<br>(1) $f(\boldsymbol{a} + \boldsymbol{b}) = f(\boldsymbol{a}) + f(\boldsymbol{b})$;<br>(2) $f(\lambda\boldsymbol{a}) = \lambda f(\boldsymbol{a})$;<br>(3) $\boldsymbol{ab} = f(\boldsymbol{a})f(\boldsymbol{b})$<br>— $V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ va $\mathbf{R}$ dan olingan istalgan $\lambda$ skalyar uchun.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«… ning $\mathscr{V}$ ustiga akslantirishi» — syuryektiv: $\mathscr{V}$ ning har bir vektori — $\mathscr{U}$ ning qandaydir vektorining obrazi (<a data-lesson="7.9"></a>); «inyektiv» bilan birga — $U \to V$ biyeksiya;</li>
+          <li>(1), (2) — chiziqlilik shartlari: $f$ — 4-§ dagi vektor fazolar izomorfizmi (<a data-lesson="7.38"></a>);</li>
+          <li>(3) — yangilik: $f$ <em>skalyar ko‘paytmani saqlaydi</em>. Chapda ko‘paytma $\mathscr{U}$ da, o‘ngda — $\mathscr{V}$ da. Natija: $f$ normalarni ($\|f(\boldsymbol{a})\| = \|\boldsymbol{a}\|$), masofalar va burchaklarni, xususan, ortogonallikni saqlaydi.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ uchun» — $\boldsymbol{a}$ va $\boldsymbol{b}$ vektorlar $\mathscr{U}$ fazoning asosiy to‘plami $U$ dan olingan bo‘lishi kerak: $f$ aynan ularga qo‘llanadi. To‘g‘risi: «$U$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ uchun».</p>
+        </div>
+        <div class="env example" data-name="Yevklid fazolarining izomorfizmlari">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_2 \to \mathscr{E}_2$ burish: $f(x_1, x_2) = (0{,}6x_1 - 0{,}8x_2;\ 0{,}8x_1 + 0{,}6x_2)$ — chiziqli, biyektiv va skalyar ko‘paytmani saqlaydi. $f(x_1, x_2) = (x_1, -x_2)$ aks ettirish ham shunday. $\mathscr{E}_2 \to$ $x_1 + x_2 + x_3 = 0$ tekislik akslantirishi: $(\xi_1, \xi_2) \mapsto \xi_1\tfrac{1}{\sqrt2}(1, -1, 0) + \xi_2\tfrac{1}{\sqrt6}(1, 1, -2)$.</p>
+          <p><b>(b) Hayotdan.</b> Chizmani qog‘ozdan doskaga cho‘zmasdan va qiyshaytirmasdan ko‘chirish (burish, aks ettirish mumkin) — barcha uzunliklar va burchaklar saqlanadi.</p>
+          <p><b>(c) Dasturlashda.</b> Ortogonal <code>Q</code> matritsaga ko‘paytirish ($Q^{\mathsf T}Q = E$): <code>(Q @ a) @ (Q @ b) == a @ b</code>. Ma’lumotlarni «tasodifiy burish»lar va 3D-grafikadagi aylantirishlar shunday tuzilgan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{E}_2$ dagi $f(\boldsymbol{x}) = 2\boldsymbol{x}$ cho‘zish — <em>vektor</em> fazolarning izomorfizmi, lekin Yevklid fazolariniki emas: $f(\boldsymbol{a})f(\boldsymbol{b}) = 4\boldsymbol{ab}$, (3) shart buzilgan. $f(x_1, x_2) = (x_1, 0)$ akslantirish chiziqlilikni saqlaydi, lekin inyektiv emas va «ustiga» ham emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="Ta’rif (izomorf Yevklid fazolari)">Agar $\mathscr{U}$ Yevklid fazosining $\mathscr{V}$ ustiga izomorfizmi mavjud bo‘lsa, Yevklid fazolari <em>izomorf</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Izomorflik — fazolar <em>juftining</em> xossasi: kamida bitta izomorfizm bor. «$\mathscr{U}$ ning $\mathscr{V}$ ustiga» yo‘nalishi muhim emas — 6.6-xossaga ko‘ra u holda $\mathscr{V}$ ning $\mathscr{U}$ ustiga izomorfizmi ham bor. Izomorf Yevklid fazolarini skalyar ko‘paytmali chiziqli algebra vositalari bilan farqlab bo‘lmaydi: biri uchun isbotlangan hamma narsa ikkinchisiga ko‘chadi.</p>
+        <div class="env example" data-name="izomorf fazolar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_2$ va $\mathscr{E}_3$ dagi $x_1 + x_2 + x_3 = 0$ tekislik (izomorfizm — <a href="#s57">№&nbsp;57</a> tahlilida). $\mathscr{E}_1$ va $\mathscr{E}_2$ dagi $L\bigl((3, 4)\bigr)$ to‘g‘ri chiziq: $t \mapsto t \cdot (0{,}6; 0{,}8)$.</p>
+          <p><b>(b) Hayotdan.</b> Stol ustidagi qog‘oz varag‘i va qiya doskadagi o‘sha varaq — turli tekisliklar, lekin ulardagi geometriya bitta.</p>
+          <p><b>(c) Dasturlashda.</b> $\int_0^1 fg\,dx$ skalyar ko‘paytmali, $[0, 1]$ dagi darajasi $\leqslant 1$ bo‘lgan ko‘phadlar $\mathscr{E}_2$ ga izomorf: ortonormal bazis $1$, $\sqrt3(2x - 1)$ (tekshirish: $\int_0^1 3(2x - 1)^2\,dx = 1$, $\int_0^1 \sqrt3(2x - 1)\,dx = 0$).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{E}_2$ va $\mathscr{E}_3$ izomorf emas — o‘lchamlari har xil (6.5-teorema). $\mathscr{E}_2$ va $\alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirishli $\mathscr{R}^2$ ham izomorf emas: ikkinchisi hatto Yevklid fazosi emas, unda nol «uzunlikdagi» nolmas vektorlar bor.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="Ta’rif (izomorf Yevklid fazolari)">$\mathscr{U} \cong \mathscr{V}$ yozuvi $\mathscr{U}$ va $\mathscr{V}$ Yevklid fazolari izomorf ekanini bildiradi.</summary>
+      <div class="sent-body">
+        <p>Belgilash — 4-§ da vektor fazolar uchun ishlatilgan o‘sha $\cong$ belgisi. Qaysi izomorflik nazarda tutilgani kontekstdan ravshan; Yevklid izomorfligi kuchliroq: Yevklid fazolari sifatidagi $\mathscr{U} \cong \mathscr{V}$ dan vektor fazolarning izomorfligi kelib chiqadi, lekin (cheksiz o‘lchamli holda) teskarisi emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280">Izomorfizmlarning quyidagi xossalarini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>6.6- va 6.7-xossalarga bog‘lovchi jumla: izomorflik — ekvivalentlik, izomorfizm esa ortonormal bazislarni ko‘chiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.6-xossa">6.6-XOSSA. <em>Yevklid fazolarining biror to‘plamidagi izomorfizm munosabati ekvivalentlik munosabatidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ekvivalentlik munosabati (<a data-lesson="7.10"></a>) — refleksiv ($\mathscr{U} \cong \mathscr{U}$), simmetrik ($\mathscr{U} \cong \mathscr{V}$ dan $\mathscr{V} \cong \mathscr{U}$ kelib chiqadi) va tranzitiv ($\mathscr{U} \cong \mathscr{V}$ va $\mathscr{V} \cong \mathscr{W}$ dan $\mathscr{U} \cong \mathscr{W}$ kelib chiqadi). «Biror to‘plamidagi» — kitob «barcha Yevklid fazolari to‘plami» haqida gapirishdan qochadi (bunday majmua to‘plam bo‘lish uchun haddan tashqari katta), shuning uchun fazolarning istalgan aniq to‘plami olinadi. Natija: Yevklid fazolari izomorf fazolar sinflariga bo‘linadi; 6.5-teorema chekli o‘lchamli sinflar o‘lcham bilan raqamlanishini aytadi.</p>
+        <div class="env example" data-name="6.6-xossa">
+          <p><b>(a) Sonlarda.</b> $\{\mathscr{E}_2$, $x_1 + x_2 + x_3 = 0$ tekislik, $L((1, 1))$ to‘g‘ri chiziq, $\mathscr{E}_1\}$ to‘plami ikki sinfga ajraladi: ikki o‘lchamlilar va bir o‘lchamlilar.</p>
+          <p><b>(b) Hayotdan.</b> «Shakllarning kongruentligi» ham ekvivalentlik: shakl o‘ziga kongruent, kongruentlik simmetrik va tranzitiv.</p>
+          <p><b>(c) Dasturlashda.</b> Ma’lumotlarni «burishgacha aniqlikda» normallashtirish (masalan, nuqtalar bulutlarini Prokrust usuli bilan tekislash) aynan «izomorfizmga farq qilish» ekvivalentlik bo‘lgani uchun ma’noga ega.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.6-xossaning isboti"><span class="sp">Isbot</span>. Izomorfizm munosabati refleksiv ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>$\varepsilon\colon U \to U$, $\varepsilon(\boldsymbol{a}) = \boldsymbol{a}$ ayniy akslantirish inyektiv, «ustiga», chiziqli va skalyar ko‘paytmani saqlaydi ($\boldsymbol{ab} = \varepsilon(\boldsymbol{a})\varepsilon(\boldsymbol{b})$). Demak, $\mathscr{U} \cong \mathscr{U}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.6-xossaning isboti">Vektor fazolar izomorfizmlarining 4.2- va 4.3-xossalaridan foydalanamiz.</summary>
+      <div class="sent-body">
+        <p>4.2-xossa: vektor fazolar izomorfizmiga teskari akslantirish — izomorfizm; 4.3-xossa: vektor fazolarning izomorfligi — ekvivalentlik (<a data-lesson="7.38"></a>). G‘oya: chiziqlilikka oid hamma narsa 4-§ da allaqachon isbotlangan; faqat (3) shartni tekshirish qoladi. Aslida quyida (simmetriklik uchun) 4.2-xossa va (tranzitivlik uchun, <a href="#s69">№&nbsp;69</a>) kompozitsiya haqidagi 4.1-xossa ishlatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.6-xossaning isboti">Agar $f$ — $\mathscr{U}$ Yevklid fazosining $\mathscr{V}$ ustiga izomorfizmi bo‘lsa, u holda $f^{-1}$ biyektiv va chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>$f$ — $U \to V$ biyeksiya (inyektiv va «ustiga»), shuning uchun $f^{-1}\colon V \to U$ teskari akslantirish mavjud va u ham biyeksiya (<a data-lesson="7.9"></a>). $f^{-1}$ ning chiziqliligi — 4.2-xossa: masalan, $f\bigl(f^{-1}(\boldsymbol{a}) + f^{-1}(\boldsymbol{b})\bigr) = \boldsymbol{a} + \boldsymbol{b}$, bundan $f^{-1}(\boldsymbol{a} + \boldsymbol{b}) = f^{-1}(\boldsymbol{a}) + f^{-1}(\boldsymbol{b})$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.6-xossaning isboti">So‘ngra, $f$ (3) shartni qanoatlantirgani uchun, $V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ uchun $$\boldsymbol{ab} = (ff^{-1})(\boldsymbol{a})(ff^{-1})(\boldsymbol{b}) = f(f^{-1}(\boldsymbol{a}))f(f^{-1}(\boldsymbol{b})) = f^{-1}(\boldsymbol{a})f^{-1}(\boldsymbol{b}),$$ ya’ni $f^{-1}$ akslantirish ham (3) shartni qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Endi $\boldsymbol{a}, \boldsymbol{b} \in V$ — to‘g‘ri, chunki $f^{-1}$ akslantirish $V$ da amal qiladi. Zanjirning bo‘g‘inlari:</p>
+        <ul>
+          <li>birinchisi — $ff^{-1}$ kompozitsiya $V$ ning ayniy akslantirishidir: $(ff^{-1})(\boldsymbol{a}) = \boldsymbol{a}$;</li>
+          <li>ikkinchisi — kompozitsiya ta’rifi: $(ff^{-1})(\boldsymbol{a}) = f(f^{-1}(\boldsymbol{a}))$;</li>
+          <li>uchinchisi — $f$ uchun (3) shartning $f^{-1}(\boldsymbol{a}), f^{-1}(\boldsymbol{b}) \in U$ vektorlarga qo‘llanishi: ular obrazlarining ko‘paytmasi ularning $\mathscr{U}$ dagi ko‘paytmasiga teng.</li>
+        </ul>
+        <p>Yakun: $\boldsymbol{ab} = f^{-1}(\boldsymbol{a})f^{-1}(\boldsymbol{b})$ — aynan $f^{-1}$ uchun (3) shart.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.6-xossaning isboti">Shunday qilib, $f^{-1}$ — $\mathscr{V}$ Yevklid fazosining $\mathscr{U}$ ustiga izomorfizmi.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning barcha bandlari bajarilgan: $f^{-1}$ inyektiv va «ustiga» (biyeksiya), chiziqli (<a href="#s64">№&nbsp;64</a>) va skalyar ko‘paytmani saqlaydi (<a href="#s65">№&nbsp;65</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.6-xossaning isboti">Demak, Yevklid fazolarining izomorfizm munosabati simmetrik.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{U} \cong \mathscr{V}$ dan ($f$ izomorfizm bor) $\mathscr{V} \cong \mathscr{U}$ hosil bo‘ldi ($f^{-1}$ izomorfizm). Misol: $\varphi$ burchakka burishga teskarisi — $-\varphi$ ga burish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.6-xossaning isboti">$\mathscr{U}$, $\mathscr{V}$, $\mathscr{W}$ — Yevklid fazolari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Tranzitivlikni tekshirishning boshlanishi: uchta fazo kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280" data-role="6.6-xossaning isboti">Agar $f$ — $\mathscr{U}$ ning $\mathscr{V}$ ustiga izomorfizmi va $g$ — $\mathscr{V}$ ning $\mathscr{W}$ ustiga izomorfizmi bo‘lsa, u holda, vektor fazolar izomorfizmlarining 4.1-xossasiga ko‘ra, $gf$ kompozitsiya $\mathscr{U}$ ning $\mathscr{V}$ ustiga chiziqlilik shartlarini qanoatlantiradigan inyektiv akslantirishidir.</summary>
+      <div class="sent-body">
+        <p>4.1-xossa: vektor fazolar izomorfizmlarining kompozitsiyasi — izomorfizm. $gf$ kompozitsiya bunday ta’sir qiladi: $\boldsymbol{a} \mapsto f(\boldsymbol{a}) \mapsto g(f(\boldsymbol{a}))$, ya’ni $U$ dan $W$ ga. Inyeksiyalar kompozitsiyasi inyektiv, syuryeksiyalar kompozitsiyasi syuryektiv, chiziqli akslantirishlar kompozitsiyasi chiziqli.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda «$\mathscr{U}$ ning $\mathscr{V}$ ustiga inyektiv akslantirishi» deb bosilgan; $gf$ kompozitsiya esa $\mathscr{U}$ ni $\mathscr{W}$ ustiga akslantiradi — bir jumladan keyin aynan shunday deyilgan (<a href="#s71">№&nbsp;71</a>). To‘g‘risi: «$\mathscr{U}$ ning $\mathscr{W}$ ustiga».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="280–281" data-role="6.6-xossaning isboti">So‘ngra, $$\boldsymbol{ab} = f(\boldsymbol{a})f(\boldsymbol{b}),\ f(\boldsymbol{a})f(\boldsymbol{b}) = g(f(\boldsymbol{a}))g(f(\boldsymbol{b})),$$ bo‘lgani uchun $$\boldsymbol{ab} = (gf)(\boldsymbol{a})(gf)(\boldsymbol{b})$$ tenglik $U$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ uchun bajariladi.</summary>
+      <div class="sent-body">
+        <p>Birinchi tenglik — $f$ uchun (3) shart ($\boldsymbol{a}, \boldsymbol{b} \in U$ vektorlar); ikkinchisi — $g$ uchun $f(\boldsymbol{a}), f(\boldsymbol{b}) \in V$ vektorlarga qo‘llangan (3) shart. Tenglikning tranzitivligiga ko‘ra $\boldsymbol{ab} = g(f(\boldsymbol{a}))g(f(\boldsymbol{b}))$, $g(f(\boldsymbol{a})) = (gf)(\boldsymbol{a})$ esa — kompozitsiya ta’rifi. Bu $gf$ uchun (3) shart. Misol: ketma-ket ikkita burish — burchaklar yig‘indisiga burish, uzunliklar va burchaklar saqlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.6-xossaning isboti">Shuning uchun $gf$ — $\mathscr{U}$ Yevklid fazosining $\mathscr{W}$ ustiga izomorfizmi.</summary>
+      <div class="sent-body">
+        <p>Inyektivlik, «ustiga», chiziqlilik — <a href="#s69">№&nbsp;69</a> (bosma xato tuzatilgan holda), skalyar ko‘paytmaning saqlanishi — <a href="#s70">№&nbsp;70</a>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.6-xossaning isboti">Demak, izomorfizm munosabati tranzitiv. $\square$</summary>
+      <div class="sent-body">
+        <p>$\mathscr{U} \cong \mathscr{V}$ va $\mathscr{V} \cong \mathscr{W}$ dan $\mathscr{U} \cong \mathscr{W}$ kelib chiqadi. Refleksivlik (<a href="#s62">№&nbsp;62</a>) va simmetriklik (<a href="#s67">№&nbsp;67</a>) bilan birga — ekvivalentlik munosabati.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.7-xossa">6.7-XOSSA. <em>$\mathscr{U}$, $\mathscr{V}$ — Yevklid fazolari va $f$ — $\mathscr{U}$ ning $\mathscr{V}$ ustiga izomorfizmi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Xossaning sharti — alohida jumla; tasdiq — keyingisida (<a href="#s74">№&nbsp;74</a>). Izomorfizm tayinlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.7-xossa"><em>Agar $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\mathscr{U}$ fazoning ortonormal bazisi bo‘lsa, u holda $f(\boldsymbol{e}_1), \ldots, f(\boldsymbol{e}_n)$ sistema $\mathscr{V}$ fazoning ortonormal bazisidir.</em></summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda satr ko‘chirilgan joyda ko‘p nuqta takrorlangan («$f(\boldsymbol{e}_1), \ldots$ / $\ldots, f(\boldsymbol{e}_n)$»); iqtibosda bir marta berilgan.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> Izomorfizm ortonormal bazisni ortonormal bazisga o‘tkazadi. Shuning uchun izomorf fazolarning o‘lchami bir xil va bazislari «bir xil tuzilgan».</p>
+        <div class="env example" data-name="6.7-xossa">
+          <p><b>(a) Sonlarda.</b> <a href="#s57">№&nbsp;57</a> tahlilidagi $f$ burish $(1, 0)$, $(0, 1)$ standart bazisni $(0{,}6; 0{,}8)$, $(-0{,}8; 0{,}6)$ ga o‘tkazadi — ortonormal bazis.</p>
+          <p><b>(b) Hayotdan.</b> Xonani «oldinga — o‘ngga» o‘qlari bilan birga bursak, yana uzunligi bir metrli perpendikulyar o‘qlar hosil bo‘ladi.</p>
+          <p><b>(c) Dasturlashda.</b> Ortogonal $Q$ matritsaning ustunlari — standart bazisning $\boldsymbol{x} \mapsto Q\boldsymbol{x}$ akslantirishdagi obrazlari — ortonormal.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Vektor fazolarning $f(\boldsymbol{x}) = 2\boldsymbol{x}$ izomorfizmi ortonormal bazisni ortogonal $(2, 0)$, $(0, 2)$ bazisga o‘tkazadi, lekin u ortonormal emas: (3) shartsiz xossa noto‘g‘ri.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.7-xossaning isboti"><span class="sp">Isbot</span>. $f$ izomorfizm bo‘lgani uchun $\boldsymbol{e}_i\boldsymbol{e}_k = f(\boldsymbol{e}_i)f(\boldsymbol{e}_k)$.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{a} = \boldsymbol{e}_i$, $\boldsymbol{b} = \boldsymbol{e}_k$ uchun izomorfizm ta’rifining (3) sharti.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «=» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.7-xossaning isboti">Demak, $$f(\boldsymbol{e}_i)f(\boldsymbol{e}_k) = \boldsymbol{e}_i\boldsymbol{e}_k = \begin{cases}1, &amp; \text{agar}\quad i = k \text{ bo‘lsa},\\ 0, &amp; \text{agar}\quad i \ne k \text{ bo‘lsa}.\end{cases}$$</summary>
+      <div class="sent-body">
+        <p>O‘ngdagi tenglik — $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisning ortonormalligi (<a href="#s42">№&nbsp;42</a> dagidek).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.7-xossaning isboti">Shunday qilib, $f(\boldsymbol{e}_1), \ldots, f(\boldsymbol{e}_n)$ sistema ortonormaldir.</summary>
+      <div class="sent-body">
+        <p>Obrazlarning juft-juft ko‘paytmalari $0$ ga, skalyar kvadratlari $1$ ga teng: bu ortonormal sistemaning ta’rifi (<a href="#s36">№&nbsp;36</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.7-xossaning isboti">Bundan tashqari, vektor fazolar izomorfizmlarining 4.4-xossasiga ko‘ra, $f(\boldsymbol{e}_1), \ldots, f(\boldsymbol{e}_n)$ sistema $\mathscr{V}$ fazoning bazisidir. $\square$</summary>
+      <div class="sent-body">
+        <p>4.4-xossa: vektor fazolar izomorfizmi bazisni bazisga o‘tkazadi (chiziqli erklilik inyektivlik tufayli, fazoni yasash esa syuryektivlik tufayli saqlanadi). Bazis bo‘lgan ortonormal sistema — ortonormal bazis (<a href="#s37">№&nbsp;37</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.4-teorema">6.4-TEOREMA. <em>O‘lchami $n$ bo‘lgan istalgan nolmas Yevklid fazosi $n$ o‘lchamli standart Yevklid fazosiga izomorf.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «O‘lchami $n$ bo‘lgan» — chekli o‘lchamli, $\dim = n$; «nolmas» — $n \geqslant 1$; «$n$ o‘lchamli standart» — $\mathscr{E}_n$. Ma’nosi: ortonormal bazisni tanlab, istalgan $n$ o‘lchamli Yevklid fazosini $\sum\xi_i\eta_i$ skalyar ko‘paytmali $n$ ta sondan iborat ustunlar fazosi deb hisoblash mumkin. Izomorfizm — «koordinatalarni olish».</p>
+        <div class="env example" data-name="6.4-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_3$ dagi $x_1 + x_2 + x_3 = 0$ tekislik $\mathscr{E}_2$ ga izomorf: $\tfrac{1}{\sqrt2}(1, -1, 0)$, $\tfrac{1}{\sqrt6}(1, 1, -2)$ bazisda $(1, 0, -1)$ vektorning koordinatalari $\bigl(\tfrac{1}{\sqrt2}, \tfrac{3}{\sqrt6}\bigr)$, shuningdek $\tfrac12 + \tfrac96 = 2 = \|(1, 0, -1)\|^2$.</p>
+          <p><b>(b) Hayotdan.</b> Istalgan yassi sirtga (stol, tom, devor) odatdagi $(x, y)$ koordinatalarni chizib chiqish mumkin — undagi geometriya katakli varaqdagi bilan bir xil.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $\int_0^1 fg\,dx$ bilan olingan, darajasi $\leqslant 1$ bo‘lgan ko‘phadlar: $1$, $\sqrt3(2x - 1)$ bazisda $f = a + b\sqrt3(2x - 1)$ funksiya <code>[a, b]</code> massiv sifatida saqlanadi va $\int_0^1 f^2\,dx = a^2 + b^2$. Spektral usullar va ortogonal ko‘phadlar bo‘yicha yoyilmalar shunday ishlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Cheksiz o‘lchamli fazolar haqida teorema hech narsa demaydi: misoldagi uzluksiz funksiyalar fazosi hech bir $\mathscr{E}_n$ ga izomorf emas. Yevklid fazosi bo‘lmaganlar haqida ham: $\alpha_1\beta_1 - \alpha_2\beta_2$ bilan olingan $\mathscr{R}^2$ skalyar ko‘paytmali fazo sifatida $\mathscr{E}_2$ ga izomorf emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.4-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{V}$ — $n$ o‘lchamli Yevklid fazosi va $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — uning tayinlangan ortonormal bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ortonormal bazis 6.3-teoremaga ko‘ra mavjud ($\mathscr{V}$ chekli o‘lchamli va nolmas). «Tayinlangan» — bittasini tanlaymiz va keyin o‘zgartirmaymiz: bazis tanloviga <em>qaysi</em> izomorfizm hosil bo‘lishi bog‘liq, uning borligi esa bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.4-teoremaning isboti">$\mathscr{E}_n$ — $n$ o‘lchamli standart Yevklid fazosi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Maqsad — $\mathscr{V}$ ning $\mathscr{E}_n$ ustiga izomorfizmi (<a href="#s9">№&nbsp;9</a> ta’rif). $\mathscr{E}_n$ ning asosiy to‘plami — $\mathbf{R}^n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.4-teoremaning isboti">4.3-teoremaga ko‘ra, $V$ dan olingan har bir $\boldsymbol{x} = \xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n$ vektorga uning $(\xi_1, \ldots, \xi_n)$ koordinatalar satrini mos qo‘yadigan $f\colon V \to \mathbf{R}^n$ akslantirish inyektivdir va chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>4.3-teorema: tayinlangan bazisli $n$ o‘lchamli fazoda «vektor $\mapsto$ koordinatalar satri» akslantirishi — vektor fazolarning arifmetik fazo ustiga izomorfizmi (<a data-lesson="7.38"></a>). Inyektivlik — bazis bo‘yicha yoyilmaning yagonaligidan, «ustiga» — istalgan $(\xi_1, \ldots, \xi_n)$ satr $\sum\xi_i\boldsymbol{e}_i$ vektorning koordinatalari; chiziqlilik — yig‘indining koordinatalari koordinatalar yig‘indisiga teng. Hozircha ortonormallik ishlatilmadi: bularning hammasi istalgan bazis uchun to‘g‘ri.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda satr ko‘chirilgan joyda ko‘p nuqta takrorlangan («$+ \ldots$ / $\ldots +$»); iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.4-teoremaning isboti">Bundan tashqari, agar $\boldsymbol{y} = \eta_1\boldsymbol{e}_1 + \ldots + \eta_n\boldsymbol{e}_n$ bo‘lsa, u holda $$\boldsymbol{xy} = \xi_1\eta_1 + \ldots\, \xi_n\eta_n = (\xi_1, \ldots, \xi_n)(\eta_1, \ldots, \eta_n) = f(\boldsymbol{x})f(\boldsymbol{y}).$$</summary>
+      <div class="sent-body">
+        <p>Bu yerda ortonormallik ishlaydi. Birinchi tenglik — 6.3-xossa; ikkinchisi — $\mathscr{E}_n$ dagi standart skalyar ko‘paytirish ta’rifi; uchinchisi — $f$ ning ta’rifi. Yakun — (3) shart.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\ldots$» va «$\xi_n\eta_n$» orasida «$+$» belgisi tushib qolgan; to‘g‘risi: $\boldsymbol{xy} = \xi_1\eta_1 + \ldots + \xi_n\eta_n$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.4-teoremaning isboti">Demak, $f$ — $\mathscr{V}$ Yevklid fazosining $\mathscr{E}_n$ standart Yevklid fazosi ustiga izomorfizmi $\square$</summary>
+      <div class="sent-body">
+        <p>Inyektiv, «ustiga» va chiziqli (<a href="#s82">№&nbsp;82</a>), skalyar ko‘paytmani saqlaydi (<a href="#s83">№&nbsp;83</a>). Demak, $\mathscr{V} \cong \mathscr{E}_n$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\square$ belgisidan oldin nuqta yo‘q; iqtibosda ham shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.5-teorema">6.5-TEOREMA. <em>Chekli o‘lchamli ikki Yevklid fazosi shunda va faqat shunda izomorf bo‘ladi, qachonki ularning o‘lchamlari teng bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Mezon: «izomorf» $\iff$ «$\dim\mathscr{U} = \dim\mathscr{V}$». Zarurligi: izomorfizm o‘lchamni saqlaydi. Yetarliligi — asosiysi: chekli o‘lchamli Yevklid fazosini izomorfizmgacha aniqlikda birgina o‘lchamning o‘zi to‘la aniqlaydi. Bu 4.6-teoremaning Yevklid fazolari uchun o‘xshashi.</p>
+        <div class="env example" data-name="6.5-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathscr{E}_3$ da koordinatalar boshidan o‘tuvchi istalgan ikki tekislik izomorf (ikkalasi ham ikki o‘lchamli) — va $\mathscr{E}_2$ ga ham izomorf.</p>
+          <p><b>(b) Hayotdan.</b> Barcha to‘g‘ri yo‘llar bir o‘lchamli fazolar sifatida «bir xil»: har birida faqat «oldinga — orqaga» bor.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Bir xil $d$ o‘lchamli ikkita embeddingni, agar ular skalyar ko‘paytmalar bo‘yicha «moslashgan» bo‘lsa, har doim burish/aks ettirish bilan bir-biriga o‘tkazish mumkin — turli tillar embeddinglarini ortogonal almashtirish bilan tekislash (orthogonal Procrustes) shunga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{E}_2 \not\cong \mathscr{E}_3$. Chekli o‘lchamliliksiz mezon ma’nosini yo‘qotadi: kitobda cheksiz o‘lchamli fazoning o‘lchami son bilan aniqlanmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.5-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{U}$ va $\mathscr{V}$ — chekli o‘lchamli Yevklid fazolari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar. Ikkita implikatsiyani isbotlaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.5-teoremaning isboti">Agar $\mathscr{U}$ va $\mathscr{V}$ fazolar izomorf bo‘lsa, u holda, 4.6-teoremaga ko‘ra, $\dim\mathscr{U} = \dim\mathscr{V}$.</summary>
+      <div class="sent-body">
+        <p>Zarurligi. Yevklid fazolarining izomorfizmi — xususan, vektor fazolarning izomorfizmi ((1), (2) shartlar va biyektivlik), 4.6-teoremaga ko‘ra esa izomorf chekli o‘lchamli vektor fazolarning o‘lchamlari teng (izomorfizm bazisni bazisga o‘tkazadi, 4.4-xossa).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.5-teoremaning isboti">Endi $\dim\mathscr{U} = \dim\mathscr{V} = n$ deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Yetarliligi. Ikki holni ko‘rib chiqamiz: $n = 0$ (unga 6.4-teoremani qo‘llab bo‘lmaydi — u nolmas fazolar haqida) va $n &gt; 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.5-teoremaning isboti">Agar $n = 0$ bo‘lsa, u holda $\mathscr{U}$ va $\mathscr{V}$ fazo — nol fazolar va shuning uchun izomorf.</summary>
+      <div class="sent-body">
+        <p>Nol fazo bitta $\mathbf{0}$ vektordan iborat. $\mathbf{0} \mapsto \mathbf{0}$ akslantirish — biyeksiya, chiziqli va $\mathbf{0}\cdot\mathbf{0} = 0 = f(\mathbf{0})f(\mathbf{0})$ — izomorfizm.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda «$\mathscr{U}$ va $\mathscr{V}$ fazo» deb birlikda bosilgan («prostranstvo»); gap ikki fazo haqida — to‘g‘risi ko‘plikda: «$\mathscr{U}$ va $\mathscr{V}$ fazolar» (4.6-teoremaning isbotidagidek).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.5-teoremaning isboti">Bordi-yu $n &gt; 0$ bo‘lsa, u holda, 6.4-teoremaga ko‘ra, $\mathscr{U} \cong \mathscr{E}_n$ va $\mathscr{E}_n \cong \mathscr{V}$.</summary>
+      <div class="sent-body">
+        <p>6.4-teorema $\mathscr{U} \cong \mathscr{E}_n$ va $\mathscr{V} \cong \mathscr{E}_n$ ni beradi; ikkinchisi simmetriklikka ko‘ra (6.6-xossa) $\mathscr{E}_n \cong \mathscr{V}$ ko‘rinishida qayta yozilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="281" data-role="6.5-teoremaning isboti">Izomorfizmning tranzitivligiga ko‘ra bundan $\mathscr{U}$ va $\mathscr{V}$ Yevklid fazolari izomorf ekani kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Tranzitivlik — 6.6-xossa. Izomorfizm oshkor ko‘rinishda bunday: $\boldsymbol{x} = \sum\xi_i\boldsymbol{u}_i \mapsto \sum\xi_i\boldsymbol{v}_i$, bu yerda $\boldsymbol{u}_i$ va $\boldsymbol{v}_i$ — $\mathscr{U}$ va $\mathscr{V}$ ning ortonormal bazislari: «ortonormal bazislarda bir xil koordinatalar».</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="1-mashq"><strong>1.</strong> $\boldsymbol{a}$, $\boldsymbol{b}$ — Yevklid fazosining o‘zaro ortogonal vektorlari bo‘lsin. $\|\boldsymbol{a} + \boldsymbol{b}\|^2 = \|\boldsymbol{a}\|^2 + \|\boldsymbol{b}\|^2$ ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Ma’nosi.</strong> Istalgan Yevklid fazosidagi Pifagor teoremasi.</p>
+        <p><strong>Yechim.</strong> $\|\boldsymbol{a} + \boldsymbol{b}\|^2 = (\boldsymbol{a} + \boldsymbol{b})(\boldsymbol{a} + \boldsymbol{b}) = \boldsymbol{aa} + 2\boldsymbol{ab} + \boldsymbol{bb}$ (bichiziqlilik va simmetriklik, <a href="#s33">№&nbsp;33</a> dagidek). Shartga ko‘ra $\boldsymbol{ab} = 0$, natijada $\|\boldsymbol{a}\|^2 + \|\boldsymbol{b}\|^2$ qoladi.</p>
+        <p><strong>Tekshirish.</strong> $\boldsymbol{a} = (3, 0)$, $\boldsymbol{b} = (0, 4)$: $\|(3, 4)\|^2 = 25 = 9 + 16$. Funksiyalar fazosida: $1 \perp (2x - 1)$, $\|1 + (2x - 1)\|^2 = \|2x\|^2 = 4/3 = 1 + 1/3$.</p>
+        <p>Teskarisi ham to‘g‘ri: agar $\|\boldsymbol{a} + \boldsymbol{b}\|^2 = \|\boldsymbol{a}\|^2 + \|\boldsymbol{b}\|^2$ bo‘lsa, u holda $2\boldsymbol{ab} = 0$, ya’ni $\boldsymbol{a} \perp \boldsymbol{b}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="2-mashq"><strong>2.</strong> Yevklid fazosining istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ vektorlari uchun $\|\boldsymbol{a} + \boldsymbol{b}\|^2 + \|\boldsymbol{a} - \boldsymbol{b}\|^2 = 2(\|\boldsymbol{a}\|^2 + \|\boldsymbol{b}\|^2)$ ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Ma’nosi.</strong> Parallelogramm ayniyati: diagonallar kvadratlarining yig‘indisi barcha to‘rt tomon kvadratlarining yig‘indisiga teng.</p>
+        <p><strong>Yechim.</strong> $\|\boldsymbol{a} \pm \boldsymbol{b}\|^2 = \|\boldsymbol{a}\|^2 \pm 2\boldsymbol{ab} + \|\boldsymbol{b}\|^2$. Qo‘shib, $2\|\boldsymbol{a}\|^2 + 2\|\boldsymbol{b}\|^2$ ni hosil qilamiz: $\pm 2\boldsymbol{ab}$ qo‘shiluvchilar o‘zaro yo‘qoladi.</p>
+        <p><strong>Tekshirish.</strong> $\boldsymbol{a} = (1, 2)$, $\boldsymbol{b} = (3, -1)$: $\boldsymbol{a} + \boldsymbol{b} = (4, 1)$, $\|\cdot\|^2 = 17$; $\boldsymbol{a} - \boldsymbol{b} = (-2, 3)$, $\|\cdot\|^2 = 13$; $17 + 13 = 30 = 2(5 + 10)$.</p>
+        <details class="deeper"><summary>Bu ayniyat nima uchun kerak</summary><div class="deeper-body">
+          <p>U skalyar ko‘paytmadan kelib chiqqan normalarni tavsiflaydi (Jordan — fon Neyman teoremasi): norma parallelogramm ayniyati bajarilganda va faqat shunda «skalyar ko‘paytmadan» olingan. Masalan, $\max(|x_1|, |x_2|)$ norma uchun $\boldsymbol{a} = (1, 0)$, $\boldsymbol{b} = (0, 1)$ da: $1 + 1 \ne 2(1 + 1)$ — u Yevklid normasi emas. Skalyar ko‘paytma norma bo‘yicha tiklanadi: $\boldsymbol{ab} = \tfrac14\bigl(\|\boldsymbol{a} + \boldsymbol{b}\|^2 - \|\boldsymbol{a} - \boldsymbol{b}\|^2\bigr)$.</p>
+        </div></details>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="3-mashq"><strong>3.</strong> $\boldsymbol{a}$, $\boldsymbol{b}$ — Yevklid fazosining $\|\boldsymbol{a}\| = \|\boldsymbol{b}\|$ bo‘ladigan vektorlari bo‘lsin. $\boldsymbol{a} - \boldsymbol{b}$ va $\boldsymbol{a} + \boldsymbol{b}$ vektorlar o‘zaro ortogonal ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Ma’nosi.</strong> Rombning diagonallari perpendikulyar.</p>
+        <p><strong>Yechim.</strong> $(\boldsymbol{a} - \boldsymbol{b})(\boldsymbol{a} + \boldsymbol{b}) = \boldsymbol{aa} + \boldsymbol{ab} - \boldsymbol{ba} - \boldsymbol{bb} = \|\boldsymbol{a}\|^2 - \|\boldsymbol{b}\|^2 = 0$ (simmetriklik: $\boldsymbol{ab} = \boldsymbol{ba}$).</p>
+        <p><strong>Tekshirish.</strong> $\boldsymbol{a} = (3, 4)$, $\boldsymbol{b} = (5, 0)$, ikkala norma $5$: $\boldsymbol{a} - \boldsymbol{b} = (-2, 4)$, $\boldsymbol{a} + \boldsymbol{b} = (8, 4)$, ko‘paytma $-16 + 16 = 0$. Teskarisi ham to‘g‘ri: $(\boldsymbol{a} - \boldsymbol{b}) \perp (\boldsymbol{a} + \boldsymbol{b})$ dan $\|\boldsymbol{a}\| = \|\boldsymbol{b}\|$ kelib chiqadi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Shartdagi «=» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="4-mashq"><strong>4.</strong> Yevklid fazosining istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ vektorlari uchun $|\,\|\boldsymbol{a}\| - \|\boldsymbol{b}\|\,| \leqslant \|\boldsymbol{a} \pm \boldsymbol{b}\|$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Ma’nosi.</strong> «Teskari uchburchak tengsizligi»: uchburchakning tomoni qolgan ikki tomon ayirmasidan qisqa emas. $\pm$ yozuvi — ikkita tasdiq: $\boldsymbol{a} + \boldsymbol{b}$ uchun va $\boldsymbol{a} - \boldsymbol{b}$ uchun.</p>
+        <p><strong>Yechim.</strong> $\boldsymbol{c} = \boldsymbol{a} \pm \boldsymbol{b}$ bo‘lsin; u holda $\boldsymbol{a} = \boldsymbol{c} \mp \boldsymbol{b}$ va uchburchak tengsizligi hamda 6.2-teoremaning (2) bandiga ko‘ra ($\|\mp\boldsymbol{b}\| = \|\boldsymbol{b}\|$): $\|\boldsymbol{a}\| \leqslant \|\boldsymbol{c}\| + \|\boldsymbol{b}\|$, ya’ni $\|\boldsymbol{a}\| - \|\boldsymbol{b}\| \leqslant \|\boldsymbol{c}\|$. Xuddi shunday, $\pm\boldsymbol{b} = \boldsymbol{c} - \boldsymbol{a}$ dan $\|\boldsymbol{b}\| \leqslant \|\boldsymbol{c}\| + \|\boldsymbol{a}\|$, ya’ni $\|\boldsymbol{b}\| - \|\boldsymbol{a}\| \leqslant \|\boldsymbol{c}\|$ hosil bo‘ladi. Ikkala $\pm(\|\boldsymbol{a}\| - \|\boldsymbol{b}\|)$ son ham $\|\boldsymbol{c}\|$ dan katta emas, demak, modul ham: $|\,\|\boldsymbol{a}\| - \|\boldsymbol{b}\|\,| \leqslant \|\boldsymbol{a} \pm \boldsymbol{b}\|$.</p>
+        <p><strong>Tekshirish.</strong> $\boldsymbol{a} = (3, 4)$, $\boldsymbol{b} = (1, 0)$: $|5 - 1| = 4$; $\|\boldsymbol{a} + \boldsymbol{b}\| = \|(4, 4)\| = 4\sqrt2 \approx 5{,}66$, $\|\boldsymbol{a} - \boldsymbol{b}\| = \|(2, 4)\| = 2\sqrt5 \approx 4{,}47$ — ikkalasi ham $\geqslant 4$. Tenglik: $\boldsymbol{b} = (3/5)\boldsymbol{a}$ da $\|\boldsymbol{a} - \boldsymbol{b}\| = 2 = 5 - 3$ hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="5-mashq"><strong>5.</strong> $\boldsymbol{a}$, $\boldsymbol{b}$ — Yevklid fazosining nolmas vektorlari bo‘lsin. $\boldsymbol{a} + \lambda\boldsymbol{b}$ ko‘rinishidagi (bu yerda $\lambda \in \mathbf{R}$) eng kichik normaga ega bo‘lgan vektorni toping va bu vektor $\boldsymbol{a}$ vektorga ortogonal ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Normaning kvadratini minimallashtiramiz (norma va uning kvadrati bir vaqtda minimal bo‘ladi): $\varphi(\lambda) = \|\boldsymbol{a} + \lambda\boldsymbol{b}\|^2 = \|\boldsymbol{a}\|^2 + 2\lambda\,\boldsymbol{ab} + \lambda^2\|\boldsymbol{b}\|^2$ — bosh koeffitsiyenti $\|\boldsymbol{b}\|^2 &gt; 0$ bo‘lgan kvadrat uchhad. U eng kichik qiymatiga parabola uchida, $\lambda_0 = -\dfrac{\boldsymbol{ab}}{\|\boldsymbol{b}\|^2}$ da erishadi va bu nuqta yagona. Izlangan vektor</p>
+        <div class="eq nonum plain">$$\boldsymbol{c} = \boldsymbol{a} - \frac{\boldsymbol{ab}}{\boldsymbol{bb}}\,\boldsymbol{b},$$</div>
+        <div class="eq nonum plain">$$\|\boldsymbol{c}\|^2 = \|\boldsymbol{a}\|^2 - \frac{(\boldsymbol{ab})^2}{\|\boldsymbol{b}\|^2}.$$</div>
+        <p><strong>Ortogonallik.</strong> $\boldsymbol{cb} = \boldsymbol{ab} - \dfrac{\boldsymbol{ab}}{\boldsymbol{bb}}\,\boldsymbol{bb} = 0$: $\boldsymbol{c}$ vektor $\boldsymbol{b}$ ga ortogonal. Geometrik jihatdan $\boldsymbol{c}$ — $\boldsymbol{a}$ ning uchidan $L(\boldsymbol{b})$ to‘g‘ri chiziqqa tushirilgan perpendikulyar; bu 5-§ dagi ortogonallashtirish jarayonining qadami.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda «$\boldsymbol{a}$ vektorga ortogonal» deb bosilgan; eng kichik normali vektor esa $\boldsymbol{a}$ ga emas, $\boldsymbol{b}$ vektorga ortogonal. Kontrmisol: $\mathscr{E}_2$ da $\boldsymbol{a} = (1, 0)$, $\boldsymbol{b} = (1, 1)$. U holda $\varphi(\lambda) = (1 + \lambda)^2 + \lambda^2$, minimum $\lambda_0 = -1/2$ da, $\boldsymbol{c} = (1/2, -1/2)$, $\|\boldsymbol{c}\| = 1/\sqrt2$; $\boldsymbol{cb} = 0$, lekin $\boldsymbol{ca} = 1/2 \ne 0$. Umuman, $\boldsymbol{ca} = \|\boldsymbol{c}\|^2$ va bu faqat $\boldsymbol{c} = \mathbf{0}$ bo‘lganda, ya’ni $\boldsymbol{a}$ va $\boldsymbol{b}$ kollinear bo‘lganda nol. Mashq shartining to‘g‘ri ko‘rinishi: «…va bu vektor $\boldsymbol{b}$ vektorga ortogonal ekanini ko‘rsating». Bu 1-rasmda ko‘rinadi («eng kichik norma» bayroqchasi).</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobdagi «nenuleviye» («nolmas») va «prostranstva» («fazoning») so‘zlarida «u» va «s» harflari to‘liq bosilmagan; tarjima tiklangan so‘zlar bo‘yicha berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="6-mashq"><strong>6.</strong> $\boldsymbol{a}$, $\boldsymbol{b}$ — uch o‘lchamli $\mathscr{V}$ Yevklid fazosining chiziqli erkli vektorlari bo‘lsin. $\mathscr{V}$ fazoda $\boldsymbol{a}$ va $\boldsymbol{b}$ vektorlarga ortogonal bo‘lgan, normasi birga teng faqat ikkita vektor mavjudligini isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobdagi «chto v prostranstve» («fazoda … ekanini») so‘zlaridagi «v» («-da») predlogi dog‘ bo‘lib bosilgan: harfning shakli bo‘yoqqa to‘lib qolgan. Ma’nosi va belgining o‘lchamiga ko‘ra bu «v»; tarjima shunga ko‘ra berilgan.</p>
+        </div>
+        <p><strong>Yechim.</strong> $\mathscr{L} = L(\boldsymbol{a}, \boldsymbol{b})$ bo‘lsin, $\dim\mathscr{L} = 2$ (vektorlar erkli). Vektorning $\boldsymbol{a}$ va $\boldsymbol{b}$ ga ortogonalligi uning shu ikki vektorning har bir chiziqli kombinatsiyasiga ortogonalligiga, ya’ni $\mathscr{L}^\perp$ da yotishiga teng kuchli. 6.5-xossaga ko‘ra $\dim\mathscr{L}^\perp = 3 - 2 = 1$, demak, biror $\boldsymbol{c} \ne \mathbf{0}$ uchun $\mathscr{L}^\perp = L(\boldsymbol{c})$. $\mathscr{L}^\perp$ ning vektorlari — $t\boldsymbol{c}$ va $\|t\boldsymbol{c}\| = |t|\,\|\boldsymbol{c}\| = 1$ aynan $t = \pm\|\boldsymbol{c}\|^{-1}$ bo‘lganda bajariladi. Ikkita vektor: $\pm\|\boldsymbol{c}\|^{-1}\boldsymbol{c}$ (ular har xil, chunki $\boldsymbol{c} \ne \mathbf{0}$).</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{E}_3$ da: $\boldsymbol{a} = (1, 0, 0)$, $\boldsymbol{b} = (1, 1, 0)$; $x_1 = 0$, $x_1 + x_2 = 0$ shartlar $(0, 0, x_3)$ ni beradi; birlik vektorlar — $(0, 0, \pm1)$. $\boldsymbol{a} = (1, 2, 3)$, $\boldsymbol{b} = (0, 1, 1)$ uchun: $\boldsymbol{c} = (-1, -1, 1)$ (tekshirish: $-1 - 2 + 3 = 0$, $-1 + 1 = 0$), javob $\pm\tfrac{1}{\sqrt3}(-1, -1, 1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="7-mashq"><strong>7.</strong> $\mathscr{V} = \mathscr{Q}^2$ — ratsional sonlar maydoni ustidagi standart skalyar ko‘paytirishli ikki o‘lchamli vektor fazo bo‘lsin. $\mathscr{V}$ da istalgan vektorining skalyar kvadrati birdan farqli bo‘lgan nolmas qism fazoni toping.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobdagi «prostranstvo» («fazo») so‘zida (shartning birinchi satri) «r» harfi to‘liq bosilmagan; tarjima tiklangan so‘z bo‘yicha berilgan.</p>
+        </div>
+        <p><strong>Ma’nosi.</strong> $\mathscr{Q}$ ustida, umuman aytganda, vektorni normalab bo‘lmaydi: ratsional sondan olingan ildiz irratsional bo‘lishi mumkin. Mashq qism fazoda «birlik uzunlikdagi» vektorlar umuman bo‘lmasligi mumkinligini ko‘rsatadi — shuning uchun 6.3-teorema $\mathscr{R}$ maydonini talab qiladi. (Aynan shu mashq — 5-§ dagi 3-mashq.)</p>
+        <p><strong>Yechim.</strong> $\mathscr{L} = L\bigl((1, 1)\bigr) = \{(t, t) : t \in \mathbf{Q}\}$. Skalyar kvadrat $(t, t)(t, t) = 2t^2$. Agar $2t^2 = 1$ bo‘lsa, u holda $t^2 = 1/2$ va $(2t)^2 = 2$, ya’ni $\sqrt2 = |2t|$ ratsional — ziddiyat ($\sqrt2$ ning irratsionalligi). Demak, barcha $t \in \mathbf{Q}$ uchun $2t^2 \ne 1$, $\mathscr{L}$ esa nolmas.</p>
+        <p>$L\bigl((1, 2)\bigr)$ ham to‘g‘ri keladi: $5t^2 = 1$ bo‘lishi mumkin emas, chunki $\sqrt5$ irratsional. $L\bigl((3, 4)\bigr)$ esa to‘g‘ri kelmaydi: $(3/5, 4/5)^2 = 1$. Butun $\mathscr{V}$ fazo ham to‘g‘ri kelmaydi — unda $(1, 0)$ bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="8-mashq"><strong>8.</strong> $\boldsymbol{a}$, $\boldsymbol{b}$ — $n$ o‘lchamli $\mathscr{V}$ Yevklid fazosining chiziqli erkli vektorlari bo‘lsin. $\mathscr{V}$ fazoning $\boldsymbol{a}$ va $\boldsymbol{b}$ vektorlarga ortogonal qism fazosining o‘lchamini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> $n - 2$.</p>
+        <p><strong>Yechim.</strong> $\boldsymbol{a}$ va $\boldsymbol{b}$ ga ortogonal qism fazo — bu $M = \{\boldsymbol{a}, \boldsymbol{b}\}$ uchun $M^\perp$ va (5-§ misolidagidek) $M^\perp = L(M)^\perp = \mathscr{L}^\perp$, bu yerda $\mathscr{L} = L(\boldsymbol{a}, \boldsymbol{b})$, $\dim\mathscr{L} = 2$. 6.5-xossaga ko‘ra $\dim\mathscr{L}^\perp = n - 2$ (bunda $n \geqslant 2$, chunki ikkita erkli vektor bor).</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{E}_4$ da: $\boldsymbol{a} = (1, 0, 0, 0)$, $\boldsymbol{b} = (0, 1, 0, 0)$ — ortogonal qism fazo $\{(0, 0, x_3, x_4)\}$, o‘lcham $2 = 4 - 2$. Tenglamalar sistemasi orqali: $\boldsymbol{ax} = 0$, $\boldsymbol{bx} = 0$ — $n$ ta noma’lumli, rangi $2$ bo‘lgan bir jinsli sistema, yechimlar fazosining o‘lchami $n - 2$ (<a data-lesson="7.28"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="9-mashq"><strong>9.</strong> $\mathscr{U}$ — $n$ o‘lchamli $\mathscr{V}$ Yevklid fazosining qism fazosi va $\mathscr{U}^\perp$ — uning ortogonal to‘ldiruvchisi bo‘lsin. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_s$ — $\mathscr{U}$ fazoning ortonormal bazisi va $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_{n-s}$ — $\mathscr{U}^\perp$ fazoning ortonormal bazisi bo‘lsin. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_s, \boldsymbol{b}_1, \ldots, \boldsymbol{b}_{n-s}$ — $\mathscr{V}$ fazoning ortonormal bazisi ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobda shartning birinchi satri oxiridagi «prostranstva» («fazoning») so‘zida «s» harfi va uchinchi satrdagi «ortonormirovanniy» («ortonormal») so‘zida «t» harfi to‘liq bosilmagan; tarjima tiklangan so‘zlar bo‘yicha berilgan.</p>
+        </div>
+        <p><strong>Yechim.</strong> (1) <em>Ortonormallik.</em> $\boldsymbol{a}_i\boldsymbol{a}_k = \delta_{ik}$ va $\boldsymbol{b}_j\boldsymbol{b}_l = \delta_{jl}$ — shartga ko‘ra; $\boldsymbol{a}_i\boldsymbol{b}_j = 0$, chunki $\boldsymbol{b}_j \in U^\perp$ vektor $\mathscr{U}$ ning har bir vektoriga, xususan $\boldsymbol{a}_i$ ga ortogonal. (2) <em>Vektorlar soni.</em> 6.5-xossaga ko‘ra $\dim\mathscr{U}^\perp = n - s$ (kitob $n - s$ ta vektordan iborat bazisni yozib, shuni nazarda tutadi ham), jami $s + (n - s) = n$ ta vektor. (3) 6.1-xossaga ko‘ra $n$ o‘lchamli fazodagi $n$ ta vektorning ortonormal sistemasi — ortonormal bazis.</p>
+        <p>(3) ga boshqa yo‘l: $\mathscr{V} = \mathscr{U} \oplus \mathscr{U}^\perp$, to‘g‘ri yig‘indi qo‘shiluvchilari bazislarining birlashmasi esa — yig‘indining bazisi (<a data-lesson="7.37"></a>). Chekka hollar: $s = 0$ ($\mathscr{U}$ — nol fazo, $\mathscr{U}^\perp = \mathscr{V}$) va $s = n$ — bo‘sh sistemani nol fazoning bazisi deb hisoblasak, tasdiq trivial.</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{E}_3$, $\mathscr{U} = L\bigl((1, 1, 1)\bigr)$: $\boldsymbol{a}_1 = \tfrac{1}{\sqrt3}(1, 1, 1)$, $\boldsymbol{b}_1 = \tfrac{1}{\sqrt2}(1, -1, 0)$, $\boldsymbol{b}_2 = \tfrac{1}{\sqrt6}(1, 1, -2)$ — barcha juft-juft ko‘paytmalar nol, normalar $1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="10-mashq"><strong>10.</strong> $\boldsymbol{a}$, $\boldsymbol{b}$ — Yevklid vektor fazosining vektorlari bo‘lsin. $|\boldsymbol{a}\cdot\boldsymbol{b}| = \|\boldsymbol{a}\|\cdot\|\boldsymbol{b}\|$ tenglik shunda va faqat shunda bajarilishini isbotlang, qachonki $\boldsymbol{a}$ va $\boldsymbol{b}$ vektorlar chiziqli bog‘liq bo‘lsa.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobdagi «yevklidova» («Yevklid») va «prostranstva» («fazosining») so‘zlarida «v» va «a» harflari to‘liq bosilmagan; tarjima tiklangan so‘zlar bo‘yicha berilgan.</p>
+        </div>
+        <p><strong>Ma’nosi.</strong> Koshi — Bunyakovskiy tengsizligida tenglikka qachon erishiladi: aynan kollinear vektorlar uchun ($\cos\varphi = \pm1$).</p>
+        <p><strong>Yetarliligi.</strong> Agar $\boldsymbol{a}$, $\boldsymbol{b}$ bog‘liq bo‘lsa, ulardan biri — ikkinchisining karralisi; $\boldsymbol{b} = \lambda\boldsymbol{a}$ bo‘lsin ($\boldsymbol{a} = \lambda\boldsymbol{b}$ hol simmetrik). U holda $|\boldsymbol{a}\cdot\lambda\boldsymbol{a}| = |\lambda|\,\|\boldsymbol{a}\|^2 = \|\boldsymbol{a}\|\cdot|\lambda|\,\|\boldsymbol{a}\| = \|\boldsymbol{a}\|\cdot\|\lambda\boldsymbol{a}\|$.</p>
+        <p><strong>Zarurligi.</strong> $|\boldsymbol{ab}| = \|\boldsymbol{a}\|\,\|\boldsymbol{b}\|$ bo‘lsin. Agar $\boldsymbol{b} = \mathbf{0}$ bo‘lsa, vektorlar bog‘liq. Aks holda $\boldsymbol{c} = \|\boldsymbol{b}\|^2\boldsymbol{a} - (\boldsymbol{ab})\boldsymbol{b}$ ni olamiz. U holda</p>
+        <div class="eq nonum plain">$$\boldsymbol{cc} = \|\boldsymbol{b}\|^4\|\boldsymbol{a}\|^2 - 2\|\boldsymbol{b}\|^2(\boldsymbol{ab})^2 + (\boldsymbol{ab})^2\|\boldsymbol{b}\|^2 = \|\boldsymbol{b}\|^2\bigl(\|\boldsymbol{a}\|^2\|\boldsymbol{b}\|^2 - (\boldsymbol{ab})^2\bigr) = 0.$$</div>
+        <p>Musbat aniqlanganlikka ko‘ra $\boldsymbol{c} = \mathbf{0}$, ya’ni $\|\boldsymbol{b}\|^2\boldsymbol{a} - (\boldsymbol{ab})\boldsymbol{b} = \mathbf{0}$ — trivial bo‘lmagan chiziqli kombinatsiya (koeffitsiyent $\|\boldsymbol{b}\|^2 \ne 0$): $\boldsymbol{a}$, $\boldsymbol{b}$ bog‘liq. ($\boldsymbol{c}$ — bu 5-mashqdagi vektorning $\|\boldsymbol{b}\|^2$ ga ko‘paytirilgani.)</p>
+        <p><strong>Tekshirish.</strong> $\boldsymbol{a} = (1, 2)$, $\boldsymbol{b} = (-2, -4)$: $|\boldsymbol{ab}| = 10$, $\sqrt5 \cdot \sqrt{20} = 10$. $\boldsymbol{a} = (1, 2)$, $\boldsymbol{b} = (2, 1)$: $4 &lt; \sqrt5\cdot\sqrt5 = 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="11-mashq"><strong>11.</strong> $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ — $\mathscr{V}$ Yevklid fazosi vektorlarining ortonormal sistemasi bo‘lsin. $\mathscr{V}$ fazoning har bir $\boldsymbol{c}$ vektori uchun $\|\boldsymbol{c}\|^2 = (\boldsymbol{a}_1\boldsymbol{c})^2 + \ldots + (\boldsymbol{a}_m\boldsymbol{c})^2$ deb faraz qilaylik. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlar sistemasi $\mathscr{V}$ fazoning bazisi ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobdagi «ortonormirovannaya» («ortonormal») so‘zining ikkinchi bo‘g‘inidagi «o» harfi to‘liq bosilmagan va «s» ga o‘xshaydi; tarjima tiklangan so‘z bo‘yicha berilgan.</p>
+        </div>
+        <p><strong>Ma’nosi.</strong> Parseval tengligi: agar sistemaga proyeksiyalar kvadratlarining yig‘indisi har doim normaning to‘liq kvadratini bersa, sistema «hech narsani o‘tkazib yubormaydi» — u bazis.</p>
+        <p><strong>Yechim.</strong> Chiziqli erklilik: ortonormal sistema nolmas juft-jufti bilan ortogonal vektorlardan iborat — 5.2-teorema. Fazoni yasashi: ixtiyoriy $\boldsymbol{c}$ uchun $\boldsymbol{d} = \boldsymbol{c} - \sum_{i=1}^m (\boldsymbol{a}_i\boldsymbol{c})\boldsymbol{a}_i$ deb olamiz. U holda barcha $j$ uchun $\boldsymbol{a}_j\boldsymbol{d} = \boldsymbol{a}_j\boldsymbol{c} - \sum_i (\boldsymbol{a}_i\boldsymbol{c})(\boldsymbol{a}_j\boldsymbol{a}_i) = \boldsymbol{a}_j\boldsymbol{c} - \boldsymbol{a}_j\boldsymbol{c} = 0$. Shuning uchun</p>
+        <div class="eq nonum plain">$$\boldsymbol{dd} = \boldsymbol{d}\Bigl(\boldsymbol{c} - \sum_i (\boldsymbol{a}_i\boldsymbol{c})\boldsymbol{a}_i\Bigr) = \boldsymbol{dc} = \boldsymbol{cc} - \sum_i (\boldsymbol{a}_i\boldsymbol{c})^2 = 0$$</div>
+        <p>shartga ko‘ra. Musbat aniqlanganlikka ko‘ra $\boldsymbol{d} = \mathbf{0}$, ya’ni $\boldsymbol{c} = \sum_i (\boldsymbol{a}_i\boldsymbol{c})\boldsymbol{a}_i \in L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$. Demak, sistema $\mathscr{V}$ ni yasaydi va bazisdir. E’tibor bering: $\mathscr{V}$ ning chekli o‘lchamliligi oldindan faraz qilinmagan edi — u natija sifatida chiqdi.</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{E}_2$ da bitta $(1, 0)$ vektordan iborat sistema shartni qanoatlantirmaydi: $\boldsymbol{c} = (0, 1)$ uchun $\|\boldsymbol{c}\|^2 = 1$, lekin $(\boldsymbol{a}_1\boldsymbol{c})^2 = 0$. $(1, 0)$, $(0, 1)$ bazis uchun shart 6.3-xossaga ko‘ra bajariladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="12-mashq"><strong>12.</strong> $\mathscr{L}$, $\mathscr{U}$ — chekli o‘lchamli Yevklid vektor fazosining qism fazolari bo‘lsin. Quyidagilarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>Uch bandning sharti — ortogonal to‘ldiruvchining xossalari. Bu mashq 5-§ dagi 7-mashqni takrorlaydi (u yerda — aynimagan skalyar ko‘paytirish uchun); Yevklid fazosi holida u 6.5-xossa tufayli soddaroq. Butun fazoni $\mathscr{V}$ bilan belgilaymiz, $n = \dim\mathscr{V}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="12-mashq (a)">(a) $(\mathscr{L}^\perp)^\perp = \mathscr{L}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $L \subset (L^\perp)^\perp$: har bir $\boldsymbol{l} \in L$ har bir $\boldsymbol{x} \in L^\perp$ ga ortogonal ($L^\perp$ ning ta’rifi va simmetriklikka ko‘ra). Ikki marta qo‘llangan 6.5-xossaga ko‘ra $\dim(\mathscr{L}^\perp)^\perp = n - \dim\mathscr{L}^\perp = n - (n - \dim\mathscr{L}) = \dim\mathscr{L}$. Boshqa qism fazoni o‘z ichiga olgan va chekli o‘lchami u bilan bir xil bo‘lgan qism fazo u bilan ustma-ust tushadi. (Bu 5.9-teorema.)</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{E}_3$ da $\mathscr{L} = L\bigl((1, 1, 1)\bigr)$: $\mathscr{L}^\perp$ — $x_1 + x_2 + x_3 = 0$ tekislik, uning to‘ldiruvchisi — $(1, -1, 0)$ va $(1, 1, -2)$ ga ortogonal vektorlar: $x_1 = x_2$, $x_1 + x_2 = 2x_3$, ya’ni $(t, t, t)$ — yana $\mathscr{L}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="12-mashq (b)">(b) $(\mathscr{L} + \mathscr{U})^\perp = \mathscr{L}^\perp \cap \mathscr{U}^\perp$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «$\subset$»: agar $\boldsymbol{x}$ vektor $L + U$ ning barcha vektorlariga ortogonal bo‘lsa, u xususan $L$ ning vektorlariga va $U$ ning vektorlariga ham ortogonal (ular $L + U$ da yotadi). «$\supset$»: agar $\boldsymbol{x} \perp L$ va $\boldsymbol{x} \perp U$ bo‘lsa, u holda $\boldsymbol{l} + \boldsymbol{u}$ uchun $\boldsymbol{x}(\boldsymbol{l} + \boldsymbol{u}) = \boldsymbol{xl} + \boldsymbol{xu} = 0$. Bu band skalyar ko‘paytmali istalgan fazoda, chekli o‘lchamliliksiz ham to‘g‘ri.</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{E}_3$ da: $\mathscr{L} = L(\boldsymbol{e}_1)$, $\mathscr{U} = L(\boldsymbol{e}_2)$; $(\mathscr{L} + \mathscr{U})^\perp = L(\boldsymbol{e}_3)$; $\mathscr{L}^\perp = L(\boldsymbol{e}_2, \boldsymbol{e}_3)$, $\mathscr{U}^\perp = L(\boldsymbol{e}_1, \boldsymbol{e}_3)$, ularning kesishmasi — $L(\boldsymbol{e}_3)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="282" data-role="12-mashq (c)">(c) $(\mathscr{L} \cap \mathscr{U})^\perp = \mathscr{L}^\perp + \mathscr{U}^\perp$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> (b) ni $\mathscr{L}^\perp$ va $\mathscr{U}^\perp$ qism fazolarga, so‘ngra (a) ni qo‘llaymiz: $(\mathscr{L}^\perp + \mathscr{U}^\perp)^\perp = (\mathscr{L}^\perp)^\perp \cap (\mathscr{U}^\perp)^\perp = \mathscr{L} \cap \mathscr{U}$. Ikkala tomondan ortogonal to‘ldiruvchi olamiz va yana (a) dan foydalanamiz: $\mathscr{L}^\perp + \mathscr{U}^\perp = \bigl((\mathscr{L}^\perp + \mathscr{U}^\perp)^\perp\bigr)^\perp = (\mathscr{L} \cap \mathscr{U})^\perp$. Bu yerda chekli o‘lchamlilik kerak — (a) band orqali.</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{E}_3$ da: $\mathscr{L} = L(\boldsymbol{e}_1, \boldsymbol{e}_2)$, $\mathscr{U} = L(\boldsymbol{e}_2, \boldsymbol{e}_3)$; $\mathscr{L} \cap \mathscr{U} = L(\boldsymbol{e}_2)$, $(\mathscr{L} \cap \mathscr{U})^\perp = L(\boldsymbol{e}_1, \boldsymbol{e}_3)$; $\mathscr{L}^\perp = L(\boldsymbol{e}_3)$, $\mathscr{U}^\perp = L(\boldsymbol{e}_1)$, yig‘indi — $L(\boldsymbol{e}_1, \boldsymbol{e}_3)$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(c) banddagi «=» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Yevklid fazosi = skalyar ko‘paytmali fazo»">
+    <p>5-§ dagidan tashqari yana ikki shart kerak: $\mathscr{R}$ maydoni va musbat aniqlanganlik. $\alpha_1\beta_1 - \alpha_2\beta_2$ bilan olingan $\mathscr{R}^2$ hamda standart ko‘paytirishli $\mathscr{Q}^2$, $\mathbf{Z}_2^n$, $\mathscr{C}^n$ — Yevklid fazolari emas.</p>
+  </div>
+  <div class="env warn" data-label="$\|\lambda\boldsymbol{a}\| = \lambda\|\boldsymbol{a}\|$">
+    <p>Modul kerak: $\|\lambda\boldsymbol{a}\| = |\lambda|\,\|\boldsymbol{a}\|$; $\lambda = -2$ bo‘lganda uzunlik $-2$ ga emas, $2$ ga ko‘paytiriladi. Ildiz arifmetik: $\sqrt{\lambda^2} = |\lambda|$.</p>
+  </div>
+  <div class="env warn" data-label="$\|\boldsymbol{a} + \boldsymbol{b}\| = \|\boldsymbol{a}\| + \|\boldsymbol{b}\|$ va $\|\boldsymbol{a} + \boldsymbol{b}\|^2 = \|\boldsymbol{a}\|^2 + \|\boldsymbol{b}\|^2$">
+    <p>Birinchisi — faqat bir yo‘nalishli vektorlar uchun, ikkinchisi (Pifagor teoremasi) — faqat ortogonal vektorlar uchun. Umumiy holda $\|\boldsymbol{a} + \boldsymbol{b}\|^2 = \|\boldsymbol{a}\|^2 + 2\boldsymbol{ab} + \|\boldsymbol{b}\|^2$.</p>
+  </div>
+  <div class="env warn" data-label="Istalgan bazisda koordinatalar = proyeksiyalar">
+    <p>$\alpha_i = \boldsymbol{ae}_i$ — faqat <em>ortonormal</em> bazisda. Ortogonal bazisda — $\alpha_i = \boldsymbol{ab}_i/\boldsymbol{b}_i\boldsymbol{b}_i$, ixtiyoriy bazisda — sistemani yeching. $\boldsymbol{ab} = \sum\alpha_i\beta_i$ formula ham faqat ortonormal bazis uchun.</p>
+  </div>
+  <div class="env warn" data-label="Vektor fazolarning izomorfizmi — allaqachon Yevklid fazolarining izomorfizmi">
+    <p>Yo‘q: skalyar ko‘paytmaning saqlanishi ham kerak ((3) shart). $\boldsymbol{x} \mapsto 2\boldsymbol{x}$ cho‘zish — vektor fazolarning izomorfizmi, lekin Yevklid fazolariniki emas.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar">
+    <p>Izomorfizm ta’rifida «$U$ dan olingan» o‘rniga «$V$ dan olingan $\boldsymbol{a}$, $\boldsymbol{b}$»; 6.6-xossaning isbotida «$\mathscr{U}$ ning $\mathscr{W}$ ustiga» o‘rniga «$\mathscr{U}$ ning $\mathscr{V}$ ustiga»; 6.4-teoremaning isbotida $\xi_n\eta_n$ oldidagi «$+$» tushib qolgan; 6.5-teoremada «fazolar» o‘rniga «$\mathscr{U}$ va $\mathscr{V}$ fazo»; 5-mashqda eng kichik normali vektor $\boldsymbol{a}$ ga emas, $\boldsymbol{b}$ ga ortogonal.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Yevklid fazosi</strong> — $\mathscr{R}$ ustidagi musbat aniqlangan skalyar ko‘paytirishli vektor fazo: $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{aa} &gt; 0$. Misol — standart ko‘paytirishli $\mathscr{E}_n = \mathscr{R}^n$ (6.1-teorema) va $\int_0^1 fg\,dx$ bilan olingan uzluksiz funksiyalar fazosi.</li>
+      <li><strong>Norma</strong> $\|\boldsymbol{a}\| = \sqrt{\boldsymbol{aa}}$; normalangan vektor — $\|\boldsymbol{a}\| = 1$. <strong>6.2-teorema:</strong> $\|\boldsymbol{a}\| \geqslant 0$ (nol faqat $\mathbf{0}$ da), $\|\lambda\boldsymbol{a}\| = |\lambda|\,\|\boldsymbol{a}\|$, $|\boldsymbol{ab}| \leqslant \|\boldsymbol{a}\|\,\|\boldsymbol{b}\|$ (Koshi — Bunyakovskiy; tenglik — bog‘liq vektorlar uchun), $\|\boldsymbol{a} + \boldsymbol{b}\| \leqslant \|\boldsymbol{a}\| + \|\boldsymbol{b}\|$.</li>
+      <li><strong>Ortonormal sistema:</strong> $\boldsymbol{e}_i\boldsymbol{e}_k = \delta_{ik}$. <strong>6.3-teorema:</strong> chekli o‘lchamli nolmas Yevklid fazosida ortonormal bazis bor (ortogonallashtirish + normalash); <strong>6.1-, 6.2-xossalar:</strong> $n$ ta ortonormal vektor — bazis, istalgan ortonormal sistemani bazisgacha to‘ldirish mumkin.</li>
+      <li><strong>6.3-, 6.4-xossalar:</strong> ortonormal bazisda $\boldsymbol{ab} = \sum\alpha_i\beta_i$, $\|\boldsymbol{a}\|^2 = \sum\alpha_i^2$, koordinatalar esa — proyeksiyalar: $\alpha_i = \boldsymbol{ae}_i$. <strong>6.5-xossa:</strong> $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$, $\dim\mathscr{V} = \dim\mathscr{L} + \dim\mathscr{L}^\perp$.</li>
+      <li><strong>Yevklid fazolarining izomorfizmi</strong> — skalyar ko‘paytmani saqlaydigan chiziqli biyeksiya; izomorflik — ekvivalentlik (6.6-xossa), izomorfizm ortonormal bazisni ortonormal bazisga o‘tkazadi (6.7-xossa).</li>
+      <li><strong>6.4-, 6.5-teoremalar:</strong> istalgan $n$ o‘lchamli Yevklid fazosi ($n &gt; 0$) $\mathscr{E}_n$ ga izomorf — ortonormal bazisdagi koordinatalar orqali; chekli o‘lchamli Yevklid fazolari izomorf ⇔ o‘lchamlari teng.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Fazolarning qaysi biri Yevklid fazosi?", "options": ["$\\alpha_1\\beta_1 - \\alpha_2\\beta_2$ ko‘paytirishli $\\mathscr{R}^2$", "$2\\alpha_1\\beta_1 + 3\\alpha_2\\beta_2$ ko‘paytirishli $\\mathscr{R}^2$", "standart ko‘paytirishli $\\mathscr{Q}^2$", "standart ko‘paytirishli $\\mathbf{Z}_2^2$"], "answer": 1, "explain": "Maydon $\\mathscr{R}$ va nolmas vektorda $2\\alpha_1^2 + 3\\alpha_2^2 &gt; 0$. Birinchisida $(1, 1)^2 = 0$, uchinchisida maydon $\\mathscr{Q}$, to‘rtinchisida — $\\mathbf{Z}_2$."},
+      {"q": "$\\mathscr{E}_3$ da $(1, 2, 2)$ vektorning normasi nimaga teng?", "options": ["$5$", "$3$", "$9$", "$\\sqrt5$"], "answer": 1, "explain": "$\\sqrt{1 + 4 + 4} = 3$."},
+      {"q": "Agar $\\|\\boldsymbol{a}\\| = 2$ bo‘lsa, $\\|{-3}\\boldsymbol{a}\\|$ nimaga teng?", "options": ["$-6$", "$6$", "$18$", "$-1$"], "answer": 1, "explain": "6.2-teoremaning (2) bandi: $|-3| \\cdot 2 = 6$."},
+      {"q": "$\\|\\boldsymbol{a}\\| = 3$, $\\|\\boldsymbol{b}\\| = 4$. $\\boldsymbol{ab}$ qanday qiymat qabul qilishi mumkin?", "options": ["$13$", "$-12$", "$-15$", "$12{,}5$"], "answer": 1, "explain": "Koshi — Bunyakovskiy tengsizligiga ko‘ra $|\\boldsymbol{ab}| \\leqslant 12$; $-12$ qiymatga $\\boldsymbol{b} = -\\tfrac43\\boldsymbol{a}$ bo‘lganda erishiladi."},
+      {"q": "Qaysi sistema — $\\mathscr{E}_2$ ning ortonormal bazisi?", "options": ["$(1, 0)$, $(1, 1)$", "$(2, 0)$, $(0, 2)$", "$(0{,}6; 0{,}8)$, $(-0{,}8; 0{,}6)$", "$(1, 0)$"], "answer": 2, "explain": "Normalar $1$, skalyar ko‘paytma $-0{,}48 + 0{,}48 = 0$; 6.1-xossaga ko‘ra ikkita shunday vektor — bazis."},
+      {"q": "$\\boldsymbol{e}_1 = (0{,}6; 0{,}8)$, $\\boldsymbol{e}_2 = (-0{,}8; 0{,}6)$ bazis. $\\boldsymbol{a} = (0{,}4; 2{,}2)$ ning koordinatalari qanday?", "options": ["$(0{,}4; 2{,}2)$", "$(2; 1)$", "$(1; 2)$", "$(2{,}2; 0{,}4)$"], "answer": 1, "explain": "6.4-xossa: $\\alpha_1 = \\boldsymbol{ae}_1 = 0{,}24 + 1{,}76 = 2$, $\\alpha_2 = \\boldsymbol{ae}_2 = -0{,}32 + 1{,}32 = 1$."},
+      {"q": "$\\mathscr{L}$ — $\\mathscr{E}_5$ ning ikki o‘lchamli qism fazosi. $\\dim\\mathscr{L}^\\perp$ nimaga teng?", "options": ["$2$", "$3$", "$5$", "$7$"], "answer": 1, "explain": "6.5-xossa: $5 = 2 + \\dim\\mathscr{L}^\\perp$."},
+      {"q": "Qaysi $\\mathscr{E}_2 \\to \\mathscr{E}_2$ akslantirish — Yevklid fazolarining izomorfizmi?", "options": ["$\\boldsymbol{x} \\mapsto 2\\boldsymbol{x}$", "$(x_1, x_2) \\mapsto (x_2, x_1)$", "$(x_1, x_2) \\mapsto (x_1, 0)$", "$(x_1, x_2) \\mapsto (x_1 + x_2, x_2)$"], "answer": 1, "explain": "Koordinatalarning o‘rnini almashtirish chiziqli, biyektiv va $x_1y_1 + x_2y_2$ ni saqlaydi. Cho‘zish va siljitish skalyar ko‘paytmalarni o‘zgartiradi, proyeksiya inyektiv emas."},
+      {"q": "Qaysi Yevklid fazolari izomorf?", "options": ["$\\mathscr{E}_2$ va $\\mathscr{E}_3$", "$\\mathscr{E}_3$ dagi $x_1 + x_2 + x_3 = 0$ tekislik va $\\mathscr{E}_2$", "$\\mathscr{E}_1$ va $\\mathscr{E}_2$", "$\\mathscr{E}_3$ va $\\mathscr{E}_3$ dagi tekislik"], "answer": 1, "explain": "6.5-teorema: ikkala o‘lcham $2$ ga teng."},
+      {"q": "Eng kichik normali $\\boldsymbol{a} + \\lambda\\boldsymbol{b}$ vektor qaysi vektorga ortogonal (5-mashq)?", "options": ["$\\boldsymbol{a}$ ga", "$\\boldsymbol{b}$ ga", "$\\boldsymbol{a} + \\boldsymbol{b}$ ga", "hech qaysisiga"], "answer": 1, "explain": "$\\lambda_0 = -\\boldsymbol{ab}/\\boldsymbol{bb}$ bo‘lganda $(\\boldsymbol{a} + \\lambda_0\\boldsymbol{b})\\boldsymbol{b} = 0$. Kitobda «$\\boldsymbol{a}$ ga» deb bosilgan — bu bosma xato."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

@@ -100,7 +100,7 @@
       all: 'butun kitob', part: (r) => r + '-qism',
       partHead: (r, a, b, p0, p1) => r + '-qism · ' + a + '–' + b + '-boblar · ' + p0 + '–' + p1 + '-betlar',
       front: 'So‘zboshi', frontShort: 'So‘zb.',
-      rParts: 'qismlar', rCh: 'boblar', rPar: 'paragraflar', rPages: 'betlar', rLessons: 'kurs darslari',
+      rParts: 'qism', rCh: 'bob', rPar: 'paragraf', rPages: 'bet', rLessons: 'kurs darsi',
       tileAria: (n, t) => n + '-bob: ' + t,
       hint: 'Bob plitkasini bosing — uning betlari, paragraflari va kurs darslari shu yerda chiqadi.',
       chInfo: (name, title, p0, p1, np) => name + ' «' + title + '», ' + p0 + '–' + p1 + '-betlar, ' + np + ' ta paragraf.',
@@ -112,8 +112,8 @@
       here: 'siz shu yerdasiz',
       t2input: 'havola', cur: 'joriy bob', ex: 'misollar',
       rCh2: 'bob', rPar2: 'paragraf', rNo: 'raqam', rLesson: 'dars',
-      bad: 'Havola tushunilmadi. Kitobdagidek yozing: «теорема 4.2.6», «следствие 2.3», «§ 5.1».',
-      one: 'Bitta raqam yetmaydi: teorema uchun kamida paragraf raqami va paragrafdagi raqami kerak («теорема 4.2»).',
+      bad: 'Havola tushunilmadi. Shunday yozing: «4.2.6-teorema», «2.3-natija», «5.1-§».',
+      one: 'Bitta raqam yetmaydi: teorema uchun kamida paragraf raqami va paragrafdagi raqami kerak («4.2-teorema»).',
       many: 'Raqamlar juda ko‘p: kitobda ular uchtadan oshmaydi (bob, paragraf, raqam).',
       noCh: (c) => 'Kitobda 17 bob bor, ' + c + '-bob yo‘q.',
       noPar: (c, n, p) => c + '-bobda ' + n + ' ta paragraf bor, ' + p + '-§ yo‘q.',
@@ -123,13 +123,24 @@
       parOne: (a, c) => '«§» dan keyin bitta raqam — shu ' + c + '-bobning ' + a + '-paragrafi.',
       parTwo: (c, a) => '«§» dan keyin ikki raqam — boshqa bob paragrafi: ' + c + '-bob, ' + a + '-§.',
       where: (name, title, pn, ptitle, page) => ' ' + name + ' «' + title + '», ' + pn + '-§ «' + ptitle + '» (' + page + '-bet).',
-      forms: (w, c, a, b) => ' ' + c + '-bob ichida «' + a + '.' + b + '», boshqa boblarda «' + c + '.' + a + '.' + b + '» deb yoziladi.',
+      forms: (w, c, a, b) => ' ' + c + '-bob ichida u «' + a + '.' + b + '-' + w + '», boshqa boblarda «' + c + '.' + a + '.' + b + '-' + w + '» deb yoziladi.',
       known: (role) => ' Kitobda bu — ' + role + '; teoremalar, tasdiqlar, natijalar va lemmalar raqami umumiy.',
       lessonIs: 'Kurs darsi: ',
       sentIs: (n) => ', ' + n + '-jumla',
       noNo: '—',
     },
   });
+
+  /* Запись ссылок на языке страницы: слово и номер, «§», страница; по-узбекски номер стоит перед словом — «4.2.6-teorema». */
+  const UZ = MC.lang === 'uz';
+  const WORDS = { теорема: 'teorema', следствие: 'natija', предложение: 'tasdiq', лемма: 'lemma', свойство: 'xossa' };
+  const word = (w) => (UZ ? WORDS[w] || w : w);
+  const parText = (n) => (UZ ? n + '-§' : '§ ' + n);
+  const refText = (ref) => {
+    const [w, n] = ref.split(' ');
+    return UZ ? (w === '§' ? parText(n) : n + '-' + word(w)) : ref;
+  };
+  const roleText = (role) => (UZ ? role.replace(/^(\S+) ([\d.]+)/, (_, w, n) => n + '-' + word(w)).replace('(теорема двойственности)', '(ikkilanganlik teoremasi)') : role);
 
   /* Части книги — по предисловию (с. 3–4): главы 1–4, 5–9, 10–17. */
   const PARTS = [{ r: 'I', a: 1, b: 4 }, { r: 'II', a: 5, b: 9 }, { r: 'III', a: 10, b: 17 }];
@@ -239,7 +250,7 @@
       let y = 0;
       // предисловие — до первой части
       if (data.front) {
-        const t = S('text', { x: pad, y: y + 15 }, T.front + ' · с. 3–4');
+        const t = S('text', { x: pad, y: y + 15 }, T.front + ' · ' + (UZ ? '3–4-betlar' : 'с. 3–4'));
         svg.appendChild(t);
         y += headH;
         const fw = Math.max(110, 2 * k);
@@ -303,7 +314,7 @@
         info.append(T.chInfo(c.name, c.title, c.p0, c.p1, c.pars.length) + T.inPart(PARTS[partOf(c.n)].r));
         const ul = H('ul', { class: 'bm-list' });
         for (const p of c.pars) {
-          const li = H('li', null, '§ ' + p.n + '. ' + p.title + ' (с. ' + p.page + ')');
+          const li = H('li', null, parText(p.n) + '. ' + p.title + (UZ ? ' (' + p.page + '-bet)' : ' (с. ' + p.page + ')'));
           const ls = [p.lesson, ...p.extras].filter((l) => l && l.status === 'ready');
           ls.forEach((l, j) => li.append(j ? ', ' : ' — ', lessonLink(l)));
           ul.append(li);
@@ -321,6 +332,13 @@
 
   /* ------------------- Рисунок 2: расшифровщик ссылок ------------------- */
   const WORD = /^(§|теорем\S*|следстви\S*|предложени\S*|лемм\S*|свойств\S*)?\s*(\d+(?:\s*\.\s*\d+)*)\.?$/;
+  /** Узбекская запись («4.2.6-teorema», «5.1-§») → «слово номер», как в книге. */
+  const fromUz = (s) => {
+    const m = /^(\d+(?:\s*\.\s*\d+)*)\s*-?\s*(§|teorema|natija|tasdiq|lemma|xossa)\S*$/.exec(s) || /^(?:(§|teorema|natija|tasdiq|lemma|xossa)\S*\s*)(\d+(?:\s*\.\s*\d+)*)$/.exec(s);
+    if (!m) return s;
+    const [w, n] = /^\d/.test(m[1]) ? [m[2], m[1]] : [m[1], m[2]];
+    return (Object.keys(WORDS).find((k) => WORDS[k] === w) || w) + ' ' + n;
+  };
   const base = (w) => {
     if (!w) return 'теорема';
     if (/^теорем/.test(w)) return 'теорема';
@@ -334,7 +352,7 @@
   /** Разбор ссылки: {err} или {kind: 'par'|'thm', word, ch, par, no, nums}. */
   function parse(str, cur) {
     const s = String(str || '').toLowerCase().replace(/ё/g, 'е').replace(/[«»"“”]/g, '').replace(/\s+/g, ' ').trim();
-    const m = WORD.exec(s);
+    const m = WORD.exec(UZ ? fromUz(s) : s);
     if (!m) return { err: T.bad };
     const nums = m[2].split('.').map((x) => parseInt(x.trim(), 10));
     if (m[1] === '§') {
@@ -353,7 +371,7 @@
     const fig = F.shell(el, { kicker: T.fig(cfg.fig || 2), title: T.t2 });
     const data = chapters();
     if (!data) return;
-    const input = H('input', { type: 'text', class: 'rd-input', value: cfg.ref || 'теорема 4.2.6', 'aria-label': T.t2input, spellcheck: 'false', autocomplete: 'off' });
+    const input = H('input', { type: 'text', class: 'rd-input', value: cfg.ref || refText('теорема 4.2.6'), 'aria-label': T.t2input, spellcheck: 'false', autocomplete: 'off' });
     input.style.cssText = 'width: 100%; max-width: 260px; height: 32px; padding: 0 10px; border: 1px solid var(--line2); border-radius: 4px; background: var(--card); color: var(--fg); font: inherit; font-size: 15px;';
     const lab = H('label', { class: 'ctl' }, H('span', null, T.t2input), input);
     const cur = F.slider({ label: T.cur, min: 1, max: 17, step: 1, value: cfg.ch || 17, fmt: (v) => String(Math.round(v)), oninput: draw });
@@ -366,8 +384,8 @@
       { ref: '§ 1', ch: 11 },
       { ref: 'теорема 2.5', ch: 17 },
     ];
-    const ex = F.seg(EX.map((e, i) => ({ value: i, label: e.ref })), -1, (i) => {
-      input.value = EX[i].ref;
+    const ex = F.seg(EX.map((e, i) => ({ value: i, label: refText(e.ref) })), -1, (i) => {
+      input.value = refText(EX[i].ref);
       cur.set(EX[i].ch);
       draw();
     }, T.ex);
@@ -433,17 +451,17 @@
       if (!par) return fail(T.noPar(ch.n, ch.pars.length, r.par));
       scheme(r, true);
       ro.set('c', String(ch.n), 'accent');
-      ro.set('p', '§ ' + par.n, 'accent');
+      ro.set('p', parText(par.n), 'accent');
       ro.set('n', r.kind === 'thm' ? String(r.no) : T.noNo, r.kind === 'thm' ? 'accent' : '');
       let text;
       if (r.kind === 'par') text = r.nums.length === 1 ? T.parOne(par.n, ch.n) : T.parTwo(ch.n, par.n);
-      else text = r.nums.length === 2 ? T.two(r.word, par.n, r.no, ch.n) : T.three(r.word, ch.n, par.n, r.no);
+      else text = r.nums.length === 2 ? T.two(word(r.word), par.n, r.no, ch.n) : T.three(word(r.word), ch.n, par.n, r.no);
       text += T.where(ch.name, ch.title, par.n, par.title, par.page);
-      if (r.kind === 'thm') text += T.forms(r.word, ch.n, par.n, r.no);
+      if (r.kind === 'thm') text += T.forms(word(r.word), ch.n, par.n, r.no);
       const key = ch.n + '.' + par.n + '.' + r.no;
       // свойства нумеруются отдельно от теорем (в § 5.1: теорема 1.1, свойства 1.1–1.5) — проверенные места их не касаются
       const known = r.kind === 'thm' && r.word !== 'свойство' ? KNOWN[key] : null;
-      if (known && known.role.split(' ')[0] !== r.word) text += T.known(known.role);
+      if (known && known.role.split(' ')[0] !== r.word) text += T.known(roleText(known.role));
       note.append(text + ' ');
       const l = par.lesson && par.lesson.status === 'ready' ? par.lesson : null;
       ro.set('l', l ? l.id : T.noNo, l ? 'accent' : '');

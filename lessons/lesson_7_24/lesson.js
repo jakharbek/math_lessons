@@ -87,7 +87,7 @@
     uz: {
       fig: (n) => n + '-rasm',
       t1: 'Kompleks tekislik: son — nuqta, yig‘indi — parallelogramm',
-      t2: 'Nuqtalar to‘plami: modul shartlari (2-mashq)',
+      t2: 'Nuqtalar to‘plamlari: modulga qo‘yilgan shartlar (2-mashq)',
       aria1: 'z₁ va z₂ nuqtali kompleks tekislik',
       aria2: 'Kompleks tekislik nuqtalari to‘plami',
       mode: 'Ko‘rsatish',
@@ -99,7 +99,7 @@
       num: (a, b) => cnum(a, b),
       noteSum: (r1, r2, r) => 'z₃ = z₁ + z₂: koeffitsiyentlar alohida qo‘shiladi, shuning uchun OM₃ — OM₁ va OM₂ ga qurilgan parallelogramm diagonali. Uchburchak tengsizligi (7.8-teorema (5)): |z₁ + z₂| = ' + r + ' ≤ |z₁| + |z₂| = ' + r1 + '.',
       noteProd: (r1, r2, r) => 'z₁z₂ = (ac − bd) + (ad + bc)i. Ko‘paytma moduli modullar ko‘paytmasiga teng (7.8-teorema (3)): ' + r + ' = ' + r1 + ' · ' + r2 + '.',
-      noteConj: 'z̄₁ — z₁ ning haqiqiy o‘qqa nisbatan, −z₁ — koordinata boshiga nisbatan aksi. Uchala nuqta radiusi |z₁| bo‘lgan bitta aylanada yotadi.',
+      noteConj: 'z̄₁ — z₁ ning haqiqiy o‘qqa nisbatan, −z₁ — koordinatalar boshiga nisbatan aksi. Uchala nuqta radiusi |z₁| bo‘lgan bitta aylanada yotadi: ularning moduli bir xil.',
       cond: 'Shart',
       aS: '$a$ radius',
       inside: 'z nuqta shartni qanoatlantiradi',
@@ -109,7 +109,7 @@
       verdict: 'bajariladimi?',
       yes: 'ha', no: 'yo‘q',
       desc: {
-        a: (a) => '|z| = a: markazi koordinata boshida, radiusi ' + a + ' bo‘lgan aylana.',
+        a: (a) => '|z| = a: markazi koordinatalar boshida, radiusi ' + a + ' bo‘lgan aylana.',
         b: (a, c) => '|z − c| = a: markazi c = ' + c + ', radiusi ' + a + ' bo‘lgan aylana (c ni suring).',
         c: (a) => '|z| < a: radiusi ' + a + ' bo‘lgan ochiq doira, chegara aylana (punktir) kirmaydi.',
         d: (a, c) => '|z − c| < a: markazi c = ' + c + ', radiusi ' + a + ' bo‘lgan ochiq doira.',

@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.71">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.71 Polinomning formal hosilasi. Keltirilmaydigan karrali ko‘paytuvchilar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n to‘rtinchi bobining 4-§ «Polinomning formal hosilasi. Keltirilmaydigan karrali ko‘paytuvchilar» paragrafi jumlama-jumla: f(x) − f(y) = (x − y)Φ(x, y) ayirma orqali formal hosila, differensiallash qoidalari, Gorner sxemasi, polinomni x − c darajalari bo‘yicha yoyish va Teylor formulasi, keltirilmaydigan karrali ko‘paytuvchilar va EKUB(f, f′), karrali ildizlar va f(c) = f′(c) = … = 0 alomati, nol xarakteristikaning roli va barcha o‘n uchta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_71/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Analizda hosila limit orqali ta’riflanadi. Lekin ixtiyoriy maydon ustidagi ko‘phadda — $\mathbf{Q}$ ustida, chekli $\mathbf{Z}_p$ maydon ustida, ratsional funksiyalar maydoni ustida — limit umuman bo‘lmasligi mumkin. Kulikov <span class="term">formal hosilani</span> (formal derivative) sof algebraik yo‘l bilan ta’riflaydi: $f(x) - f(y)$ ayirma hamisha $x - y$ ga bo‘linadi, $y = x$ deb olingan bo‘linma esa $f'$ ning o‘zidir. Tanish $(a_0 + a_1x + \ldots + a_nx^n)' = a_1 + 2a_2x + \ldots + na_nx^{n-1}$ formula va tanish differensiallash qoidalari hosil bo‘ladi — birorta ham limitsiz. Keyin hosila <em>takrorlar detektori</em> bo‘lib ishlaydi: keltirilmaydigan $p$ ko‘paytuvchi $f$ ga karrali kiradi shunda va faqat shunda, qachonki u $f$ ni ham, $f'$ ni ham bo‘lsa, ya’ni $\text{EKUB}(f, f')$ musbat darajali bo‘lsa; $f(c) = f'(c) = 0$ bo‘lganda $c$ ildiz karrali. Bir necha marta takrorlangan Gorner sxemasi esa polinomni $x - c$ darajalari bo‘yicha yoyadi — bu Teylor formulasi, yana analizsiz.</p>
+  <p>Shu bobning 1–3-§ lariga tayanamiz: sodda transsendent kengaytma sifatidagi polinomlar halqasi, polinom darajasi, polinomning qiymati, Bezu teoremasi (1.10-teorema) va ildiz alomati (1.11-teorema) — <a data-lesson="7.68"></a>; qoldiqli bo‘lish, Yevklid algoritmi va maydon ustidagi polinomlarning EKUBi, keltirilmaydigan polinomlar va keltirilmaydigan ko‘paytuvchilarga yoyish — <a data-lesson="7.69"></a>; polinomlar halqasining faktorialligi — <a data-lesson="7.70"></a>. O‘n uchinchi bobdan: halqa xarakteristikasi — <a data-lesson="7.64"></a>; tub elementlar va faktorial halqalar — <a data-lesson="7.66"></a>; halqadagi EKUB — <a data-lesson="7.67"></a>. Kompleks sonlar maydoni — <a data-lesson="7.24"></a>; induksiya — <a data-lesson="7.18"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>avtomatik differensiallash</strong>: to‘g‘ri rejim (forward mode) $\varepsilon^2 = 0$ bo‘lgan «dual sonlar»da $f(c + \varepsilon) = f(c) + f'(c)\varepsilon$ ni hisoblaydi — bu aynan shu paragrafdagi $f(x) - f(y) = (x - y)\Phi(x, y)$ tenglik, limitlarsiz;</li>
+    <li><strong>ko‘phadlarni hisoblash</strong>: <code>numpy.polyval</code> va kutubxonalardagi funksiyalarning har qanday approksimatsiyasi qiymatni Gorner sxemasi bo‘yicha hisoblaydi — $\approx n^2/2$ ta o‘rniga $n$ ta ko‘paytirish;</li>
+    <li><strong>kompyuter algebrasi</strong>: <code>sympy.sqf_list</code> (kvadratlardan xoli ko‘paytuvchilarga yoyish) $\text{EKUB}(f, f')$ dan boshlanadi — 4.4-natija; bu qadamsiz na ko‘paytuvchilarga yoyish, na ratsional funksiyalarni integrallash ishlaydi;</li>
+    <li><strong>sonli usullar</strong>: Nyuton usuli karrali ildizga sekin (chiziqli), $f/\text{EKUB}(f, f')$ polinomning ildiziga esa yana kvadratik yaqinlashadi; karrali ildiz alomati — 4.5-tasdiq.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n to‘rtinchi bobi «Bir o‘zgaruvchili polinomlar»ning 4-§ «Polinomning formal hosilasi. Keltirilmaydigan karrali ko‘paytuvchilar» paragrafi bo‘yicha boradi, 479–484-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan (chala bosilgan harf tiklangan) va ular tahlilda qayd etilgan. Ikkita interaktiv rasm polinomni takroriy Gorner sxemasi bilan $x - c$ darajalari bo‘yicha yoyishni (1-rasm) hamda yonma-yon $f$ va $f'$ grafiklarini ko‘rsatadi: karrali ildiz — ularning ildizi umumiy bo‘lgan joyda (2-rasm).</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{F} = \langle F, +, -, \cdot, 1\rangle$ — maydon, $F$ — uning asosiy to‘plami; $\mathscr{F}[x]$ — $\mathscr{F}$ ustidagi $x$ o‘zgaruvchili polinomlar halqasi, $F[x]$ — uning elementlari to‘plami (shuning uchun «$f \in F[x]$», lekin «$\mathscr{F}[x]$ halqa»). $\mathscr{K}[y]$ — $\mathscr{K}$ halqaning $y$ yordamidagi sodda transsendent kengaytmasi (1-§). $\deg f$ — polinom darajasi. $p \nmid g$ — «$p$ polinom $g$ ni bo‘lmaydi». $f'$ — formal hosila, $f'' = (f')'$, $f^{(m)}$ — $m$-hosila (ketma-ket $m$ marta olingan hosila; kitob bu belgilashdan alohida ta’rifsiz foydalanadi), $f^{(0)} = f$. Maydon xarakteristikasi — $n \cdot 1 = 0$ bo‘ladigan eng kichik natural $n$ son yoki, bunday son bo‘lmasa, $0$ (13-bob, 1-§, <a data-lesson="7.64"></a>); $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$ da u nol, $\mathbf{Z}_p$ da $p$ ga teng. $ka_k$ ko‘rinishidagi formulalarda butun $k$ son — bu $k \cdot a_k = a_k + \ldots + a_k$ ($k$ ta qo‘shiluvchi). «1.10-teorema», «4.3-teorema» kabi havolalar — shu bobning 1-§ va 4-§ lariga. Diqqat: birinchi kichik paragrafda polinom o‘suvchi darajalar bo‘yicha $f = a_0 + a_1x + \ldots + a_nx^n$ ko‘rinishida, ikkinchisida esa kamayuvchi darajalar bo‘yicha $f = a_0x^n + \ldots + a_n$ ko‘rinishida yoziladi, shuning uchun u yerda $a_0$ — bosh koeffitsiyent.</p>
+  </div>
+</section>
+
+<section id="derivative">
+  <h2>Polinomning formal hosilasi</h2>
+  <div class="reader">
+    <p class="reader-h">4-§. POLINOMNING FORMAL HOSILASI. KELTIRILMAYDIGAN KARRALI KO‘PAYTUVCHILAR</p>
+    <p class="reader-h">Polinomning formal hosilasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479">$\mathscr{K}$ — $\mathscr{F}$ maydon ustidagi $x$ o‘zgaruvchili polinomlar halqasi bo‘lsin: $\mathscr{K} = \mathscr{F}[x]$.</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragrafning dastlabki sharti. Bu yerda $\mathscr{K}$ harfi — 1-§ dagi kabi ixtiyoriy halqa emas, balki aniq halqa: maydon ustidagi $\mathscr{F}[x]$ polinomlar halqasi. Bu — kommutativ butunlik sohasi (1.8-teorema: butunlik sohasi ustidagi polinomlar halqasi yana butunlik sohasi; maydon — butunlik sohasi).</p>
+        <p>$\mathscr{F}[x]$ ga ikkinchi nom berish nima uchun kerak? Hozir bu halqa ustida yana bir kengaytma quriladi — ikkinchi $y$ o‘zgaruvchi biriktiriladi, shunda 1-§ dagi kabi «$\mathscr{K}$ halqaning kengaytmasi» deyish qulay (<a data-lesson="7.68"></a>).</p>
+        <p>Misol: $\mathscr{F} = \mathbf{Q}$, $\mathscr{K} = \mathbf{Q}[x]$ — $\frac{1}{2}x^3 - 7$ kabi ratsional koeffitsiyentli ko‘phadlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479">$\mathscr{K}[y]$ — $\mathscr{K}$ halqaning $y$ yordamidagi sodda transsendent kengaytmasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>1-§ ga ko‘ra: $\mathscr{K}[y]$ — $\mathscr{K}$ va yangi $y$ element yasagan halqa, bu element koeffitsiyentlari $\mathscr{K}$ dan olingan hech qanday notrivial tenglamani qanoatlantirmaydi («transsendent»). Uning elementlari bir qiymatli ravishda $k_0 + k_1y + \ldots + k_sy^s$ ko‘rinishida yoziladi, bunda $k_i \in \mathscr{F}[x]$, — ya’ni bular koeffitsiyentlari $x$ ning ko‘phadlari bo‘lgan $y$ o‘zgaruvchili ko‘phadlardir. Bunday kengaytmaning mavjudligi 1-§ da isbotlangan (sodda transsendent kengaytmaning mavjudligi haqidagi teorema).</p>
+        <p>Elementga misol: $(x^2 + 1) + (3x)y - y^2$. Qavslarni ochib, tanish «ikki o‘zgaruvchili ko‘phad» $x^2 + 1 + 3xy - y^2$ ni olamiz.</p>
+        <p>Ikkinchi o‘zgaruvchi nima uchun kerak? Bu paragrafda hosilaning ta’rifi — $f(x) - f(y)$ ayirma va uning $x - y$ ga bo‘linishi orqali. Buning uchun $x$ va $y$ bitta halqaning «erkli» o‘zgaruvchilari bo‘lishi kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479">$\mathscr{K}[y]$ halqani $\mathscr{F}[x, y]$ bilan ham belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Belgilash haqidagi kelishuv: $\mathscr{F}[x, y] = (\mathscr{F}[x])[y]$ — $\mathscr{F}$ maydon ustidagi ikki o‘zgaruvchili polinomlar halqasi. Bir nechta o‘zgaruvchili halqalar o‘n beshinchi bobda batafsil quriladi; bu yerda «ikki qadamli» ta’rif yetarli.</p>
+        <p>Dasturlashda bu — <code>sympy.Poly(expr, x, y)</code> yoki $x^iy^j$ birhadlar uchun <code>{(i, j): koeffitsiyent}</code> lug‘ati.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="479">Bu yerda $\mathscr{F}[x, y]$ halqaning elementlarini, agar ular $\mathscr{F}[x]$ halqaning elementlari bo‘lsa, $f(x)$, $g(x)$ va hokazo bilan; agar ular $\mathscr{F}[y]$ halqaning elementlari bo‘lsa, $f(y)$, $g(y)$ va hokazo bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{F}[x, y]$ ning ichida ikkita «bir o‘lchamli» qism halqa yotadi: faqat $x$ o‘zgaruvchili va faqat $y$ o‘zgaruvchili ko‘phadlar. $f(x)$ yozuv $f$ — $x$ o‘zgaruvchili ko‘phad ekanini ta’kidlaydi, $f(y)$ esa — <em>xuddi shu koeffitsiyentlar majmuasi</em>, lekin $y$ o‘zgaruvchi bilan: agar $f(x) = 2 - x + x^3$ bo‘lsa, u holda $f(y) = 2 - y + y^3$. $f(x) \mapsto f(y)$ o‘tish — $\mathscr{F}[x] \to \mathscr{F}[y]$ halqalar izomorfizmi (ikkalasi ham $\mathscr{F}$ ning sodda transsendent kengaytmasi).</p>
+        <p>Bu analizda o‘ylab o‘tirmay yoziladigan «$x$ o‘rniga $y$ ni qo‘yish»ning o‘zi. Dasturlashdan o‘xshatish: ikki xil <code>f(x)</code> va <code>f(y)</code> simvolik argument bilan chaqirilgan bitta <code>f</code> funksiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="480">$\mathscr{F}[x, y]$ halqada quyidagi polinomlarni: $$\begin{array}{l} f(x) = a_0 + a_1x + \ldots + a_nx^n \quad (a_i \in F), \\ f(y) = a_0 + a_1y + \ldots + a_ny^n \end{array}$$ va ularning $f(x) - f(y)$ ayirmasini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{F}$ ustidagi ixtiyoriy $f$ polinomni va uning ikki «nusxasi»ni — $x$ o‘zgaruvchili va $y$ o‘zgaruvchili nusxalarini olamiz. $a_i$ koeffitsiyentlar — maydon elementlari ($a_i \in F$, oddiy $F$ — $\mathscr{F}$ maydonning asosiy to‘plami). Bu yerda polinom <em>o‘suvchi</em> darajalar bo‘yicha yozilgan: $a_0$ — ozod had.</p>
+        <p>$f(x) - f(y)$ ayirma — $\mathscr{F}[x, y]$ halqaning elementi. Masalan, $f = x^2$ uchun: $f(x) - f(y) = x^2 - y^2$.</p>
+        <p>Intuitsiya: analizda $\frac{f(x) - f(y)}{x - y}$ — $x$ va $y$ nuqtalar orasidagi kesuvchining qiyaligi; hosila — $y \to x$ bo‘lgandagi qiyalik limiti. Kulikov shuning o‘zini limitsiz bajaradi: ayirma ko‘phadlar halqasida $x - y$ ga <em>bo‘linishini</em> ko‘rsatadi, so‘ng bo‘linmada shunchaki $y = x$ deb oladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="480">Osongina ko‘rish mumkinki, $$f(x) - f(y) = \sum_{k=1}^{n} a_k(x^k - y^k) = (x - y)\sum_{k=1}^{n} a_k(x^{k-1} + x^{k-2}y + \ldots + y^{k-1}) = (x - y)\,\Phi(x,\ y),$$ bunda $\Phi(x,\ y) = \sum\limits_{k=1}^{n} a_k(x^{k-1} + x^{k-2}y + \ldots + y^{k-1})$.</summary>
+      <div class="sent-body">
+        <p>Hisoblashning uch qadami.</p>
+        <ol>
+          <li><strong>$f(x) - f(y) = \sum_{k=1}^{n} a_k(x^k - y^k)$.</strong> Hadma-had ayiramiz; $a_0 - a_0$ ozod hadlar qisqaradi, shuning uchun yig‘indi $k = 1$ dan boshlanadi.</li>
+          <li><strong>$x^k - y^k = (x - y)(x^{k-1} + x^{k-2}y + \ldots + y^{k-1})$.</strong> Darajalar ayirmasi formulasi: qavslarni oching — barcha o‘rtadagi $x^{k-i}y^{i}$ qo‘shiluvchilar bir marta plyus bilan, bir marta minus bilan keladi. U istalgan kommutativ halqada to‘g‘ri (bu yerda $xy = yx$ kommutativlik muhim). Masalan, $x^3 - y^3 = (x - y)(x^2 + xy + y^2)$.</li>
+          <li>Distributivlikka ko‘ra <strong>$x - y$ umumiy ko‘paytuvchini qavsdan tashqariga chiqaramiz</strong>, bo‘linmani $\Phi(x, y)$ bilan belgilaymiz — bu $\mathscr{F}[x, y]$ halqaning elementi.</li>
+        </ol>
+        <p>Yakun: $\mathscr{F}[x, y]$ halqada hamisha $x - y \mid f(x) - f(y)$. $\Phi$ bo‘linma bir qiymatli aniqlangan: $\mathscr{F}[x, y]$ — butunlik sohasi, $x - y \neq 0$, butunlik sohasida esa noldan farqli elementga qisqartirish mumkin.</p>
+        <div class="env example" data-name="Φ(x, y) bo‘linma">
+          <p><b>(a) Sonlarda.</b> $f = 1 + 2x + 3x^2$: $f(x) - f(y) = 2(x - y) + 3(x^2 - y^2) = (x - y)(2 + 3x + 3y)$, $\Phi(x, y) = 2 + 3x + 3y$. $x = 2$, $y = 1$ bo‘lganda tekshirish: $f(2) - f(1) = 17 - 6 = 11$ va $(2 - 1)(2 + 6 + 3) = 11$.</p>
+          <p><b>(b) Hayotdan.</b> $y$ va $x$ paytlar orasidagi o‘rtacha tezlik — bu $\Phi(x, y)$: $f(x) - f(y)$ yo‘l $x - y$ vaqtning shu tezlikka ko‘paytmasiga teng. Bu yerda «o‘rtacha tezlik» — ko‘phad, va unda $y = x$ deb olish mumkin.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.cancel((f.subs(x, X) - f.subs(x, Y)) / (X - Y))</code> buyrug‘i $\Phi(X, Y)$ ni qaytaradi — qoldiqsiz, butunlay bo‘lish.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda hisoblash uch satrga bo‘lingan va satr ko‘chirilgan joydagi «$=$» belgisi keyingi satr boshida takrorlangan. Iqtibosda formula bitta satrda berilgan, belgi — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="480">Shuni qayd etamizki, $$\Phi(x,\ x) = \sum_{k=1}^{n} ka_kx^{k-1} = a_1 + 2a_2x + \ldots + na_nx^{n-1}.$$</summary>
+      <div class="sent-body">
+        <p>$\Phi(x, y)$ da $y = x$ deb olamiz: $x^{k-1} + x^{k-2}y + \ldots + y^{k-1}$ qavsda aniq $k$ ta qo‘shiluvchi bor va har biri $x^{k-1}$ ga aylanadi. Demak, qavs $kx^{k-1}$ ga teng, bunda $k$ — bu $1 + 1 + \ldots + 1$ (maydonning $k$ ta biri).</p>
+        <p>O‘rniga qo‘yishning qonuniyligi: $\mathscr{F}[x][y] \to \mathscr{F}[x]$, $h(x, y) \mapsto h(x, x)$ akslantirish — halqalar gomomorfizmi (koeffitsiyentlari $\mathscr{F}[x]$ dan olingan ko‘phadda $y$ o‘zgaruvchi o‘rniga $x$ qiymatni qo‘yish, 1-§). E’tibor bering: <em>dastlabki tenglikning o‘ziga</em>, ya’ni $f(x) - f(y) = (x - y)\Phi(x, y)$ ga, $y = x$ ni qo‘yish foydasiz — $0 = 0 \cdot \Phi(x, x)$ hosil bo‘ladi. Faqat bo‘linmaga qo‘yamiz.</p>
+        <p>Misol: $f = 1 + 2x + 3x^2$ uchun $\Phi(x, y) = 2 + 3x + 3y$, $\Phi(x, x) = 2 + 6x$ — analizda hosila deb ataladigan narsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="480" data-role="Ta’rif (formal hosila)">TA’RIF. $f = a_0 + a_1x + \ldots + a_nx^n$ — $\mathscr{F}$ maydon ustidagi polinom bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning dastlabki sharti ($a_0, \ldots, a_n$ belgilashlarini kiritadi, ularsiz keyingi jumla tushunarsiz). Polinom istalgan: $n$ — istalgan, $a_n$ nol ham bo‘lishi mumkin — yozuv «kanonik» bo‘lishi shart emas. Bu xalaqit bermaydi: ortiqcha nol bosh hadlar hosilada ham nol qo‘shiluvchilarni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="480" data-role="Ta’rif (formal hosila)">Quyidagi $$\Phi(x,\ x) = \sum_{k=1}^{n} ka_kx^{k-1} = a_1 + 2a_2x + \ldots + na_nx^{n-1}$$ polinom <em>$f$ polinomning formal hosilasi</em> deb ataladi va $f'$ yoki $f'(x)$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh ta’rifi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$\Phi(x, x)$»</strong> — $f(x) - f(y)$ ni $x - y$ ga bo‘lishdan chiqqan va $y = x$ deb olingan bo‘linma (<a href="#s6">№&nbsp;6</a> va <a href="#s7">№&nbsp;7</a>).</li>
+          <li><strong>«$\sum ka_kx^{k-1}$»</strong> — oshkor formula: har bir $a_kx^k$ birhad $ka_kx^{k-1}$ ga almashtiriladi, ozod had yo‘qoladi. Bu yerda $k a_k$ — «sonlar» ko‘paytmasi emas, maydon elementining karralisi.</li>
+          <li><strong>«Formal»</strong> — limitlarsiz va uzluksizliksiz: ta’rif istalgan maydon ustida, hatto «cheksiz kichiklar» bo‘lmagan chekli maydon ustida ham ma’noga ega.</li>
+          <li><strong>«$f'$ yoki $f'(x)$»</strong> — bitta polinomning ikki belgisi.</li>
+        </ul>
+        <div class="env example" data-name="formal hosilalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Q}$ ustida: $(3 + 2x - x^3 + 5x^4)' = 2 - 3x^2 + 20x^3$. $\mathbf{Z}_3$ ustida: $(x^3 + 2x)' = 3x^2 + 2 = 2$, chunki $\mathbf{Z}_3$ da $3 = 0$. $\mathbf{C}$ ustida: $(ix^2 + 1)' = 2ix$.</p>
+          <p><b>(b) Hayotdan.</b> Agar yo‘l vaqtning ko‘phadi bilan berilgan bo‘lsa, $s(t) = 5t + 2t^2$, u holda tezlik $s'(t) = 5 + 4t$ — fizika beradigan tezlikning o‘zi; funksiya ko‘phad bo‘lganda formal ta’rifga limit shunchaki kerak emas.</p>
+          <p><b>(c) Dasturlashda.</b> <code>numpy.polyder([5, -1, 0, 2, 3])</code> (koeffitsiyentlar kamayuvchi darajalar bo‘yicha) $[20, -3, 0, 2]$ ni qaytaradi — aynan $\sum ka_kx^{k-1}$ formula. Mashinaviy o‘qitishda ko‘phadning parametrlar bo‘yicha hosilasi gradiyent tushish uchun kerak; $\varepsilon^2 = 0$ bo‘lgan $a + b\varepsilon$ dual sonlardagi avtomatik differensiallash $f(c + \varepsilon) = f(c) + f'(c)\varepsilon$ ni beradi — bu $x = c + \varepsilon$, $y = c$ bo‘lgandagi $f(x) - f(y) = (x - y)\Phi(x, y)$ tenglik, bunda $\Phi(c + \varepsilon, c) = \Phi(c, c) + (\ldots)\varepsilon$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: o‘zgarmas bo‘lmagan polinomning nolga teng hosilasi">
+          <p>$\mathbf{Z}_p$ ustida $x^p$ polinom o‘zgarmas emas, lekin $(x^p)' = px^{p-1} = 0$. $\mathbf{Z}_2$ ustida: $(x^2 + 1)' = 2x = 0$. Analizda «$f' = 0 \Rightarrow f$ o‘zgarmas», formal hosila uchun esa bu faqat nol xarakteristikali maydon ustida to‘g‘ri: u yerda $a_k \neq 0$ bo‘lganda $ka_k = 0$ bo‘lishi mumkin emas. Uchinchi va to‘rtinchi kichik paragraflarda «nol xarakteristikali» sharti aynan shu sababdan paydo bo‘ladi.</p>
+        </div>
+        <div class="env warn" data-label="Adashtirmang: polinomning hosilasi va funksiyaning hosilasi">
+          <p>$\mathbf{Z}_2$ ustida $x^2$ va $x$ polinomlar $\{0, 1\}$ da bitta funksiyani beradi, lekin $(x^2)' = 0$, $(x)' = 1$. Formal hosila — funksiyalar ustida emas, polinomlar (koeffitsiyentlar majmualari) ustidagi amal; bu — 1-§ dagi algebraik va funksional tenglik orasidagi farq.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="480" data-role="4.1-teorema">4.1-TEOREMA. <em>$\mathscr{F}[x]$ — $\mathscr{F}$ maydon ustidagi polinomlar halqasi, $f$, $g$ —</em> $F[x]$ dan olingan istalgan polinomlar va $\lambda \in F$ bo‘lsin; u holda:<br>(1) $(f + g)' = f' + g'$;<br>(2) $(fg)' = fg' + f'g$;<br>(3) $(\lambda f)' = \lambda f'$;<br>(4) istalgan natural $m$ uchun $(f^m)' = mf^{m-1}f'$.</summary>
+      <div class="sent-body">
+        <p>Analizdagi differensiallash qoidalari istalgan maydon ustidagi formal hosilaga ko‘chadi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>(1) — additivlik:</strong> yig‘indining hosilasi — hosilalar yig‘indisi.</li>
+          <li><strong>(2) — Leybnits qoidasi</strong> (ko‘paytmaning hosilasi). Ko‘paytuvchilar tartibi muhim emas: halqa kommutativ.</li>
+          <li><strong>(3) — o‘zgarmas ko‘paytuvchi:</strong> $\lambda \in F$ — maydon elementi, nolinchi darajali polinom (yoki nol polinom). (1) va (3) birgalikda $f \mapsto f'$ — $\mathscr{F}$ ustidagi $F[x]$ vektor fazoning chiziqli akslantirishi ekanini bildiradi.</li>
+          <li><strong>(4) — darajaning hosilasi</strong>; $m$ — natural son, $mf^{m-1}f'$ — $f^{m-1}f'$ polinomning $m$ karralisi. $m = 1$ bo‘lganda: $f' = 1 \cdot f^0 f'$, bunda $f^0 = 1$.</li>
+        </ul>
+        <div class="env example" data-name="differensiallash qoidalari">
+          <p><b>(a) Sonlarda.</b> $f = x^2 + 1$, $g = x - 3$: $fg = x^3 - 3x^2 + x - 3$, $(fg)' = 3x^2 - 6x + 1$ va $fg' + f'g = (x^2 + 1) \cdot 1 + 2x(x - 3) = 3x^2 - 6x + 1$. (4) ga ko‘ra: $((x^2 + 1)^3)' = 3(x^2 + 1)^2 \cdot 2x = 6x(x^2 + 1)^2$.</p>
+          <p><b>(b) Hayotdan.</b> Tomonlar o‘sganda to‘g‘ri to‘rtburchakning $S = ab$ yuzi $S' = ab' + a'b$ tezlik bilan o‘zgaradi: ikki tasma — $a \cdot \Delta b$ va $\Delta a \cdot b$ qo‘shiladi (burchakdagi $\Delta a \Delta b$ kvadratcha — yuqoriroq tartibli, formulada aynan u yo‘qoladi).</p>
+          <p><b>(c) Dasturlashda.</b> (2) qoida — xatoning teskari tarqalishi asosi: <code>torch.autograd</code> «ko‘paytirish» tuguni uchun gradiyentlarni Leybnits qoidasi bo‘yicha uzatadi; ko‘phadlar uchun xuddi shu qoidalarni <code>sympy.diff</code> amalga oshiradi.</p>
+        </div>
+        <div class="env warn" data-label="p xarakteristikada ehtiyot bo‘ling">
+          <p>Teorema istalgan maydon ustida to‘g‘ri, lekin (4) qoida u yerda kutilmagan natija beradi: $\mathbf{Z}_2$ ustida $((x + 1)^2)' = 2(x + 1) = 0$ — haqiqatan ham, $(x + 1)^2 = x^2 + 1$ va $(x^2 + 1)' = 0$. $m$ koeffitsiyent nolga aylanishi mumkin.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi kursiv">
+          <p>Ruscha matnda teoremaning «iz» («dan») so‘zigacha bo‘lgan qismi kursiv bilan terilgan; «$F[x]$ i $\lambda \in F$; togda:» («va …; u holda:») qismi hamda «pri lyubom naturalnom» («istalgan natural … uchun») so‘zlari bilan birga (1)–(4) bandlar — tik shriftda. Tarjima bu ajratishni takrorlaydi.</p>
+        </div>
+        <div class="env note" data-label="Raqamlashning o‘ziga xosligi">
+          <p>Paragrafda 4.2 raqamli tasdiq yo‘q: 4.1-teoremadan keyin darhol 4.3-teorema keladi (<a href="#s32">№&nbsp;32</a>). Kitobda paragrafning barcha tasdiqlari ketma-ket umumiy raqamlangan; tushib qolgan raqam — kitobning o‘ziga xosligi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="480" data-role="4.1-teoremaning isboti"><span class="sp">Isbot.</span> (1) $h = f + g$ bo‘lsin; u holda $$f(x) - f(y) = (x - y)\,\Phi(x \cdot y),\ g(x) - g(y) = (x - y)\,G(x,\ y),$$ $$h(x) - h(y) = f(x) - f(y) + g(x) - g(y) = (x - y)[\Phi(x,\ y) + G(x,\ y)].$$</summary>
+      <div class="sent-body">
+        <p>(1) ning isboti. Belgilashlar: $\Phi$ — $f$ uchun bo‘linma, $G$ — $g$ uchun bo‘linma (<a href="#s6">№&nbsp;6</a> ga ko‘ra ular mavjud). U holda $h = f + g$ uchun:</p>
+        <ul>
+          <li>$h(x) - h(y) = (f(x) + g(x)) - (f(y) + g(y))$ — qo‘shiluvchilar o‘rnini almashtiramiz (qo‘shishning kommutativligi va assotsiativligi);</li>
+          <li>distributivlikka ko‘ra $x - y$ ni qavsdan tashqariga chiqaramiz: $h$ uchun bo‘linma $\Phi + G$ ga teng.</li>
+        </ul>
+        <p>Nega aynan shu bo‘linma $h'$ ni beradi? $h(x) - h(y)$ ni $x - y$ ga bo‘lishdan chiqqan bo‘linma yagona ($\mathscr{F}[x, y]$ butunlik sohasida $x - y \neq 0$ ga qisqartirish), $h'$ esa ta’rifga ko‘ra — $y = x$ bo‘lgandagi shu bo‘linma. Shuning uchun topilgan istalgan $h(x) - h(y) = (x - y)H$ ifoda yaraydi: $h' = H(x, x)$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda $\Phi(x \cdot y)$ — vergul o‘rniga nuqta (ko‘paytirish belgisi) bilan bosilgan; o‘sha hisoblashning davomidagi kabi $\Phi(x, y)$ bo‘lishi kerak. Iqtibosda formula — qanday bosilgan bo‘lsa, shunday.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda ikkinchi formula keyingi satrga ko‘chirilgan, ko‘chirish joyidagi «$=$» belgisi takrorlangan. Iqtibosda — bitta satrda, belgi bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="480" data-role="4.1-teoremaning isboti">Shuning uchun $h' = \Phi(x,\ x) + G(x,\ x) = f' + g'$; demak, $$(f + g)' = f' + g'.$$</summary>
+      <div class="sent-body">
+        <p>$\Phi(x, y) + G(x, y)$ bo‘linmaga $y = x$ ni qo‘yamiz. O‘rniga qo‘yish — gomomorfizm, shuning uchun yig‘indini saqlaydi: $(\Phi + G)(x, x) = \Phi(x, x) + G(x, x)$, bu esa ta’rifga ko‘ra $f' + g'$. (1) band isbotlandi.</p>
+        <p>Tekshirish: $(x^2 + x^3)' = 2x + 3x^2 = (x^2)' + (x^3)'$. (1) ni bevosita $\sum ka_kx^{k-1}$ formula bo‘yicha ham isbotlash mumkin edi: yig‘indining koeffitsiyentlari qo‘shiladi va $k(a_k + b_k) = ka_k + kb_k$. Kulikov $\Phi$ orqali boradigan yo‘lni tanlaydi, chunki (2) ko‘paytma uchun koeffitsiyentlar formulasi qo‘pol, $\Phi$ orqali yo‘l esa — ikki satrlik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="481" data-role="4.1-teoremaning isboti">(2) $\varphi = fg$ deb olamiz, u holda $$\varphi(x) - \varphi(y) = f(x)g(x) - f(y)g(y) = f(x)(g(x) - g(y)) + g(y)(f(x) - f(y)) = (x - y)[f(x)\,G(x,\ y) + g(y)\,\Phi(x,\ y)].$$</summary>
+      <div class="sent-body">
+        <p>(2) ning isboti — analizdagi kabi «qo‘shish va ayirish» usuli:</p>
+        <ul>
+          <li><strong>$\varphi(x) = f(x)g(x)$, $\varphi(y) = f(y)g(y)$</strong> — $x \mapsto y$ o‘rniga qo‘yish ko‘paytmani saqlaydi ($\mathscr{F}[x] \to \mathscr{F}[y]$ izomorfizm).</li>
+          <li><strong>$f(x)g(x) - f(y)g(y) = f(x)(g(x) - g(y)) + g(y)(f(x) - f(y))$</strong> — $f(x)g(y)$ ni qo‘shdik va ayirdik; qavslarni oching: $f(x)g(x) - f(x)g(y) + g(y)f(x) - g(y)f(y)$, o‘rtadagi qo‘shiluvchilar qisqaradi (kommutativlik).</li>
+          <li>$g(x) - g(y) = (x - y)G$, $f(x) - f(y) = (x - y)\Phi$ larni <strong>o‘rniga qo‘yamiz</strong> va $x - y$ ni qavsdan tashqariga chiqaramiz.</li>
+        </ul>
+        <p>Shunday qilib, $\varphi$ uchun bo‘linma — bu $f(x)G(x, y) + g(y)\Phi(x, y)$. $f = g = x$ da tekshirish: $\varphi = x^2$, $G = \Phi = 1$, bo‘linma $x + y$ — to‘g‘ri: $x^2 - y^2 = (x - y)(x + y)$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda hisoblash uch satrni egallaydi, ko‘chirish joylaridagi «$=$» takrorlangan. Iqtibosda — bitta satrda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="481" data-role="4.1-teoremaning isboti">Bundan quyidagini olamiz: $$\varphi' = f(x)\,G(x,\ x) + g(x)\,\Phi(x,\ x) = f(x)g'(x) + g(x)f'(x);$$ demak, $$(fg)' = fg' + f'g.$$</summary>
+      <div class="sent-body">
+        <p>Bo‘linmaga $y = x$ ni qo‘yamiz: $g(y)$ ifoda $g(x)$ ga aylanadi, hosila ta’rifiga ko‘ra $G(x, x) = g'$, $\Phi(x, x) = f'$. Oxirgi qadam — $g(x)f'(x)$ ni $f'g$ ko‘rinishida qayta yozish (ko‘paytirishning kommutativligi). (2) band isbotlandi.</p>
+        <p>$\mathbf{Z}_2$ ustidagi misol: $f = g = x + 1$, $fg = x^2 + 1$, $(fg)' = 0$; formula bo‘yicha $fg' + f'g = (x + 1) + (x + 1) = 2(x + 1) = 0$ — mos keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="481" data-role="4.1-teoremaning isboti">(3) (3) formula $g = \lambda$ bo‘lganda (2) formuladan bevosita kelib chiqadi, chunki bu holda $g' = 0$.</summary>
+      <div class="sent-body">
+        <p>(2) da $g = \lambda$ — o‘zgarmas polinomni olamiz. Uning hosilasi — nol: $\sum ka_kx^{k-1}$ formulada $k \geqslant 1$ bo‘lgan qo‘shiluvchilar yo‘q (yoki <a href="#s6">№&nbsp;6</a> dan: $\lambda - \lambda = 0 = (x - y) \cdot 0$). U holda $(f\lambda)' = f \cdot 0 + f'\lambda = \lambda f'$.</p>
+        <p>Misol: $(5x^3)' = 5 \cdot 3x^2 = 15x^2$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «Formula» so‘zida «o» harfi ichida ortiqcha chiziq bilan bosilgan (qadimgi «fita» harfiga o‘xshaydi). Bu — harfning shikastlanishi; so‘z — «Formula».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="481" data-role="4.1-teoremaning isboti">(4) (4) formulaning isboti (2) formula asosida $m$ bo‘yicha induksiya bilan olib boriladi. □</summary>
+      <div class="sent-body">
+        <p>Kitob o‘quvchiga qoldirgan induksiyani bajaramiz (induksiya — <a data-lesson="7.18"></a>).</p>
+        <ul>
+          <li><strong>Baza $m = 1$:</strong> $(f^1)' = f' = 1 \cdot f^0 \cdot f'$.</li>
+          <li><strong>Qadam:</strong> $(f^m)' = mf^{m-1}f'$ bo‘lsin. $g = f$ bilan (2) ga ko‘ra: $(f^{m+1})' = (f^m \cdot f)' = f^m f' + (f^m)'f = f^mf' + mf^{m-1}f' f = (m + 1)f^mf'$.</li>
+        </ul>
+        <p>Misol: $((x - c)^m)' = m(x - c)^{m-1}$, chunki $(x - c)' = 1$. Kitob bu formuladan keyingi kichik paragrafda, $x - c$ darajalari bo‘yicha yoyilmani differensiallashda foydalanadi. □ belgisi butun 4.1-teorema isbotini yakunlaydi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="taylor">
+  <h2 data-title="Polinomni x − c ayirma darajalari bo‘yicha yoyish">Polinomni $x - c$ ayirma darajalari bo‘yicha yoyish</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomni $x - c$ ayirma darajalari bo‘yicha yoyish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="481" data-role="Ta’rif (Gorner sxemasi)">$f = a_0x^n + \ldots + a_n$ polinomni $x - c$ ko‘rinishidagi ikkihadga bo‘lishda hisoblashlarni quyidagi (<em>Gorner sxemasi</em> deb ataladigan) sxema bo‘yicha joylashtirish eng qulaydir: $$\begin{array}{c|c|c|c|c|c|c} &amp; a_0 &amp; a_1 &amp; a_2 &amp; \ldots &amp; a_{n-1} &amp; a_n \\ \hline c &amp; b_0 &amp; b_1 &amp; b_2 &amp; \ldots &amp; b_{n-1} &amp; r \\ &amp; a_0 &amp; cb_0 + a_1 &amp; cb_1 + a_2 &amp; \ldots &amp; cb_{n-2} + a_{n-1} &amp; cb_{n-1} + a_n \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Gorner sxemasi (Horner’s scheme) — «burchak» usulida bo‘lishni yozib o‘tirmasdan $f$ ni $x - c$ ga qoldiqli bo‘lish usuli. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$f = a_0x^n + \ldots + a_n$»</strong> — diqqat, koeffitsiyentlar endi <em>kamayuvchi</em> darajalar bo‘yicha raqamlangan: $a_0$ — bosh koeffitsiyent, $a_n$ — ozod had (birinchi kichik paragrafda aksincha edi).</li>
+          <li><strong>Yuqori satr</strong> — bo‘linuvchining koeffitsiyentlari, hammasi, nollari bilan (nolni tashlab ketish — eng ko‘p uchraydigan xato).</li>
+          <li><strong>Chapdagi $c$</strong> — $x - c$ ikkihaddagi son ($x + 2$ uchun $c = -2$ deb yozamiz).</li>
+          <li><strong>$b_0, \ldots, b_{n-1}$ satri</strong> — $q = b_0x^{n-1} + \ldots + b_{n-1}$ bo‘linmaning koeffitsiyentlari; <strong>$r$</strong> — qoldiq.</li>
+          <li><strong>Pastki satr</strong> har bir katak qanday hosil bo‘lishini ko‘rsatadi: oldingi natijani $c$ ga ko‘paytirib, yuqoridagi koeffitsiyentni qo‘shish.</li>
+        </ul>
+        <p>Bezu teoremasiga ko‘ra (1.10-teorema, <a data-lesson="7.68"></a>) $r$ qoldiq $f(c)$ ga teng, shuning uchun Gorner sxemasi polinom qiymatini hisoblashning eng tejamli usuli hamdir: $n$ ta ko‘paytirish va $n$ ta qo‘shish.</p>
+        <div class="env example" data-name="Gorner sxemasi">
+          <p><b>(a) Sonlarda.</b> $f = 2x^3 - 3x^2 + 4x - 5$, $c = 2$: bo‘linma satri $2,\ 2 \cdot 2 - 3 = 1,\ 2 \cdot 1 + 4 = 6$, qoldiq $2 \cdot 6 - 5 = 7$. Shunday qilib, $f = (x - 2)(2x^2 + x + 6) + 7$ va $f(2) = 16 - 12 + 8 - 5 = 7$ (<code>sympy.div</code> bilan tekshirilgan).</p>
+          <div class="table-wrap"><table class="data">
+            <thead><tr><th></th><th>$2$</th><th>$-3$</th><th>$4$</th><th>$-5$</th></tr></thead>
+            <tbody><tr><td>$2$</td><td>$2$</td><td>$1$</td><td>$6$</td><td>$7$</td></tr></tbody>
+          </table></div>
+          <p><b>(b) Hayotdan.</b> Sonni ikkilik yozuvdan o‘nli yozuvga «yo‘l-yo‘lakay» o‘tkazish: $1011_2 = ((1 \cdot 2 + 0) \cdot 2 + 1) \cdot 2 + 1 = 11$ — bu $c = 2$ bo‘lganda $x^3 + x + 1$ uchun Gorner sxemasi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>acc = 0; for a in coeffs: acc = acc * c + a</code> sikli — bu <code>numpy.polyval</code>; <code>acc</code> ning oraliq qiymatlari — bo‘linmaning $b_k$ koeffitsiyentlari. Satrning polinomial xeshi ham shunday hisoblanadi (Rabin — Karp).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi jadval">
+          <p>Jadval kitobdagidek berilgan: barcha ustunlar orasida vertikal chiziqlar, koeffitsiyentlar satri ostida gorizontal chiziq. Pastki satrning birinchi katagida kitob $b_0$ emas, $a_0$ deb yozadi: bu $b_0 = a_0$ ekanini eslatadi (<a href="#s18">№&nbsp;18</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="481">Ravshanki, $a_0 = b_0$; bo‘linmaning keyingi istalgan koeffitsiyenti va $r$ qoldiq esa quyidagi formulalar bo‘yicha hisoblanadi: $$\begin{array}{l} b_k = cb_{k-1} + a_k \quad (k = 1, \ldots, n - 1); \\ r = cb_{n-1} + a_n. \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Sxemaning rekurrent formulalari: bo‘linmaning bosh koeffitsiyenti bo‘linuvchining bosh koeffitsiyenti bilan bir xil ($x - c$ normalangan va $x \cdot b_0x^{n-1} = b_0x^n$); har bir keyingisi — «oldingisining $c$ ga ko‘paytmasi plyus yuqoridagi koeffitsiyent»; qoldiq $k = n$ bo‘lganda xuddi shu formula bo‘yicha hisoblanadi.</p>
+        <p>Shunday eslab qolish qulay: agar $b_n = r$ deb olsak, formula bitta: $b_0 = a_0$, $k = 1, \ldots, n$ bo‘lganda $b_k = cb_{k-1} + a_k$. Yuqoridagi misol: $b_0 = 2$, $b_1 = 2 \cdot 2 - 3 = 1$, $b_2 = 2 \cdot 1 + 4 = 6$, $r = 2 \cdot 6 - 5 = 7$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="481">Bu formulalar quyidagi tenglikdan hosil bo‘ladi: $$a_0x^n + a_1x^{n-1} + \ldots + a_{n-1}x + a_n = (x - c)(b_0x^{n-1} + b_1x^{n-2} + \ldots + b_{n-1}) + r,$$ buning uchun qavslarni ochib, o‘xshash hadlarni ixchamlagach, tenglikning ikkala tomonidagi bir xil darajalar oldidagi koeffitsiyentlarni bir-biriga tenglashtirish kerak.</summary>
+      <div class="sent-body">
+        <p>Sxemaning asoslanishi. Qavslar ochilgandan keyin o‘ng tomon: $b_0x^n + (b_1 - cb_0)x^{n-1} + \ldots + (b_{n-1} - cb_{n-2})x + (r - cb_{n-1})$. Ikki polinom teng shunda va faqat shunda, qachonki ularning koeffitsiyentlari teng bo‘lsa (polinom yozuvining yagonaligi, 1-§). Bundan $a_0 = b_0$, $a_k = b_k - cb_{k-1}$, $a_n = r - cb_{n-1}$ — bu <a href="#s18">№&nbsp;18</a> dagi formulalarning o‘zi.</p>
+        <p>Bu yerda bo‘linma va qoldiqning mavjudligini alohida isbotlashning ham keragi yo‘q: formulalar tenglik to‘g‘ri bo‘ladigan $b_0, \ldots, b_{n-1}, r$ larni oshkor quradi. Bu istalgan kommutativ halqa ustida ishlaydi, chunki $x - c$ bo‘luvchi normalangan.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda tenglik keyingi satrga ko‘chirilgan, ko‘chirish joyidagi «$+$» belgisi ikkinchi satr boshida takrorlangan. Iqtibosda — bitta satrda, belgi bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="481">Gorner sxemasi berilgan $f$ polinomni $x - c$ ikkihad darajalari bo‘yicha yoyishda qulaydir.</summary>
+      <div class="sent-body">
+        <p>E’lon: keyingi qadam — $f$ ni $x$ ning darajalari orqali emas, $x - c$ ning darajalari orqali qayta yozish: $f = r_0 + r_1(x - c) + \ldots + a_0(x - c)^n$. Bu — «koordinatalar boshini $c$ nuqtaga ko‘chirish». $r_k$ koeffitsiyentlar Gorner sxemasini takrorlash bilan olinadi — $x - c$ ga avval $f$ ni, so‘ng bo‘linmani, so‘ng yangi bo‘linmani va hokazo bo‘lamiz.</p>
+        <p>Misol: $x^2 = (x - 1)^2 + 2(x - 1) + 1$ — $x - 1$ darajalari bo‘yicha yoyilma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="482">Quyidagilar berilgan bo‘lsin: $$\text{(1)}\quad \begin{array}{l} f = (x - c)\,q_1 + r_0, \\ q_1 = (x - c)\,q_2 + r_1, \\ \ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp \\ q_{n-2} = (x - c)\,q_{n-1} + r_{n-2}, \\ q_{n-1} = (x - c)\,a_0 + r_{n-1}, \end{array}$$ bunda $q_k$ va $r_k$ lar $q_{k-1}$ ni $x - c$ ga bo‘lishda hosil bo‘lgan bo‘linma va qoldiqni bildiradi.</summary>
+      <div class="sent-body">
+        <p>Bo‘lishlar zanjiri. $f$ ni $x - c$ ga bo‘lamiz: bo‘linma $q_1$, qoldiq $r_0$. $q_1$ ni bo‘lamiz: bo‘linma $q_2$, qoldiq $r_1$. Va hokazo. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>$r_k$ qoldiqlar</strong> — maydon elementlari: bo‘luvchining darajasi $1$, qoldiq esa $0$-darajali yoki nol.</li>
+          <li><strong>Bo‘linmalarning darajalari bittadan kamayadi:</strong> $\deg q_k = n - k$, bosh koeffitsiyent esa hammasida bir xil — $a_0$ (<a href="#s18">№&nbsp;18</a>: $b_0 = a_0$).</li>
+          <li><strong>Oxirgi satr:</strong> $q_{n-1}$ ning darajasi $1$, uning bo‘linmasi — $a_0$ bosh koeffitsiyentga teng o‘zgarmas. Shuning uchun oxirida $(x - c)a_0$ turadi.</li>
+          <li><strong>«$q_{k-1}$ ni bo‘lishda» iborasi</strong>, agar $q_0 = f$ deb hisoblansa, birinchi satr uchun ham to‘g‘ri.</li>
+        </ul>
+        <p>Misol: $f = x^3 - 3x + 2$, $c = 1$: $f = (x - 1)(x^2 + x - 2) + 0$, $q_1 = x^2 + x - 2 = (x - 1)(x + 2) + 0$, $q_2 = x + 2 = (x - 1) \cdot 1 + 3$. Shunday qilib, $r_0 = 0$, $r_1 = 0$, $r_2 = 3$, $a_0 = 1$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(1) sistemadagi nuqtalar satri — kitobdagidek o‘n to‘rtta nuqta (kitobda oxirgisi yirikroq — bosmaning o‘ziga xosligi). Kitobda (1) raqami chapda, nuqtalar satri balandligida turadi; iqtibosda — sistema oldida.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="482">Agar $q_{k-1}$ uchun (1) dagi oxirgi ifodani oldingi tenglikka qo‘ysak, so‘ngra bunda hosil bo‘lgan ifodani $q_{n-2}$ o‘rniga qo‘ysak va hokazo, u holda quyidagi tenglikka kelamiz: $$\text{(2)}\quad f = r_0 + r_1(x - c) + r_2(x - c)^2 + \ldots + r_{n-1}(x - c)^{n-1} + a_0(x - c)^n.$$</summary>
+      <div class="sent-body">
+        <p>Teskari o‘rniga qo‘yish, pastdan yuqoriga. Oxirgi tenglik $q_{n-1}$ ni beradi; uni oxirgidan oldingisiga qo‘yamiz: $q_{n-2} = (x - c)[(x - c)a_0 + r_{n-1}] + r_{n-2} = r_{n-2} + r_{n-1}(x - c) + a_0(x - c)^2$. So‘ng buni — $q_{n-3}$ uchun tenglikka va shu tarzda birinchisigacha. Bir satr yuqoriga har bir ko‘tarilish to‘plangan ifodaning hammasini $(x - c)$ ga ko‘paytiradi va navbatdagi qoldiqni qo‘shadi. Qat’iy aytganda — induksiya: $q_k = r_k + r_{k+1}(x - c) + \ldots + a_0(x - c)^{n-k}$.</p>
+        <p>Misol: $q_2 = (x - 1) + 3$, $q_1 = (x - 1)q_2 + 0 = (x - 1)^2 + 3(x - 1)$, $f = (x - 1)q_1 + 0 = (x - 1)^3 + 3(x - 1)^2$. Tekshirish: $(x - 1)^2(x + 2) = x^3 - 3x + 2$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda «$q_{k-1}$ uchun (1) dagi oxirgi ifoda» deb bosilgan; (1) sistemaning oxirgi tengligi $q_{n-1}$ ni ifodalaydi, o‘sha jumlaning davomida esa — «$q_{n-2}$ o‘rniga». «$q_{n-1}$ uchun» bo‘lishi kerak. Iqtibosda formula — qanday bosilgan bo‘lsa, shunday.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda (2) formula keyingi satrga ko‘chirilgan, ko‘chirish joyidagi «$+$» belgisi takrorlangan. Iqtibosda — bitta satrda, belgi bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="482">Bu berilgan $f$ polinomning $(x - c)$ darajalari bo‘yicha yoyilmasidir.</summary>
+      <div class="sent-body">
+        <p>Natijaning nomi. Yoyilma yagona: agar $f = \sum s_k(x - c)^k$ bo‘lsa, $x - c$ ga bo‘lib, $s_0$ — qoldiq ekanini, ya’ni $s_0 = r_0$ ekanini ko‘ramiz va hokazo (yoki: $x = t + c$ o‘rniga qo‘yish — $\mathscr{F}[x] \to \mathscr{F}[t]$ izomorfizm, $t$ o‘zgaruvchili polinomning yozuvi esa yagona).</p>
+        <div class="env example" data-name="x − c darajalari bo‘yicha yoyilmalar">
+          <p><b>(a) Sonlarda.</b> $x^3 - 3x + 2 = 3(x - 1)^2 + (x - 1)^3$; $x^2 = 1 + 2(x - 1) + (x - 1)^2$.</p>
+          <p><b>(b) Hayotdan.</b> Hisob boshini surish: agar $s(t)$ yo‘l yarim tundan boshlab yozilgan, bizga esa ertalabki soat 9 dan boshlab kerak bo‘lsa, ko‘phadni $t - 9$ darajalari bo‘yicha qayta yozamiz; bunda koeffitsiyentlar — soat 9 dagi o‘rin, tezlik va tezlanishning yarmi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Poly(f.subs(x, t + c), t).all_coeffs()</code> buyrug‘i $r_k$ koeffitsiyentlarni (teskari tartibda) beradi. Sonli usullarda polinom hisoblashdan oldin oraliq markaziga suriladi — shunda yaxlitlash xatolari kamroq bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="482">(2) tenglikning ikkala tomonini differensiallab va $x = c$ deb olib, quyidagini hosil qilamiz: $$f(c) = r_0,\ f'(c) = r_1,\ f''(c) = 2!\ r_2,\ \ldots,\ f^{(n)}(c) = n!\ a_0.$$</summary>
+      <div class="sent-body">
+        <p>4.1-teoremaga ko‘ra: $((x - c)^k)' = k(x - c)^{k-1}$ ((4) band va $(x - c)' = 1$), yig‘indining hosilasi esa — hosilalar yig‘indisi. (2) ni $j$ marta differensiallab, quyidagini olamiz:</p>
+        <div class="eq nonum plain">$$f^{(j)} = \sum_{k=j}^{n} k(k - 1)\cdots(k - j + 1)\,r_k\,(x - c)^{k-j} \qquad (r_n = a_0).$$</div>
+        <p>$x = c$ bo‘lganda $k > j$ bo‘lgan barcha qo‘shiluvchilar nolga aylanadi, $j! \, r_j$ qoladi. Bundan $f(c) = r_0$ (Bezu teoremasi), $f'(c) = r_1$, $f''(c) = 2 r_2$, …, $f^{(n)}(c) = n!\, a_0$.</p>
+        <p>Misol: $f = x^3 - 3x + 2$, $c = 1$: $f(1) = 0 = r_0$, $f'(1) = 3 - 3 = 0 = r_1$, $f''(1) = 6 = 2! \cdot 3$, $f'''(1) = 6 = 3! \cdot 1$.</p>
+        <p>Muhimi: bu tengliklar istalgan maydon ustida to‘g‘ri. Lekin $r_j$ ni hosila orqali ifodalash uchun $j!$ ga bo‘lish kerak, — $p$ xarakteristikada esa $j \geqslant p$ bo‘lganda $j! = 0$ chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="482">Shuning uchun (2) tenglikni quyidagi ko‘rinishda yozish mumkin: $$f = f(c) + f'(c)(x - c) + \frac{f''(c)}{2!}(x - c)^2 + \ldots + \frac{f^{(n)}(c)}{n!}(x - c)^n,$$ agar $f$ nol xarakteristikali maydon ustidagi polinom bo‘lsagina.</summary>
+      <div class="sent-body">
+        <p>$r_k = \frac{f^{(k)}(c)}{k!}$ ni (2) ga qo‘yamiz. Agar maydonda $k! \cdot 1 \neq 0$ bo‘lsa, $k!$ ga bo‘lish qonuniy. Nol xarakteristikali maydonda barcha natural $k$ lar uchun $k \cdot 1 \neq 0$, maydonda esa nolning bo‘luvchilari yo‘q, shuning uchun $k! \cdot 1 \neq 0$ ham — u teskarilanuvchi.</p>
+        <div class="env warn" data-label="p xarakteristikadagi kontrmisol">
+          <p>$\mathbf{Z}_2$ ustida: $f = x^2$, $c = 0$. Yoyilma $f = 0 + 0 \cdot x + 1 \cdot x^2$, lekin $f'' = (2x)' = 0$, shuning uchun $\frac{f''(0)}{2!}$ — bu «$\frac{0}{0}$», va $1$ koeffitsiyentni hosilalar orqali tiklab bo‘lmaydi. Shunga qaramay, (2) yoyilmaning o‘zi mavjud — Gorner sxemasi istalgan maydon ustida ishlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="482" data-role="Ta’rif (Teylor formulasi)">Bu polinomlar uchun <em>Teylor formulasining</em> o‘zidir.</summary>
+      <div class="sent-body">
+        <p>Nomi. Analizda Teylor formulasi funksiyani qoldiq hadli ko‘phad bilan yaqinlashtiradi; $n$-darajali ko‘phad uchun $n$-darajali haddan keyingi qoldiq had nolga teng — formula aniq. Bu yerda u sof algebraik yo‘l bilan olingan.</p>
+        <div class="env example" data-name="Teylor formulasi">
+          <p><b>(a) Sonlarda.</b> $f = x^4 + 3x^2 - 5x + 1$, $c = -1$: $f(-1) = 10$, $f'(-1) = -15$, $f''(-1) = 18$, $f'''(-1) = -24$, $f^{(4)} = 24$; $f = 10 - 15(x + 1) + 9(x + 1)^2 - 4(x + 1)^3 + (x + 1)^4$ (4-mashq, <a href="#s54">№&nbsp;54</a>).</p>
+          <p><b>(b) Hayotdan.</b> «O‘rin + tezlik · vaqt + tezlanish · vaqt²/2» bashorati — Teylor formulasining dastlabki uchta hadi; tekis tezlanuvchan harakat (2-darajali ko‘phad) uchun u aniq.</p>
+          <p><b>(c) Dasturlash va ML da.</b> $f(c) + f'(c)(x - c)$ chiziqli yaqinlashtirish — gradiyent tushish va Nyuton usulining qadami; kvadratik yaqinlashtirish ($f''$ bilan) — ikkinchi tartibli usullar va XGBoost asosi (yo‘qotish funksiyasini ikkinchi hadgacha yoyish).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="482">Gorner sxemasi bo‘yicha $f$ ni $x - c$ ga bo‘lish $q_1$ bo‘linmaning koeffitsiyentlarini beradi, bu bo‘linmani esa o‘z navbatida $x - c$ ga bo‘lish kerak va hokazo; barcha hisoblashlarni bitta jadvalga joylashtirish qulay: $$\begin{array}{ll} \begin{array}{c|llll} &amp; a_0 &amp; a_1 \ldots &amp; a_{n-1} &amp; a_n \\ \hline c &amp; b_0 &amp; b_1 \ldots &amp; b_{n-1} &amp; r_0 \\ &amp; c_0 &amp; c_1 \ldots &amp; r_1 &amp; \\ &amp; d_0 &amp; d_1 \ldots &amp; &amp; \\ &amp; \mathrlap{\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp} &amp; &amp; &amp; \\ &amp; a_0 &amp; r_{n-1} \vphantom{\dfrac{f^{(n-1)}(c)}{(n - 1)!}} &amp; &amp; \end{array} &amp; \qquad\qquad \begin{array}{l} \vphantom{a_0} \\ r_0 = f(c) \\ r_1 = f'(c) \\ r_2 = f''(c) \\ \ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp\;\ldotp \\ r_{n-1} = \dfrac{f^{(n-1)}(c)}{(n - 1)!} \end{array} \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Yig‘ma jadval — takroriy Gorner sxemasi. Chiziq ostidagi birinchi satr — $f$ ni bo‘lish ($q_1$ ning koeffitsiyentlari: $b_0, \ldots, b_{n-1}$, qoldiq $r_0$); ikkinchisi — $q_1$ ni bo‘lish ($q_2$ ning koeffitsiyentlari: $c_0, c_1, \ldots$, qoldiq $r_1$); uchinchisi — $q_2$ ni bo‘lish va hokazo. Har bir satr bitta katakka qisqaroq. Oxirgi satr — $a_0$ va $r_{n-1}$; $a_0$ ning o‘zi $(x - c)^n$ oldidagi koeffitsiyentdir. O‘ngda — qoldiqlar nimani bildirishi.</p>
+        <p>Misol ($f = x^3 - 3x + 2$, $c = 1$):</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>$1$</th><th>$0$</th><th>$-3$</th><th>$2$</th></tr></thead>
+          <tbody>
+            <tr><td>$1$</td><td>$1$</td><td>$1$</td><td>$-2$</td><td>$\mathbf{0} = r_0$</td></tr>
+            <tr><td></td><td>$1$</td><td>$2$</td><td>$\mathbf{0} = r_1$</td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$\mathbf{3} = r_2$</td><td></td><td></td></tr>
+            <tr><td></td><td>$\mathbf{1} = a_0$</td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table></div>
+        <p>Bundan $f = 0 + 0 \cdot (x - 1) + 3(x - 1)^2 + (x - 1)^3$. Quyidagi 1-rasm shunday jadvalni qadamma-qadam quradi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Jadvalning o‘ng ustunida $r_2 = f''(c)$ deb bosilgan. <a href="#s24">№&nbsp;24</a> ga ko‘ra $f''(c) = 2!\, r_2$, demak, $r_2 = \dfrac{f''(c)}{2!}$ (oxirgi satrdagi $r_{n-1} = \dfrac{f^{(n-1)}(c)}{(n - 1)!}$ kabi). Misolda: $r_2 = 3$, vaholanki $f''(1) = 6$. $r_0 = f(c)$ va $r_1 = f'(c)$ tengliklar to‘g‘ri.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda gorizontal chiziq faqat jadvalning chap qismi ostidan o‘tadi, o‘ng ustun alohida turadi; iqtibosda o‘ng ustun yonma-yon alohida blok bilan terilgan. Nuqtalar satri: kitobdagidek chapda o‘n ikkita, o‘ngda to‘qqizta nuqta (kitobda chapdagi oxirgi nuqta yirikroq).</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="taylor-horner" data-config='{"fig": 1, "preset": 0}'>
+      <p class="figcaption">1-rasm. Takroriy Gorner sxemasi. Polinomni va $c$ sonni tanlang; «Qadam» tugmasi jadvalga satr — navbatdagi bo‘linmani $x - c$ ga bo‘lishni qo‘shadi, «Qaytadan» dastlabki koeffitsiyentlarga qaytaradi. Satrlarning $r_k$ qoldiqlari, oxirgi satrda esa $a_0$ bosh koeffitsiyent ham ko‘k bilan ajratilgan. Jadval ostida — $f$ ning grafigi (matn rangida) va allaqachon topilgan hadlar yig‘indisi $r_0 + r_1(x - c) + \ldots$ (ko‘k): har qadamda u $c$ nuqta yaqinida $f$ ga yaqinroq bo‘ladi, oxirgi qadamdan keyin esa $f$ bilan ustma-ust tushadi. Qoldiqlar yig‘ilgach, rasm ostida — $x - c$ darajalari bo‘yicha yoyilma va $f^{(k)}(c) = k!\,r_k$ tekshiruvi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="multiple-factors">
+  <h2>Polinomning keltirilmaydigan karrali ko‘paytuvchilari</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomning keltirilmaydigan karrali ko‘paytuvchilari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="482">$\mathscr{F}[x]$ — nol xarakteristikali $\mathscr{F}$ maydon ustidagi polinomlar halqasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki sharti. $\mathscr{F}$ maydon ustida $\mathscr{F}[x]$ halqa — Yevklid halqasi, bosh ideallar halqasi va faktorial halqa (2-§, <a data-lesson="7.69"></a>): noldan farqli, teskarilanmaydigan har bir polinom tartib va assotsiatsiyalanganlik aniqligida bir qiymatli ravishda keltirilmaydigan polinomlar ko‘paytmasiga yoyiladi, keltirilmaydigan polinom esa — tub element ($p \mid ab \Rightarrow p \mid a$ yoki $p \mid b$).</p>
+        <p>«Nol xarakteristikali» sharti 4.3-teorema uchun kerak: u yerda $mp' \neq 0$ ishlatiladi. Karralilik ta’rifi uchun (<a href="#s29">№&nbsp;29</a>–31) u kerak emas — ta’rif istalgan maydon ustida ma’noga ega.</p>
+        <p>Nol xarakteristikali maydonlarga misollar: $\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$, $\mathbf{Q}(\sqrt{2})$, $\mathbf{Q}(t)$ ratsional funksiyalar maydoni. To‘g‘ri kelmaydi: $\mathbf{Z}_p$, $4$ elementli maydon.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="Ta’rif (karraliligi m bo‘lgan ko‘paytuvchi, m karrali ko‘paytuvchi, karrali ko‘paytuvchi, oddiy ko‘paytuvchi)">TA’RIF. $f$ — $F[x]$ dan olingan polinom va $p$ — uning keltirilmaydigan ko‘paytuvchisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning dastlabki sharti: $p$ keltirilmaydi (2-§: darajasi $\geqslant 1$ va u kichikroq darajali polinomlar ko‘paytmasiga yoyilmaydi) hamda $p \mid f$. $f$ va $p$ belgilashlari keyingi jumla uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="Ta’rif (karraliligi m bo‘lgan ko‘paytuvchi, m karrali ko‘paytuvchi, karrali ko‘paytuvchi, oddiy ko‘paytuvchi)">$p$ polinom $f$ polinomning <em>karraliligi $m$ bo‘lgan ko‘paytuvchisi</em> (yoki $m$ karrali ko‘paytuvchisi) deb ataladi, agar quyidagilar o‘rinli bo‘lsa: $$\text{(1)}\quad f = p^mg,\ p \nmid g,\ g \in F[x].$$</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$f = p^mg$»</strong> — $p^m$ polinom $f$ ni bo‘ladi;</li>
+          <li><strong>«$p \nmid g$»</strong> — $p$ ni ortiq «chiqarib» bo‘lmaydi: $p^{m+1} \nmid f$ (aks holda $p^{m+1}h = p^mg$ bo‘lib, $p^m \neq 0$ ga qisqartirgandan keyin $g = ph$ hosil bo‘lar edi);</li>
+          <li><strong>«$g \in F[x]$»</strong> — bo‘linma — o‘sha maydon ustidagi polinom.</li>
+        </ul>
+        <p>Shunday qilib, karralilik — $p$ ning $f$ ni keltirilmaydigan ko‘paytuvchilarga yoyilmasidagi darajasi (assotsiatsiyalanganlik aniqligida: $2p$ va $p$ bir xil karralilikni beradi). $f \neq 0$ uchun karralilik bir qiymatli aniqlangan; $m \geqslant 1$, chunki $p$ — $f$ ning ko‘paytuvchisi. $m = 0$ ga kengaytirish (bunda (1) shart $p \nmid f$ deb o‘qiladi) 4.3-teoremada asqatadi.</p>
+        <div class="env example" data-name="keltirilmaydigan ko‘paytuvchining karraliligi">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Q}$ ustida: $f = (x - 1)^3(x^2 + 1)^2(x + 2)$ — $x - 1$ ko‘paytuvchining karraliligi $3$, $x^2 + 1$ niki — $2$, $x + 2$ niki — $1$. $\mathbf{C}$ ustida o‘sha $f$ ning ko‘paytuvchilari $x - i$ va $x + i$ — har birining karraliligi $2$.</p>
+          <p><b>(b) Hayotdan.</b> Tub sonning yoyilmadagi karraliligi: $360 = 2^3 \cdot 3^2 \cdot 5$ da $2$ soni uch marta qatnashadi. Polinomlar uchun ta’rif — $\mathscr{F}[x]$ faktorial halqada xuddi shuning o‘zi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.factor_list((x - 1)**3 * (x**2 + 1)**2 * (x + 2))</code> buyrug‘i (ko‘paytuvchi, karralilik) juftlarini qaytaradi: $(x - 1, 3)$, $(x^2 + 1, 2)$, $(x + 2, 1)$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$f = (x - 1)^2(x + 1)$: $x - 1$ ko‘paytuvchining karraliligi $1$ emas, garchi $g = (x - 1)(x + 1)$ bilan $f = (x - 1) \cdot g$ bo‘lsa ham: bu yerda $p \mid g$, $p \nmid g$ shart buzilgan. $x^2 - 1$ ham $f$ polinomning «karraliligi $1$ bo‘lgan ko‘paytuvchisi» emas — u keltiriladigan, ta’rif esa faqat keltirilmaydigan $p$ lar haqida.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi kursiv">
+          <p>Kitobda faqat «karraliligi $m$ bo‘lgan ko‘paytuvchi» termini kursiv bilan ajratilgan; qavs ichidagi ikkinchi termin — «$m$ karrali ko‘paytuvchi» — tik shriftda terilgan ($m$ harfi — matematik kursiv).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="Ta’rif (karraliligi m bo‘lgan ko‘paytuvchi, m karrali ko‘paytuvchi, karrali ko‘paytuvchi, oddiy ko‘paytuvchi)">$m &gt; 1$ bo‘lganda $p$ polinom <em>karrali ko‘paytuvchi</em>, $m = 1$ bo‘lganda esa <em>$f$ polinomning oddiy ko‘paytuvchisi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Ikki termin. Karrali ko‘paytuvchi — yoyilmaga kamida ikki marta kiradigan; oddiy — aniq bir marta kiradigan ko‘paytuvchi. Yuqoridagi misolda $x - 1$ va $x^2 + 1$ — karrali ko‘paytuvchilar, $x + 2$ — oddiy.</p>
+        <p>Keltirilmaydigan karrali ko‘paytuvchilari bo‘lmagan polinom <span class="term">kvadratlardan xoli</span> (square-free) deb ataladi: $x^2 - 1 = (x - 1)(x + 1)$ kvadratlardan xoli, $x^2 - 2x + 1 = (x - 1)^2$ esa — yo‘q.</p>
+        <div class="env warn" data-label="Kontrmisol: «oddiy ko‘paytuvchi» ≠ «tub element»">
+          <p>13-bob 3-§ dagi «tub element» — keltirilmaydigan elementning o‘zi (ruscha matnda «tub» ham, «oddiy» ham bitta «prostoy» so‘zi bilan ifodalanadi). Bu yerda «oddiy ko‘paytuvchi» — <em>karraliligi bir</em> bo‘lgan keltirilmaydigan ko‘paytuvchi. $f = (x - 1)^2$ ning $x - 1$ ko‘paytuvchisi — halqaning tub elementi, lekin $f$ ning oddiy ko‘paytuvchisi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.3-teorema">4.3-TEOREMA. <em>$\mathscr{F}[x]$ — nol xarakteristikali $\mathscr{F}$ maydon ustidagi polinomlar halqasi va $f \in F[x]$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning shartlari: nol xarakteristikali maydon (bosh shart, usiz teorema noto‘g‘ri — kontrmisol quyida, <a href="#s34">№&nbsp;34</a>) va ixtiyoriy $f$ polinom.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.3-teorema"><em>$p$ — $f$ polinomning karraliligi $m \geqslant 1$ bo‘lgan keltirilmaydigan ko‘paytuvchisi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Ikkinchi shart: $f = p^mg$, $p \nmid g$, $m \geqslant 1$. $m = 1$ hol ham kiradi: bunda tasdiq — «$p$ polinom $f'$ ga $0$ karralilik bilan kiradi», ya’ni $p \nmid f'$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.3-teorema"><em>U holda $p$ — $f'$ hosilaning karraliligi $m - 1$ bo‘lgan ko‘paytuvchisidir.</em></summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh teoremasi: differensiallash har bir keltirilmaydigan ko‘paytuvchining karraliligini aniq bittaga kamaytiradi. $f = p_1^{m_1} \cdots p_s^{m_s}$ yoyilmada hosila $p_1^{m_1 - 1} \cdots p_s^{m_s - 1}$ ga bo‘linadi va $p_i$ ning bundan yuqori hech qanday darajasiga bo‘linmaydi.</p>
+        <div class="env example" data-name="hosiladagi karralilik">
+          <p><b>(a) Sonlarda.</b> $f = (x - 1)^3(x + 2)$: $f' = 3(x - 1)^2(x + 2) + (x - 1)^3 = (x - 1)^2(4x + 5)$ — $x - 1$ ning karraliligi $3$ dan $2$ ga tushdi, $x + 2$ (karraliligi $1$) esa $f'$ ga kirmaydi: $4 \cdot (-2) + 5 = -3 \neq 0$ (<code>sympy.factor</code> bilan tekshirilgan).</p>
+          <p><b>(b) Hayotdan.</b> Grafikda karraliligi $m$ bo‘lgan ildiz o‘qqa «urinish» kabi ko‘rinadi; hosila — qiyalik, karrali ildizda qiyalik ham nol, lekin hosilaning ildizi «bir tartib kuchsizroq». Buni 2-rasm ko‘rsatadi.</p>
+          <p><b>(c) Dasturlashda.</b> Kvadratlardan xoli ko‘paytuvchilarga yoyishning Yun algoritmi: bu teoremaga ko‘ra $g = \text{EKUB}(f, f')$ polinom $\prod p_i^{m_i - 1}$ ga teng, $f/g = \prod p_i$ esa — barcha turli keltirilmaydigan ko‘paytuvchilarning bir martadan olingan ko‘paytmasi. Bu — <code>sympy.sqf_list</code>.</p>
+        </div>
+        <div class="env warn" data-label="2 xarakteristikadagi kontrmisol">
+          <p>$\mathbf{Z}_2$ ustida: $f = x^3 + x^2 = x^2(x + 1)$, $x$ ko‘paytuvchining karraliligi $2$. Lekin $f' = 3x^2 + 2x = x^2$ — $x$ ning $f'$ dagi karraliligi $1$ ga emas, $2$ ga teng. $f = x^2$ uchun esa hosila $f' = 0$ — nolning karraliligi umuman aniqlanmagan. Nol xarakteristika sharti muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.3-teoremaning isboti"><span class="sp">Isbot.</span> Shartga ko‘ra, $p$ — $f$ polinomning $m$ karrali ko‘paytuvchisi, demak, (1) shartlar bajariladi.</summary>
+      <div class="sent-body">
+        <p>Boshlanishi: shartni ta’rif orqali yozamiz — $f = p^mg$, $p \nmid g$, $g \in F[x]$ (ta’rifdagi (1) formula, <a href="#s30">№&nbsp;30</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.3-teoremaning isboti">Hosilaning xossalaridan foydalanib, topamiz: $$f' = mp^{m-1}p'g + p^mg',$$ $$\text{(2)}\quad f' = p^{m-1}(mp'g + pg').$$</summary>
+      <div class="sent-body">
+        <p>$f = p^m \cdot g$ ni 4.1-teorema bo‘yicha differensiallaymiz: $p^m$ va $g$ ning ko‘paytmasi uchun (2) qoida va daraja uchun (4) qoida: $(p^m)' = mp^{m-1}p'$. So‘ng umumiy $p^{m-1}$ ko‘paytuvchini qavsdan tashqariga chiqaramiz ($m = 1$ bo‘lganda bu $p^0 = 1$, tenglik trivial).</p>
+        <p>Shuning o‘zidanoq $p^{m-1} \mid f'$ ko‘rinadi; $p$ polinom ikkinchi qavsni bo‘lmasligini ko‘rsatish qoladi, — shunda karralilik aniq $m - 1$ bo‘ladi.</p>
+        <p>Misol: $p = x - 1$, $m = 3$, $g = x + 2$: $mp'g + pg' = 3(x + 2) + (x - 1) = 4x + 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.3-teoremaning isboti">Shartga ko‘ra $\mathscr{F}$ maydon nol xarakteristikaga ega bo‘lgani uchun $mp' \neq 0$ va $\deg(mp') &lt; \deg p$; shuning uchun $p \nmid mp'$.</summary>
+      <div class="sent-body">
+        <p>Nol xarakteristika shu yerda va faqat shu yerda ishlaydi.</p>
+        <ul>
+          <li><strong>$p' \neq 0$:</strong> $p$ keltirilmaydi, shuning uchun $\deg p = d \geqslant 1$; $p'$ ning bosh koeffitsiyenti $d \cdot a_d$ ga teng, bunda $a_d \neq 0$ — $p$ ning bosh koeffitsiyenti. Nol xarakteristikada $d \cdot 1 \neq 0$, maydonda esa nolning bo‘luvchilari yo‘q, shuning uchun $da_d \neq 0$ va $\deg p' = d - 1$.</li>
+          <li><strong>$m \cdot p' \neq 0$:</strong> o‘sha sababga ko‘ra $m \cdot 1 \neq 0$.</li>
+          <li><strong>$\deg(mp') = d - 1 &lt; d$.</strong></li>
+          <li><strong>$p \nmid mp'$:</strong> agar $mp' = ph$ bo‘lganida, $h \neq 0$ va $\deg(ph) \geqslant \deg p &gt; \deg(mp')$ bo‘lar edi — ziddiyat (ko‘paytmaning darajasi — darajalar yig‘indisi, 1.7-tasdiq).</li>
+        </ul>
+        <p>$p_0$ xarakteristikada bu qadam buziladi: $m = p_0$ bo‘lganda $m \cdot 1 = 0$ va $mp' = 0$ bo‘ladi (kontrmisol — <a href="#s34">№&nbsp;34</a>: $\mathbf{Z}_2$ ustida $p = x$, $m = 2$); bundan tashqari, keltirilmaydigan $p$ uchun $p' = 0$ ham bo‘lishi mumkin — masalan, $\mathbf{Z}_{p_0}(t)$ ustida $x^{p_0} - t$ (<a href="#s40">№&nbsp;40</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.3-teoremaning isboti">$p$ — keltirilmaydigan polinom va ((1) ga ko‘ra) $p \nmid g$ bo‘lgani uchun $p \nmid (mp')g$, shuning uchun $$\text{(3)}\quad p \nmid (mp'g + pg').$$</summary>
+      <div class="sent-body">
+        <p>Ikki qadam.</p>
+        <ol>
+          <li><strong>$p \nmid (mp')g$.</strong> $\mathscr{F}[x]$ da (bosh ideallar halqasi, 2-§) keltirilmaydigan element tubdir: agar $p \mid (mp')g$ bo‘lganida, $p \mid mp'$ yoki $p \mid g$ bo‘lar edi — ikkala variant ham istisno qilingan (<a href="#s37">№&nbsp;37</a> va (1) shart).</li>
+          <li><strong>$p \nmid (mp'g + pg')$.</strong> Agar $p$ polinom yig‘indini bo‘lganida, $p \mid pg'$ bo‘lgani uchun, u $(mp'g + pg') - pg' = mp'g$ ayirmani ham bo‘lar edi — 1-qadamga zid.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.3-teoremaning isboti">(2) va (3) asosida $p$ — $f'$ hosilaning karraliligi $m - 1$ bo‘lgan ko‘paytuvchisi degan xulosaga kelamiz. □</summary>
+      <div class="sent-body">
+        <p>$f'$ polinom uchun karralilik ta’rifi (<a href="#s30">№&nbsp;30</a>) bilan solishtiramiz: $f' = p^{m-1}g_1$, bunda $g_1 = mp'g + pg'$ va $p \nmid g_1$. Bu «karralilik $m - 1$ ga teng» deganidir. $m = 1$ bo‘lganda $f' = g_1$, $p \nmid f'$ ni olamiz — karralilik $0$, ya’ni $p$ polinom $f'$ ni bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.4-natija">4.4-NATIJA. <em>$F[x]$ dan olingan $f$ polinom keltirilmaydigan karrali ko‘paytuvchilarga ega shunda va faqat shunda, qachonki $f$ va $f'$ polinomlarning eng katta umumiy bo‘luvchisi musbat darajali bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>Amaliy alomat: $f$ ning takrorlanuvchi ko‘paytuvchilari bor-yo‘qligini bilish uchun $f$ ni yoyish shart emas — $f$ va $f'$ uchun Yevklid algoritmi yetarli (2-§). Kitob isbotni tushirib qoldiradi; mana u ($f \neq 0$ uchun; maydon <a href="#s28">№&nbsp;28</a> dagi shartga ko‘ra nol xarakteristikali).</p>
+        <ul>
+          <li><strong>$\Rightarrow$.</strong> $p$ — karraliligi $m &gt; 1$ bo‘lgan ko‘paytuvchi bo‘lsin. 4.3-teoremaga ko‘ra $p^{m-1} \mid f'$, $m - 1 \geqslant 1$ esa; demak, $p \mid f'$ va $p \mid f$. U holda $p$ polinom $\text{EKUB}(f, f')$ ni bo‘ladi va EKUBning darajasi kamida $\deg p \geqslant 1$.</li>
+          <li><strong>$\Leftarrow$.</strong> $d = \text{EKUB}(f, f')$, $\deg d \geqslant 1$ bo‘lsin. $d$ polinomning keltirilmaydigan $p$ bo‘luvchisini olamiz (faktoriallikka ko‘ra u bor). U holda $p \mid f$ va $p \mid f'$. $m$ — $p$ ning $f$ dagi karraliligi bo‘lsin. Agar $m = 1$ bo‘lganida, 4.3-teoremaga ko‘ra $p \nmid f'$ bo‘lar edi — ziddiyat. Demak, $m &gt; 1$.</li>
+        </ul>
+        <div class="env example" data-name="karrali ko‘paytuvchilar alomati">
+          <p><b>(a) Sonlarda.</b> $f = x^3 - 3x + 2$, $f' = 3x^2 - 3$: $\text{EKUB}(f, f') = x - 1$ — darajasi $1$, haqiqatan ham $f = (x - 1)^2(x + 2)$. $f = x^3 - 1$, $f' = 3x^2$: $\text{EKUB} = 1$ — karrali ko‘paytuvchilar yo‘q ($x^3 - 1 = (x - 1)(x^2 + x + 1)$). <code>sympy.gcd</code> bilan tekshirilgan.</p>
+          <p><b>(b) Hayotdan.</b> Hujjatni saralamasdan, unda takrorlanuvchi xatboshilar bor-yo‘qligini qanday bilish mumkin? «Hosilaviy nusxa» bilan solishtirish kerak: umumiy qismlar takrorlarni fosh qiladi. Bu yerda nusxa o‘rniga — hosila, solishtirish o‘rniga — EKUB.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.gcd(f, sympy.diff(f, x))</code>; agar natija o‘zgarmas bo‘lmasa, polinom kvadratlardan xoli emas. Rid — Solomon kodlarida va chekli maydonlarni qurishda keltirilmaslik, jumladan, $\text{EKUB}(f, f') = 1$ sharti bilan tekshiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Nol xarakteristikadan tashqaridagi kontrmisol">
+          <p>$\mathbf{Z}_p(t)$ ratsional funksiyalar maydoni ustida $f = x^p - t$ polinom keltirilmaydi ($t$ bo‘yicha Eyzenshteyn mezoni), shuning uchun uning karrali ko‘paytuvchilari yo‘q. Lekin $f' = px^{p-1} = 0$ va $\text{EKUB}(f, 0) = f$ — musbat darajali. Chekli maydonlar (va barcha mukammal maydonlar) ustida natija to‘g‘ri: u yerda $f' = 0$ ekani $f = h^p$ ekanini bildiradi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="multiple-roots">
+  <h2>Polinomning karrali ildizlari</h2>
+  <div class="reader">
+    <p class="reader-h">Polinomning karrali ildizlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483">$\mathscr{F}[x]$ — $\mathscr{F}$ maydon ustidagi polinomlar halqasi va $F[x]$ — uning asosiy to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning dastlabki sharti. E’tibor bering: bu yerda nol xarakteristika talab <em>qilinmaydi</em> — karrali ildiz ta’rifi istalgan maydon ustida ma’noga ega. Shart 4.5- va 4.6-tasdiqlarda qaytadi. Belgilashlarni eslatamiz: $\mathscr{F}[x]$ — halqa (amalli algebra), $F[x]$ — uning elementlari to‘plami.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="Ta’rif (karraliligi m bo‘lgan ildiz, m karrali ildiz, karrali ildiz, oddiy ildiz)">TA’RIF. $f$ — $F[x]$ dan olingan polinom va $c$ — uning $\mathscr{F}$ dagi ildizi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning dastlabki sharti: $c \in F$ va $f(c) = 0$ (ildiz — 1-§ dagi ta’rif). 1.11-teoremaga ko‘ra bu $x - c \mid f$ demakdir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="Ta’rif (karraliligi m bo‘lgan ildiz, m karrali ildiz, karrali ildiz, oddiy ildiz)">Agar $f = (x - c)^mg$, $g(c) \neq 0$, $g \in F[x]$ bo‘lsa, $c$ element <em>karraliligi $m$ bo‘lgan ildiz</em> (<em>$m$ karrali ildiz</em>) deb ataladi; $m &gt; 1$ bo‘lganda $c$ element <em>karrali ildiz</em>, $m = 1$ bo‘lganda esa <em>$f$ polinomning oddiy ildizi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>«$f = (x - c)^mg$»</strong> — $(x - c)^m \mid f$;</li>
+          <li><strong>«$g(c) \neq 0$»</strong> — 1.11-teoremaga ko‘ra bu $x - c \nmid g$ ning o‘zi. Demak, $c$ — karraliligi $m$ bo‘lgan ildiz aynan shundaki, keltirilmaydigan $x - c$ polinom (darajasi $1$ — hamisha keltirilmaydi) karraliligi $m$ bo‘lgan ko‘paytuvchi bo‘lsa (<a href="#s30">№&nbsp;30</a>);</li>
+          <li><strong>karrali / oddiy</strong> — ko‘paytuvchilardagi kabi: $m &gt; 1$ yoki $m = 1$.</li>
+        </ul>
+        <div class="env example" data-name="ildizning karraliligi">
+          <p><b>(a) Sonlarda.</b> $f = x^4 - 2x^3 + 2x - 1 = (x - 1)^3(x + 1)$: $1$ ildizning karraliligi $3$, $-1$ ildiz oddiy. $\mathbf{R}$ ustida $(x^2 + 1)^2(x - 5)$ ning bitta $5$ ildizi bor, u oddiy; $\mathbf{C}$ ustida yana karraliligi $2$ bo‘lgan $\pm i$ ham bor.</p>
+          <p><b>(b) Hayotdan.</b> Chuqur tubidan dumalayotgan to‘p yer sathini kesib o‘tmaydi, unga bitta nuqtada urinadi — $y = (x - 2)^2$ grafigi o‘qqa ikki karrali $2$ ildizda urinadi. Karralilik toq bo‘lsa — grafik o‘qni kesib o‘tadi, juft bo‘lsa — urinadi va bir tomonda qoladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.roots(x**4 - 2*x**3 + 2*x - 1)</code> karraliliklar lug‘atini qaytaradi: <code>{1: 3, -1: 1}</code>; <code>numpy.roots</code> esa uch karrali ildiz o‘rniga $1$ ga uch xil yaqinlashishni beradi, ular undan $\sim 10^{-6}$ ga farq qiladi (ikkitasi — mavhum qismli): karrali ildizlar sonli jihatdan noturg‘un.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$f = (x - 1)^2(x + 3)$: $1$ element karraliligi $1$ bo‘lgan ildiz emas, garchi $g = (x - 1)(x + 3)$ bo‘lganda $f = (x - 1)g$ bo‘lsa ham — chunki $g(1) = 0$. Yana karralilik ildizlar qaralayotgan maydonga bog‘liq: $\mathbf{R}$ ustida $x^2 + 1$ ning ildizlari umuman yo‘q.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «$\in$» belgisi satr ko‘chirilgan joyda takrorlangan («$g \in$ / $\in F[x]$»); iqtibosda — bir marta. Kursiv — terminlarda; «$m$ karrali ildiz» atrofidagi qavslar tik.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.5-tasdiq">4.5-TASDIQ. <em>$\mathscr{F}[x]$ — nol xarakteristikali maydon ustidagi polinomlar halqasi va $f \in F[x]$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: nol xarakteristikali maydon (kitob buni talab qiladi; quyida bu tasdiq uchun u aslida kerak emasligini ko‘rsatamiz) va ixtiyoriy $f$ polinom.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.5-tasdiq"><em>$F$ dan olingan $c$ element $f$ polinomning karrali ildizi bo‘ladi shunda va faqat shunda, qachonki $f(c) = f'(c) = 0$ bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>Karrali ildiz alomati: $f$ ning ayni paytda $f'$ ning ham ildizi bo‘lgan ildizi. Mayda detallarigacha: «karrali» — karraliligi $m \geqslant 2$; «$f(c) = 0$» — $c$ ildiz; «$f'(c) = 0$» — unda hosila ham nolga aylanadi (urinma gorizontal).</p>
+        <p>Bevosita isbot (istalgan maydon ustida): $f = (x - c)g$ bo‘lsin. U holda $f' = g + (x - c)g'$ va $f'(c) = g(c)$. Demak, $f'(c) = 0 \iff g(c) = 0 \iff (x - c) \mid g \iff (x - c)^2 \mid f$.</p>
+        <div class="env example" data-name="karrali ildiz alomati">
+          <p><b>(a) Sonlarda.</b> $f = x^3 - 3x + 2$: $f(1) = 0$, $f'(1) = 3 - 3 = 0$ — $1$ ildiz karrali; $f(-2) = 0$, $f'(-2) = 9 \neq 0$ — $-2$ ildiz oddiy.</p>
+          <p><b>(b) Hayotdan.</b> Yo‘l dengiz sathiga balandligi nol va qiyaligi nol bo‘lgan nuqtada urinadi; agar qiyalik noldan farqli bo‘lsa, yo‘l suv ostiga kirib ketadi — ildiz oddiy.</p>
+          <p><b>(c) Dasturlash va ML da.</b> $x \mapsto x - f(x)/f'(x)$ Nyuton usuli karrali ildiz yaqinida «deyarli nolni deyarli nolga» bo‘ladi va faqat chiziqli yaqinlashadi; $f(c) = f'(c) = 0$ alomat $f$ ni $f/\text{EKUB}(f, f')$ ga almashtirishni ko‘rsatadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Faqat $f'(c) = 0$ ning o‘zi yetarli emas: $f = x^2 - 1$, $f'(0) = 0$, lekin $0$ — $f$ ning ildizi emas. Faqat $f(c) = 0$ ning o‘zi ham yetarli emas: $f = x - 3$, $3$ ildiz oddiy.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="483" data-role="4.5-tasdiqning isboti">Bu tasdiq 1.9-teorema va 4.4-natijadan bevosita kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Xulosani tiklaymiz. 1.11-teoremaga ko‘ra $f(c) = 0 \iff x - c \mid f$ va $f'(c) = 0 \iff x - c \mid f'$. 4.3-teoremaga ko‘ra (4.4-natija asosida aynan uning mulohazasi yotadi): $f$ polinomning keltirilmaydigan $x - c$ ko‘paytuvchisi $f'$ ni bo‘ladi shunda va faqat shunda, qachonki uning karraliligi $1$ dan katta bo‘lsa. Shuning uchun $f(c) = f'(c) = 0 \iff x - c$ — $f$ ning karrali ko‘paytuvchisi $\iff$ $c$ — karrali ildiz.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«1.9-teorema»ga havola noto‘g‘ri: 1-§ da 1.9 raqami polinomlar halqasining nisbatlar maydoni mavjudligi haqidagi natijaga tegishli. Kerakligi — 1.11-teorema ($c$ — $f$ ning ildizi $\iff$ $x - c$ polinom $f$ ni bo‘ladi). Iqtibosda — qanday bosilgan bo‘lsa, shunday.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>4.4-natija $x - c$ ko‘paytuvchi haqida emas, <em>qandaydir</em> karrali ko‘paytuvchining mavjudligi haqida gapiradi; bevosita 4.3-teorema (yoki uning mulohazasi) kerak. 4.4 raqami — bitta raqamdagi bosma xato emas: 4.4-natija mavjud va mazmunan bu tasdiq bilan bog‘liq, shunchaki havola aniq emas. Iqtibosda — qanday bosilgan bo‘lsa, shunday.</p>
+        </div>
+        <div class="env note">
+          <p><a href="#s45">№&nbsp;45</a> da ko‘rsatilganidek, 4.5-tasdiq istalgan maydon ustida to‘g‘ri: nol xarakteristika sharti unga kerak emas (bu xato emas — kitob shunchaki 4.6-tasdiq bilan umumiy bo‘lgan kuchliroq shart qo‘yadi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="4.6-tasdiq">4.6-TASDIQ. <em>$\mathscr{F}[x]$ — nol xarakteristikali $\mathscr{F}$ maydon ustidagi polinomlar halqasi va $f \in F[x]$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart 4.5-tasdiqdagidek; bu yerda nol xarakteristika endi muhim (kontrmisol — <a href="#s48">№&nbsp;48</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="4.6-tasdiq"><em>$c$ element $f$ polinomning $m$ karrali ildizi bo‘ladi shunda va faqat shunda, qachonki quyidagi shart bajarilsa:</em> $$\text{(1)}\quad f(c) = f'(c) = \ldots = f^{(m-1)}(c) = 0,\ f^{(m)}(c) \neq 0.$$</summary>
+      <div class="sent-body">
+        <p>Ildizning karraliligi = $c$ da nolga aylanmaydigan birinchi hosilaning tartib raqami. Mayda detallarigacha: nolinchi hosiladan (ya’ni $f$ ning o‘zidan) $m - 1$-hosilagacha (u ham kiradi) barcha ketma-ket hosilalar $c$ da nolga teng, $m$-hosila esa — yo‘q.</p>
+        <p>Bu Teylor formulasidan ham darhol ko‘rinadi (<a href="#s25">№&nbsp;25</a>): $f = \sum \frac{f^{(k)}(c)}{k!}(x - c)^k$; (1) shart yoyilma $\frac{f^{(m)}(c)}{m!}(x - c)^m$ haddan boshlanishini, ya’ni $g(c) = \frac{f^{(m)}(c)}{m!} \neq 0$ bilan $f = (x - c)^m g$ ekanini bildiradi.</p>
+        <div class="env example" data-name="hosilalar orqali karralilik">
+          <p><b>(a) Sonlarda.</b> $f = x^4 - 2x^3 + 2x - 1$, $c = 1$: $f(1) = 0$, $f'(1) = 0$, $f''(1) = 0$, $f'''(1) = 12 \neq 0$ — karralilik $3$ (tekshirilgan: $f = (x - 1)^3(x + 1)$).</p>
+          <p><b>(b) Hayotdan.</b> Chuqur tubi qanchalik «yassi»: agar balandlik, qiyalik va egrilik nol bo‘lib, «egrilikning o‘zgarish tezligi» nol bo‘lmasa — uchinchi tartibli urinish.</p>
+          <p><b>(c) Dasturlashda.</b> <code>[sympy.diff(f, x, k).subs(x, 1) for k in range(5)]</code> ifoda $[0, 0, 0, 12, 24]$ ni beradi — birinchi noldan farqli element $3$-o‘rinda (sanoq noldan).</p>
+        </div>
+        <div class="env warn" data-label="2 xarakteristikadagi kontrmisol">
+          <p>$\mathbf{Z}_2$ ustida: $f = x^2$, $c = 0$ — karraliligi $2$ bo‘lgan ildiz. Lekin $f' = 0$ va $f'' = 0$, shuning uchun $f''(0) = 0$ va $m = 2$ bo‘lganda (1) shart bajarilmaydi; u hech qanday $m$ da bajarilmaydi. Nol xarakteristikasiz «$\Rightarrow$» noto‘g‘ri.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="4.6-tasdiqning isboti"><span class="sp">Isbot.</span> 4.3-teoremaga ko‘ra, $c$ element $f$ polinomning $m$ karrali ildizi (ya’ni $(x - c)$ — $f$ polinomning $m$ karrali ko‘paytuvchisi) bo‘ladi shunda va faqat shunda, qachonki quyidagi shart bajarilsa: $$\text{(2)}\quad f,\ f',\ \ldots,\ f^{(m-1)} \text{ lar } (x - c) \text{ ga bo‘linadi va } (x - c) \nmid f^{(m)}.$$</summary>
+      <div class="sent-body">
+        <p>«4.3-teoremaga ko‘ra» iborasini batafsil ko‘rib chiqamiz.</p>
+        <ul>
+          <li><strong>«Ya’ni» qavsi</strong>: $m$ karrali ildiz $\iff$ $x - c$ — karraliligi $m$ bo‘lgan ko‘paytuvchi (ta’riflarni solishtirish, <a href="#s43">№&nbsp;43</a>).</li>
+          <li><strong>$\Rightarrow$.</strong> 4.3-teoremani $m$ marta qo‘llaymiz: $f, f', f'', \ldots, f^{(m)}$ larda $x - c$ ko‘paytuvchining karraliliklari $m, m - 1, \ldots, 1, 0$. Demak, $x - c$ ularning dastlabki $m$ tasini bo‘ladi va $f^{(m)}$ ni bo‘lmaydi.</li>
+          <li><strong>$\Leftarrow$.</strong> (2) to‘g‘ri bo‘lsin va $k$ — $x - c$ ning $f$ dagi karraliligi bo‘lsin ($k \geqslant 1$, chunki $x - c \mid f$). U holda $j \leqslant k$ bo‘lganda $f^{(j)}$ dagi karralilik $k - j$ ga teng. Agar $k &lt; m$ bo‘lsa, u holda $x - c \nmid f^{(k)}$, bunda $k \leqslant m - 1$, — (2) ga zid. Agar $k &gt; m$ bo‘lsa, u holda $x - c \mid f^{(m)}$ (karralilik $k - m \geqslant 1$) — ziddiyat. Demak, $k = m$.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="4.6-tasdiqning isboti">Bezu teoremasiga ko‘ra (1) va (2) shartlar teng kuchli. □</summary>
+      <div class="sent-body">
+        <p>Bezu teoremasiga ko‘ra (1.10-teorema) $h$ polinomni $x - c$ ga bo‘lishdagi qoldiq $h(c)$ ga teng; shuning uchun $x - c \mid h \iff h(c) = 0$ (1.11-teorema). Buni $h = f, f', \ldots, f^{(m)}$ larga qo‘llaymiz: «$x - c$ ikkihad $f^{(j)}$ ni bo‘ladi» $\iff$ «$f^{(j)}(c) = 0$». (1) va (2) shartlar — ikki usulda yozilgan bitta narsa. □ — isbot oxiri.</p>
+      </div>
+    </details>
+
+    <div data-widget="root-mult" data-config='{"fig": 2, "family": 0, "s": 1}'>
+      <p class="figcaption">2-rasm. $f$ polinom (ko‘k) va uning $f'$ hosilasi (to‘q sariq) grafiklari. Almashtirgich $f = x^3 - 3x + s$ yoki $f = x^4 - 2x^2 + s$ oilani tanlaydi, slayder — $s$ sonni. O‘qdagi ko‘k nuqtalar — $f$ ning ildizlari, kichik to‘q sariq nuqtalar — $f'$ ning ildizlari; aylanacha bilan karrali ildiz belgilangan — $f$ va $f'$ ning ildizi umumiy bo‘lgan joyda (4.5-tasdiq). Tabloda — $\text{EKUB}(f, f')$ va ildizlarning karraliliklari (4.6-tasdiq).</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="1-mashq"><strong>1.</strong> $x^6 - 5x^5 + 3x^3 - 1$ polinomni $x - 1$ darajalari bo‘yicha yoying.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $c = 1$ bo‘lganda takroriy Gorner sxemasi (koeffitsiyentlar $1, -5, 0, 3, 0, 0, -1$ — nollarni tashlab ketmaymiz):</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>$1$</th><th>$-5$</th><th>$0$</th><th>$3$</th><th>$0$</th><th>$0$</th><th>$-1$</th></tr></thead>
+          <tbody>
+            <tr><td>$1$</td><td>$1$</td><td>$-4$</td><td>$-4$</td><td>$-1$</td><td>$-1$</td><td>$-1$</td><td>$\mathbf{-2}$</td></tr>
+            <tr><td></td><td>$1$</td><td>$-3$</td><td>$-7$</td><td>$-8$</td><td>$-9$</td><td>$\mathbf{-10}$</td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$-2$</td><td>$-9$</td><td>$-17$</td><td>$\mathbf{-26}$</td><td></td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$-1$</td><td>$-10$</td><td>$\mathbf{-27}$</td><td></td><td></td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$0$</td><td>$\mathbf{-10}$</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$\mathbf{1}$</td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td></td><td>$\mathbf{1}$</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Javob:</b> $x^6 - 5x^5 + 3x^3 - 1 = -2 - 10(x - 1) - 26(x - 1)^2 - 27(x - 1)^3 - 10(x - 1)^4 + (x - 1)^5 + (x - 1)^6$. Qavslarni ochib tekshirilgan (sympy). Nazorat: $r_0 = f(1) = 1 - 5 + 3 - 1 = -2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="2-mashq"><strong>2.</strong> $x^5 + 4x^4 - x^3 - 29x^2 - 14x - 1$ polinomni $x - 2$ ayirma darajalari bo‘yicha yoying.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $c = 2$ bo‘lganda Gorner sxemasi:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>$1$</th><th>$4$</th><th>$-1$</th><th>$-29$</th><th>$-14$</th><th>$-1$</th></tr></thead>
+          <tbody>
+            <tr><td>$2$</td><td>$1$</td><td>$6$</td><td>$11$</td><td>$-7$</td><td>$-28$</td><td>$\mathbf{-57}$</td></tr>
+            <tr><td></td><td>$1$</td><td>$8$</td><td>$27$</td><td>$47$</td><td>$\mathbf{66}$</td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$10$</td><td>$47$</td><td>$\mathbf{141}$</td><td></td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$12$</td><td>$\mathbf{71}$</td><td></td><td></td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$\mathbf{14}$</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td></td><td>$\mathbf{1}$</td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Javob:</b> $-57 + 66(x - 2) + 141(x - 2)^2 + 71(x - 2)^3 + 14(x - 2)^4 + (x - 2)^5$. Nazorat: $f(2) = 32 + 64 - 8 - 116 - 28 - 1 = -57$; $f'(2) = 5 \cdot 16 + 16 \cdot 8 - 3 \cdot 4 - 58 \cdot 2 - 14 = 66$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="3-mashq"><strong>3.</strong> $x^5 - x^3 + 1$ polinomni $x + i$ darajalari bo‘yicha yoying.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $x + i = x - (-i)$, shuning uchun $c = -i$ ($\mathbf{C}$ maydon, <a data-lesson="7.24"></a>). Koeffitsiyentlar $1, 0, -1, 0, 0, 1$; $i^2 = -1$ ekanini yodda tutamiz:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>$1$</th><th>$0$</th><th>$-1$</th><th>$0$</th><th>$0$</th><th>$1$</th></tr></thead>
+          <tbody>
+            <tr><td>$-i$</td><td>$1$</td><td>$-i$</td><td>$-2$</td><td>$2i$</td><td>$2$</td><td>$\mathbf{1 - 2i}$</td></tr>
+            <tr><td></td><td>$1$</td><td>$-2i$</td><td>$-4$</td><td>$6i$</td><td>$\mathbf{8}$</td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$-3i$</td><td>$-7$</td><td>$\mathbf{13i}$</td><td></td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$-4i$</td><td>$\mathbf{-11}$</td><td></td><td></td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$\mathbf{-5i}$</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td></td><td>$\mathbf{1}$</td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table></div>
+        <p>Masalan, birinchi satr: $-i \cdot 1 + 0 = -i$; $-i \cdot (-i) - 1 = i^2 - 1 = -2$; $-i \cdot (-2) + 0 = 2i$; $-i \cdot 2i + 0 = 2$; $-i \cdot 2 + 1 = 1 - 2i$.</p>
+        <p><b>Javob:</b> $x^5 - x^3 + 1 = (1 - 2i) + 8(x + i) + 13i(x + i)^2 - 11(x + i)^3 - 5i(x + i)^4 + (x + i)^5$ (qavslarni ochib tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="4-mashq"><strong>4.</strong> $x^4 + 3x^2 - 5x + 1$ polinomning va uning hosilalarining $x = -1$ bo‘lgandagi qiymatlarini hisoblang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $c = -1$ bo‘lganda Gorner sxemasi $r_k$ Teylor koeffitsiyentlarini beradi, $f^{(k)}(-1) = k!\, r_k$ esa <a href="#s24">№&nbsp;24</a> dan ma’lum:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>$1$</th><th>$0$</th><th>$3$</th><th>$-5$</th><th>$1$</th></tr></thead>
+          <tbody>
+            <tr><td>$-1$</td><td>$1$</td><td>$-1$</td><td>$4$</td><td>$-9$</td><td>$\mathbf{10}$</td></tr>
+            <tr><td></td><td>$1$</td><td>$-2$</td><td>$6$</td><td>$\mathbf{-15}$</td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$-3$</td><td>$\mathbf{9}$</td><td></td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$\mathbf{-4}$</td><td></td><td></td><td></td></tr>
+            <tr><td></td><td>$\mathbf{1}$</td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Javob:</b> $f(-1) = 10$, $f'(-1) = -15$, $f''(-1) = 2! \cdot 9 = 18$, $f'''(-1) = 3! \cdot (-4) = -24$, $f^{(4)}(-1) = 4! \cdot 1 = 24$, barcha yuqoriroq tartibli hosilalar nolga teng. Bevosita differensiallash bilan tekshirish: $f' = 4x^3 + 6x - 5$, $f'(-1) = -4 - 6 - 5 = -15$; $f'' = 12x^2 + 6$, $f''(-1) = 18$; $f''' = 24x$, $f'''(-1) = -24$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="5-mashq"><strong>5.</strong> $x^6 - x^5 - x^4 + 2x^3 - x^2 - x + 1$ polinomning $1$ ildizi karraliligini aniqlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> 4.6-tasdiqqa ko‘ra $1$ da nolga teng bo‘lmagan birinchi hosilani izlaymiz; Gorner sxemasi bilan qulayroq (qoldiqlar $r_k = f^{(k)}(1)/k!$):</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>$1$</th><th>$-1$</th><th>$-1$</th><th>$2$</th><th>$-1$</th><th>$-1$</th><th>$1$</th></tr></thead>
+          <tbody>
+            <tr><td>$1$</td><td>$1$</td><td>$0$</td><td>$-1$</td><td>$1$</td><td>$0$</td><td>$-1$</td><td>$\mathbf{0}$</td></tr>
+            <tr><td></td><td>$1$</td><td>$1$</td><td>$0$</td><td>$1$</td><td>$1$</td><td>$\mathbf{0}$</td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$2$</td><td>$2$</td><td>$3$</td><td>$\mathbf{4}$</td><td></td><td></td></tr>
+          </tbody>
+        </table></div>
+        <p>$r_0 = r_1 = 0$, $r_2 = 4 \neq 0$, ya’ni $f(1) = f'(1) = 0$, $f''(1) = 8 \neq 0$. <b>Javob:</b> karralilik $2$. Tekshirish: $f = (x - 1)^2(x + 1)^2(x^2 - x + 1)$ (sympy).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="6-mashq"><strong>6.</strong> $x^6 + x^5 + 3x^4 + 2x^3 + 3x^2 + x + 1$ polinomning $i$ ildizi karraliligini aniqlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $c = i$ bo‘lganda Gorner sxemasi:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>$1$</th><th>$1$</th><th>$3$</th><th>$2$</th><th>$3$</th><th>$1$</th><th>$1$</th></tr></thead>
+          <tbody>
+            <tr><td>$i$</td><td>$1$</td><td>$1 + i$</td><td>$2 + i$</td><td>$1 + 2i$</td><td>$1 + i$</td><td>$i$</td><td>$\mathbf{0}$</td></tr>
+            <tr><td></td><td>$1$</td><td>$1 + 2i$</td><td>$2i$</td><td>$-1 + 2i$</td><td>$-1$</td><td>$\mathbf{0}$</td><td></td></tr>
+            <tr><td></td><td>$1$</td><td>$1 + 3i$</td><td>$-3 + 3i$</td><td>$-4 - i$</td><td>$\mathbf{-4i}$</td><td></td><td></td></tr>
+          </tbody>
+        </table></div>
+        <p>$r_0 = r_1 = 0$, $r_2 = -4i \neq 0$: $f(i) = f'(i) = 0$, $f''(i) = -8i$. <b>Javob:</b> karralilik $2$. Yoyilma orqali qisqaroq: $f = (x^2 + 1)^2(x^2 + x + 1)$, bunda $x^2 + 1 = (x - i)(x + i)$ va $i^2 + i + 1 = i \neq 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="7-mashq"><strong>7.</strong> $a$ va $b$ koeffitsiyentlarni shunday aniqlangki, $\mathbf{Q}[x]$ dan olingan $ax^4 + bx^3 + 1$ polinom $(x - 1)^2$ ga bo‘linsin.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $(x - 1)^2 \mid f$ $\iff$ $x - 1$ darajalari bo‘yicha yoyilmada dastlabki ikki had yo‘q: $r_0 = f(1) = 0$ va $r_1 = f'(1) = 0$ (<a href="#s22">№&nbsp;22</a>–24; bu istalgan maydon ustida to‘g‘ri). Bu yerda $f(1) = a + b + 1$, $f' = 4ax^3 + 3bx^2$, $f'(1) = 4a + 3b$. $a + b = -1$, $4a + 3b = 0$ sistema $a = 3$, $b = -4$ ni beradi.</p>
+        <p><b>Javob:</b> $a = 3$, $b = -4$; $3x^4 - 4x^3 + 1 = (x - 1)^2(3x^2 + 2x + 1)$ (tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="8-mashq"><strong>8.</strong> $a$ va $b$ koeffitsiyentlarni shunday aniqlangki, $\mathbf{Q}[x]$ dan olingan $ax^{n+1} + bx^n + 1$ polinom $(x - 1)^2$ ga bo‘linsin.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> 7-mashqdagi kabi: $f(1) = a + b + 1 = 0$, $f'(1) = (n + 1)a + nb = 0$. Birinchisidan $b = -1 - a$, o‘rniga qo‘yamiz: $(n + 1)a - n - na = 0$, $a = n$, $b = -(n + 1)$.</p>
+        <p><b>Javob:</b> $a = n$, $b = -n - 1$; bunda $nx^{n+1} - (n + 1)x^n + 1 = (x - 1)^2(nx^{n-1} + (n - 1)x^{n-2} + \ldots + 2x + 1)$ (ayniyat $n = 1, \ldots, 6$ uchun tekshirilgan). $n = 3$ bo‘lganda 7-mashq hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="9-mashq"><strong>9.</strong> $a$ koeffitsiyentni shunday aniqlangki, $\mathbf{Q}[x]$ dan olingan $x^5 - ax^2 - ax + 1$ polinom uchun $-1$ karraliligi ikkidan kam bo‘lmagan ildiz bo‘lsin.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> «Karraliligi ikkidan kam bo‘lmagan» — $(x + 1)^2 \mid f$ $\iff$ $f(-1) = f'(-1) = 0$ (4.5-tasdiq). Istalgan $a$ da $f(-1) = -1 - a + a + 1 = 0$. $f' = 5x^4 - 2ax - a$, $f'(-1) = 5 + 2a - a = 5 + a = 0$, $a = -5$.</p>
+        <p><b>Javob:</b> $a = -5$; $x^5 + 5x^2 + 5x + 1 = (x + 1)^2(x^3 - 2x^2 + 3x + 1)$, va $-1$ ildizning karraliligi aniq ikki: $(-1)^3 - 2 - 3 + 1 = -5 \neq 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="10-mashq"><strong>10.</strong> $x^5 + ax^3 + b$ polinom kompleks sonlar maydonida noldan farqli ikki karrali ildizga ega bo‘ladigan shartlarni toping.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Ikki karrali (karrali) $c \neq 0$ ildiz: $f(c) = f'(c) = 0$. $f' = 5x^4 + 3ax^2 = x^2(5x^2 + 3a)$; $c \neq 0$ bo‘lganda $5c^2 = -3a$, ya’ni $c^2 = -\frac{3a}{5}$ ni olamiz, va $a \neq 0$ bo‘lishi kerak (aks holda $c = 0$). U holda $f(c) = c^3(c^2 + a) + b = \frac{2a}{5}c^3 + b = 0$, $b = -\frac{2a}{5}c^3$. Kvadratga ko‘taramiz: $b^2 = \frac{4a^2}{25}c^6 = \frac{4a^2}{25}\left(-\frac{3a}{5}\right)^3 = -\frac{108a^5}{3125}$.</p>
+        <p>Aksincha, agar $3125b^2 + 108a^5 = 0$ va $a \neq 0$ bo‘lsa, $c^2 = -\frac{3a}{5}$ bo‘lgan $c$ ni shunday ishora bilan olamizki, $b = -\frac{2a}{5}c^3$ bo‘lsin (ikkita $\pm c$ ildiz $c^3$ da $\pm$ ni beradi), — $f(c) = f'(c) = 0$ hosil bo‘ladi.</p>
+        <p>Ildiz aniq ikki karrali: $f''(c) = 20c^3 + 6ac = c(20c^2 + 6a) = -6ac \neq 0$.</p>
+        <p><b>Javob:</b> $108a^5 + 3125b^2 = 0$, $a \neq 0$. Misol: $a = -5$, $b = 6\sqrt{3}$, ikki karrali ildiz $\sqrt{3}$: $9\sqrt{3} - 15\sqrt{3} + 6\sqrt{3} = 0$ (tekshirilgan). Solishtirish: $x^5 + ax^3 + b$ ning diskriminanti $b^2(108a^5 + 3125b^2)$ ga teng (sympy).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="11-mashq"><strong>11.</strong> $x^n + a$ polinom, bunda $n$ — natural son va $a$ — noldan farqli son, kompleks sonlar maydonida karrali ildizlarga egami?</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $f' = nx^{n-1}$. $f$ va $f'$ ning umumiy ildizi faqat $0$ bo‘lishi mumkin edi ($\mathbf{C}$ maydon nol xarakteristikali, $n \neq 0$), lekin $f(0) = a \neq 0$. 4.5-tasdiqqa ko‘ra karrali ildizlar yo‘q. Boshqa yo‘l: $\text{EKUB}(f, f') = 1$, chunki $x \cdot f' - nf = -na$ — nolmas o‘zgarmas.</p>
+        <p><b>Javob:</b> yo‘q; barcha $n$ ta $\sqrt[n]{-a}$ ildizlar turlicha (muntazam $n$-burchakning uchlari).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="12-mashq"><strong>12.</strong> $1 + \dfrac{x}{1!} + \dfrac{x^2}{2!} + \ldots + \dfrac{x^n}{n!}$ polinom istalgan son maydonida karrali ildizlarga ega emasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> Polinomni $e_n$ bilan belgilaymiz. Uning hosilasi $e_n' = 1 + \frac{x}{1!} + \ldots + \frac{x^{n-1}}{(n-1)!} = e_n - \frac{x^n}{n!}$. Agar $c$ — karrali ildiz bo‘lsa, u holda $e_n(c) = e_n'(c) = 0$ (4.5-tasdiq), bundan $\frac{c^n}{n!} = e_n(c) - e_n'(c) = 0$, ya’ni $c = 0$. Lekin $e_n(0) = 1 \neq 0$. Ziddiyat.</p>
+        <p>Son maydoni ($\mathbf{C}$ ning qism maydoni) nol xarakteristikaga ega, shuning uchun unda $n!$ ga bo‘lish mumkin. Mulohaza $\mathbf{C}$ dagi ildizlar uchun ham, demak, istalgan son maydonida ham to‘g‘ri. Tekshirilgan: $n = 1, \ldots, 8$ bo‘lganda $\text{EKUB}(e_n, e_n') = 1$ (sympy).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="484" data-role="13-mashq"><strong>13.</strong> $\mathscr{F}$ va $\mathscr{P}$ — son maydonlari, shu bilan birga $\mathscr{F}$ — $\mathscr{P}$ maydonning qism maydoni bo‘lsin. Agar $f$ polinom $\mathscr{F}[x]$ polinomlar halqasida keltirilmaydigan bo‘lsa, uning $\mathscr{P}[x]$ halqada karrali ko‘paytuvchilari yo‘qligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><b>Yechim.</b> $f$ keltirilmaydi, shuning uchun $\deg f \geqslant 1$; xarakteristika nol, demak, $f' \neq 0$ va $\deg f' &lt; \deg f$ (<a href="#s37">№&nbsp;37</a> dagi kabi). U holda $f \nmid f'$, va $f$ hamda $f'$ ning $\mathscr{F}[x]$ dagi umumiy bo‘luvchilari faqat o‘zgarmaslar: keltirilmaydigan $f$ faqat o‘zgarmaslarga va o‘zi bilan assotsiatsiyalanganlarga bo‘linadi. Shunday qilib, $\mathscr{F}[x]$ da $\text{EKUB}(f, f') = 1$, va EKUBning chiziqli ifodasiga ko‘ra (2-§) $uf + vf' = 1$ bo‘ladigan $u, v \in F[x]$ lar mavjud.</p>
+        <p>Bu tenglik $\mathscr{P}[x]$ da ham to‘g‘ri (hosila koeffitsiyentlar qaysi maydonda qaralayotganiga bog‘liq emas). $f$ va $f'$ ning $\mathscr{P}[x]$ dagi istalgan umumiy bo‘luvchisi $1$ ni bo‘ladi, ya’ni $\mathscr{P}[x]$ da ham $\text{EKUB}(f, f') = 1$. 4.4-natijaga ko‘ra $f$ ning $\mathscr{P}[x]$ da keltirilmaydigan karrali ko‘paytuvchilari yo‘q.</p>
+        <p>Misol: $x^2 - 2$ polinom $\mathbf{Q}$ ustida keltirilmaydi, $\mathbf{R}$ ustida esa $(x - \sqrt{2})(x + \sqrt{2})$ ga yoyiladi — ko‘paytuvchilar turlicha. $p$ xarakteristikali maydon ustida bu noto‘g‘ri: $x^p - t$ polinom $\mathbf{Z}_p(t)$ ustida keltirilmaydi, $\sqrt[p]{t} = s$ mavjud bo‘lgan maydon ustida esa u $(x - s)^p$ ga teng.</p>
+        <div class="env note" data-label="Belgilashlar">
+          <p>Bu yerda qo‘lyozma $\mathscr{P}$ harfi — shunchaki ikkinchi maydonning nomi ($p$ tub element bilan adashtirmang).</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Formal hosila — limit emas">
+    <p>4-§ dagi ta’rif algebraik: $f' = \Phi(x, x)$, bunda $f(x) - f(y) = (x - y)\Phi(x, y)$. U istalgan maydon ustida ishlaydi, lekin analizning hamma faktlari ham saqlanavermaydi: $\mathbf{Z}_p$ ustida $(x^p)' = 0$, garchi $x^p$ o‘zgarmas bo‘lmasa ham.</p>
+  </div>
+  <div class="env warn" data-label="y = x ni faqat bo‘linmaga qo‘yish mumkin">
+    <p>$f(x) - f(y) = (x - y)\Phi(x, y)$ tenglikda $y = x$ ni o‘rniga qo‘yish $0 = 0$ ni beradi; hosila — bu $\Phi(x, x)$, $x - y$ ga qisqartirgandan <em>keyingi</em> bo‘linma.</p>
+  </div>
+  <div class="env warn" data-label="Gorner sxemasidagi nollar">
+    <p>Tushib qolgan darajalar nol bilan yoziladi: $x^6 - 5x^5 + 3x^3 - 1$ uchun koeffitsiyentlar satri $1, -5, 0, 3, 0, 0, -1$. $x + c$ bo‘luvchi uchun sxemaga $-c$ qo‘yiladi.</p>
+  </div>
+  <div class="env warn" data-label="$r_k$ qoldiq — bu $f^{(k)}(c)/k!$, $f^{(k)}(c)$ emas">
+    <p>Takroriy Gorner sxemasida $r_0 = f(c)$, $r_1 = f'(c)$, lekin $r_2 = f''(c)/2$, $r_3 = f'''(c)/6$. Kitobning 482-betidagi jadvalda $r_2 = f''(c)$ satri noaniq bosilgan (<a href="#s27">№&nbsp;27</a>).</p>
+  </div>
+  <div class="env warn" data-label="Nol xarakteristika kerak">
+    <p>$k!$ ga bo‘linadigan Teylor formulasi, 4.3-teorema, 4.4-natija va 4.6-tasdiq nol xarakteristikani talab qiladi. $\mathbf{Z}_2$ ustida: $x^2$ ning $0$ ildizi ikki karrali, undagi barcha hosilalar esa nolga teng; $x^3 + x^2$ ning karraliligi $2$ bo‘lgan $x$ ko‘paytuvchisi $f' = x^2$ ga ham $2$ karralilik bilan kiradi.</p>
+  </div>
+  <div class="env warn" data-label="$f'(c) = 0$ hali karrali ildiz degani emas">
+    <p>Ikkala shart ham kerak: $f(c) = 0$ va $f'(c) = 0$. $x^2 - 1$ uchun $f'(0) = 0$, lekin $0$ — ildiz emas.</p>
+  </div>
+  <div class="env warn" data-label="Karralilik maydonga bog‘liq, EKUB(f, f′) esa — yo‘q">
+    <p>$x^2 + 1$ ning ildizlari faqat $\mathbf{C}$ da bor, lekin «$\text{EKUB}(f, f') = 1$» alomati $\mathbf{Q}$ ustida tekshiriladi va istalgan kengaytmada saqlanadi (13-mashq).</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: 4.1-teorema isbotida $\Phi(x, y)$ o‘rniga $\Phi(x \cdot y)$ (<a href="#s11">№&nbsp;11</a>); «$q_{n-1}$ uchun» o‘rniga «$q_{k-1}$ uchun» (<a href="#s22">№&nbsp;22</a>); 1.11-teorema o‘rniga «1.9-teorema»ga havola (<a href="#s46">№&nbsp;46</a>). Noaniqliklar: yig‘ma jadvalda $r_2 = f''(c)$ (<a href="#s27">№&nbsp;27</a>); 4.3-teorema kerak bo‘lgan joyda 4.4-natijaga havola (<a href="#s46">№&nbsp;46</a>). Bosma nuqsoni: ruscha matndagi «Formula» so‘zida «o» harfi (<a href="#s15">№&nbsp;15</a>). Paragrafda 4.2 raqami tushib qolgan (<a href="#s10">№&nbsp;10</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Formal hosila</strong>: $\mathscr{F}[x, y]$ da $f(x) - f(y) = (x - y)\Phi(x, y)$ va $f' = \Phi(x, x) = a_1 + 2a_2x + \ldots + na_nx^{n-1}$ — istalgan maydon ustida, limitlarsiz.</li>
+      <li><strong>4.1-teorema</strong>: $(f + g)' = f' + g'$, $(fg)' = fg' + f'g$, $(\lambda f)' = \lambda f'$, $(f^m)' = mf^{m-1}f'$.</li>
+      <li><strong>Gorner sxemasi</strong>: $b_0 = a_0$, $b_k = cb_{k-1} + a_k$; qoldiq $r = f(c)$. Takroriy sxema <strong>$x - c$ darajalari bo‘yicha yoyilmani</strong> beradi: $f = r_0 + r_1(x - c) + \ldots + a_0(x - c)^n$, bunda $f^{(k)}(c) = k!\,r_k$; nol xarakteristikada bu — <strong>Teylor formulasi</strong> $f = \sum \frac{f^{(k)}(c)}{k!}(x - c)^k$.</li>
+      <li>Keltirilmaydigan ko‘paytuvchining <strong>karraliligi</strong>: $f = p^mg$, $p \nmid g$; ildizniki: $f = (x - c)^mg$, $g(c) \neq 0$.</li>
+      <li><strong>4.3-teorema</strong> (xarakteristika $0$): $p$ ning $f'$ dagi karraliligi $f$ dagidan bittaga kam. <strong>4.4-natija</strong>: karrali ko‘paytuvchilar bor $\iff$ $\deg \text{EKUB}(f, f') \geqslant 1$; $f/\text{EKUB}(f, f')$ — turli keltirilmaydigan ko‘paytuvchilarning ko‘paytmasi.</li>
+      <li><strong>4.5-tasdiq</strong>: $c$ — karrali ildiz $\iff$ $f(c) = f'(c) = 0$. <strong>4.6-tasdiq</strong>: ildizning karraliligi — $c$ da nolga aylanmaydigan birinchi hosilaning tartib raqami.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Kulikov $f$ polinomning formal hosilasini qanday ta’riflaydi?", "options": ["$h \\to 0$ bo‘lganda $\\frac{f(x + h) - f(x)}{h}$ ning limiti sifatida", "$\\Phi(x, x)$ sifatida, bunda $f(x) - f(y) = (x - y)\\Phi(x, y)$", "$f$ ning $x = 1$ nuqtadagi qiymati sifatida", "$f$ ni $x$ ga bo‘lishdan chiqqan bo‘linma sifatida"], "answer": 1, "explain": "$f(x) - f(y)$ ayirma $\\mathscr{F}[x, y]$ halqada $x - y$ ga bo‘linadi; bo‘linmada $y = x$ deb olinadi va $a_1 + 2a_2x + \\ldots + na_nx^{n-1}$ hosil bo‘ladi."},
+      {"q": "$\\mathbf{Z}_3$ maydon ustida $x^3 + 2x$ ning formal hosilasi nimaga teng?", "options": ["$3x^2 + 2$", "$2$", "$0$", "$x^2$"], "answer": 1, "explain": "$(x^3 + 2x)' = 3x^2 + 2$, $\\mathbf{Z}_3$ da esa $3 = 0$, shuning uchun hosila — $2$ o‘zgarmas."},
+      {"q": "$c = 2$ bo‘lganda $2x^3 - 3x^2 + 4x - 5$ uchun Gorner sxemasi $2, 1, 6, 7$ satrini beradi. $7$ nima?", "options": ["bo‘linmaning bosh koeffitsiyenti", "$f(2)$ qiymat va $x - 2$ ga bo‘lishdagi qoldiq", "$f'(2)$ qiymat", "ildizlar soni"], "answer": 1, "explain": "Satrning oxirgi soni — $r$ qoldiq; Bezu teoremasiga ko‘ra u $f(2) = 16 - 12 + 8 - 5 = 7$ ga teng."},
+      {"q": "$c$ bo‘lgan takroriy Gorner sxemasida $r_0, r_1, r_2, \\ldots$ qoldiqlar olindi. $r_2$ nimaga teng?", "options": ["$f''(c)$", "$\\frac{f''(c)}{2}$", "$2f''(c)$", "$f'(c)^2$"], "answer": 1, "explain": "Yoyilmani ikki marta differensiallab va $x = c$ deb olib, $f''(c) = 2!\\,r_2$ ni hosil qilamiz. Kitob jadvalidagi $r_2 = f''(c)$ satri — noaniqlik."},
+      {"q": "Nega $f = \\sum \\frac{f^{(k)}(c)}{k!}(x - c)^k$ Teylor formulasi nol xarakteristikani talab qiladi?", "options": ["aks holda hosila yo‘q", "aks holda $k!$ ga bo‘lib bo‘lmaydi", "aks holda Gorner sxemasi ishlamaydi", "aks holda $f(c)$ aniqlanmagan"], "answer": 1, "explain": "$p$ xarakteristikada $k \\geqslant p$ bo‘lganda $k! = 0$ chiqadi. $x - c$ darajalari bo‘yicha yoyilmaning o‘zi esa istalgan maydon ustida mavjud."},
+      {"q": "$\\mathbf{Q}$ ustida $f = (x - 1)^3(x + 2)$. $x - 1$ ko‘paytuvchi $f'$ ga qanday karralilik bilan kiradi?", "options": ["$3$", "$2$", "$1$", "$0$"], "answer": 1, "explain": "4.3-teorema: karralilik bittaga kamayadi. Haqiqatan ham, $f' = (x - 1)^2(4x + 5)$."},
+      {"q": "4.4-natija keltirilmaydigan karrali ko‘paytuvchilar borligining qanday alomatini beradi?", "options": ["$f' = 0$", "$\\deg \\text{EKUB}(f, f') \\geqslant 1$", "$f(0) = 0$", "$\\deg f$ juft"], "answer": 1, "explain": "Karrali ko‘paytuvchilar bor shunda va faqat shunda, qachonki $\\text{EKUB}(f, f')$ musbat darajali bo‘lsa. Misol: $\\text{EKUB}(x^3 - 3x + 2,\\ 3x^2 - 3) = x - 1$."},
+      {"q": "Qachon $c$ — $f$ ning karrali ildizi (4.5-tasdiq)?", "options": ["$f'(c) = 0$ bo‘lganda", "$f(c) = 0$ bo‘lganda", "$f(c) = f'(c) = 0$ bo‘lganda", "$f''(c) = 0$ bo‘lganda"], "answer": 2, "explain": "$c$ ham $f$ ning, ham $f'$ ning ildizi bo‘lishi kerak. Faqat $f'(c) = 0$ ning o‘zi yetarli emas: $x^2 - 1$ uchun $f'(0) = 0$, lekin $0$ ildiz emas."},
+      {"q": "$f = x^4 - 2x^3 + 2x - 1$ uchun: $f(1) = f'(1) = f''(1) = 0$, $f'''(1) = 12$. $1$ ildizning karraliligi qancha?", "options": ["$2$", "$3$", "$4$", "$12$"], "answer": 1, "explain": "4.6-tasdiq: karralilik — $c$ dagi birinchi noldan farqli hosilaning tartib raqami, bu yerda $3$. Haqiqatan ham, $f = (x - 1)^3(x + 1)$."},
+      {"q": "Qanday $a$, $b$ larda $ax^4 + bx^3 + 1$ polinom $(x - 1)^2$ ga bo‘linadi (7-mashq)?", "options": ["$a = 3,\\ b = -4$", "$a = -4,\\ b = 3$", "$a = 1,\\ b = -2$", "$a = 4,\\ b = -3$"], "answer": 0, "explain": "$f(1) = a + b + 1 = 0$ va $f'(1) = 4a + 3b = 0$, bundan $a = 3$, $b = -4$; $3x^4 - 4x^3 + 1 = (x - 1)^2(3x^2 + 2x + 1)$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

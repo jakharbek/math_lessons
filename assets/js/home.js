@@ -206,7 +206,7 @@
 
     // часть-разбор учебника (p.book): без поиска и фильтра — оглавление книги, как у автора; иначе — список уроков
     const bookOrList = (p, ls, query) => {
-      const toc = p.book && MC.lang === 'ru' && !query && filter === 'all' ? MC.page.bookToc(p.book, { root: MC.page.rootPath(), openAll: true }) : null;
+      const toc = p.book && (MC.lang === 'ru' || (MC.course.books[p.book] || {}).localized) && !query && filter === 'all' ? MC.page.bookToc(p.book, { root: MC.page.rootPath(), openAll: true }) : null;
       if (!toc) return H('ol', { class: 'lessons' }, ls.map((l) => row(l, query)));
       // каталог презентаций с озвучкой по этой книге — ссылкой над оглавлением
       const pres = MC.presentations ? MC.presentations.list.filter((x) => x.book === p.book) : [];

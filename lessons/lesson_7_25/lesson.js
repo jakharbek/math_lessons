@@ -69,7 +69,7 @@
       title1: 'Trigonometrik shakl $z = r(\\cos\\varphi + i\\sin\\varphi)$ va Muavr formulasi',
       title2: '$n$-darajali ildizlar: muntazam $n$-burchak uchlari',
       aria1: 'Kompleks tekislik: z nuqta, uning moduli va argumenti, z ning darajalari',
-      aria2: 'Kompleks tekislik: c son va uning n-darajali ildizlari',
+      aria2: 'Kompleks tekislik: c soni va uning n-darajali ildizlari',
       power: 'daraja $n$',
       degree: 'ildiz darajasi $n$',
       mode: 'Qaysi sondan',

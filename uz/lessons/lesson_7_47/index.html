@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.47">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.47 Chiziqli dasturlashning standart va kanonik masalalari. Ikkilanganlik teoremalari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi to‘qqizinchi bobining 2-§ «Chiziqli dasturlashning standart va kanonik masalalari. Ikkilanganlik teoremalari» paragrafi jumlama-jumla: minimum va maksimumga doir standart va kanonik masalalar, o‘zaro ikkilanma masalalar, joiz va optimal vektorlar, optimallik mezoni, ikkilanganlik teoremalari, muvozanat teoremasi va uchta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_47/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Chiziqli dasturlash (linear programming, LP) masalasi — chiziqli tengsizliklar (yoki tenglamalar) sistemasini qanoatlantiradigan va shu bilan birga $\gamma_1y_1 + \ldots + \gamma_ny_n$ chiziqli formani eng kichik (yoki eng katta) qiladigan $y_1, \ldots, y_n$ nomanfiy sonlarni topish. Eng arzon ratsion, eng foydali ishlab chiqarish rejasi, eng qisqa tashish haqidagi masalalar shunday qo‘yiladi. Paragraf bunday masalalarning ikkita standart shaklini — <span class="term">standart</span> (cheklovlar tengsizliklar) va <span class="term">kanonik</span> (cheklovlar tengliklar) shaklni kiritadi va minimumga doir har bir masala uchun maksimumga doir <span class="term">ikkilanma</span> (dual) masala quradi. Asosiy natija — <span class="term">ikkilanganlik teoremalari</span> (duality theorems): agar o‘zaro ikkilanma masalalarning ikkalasi ham joiz bo‘lsa, ikkalasi ham yechimga ega va ularning qiymatlari teng; agar kamida bittasi joiz bo‘lmasa, ularning birortasi ham yechimga ega emas. Paragrafning oxirgi teoremasi — <span class="term">muvozanat teoremasi</span> (complementary slackness, «to‘ldiruvchi noqat’iylik»): joiz vektorlar aynan barcha $k$ uchun $x_ky_k = 0$ bo‘lganda optimaldir.</p>
+  <p>To‘qqizinchi bobning 1-§ iga — chiziqli tengsizliklar sistemalari, ularning birgalikdaligi, 1.12-teoremaga ($A\boldsymbol{x} + \boldsymbol{b} \leqslant \mathbf{0}$, $\boldsymbol{x} \geqslant \mathbf{0}$ sistema uchun alternativa) tayanamiz — <a data-lesson="7.46"></a>. Beshinchi bobdan: chiziqli tenglamalar sistemalari va ularning birgalikdaligi — <a data-lesson="7.27"></a>, $\mathbf{R}^n$ arifmetik vektor fazo — <a data-lesson="7.26"></a>. Oltinchi bobdan: matritsalar, ularni ko‘paytirish va transponirlash ${}^tA$, ${}^t(AB) = {}^tB\,{}^tA$ qoida — <a data-lesson="7.29"></a>; tenglamalar sistemasini yozishning matritsa shakli — <a data-lesson="7.30"></a>. Matritsalarning blokli yozuvi quyida, 2.7-teorema isbotining tahlilida tushuntiriladi.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>LP yechuvchilari</strong>: <code>scipy.optimize.linprog</code>, HiGHS, GLPK, Gurobi masalani standart yoki kanonik shaklda qabul qiladi va birdaniga to‘g‘ri masala yechimini ham, ikkilanma masala yechimini ham qaytaradi (<code>res.ineqlin.marginals</code>) — ikkilanma o‘zgaruvchilar «soya narxlari» deb ataladi;</li>
+    <li><strong>optimal transport</strong> (Vassershteyn masofasi, earth mover’s distance) — LP masalasi; Kantorovichning ikkilanma masalasi — WGAN o‘qitishning asosi;</li>
+    <li><strong>xatosi modul bilan o‘lchanadigan regressiya</strong> (least absolute deviations, kvantil regressiya) va <strong>$L_1$ normali tayanch vektorlar usuli</strong> $z = z'' - z'$, $z', z'' \geqslant 0$ usuli bilan LP ga keltiriladi — kitob kanonik masalani standart masalaga xuddi shu usul bilan o‘tkazadi;</li>
+    <li><strong>Karush — Kun — Takker shartlari</strong> qavariq optimallashtirishda: muvozanat teoremasidagi to‘ldiruvchi noqat’iylik — ularning chiziqli xususiy holi; yechuvchi haqiqatan ham optimumni topgani shu bilan tekshiriladi (ikkilanganlik oralig‘i ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = 0$).</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) to‘qqizinchi bobi «Chiziqli tengsizliklar sistemalari»ning 2-§ «Chiziqli dasturlashning standart va kanonik masalalari. Ikkilanganlik teoremalari» paragrafi bo‘yicha boradi, 327–335-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar va bosma nuqsonlari tahlilda belgilab o‘tilgan (formulalardagi bosma xatolar iqtibosda ham bosilganicha qoldirilgan). Ikkita interaktiv rasm tekislikdagi chiziqli dasturlash masalasini va qiymatlari teng bo‘lgan o‘zaro ikkilanma masalalar juftini ko‘rsatadi. Oxirida — barcha uch mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$A = \|\alpha_{ik}\|$ — haqiqiy sonlar maydoni $\mathscr{R}$ ustidagi $m \times n$-matritsa ($\mathbf{R}$ — haqiqiy sonlar to‘plami, $\mathbf{R}^m$ — $m$ o‘lchamli vektorlar to‘plami). Vektorlar qalin harf bilan terilgan: $\boldsymbol{b}$, $\boldsymbol{c}$, $\boldsymbol{y}$, $\boldsymbol{z}$, $\boldsymbol{u}$, $\boldsymbol{v}$, $\boldsymbol{x}$ — bular ustunlar; ${}^tA$, ${}^t\boldsymbol{c}$ — transponirlangan matritsa va ustun (chap yuqori indeks $t$), shuning uchun ${}^t\boldsymbol{c}\boldsymbol{y} = \gamma_1y_1 + \ldots + \gamma_ny_n$ — son. $\mathbf{0}$ — nol vektor (qalin), $0$ — nol soni. Vektorlar tengsizligi koordinatalar bo‘yicha tushuniladi: $\boldsymbol{y} \geqslant \mathbf{0}$ yozuvi $y_1 \geqslant 0, \ldots, y_n \geqslant 0$ ni bildiradi. $\leqslant$, $\geqslant$ belgilari — $\le$, $\ge$ ning o‘zi. C, C* harflari bilan minimum va maksimumga doir standart masalalar, K, K* bilan kanonik masalalar belgilangan; $x_k$ — ikkilanma masala $k$-tengsizligining chap qismi (kitobning (3) formulasi).</p>
+  </div>
+</section>
+
+<section id="standard">
+  <h2>Standart va kanonik masalalar</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. CHIZIQLI DASTURLASHNING STANDART VA KANONIK MASALALARI. IKKILANGANLIK TEOREMALARI</p>
+    <p class="reader-h">Standart va kanonik masalalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="327">Quyida hamma joyda $A$ — haqiqiy sonlar maydoni $\mathscr{R}$ ustidagi $m \times n$-matritsa: $$A = \begin{bmatrix}\alpha_{11} \ldots \alpha_{1n}\\ :\\ \alpha_{m1} \ldots \alpha_{mn}\end{bmatrix},$$ $\boldsymbol{b}$ va $\boldsymbol{c}$ — $\mathscr{R}$ ustidagi mos ravishda $m$ o‘lchamli va $n$ o‘lchamli ustun-vektorlar: $$\boldsymbol{b} = \begin{bmatrix}\beta_1\\ \vdots\\ \beta_m\end{bmatrix},\ \boldsymbol{c} = \begin{bmatrix}\gamma_1\\ \vdots\\ \gamma_n\end{bmatrix} \text{ va } {}^t\boldsymbol{b} = [\beta_1, \ldots, \beta_m],\ {}^t\boldsymbol{c} = [\gamma_1, \ldots, \gamma_n].$$</summary>
+      <div class="sent-body">
+        <p>Butun paragrafning umumiy sharti: bundan keyin $A$, $\boldsymbol{b}$, $\boldsymbol{c}$ tayinlangan va barcha masalalar shu uch «g‘isht»dan quriladi. Sonlar faqat haqiqiy: chiziqli dasturlashda tartib ($\leqslant$) muhim, u esa $\mathscr{R}$ da (va $\mathscr{Q}$ da) bor, $\mathscr{C}$ da esa yo‘q.</p>
+        <ul>
+          <li>$A$ — $m$ ta satr (har bir cheklovga bittadan) va $n$ ta ustun (har bir $y_k$ noma’lumga bittadan);</li>
+          <li>$\boldsymbol{b}$ — $m$ ta ozod had (har bir cheklovga bittadan), $\boldsymbol{c}$ — maqsad formasining $n$ ta koeffitsiyenti (har bir noma’lumga bittadan);</li>
+          <li>${}^t\boldsymbol{b}$, ${}^t\boldsymbol{c}$ — satr qilib yozilgan o‘sha sonlar: transponirlash ustunni satrga aylantiradi (<a data-lesson="7.29"></a>).</li>
+        </ul>
+        <p>O‘lchamlar shunday muvofiqlashtirilganki, $A\boldsymbol{y}$ ($\boldsymbol{y}$ — $n$ o‘lchamli ustun) — $m$ o‘lchamli ustun, uni $\boldsymbol{b}$ bilan qo‘shish mumkin; ${}^tA\boldsymbol{z}$ esa ($\boldsymbol{z}$ — $m$ o‘lchamli) — $n$ o‘lchamli ustun, uni $\boldsymbol{c}$ bilan qo‘shish mumkin. Ikkilanganlik shu muvofiqlikning o‘zida yashiringan: to‘g‘ri masala $A$ ni satrlar bo‘yicha, ikkilanma masala esa ustunlar bo‘yicha o‘qiydi.</p>
+        <div class="env example" data-name="darsning boshidan oxirigacha boradigan misoli">
+          <p>Ratsion haqidagi masala. I ozuqaning kilogrammi $2$ so‘m, II ozuqaniki — $3$ so‘m turadi. I ozuqaning bir kilogrammida $1$ birlik oqsil va $1$ birlik vitamin, II ozuqaning bir kilogrammida — $1$ birlik oqsil va $3$ birlik vitamin bor. Kamida $4$ birlik oqsil va $6$ birlik vitamin kerak. $y_1 + y_2 \geqslant 4$, $y_1 + 3y_2 \geqslant 6$ cheklovlar kitob shaklida ($\ldots + \beta_i \leqslant 0$) — bular $-y_1 - y_2 + 4 \leqslant 0$, $-y_1 - 3y_2 + 6 \leqslant 0$, shuning uchun</p>
+          <div class="eq nonum plain">$$A = \begin{bmatrix}-1 &amp; -1\\ -1 &amp; -3\end{bmatrix},\quad \boldsymbol{b} = \begin{bmatrix}4\\ 6\end{bmatrix},\quad \boldsymbol{c} = \begin{bmatrix}2\\ 3\end{bmatrix},\quad m = n = 2.$$</div>
+          <p>Dars bu misolga qayta-qayta murojaat qiladi: uning javobi — $\boldsymbol{y} = (3, 1)$, narxi $9$ (<code>scipy.optimize.linprog</code> bilan va uchlarni birma-bir ko‘rib chiqish bilan tekshirilgan).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitob $A$ matritsada faqat birinchi va oxirgi satrlarni va ular orasidagi vertikal ko‘p nuqtani yozadi; satrlar ichidagi ko‘p nuqtalar — pastki, $\ldots$. $A$ matritsadagi vertikal ko‘p nuqta ikki nuqtadan iborat (ikki nuqta «:» belgisi kabi), $\boldsymbol{b}$, $\boldsymbol{c}$ ustunlarda va paragrafning keyingi joylarida esa — uch nuqtadan ($\vdots$); iqtibosda — kitobdagidek.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$\boldsymbol{b}$ ustunda pastdagi $\beta_m$ harfini bo‘yoq qoplagan (halqasining pastki qismi to‘lib qolgan), shuning uchun skanda u $\beta_1$ dan qalinroq ko‘rinadi; harfning konturi ${}^t\boldsymbol{b} = [\beta_1, \ldots, \beta_m]$ satridagi oddiy $\beta$ niki bilan bir xil. Iqtibosda — oddiy $\beta_m$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="327">$\gamma_1y_1 + \ldots + \gamma_ny_n$ chiziqli formani ${}^t\boldsymbol{c}$ satr va $\boldsymbol{y} = \begin{bmatrix}y_1\\ \vdots\\ y_n\end{bmatrix}$ ustunning ko‘paytmasi ko‘rinishida yozamiz, ya’ni $${}^t\boldsymbol{c}\boldsymbol{y} = \gamma_1y_1 + \ldots + \gamma_ny_n.$$</summary>
+      <div class="sent-body">
+        <p><strong>Chiziqli forma</strong> — noma’lumlarga nisbatan birinchi darajali bir jinsli ko‘phad: «koeffitsiyent × noma’lum»larning ozod hadsiz yig‘indisi. $1 \times n$ satrning $n \times 1$ ustunga matritsalarni ko‘paytirish qoidasi (<a data-lesson="7.29"></a>) bo‘yicha ko‘paytmasi — $1 \times 1$ matritsa, ya’ni $\sum_k \gamma_ky_k$ soni. Bu $\boldsymbol{c}$ va $\boldsymbol{y}$ vektorlarning skalyar ko‘paytmasining o‘zidir.</p>
+        <p>Ratsion haqidagi misolda ${}^t\boldsymbol{c}\boldsymbol{y} = 2y_1 + 3y_2$ — xaridning narxi. Kodda: <code>c @ y</code> yoki <code>np.dot(c, y)</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="327">$\beta_1z_1 + \ldots + \beta_m\boldsymbol{z}_m$ chiziqli formani ${}^t\boldsymbol{b}$ satrning $\boldsymbol{z} = \begin{bmatrix}z_1\\ \vdots\\ z_m\end{bmatrix}$ ustunga ko‘paytmasi ko‘rinishida yozamiz; $${}^t\boldsymbol{b}\boldsymbol{z} = \beta_1z_1 + \ldots + \beta_mz_m.$$</summary>
+      <div class="sent-body">
+        <p>Noma’lumlarning ikkinchi majmuasi $z_1, \ldots, z_m$ uchun ham xuddi shunday — ular cheklovlar qancha bo‘lsa, shuncha ($m$). Bular ikkilanma masalaning noma’lumlari bo‘ladi: $A$ ning har bir satriga (har bir cheklovga) o‘z $z_i$ i mos keladi. Ratsion haqidagi misolda ${}^t\boldsymbol{b}\boldsymbol{z} = 4z_1 + 6z_2$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Jumlaning birinchi formulasida oxirgi $z_m$ harfi qalin bosilgan ($\boldsymbol{z}_m$, vektor kabi), vaholanki bu koordinata — son; quyidagi alohida formuladagidek $\beta_1z_1 + \ldots + \beta_mz_m$ bo‘lishi kerak. Iqtibosda bosilganicha qoldirilgan.</p>
+        </div>
+        <p>Iboralar farqiga e’tibor bering: oldingi jumlada «${}^t\boldsymbol{c}$ satr <em>va</em> ustunning ko‘paytmasi», bu yerda esa «${}^t\boldsymbol{b}$ satrning ustun<em>ga</em> ko‘paytmasi» — ma’nosi bir xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="327">Chiziqli dasturlash nazariyasining asosiy masalalari minimum va maksimumga doir standart va kanonik masalalardir.</summary>
+      <div class="sent-body">
+        <p>Hozir ta’riflanadigan to‘rtta masalaning e’loni: C (minimumga doir standart), C* (maksimumga doir standart), K (minimumga doir kanonik), K* (kanonik masalaga ikkilanma). «Asosiy» — chunki chiziqli dasturlashning istalgan masalasi ularga keltiriladi: $\geqslant$ tengsizlik $-1$ ga ko‘paytirish bilan $\leqslant$ ga aylanadi, $f$ ning maksimumi — $-f$ ning minus ishora bilan olingan minimumi, tenglik — tengsizliklar jufti, ishorasi cheklanmagan noma’lumni esa ikki nomanfiy noma’lumning ayirmasi qilib yozish mumkin (kitob bu usulni quyida qo‘llaydi, <a href="#s80">№&nbsp;80</a>–81).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="327" data-role="Ta’rif (standart minimallashtirish masalasi)"><span class="sp">Standart minimallashtirish masalasi</span> C. $$(1)\quad \begin{array}{l}\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n + \beta_i \leqslant 0 \qquad (i = 1, \ldots, m);\\ y_1 \geqslant 0, \ldots, y_n \geqslant 0,\end{array}$$ <em>sistemaning</em> $\gamma_1y_1 + \ldots + \gamma_ny_n$ <em>chiziqli formani minimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>Kitob masalaning nomini siyrak harflar bilan alohida satrda, «C.» ustida (nuqtasiz) masala bayonining sarlavhasi kabi teradi; iqtibosda u boshida, bo‘sh joydan keyin turibdi. «Minimallashtirish» (minimization) — eng kichik qiymatni izlaymiz.</p>
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«C» — masalaning nomi (ruscha «standartnaya» — «standart» so‘zining bosh harfi);</li>
+          <li>«(1) sistemaning yechimi» — birinchi satrdagi $m$ ta tengsizlikning hammasi va ikkinchi satrdagi $n$ ta nomanfiylik shartining hammasi to‘g‘ri bo‘ladigan $(y_1, \ldots, y_n)$ sonlar majmuasi; bunday majmualar odatda cheksiz ko‘p (ko‘pyoq);</li>
+          <li>$\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n + \beta_i \leqslant 0$ — $i$-cheklov; belgi doim «$\leqslant$», ozod had $\beta_i$ — chapda;</li>
+          <li>$y_k \geqslant 0$ — nomanfiylik: miqdorlar, hajmlar, vaqt manfiy bo‘lmaydi;</li>
+          <li>«minimallashtiradigan» — sistemaning barcha yechimlari orasidan $\gamma_1y_1 + \ldots + \gamma_ny_n$ formaning qiymati eng kichik bo‘ladiganini (boshqa istalgan yechimdagidan katta bo‘lmaganini) tanlash kerak.</li>
+        </ul>
+        <p>Demak, C masala ikki qismdan iborat: (1) cheklovlar sistemasi va maqsad formasi. Kitob (sistemaning emas!) <em>masalaning</em> yechimi deb sistemaning minimumga erishiladigan yechimini ataydi (<a href="#s21">№&nbsp;21</a>).</p>
+        <div class="env example" data-name="minimumga doir standart masalalar">
+          <p><b>(a) Sonlarda.</b> Ratsion: $-y_1 - y_2 + 4 \leqslant 0$, $-y_1 - 3y_2 + 6 \leqslant 0$, $y_1 \geqslant 0$, $y_2 \geqslant 0$ bo‘lib, $2y_1 + 3y_2$ ni minimallashtiradigan $y_1, y_2$ ni topish. Sohaning uchlari: $(0, 4)$, $(3, 1)$, $(6, 0)$, narxlari $12$, $9$, $12$; minimum $9$ ga $\boldsymbol{y} = (3, 1)$ da erishiladi (1-rasm).</p>
+          <p><b>(b) Hayotdan.</b> Mustahkamligi va sovuqqa chidamliligi me’yordan past bo‘lmagan eng arzon beton qorishmasi; har bir smenada berilgan sondan kam bo‘lmagan odam ishlaydigan, to‘lovi eng kam navbatchilik jadvali.</p>
+          <p><b>(c) Dasturlashda.</b> <code>linprog(c, A_ub=A, b_ub=-b, bounds=[(0, None)]*n)</code> aynan C masalani yechadi: SciPy cheklovlarni $A\boldsymbol{y} \leqslant \boldsymbol{b}_{ub}$ ko‘rinishda yozadi, shuning uchun $\boldsymbol{b}_{ub} = -\boldsymbol{b}$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«$y_1 + y_2 \geqslant 1$, $y \geqslant 0$ bo‘lganda $y_1^2 + y_2$ ni minimallashtiring» — chiziqli dasturlashning standart masalasi emas: maqsad funksiyasi chiziqli forma emas. «$y_1 + y_2 + 5$ ni minimallashtiring» masalasi ham rasman C ko‘rinishida emas (ozod hadi bor), lekin standart masaladan faqat qiymatning $5$ ga siljishi bilan farq qiladi. $y_k \geqslant 0$ shartlarsiz masala ham standart emas: ularni $y = y'' - y'$ usuli bilan qo‘shish kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="327" data-role="Ta’rif (standart maksimallashtirish masalasi)"><span class="sp">Standart maksimallashtirish masalasi</span> C*. $$(2)\quad \begin{array}{l}\alpha_{1k}z_1 + \ldots + \alpha_{mk}z_m + \gamma_k \geqslant 0,\\ z_1 \geqslant 0, \ldots, z_m \geqslant 0,\end{array}$$ <em>sistemaning</em> $\beta_1z_1 + \ldots + \beta_mz_m$ <em>chiziqli formani maksimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi masalaning nomi ham, <a href="#s5">№&nbsp;5</a> dagi kabi, siyrak harflar bilan alohida satrda, «C*.» ustida terilgan. Masala o‘sha $A$, $\boldsymbol{b}$, $\boldsymbol{c}$ dan, lekin «teskarisiga» qurilgani darhol ko‘rinadi: noma’lumlar $z_1, \ldots, z_m$ ($A$ satrlari soniga ko‘ra), cheklovlar — $A$ ustunlari bo‘yicha, ozod hadlar va forma koeffitsiyentlari esa rol almashadi.</p>
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$k$-tengsizlikdagi $\alpha_{1k}, \ldots, \alpha_{mk}$ koeffitsiyentlar — $A$ matritsaning $k$-<em>ustuni</em> (birinchi indeks o‘zgaradi); tengsizliklar ustunlar qancha bo‘lsa, shuncha, ya’ni $n$ ta;</li>
+          <li>$k$-tengsizlikning ozod hadi — $\gamma_k$, C masala maqsad formasining koeffitsiyenti; tengsizlik belgisi — «$\geqslant$»;</li>
+          <li>maqsad formasi — $\beta_1z_1 + \ldots + \beta_mz_m$: uning koeffitsiyentlari C masalaning ozod hadlaridir; uni <em>maksimallashtirish</em> kerak.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>(2) sistemaning birinchi satrida $k$ ning $1, \ldots, n$ qiymatlarni qabul qilishi ko‘rsatilmagan ((1) sistemada $(i = 1, \ldots, m)$ diapazoni bosilgan, quyidagi (II) sistemada ham). $(k = 1, \ldots, n)$ nazarda tutiladi.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «resheniye» («yechim») so‘zida «e» harfiga, «maksimiziruyet» («maksimallashtiradi») so‘zida esa ikkinchi «m» dan keyingi «i» harfiga bo‘yoq tomchilari tushgan; ikkala harf ham o‘qiladi (skanda «i» boshqa ruscha harfga — qattiqroq aytiladigan «i» ga o‘xshaydi). Iqtibosda — to‘g‘ri so‘zlar.</p>
+        </div>
+        <div class="env example" data-name="ratsionning ikkilanma masalasi">
+          <p><b>(a) Sonlarda.</b> Ratsion uchun ($A = \begin{bmatrix}-1 &amp; -1\\ -1 &amp; -3\end{bmatrix}$, $\boldsymbol{b} = (4, 6)$, $\boldsymbol{c} = (2, 3)$): $-z_1 - z_2 + 2 \geqslant 0$, $-z_1 - 3z_2 + 3 \geqslant 0$, $z_1, z_2 \geqslant 0$, $4z_1 + 6z_2$ ni maksimallashtirish. Uchlar: $(0, 0)$, $(2, 0)$, $(\tfrac32, \tfrac12)$, $(0, 1)$, qiymatlari $0$, $8$, $9$, $6$; maksimum $9$ — C masalaning minimumi bilan teng. Bu tasodif emas, balki 2.7-teorema.</p>
+          <p><b>(b) Hayotdan.</b> Oqsil va vitamin tabletkalarini ishlab chiqaruvchi bir birlik uchun $z_1$, $z_2$ narxlarni belgilaydi. Fermer ozuqa o‘rniga tabletka sotib olishi uchun bir kilogramm ozuqaning «tabletkadagi» narxi uning o‘z narxidan oshmasligi kerak: $z_1 + z_2 \leqslant 2$, $z_1 + 3z_2 \leqslant 3$. Fermerga kerakli to‘plam uchun tushum $4z_1 + 6z_2$ — ishlab chiqaruvchi shuni maksimallashtiradi.</p>
+          <p><b>(c) Dasturlashda.</b> C masala uchun SciPy ikkilanma o‘zgaruvchilarni qaytaradi: <code>res.ineqlin.marginals</code> ning qiymati $-\boldsymbol{z}$ ga teng (ishora $A_{ub}\boldsymbol{y} \leqslant \boldsymbol{b}_{ub}$ yozuvi tufayli); ratsion uchun bu $(-\tfrac32, -\tfrac12)$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Koeffitsiyentlari $A$ ning <em>satrlari</em> bo‘yicha olingan «$\alpha_{i1}z_1 + \ldots \geqslant \ldots$ bo‘lganda $\beta_1z_1 + \ldots + \beta_mz_m$ ni maksimallashtiring» masalasi — C* masala emas: transponirlashsiz o‘lchamlar mos kelmaydi ($m \ne n$ bo‘lganda satrda $n$ ta element, $z$ noma’lumlar esa $m$ ta).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (chiziqli cheklovlar)">(1) va (2) shartlar mos ravishda C va C* masalalarning <em>chiziqli cheklovlari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Cheklovlar» (constraints) — javob albatta qanoatlantirishi shart bo‘lgan shartlar; «chiziqli» — ularning chap qismlari noma’lumlarga nisbatan chiziqli. Muhimi: $y_k \geqslant 0$ (va $z_i \geqslant 0$) nomanfiylik shartlari (1) (va (2)) sistemaga kiradi, demak, ular ham chiziqli cheklovlar hisoblanadi. Maqsad formasi cheklovlarga kirmaydi.</p>
+        <div class="env example" data-name="chiziqli cheklovlar">
+          <p><b>(a) Sonlarda.</b> Ratsion uchun C masalaning cheklovlari — to‘rtta tengsizlik $-y_1 - y_2 + 4 \leqslant 0$, $-y_1 - 3y_2 + 6 \leqslant 0$, $y_1 \geqslant 0$, $y_2 \geqslant 0$; C* masalaniki — $-z_1 - z_2 + 2 \geqslant 0$, $-z_1 - 3z_2 + 3 \geqslant 0$, $z_1 \geqslant 0$, $z_2 \geqslant 0$.</p>
+          <p><b>(b) Hayotdan.</b> «$5000$ so‘mdan ko‘p emas» degan byudjet, «$200$ qutidan ko‘p emas» degan ombor sig‘imi, «manfiy sondagi quti sotib olib bo‘lmaydi».</p>
+          <p><b>(c) Dasturlashda.</b> <code>linprog</code> funksiyasining <code>A_ub</code>, <code>b_ub</code>, <code>A_eq</code>, <code>b_eq</code>, <code>bounds</code> argumentlari — chiziqli cheklovlarning o‘zi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$y_1y_2 \leqslant 1$ yoki $y_1^2 + y_2^2 \leqslant 4$ sharti — cheklov, lekin chiziqli emas; «$y_1$ — butun son» sharti ham chiziqli cheklov emas (bunday shartli masalalar — butun sonli dasturlash, ular ancha qiyin).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kursiv bilan faqat ruscha «lineynimi ogranicheniyami» («chiziqli cheklovlar») so‘zlari ajratilgan; bu jumlada ruscha «zadach» («masalalar») so‘zi tik harflar bilan terilgan (quyidagi K va K* masalalar haqidagi o‘xshash jumlada kursiv «zadach» so‘zini ham qamrab oladi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (o‘zaro ikkilanma masalalar)">C va C* masalalar <em>o‘zaro ikkilanma</em> masalalar deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «O‘zaro» — munosabat simmetrik: C* ni minimum masalasi ko‘rinishida yozib (hammasini $-1$ ga ko‘paytirib: cheklovlar $-{}^tA\boldsymbol{z} - \boldsymbol{c} \leqslant \mathbf{0}$, forma $-{}^t\boldsymbol{b}\boldsymbol{z}$), unga xuddi shu qoidalar bo‘yicha ikkilanma masala qursak, yana C hosil bo‘ladi (u ham minuslar bilan). Ikkilanma masalaga ikkilanma masala — dastlabki masala. Juftni qurish qoidalari:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>C masala</th><th>C* masala</th></tr></thead>
+          <tbody>
+            <tr><td>noma’lumlar $y_1, \ldots, y_n$ ($A$ ustunlari bo‘yicha)</td><td>noma’lumlar $z_1, \ldots, z_m$ ($A$ satrlari bo‘yicha)</td></tr>
+            <tr><td>cheklovlar $\leqslant$, matritsa $A$</td><td>cheklovlar $\geqslant$, matritsa ${}^tA$</td></tr>
+            <tr><td>ozod hadlar $\boldsymbol{b}$</td><td>forma koeffitsiyentlari ${}^t\boldsymbol{b}$</td></tr>
+            <tr><td>forma koeffitsiyentlari ${}^t\boldsymbol{c}$</td><td>ozod hadlar $\boldsymbol{c}$</td></tr>
+            <tr><td>minimum</td><td>maksimum</td></tr>
+          </tbody>
+        </table></div>
+        <div class="env example" data-name="ikkilanma masalalar juftlari">
+          <p><b>(a) Sonlarda.</b> C masala: «$-y_1 + 1 \leqslant 0$, $y_1 \geqslant 0$ bo‘lganda $y_1$ ni minimallashtiring» ($m = n = 1$, $A = [-1]$, $\boldsymbol{b} = [1]$, $\boldsymbol{c} = [1]$); unga ikkilanma C*: «$-z_1 + 1 \geqslant 0$, $z_1 \geqslant 0$ bo‘lganda $z_1$ ni maksimallashtiring». Ikkalasining qiymati $1$.</p>
+          <p><b>(b) Hayotdan.</b> Xaridor kerakli to‘plamning narxini minimallashtiradi, «ingrediyentlar» sotuvchisi halol narxlarda tushumni maksimallashtiradi — bir bitimning ikki tomoni.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Tayanch vektorlar usulining to‘g‘ri masalasi (vaznlarni izlash) va ikkilanma masalasi (obyektlar bo‘yicha $\alpha_i$ ko‘paytuvchilarni izlash) — xuddi shu tamoyil; $L_1$ normali chiziqli holda bu aynan C va C* jufti.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\boldsymbol{z} \geqslant \mathbf{0}$ sharti<em>siz</em> «${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$ bo‘lganda $\beta_1z_1 + \ldots$ ni maksimallashtiring» masalasi C ga ikkilanma emas — u K kanonik masalaga ikkilanma (quyida). Bir masalaning ishora shartlari ikkinchisining cheklovlari turiga mos keladi: tengsizliklar $\leftrightarrow$ ishora, tengliklar $\leftrightarrow$ ishora erkinligi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328">Matritsa shaklida bu masalalar quyidagicha ta’riflanadi:</summary>
+      <div class="sent-body">
+        <p>Ixcham yozuvga o‘tish: (1) dagi $m$ ta tengsizlik — bitta $A\boldsymbol{y} + \boldsymbol{b} \leqslant \mathbf{0}$ vektor tengsizlik ($A\boldsymbol{y}$ ustunning $i$-koordinatasi $\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n$ ga teng), (2) dagi $n$ ta tengsizlik esa — bitta ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$ tengsizlik (${}^tA\boldsymbol{z}$ ning $k$-koordinatasi — $\alpha_{1k}z_1 + \ldots + \alpha_{mk}z_m$, chunki ${}^tA$ ning $k$-satri — $A$ ning $k$-ustuni).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (standart minimallashtirish masalasi)">C. $$(1)\quad A\boldsymbol{y} + \boldsymbol{b} \leqslant \mathbf{0},\ \boldsymbol{y} \geqslant \mathbf{0},$$ <em>sistemaning</em> ${}^t\boldsymbol{c}\boldsymbol{y}$ <em>chiziqli formani minimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p><a href="#s5">№&nbsp;5</a> dagi C masalaning o‘zi, vektorlar bilan yozilgan. Bu yerda nol qalin — nol vektor: birinchi tengsizlikda u $m$ o‘lchamli, ikkinchisida — $n$ o‘lchamli; taqqoslash koordinatalar bo‘yicha. Kitob (1) raqamini saqlaydi: isbotlar shu yozuvga havola qiladi.</p>
+        <p>Ratsionda tekshiramiz: $A\boldsymbol{y} + \boldsymbol{b} = \begin{bmatrix}-y_1 - y_2 + 4\\ -y_1 - 3y_2 + 6\end{bmatrix} \leqslant \begin{bmatrix}0\\ 0\end{bmatrix}$; $\boldsymbol{y} = (3, 1)$ bo‘lganda $(0, 0)$ hosil bo‘ladi — ikkala cheklov ham tenglik bo‘lib bajariladi.</p>
+        <p>NumPy da: <code>np.all(A @ y + b &lt;= 0) and np.all(y &gt;= 0)</code> — vektorning joizligini tekshirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (standart maksimallashtirish masalasi)">C*. $$(2)\quad {}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0},\ \boldsymbol{z} \geqslant \mathbf{0},$$ <em>sistemaning</em> ${}^t\boldsymbol{b}\boldsymbol{z}$ <em>chiziqli formani maksimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p><a href="#s6">№&nbsp;6</a> dagi C* masala vektorlar bilan. Transponirlangan ${}^tA$ matritsaning o‘lchami $n \times m$, shuning uchun ${}^tA\boldsymbol{z}$ — $n$ o‘lchamli ustun va uni $\boldsymbol{c}$ bilan qo‘shish mumkin. Bu yerda C* ning C dan mexanik ravishda hosil bo‘lishi ko‘rinadi: $A \to {}^tA$, $\boldsymbol{b} \leftrightarrow \boldsymbol{c}$, $\leqslant \to \geqslant$, $\min \to \max$.</p>
+        <p>Ratsion uchun ${}^tA = \begin{bmatrix}-1 &amp; -1\\ -1 &amp; -3\end{bmatrix}$ (matritsa simmetrik, ${}^tA = A$) va $\boldsymbol{z} = (\tfrac32, \tfrac12)$ bo‘lganda: ${}^tA\boldsymbol{z} + \boldsymbol{c} = (-2 + 2,\ -3 + 3) = (0, 0) \geqslant \mathbf{0}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (kanonik minimallashtirish masalasi)"><span class="sp">Kanonik minimallashtirish masalasi</span> K. $$(\mathrm{I})\quad \begin{array}{l}\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n + \beta_i = 0 \qquad (i = 1, \ldots, m),\\ y_1 \geqslant 0, \ldots, y_n \geqslant 0,\end{array}$$ <em>sistemaning</em> $\gamma_1y_1 + \ldots + \gamma_ny_n$ <em>chiziqli formani minimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>Masalalarning ikkinchi turi nomi — siyrak harflar bilan alohida satrda, «K.» ustida. «Kanonik» bu yerda «tenglikli standart ko‘rinishga keltirilgan» degani: simpleks usul aynan shu shaklda ishlaydi (3-§, <a data-lesson="7.48"></a>).</p>
+        <p><strong>Mayda detallarigacha.</strong> C masaladan farqi faqat bitta: asosiy cheklovlar — tengsizliklar ($\leqslant 0$) emas, <em>tenglamalar</em> ($= 0$). Nomanfiylik shartlari va maqsad formasi o‘sha. (I) sistema — beshinchi bobdagi chiziqli tenglamalar sistemasi (<a data-lesson="7.27"></a>), lekin bizni uning faqat nomanfiy yechimlari qiziqtiradi (1-§, <a data-lesson="7.46"></a>).</p>
+        <p>Istalgan C masalani «qo‘shimcha» $s_i = -(\alpha_{i1}y_1 + \ldots + \beta_i) \geqslant 0$ noma’lumlarni kiritib kanonik qilish mumkin: $\ldots + \beta_i \leqslant 0$ tengsizlik $s_i \geqslant 0$ bo‘lgan $\ldots + \beta_i + s_i = 0$ tenglamaga teng kuchli (kitob 1.12-teoremaning isbotida shunday qilgan edi).</p>
+        <div class="env example" data-name="kanonik masalalar">
+          <p><b>(a) Sonlarda.</b> $y_1 + y_2 - 3 = 0$, $y_1, y_2 \geqslant 0$ bo‘lganda $y_1 + 2y_2$ ni minimallashtirish. Joiz vektorlar — $(3, 0)$ dan $(0, 3)$ gacha kesma; unda $y_1 + 2y_2 = 3 + y_2$, minimum $3$ ga $\boldsymbol{y} = (3, 0)$ da erishiladi.</p>
+          <p><b>(b) Hayotdan.</b> Roppa-rosa $100$ tonna yukni uchta omborga ($y_1 + y_2 + y_3 = 100$) saqlash narxi eng kam bo‘ladigan qilib taqsimlash; tarkibi aniq berilgan qotishma tayyorlash.</p>
+          <p><b>(c) Dasturlashda.</b> <code>linprog(c, A_eq=A, b_eq=-b, bounds=[(0, None)]*n)</code>; optimal transport masalalari — kanonik: har bir punktdan tashishlar yig‘indisi uning zaxirasiga teng.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ishora shartlarisiz «$y_1 - y_2 = 1$ bo‘lganda $y_1 + y_2$ ni minimallashtiring» — kanonik masala emas ($y_k \geqslant 0$ yo‘q); uning yechimi ham yo‘q: $y_2 = t$, $y_1 = 1 + t$ bo‘lganda forma $1 + 2t \to -\infty$ ga teng.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (K masalaga ikkilanma masala)"><span class="sp">K masalaga ikkilanma masala:</span> K*. $$(\mathrm{II})\quad \alpha_{1k}z_1 + \ldots + \alpha_{mk}z_m + \gamma_k \geqslant 0 \qquad (k = i, \ldots, n),$$ <em>sistemaning</em> $\beta_1z_1 + \ldots + \beta_mz_m$ <em>chiziqli formani maksimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>K* masalaning sarlavhasi — siyrak harflar bilan alohida satrda, ikki nuqta bilan. C* dan farqli o‘laroq, kitob uni «kanonik maksimallashtirish masalasi» deb atamaydi: hozir ko‘ramizki, u kanonik ko‘rinishda emas (cheklovlar — tengsizliklar, ishora shartlari esa yo‘q).</p>
+        <p><strong>Mayda detallarigacha.</strong> (II) sistema (2) sistemaning birinchi satri bilan bir xil, lekin <strong>$z_i \geqslant 0$ shartlar yo‘q</strong>: $z_1, \ldots, z_m$ noma’lumlarning ishorasi istalgancha bo‘lishi mumkin. Sababi — K masalaning cheklovlari tengliklar, tenglikning esa «yo‘nalishi yo‘q»: uni $-1$ ga ko‘paytirish mumkin va uning oldidagi $z_i$ ko‘paytuvchi manfiy bo‘lishi mumkin. Kitob buni quyida qat’iy isbotlaydi (<a href="#s74">№&nbsp;74</a>–83).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$(k = i, \ldots, n)$» deb bosilgan, $(k = 1, \ldots, n)$ bo‘lishi kerak — $k$ indeks birinchidan $n$-gacha bo‘lgan ustunlar raqamlarini qabul qiladi (<a href="#s23">№&nbsp;23</a> dagi (3) formula bilan solishtiring). Iqtibosda bosilganicha qoldirilgan.</p>
+        </div>
+        <div class="env example" data-name="kanonik masalalarga ikkilanma masalalar">
+          <p><b>(a) Sonlarda.</b> «$y_1 + y_2 - 3 = 0$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $y_1 + 2y_2$ ni minimallashtiring» ($A = [1\ \ 1]$, $\boldsymbol{b} = [-3]$, $\boldsymbol{c} = (1, 2)$) masalasiga ikkilanma masala: $z + 1 \geqslant 0$, $z + 2 \geqslant 0$ bo‘lib, $-3z$ ni maksimallashtiradigan (istalgan ishorali) $z$ ni topish. Javob $z = -1$, qiymat $3$ — K masalaniki kabi. Optimal $z$ <em>manfiy</em>: $z \geqslant 0$ sharti bu yerda xato bo‘lar edi (u holda $-3z$ ning maksimumi $0$ bo‘lib qolar edi).</p>
+          <p><b>(b) Hayotdan.</b> Agar ombor roppa-rosa $100$ tonna qabul qilishi shart bo‘lsa, bu talabning «narxi» manfiy chiqishi mumkin — ortiqcha majburiy tonna ba’zan pulni tejaydi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>linprog</code> da tengliklarning ikkilanma o‘zgaruvchilari (<code>res.eqlin.marginals</code>) <code>res.ineqlin.marginals</code> dan farqli o‘laroq ishora bo‘yicha cheklanmagan. (a) misol uchun SciPy <code>eqlin.marginals = [1.]</code> ni qaytaradi — bu $z = -1$ bo‘lgandagi $-z$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar K* ga adashib $z \geqslant 0$ sharti qo‘shilsa, qiymatlar tengligi buziladi: (a) misolda $\max(-3z) = 0 \ne 3$ chiqadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (masalalarning chiziqli cheklovlari)">(I) va (II) shartlar mos ravishda K va K* <em>masalalarning chiziqli cheklovlari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><a href="#s7">№&nbsp;7</a> dagi ta’rifning kanonik juft uchun takrori. K uchun cheklovlar — $m$ ta tenglama va $n$ ta nomanfiylik sharti; K* uchun — faqat $n$ ta tengsizlik (ishora shartlari yo‘q).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda ruscha «zadach» («masalalar») so‘zi ham kursiv bilan terilgan («<em>masalalarning chiziqli cheklovlari</em>»), o‘xshash <a href="#s7">№&nbsp;7</a> jumlada esa — yo‘q. Termin o‘sha.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (o‘zaro ikkilanma masalalar)">K va K* masalalar <em>o‘zaro ikkilanma</em> masalalar deb ataladi.</summary>
+      <div class="sent-body">
+        <p>O‘zaro ikkilanma masalalarning ikkinchi jufti. Qoidalar standart juftdagi kabi (<a href="#s8">№&nbsp;8</a> dagi jadval), bitta tuzatish bilan: to‘g‘ri masalaning tenglik cheklovlariga ikkilanma masalaning ishora shartlarisiz noma’lumlari mos keladi. «O‘zaro» so‘zi bu yerda ham o‘rinli: K* ga ikkilanma masala — yana K (bunga K* ni <a href="#s77">№&nbsp;77</a> dagi kabi $\boldsymbol{z} = \boldsymbol{z}'' - \boldsymbol{z}'$ usuli bilan standart shaklda yozib ishonch hosil qilish mumkin).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328">Matritsa shaklida bu masalalar quyidagicha ta’riflanadi:</summary>
+      <div class="sent-body">
+        <p>Standart juftdagi kabi: $m$ ta (I) tenglama — bu $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $n$ ta (II) tengsizlik — bu ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$. Jumla <a href="#s9">№&nbsp;9</a> ni so‘zma-so‘z takrorlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (kanonik minimallashtirish masalasi)">K. $$(\mathrm{I})\quad A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0},\ \boldsymbol{y} \geqslant \mathbf{0},$$ <em>sistemaning</em> ${}^t\boldsymbol{c}\boldsymbol{y}$ <em>chiziqli formani minimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>K masalaning (<a href="#s12">№&nbsp;12</a>) vektorlar bilan yozuvi. Joiz $\boldsymbol{y}$ lar to‘plami — $A\boldsymbol{y} = -\boldsymbol{b}$ yechimlarining affin qism fazosi bilan $\boldsymbol{y} \geqslant \mathbf{0}$ «musbat oktant»ning kesishmasi. NumPy da: <code>np.allclose(A @ y + b, 0) and np.all(y &gt;= 0)</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (K masalaga ikkilanma masala)">K*. $$(\mathrm{II})\quad {}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0},$$ <em>tengsizlikning</em> ${}^t\boldsymbol{b}\boldsymbol{z}$ <em>chiziqli formani maksimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>K* ning vektorlar bilan yozuvi. Kitob «sistemaning» emas, (bitta vektor) «<em>tengsizlikning</em> yechimi» deydi: $\boldsymbol{z} \geqslant \mathbf{0}$ sharti yo‘q, bitta vektor tengsizlik qoladi. (2) bilan solishtiring: ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$, $\boldsymbol{z} \geqslant \mathbf{0}$ — farq faqat ishora shartida.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="feasible">
+  <h2>Joiz va optimal vektorlar</h2>
+  <div class="reader">
+    <p class="reader-h">Joiz va optimal vektorlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (joiz masala)">Agar masalaning chiziqli cheklovlarini qanoatlantiradigan vektor mavjud bo‘lsa, chiziqli dasturlash masalasi <em>joiz</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Joiz» (feasible) — masalada javobga kamida bitta nomzod bor, ya’ni uning chiziqli cheklovlari sistemasi <em>birgalikda</em> (1-§ ma’nosida, <a data-lesson="7.46"></a>). Maqsad formasi haqida bu yerda hech narsa aytilmaydi: joiz masala yechimga ega bo‘lmasligi ham mumkin (minimumga erishilmasligi mumkin).</p>
+        <div class="env example" data-name="joiz masalalar">
+          <p><b>(a) Sonlarda.</b> Ratsion joiz: $\boldsymbol{y} = (6, 0)$ barcha cheklovlarni qanoatlantiradi ($-6 + 4 \leqslant 0$, $-6 + 6 \leqslant 0$). Ratsion uchun C* masala joiz: $\boldsymbol{z} = (0, 0)$ yaraydi, chunki $\boldsymbol{c} = (2, 3) \geqslant \mathbf{0}$.</p>
+          <p><b>(b) Hayotdan.</b> Byudjet va muddatga sig‘adigan kamida bitta marshrut bo‘lsa, ta’til rejasi joiz — qaysi biri eng yaxshi ekani noma’lum bo‘lsa ham.</p>
+          <p><b>(c) Dasturlashda.</b> Masala joiz bo‘lmasa, <code>linprog</code> funksiyasi <code>status = 2</code> ni («problem is infeasible») qaytaradi; simpleks usulning birinchi bosqichi aynan kamida bitta joiz vektorni izlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Cheklovlari $y_1 - y_2 + 1 \leqslant 0$ va $-y_1 + y_2 + 1 \leqslant 0$ bo‘lgan C masala joiz emas: tengsizliklarni qo‘shib, $2 \leqslant 0$ ni hosil qilamiz. Maqsad formasi istalgancha bo‘lishi mumkin — yechim cheklovlar tufayli yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328" data-role="Ta’rif (masalaning joiz vektori)">Agar shunday vektor mavjud bo‘lsa, u <em>masalaning joiz vektori</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Joiz vektor (feasible point) — masalaning barcha chiziqli cheklovlarini, shu jumladan ishora shartlarini qanoatlantiradigan istalgan vektor. C va K uchun bu $n$ o‘lchamli $\boldsymbol{y}$, C* va K* uchun — $m$ o‘lchamli $\boldsymbol{z}$. Joiz vektorlar to‘plami — yarim fazolar va gipertekisliklarning kesishmasi, qavariq to‘plam (ko‘p yoqli soha).</p>
+        <div class="env example" data-name="joiz vektorlar">
+          <p><b>(a) Sonlarda.</b> Ratsion uchun $(3, 1)$, $(6, 0)$, $(0, 4)$, $(10, 10)$ joiz; $(1, 1)$ (oqsil kam: $-1 - 1 + 4 = 2 &gt; 0$) va $(7, -1)$ (koordinatasi manfiy) joiz emas.</p>
+          <p><b>(b) Hayotdan.</b> Oqsil va vitamini yetarli bo‘lgan istalgan taomnoma — necha pul turishidan qat’i nazar joiz.</p>
+          <p><b>(c) Dasturlashda.</b> <code>feasible = lambda y: np.all(A @ y + b &lt;= 1e-9) and np.all(y &gt;= -1e-9)</code> funksiyasi — $10^{-9}$ yo‘l qo‘yiladigan xato yaxlitlash xatolari tufayli kerak.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(4, 0{,}5)$ vektor ratsion uchun oqsil bo‘yicha tengsizlikni qanoatlantiradi ($-4{,}5 + 4 \leqslant 0$), vitaminlar bo‘yicha-chi ($-5{,}5 + 6 = 0{,}5 &gt; 0$ — yo‘q!), demak, joiz emas: bitta cheklovning buzilishi yetarli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="328–329" data-role="Ta’rif (masalaning yechimi, masalaning optimal vektori)">Agar joiz vektor masalaning chiziqli formasini minimallashtirsa (C va K masalalarda) yoki maksimallashtirsa (C* va K* masalalarda), u <em>masalaning yechimi</em> yoki <em>masalaning optimal vektori</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«joiz vektor» — nomzod albatta cheklovlarni qanoatlantirishi shart;</li>
+          <li>«minimallashtiradi» — formaning undagi qiymati boshqa <em>istalgan</em> joiz vektordagidan katta emas: barcha joiz $\boldsymbol{y}'$ lar uchun ${}^t\boldsymbol{c}\boldsymbol{y} \leqslant {}^t\boldsymbol{c}\boldsymbol{y}'$ (maksimum masalalari uchun — ${}^t\boldsymbol{b}\boldsymbol{z} \geqslant {}^t\boldsymbol{b}\boldsymbol{z}'$);</li>
+          <li>«masalaning yechimi» va «optimal vektor» (optimal solution) — sinonimlar. «Sistemaning yechimi» bilan adashtirmang — istalgan joiz vektor shunday ataladi.</li>
+        </ul>
+        <div class="env example" data-name="optimal vektorlar">
+          <p><b>(a) Sonlarda.</b> Ratsion uchun $(3, 1)$ optimal (narxi $9$), $(6, 0)$ esa joiz, lekin optimal emas (narxi $12$). Ikkilanma masala uchun $(\tfrac32, \tfrac12)$ optimal.</p>
+          <p><b>(b) Hayotdan.</b> Muddatga sig‘adigan barcha marshrutlar orasida — eng arzoni.</p>
+          <p><b>(c) Dasturlashda.</b> <code>res.status == 0</code> bo‘lganda <code>linprog</code> ning <code>res.x</code> maydoni — optimal vektor; optimal vektorlar ko‘p bo‘lishi mumkin (3-mashq), yechuvchi ulardan birini, odatda uchni qaytaradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«$y_1 - y_2 - 1 \leqslant 0$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $-y_1$ ni minimallashtiring» masalasi joiz (masalan, $\boldsymbol{y} = (0, 0)$), lekin yechimga ega emas: $(t + 1, t)$ vektorlar barcha $t \geqslant 0$ da joiz, $-y_1 = -t - 1 \to -\infty$. Joizlik optimal vektorning mavjudligiga kafolat bermaydi — bu 2.7-teoremaning ikkinchi qismining o‘zi (bu masalaga ikkilanma masala joiz emas: bir vaqtda $z \geqslant 1$ va $-z \geqslant 0$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="329" data-role="Ta’rif (chiziqli dasturlash masalasining qiymati)">Shu minimum yoki maksimumning qiymati <em>chiziqli dasturlash masalasining qiymati</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Masalaning qiymati (optimal value) — optimal $\boldsymbol{y}$ vektordagi ${}^t\boldsymbol{c}\boldsymbol{y}$ soni (yoki optimal $\boldsymbol{z}$ dagi ${}^t\boldsymbol{b}\boldsymbol{z}$). Optimal vektorlar bir nechta bo‘lishi mumkin, lekin ulardagi qiymat bir xil (aks holda ulardan biri minimal bo‘lmas edi). Qiymat faqat yechim mavjud bo‘lganda aniqlangan.</p>
+        <div class="env example" data-name="masalalarning qiymatlari">
+          <p><b>(a) Sonlarda.</b> Ratsionning qiymati — $9$; ikkilanma masalaning qiymati — bu ham $9$; «$y_1 + y_2 - 3 = 0$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $y_1 + 2y_2$ ni minimallashtiring» masalasining qiymati — $3$.</p>
+          <p><b>(b) Hayotdan.</b> «Eng arzon chipta $3200$ so‘m turadi» — masalaning qiymati; «mana bu chipta» — optimal vektor.</p>
+          <p><b>(c) Dasturlashda.</b> <code>linprog</code> dagi <code>res.fun</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«$y_1 - y_2 - 1 \leqslant 0$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $-y_1$ ni minimallashtiring» masalasining qiymati yo‘q: «$-\infty$» — haqiqiy son emas va kitob ma’nosida masalaning qiymati ham emas; joiz bo‘lmagan masalaning ham qiymati yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="lp-plane" data-config='{"fig": 1}'>
+      <p class="figcaption">Ikki noma’lumli ($y_1$, $y_2$) standart minimum masalasi. «ratsion», «3-mashq», «minimum yo‘q», «joiz emas» tugmalari masalani tanlaydi; joiz soha ($\alpha_{i1}y_1 + \alpha_{i2}y_2 + \beta_i \leqslant 0$ yarim tekisliklarning birinchi chorak bilan kesishmasi) bo‘yalgan, uning chegaralari — ingichka chiziqlar. «$t$ sath» slayderi maqsad formasining sath chizig‘ini — ko‘k ${}^t\boldsymbol{c}\boldsymbol{y} = t$ to‘g‘ri chiziqni suradi; ko‘k strelka forma kamayadigan yo‘nalishni ($\boldsymbol{c}$ vektorga qarama-qarshi) ko‘rsatadi; to‘q sariq nuqta — optimal uch. To‘g‘ri chiziq sohani kesib turar ekan, qiymati $t$ bo‘lgan joiz vektorlar mavjud; shunday eng kichik $t$ — masalaning qiymati. «3-mashq» uchun optimal vektorlar butun kesmani to‘ldiradi (u ajratib ko‘rsatilgan), «minimum yo‘q» uchun to‘g‘ri chiziq cheksiz pastga ketadi, «joiz emas» uchun esa soha umuman yo‘q.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="329">(II) sistema tengsizliklarining chap qismlarini $x_1, \ldots, x_n$ bilan belgilaymiz, ya’ni $$(3)\quad x_k = \alpha_{1k}z_1 + \ldots + \alpha_{mk}z_m + \gamma_k \qquad (k = 1, \ldots, n).$$</summary>
+      <div class="sent-body">
+        <p>Qulay belgilash: $x_k$ — ikkilanma masala $k$-cheklovining «zaxirasi», $\boldsymbol{x} = {}^tA\boldsymbol{z} + \boldsymbol{c}$ vektorning $k$-koordinatasi. ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$ shart ((2) va (II) sistemalarda) endi qisqacha $x_1 \geqslant 0, \ldots, x_n \geqslant 0$ deb yoziladi. $x_k$ sonlar $\boldsymbol{z}$ ga bog‘liq; bundan keyin $\boldsymbol{z}$ — ixtiyoriy $m$ o‘lchamli vektor, joizlik haqida aytilmaguncha u joiz deb faraz qilinmaydi.</p>
+        <p>Ratsion uchun $\boldsymbol{z} = (1, 0)$ bo‘lganda: $x_1 = -1 + 2 = 1$, $x_2 = -1 + 3 = 2$; $\boldsymbol{z} = (\tfrac32, \tfrac12)$ bo‘lganda: $x_1 = x_2 = 0$. Iqtisodiy ma’noda $x_k$ — $k$-ozuqa narxi undagi ozuqa moddalarining «tabletkadagi» narxidan qanchaga ortiqligi.</p>
+        <p>Hozir $x_1y_1 + \ldots + x_ny_n$ yig‘indini formalar qiymatlarining ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}$ ayirmasi — «ikkilanganlik oralig‘i» (duality gap) bilan bog‘laydigan ayniyat isbotlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="329" data-role="2.1-tasdiq">2.1-TASDIQ. <em>Agar</em> $\begin{bmatrix}y_1\\ \vdots\\ y_n\end{bmatrix}$ <em>vektor quyidagi tengsizliklarni qanoatlantirsa:</em> $$(1')\quad \alpha_{i1}y_1 + \ldots + \alpha_{in}y_n + \beta_i \leqslant 0 \qquad (i = 1, \ldots, m),$$ u holda $$x_1y_1 + \ldots + x_ny_n \leqslant {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$\boldsymbol{y} = (y_1, \ldots, y_n)$ faqat (1') «asosiy» tengsizliklarni — (1) ning birinchi satridagilarning o‘zini qanoatlantiradi; $\boldsymbol{y} \geqslant \mathbf{0}$ sharti talab qilinmaydi;</li>
+          <li>$x_k$ — (3) formuladan, ular $\boldsymbol{z}$ vektor bo‘yicha qurilgan;</li>
+          <li>xulosa: «zaxiralarning vaznli yig‘indisi» $\sum_k x_ky_k$ ikki forma qiymatlarining ayirmasidan oshmaydi.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Tasdiq ifodasida $\boldsymbol{z} \geqslant \mathbf{0}$ ekani aytilmagan, usiz esa tasdiq noto‘g‘ri: isbotda $\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n \leqslant -\beta_i$ tengsizlik $z_i$ ga ko‘paytiriladi, bu esa ishorani faqat $z_i \geqslant 0$ bo‘lganda saqlaydi. Kontrmisol: $m = n = 1$, $A = [1]$, $\beta_1 = -1$, $\gamma_1 = 0$, $y_1 = 0$ ($0 - 1 \leqslant 0$ tengsizlik to‘g‘ri), $z_1 = -1$. U holda $x_1 = 1 \cdot (-1) + 0 = -1$, $x_1y_1 = 0$, ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = 0 - (-1)(-1) = -1$ va $0 \leqslant -1$ yolg‘on. To‘g‘ri ifoda: <em>agar $\boldsymbol{y}$ (1') ni qanoatlantirsa va $\boldsymbol{z} \geqslant \mathbf{0}$ bo‘lsa, u holda …</em> Bu tasdiq 2.2-natija uchun isbotlanadi, unda $\boldsymbol{z}$ — C* masalaning joiz vektori, shuning uchun $\boldsymbol{z} \geqslant \mathbf{0}$ bajariladi va natija to‘g‘ri.</p>
+        </div>
+        <div class="env example" data-name="2.1-tasdiq sonlarda">
+          <p><b>(a) Sonlarda.</b> Ratsion, $\boldsymbol{y} = (6, 0)$, $\boldsymbol{z} = (1, 0)$: $x = (1, 2)$, $x_1y_1 + x_2y_2 = 6$; ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = 12 - 4 = 8$; $6 \leqslant 8$ ✓. $8 - 6 = 2$ farq — bu $\sum_i z_i \cdot (-(\alpha_{i1}y_1 + \alpha_{i2}y_2 + \beta_i)) = 1 \cdot 2 + 0 \cdot 0$: C masala cheklovlarining $z_i$ vaznlar bilan olingan zaxiralari.</p>
+          <p><b>(b) Hayotdan.</b> Xaridning do‘kon narxlaridagi qiymati bilan uning «foydali tarkibi»ning $z_i$ baholar bo‘yicha qiymati ayirmasi har bir mahsulot uchun ortiqcha to‘lovlar ($x_ky_k$) va ozuqa moddalarining «tekin ortiqchalari»dan yig‘iladi.</p>
+          <p><b>(c) Dasturlashda.</b> Bu ayniyatni yechuvchilar tekshiradi: <code>gap = c @ y - b @ z</code> va <code>slack = (A.T @ z + c) @ y</code>; joiz $\boldsymbol{y}$, $\boldsymbol{z}$ da doim <code>0 &lt;= slack &lt;= gap</code>.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="329" data-role="2.1-tasdiqning isboti"><span class="sp">Isbot</span>. (3) ga ko‘ra $$x_1y_1 + \ldots + x_ny_n = (\alpha_{11}z_1 + \ldots + \alpha_{m1}z_m + \gamma_1)\,y_1 + \ldots + (\alpha_{1n}z_1 + \ldots + \alpha_{mn}z_m + \gamma_n)\,y_n = (\alpha_{11}y_1 + \ldots + \alpha_{1n}y_n)\,z_1 + \ldots + (\alpha_{m1}y_1 + \ldots + \alpha_{mn}y_n)\,z_m + {}^t\boldsymbol{c}\boldsymbol{y}.$$</summary>
+      <div class="sent-body">
+        <p>Bu qadam — sof algebra, tengsizliklar hali yo‘q. (3) dan $x_k$ ni qo‘yamiz, qavslarni ochamiz va qo‘shiluvchilarni boshqacha guruhlaymiz: $\sum_{k=1}^n \sum_{i=1}^m \alpha_{ik}z_iy_k$ yig‘indi avval «$y_k$ bo‘yicha» yig‘ilgan, keyin «$z_i$ bo‘yicha» qayta yozilgan (qo‘sh yig‘indini istalgan tartibda hisoblash mumkin). Qolgan $\gamma_1y_1 + \ldots + \gamma_ny_n$ — bu ${}^t\boldsymbol{c}\boldsymbol{y}$. Matritsa yozuvida xuddi shuning o‘zi — bitta satr:</p>
+        <div class="eq nonum plain">$${}^t\boldsymbol{x}\boldsymbol{y} = {}^t({}^tA\boldsymbol{z} + \boldsymbol{c})\,\boldsymbol{y} = {}^t\boldsymbol{z}A\boldsymbol{y} + {}^t\boldsymbol{c}\boldsymbol{y},$$</div>
+        <p>${}^t(PQ) = {}^tQ\,{}^tP$ qoidaga ko‘ra (1.3-teorema, <a data-lesson="7.29"></a>). $z_i$ oldidagi qavs — (1') dagi $i$-tengsizlikning $\beta_i$ siz chap qismi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula to‘rt satrni egallaydi; satr oxirida va keyingi satr boshida takrorlangan «$+ \ldots$» va «$=$» belgilari iqtibosda bir martadan berilgan, formula — bitta satrda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="329" data-role="2.1-tasdiqning isboti">Bundan (1′) ga ko‘ra $$x_1y_1 + \ldots + x_ny_n \leqslant -(\beta_1z_1 + \ldots + \beta_mz_m) + {}^t\boldsymbol{c}\boldsymbol{y} = {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}. \quad \square$$</summary>
+      <div class="sent-body">
+        <p>(1′) ga ko‘ra har bir qavs $\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n \leqslant -\beta_i$. $z_i$ ga ko‘paytirib va qo‘shib, $\sum_i(\ldots)z_i \leqslant -\sum_i\beta_iz_i = -{}^t\boldsymbol{b}\boldsymbol{z}$ ni hosil qilamiz. <strong>Bu yerda $z_i \geqslant 0$ dan foydalaniladi</strong> — tengsizlikni songa ishorasini saqlab ko‘paytirish faqat son nomanfiy bo‘lganda mumkin (<a href="#s24">№&nbsp;24</a> dagi «Kitobdagi noaniqlik»ka qarang). Oxirgi tenglik — ${}^t\boldsymbol{b}\boldsymbol{z}$ ning ta’rifi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$=$» belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="329" data-role="2.2-natija">2.2-NATIJA. <em>Agar</em> $\boldsymbol{y}$ <em>— standart minimum masalasining joiz vektori va</em> $\boldsymbol{z}$ <em>— ikkilanma masalaning joiz vektori bo‘lsa, u holda</em> $$0 \leqslant x_1y_1 + \ldots + x_ny_n \leqslant {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Standart minimum masalasining joiz vektori» — $\boldsymbol{y}$ (1) ni qanoatlantiradi: $A\boldsymbol{y} + \boldsymbol{b} \leqslant \mathbf{0}$ va $\boldsymbol{y} \geqslant \mathbf{0}$. «Ikkilanma masalaning joiz vektori» — $\boldsymbol{z}$ (2) ni qanoatlantiradi: barcha $k$ uchun $x_k \geqslant 0$ va $\boldsymbol{z} \geqslant \mathbf{0}$.</p>
+        <p><strong>Nega to‘g‘ri</strong> (kitob asosini yozmaydi). O‘ngdagi tengsizlik — 2.1-tasdiq: $\boldsymbol{y}$ (1′) ni qanoatlantiradi, $\boldsymbol{z} \geqslant \mathbf{0}$ ham bajariladi, shuning uchun isbotdagi ko‘paytirish qonuniy. Chapdagisi: har bir $x_ky_k$ qo‘shiluvchi — nomanfiy sonlar ko‘paytmasi ($\boldsymbol{z}$ ning joizligiga ko‘ra $x_k \geqslant 0$, $\boldsymbol{y}$ ning joizligiga ko‘ra $y_k \geqslant 0$).</p>
+        <div class="env example" data-name="2.2-natija">
+          <p><b>(a) Sonlarda.</b> Ratsion, $\boldsymbol{y} = (6, 0)$, $\boldsymbol{z} = (1, 0)$: $0 \leqslant 6 \leqslant 8$. $\boldsymbol{y} = (3, 1)$, $\boldsymbol{z} = (\tfrac32, \tfrac12)$ bo‘lganda: $x = (0, 0)$, $0 \leqslant 0 \leqslant 9 - 9 = 0$ — hammasi nolga aylanadi.</p>
+          <p><b>(b) Hayotdan.</b> Tabletkalarning istalgan halol narxi istalgan joiz ratsion narxidan oshmaydi: sotuvchi xaridorning eng arzon ratsioni narxidan ko‘p ishlay olmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Istalgan joiz ikkilanma nuqtadan olingan quyi baho ${}^t\boldsymbol{b}\boldsymbol{z}$ — iteratsiyalarni to‘xtatish usuli: agar oraliq ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} &lt; \varepsilon$ bo‘lsa, joriy $\boldsymbol{y}$ optimumdan ko‘pi bilan $\varepsilon$ ga farq qiladi (masalan, SVM yechuvchilari shunday to‘xtaydi).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Joizliksiz chapdagi tengsizlik buziladi: ratsion uchun $\boldsymbol{z} = (3, 0)$ bo‘lganda $x_1 = -3 + 2 = -1 &lt; 0$ va $\boldsymbol{y} = (6, 0)$ bo‘lganda yig‘indi $x_1y_1 + x_2y_2 = -6 + 0 = -6 &lt; 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="329" data-role="2.3-tasdiq">2.3-TASDIQ. <em>Agar</em> $\begin{bmatrix}y_1\\ \vdots\\ y_n\end{bmatrix}$ <em>vektor quyidagi tenglamalar sistemasini qanoatlantirsa:</em> $$(\mathrm{I}')\quad \alpha_{i1}y_1 + \ldots + \alpha_{in}y_n + \beta_i = 0 \qquad (i = 1, \ldots m),$$ u holda $$x_1y_1 + \ldots + x_ny_n = {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 2.1-tasdiqning kanonik varianti: agar cheklovlar — tenglamalar bo‘lsa, tengsizlik <em>tenglikka</em> aylanadi. Bu yerda (2.1 dan farqli o‘laroq) $\boldsymbol{z}$ ning ishorasiga hech qanday shart kerak emas: 2.1 isbotidagi ayniyatda $z_i$ oldidagi qavslar aynan $-\beta_i$ ga teng, tengsizliklarni ko‘paytirishga to‘g‘ri kelmaydi. K* masalada $\boldsymbol{z} \geqslant \mathbf{0}$ shart shuning uchun ham kerak emas.</p>
+        <div class="env example" data-name="2.3-tasdiq">
+          <p><b>(a) Sonlarda.</b> $A = [1\ \ 1]$, $\beta_1 = -3$, $\boldsymbol{c} = (1, 2)$, $\boldsymbol{y} = (1, 2)$ ($1 + 2 - 3 = 0$ tenglama to‘g‘ri), $z_1 = 5$: $x = (6, 7)$, $x_1y_1 + x_2y_2 = 6 + 14 = 20$; ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = 5 - (-15) = 20$ ✓. $z_1 = -4$ bo‘lganda: $x = (-3, -2)$, yig‘indi $-3 - 4 = -7$ va $5 - 12 = -7$ ✓ — tenglik manfiy $z_1$ da ham to‘g‘ri.</p>
+          <p><b>(b) Hayotdan.</b> Agar ombor aynan rejalashtirilgan hajmni qabul qilsa, «ortiqcha» yo‘q va qiymatning ikki bahosi orasidagi farq to‘liq har bir mahsulot uchun ortiqcha to‘lov bilan tushuntiriladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.isclose((A.T @ z + c) @ y, c @ y - b @ z)</code> — agar <code>A @ y + b == 0</code> bo‘lsa, istalgan <code>z</code> uchun.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «uravneniy» («tenglamalar») so‘zida oxirgi «y» harfi noaniq bosilgan (faqat chiziqchalar ko‘rinadi); iqtibosda — to‘liq so‘z.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Indeks diapazonida vergul tushib qolgan: (1′) dagi kabi $(i = 1, \ldots, m)$ o‘rniga «$(i = 1, \ldots m)$». Iqtibosda bosilganicha qoldirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="329" data-role="2.3-tasdiqning isboti">Bu tasdiqning isboti (2.1) tasdiqning isbotiga o‘xshash.</summary>
+      <div class="sent-body">
+        <p><a href="#s25">№&nbsp;25</a> dagi ayniyatni takrorlaymiz: $x_1y_1 + \ldots + x_ny_n = \sum_i(\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n)z_i + {}^t\boldsymbol{c}\boldsymbol{y}$. (I′) ga ko‘ra har bir qavs $-\beta_i$ ga teng, shuning uchun yig‘indi $-\sum_i\beta_iz_i + {}^t\boldsymbol{c}\boldsymbol{y} = {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}$ ga teng. $z_i$ ning ishorasi rol o‘ynamaydi — tenglik istalgan songa ko‘paytiriladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Tasdiq raqami formula raqami kabi qavsga olingan — «(2.1)»; 2.1-tasdiq nazarda tutiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="329–330" data-role="2.4-natija">2.4-NATIJA. <em>Agar</em> $\boldsymbol{y}$ <em>— kanonik minimum masalasining joiz vektori va</em> $\boldsymbol{z}$ — ikkilanma masalaning joiz vektori bo‘lsa, u holda $$0 \leqslant x_1y_1 + \ldots + x_ny_n = {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\boldsymbol{y}$ (I) ni qanoatlantiradi: $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$; $\boldsymbol{z}$ (II) ni qanoatlantiradi: barcha $x_k \geqslant 0$ ($\boldsymbol{z}$ ning ishorasi istalgancha). O‘ngdagi tenglik — 2.3-tasdiq, chapdagi tengsizlik — har bir $x_ky_k$ ning nomanfiyligi.</p>
+        <div class="env example" data-name="2.4-natija">
+          <p><b>(a) Sonlarda.</b> $A = [1\ \ 1]$, $\boldsymbol{b} = [-3]$, $\boldsymbol{c} = (1, 2)$, $\boldsymbol{y} = (1, 2)$, $z_1 = -1$: $x = (0, 1)$, $0 \leqslant 0 \cdot 1 + 1 \cdot 2 = 2 = 5 - 3$ ✓. Optimal $\boldsymbol{y} = (3, 0)$, $z_1 = -1$ da yig‘indi $0 \cdot 3 + 1 \cdot 0 = 0$ va qiymatlar teng ($3 = 3$).</p>
+          <p><b>(b) Hayotdan.</b> Istalgan aniq rejaning narxi bilan resurslarning istalgan halol bahosi orasidagi farq nomanfiy — baho doim «pastdan».</p>
+          <p><b>(c) Dasturlashda.</b> Optimallik sertifikati: yechuvchi $(\boldsymbol{y}, \boldsymbol{z})$ juftini beradi; oraliq nolga tengligini masalani qaytadan yechmasdan, matritsani vektorga uch marta ko‘paytirish bilan tekshirish mumkin.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $\boldsymbol{z}$ joiz bo‘lmasa (biror $x_k &lt; 0$ bo‘lsa), chapdagi tengsizlik buzilishi mumkin: (a) misolda $z_1 = -1{,}5$ bo‘lganda $x = (-0{,}5;\ 0{,}5)$ va $\boldsymbol{y} = (3, 0)$ bo‘lganda yig‘indi $-1{,}5 &lt; 0$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Tasdiq ifodasining kursivi «$\boldsymbol{z}$ —» dan keyin uziladi: «ikkilanma masalaning joiz vektori bo‘lsa, u holda» so‘zlari tik harflar bilan terilgan (2.2-natijada butun ifoda kursivda). Iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.5-tasdiq">2.5-TASDIQ. <em>Agar</em> $\boldsymbol{y}$ <em>— minimum masalasining</em> (C <em>yoki</em> K) <em>joiz vektori va</em> $\boldsymbol{z}$ <em>— ikkilanma masalaning</em> (C* <em>yoki</em> K*) <em>joiz vektori bo‘lsa, u holda</em> ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} \geqslant 0$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Bu <strong>kuchsiz ikkilanganlik</strong> (weak duality): to‘g‘ri masala formasining <em>istalgan</em> joiz vektordagi qiymati ikkilanma masala formasining <em>istalgan</em> joiz vektordagi qiymatidan kichik emas: ${}^t\boldsymbol{b}\boldsymbol{z} \leqslant {}^t\boldsymbol{c}\boldsymbol{y}$. Bundan darhol: agar ikkala masala joiz bo‘lsa, ${}^t\boldsymbol{c}\boldsymbol{y}$ forma quyidan, ${}^t\boldsymbol{b}\boldsymbol{z}$ esa yuqoridan chegaralangan; va ${}^t\boldsymbol{b}\boldsymbol{z}$ ning har bir qiymati — minimumning quyi bahosi.</p>
+        <div class="env example" data-name="kuchsiz ikkilanganlik">
+          <p><b>(a) Sonlarda.</b> Ratsion: $\boldsymbol{z} = (0, 1)$ joiz ($-1 + 2 \geqslant 0$, $-3 + 3 \geqslant 0$), ${}^t\boldsymbol{b}\boldsymbol{z} = 6$. Demak, istalgan joiz ratsion kamida $6$ turadi — masalani hali yechmasdan bahoni bilamiz. $(2, 0)$ nuqta $8$ bahoni beradi, $(\tfrac32, \tfrac12)$ esa — $9$ ni, bu endi aniq baho.</p>
+          <p><b>(b) Hayotdan.</b> Xaridor doim o‘ziga kerakli «ingrediyentlar»ning istalgan halol narxlardagi qiymatidan kam bo‘lmagan pul to‘laydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Qavariq optimallashtirishdagi ikkilanma funksiya (Lagranj relaksatsiyalari, tarmoqlar va chegaralar usulidagi baholar) aynan shunday ishlaydi: istalgan joiz ikkilanma qiymat — optimumning quyi chegarasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Joizliksiz xulosa noto‘g‘ri: ratsion uchun $\boldsymbol{y} = (0, 0)$ (joiz emas) va $\boldsymbol{z} = (0, 0)$ dan ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = 0$ chiqadi — hozircha to‘g‘ri, lekin $\boldsymbol{z} = (5, 5)$ (joiz emas) dan $0 - 50 &lt; 0$ chiqadi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha «dopustitiy» deb bosilgan («m» o‘rniga «t» harfi); «dopustimiy» («joiz») bo‘lishi kerak. Tarjimada — to‘g‘ri ma’no.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Birinchi «dopustimiy» so‘zida «s» harfini va «na» so‘zida «a» harfini bo‘yoq qoplagan; iqtibosda — to‘g‘ri so‘zlar.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.5-tasdiqning isboti">2.5-tasdiq bevosita 2.2- va 2.4-natijalardan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Standart juft (C, C*) uchun — 2.2-natija: $0 \leqslant \sum x_ky_k \leqslant {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}$; kanonik juft (K, K*) uchun — 2.4-natija: $0 \leqslant \sum x_ky_k = {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}$. Ikkala holda ham ayirma nomanfiy.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.6-tasdiq">2.6-TASDIQ (VEKTORLARNING OPTIMALLIK MEZONI). <em>Agar</em> $\boldsymbol{y}$ <em>— minimum masalasining joiz vektori,</em> $\boldsymbol{z}$ <em>— ikkilanma masalaning joiz vektori va</em> ${}^t\boldsymbol{c}\boldsymbol{y} = {}^t\boldsymbol{b}\boldsymbol{z}$ <em>bo‘lsa, u holda</em> $\boldsymbol{y}$ <em>va</em> $\boldsymbol{z}$ <em>mos masalalarning optimal vektorlaridir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Agar o‘zaro ikkilanma ikki masalaning formalar qiymati <em>teng</em> bo‘lgan joiz vektorlari topilgan bo‘lsa, ularning ikkalasi ham optimal va boshqa vektorlarni tekshirish kerak emas. ${}^t\boldsymbol{c}\boldsymbol{y} = {}^t\boldsymbol{b}\boldsymbol{z}$ tenglik — optimallik «sertifikati». Tasdiq ikkala juft (C, C*) va (K, K*) uchun ham to‘g‘ri: u faqat 2.5-tasdiqqa tayanadi.</p>
+        <div class="env example" data-name="optimallik mezoni">
+          <p><b>(a) Sonlarda.</b> Ratsion: $\boldsymbol{y} = (3, 1)$ joiz, ${}^t\boldsymbol{c}\boldsymbol{y} = 9$; $\boldsymbol{z} = (\tfrac32, \tfrac12)$ joiz, ${}^t\boldsymbol{b}\boldsymbol{z} = 6 + 3 = 9$. Demak, ikkalasi ham optimal — uchlarni birma-bir ko‘rib chiqmasdan.</p>
+          <p><b>(b) Hayotdan.</b> Agar xaridor $9$ so‘mlik ratsionni, sotuvchi esa to‘plam $9$ so‘m turadigan halol narxlarni topgan bo‘lsa, bahslashishga hojat yo‘q: bundan arzon ratsion yo‘q, bundan katta halol tushum yo‘q.</p>
+          <p><b>(c) Dasturlashda.</b> Yechuvchi javobining optimalligi testi: <code>assert feasible_primal(y) and feasible_dual(z) and abs(c @ y - b @ z) &lt; 1e-9</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Joizliksiz qiymatlar tengligi hech narsani isbotlamaydi: ratsion uchun $\boldsymbol{y} = (0, 0)$ va $\boldsymbol{z} = (0, 0)$ dan $0 = 0$ chiqadi, lekin $\boldsymbol{y} = (0, 0)$ joiz emas (oqsil yo‘q) va $0$ so‘mlik ratsion mavjud emas.</p>
+        </div>
+        <div class="env note" data-label="Mezonmi yoki yetarli shartmi?">
+          <p>Tasdiqda faqat «teng bo‘lsa, optimal» isbotlangan — yetarlilik. Teskarisi (optimal vektorlarda qiymatlar teng) ham to‘g‘ri, lekin bu endi 2.7 va 2.8 ikkilanganlik teoremalari; ular birgalikda uni haqiqiy mezonga aylantiradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.6-tasdiqning isboti"><span class="sp">Isbot</span>. $\boldsymbol{y}'$ — minimum masalasining istalgan joiz vektori bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Reja: $\boldsymbol{y}$ istalgan $\boldsymbol{y}'$ raqobatchidan yomon emasligini ko‘rsatish. Shtrix — shunchaki boshqa nom; $\boldsymbol{y}'$ ixtiyoriy, shuning uchun xulosa «barchasi uchun» bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.6-tasdiqning isboti">2.5-tasdiqqa ko‘ra $${}^t\boldsymbol{c}\boldsymbol{y}' \geqslant {}^t\boldsymbol{b}\boldsymbol{z}.$$</summary>
+      <div class="sent-body">
+        <p>2.5-tasdiqni qo‘llash mumkin: $\boldsymbol{y}'$ minimum masalasi uchun, $\boldsymbol{z}$ — ikkilanma masala uchun joiz. ${}^t\boldsymbol{c}\boldsymbol{y}' - {}^t\boldsymbol{b}\boldsymbol{z} \geqslant 0$ ni hosil qilamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.6-tasdiqning isboti">Bundan tashqari, shartga ko‘ra ${}^t\boldsymbol{b}\boldsymbol{z} = {}^t\boldsymbol{c}\boldsymbol{y}$, shuning uchun minimum masalasining istalgan $\boldsymbol{y}'$ joiz vektori uchun ${}^t\boldsymbol{c}\boldsymbol{y}' \geqslant {}^t\boldsymbol{c}\boldsymbol{y}$.</summary>
+      <div class="sent-body">
+        <p>O‘rniga qo‘yish: ${}^t\boldsymbol{c}\boldsymbol{y}' \geqslant {}^t\boldsymbol{b}\boldsymbol{z}$ tengsizlikda o‘ng qismni unga teng ${}^t\boldsymbol{c}\boldsymbol{y}$ soni bilan almashtiramiz. $\boldsymbol{z}$ vektor «chizg‘ich» rolini o‘ynadi: uning qiymati bir vaqtda barcha $\boldsymbol{y}'$ uchun quyi baho va $\boldsymbol{y}$ dagi qiymat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.6-tasdiqning isboti">Demak, $\boldsymbol{y}$ minimum masalasining optimal vektoridir.</summary>
+      <div class="sent-body">
+        <p>Aynan optimal vektorning ta’rifi (<a href="#s21">№&nbsp;21</a>): $\boldsymbol{y}$ joiz va barcha joiz $\boldsymbol{y}'$ uchun ${}^t\boldsymbol{c}\boldsymbol{y} \leqslant {}^t\boldsymbol{c}\boldsymbol{y}'$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.6-tasdiqning isboti">$\boldsymbol{z}$ maksimum masalasining optimal vektori ekani shunga o‘xshash isbotlanadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikkilanma masalaning istalgan joiz $\boldsymbol{z}'$ vektori uchun 2.5-tasdiqqa ko‘ra ${}^t\boldsymbol{b}\boldsymbol{z}' \leqslant {}^t\boldsymbol{c}\boldsymbol{y} = {}^t\boldsymbol{b}\boldsymbol{z}$, ya’ni $\boldsymbol{z}$ vektor ${}^t\boldsymbol{b}\boldsymbol{z}$ formani maksimallashtiradi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="duality-std">
+  <h2>Standart masalalar uchun ikkilanganlik teoremalari</h2>
+  <div class="reader">
+    <p class="reader-h">Standart masalalar uchun ikkilanganlik teoremasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330">Chiziqli dasturlash nazariyasida 2.7 va 2.8 ikkilanganlik teoremalari asosiydir.</summary>
+      <div class="sent-body">
+        <p>E’lon: 2.7-teorema — standart juft (C, C*) uchun, 2.8-teorema — kanonik juft (K, K*) uchun. Kuchsiz ikkilanganlik (2.5-tasdiq) isbotlangan; endi <strong>kuchli</strong> ikkilanganlik (strong duality) isbotlanadi: qiymatlar teng va optimumlar mavjud.</p>
+        <div class="env note" data-label="Matndagi va mundarijadagi sarlavha">
+          <p>Matnda kichik paragraf «Standart masalalar uchun ikkilanganlik teoremasi» deb, kitob mundarijasida esa «Standart masalalar uchun ikkilanganlik teoremalari» deb nomlangan; dars bo‘limining sarlavhasi mundarijadan, iqtiboslar ustidagi kichik sarlavha esa matndan olingan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.7-teorema">2.7-TEOREMA. <em>Agar o‘zaro ikkilanma standart masalalarning</em> (C <em>va</em> C*) <em>ikkalasi ham joiz bo‘lsa, u holda ikkala masala ham yechimga ega va bu masalalarning qiymatlari bir xil.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«ikkalasi ham joiz» — C va C* masalalarning har birida kamida bitta joiz vektor bor;</li>
+          <li>«yechimga ega» — C masalaning joiz to‘plamida ${}^t\boldsymbol{c}\boldsymbol{y}$ ning minimumiga va C* ning joiz to‘plamida ${}^t\boldsymbol{b}\boldsymbol{z}$ ning maksimumiga <em>erishiladi</em>. Bu ravshan emas: joiz to‘plam chegaralanmagan bo‘lishi mumkin, quyidan chegaralangan funksiya esa unda minimumga ega bo‘lmasligi mumkin ($[0; +\infty)$ dagi $\mathrm{e}^{-y}$ kabi); ko‘p yoqli sohalardagi chiziqli formalarda bunday bo‘lmaydi;</li>
+          <li>«qiymatlari bir xil» — $\min {}^t\boldsymbol{c}\boldsymbol{y} = \max {}^t\boldsymbol{b}\boldsymbol{z}$: ikkilanganlik oralig‘i yo‘q.</li>
+        </ul>
+        <div class="env example" data-name="2.7-teorema">
+          <p><b>(a) Sonlarda.</b> Ratsion va narxlar haqidagi masala: ikkalasi ham joiz ($\boldsymbol{y} = (6, 0)$, $\boldsymbol{z} = (0, 0)$), optimumlar $(3, 1)$ va $(\tfrac32, \tfrac12)$, qiymatlar $9 = 9$ (2-rasm buni ozuqalarning turli narxlarida ko‘rsatadi).</p>
+          <p><b>(b) Hayotdan.</b> Yuk tashishning minimal narxi vositachi punktlar orasida belgilashi mumkin bo‘lgan maksimal «narxlar farqi»ga teng — iqtisodiy muvozanat (Kantorovich, Kupmans; 1975-yilgi Nobel mukofoti).</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Taqsimotlar orasidagi Vassershteyn masofasi Kantorovichning ikkilanma masalasi orqali — «potensiallar» bo‘yicha maksimum qilib hisoblanadi, WGAN esa bu potensiallarni neyron tarmoq bilan yaqinlashtiradi. To‘g‘ri va ikkilanma qiymatlarning tengligi — aynan ikkilanganlik teoremasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Nochiziqli masalalarda o‘xshash tasdiq buzilishi mumkin («ikkilanganlik oralig‘i» bor), chiziqli masalalar uchun esa «ikkalasi ham joiz» sharti muhim: «$y_1 - y_2 - 1 \leqslant 0$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $-y_1$ ni minimallashtiring» masalasi joiz, unga ikkilanma masala ($z_1 - 1 \geqslant 0$, $-z_1 \geqslant 0$, $z_1 \geqslant 0$) esa — yo‘q, va ularning birortasi ham yechimga ega emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.7-teorema"><em>Agar masalalardan kamida bittasi joiz bo‘lmasa, u holda masalalarning birortasi ham yechimga ega emas.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Joiz bo‘lmagan masala ta’rifga ko‘ra yechimga ega emas (hatto joiz vektorlar ham yo‘q). Yangi tasdiq — <em>ikkinchi</em> masala haqida: agar u joiz bo‘lsa, uning formasi chegaralanmagan (minimum masalasida — quyidan, maksimum masalasida — yuqoridan) va yechim yo‘q. Ikki qism birgalikda C, C* juft uchun to‘liq manzarani beradi:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th></th><th>C* joiz</th><th>C* joiz emas</th></tr></thead>
+          <tbody>
+            <tr><td>C joiz</td><td>ikkalasi ham yechimga ega, qiymatlari teng</td><td>C quyidan chegaralanmagan</td></tr>
+            <tr><td>C joiz emas</td><td>C* yuqoridan chegaralanmagan</td><td>ikkalasi ham joiz emas (2-mashq)</td></tr>
+          </tbody>
+        </table></div>
+        <div class="env example" data-name="2.7-teoremaning ikkinchi qismi">
+          <p><b>(a) Sonlarda.</b> «$y_1 - y_2 - 1 \leqslant 0$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $-y_1$ ni minimallashtiring»: ikkilanma masala joiz emas, $(t + 1, t)$ vektorlarda esa $-y_1 \to -\infty$.</p>
+          <p><b>(b) Hayotdan.</b> Agar sotuvchi halol narxlarni belgilay olmasa, demak, xaridor «cheksiz tejashi» mumkin — model haqiqatga to‘g‘ri kelmaydigan narsani tasvirlaydi (masalan, biror cheklov unutilgan).</p>
+          <p><b>(c) Dasturlashda.</b> <code>linprog</code> funksiyasi <code>status = 3</code> ni («unbounded») qaytaradi; teoremaga ko‘ra bu doim ikkilanma masala joiz emasligini bildiradi — modeldagi xatoning foydali diagnostikasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.7-teoremaning isboti"><span class="sp">Isbot</span>. Ikkala masala ham joiz deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Birinchi qismning isboti. Reja: minimum va maksimumni izlash o‘rniga ${}^t\boldsymbol{c}\boldsymbol{y} \leqslant {}^t\boldsymbol{b}\boldsymbol{z}$ bo‘lgan joiz $\boldsymbol{y}$ va $\boldsymbol{z}$ ni topish; u holda kuchsiz ikkilanganlikka ko‘ra tenglik, optimallik mezoniga ko‘ra esa optimallik kelib chiqadi. Bunday juftning mavjudligi tengsizliklar sistemasining birgalikdaligiga, u esa 1-§ dagi teorema bo‘yicha boshqa sistemaning birgalikda emasligiga keltiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.7-teoremaning isboti">U holda quyidagi sistema birgalikda: $$\begin{array}{ll}(1) &amp; A\boldsymbol{y} + \boldsymbol{b} \leqslant 0,\ \boldsymbol{y} \geqslant 0,\\ (2) &amp; {}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant 0,\ \boldsymbol{z} \geqslant 0.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Bu ikkala masala joizligining boshqacha ifodalanishi: C ning ($\boldsymbol{y}$ ga) va C* ning ($\boldsymbol{z}$ ga) cheklovlaridan tuzilgan sistema birgalikda, chunki ikki qismning noma’lumlari turlicha va yechimlarni mustaqil olish mumkin.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda tengsizliklardagi nollar oddiy (qalin bo‘lmagan) harf bilan terilgan ($0$), garchi ma’nosiga ko‘ra bular <a href="#s10">№&nbsp;10</a>–11 dagi (1) va (2) dagi kabi $\mathbf{0}$ nol vektorlar bo‘lsa ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330" data-role="2.7-teoremaning isboti">Teoremaning birinchi qismi isbotlangan bo‘ladi, agar (1) va (2) sistemalarning mos ravishda quyidagi shartni qanoatlantiradigan $\boldsymbol{y}$ va $\boldsymbol{z}$ yechimlari mavjudligini isbotlasak: $$(3)\quad {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} \leqslant 0.$$</summary>
+      <div class="sent-body">
+        <p>Keltirish: oralig‘i nomusbat bo‘lgan joiz juftni topish yetarli. Nega yetarliligini keyingi uch jumla tushuntiradi. (3) raqami bu yerda yangi, isbot ichida (<a href="#s23">№&nbsp;23</a> dagi $x_k$ uchun (3) formula — boshqa).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="330–331" data-role="2.7-teoremaning isboti">Haqiqatan ham, bu holda, 2.5-tasdiqqa ko‘ra, $\boldsymbol{y}$ va $\boldsymbol{z}$ joiz vektorlar ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} \geqslant 0$ tengsizlikni qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Kuchsiz ikkilanganlik <em>istalgan</em> joiz juft uchun qarama-qarshi $\geqslant 0$ tengsizlikni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">Shuning uchun, agar $\boldsymbol{y}$ va $\boldsymbol{z}$ (3) ni ham qanoatlantirsa, u holda ${}^t\boldsymbol{c}\boldsymbol{y} = {}^t\boldsymbol{b}\boldsymbol{z}$.</summary>
+      <div class="sent-body">
+        <p>Bir vaqtda ham $\geqslant 0$, ham $\leqslant 0$ bo‘lgan son nolga teng: ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">Demak, optimallik mezoniga ko‘ra $\boldsymbol{y}$ va $\boldsymbol{z}$ vektorlar mos masalalarning (C va C*) optimal vektorlari bo‘ladi va ikkala masalaning qiymatlari bir xil bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>2.6-tasdiq (optimallik mezoni): formalar qiymatlari teng bo‘lgan joiz vektorlar optimal. Masalalarning qiymatlari — ${}^t\boldsymbol{c}\boldsymbol{y}$ va ${}^t\boldsymbol{b}\boldsymbol{z}$, ular teng. Shu bilan birga yechimlarning mavjudligi ham isbotlandi — u oldindan faraz qilinmagan edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">Shunday qilib, quyidagi sistemaning birgalikdaligini isbotlash yetarli: $$(4)\quad \begin{cases}A\boldsymbol{y} + \boldsymbol{b} \leqslant \mathbf{0}, &amp; \boldsymbol{y} \geqslant \mathbf{0},\\ -{}^tA\boldsymbol{z} - \boldsymbol{c} \leqslant \mathbf{0}, &amp; \boldsymbol{z} \geqslant \mathbf{0},\\ {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} \leqslant 0.\end{cases}$$</summary>
+      <div class="sent-body">
+        <p>Barcha shartlar noma’lumlari $\boldsymbol{y}$ ($n$ ta) va $\boldsymbol{z}$ ($m$ ta) bo‘lgan bitta sistemaga yig‘ilgan. (2) dagi ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$ tengsizlik $-1$ ga ko‘paytirilgan, toki barcha tengsizliklar «$\ldots \leqslant 0$» ko‘rinishida bo‘lsin — 1-§ dagi 1.12-teorema shu ko‘rinishda ifodalangan. Sistemada $m + n + 1$ ta tengsizlik va $n + m$ ta ishora sharti bor.</p>
+        <p>Ratsion uchun (4) sistemaning yechimi — $\boldsymbol{y} = (3, 1)$, $\boldsymbol{z} = (\tfrac32, \tfrac12)$: $A\boldsymbol{y} + \boldsymbol{b} = (0, 0)$, $-{}^tA\boldsymbol{z} - \boldsymbol{c} = (0, 0)$, ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">Bu sistemani matritsa shaklida yozamiz: $$(4)\quad \left[\begin{array}{cr}A &amp; 0\\ 0 &amp; -{}^tA\\ {}^t\boldsymbol{c} &amp; -{}^t\boldsymbol{b}\end{array}\right] \cdot \begin{bmatrix}\boldsymbol{y}\\ \boldsymbol{z}\end{bmatrix} + \left[\begin{array}{r}\boldsymbol{b}\\ -\boldsymbol{c}\\ 0\end{array}\right] \leqslant \mathbf{0},\quad \begin{bmatrix}\boldsymbol{y}\\ \boldsymbol{z}\end{bmatrix} \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>O‘lchami $(m + n + 1) \times (n + m)$ bo‘lgan blokli matritsa: $0$ bloklar — mos o‘lchamli nol matritsalar ($m \times m$ va $n \times n$), oxirgi ${}^t\boldsymbol{c}$, $-{}^t\boldsymbol{b}$ satr — uzunligi $n + m$ bo‘lgan satr. Bloklarni ko‘paytirish: birinchi blokli satr $A\boldsymbol{y} + 0\cdot\boldsymbol{z}$ ni, ikkinchisi $-{}^tA\boldsymbol{z}$ ni, uchinchisi ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}$ ni beradi. Endi (4) sistema — aynan 1.12-teoremadagi $M\boldsymbol{w} + \boldsymbol{d} \leqslant \mathbf{0}$, $\boldsymbol{w} \geqslant \mathbf{0}$ ko‘rinishida, bu yerda $\boldsymbol{w} = \begin{bmatrix}\boldsymbol{y}\\ \boldsymbol{z}\end{bmatrix}$.</p>
+        <p>Ratsion uchun ($m = n = 2$) $M$ — $5 \times 4$ matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">2.6-teoremaga ko‘ra (4) sistema birgalikda bo‘ladi shunda va faqat shunda, qachonki quyidagi sistema birgalikda bo‘lmasa: $$(5)\quad \left[\begin{array}{rrr}{}^tA &amp; 0 &amp; \boldsymbol{c}\\ 0 &amp; -A &amp; -\boldsymbol{b}\end{array}\right] \cdot \begin{bmatrix}\boldsymbol{u}\\ \boldsymbol{v}\\ \lambda\end{bmatrix} \geqslant \mathbf{0},\ {}^t\boldsymbol{b}\boldsymbol{u} - {}^t\boldsymbol{c}\boldsymbol{v} &gt; 0,\quad \begin{bmatrix}\boldsymbol{u}\\ \boldsymbol{v}\\ \lambda\end{bmatrix} \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>1-§ dagi 1.12-teorema (<a data-lesson="7.46"></a>): $M\boldsymbol{w} + \boldsymbol{d} \leqslant \mathbf{0}$, $\boldsymbol{w} \geqslant \mathbf{0}$ sistema birgalikda bo‘ladi shunda va faqat shunda, qachonki ${}^tM\boldsymbol{p} \geqslant \mathbf{0}$, ${}^t\boldsymbol{d}\boldsymbol{p} &gt; 0$, $\boldsymbol{p} \geqslant \mathbf{0}$ sistema birgalikda bo‘lmasa. Bu yerda $\boldsymbol{p} = \begin{bmatrix}\boldsymbol{u}\\ \boldsymbol{v}\\ \lambda\end{bmatrix}$ vektor $M$ ning blokli satrlari bo‘yicha bo‘lingan: birinchi $m$ ta koordinata $\boldsymbol{u}$ ni, keyingi $n$ tasi $\boldsymbol{v}$ vektorni tashkil qiladi, oxirgisi — $\lambda$ soni. Blokli matritsani transponirlaymiz (bloklar o‘rin almashadi va o‘zlari ham transponirlanadi):</p>
+        <div class="eq nonum plain">$${}^tM = \begin{bmatrix}{}^tA &amp; 0 &amp; \boldsymbol{c}\\ 0 &amp; -A &amp; -\boldsymbol{b}\end{bmatrix},\qquad {}^t\boldsymbol{d}\boldsymbol{p} = {}^t\boldsymbol{b}\boldsymbol{u} - {}^t\boldsymbol{c}\boldsymbol{v} + 0\cdot\lambda.$$</div>
+        <p>Aynan (5) hosil bo‘ldi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«2.6-teoremaga ko‘ra» deb bosilgan; 2-§ da 2.6 raqami optimallik mezoniniki (2.6-tasdiq), uning bu yerga aloqasi yo‘q. 1-§ dagi 1.12-teorema qo‘llanadi — kitob quyida unga to‘g‘ri havola qiladi (<a href="#s64">№&nbsp;64</a>). Iqtibosda bosilganicha qoldirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">Bu sistemani quyidagi ko‘rinishda yozish mumkin: $$(5)\quad \begin{array}{l}A\boldsymbol{v} + \boldsymbol{b}\lambda \leqslant \mathbf{0},\\ -{}^tA\boldsymbol{u} - \boldsymbol{c}\lambda \leqslant \mathbf{0},\ \boldsymbol{u} \geqslant \mathbf{0},\ \boldsymbol{v} \geqslant \mathbf{0},\ \lambda \geqslant 0,\\ {}^t\boldsymbol{c}\boldsymbol{v} - {}^t\boldsymbol{b}\boldsymbol{u} &lt; 0.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Blokli tengsizlikni yoyib yozamiz. Birinchi blokli satr: ${}^tA\boldsymbol{u} + \boldsymbol{c}\lambda \geqslant \mathbf{0}$, ya’ni $-{}^tA\boldsymbol{u} - \boldsymbol{c}\lambda \leqslant \mathbf{0}$. Ikkinchisi: $-A\boldsymbol{v} - \boldsymbol{b}\lambda \geqslant \mathbf{0}$, ya’ni $A\boldsymbol{v} + \boldsymbol{b}\lambda \leqslant \mathbf{0}$. ${}^t\boldsymbol{b}\boldsymbol{u} - {}^t\boldsymbol{c}\boldsymbol{v} &gt; 0$ sharti $-1$ ga ko‘paytirilgan. Satrlar tartibi o‘zgargan, (5) raqami saqlangan.</p>
+        <p>Tuzilishi ko‘rinib turibdi: $\boldsymbol{v}$ C masalaning vektoriga, $\boldsymbol{u}$ esa C* masalaning vektoriga «o‘xshaydi», $\lambda$ — umumiy masshtab. $\lambda &gt; 0$ bo‘lganda $\lambda$ ga bo‘lish ularni joiz vektorlarga aylantiradi; $\lambda = 0$ bo‘lganda «yo‘nalishlar» hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">(5) sistema birgalikda emasligini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Isbot ikkinchi yarmining maqsadi. Usul — teskarisini faraz qilish, ikki holni qarab chiqish bilan: $\lambda &gt; 0$ va $\lambda = 0$ (boshqa hol yo‘q, chunki $\lambda \geqslant 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">(5) tengsizliklarni qanoatlantiradigan $\boldsymbol{u}$ va $\boldsymbol{v}$ vektorlar hamda $\lambda$ haqiqiy son mavjud deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Teskari faraz: (5) sistemaning yechimi mavjud. U ikki holning har birida ziddiyatga olib kelishi ko‘rsatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">U holda $\lambda &gt; 0$ bo‘lganda quyidagilarga egamiz: $$(5')\quad \begin{array}{l}A(\boldsymbol{v}\lambda^{-1}) + \boldsymbol{b} \leqslant \mathbf{0},\ \boldsymbol{v}\lambda^{-1} \geqslant \mathbf{0},\\ -{}^tA(\boldsymbol{u}\lambda^{-1}) - \boldsymbol{c} \leqslant \mathbf{0},\ \boldsymbol{u}\lambda^{-1} \geqslant \mathbf{0},\\ {}^t\boldsymbol{c}(\boldsymbol{v}\lambda^{-1}) - {}^t\boldsymbol{b}(\boldsymbol{u}\lambda^{-1}) &lt; 0.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>(5) ning har bir tengsizligi musbat $\lambda^{-1}$ songa ko‘paytirilgan — bunda tengsizlik belgisi saqlanadi. Masalan, $A\boldsymbol{v} + \boldsymbol{b}\lambda \leqslant \mathbf{0}$ dan $A\boldsymbol{v}\lambda^{-1} + \boldsymbol{b} \leqslant \mathbf{0}$, ya’ni $A(\boldsymbol{v}\lambda^{-1}) + \boldsymbol{b} \leqslant \mathbf{0}$ kelib chiqadi (matritsani vektorga ko‘paytirish songa ko‘paytirish bilan o‘rin almashinuvchi).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Uchinchi satrda birinchi $\lambda^{-1}$ ko‘paytuvchining daraja ko‘rsatkichida bir raqami bosilmay qolgan («$\lambda^{-}\,$» ko‘rinadi); iqtibosda $\lambda^{-1}$ tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">Dastlabki to‘rtta tengsizlik $\boldsymbol{v}\lambda^{-1}$ va $\boldsymbol{u}\lambda^{-1}$ vektorlar mos ravishda (1) va (2) shartlarni qanoatlantirishini, ya’ni mos masalalarning joiz vektorlari ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>(5′) ning birinchi satri — $\boldsymbol{y} = \boldsymbol{v}\lambda^{-1}$ uchun (1) ning o‘zi; ikkinchisi — $\boldsymbol{z} = \boldsymbol{u}\lambda^{-1}$ uchun ($-1$ ga ko‘paytirilgan) (2). Demak, $\boldsymbol{v}\lambda^{-1}$ C uchun, $\boldsymbol{u}\lambda^{-1}$ esa C* uchun joiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="331" data-role="2.7-teoremaning isboti">Demak; 2.5-tasdiqqa ko‘ra $${}^t\boldsymbol{c}(\boldsymbol{v}\lambda^{-1}) - {}^t\boldsymbol{b}(\boldsymbol{u}\lambda^{-1}) \geqslant 0,$$ bu esa (5′) ning oxirgi tengsizligiga zid.</summary>
+      <div class="sent-body">
+        <p>Kuchsiz ikkilanganlik $(\boldsymbol{v}\lambda^{-1}, \boldsymbol{u}\lambda^{-1})$ joiz juft uchun oraliqning manfiy bo‘lishini taqiqlaydi, (5′) ning uchinchi satri esa aynan shuni tasdiqlaydi. Ziddiyat: $\lambda &gt; 0$ holi bo‘lishi mumkin emas.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha «Sledovatelno» («Demak») so‘zidan keyin nuqtali vergul bosilgan; vergul bo‘lishi kerak. Iqtibosda bosilganicha qoldirilgan.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «predlojeniyu» («tasdiqqa») so‘zida «e» harfiga bo‘yoq tomchisi tushgan; harf o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">Agar $\lambda = 0$ bo‘lsa, (5) sistema birgalikda emas.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi hol. $\lambda = 0$ bo‘lganda (5) sistema bir jinsli bo‘lib qoladi ($\boldsymbol{b}\lambda$, $\boldsymbol{c}\lambda$ siz); bu yerda kuchsiz ikkilanganlik yordam bermaydi va kitob yana 1-§ dagi alternativani qo‘llaydi — bu safar masalalarning joizligiga.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">Haqiqatan ham, shartga ko‘ra (1), (2) sistema, ya’ni quyidagi sistema birgalikda: $$(6)\quad \left[\begin{array}{cr}A &amp; 0\\ 0 &amp; -{}^tA\end{array}\right]\begin{bmatrix}\boldsymbol{y}\\ \boldsymbol{z}\end{bmatrix} + \left[\begin{array}{r}\boldsymbol{b}\\ -\boldsymbol{c}\end{array}\right] \leqslant \mathbf{0},\quad \begin{bmatrix}\boldsymbol{y}\\ \boldsymbol{z}\end{bmatrix} \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>«Shartga ko‘ra» — ikkala masala joiz. (6) sistema — bu (4) ning oxirgi satrsiz (oraliq shartisiz) o‘zi, xuddi shu blokli yozuvda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">2.6-teoremaga ko‘ra (6) sistemaning birgalikdaligidan quyidagi sistemaning birgalikda emasligi kelib chiqadi: $$\left[\begin{array}{rr}{}^tA &amp; 0\\ 0 &amp; -A\end{array}\right]\begin{bmatrix}\boldsymbol{u}\\ \boldsymbol{v}\end{bmatrix} \geqslant \mathbf{0},\ {}^t\boldsymbol{b}\boldsymbol{u} - {}^t\boldsymbol{c}\boldsymbol{v} &gt; 0,\ \begin{bmatrix}\boldsymbol{u}\\ \boldsymbol{v}\end{bmatrix} \geqslant \mathbf{0},$$ ya’ni quyidagi sistema birgalikda emas: $$\begin{array}{l}A\boldsymbol{v} \leqslant \mathbf{0},\\ -{}^tA\boldsymbol{u} \leqslant \mathbf{0},\ \boldsymbol{u} \geqslant 0,\ \boldsymbol{v} \geqslant 0,\\ {}^t\boldsymbol{c}\boldsymbol{v} - {}^t\boldsymbol{b}\boldsymbol{u} &lt; 0.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Yana 1.12-teorema, endi (6) sistema uchun: $\begin{bmatrix}A &amp; 0\\ 0 &amp; -{}^tA\end{bmatrix}$ matritsa transponirlanib $\begin{bmatrix}{}^tA &amp; 0\\ 0 &amp; -A\end{bmatrix}$ ga aylanadi, ${}^t\boldsymbol{d}\boldsymbol{p} = {}^t\boldsymbol{b}\boldsymbol{u} - {}^t\boldsymbol{c}\boldsymbol{v}$ bo‘ladi. Yoyib yozilgan sistema — aynan $\lambda = 0$ bo‘lgandagi (5). Demak, (5) ning $\lambda = 0$ bo‘lgan yechimlari yo‘q.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p><a href="#s50">№&nbsp;50</a> dagi kabi, «1.12-teoremaga ko‘ra» o‘rniga «2.6-teoremaga ko‘ra» deb bosilgan. Iqtibosda bosilganicha qoldirilgan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Oxirgi sistemada dastlabki ikki nol qalin, $\boldsymbol{u} \geqslant 0$, $\boldsymbol{v} \geqslant 0$ va ${}^t\boldsymbol{c}\boldsymbol{v} - {}^t\boldsymbol{b}\boldsymbol{u} &lt; 0$ dagilar esa — oddiy; iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">Shunday qilib, (5) sistema birgalikda emas va shuning uchun (4) sistema birgalikda.</summary>
+      <div class="sent-body">
+        <p>Ikkala hol ($\lambda &gt; 0$ va $\lambda = 0$) ham ziddiyatga olib keldi, demak, (5) birgalikda emas; 1.12-teoremaga ko‘ra (4) birgalikda. Uning $(\boldsymbol{y}, \boldsymbol{z})$ yechimi — ${}^t\boldsymbol{c}\boldsymbol{y} \leqslant {}^t\boldsymbol{b}\boldsymbol{z}$ bo‘lgan joiz vektorlar jufti; <a href="#s45">№&nbsp;45</a>–47 ga ko‘ra ular optimal va qiymatlar teng. Teoremaning birinchi qismi isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">Endi o‘zaro ikkilanma ikki standart masaladan faqat bittasi joiz, masalan, C masala joiz, C* masala esa joiz emas deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism isbotining boshlanishi. Agar ikkalasi ham joiz bo‘lmasa, isbotlaydigan narsa yo‘q: joiz bo‘lmagan masala ta’rifga ko‘ra yechimga ega emas. Ikki hol qoladi; kitob bittasini qaraydi («masalan»). Ikkinchisi (C* joiz, C joiz emas) xuddi shunday — yoki keltirish bilan hosil bo‘ladi: C* matritsasi $-{}^tA$ bo‘lgan standart minimum masalasi qilib yoziladi va unga ikkilanma masala — C.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">Bu holda C masala yechimga ega emasligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>C* masala yechimga ega emas, chunki u joiz emas; faqat C haqida isbotlash kerak. Reja: shunday $\boldsymbol{x}'$ «yo‘nalish» topishki, joiz nuqtadan shu bo‘ylab harakatlansak, joiz sohada qolamiz, ${}^t\boldsymbol{c}\boldsymbol{y}$ forma esa cheksiz kamayadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">Birinchi masalaning joizligi (1) sistemaning $\boldsymbol{y}'$ yechimi mavjudligini bildiradi, ya’ni $$(1')\quad A\boldsymbol{y}' + \boldsymbol{b} \leqslant \mathbf{0},\ \boldsymbol{y}' \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>Joizlik ta’rifi (<a href="#s19">№&nbsp;19</a>); $\boldsymbol{y}'$ — boshlang‘ich nuqta. (1′) raqami bu yerda yangi (2.1-tasdiqdagi (1′) bilan adashtirmang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">C* masalaning joiz emasligidan, ya’ni $$(2)\quad -{}^tA\boldsymbol{z} - \boldsymbol{c} \leqslant \mathbf{0},\ \boldsymbol{z} \geqslant \mathbf{0},$$ sistemaning birgalikda emasligidan 1.12-teoremaga ko‘ra quyidagi sistemaning birgalikdaligi kelib chiqadi: $$(2^*)\quad A\boldsymbol{x} \leqslant \mathbf{0},\ {}^t\boldsymbol{c}\boldsymbol{x} &lt; 0,\ \boldsymbol{x} \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>$M = -{}^tA$ matritsa va $\boldsymbol{d} = -\boldsymbol{c}$ ozod had uchun 1.12-teorema: $M\boldsymbol{z} + \boldsymbol{d} \leqslant \mathbf{0}$, $\boldsymbol{z} \geqslant \mathbf{0}$ sistema birgalikda bo‘lmaydi shunda va faqat shunda, qachonki ${}^tM\boldsymbol{x} \geqslant \mathbf{0}$, ${}^t\boldsymbol{d}\boldsymbol{x} &gt; 0$, $\boldsymbol{x} \geqslant \mathbf{0}$, ya’ni $-A\boldsymbol{x} \geqslant \mathbf{0}$, $-{}^t\boldsymbol{c}\boldsymbol{x} &gt; 0$, $\boldsymbol{x} \geqslant \mathbf{0}$ birgalikda bo‘lsa — bu (2*) ning o‘zi. Bu yerda 1.12-teoremaga havola to‘g‘ri bosilgan.</p>
+        <p>Misol: «$y_1 - y_2 - 1 \leqslant 0$ bo‘lganda $-y_1$ ni minimallashtiring» masalasi ($A = [1\ \ {-1}]$, $\boldsymbol{c} = (-1, 0)$) uchun $\boldsymbol{x} = (1, 1)$ vektor (2*) ni yechadi: $A\boldsymbol{x} = 0 \leqslant 0$, ${}^t\boldsymbol{c}\boldsymbol{x} = -1 &lt; 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">Demak, shunday $\boldsymbol{x}'$ vektor mavjudki, $$(2')\quad A\boldsymbol{x}' \leqslant \mathbf{0},\ {}^t\boldsymbol{c}\boldsymbol{x}' &lt; 0,\ \boldsymbol{x}' \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>(2*) ning bitta yechimini tayinlab, uni $\boldsymbol{x}'$ deb ataymiz. Ma’nosi: $\boldsymbol{x}'$ — shunday yo‘nalishki, u bo‘ylab cheklovlar buzilmaydi ($A\boldsymbol{x}' \leqslant \mathbf{0}$, $\boldsymbol{x}' \geqslant \mathbf{0}$), forma esa kamayadi (${}^t\boldsymbol{c}\boldsymbol{x}' &lt; 0$). Bu yerdagi $\boldsymbol{x}$ harfi — (3) dagi $(x_1, \ldots, x_n)$ vektor emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="332" data-role="2.7-teoremaning isboti">(1′) va (2′) ga asoslanib, istalgan natural $\boldsymbol{n}$ uchun quyidagi tengsizliklar bajariladi degan xulosaga kelamiz: $$(7)\quad A(\boldsymbol{y}' + n\boldsymbol{x}') + \boldsymbol{b} \leqslant \mathbf{0},\ \boldsymbol{y}' + n\boldsymbol{x}' \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>$A(\boldsymbol{y}' + n\boldsymbol{x}') + \boldsymbol{b} = (A\boldsymbol{y}' + \boldsymbol{b}) + n\,A\boldsymbol{x}'$ — nomusbat vektor bilan nomusbat vektorning nomanfiy karralisi yig‘indisi; $\boldsymbol{y}' + n\boldsymbol{x}'$ — nomanfiylar yig‘indisi. $n$ ning natural bo‘lishi muhim emas: istalgan $t \geqslant 0$ yaraydi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«Natural $n$» iborasidagi $n$ harfi vektor kabi qalin bosilgan ($\boldsymbol{n}$); bu son, (7) formulada va keyin u oddiy harf bilan terilgan. Iqtibosda bosilganicha qoldirilgan. Yana shuni aytamizki, $n$ harfi allaqachon band (noma’lumlar soni) — bu yerda u boshqa narsani bildiradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333" data-role="2.7-teoremaning isboti">Demak, istalgan natural $n$ uchun $\boldsymbol{y}' + n\boldsymbol{x}'$ vektor birinchi masalaning joiz vektoridir.</summary>
+      <div class="sent-body">
+        <p>(7) — aynan $\boldsymbol{y}' + n\boldsymbol{x}'$ vektor uchun (1). Joiz soha butun $\{\boldsymbol{y}' + t\boldsymbol{x}' \mid t \geqslant 0\}$ nurni o‘z ichiga oladi — u chegaralanmagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333" data-role="2.7-teoremaning isboti">Biroq ${}^t\boldsymbol{c}\boldsymbol{y}$ chiziqli forma minimumga ega emas.</summary>
+      <div class="sent-body">
+        <p>Sohaning chegaralanmaganligi o‘z-o‘zidan minimumni istisno qilmaydi (ratsionda soha chegaralanmagan, minimum esa bor). ${}^t\boldsymbol{c}\boldsymbol{x}' &lt; 0$ ishorasi hal qiladi: nur bo‘ylab forma kamayadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333" data-role="2.7-teoremaning isboti">Haqiqatan ham, $${}^t\boldsymbol{c}(\boldsymbol{y}' + n\boldsymbol{x}') = {}^t\boldsymbol{c}\boldsymbol{y}' + n({}^t\boldsymbol{c}\boldsymbol{x}')$$ va o‘ngdagi yig‘indida birinchi qo‘shiluvchi biror haqiqiy son, ikkinchi qo‘shiluvchini esa, ${}^t\boldsymbol{c}\boldsymbol{x}' &lt; 0$ bo‘lgani uchun, yetarlicha katta $n$ da istalgan berilgan sondan kichik qilish mumkin.</summary>
+      <div class="sent-body">
+        <p>Formaning chiziqliligi: ${}^t\boldsymbol{c}(\boldsymbol{y}' + n\boldsymbol{x}') = {}^t\boldsymbol{c}\boldsymbol{y}' + n\,{}^t\boldsymbol{c}\boldsymbol{x}'$. Agar $q = {}^t\boldsymbol{c}\boldsymbol{x}' &lt; 0$ bo‘lsa, istalgan $N$ soni uchun $n &gt; N/q$ bo‘lishi bilanoq $nq &lt; N$ (Arximed aksiomasi). Misolda: $\boldsymbol{y}' = (1, 0)$, $\boldsymbol{x}' = (1, 1)$, $-y_1$ ning $(1 + n, n)$ vektordagi qiymati $-1 - n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333" data-role="2.7-teoremaning isboti">Demak, ${}^t\boldsymbol{c}\boldsymbol{y}$ chiziqli forma minimumga ega emas, ya’ni birinchi masala yechimga ega emas. $\square$</summary>
+      <div class="sent-body">
+        <p>Agar $\boldsymbol{y}_0$ optimal bo‘lganida, barcha $n$ da ${}^t\boldsymbol{c}\boldsymbol{y}_0 \leqslant {}^t\boldsymbol{c}(\boldsymbol{y}' + n\boldsymbol{x}')$ bo‘lar edi, o‘ng qism esa katta $n$ da ${}^t\boldsymbol{c}\boldsymbol{y}_0$ dan kichik. Teoremaning ikkinchi qismi («C joiz, C* joiz emas» holi uchun; simmetrik hol — <a href="#s61">№&nbsp;61</a>) isbotlandi.</p>
+      </div>
+    </details>
+
+    <div data-widget="lp-dual" data-config='{"fig": 2}'>
+      <p class="figcaption">O‘zaro ikkilanma standart masalalar jufti. Chapda (tor ekranda — yuqorida) — ratsion haqidagi C masala: $y_1 + y_2 \geqslant 4$, $y_1 + 3y_2 \geqslant 6$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $\gamma_1y_1 + \gamma_2y_2$ ni minimallashtirish; o‘ngda (pastda) — ikkilanma C*: $z_1 + z_2 \leqslant \gamma_1$, $z_1 + 3z_2 \leqslant \gamma_2$, $\boldsymbol{z} \geqslant \mathbf{0}$ bo‘lganda $4z_1 + 6z_2$ ni maksimallashtirish. «$\gamma_1$ narx» va «$\gamma_2$ narx» slayderlari $\boldsymbol{c}$ vektorni o‘zgartiradi: chapda ko‘k sath chizig‘ining qiyaligi, o‘ngda esa joiz sohaning o‘zi o‘zgaradi. To‘q sariq nuqtalar — $\boldsymbol{y}$ va $\boldsymbol{z}$ optimal vektorlar. Tablo ikkala qiymatni (ular doim teng — 2.7-teorema), $x_k = \alpha_{1k}z_1 + \alpha_{2k}z_2 + \gamma_k$ zaxiralarni va $x_ky_k$ ko‘paytmalarni ko‘rsatadi — ular nolga teng: 2.2-natijaga ko‘ra ularning yig‘indisi ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}$ oraliqdan katta emas, u esa nol (bu standart juft uchun muvozanat teoremasi). Dastlabki narxlarda $\boldsymbol{y} = (3, 1)$, $\boldsymbol{z} = (\tfrac32, \tfrac12)$, qiymat $9$.</p>
+    </div>
+  </div>
+</section>
+
+<section id="duality-can">
+  <h2>Kanonik masalalar uchun ikkilanganlik teoremasi</h2>
+  <div class="reader">
+    <p class="reader-h">Kanonik masalalar uchun ikkilanganlik teoremasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">K va K* kanonik masalalarni qaraymiz:</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning maqsadi — 2.7-teoremani yangi isbotsiz kanonik juftga ko‘chirish: K ni C<sub>1</sub> standart masalaga keltirish, unga ikkilanma C<sub>1</sub>* ni qurish va C<sub>1</sub>* ning K* ga teng kuchliligiga ishonch hosil qilish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">K. $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$ <em>sistemaning</em> ${}^t\boldsymbol{c}\boldsymbol{y}$ <em>chiziqli formani minimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>K masalani eslatish (<a href="#s17">№&nbsp;17</a>), bu yerda bitta satrda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">K*. ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$ <em>tengsizlikning</em> ${}^t\boldsymbol{b}\boldsymbol{z}$ <em>chiziqli formani maksimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>K* masalani eslatish (<a href="#s18">№&nbsp;18</a>): $\boldsymbol{z}$ ning ishorasi cheklanmagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">K masala quyidagi standart masalaga teng kuchli:</summary>
+      <div class="sent-body">
+        <p>«Teng kuchli» — masalalarning joiz vektorlari ham, maqsad formasi ham bir xil, demak, yechimlari va qiymatlari ham bir xil. Usul: $p = 0$ tenglama $p \leqslant 0$ va $-p \leqslant 0$ tengsizliklar juftiga teng kuchli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">$\text{C}_1$. $$\left[\begin{array}{r}-A\\ A\end{array}\right]\boldsymbol{y} + \left[\begin{array}{r}-\boldsymbol{b}\\ \boldsymbol{b}\end{array}\right] \leqslant \mathbf{0},\ \boldsymbol{y} \geqslant \mathbf{0},$$ <em>sistemaning</em> ${}^t\boldsymbol{c}\boldsymbol{y}$ <em>chiziqli formani minimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>O‘lchami $2m \times n$ bo‘lgan $\begin{bmatrix}-A\\ A\end{bmatrix}$ blokli matritsa: yuqoridagi $m$ ta tengsizlik — $-A\boldsymbol{y} - \boldsymbol{b} \leqslant \mathbf{0}$, ya’ni $A\boldsymbol{y} + \boldsymbol{b} \geqslant \mathbf{0}$; pastdagilari — $A\boldsymbol{y} + \boldsymbol{b} \leqslant \mathbf{0}$. Birgalikda — $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$. Bu matritsasi $A_1 = \begin{bmatrix}-A\\ A\end{bmatrix}$, ustuni $\boldsymbol{b}_1 = \begin{bmatrix}-\boldsymbol{b}\\ \boldsymbol{b}\end{bmatrix}$ va o‘sha $\boldsymbol{c}$ li standart C masala.</p>
+        <p>Misol: K — «$y_1 + y_2 - 3 = 0$» «$-y_1 - y_2 + 3 \leqslant 0$, $y_1 + y_2 - 3 \leqslant 0$» ga aylanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">$\text{C}_1$ ga ikkilanma masala quyidagicha:</summary>
+      <div class="sent-body">
+        <p>C* ni qurish qoidasini (<a href="#s11">№&nbsp;11</a>) $A_1$, $\boldsymbol{b}_1$, $\boldsymbol{c}$ ga qo‘llaymiz: noma’lumlar endi $2m$ ta ($A_1$ satrlari soniga ko‘ra), matritsa ${}^tA_1 = [-{}^tA \mid {}^tA]$, maqsad formasi ${}^t\boldsymbol{b}_1\boldsymbol{z}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">$\text{C}_1^*$. $$[-{}^tA \mid {}^tA]\begin{bmatrix}\boldsymbol{z}'\\ \boldsymbol{z}''\end{bmatrix} + \boldsymbol{c} \geqslant \mathbf{0},\quad \begin{bmatrix}\boldsymbol{z}'\\ \boldsymbol{z}''\end{bmatrix} \geqslant \mathbf{0},$$ <em>sistemaning</em> (<em>bu yerda</em> $\boldsymbol{z}' = \begin{bmatrix}z_1\\ \vdots\\ z_m\end{bmatrix}$, $\boldsymbol{z}'' = \begin{bmatrix}z_{m+1}\\ \vdots\\ z_{2m}\end{bmatrix}$) $[-{}^t\boldsymbol{b} \mid {}^t\boldsymbol{b}]\begin{bmatrix}\boldsymbol{z}'\\ \boldsymbol{z}''\end{bmatrix}$ <em>chiziqli formani maksimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>$\begin{bmatrix}-A\\ A\end{bmatrix}$ blokli ustunni transponirlash $[-{}^tA \mid {}^tA]$ blokli satrni (chiziq bloklarni ajratadi), $\begin{bmatrix}-\boldsymbol{b}\\ \boldsymbol{b}\end{bmatrix}$ ni transponirlash esa $[-{}^t\boldsymbol{b} \mid {}^t\boldsymbol{b}]$ satrni beradi. Uzunligi $2m$ bo‘lgan noma’lumlar vektori ikki yarimga bo‘lingan: $\boldsymbol{z}'$ C<sub>1</sub> ning yuqoridagi $m$ ta tengsizligiga, $\boldsymbol{z}''$ esa pastdagilariga mos keladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>C harfining $1$ va $*$ indekslarini kitob bir-birining ustiga qo‘yadi; iqtibosda — $\text{C}_1^*$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">$\text{C}_1^*$ masala K* masalaga teng kuchli ekaniga ishonch hosil qilish qiyin emas.</summary>
+      <div class="sent-body">
+        <p>Hozir tekshiriladigan tasdiq. Nozik joyi: C<sub>1</sub>* da ishora shartli $2m$ ta noma’lum, K* da esa bunday shartlarsiz $m$ ta noma’lum bor; «teng kuchli» bu yerda shuni bildiradi: formalarning joiz vektorlardagi qiymatlari to‘plamlari bir xil va yechimlar $\boldsymbol{z} = \boldsymbol{z}'' - \boldsymbol{z}'$ almashtirish bilan bir-biriga o‘tadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">Haqiqatan ham, $$[-{}^tA \mid {}^tA]\begin{bmatrix}\boldsymbol{z}'\\ \boldsymbol{z}''\end{bmatrix} = {}^tA(\boldsymbol{z}'' - \boldsymbol{z}'),\quad [-{}^t\boldsymbol{b} \mid {}^t\boldsymbol{b}]\begin{bmatrix}\boldsymbol{z}'\\ \boldsymbol{z}''\end{bmatrix} = {}^t\boldsymbol{b}(\boldsymbol{z}'' - \boldsymbol{z}').$$</summary>
+      <div class="sent-body">
+        <p>Blokli satrni blokli ustunga ko‘paytirish: $-{}^tA\boldsymbol{z}' + {}^tA\boldsymbol{z}'' = {}^tA(\boldsymbol{z}'' - \boldsymbol{z}')$ — matritsalarni ko‘paytirishning distributivligi. ${}^t\boldsymbol{b}$ uchun ham shunday. Demak, C<sub>1</sub>* ning cheklovlari ham, formasi ham faqat $\boldsymbol{z}'' - \boldsymbol{z}'$ ayirmaga bog‘liq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">Istalgan $m$ o‘lchamli vektorni ikkita nomanfiy $m$ o‘lchamli vektorning ayirmasi ko‘rinishida ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>Masalan, koordinatalar bo‘yicha: $z_i = z_i^+ - z_i^-$, bu yerda $z_i^+ = \max(z_i, 0)$, $z_i^- = \max(-z_i, 0)$. Vektor uchun misol: $(3, -2) = (3, 0) - (0, 2)$. Ifodalash yagona emas: $(3, -2) = (4, 1) - (1, 3)$. Dasturlashda bu «musbat va manfiy qismlar»ning standart usuli (<code>np.maximum(z, 0)</code>, <code>np.maximum(-z, 0)</code>); xatosi modul bilan o‘lchanadigan regressiya LP da shunday yoziladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="333">Shunga ko‘ra, agar $\boldsymbol{z} = \boldsymbol{z}'' - \boldsymbol{z}'$ deb olsak, $\boldsymbol{z}''$ va $\boldsymbol{z}'$ vektorlar $\mathbf{R}^m$ dagi barcha nomanfiy vektorlarni qiymat sifatida qabul qilganda $\boldsymbol{z}$ vektor $\mathbf{R}^m$ dagi barcha $m$ o‘lchamli vektorlarni qiymat sifatida qabul qiladi.</summary>
+      <div class="sent-body">
+        <p>Nomanfiy juftlarni $\mathbf{R}^m$ ga o‘tkazadigan $(\boldsymbol{z}', \boldsymbol{z}'') \mapsto \boldsymbol{z}'' - \boldsymbol{z}'$ akslantirish syuryektiv (oldingi jumlaga ko‘ra). Shuning uchun C<sub>1</sub>* masalaning joiz $(\boldsymbol{z}', \boldsymbol{z}'')$ vektori K* masalaning formasi qiymati xuddi shunday bo‘lgan joiz $\boldsymbol{z}$ vektorini beradi va aksincha: K* uchun joiz istalgan $\boldsymbol{z}$ biror joiz juftdan hosil bo‘ladi. Ishora sharti yo‘qoladi — K* da $\boldsymbol{z} \geqslant \mathbf{0}$ shartning yo‘qligi sababi shu.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334">Demak, $\text{C}_1^*$ masala quyidagi (K* masala bilan bir xil bo‘lgan) masalaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{z} = \boldsymbol{z}'' - \boldsymbol{z}'$ almashtirishdan keyin C<sub>1</sub>* masala $\boldsymbol{z}$ orqali qayta yoziladi — va K* hosil bo‘ladi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «zadachey» («masala bilan») so‘zida «z» harfining yuqori qismi bosilmay qolgan; harf o‘qiladi. Iqtibosda — to‘g‘ri so‘z.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334">${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$ <em>tengsizlikning</em> ${}^t\boldsymbol{b}\boldsymbol{z}$ <em>chiziqli formani maksimallashtiradigan yechimi topilsin</em>.</summary>
+      <div class="sent-body">
+        <p>Bu so‘zma-so‘z K* masalaning o‘zi (<a href="#s73">№&nbsp;73</a>). Misolda: K — «$y_1 + y_2 - 3 = 0$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $y_1 + 2y_2$ ni minimallashtiring»; C<sub>1</sub>* — $-z_1 + z_2 + 1 \geqslant 0$, $-z_1 + z_2 + 2 \geqslant 0$, $z_1, z_2 \geqslant 0$ bo‘lganda $3z_1 - 3z_2$ ni maksimallashtirish; $z = z_2 - z_1$ desak, bu «$z + 1 \geqslant 0$, $z + 2 \geqslant 0$ bo‘lganda $-3z$ ni maksimallashtiring» — K*. Optimum $z = -1$ (masalan, $z_1 = 1$, $z_2 = 0$), qiymat $3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334">$\text{C}_1$ va $\text{C}_1^*$ standart masalalar o‘zaro ikkilanma va ular uchun ikkilanganlik teoremasi to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>C<sub>1</sub>* standart juft qoidasi bo‘yicha C<sub>1</sub> ga ikkilanma qilib qurilgan, shuning uchun ularga 2.7-teorema qo‘llanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334">K va K* masalalar mos ravishda $\text{C}_1$ va $\text{C}_1^*$ masalalarga teng kuchli.</summary>
+      <div class="sent-body">
+        <p><a href="#s74">№&nbsp;74</a>–83 ning yakuni: K va C<sub>1</sub> da joizlik, yechimlarning mavjudligi va qiymatlar bir xil; K* va C<sub>1</sub>* da ham shunday.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334">Shuning uchun ikkilanganlik teoremasi K va K* masalalar uchun ham o‘rinli, ya’ni quyidagi teorema to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Ko‘chirish: 2.7-teoremadagi uchala xossa (joizlik, yechimlarning mavjudligi, qiymatlar) masalalarning teng kuchliligiga nisbatan invariant. Bu — 2.8-teoremaning ifodasidan oldin berilgan isboti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="2.8-teorema">2.8-TEOREMA. <em>Agar o‘zaro ikkilanma kanonik masalalarning</em> (K <em>va</em> K*) <em>ikkalasi ham joiz bo‘lsa, u holda ikkala masala ham yechimga ega va bu masalalarning qiymatlari bir xil.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 2.7-teoremaning K, K* juft uchun so‘zma-so‘z o‘xshashi: «joiz» — $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$ sistema birgalikda va ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$ tengsizlik yechiladigan; u holda $\min {}^t\boldsymbol{c}\boldsymbol{y} = \max {}^t\boldsymbol{b}\boldsymbol{z}$ va ikkala ekstremumga erishiladi.</p>
+        <div class="env example" data-name="2.8-teorema">
+          <p><b>(a) Sonlarda.</b> K: $y_1 + y_2 - 3 = 0$, $y_1 + 2y_2$ ni minimallashtirish — $(3, 0)$ da qiymat $3$; K*: $z + 1 \geqslant 0$, $z + 2 \geqslant 0$, $-3z$ ni maksimallashtirish — $z = -1$ da qiymat $3$. <code>linprog</code> bilan tekshirilgan.</p>
+          <p><b>(b) Hayotdan.</b> Transport masalasi: har bir ombor roppa-rosa o‘z zaxirasini jo‘natadigan tashishning minimal narxi punktlar «potensiallari farqi»ning maksimal yig‘indisiga teng — ikkilanma potensiallar (punktlardagi narxlar) istalgan ishorali bo‘lishi mumkin.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Gistogrammalar orasidagi optimal transport — kanonik masala (reja satrlari va ustunlari yig‘indilariga tenglik cheklovlari); unga ikkilanma — ishora cheklovlarisiz $f$, $g$ potensiallar haqidagi masala; Sinkxorn algoritmi shu potensiallar bilan ishlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«$y_1 - y_2 = 0$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $-y_1$ ni minimallashtiring»: joiz (barcha $(t, t)$ lar), lekin $-t \to -\infty$; ikkilanma masala: $z - 1 \geqslant 0$, $-z \geqslant 0$ — joiz emas. Ikkala masala joiz bo‘lmasa, qiymatlar tengligi bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="2.8-teorema"><em>Agar masalalardan kamida bittasi joiz bo‘lmasa, u holda masalalarning birortasi ham yechimga ega emas.</em></summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism ham C<sub>1</sub>, C<sub>1</sub>* dan ko‘chiriladi: K* ning joiz emasligi C<sub>1</sub>* ning joiz emasligiga teng kuchli va u holda C<sub>1</sub> (demak, K ham) yechimga ega emas. Misol — yuqoridagi kontrmisol va 2-mashqning ikkinchi qismi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="equilibrium">
+  <h2>Muvozanat teoremasi</h2>
+  <div class="reader">
+    <p class="reader-h">Muvozanat teoremasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334">(II) sistema tengsizliklarining chap qismlarini $x_1, \ldots, x_n$ bilan belgilashga kelishganimizni eslatamiz, $$x_k = \alpha_{1k}z_1 + \ldots + \alpha_{mn}z_m \qquad (k = 1, \ldots, n).$$</summary>
+      <div class="sent-body">
+        <p><a href="#s23">№&nbsp;23</a> dagi (3) formulani eslatish: $x_k$ — ${}^tA\boldsymbol{z} + \boldsymbol{c}$ vektorning $k$-koordinatasi. $\boldsymbol{z}$ ning K* uchun joizligi — bu barcha $k$ da $x_k \geqslant 0$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Formulada (3) dan ikkita farq bor: ikkinchi koeffitsiyentda $mk$ o‘rniga $mn$ indeks bosilgan va $+\gamma_k$ qo‘shiluvchi tushib qolgan. $x_k = \alpha_{1k}z_1 + \ldots + \alpha_{mk}z_m + \gamma_k$ bo‘lishi kerak. Iqtibosda bosilganicha qoldirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="2.9-teorema">2.9-TEOREMA. $\boldsymbol{y} = \begin{bmatrix}y_1\\ \vdots\\ y_n\end{bmatrix}$ <em>— kanonik minimum masalasining joiz vektori va</em> $\boldsymbol{z} = \begin{bmatrix}z_1\\ \vdots\\ z_m\end{bmatrix}$ <em>— ikkilanma masalaning joiz vektori</em> <em>bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: $\boldsymbol{y}$ K uchun joiz ($A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$), $\boldsymbol{z}$ K* uchun joiz (barcha $x_k \geqslant 0$). Teoremaning asosiy sharti va xulosasi — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="2.9-teorema"><em>Agar</em> $$(*)\quad x_1y_1 = 0, \ldots, x_ny_n = 0,$$ <em>bo‘lsa, u holda</em> $\boldsymbol{y}$ <em>va</em> $\boldsymbol{z}$ <em>mos masalalarning optimal vektorlaridir</em> (K <em>va</em> K*).</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> (∗) shart — <strong>to‘ldiruvchi noqat’iylik</strong> (complementary slackness): har bir $k$ uchun ikki ko‘paytuvchidan kamida bittasi nolga teng — yoki $y_k = 0$ (noma’lum «ishlatilmaydi»), yoki $x_k = 0$ (ikkilanma masalaning $k$-cheklovi tenglik bo‘lib, «qat’iy» bajariladi). «Muvozanat»: iqtisodiy talqinda mahsulot faqat narxi tarkibining bahosiga aynan teng bo‘lgandagina ($x_k = 0$) sotib olinadi ($y_k &gt; 0$).</p>
+        <div class="env example" data-name="muvozanat teoremasi">
+          <p><b>(a) Sonlarda.</b> K: $y_1 + y_2 - 3 = 0$, forma $y_1 + 2y_2$; $\boldsymbol{y} = (3, 0)$, $z = -1$: $x = (z + 1, z + 2) = (0, 1)$, $x_1y_1 = 0 \cdot 3 = 0$, $x_2y_2 = 1 \cdot 0 = 0$ — ikkalasi ham optimal, qiymatlar $3$ va $3$. $\boldsymbol{y} = (1, 2)$ bo‘lganda esa: $x_2y_2 = 2 \ne 0$ — va haqiqatan ham $(1, 2)$ optimal emas (qiymati $5$).</p>
+          <p><b>(b) Hayotdan.</b> Muvozanatdagi bozorda foydasiz mahsulotni (narxi qiymatidan yuqori) hech kim sotib olmaydi, sotib olinadigan mahsulotlar esa aynan o‘z qiymatida sotiladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Tayanch vektorlar usulida to‘ldiruvchi noqat’iylik shuni aytadi: $\alpha_i &gt; 0$ ko‘paytuvchi faqat yo‘lak chegarasidagi obyektlarda bo‘ladi — tayanch vektorlar shularning o‘zi; qolganlarida $\alpha_i = 0$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Joizliksiz (∗) shart hech narsaga kafolat bermaydi: $\boldsymbol{y} = (0, 0)$ istalgan $z$ da $x_ky_k = 0$ ni beradi, lekin $(0, 0)$ vektor $y_1 + y_2 - 3 = 0$ tenglamani qanoatlantirmaydi. Joiz $z = 0$ ($x = (1, 2)$) esa joiz $\boldsymbol{y} = (3, 0)$ bilan $x_1y_1 = 3 \ne 0$ ni beradi — juft optimal emas ($z = 0$ qiymati $0 &lt; 3$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="2.9-teoremaning isboti"><span class="sp">Isbot</span>. (∗) shartlar bajarilgan deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Yetarlilikning isboti: (∗) dan optimallikni keltirib chiqarish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="2.9-teoremaning isboti">2.4-natijaga ko‘ra quyidagiga egamiz: $$(1)\quad 0 \leqslant x_1y_1 + \ldots + x_ny_n = {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}.$$</summary>
+      <div class="sent-body">
+        <p>2.4-natijani qo‘llash mumkin: $\boldsymbol{y}$ kanonik minimum masalasi uchun, $\boldsymbol{z}$ — ikkilanma masala uchun joiz. (1) raqami — yangi, isbot ichida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="2.9-teoremaning isboti">(∗) va (1) ga asoslanib, ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = 0$ degan xulosaga kelamiz.</summary>
+      <div class="sent-body">
+        <p>(∗) ga ko‘ra yig‘indining har bir qo‘shiluvchisi nolga teng, demak, yig‘indi nolga teng, (1) ga ko‘ra esa u oraliqqa teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="2.9-teoremaning isboti">Optimallik mezoniga ko‘ra $\boldsymbol{y}$ va $\boldsymbol{z}$ vektorlar mos ravishda K va K* masalalarning optimal vektorlaridir. $\square$</summary>
+      <div class="sent-body">
+        <p>2.6-tasdiq: formalar qiymatlari teng bo‘lgan joiz vektorlar optimal.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="Izoh"><span class="sp">Izoh</span>. (∗) shart $\boldsymbol{y}$ va $\boldsymbol{z}$ joiz vektorlarning optimalligi uchun zarur hamdir.</summary>
+      <div class="sent-body">
+        <p>2.9-teoremaning teskarisi: ular birgalikda mezonni beradi — joiz $\boldsymbol{y}$, $\boldsymbol{z}$ optimal $\Leftrightarrow$ barcha $k$ uchun $x_ky_k = 0$. Amalda bu ikkilanma yechimni to‘g‘ri masalaning yechimi bo‘yicha <em>topish</em> usuli: agar $y_k &gt; 0$ bo‘lsa, $x_k = 0$ — $\boldsymbol{z}$ ga nisbatan tenglamalar hosil bo‘ladi. Ratsion uchun $y_1 = 3 &gt; 0$, $y_2 = 1 &gt; 0$, demak, $-z_1 - z_2 + 2 = 0$ va $-z_1 - 3z_2 + 3 = 0$, bundan $\boldsymbol{z} = (\tfrac32, \tfrac12)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="Izoh">Haqiqatan ham, 2.4-natijaga ko‘ra (1) bajariladi.</summary>
+      <div class="sent-body">
+        <p>Istalgan joiz $\boldsymbol{y}$, $\boldsymbol{z}$ uchun — teorema isbotidagi (1) ayniyat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="334" data-role="Izoh">Agar $\boldsymbol{y}$ va $\boldsymbol{z}$ vektorlar optimal bo‘lsa, u holda 2.8-teoremaga ko‘ra $$(2)\quad {}^t\boldsymbol{c}\boldsymbol{y} = {}^t\boldsymbol{b}\boldsymbol{z}.$$</summary>
+      <div class="sent-body">
+        <p>Optimal vektorlar mavjud, demak, ikkala masala ham joiz va 2.8-teoremaga ko‘ra ularning qiymatlari teng; qiymatlar — ${}^t\boldsymbol{c}\boldsymbol{y}$ va ${}^t\boldsymbol{b}\boldsymbol{z}$. Bu yerda aynan kuchli ikkilanganlikdan foydalaniladi: kuchsizi yetarli bo‘lmas edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335" data-role="Izoh">(1) va (2) dan quyidagi kelib chiqadi: $$0 \leqslant x_1y_1 + \ldots + x_ny_n = 0.$$</summary>
+      <div class="sent-body">
+        <p>(1) ga nol oraliqni (2) dan qo‘ydik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335" data-role="Izoh">$\boldsymbol{y}$ va $\boldsymbol{z}$ — joiz vektorlar bo‘lgani uchun $x_1, \ldots, x_n \geqslant 0$ va $y_1, \ldots, y_n \geqslant 0$.</summary>
+      <div class="sent-body">
+        <p>$x_k \geqslant 0$ — $\boldsymbol{z}$ ning K* uchun joizligi, $y_k \geqslant 0$ — $\boldsymbol{y}$ ning K uchun joizligi. «$x_1, \ldots, x_n \geqslant 0$» yozuvi — $n$ ta tengsizlikning qisqartmasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335" data-role="Izoh">Bundan (∗) tengliklar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Nomanfiy sonlar yig‘indisi nolga teng bo‘ladi shunda va faqat shunda, qachonki ularning har biri nolga teng bo‘lsa: agar biror $k$ uchun $x_ky_k &gt; 0$ bo‘lganida, yig‘indi musbat bo‘lar edi.</p>
+        <div class="env note" data-label="Standart masalalar uchun">
+          <p>C, C* juft uchun muvozanat sharti ikki tomonlama: barcha $k$ uchun $x_ky_k = 0$ <em>va</em> barcha $i$ uchun $z_i \cdot (\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n + \beta_i) = 0$ — bu 2.1-tasdiqning isbotidan ko‘rinadi: oraliq $\sum_k x_ky_k + \sum_i z_i \cdot (-(\alpha_{i1}y_1 + \ldots + \beta_i))$ ga teng va ikkala qo‘shiluvchi nomanfiy. 2-rasm birinchi yarmini ko‘rsatadi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335" data-role="1-mashq"><strong>1.</strong> Agar chiziqli dasturlashning (kanonik yoki standart) o‘zaro ikkilanma masalalaridan biri yechimga ega bo‘lsa, ikkinchi masala ham yechimga ega ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Masalan, C (yoki K) masala $\boldsymbol{y}$ yechimga ega bo‘lsin. U holda u joiz. Agar ikkilanma masala joiz bo‘lmaganida, 2.7-teoremaning (mos ravishda 2.8 ning) ikkinchi qismiga ko‘ra «masalalarning birortasi ham yechimga ega emas» — shu jumladan C ham, bu esa $\boldsymbol{y}$ ning mavjudligiga zid. Demak, ikkilanma masala joiz, ikkala masala ham joiz va 2.7-teoremaning (2.8-teoremaning) birinchi qismiga ko‘ra ikkalasi ham yechimga ega, bunda ularning qiymatlari teng. Agar maksimum masalasi yechimga ega bo‘lsa, mulohaza xuddi shunday, faqat rollar almashadi. $\square$</p>
+        <p>Misolda tekshiramiz: ratsion $(3, 1)$ yechimga ega — ikkilanma masala ham $(\tfrac32, \tfrac12)$ yechimga ega; $y_1 + y_2 - 3 = 0$ li K masala $(3, 0)$ yechimga ega — K* ham $z = -1$ yechimga ega.</p>
+        <div class="env warn" data-label="Tasdiq nimani aytmaydi">
+          <p>Bir masalaning <em>joizligidan</em> ikkinchisining joizligi yoki yechimga egaligi kelib chiqmaydi: «$y_1 - y_2 - 1 \leqslant 0$ bo‘lganda $-y_1$ ni minimallashtiring» misoli joiz, lekin yechimi yo‘q, ikkilanma masala esa joiz emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335" data-role="2-mashq"><strong>2.</strong> Ikki o‘zgaruvchili standart (kanonik) minimum masalasiga shunday misol keltiringki, masalaning o‘zi ham, unga ikkilanma masala ham joiz bo‘lmasin.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim (standart masala).</strong> $A = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 1\end{bmatrix}$, $\boldsymbol{b} = \begin{bmatrix}1\\ 1\end{bmatrix}$, $\boldsymbol{c} = \begin{bmatrix}-1\\ -1\end{bmatrix}$:</p>
+        <div class="eq nonum plain">$$\text{C: } \min(-y_1 - y_2),\quad y_1 - y_2 + 1 \leqslant 0,\ -y_1 + y_2 + 1 \leqslant 0,\ y_1, y_2 \geqslant 0;$$</div>
+        <p>ikki tengsizlikni qo‘shib, $2 \leqslant 0$ ni hosil qilamiz — C masala joiz emas. Ikkilanma masala:</p>
+        <div class="eq nonum plain">$$\text{C*: } \max(z_1 + z_2),\quad z_1 - z_2 - 1 \geqslant 0,\ -z_1 + z_2 - 1 \geqslant 0,\ z_1, z_2 \geqslant 0;$$</div>
+        <p>tengsizliklar yig‘indisi $-2 \geqslant 0$ ni beradi — bu ham joiz emas. G‘oya: $A$ ning satrlari qarama-qarshi, $\boldsymbol{b}$ va $\boldsymbol{c}$ ning ishoralari esa ikkala masalada ham tengsizliklar yig‘indisi ziddiyat bo‘ladigan qilib tanlangan.</p>
+        <p><strong>Yechim (kanonik masala).</strong> $A = \begin{bmatrix}1 &amp; -1\\ 1 &amp; -1\end{bmatrix}$, $\boldsymbol{b} = \begin{bmatrix}1\\ -1\end{bmatrix}$, $\boldsymbol{c} = \begin{bmatrix}-1\\ -1\end{bmatrix}$:</p>
+        <div class="eq nonum plain">$$\text{K: } \min(-y_1 - y_2),\quad y_1 - y_2 + 1 = 0,\ y_1 - y_2 - 1 = 0,\ y_1, y_2 \geqslant 0$$</div>
+        <p>joiz emas ($y_1 - y_2$ ham $-1$ ga, ham $1$ ga teng bo‘la olmaydi). Ikkilanma masala (ishora shartlarisiz):</p>
+        <div class="eq nonum plain">$$\text{K*: } \max(z_1 - z_2),\quad z_1 + z_2 - 1 \geqslant 0,\ -z_1 - z_2 - 1 \geqslant 0;$$</div>
+        <p>yig‘indi $-2 \geqslant 0$ ni beradi — joiz emas. Ikkala juft <code>scipy.optimize.linprog</code> bilan tekshirilgan (to‘rttala masalada ham status 2, «infeasible»).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335" data-role="3-mashq"><strong>3.</strong> Bittadan ortiq optimal yechimga ega bo‘lgan standart minimum masalasiga misol tuzing.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A = [-1\ \ {-1}]$, $\boldsymbol{b} = [1]$, $\boldsymbol{c} = \begin{bmatrix}1\\ 1\end{bmatrix}$: $-y_1 - y_2 + 1 \leqslant 0$, $y_1, y_2 \geqslant 0$ bo‘lganda $y_1 + y_2$ ni minimallashtirish. Istalgan joiz $\boldsymbol{y}$ uchun $y_1 + y_2 \geqslant 1$, $(t, 1 - t)$, $0 \leqslant t \leqslant 1$ vektorlarda esa qiymat aynan $1$ — ularning hammasi optimal, ular cheksiz ko‘p. Sababi: $y_1 + y_2 = 1$ sath chizig‘i joiz sohaning tomoniga parallel (1-rasm, «3-mashq» tugmasi).</p>
+        <p>Ikkilanganlik bilan tekshirish: C*: $-z_1 + 1 \geqslant 0$ (ikki marta), $z_1 \geqslant 0$, $z_1$ ni maksimallashtirish — yechim $z_1 = 1$, qiymat $1$ — C niki bilan bir xil. $z_1 = 1$ bo‘lganda har bir optimal $(t, 1 - t)$ uchun: $x_1 = x_2 = 0$, shuning uchun $x_ky_k = 0$. <code>linprog</code> uchlardan birini — $(1, 0)$ ni qaytaradi.</p>
+        <div class="env note" data-label="Umumiy kuzatish">
+          <p>Chiziqli dasturlashning istalgan masalasi optimal vektorlari to‘plami qavariq: agar $\boldsymbol{y}$, $\boldsymbol{y}'$ optimal bo‘lsa, $t\boldsymbol{y} + (1 - t)\boldsymbol{y}'$, $0 \leqslant t \leqslant 1$ ham optimal (forma chiziqli, cheklovlar qavariq). Shuning uchun optimal vektorning «bittadan ortiq» bo‘lishi — cheksiz ko‘p degani.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Ikkilanma masala $A$ ning satrlari bo‘yicha quriladi">
+    <p>Yo‘q: ikkilanma masalaning cheklovlari — $A$ ning <em>ustunlari</em> bo‘yicha (matritsa ${}^tA$), ular $n$ ta; ikkilanma masalaning noma’lumlari $m$ ta — to‘g‘ri masalaning cheklovlari soniga ko‘ra.</p>
+  </div>
+  <div class="env warn" data-label="K* da ham $\boldsymbol{z} \geqslant \mathbf{0}$ kerak">
+    <p>Yo‘q: K masalaning tenglik cheklovlariga istalgan ishorali ikkilanma noma’lumlar mos keladi. Ortiqcha $\boldsymbol{z} \geqslant \mathbf{0}$ sharti bilan qiymatlar tengligi buziladi (misol: K «$y_1 + y_2 - 3 = 0$, $\min(y_1 + 2y_2)$», K* ning optimumi $z = -1 &lt; 0$).</p>
+  </div>
+  <div class="env warn" data-label="Joiz masala doim yechimga ega">
+    <p>Yo‘q: «$y_1 - y_2 - 1 \leqslant 0$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $-y_1$ ni minimallashtiring» joiz, lekin chegaralanmagan. Yechim faqat o‘zaro ikkilanma masalalarning <em>ikkalasi ham</em> joiz bo‘lgandagina kafolatlanadi.</p>
+  </div>
+  <div class="env warn" data-label="Kuchsiz ikkilanganlik: ${}^t\boldsymbol{b}\boldsymbol{z} \geqslant {}^t\boldsymbol{c}\boldsymbol{y}$">
+    <p>Aksincha: maksimum masalasining istalgan joiz vektordagi qiymati minimum masalasining qiymatidan oshmaydi: ${}^t\boldsymbol{b}\boldsymbol{z} \leqslant {}^t\boldsymbol{c}\boldsymbol{y}$ (2.5-tasdiq).</p>
+  </div>
+  <div class="env warn" data-label="${}^t\boldsymbol{c}\boldsymbol{y} = {}^t\boldsymbol{b}\boldsymbol{z}$ tenglik optimallikni isbotlaydi">
+    <p>Faqat <em>joiz</em> vektorlar uchun (2.6-tasdiq). Joiz bo‘lmagan vektorlar hech narsani anglatmaydigan teng qiymatlarni berishi mumkin.</p>
+  </div>
+  <div class="env warn" data-label="$x_ky_k = 0$ degani $x_k = 0$ va $y_k = 0$ degani">
+    <p>Yo‘q: ko‘paytuvchilardan kamida bittasi — nol. Ratsionda $y_1 = 3 \ne 0$, lekin $x_1 = 0$.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>$\beta_1z_1 + \ldots + \beta_m\boldsymbol{z}_m$ formadagi qalin $\boldsymbol{z}_m$; (2) sistemada $k$ ning diapazoni ko‘rsatilmagan; (II) dagi «$(k = i, \ldots, n)$»; 2.1-tasdiqda $\boldsymbol{z} \geqslant \mathbf{0}$ shart tushib qolgan (usiz u noto‘g‘ri); vergulsiz «$(i = 1, \ldots m)$»; 2.5-tasdiqda ruscha «dopustitiy»; ikki marta «1.12-teoremaga ko‘ra» o‘rniga «2.6-teoremaga ko‘ra»; nuqtali vergulli «Demak;»; qalin $\boldsymbol{n}$; muvozanat teoremasida $\alpha_{mk}$ o‘rniga $\alpha_{mn}$ va tushib qolgan $+\gamma_k$. Bosma nuqsonlari: ruscha «resheniye» va «maksimiziruyet» so‘zlaridagi bo‘yoq tomchilari (C* masala), «uravneniy…» so‘zining oxiri, 2.5-tasdiqdagi bo‘yoq qoplagan harflar, $\lambda^{-1}$ dagi bosilmagan bir raqami, «predlojeniyu» so‘zidagi bo‘yoq tomchisi, «zadachey» so‘zidagi to‘liq bosilmagan «z».</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Standart juft:</strong> C — $A\boldsymbol{y} + \boldsymbol{b} \leqslant \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $\min {}^t\boldsymbol{c}\boldsymbol{y}$; C* — ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$, $\boldsymbol{z} \geqslant \mathbf{0}$ bo‘lganda $\max {}^t\boldsymbol{b}\boldsymbol{z}$. <strong>Kanonik juft:</strong> K — $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lganda $\min {}^t\boldsymbol{c}\boldsymbol{y}$; K* — ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$ bo‘lganda $\max {}^t\boldsymbol{b}\boldsymbol{z}$ ($\boldsymbol{z}$ ning ishorasi istalgancha).</li>
+      <li><strong>Joiz masala</strong> — cheklovlarni qanoatlantiradigan vektor bor; <strong>yechim (optimal vektor)</strong> — forma minimal (maksimal) bo‘ladigan joiz vektor; <strong>masalaning qiymati</strong> — shu minimum (maksimum).</li>
+      <li><strong>Oraliq ayniyati</strong> (2.1-, 2.3-tasdiqlar, 2.2-, 2.4-natijalar): $0 \leqslant \sum x_ky_k \leqslant {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}$ (C, C* uchun; 2.1 da $\boldsymbol{z} \geqslant \mathbf{0}$ kerak) va $0 \leqslant \sum x_ky_k = {}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z}$ (K, K* uchun), bu yerda $x_k$ — ${}^tA\boldsymbol{z} + \boldsymbol{c}$ ning koordinatalari.</li>
+      <li><strong>Kuchsiz ikkilanganlik</strong> (2.5-tasdiq): joiz vektorlar uchun ${}^t\boldsymbol{b}\boldsymbol{z} \leqslant {}^t\boldsymbol{c}\boldsymbol{y}$; <strong>optimallik mezoni</strong> (2.6): joiz vektorlardagi qiymatlar tengligidan ularning optimalligi kelib chiqadi.</li>
+      <li><strong>2.7-, 2.8-ikkilanganlik teoremalari:</strong> ikkala masala joiz $\Rightarrow$ ikkalasi ham yechimga ega va $\min = \max$; kamida bittasi joiz emas $\Rightarrow$ birortasi ham yechimga ega emas. 2.7 ning isboti — 1-§ dagi 1.12-teorema orqali, 2.8 niki — K ni standart masalaga keltirish bilan (tenglik = ikki tengsizlik, $\boldsymbol{z} = \boldsymbol{z}'' - \boldsymbol{z}'$).</li>
+      <li><strong>2.9-muvozanat teoremasi va izoh:</strong> kanonik juftning joiz $\boldsymbol{y}$, $\boldsymbol{z}$ vektorlari optimal $\Leftrightarrow$ $x_1y_1 = \ldots = x_ny_n = 0$ (to‘ldiruvchi noqat’iylik).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$m \\times n$-matritsasi $A$ bo‘lgan standart masalaga ikkilanma masalaning nechta noma’lumi bor?", "options": ["$n$", "$m$", "$m + n$", "$mn$"], "answer": 1, "explain": "Noma’lumlar $z_1, \\ldots, z_m$ — har bir cheklovga ($A$ ning satriga) bittadan; ikkilanma masalaning cheklovlari $n$ ta."},
+      {"q": "«$-y_1 - y_2 + 4 \\leqslant 0$, $-y_1 - 3y_2 + 6 \\leqslant 0$, $\\boldsymbol{y} \\geqslant \\mathbf{0}$ bo‘lganda $\\min(2y_1 + 3y_2)$» masalasiga qaysi masala ikkilanma?", "options": ["$z_1 + z_2 \\leqslant 2$, $z_1 + 3z_2 \\leqslant 3$, $\\boldsymbol{z} \\geqslant \\mathbf{0}$ bo‘lganda $\\max(4z_1 + 6z_2)$", "$z_1 + z_2 \\leqslant 4$, $z_1 + 3z_2 \\leqslant 6$, $\\boldsymbol{z} \\geqslant \\mathbf{0}$ bo‘lganda $\\max(2z_1 + 3z_2)$", "$z_1 + z_2 \\geqslant 2$, $z_1 + 3z_2 \\geqslant 3$ bo‘lganda $\\min(4z_1 + 6z_2)$", "ishora shartlarisiz $z_1 + z_2 \\leqslant 2$, $z_1 + 3z_2 \\leqslant 3$ bo‘lganda $\\max(4z_1 + 6z_2)$"], "answer": 0, "explain": "C*: ${}^tA\\boldsymbol{z} + \\boldsymbol{c} \\geqslant \\mathbf{0}$, ya’ni $-z_1 - z_2 + 2 \\geqslant 0$, $-z_1 - 3z_2 + 3 \\geqslant 0$; forma ${}^t\\boldsymbol{b}\\boldsymbol{z} = 4z_1 + 6z_2$; standart masala uchun $\\boldsymbol{z} \\geqslant \\mathbf{0}$."},
+      {"q": "Ratsion haqidagi masalaning qiymati $9$. Ikkilanma masalaning joiz vektorida ${}^t\\boldsymbol{b}\\boldsymbol{z}$ ning qiymati qanday bo‘lishi mumkin?", "options": ["istalgan son", "faqat $9$", "$9$ dan katta emas", "$9$ dan kichik emas"], "answer": 2, "explain": "Kuchsiz ikkilanganlik (2.5-tasdiq): barcha joiz vektorlar, jumladan optimal $\\boldsymbol{y}$ uchun ${}^t\\boldsymbol{b}\\boldsymbol{z} \\leqslant {}^t\\boldsymbol{c}\\boldsymbol{y}$; $9$ qiymatga optimal $\\boldsymbol{z}$ da erishiladi."},
+      {"q": "K* masala C* dan nimasi bilan farq qiladi?", "options": ["tengsizlik belgisi bilan", "$\\boldsymbol{z} \\geqslant \\mathbf{0}$ sharti yo‘q", "${}^tA$ o‘rniga $A$ matritsa bilan", "minimum izlanadi"], "answer": 1, "explain": "K masalaning tenglik cheklovlariga ishora shartlarisiz noma’lumlar mos keladi; kitob buni $\\boldsymbol{z} = \\boldsymbol{z}'' - \\boldsymbol{z}'$ almashtirish bilan isbotlaydi."},
+      {"q": "C masala joiz, unga ikkilanma C* esa joiz emas. U holda…", "options": ["C yechimga ega", "C yechimga ega emas: uning formasi quyidan chegaralanmagan", "C* yechimga ega", "masalalarning qiymatlari teng"], "answer": 1, "explain": "2.7-teoremaning ikkinchi qismi; isbotda ${}^t\\boldsymbol{c}\\boldsymbol{x}' &lt; 0$ bo‘lgan $\\boldsymbol{y}' + n\\boldsymbol{x}'$ nur quriladi."},
+      {"q": "C va C* masalalarning joiz $\\boldsymbol{y}$ va $\\boldsymbol{z}$ vektorlari uchun ${}^t\\boldsymbol{c}\\boldsymbol{y} = {}^t\\boldsymbol{b}\\boldsymbol{z} = 7$. Nima deyish mumkin?", "options": ["hech narsa", "ikkala vektor ham optimal, masalalarning qiymatlari $7$ ga teng", "faqat $\\boldsymbol{y}$ optimal", "masalalar joiz emas"], "answer": 1, "explain": "Optimallik mezoni (2.6-tasdiq)."},
+      {"q": "2.7-teoremaning isboti 1-§ dagi qaysi teoremadan foydalanadi?", "options": ["Minkovskiy teoremasidan", "1.12-teoremadan: $A\\boldsymbol{x} + \\boldsymbol{b} \\leqslant \\mathbf{0}$, $\\boldsymbol{x} \\geqslant \\mathbf{0}$ birgalikda $\\Leftrightarrow$ ${}^tA\\boldsymbol{y} \\geqslant \\mathbf{0}$, ${}^t\\boldsymbol{b}\\boldsymbol{y} &gt; 0$, $\\boldsymbol{y} \\geqslant \\mathbf{0}$ birgalikda emas", "2.6-tasdiqdan", "Kroneker — Kapelli teoremasidan"], "answer": 1, "explain": "Kitobda ikki marta «2.6-teoremaga ko‘ra» deb bosilgan — bu bosma xato; 1.12-teorema qo‘llanadi, isbotning oxirida kitob unga to‘g‘ri havola qiladi."},
+      {"q": "K «$y_1 + y_2 - 3 = 0$, $\\min(y_1 + 2y_2)$» uchun ikkilanma masalaning optimal yechimi —", "options": ["$z = 1$", "$z = 0$", "$z = -1$", "$z = 3$"], "answer": 2, "explain": "K*: $z + 1 \\geqslant 0$, $z + 2 \\geqslant 0$, $\\max(-3z)$ — maksimum eng kichik joiz $z = -1$ da, qiymati $3$, K niki kabi."},
+      {"q": "Muvozanat teoremasi: agar optimal $\\boldsymbol{y}$ da $y_k &gt; 0$ bo‘lsa, optimal $\\boldsymbol{z}$ da…", "options": ["$z_k = 0$", "$x_k = 0$", "$x_k &gt; 0$", "$z_k &gt; 0$"], "answer": 1, "explain": "$x_ky_k = 0$ va $y_k \\ne 0$ dan $x_k = 0$ chiqadi: ikkilanma masalaning $k$-cheklovi tenglik bo‘lib bajariladi."},
+      {"q": "Chiziqli dasturlash masalasi nechta optimal vektorga ega bo‘lishi mumkin?", "options": ["faqat bitta", "birorta ham emas, bitta yoki cheksiz ko‘p", "aynan ikkita", "ko‘pi bilan $n$ ta"], "answer": 1, "explain": "Optimal vektorlar to‘plami qavariq: ikki turli optimal vektor butun kesmani beradi (3-mashq)."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

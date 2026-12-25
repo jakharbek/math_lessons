@@ -108,7 +108,7 @@
       aria2: '0 dan 15 gacha sonlar; ko‘k kataklar — A to‘plam elementlari',
       cell: (k, on) => k + (on ? ' — A da' : ' — A da emas'),
       okAll: '(a) va (b) bajarilgan — VII aksiomaga ko‘ra A barcha sonlarni o‘z ichiga oladi. «Boshlash» barcha toshlarni yiqitadi.',
-      noA: '(a) buzilgan: 0 A ga kirmaydi. Qadam to‘g‘ri bo‘lishi mumkin (masalan, A = {n | n ≥ 3} uchun), lekin zanjir boshlanmaydi.',
+      noA: '(a) buzilgan: 0 A ga kirmaydi. Qadam to‘g‘ri bo‘lishi mumkin (masalan, A = {n | n ≥ 3} uchun), lekin zanjirning boshlanadigan joyi yo‘q.',
       noB: (k) => '(b) buzilgan: ' + k + ' ∈ A, lekin ' + (k + 1) + ' ∉ A. Noldan boshlangan to‘lqin ' + (k + 1) + ' sonida to‘xtaydi.',
       wave: (k) => 'Noldan boshlangan to‘lqin ' + k + ' soniga yetdi. ',
       waveAll: 'Noldan boshlangan to‘lqin butun kesmadan o‘tdi. ',

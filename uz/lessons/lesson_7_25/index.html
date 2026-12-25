@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.25">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.25 Trigonometrik shakl va kompleks sonlarning ildizlari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi to‘rtinchi bobining «Kompleks sonning trigonometrik shakli. Kompleks sonlardan ildiz chiqarish» deb nomlangan 8-§ i jumlama-jumla: 8.1-tasdiq, 8.2–8.5- va 8.7-teoremalar, Muavr formulalari, birning n-darajali ildizlari, boshlang‘ich ildizlar, 8.6-natija, barcha 18 ta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_25/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead"><a data-lesson="7.24" data-case="prep"></a> da kompleks son <em>algebraik</em> ko‘rinishda yozilgan edi: $z = a + bi$ — «o‘ngga $a$, yuqoriga $b$ yur». Ammo o‘sha sonning o‘zini boshqacha ham berish mumkin: «noldan $\varphi$ burchak ostida $r$ masofaga uzoqlash». Aynan shu — <span class="term">trigonometrik shakl</span> (trigonometric yoki polar form) $z = r(\cos\varphi + i\sin\varphi)$. Unda ko‘paytirish burchaklarni qo‘shish va uzunliklarni ko‘paytirishga, darajaga ko‘tarish — burchakni $n$ ga ko‘paytirishga (Muavr formulasi), ildiz chiqarish esa burchakni $n$ ga bo‘lishga aylanadi.</p>
+  <p>Bu darslikdan tashqarida qayerda uchraydi:</p>
+  <ul>
+    <li><strong>signallarga ishlov berish:</strong> diskret Furye almashtirishi (DFT, FFT) signalni birning $n$-darajali ildizlari $w_k = \cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n}$ bo‘yicha yoyadi — bular aynan 8.5-teorema quradigan sonlardir;</li>
+    <li><strong>mashinaviy o‘qitish:</strong> transformerlarning pozitsion kodlashlari (turli chastotali sin/cos) va «burish»ga asoslangan RoPE kodlashi — bu $\cos\theta + i\sin\theta$ ga ko‘paytirish, ya’ni 8.4-teoremadagi kabi vektorni burchakka burish;</li>
+    <li><strong>grafika va robototexnika:</strong> tekislik nuqtasini $\varphi$ burchakka burish — $\cos\varphi + i\sin\varphi$ ga ko‘paytirish; chorak aylanish — $i$ ga ko‘paytirish;</li>
+    <li><strong>algoritmlar:</strong> ko‘phadlarni va katta sonlarni tez ko‘paytirish birning boshlang‘ich ildizlari xossalariga tayanadi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) «Asosiy son sistemalari» deb nomlangan to‘rtinchi bobining 8-§ i — «Kompleks sonning trigonometrik shakli. Kompleks sonlardan ildiz chiqarish» — bo‘yicha boradi, 166–173-betlar. Har bir jumla to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir qadamning ma’nosi, u nimaga tayanishi, sonlardagi, hayotdagi va dasturlashdagi misollar, ta’riflarga esa — kontrmisollar. Bo‘lim ustidagi «Hammasini ochish» tugmasi barcha tahlillarni birdaniga ochadi. Oxirida — paragrafdagi barcha 18 ta mashqning shartlari va yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Kompleks sonlar maydoni — $\mathbf{C}$, haqiqiy sonlar maydoni — $\mathbf{R}$; $|z| = \sqrt{a^2 + b^2}$ — $z = a + bi$ sonning moduli, $\bar z = a - bi$ — qo‘shma son (ikkala tushuncha — 7-§ dan, <a data-lesson="7.24"></a>). $|c|^{1/n}$ — arifmetik ildiz: $n$-darajasi $|c|$ ga teng bo‘lgan yagona musbat haqiqiy son (6.4-teorema va undan keyingi ta’rif, 6-§, <a data-lesson="7.23"></a>). $\leqslant$ va $\geqslant$ belgilari — «kichik yoki teng», «katta yoki teng». Burchaklar radianda: $\pi$ radian $= 180^\circ$. Kulikovda natural sonlar noldan boshlanadi, shuning uchun u «noldan farqli natural son» deb yozadi.</p>
+  </div>
+</section>
+
+<section id="trig">
+  <h2>Kompleks sonning trigonometrik shakli</h2>
+  <div class="reader">
+    <p class="reader-h">8-§. KOMPLEKS SONNING TRIGONOMETRIK SHAKLI. KOMPLEKS SONLARDAN ILDIZ CHIQARISH</p>
+    <p class="reader-h">Kompleks sonning trigonometrik shakli.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="166">Kompleks sonning algebraik shakli bilan bir qatorda trigonometrik shakl ham keng qo‘llanadi.</summary>
+      <div class="sent-body">
+        <p>Algebraik shakl $z = a + bi$ (7-§) qo‘shish uchun qulay: $(a + bi) + (c + di) = (a + c) + (b + d)i$. Ko‘paytirish uchun esa u noqulay: $(a + bi)(c + di) = (ac - bd) + (ad + bc)i$ — geometrik ma’nosi ko‘rinmaydigan formula. Trigonometrik shakl o‘sha sonning o‘zini <strong>uzunlik</strong> va <strong>yo‘nalish</strong> orqali tavsiflaydi va shunda ko‘paytirish ravshan bo‘lib qoladi (8.4-teorema).</p>
+        <p>Hayotdan o‘xshatish: «3 km sharqqa va 4 km shimolga» degan manzil (algebraik shakl) va «sharqdan shimolga qarab taxminan $53^\circ$ burchak ostida 5 km» (trigonometrik shakl). Ikkalasi ham bitta nuqtani tavsiflaydi. Paragraf rejasi: 8.1-tasdiq (kosinus va sinus bo‘yicha burchak) → 8.2-teorema (shaklning mavjudligi va yagonaligi) → ta’rif → 8.3-teorema ($0 \leqslant \varphi &lt; 2\pi$ cheklovi olib tashlanganda burchakning yagona emasligi) → 8.4-teorema (ko‘paytirish, bo‘lish, darajalar) → ildizlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="166" data-role="8.1-tasdiq">8.1-TASDIQ. <em>Quyidagi shartni qanoatlantiruvchi istalgan $x$ va $y$ haqiqiy sonlar uchun</em> $$\text{(1)}\quad x^2 + y^2 = 1,$$ <em>shunday yagona $\varphi$ haqiqiy son mavjudki,</em> $$\text{(2)}\quad x = \cos\varphi, \quad y = \sin\varphi, \quad 0 \leqslant \varphi &lt; 2\pi.$$</summary>
+      <div class="sent-body">
+        <p>Geometrik jihatdan: $(x; y)$ nuqta birlik aylanada yotadi va tasdiqqa ko‘ra, bir marta to‘la aylanish $[0; 2\pi)$ doirasida uning $Ox$ musbat yarim o‘qidan boshlab hisoblangan aynan bitta «burilish burchagi» bor.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$x^2 + y^2 = 1$» — birlik aylanadagi nuqta</summary><div class="bone-body">
+            <p>Bu markazi koordinatalar boshida bo‘lgan $1$ radiusli aylana tenglamasi: $(0; 0)$ dan $(x; y)$ gacha bo‘lgan masofa $\sqrt{x^2 + y^2} = 1$ ga teng. Bu shartsiz $x = \cos\varphi$, $y = \sin\varphi$ bo‘ladigan burchak yo‘q: har doim $\cos^2\varphi + \sin^2\varphi = 1$.</p>
+          </div></details>
+          <details class="bone"><summary>«shunday … $\varphi$ mavjud» — nuqtaning burchagi bor</summary><div class="bone-body">
+            <p>Mavjudlik — isbotning birinchi yarmi (quyidagi № 3–9 jumlalar): burchak $[0; \pi]$ dagi $\cos$ funksiyasi orqali quriladi va nuqta o‘qdan pastda bo‘lsa, aks ettiriladi: $\varphi = 2\pi - \psi$.</p>
+          </div></details>
+          <details class="bone"><summary>«yagona» va «$0 \leqslant \varphi &lt; 2\pi$» — bir aylanishda aynan bitta burchak</summary><div class="bone-body">
+            <p>$0 \leqslant \varphi &lt; 2\pi$ cheklovisiz yagonalik yo‘q: $\varphi$, $\varphi + 2\pi$, $\varphi - 2\pi$, … bitta nuqtaning o‘zini beradi. Yarim interval unda aynan bitta vakil bo‘ladigan qilib tanlangan: $0$ kiritilgan, $2\pi$ esa yo‘q (aks holda $(1; 0)$ nuqtaga ikkita burchak — $0$ va $2\pi$ — mos kelardi).</p>
+          </div></details>
+        </div>
+        <p><strong>Misollar.</strong> (1) $(x; y) = (0; 1)$: $\varphi = \frac{\pi}{2}$. (2) $\left(-\frac{1}{2}; -\frac{\sqrt3}{2}\right)$: $\cos\varphi = -\frac12$ tenglik $[0; \pi]$ da $\psi = \frac{2\pi}{3}$ burchakni beradi, ammo $y &lt; 0$, shuning uchun $\varphi = 2\pi - \frac{2\pi}{3} = \frac{4\pi}{3}$. (3) Hayotdan: kompas mili — birlik vektor; uning yo‘nalishi $0^\circ$ dan $360^\circ$ gacha ($360^\circ$ kirmaydi) bo‘lgan burchak bilan bir qiymatli beriladi. (4) Dasturlashda bu — <code>atan2(y, x)</code> funksiyasi; u $(-\pi; \pi]$ dagi burchakni qaytaradi, $[0; 2\pi)$ ga keltirish esa — <code>(atan2(y, x) + 2π) % 2π</code>.</p>
+        <p><strong>Kuchsizlantirilgan tasdiqqa kontrmisol.</strong> Agar $0 \leqslant \varphi &lt; 2\pi$ o‘rniga $0 \leqslant \varphi \leqslant 2\pi$ olinsa, yagonalik $(1; 0)$ nuqtada buziladi: $\varphi = 0$ ham, $\varphi = 2\pi$ ham yaraydi. Agar (1) shart tushirib qoldirilsa, masalan, $(x; y) = (1; 1)$ bo‘lsa, u holda $\cos\varphi = 1$, $\sin\varphi = 1$ bo‘ladigan burchak umuman yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="166" data-role="8.1-tasdiqning isboti"><span class="sp">Isbot</span>. $x$ va $y$ haqiqiy sonlar (1) shartni qanoatlantiradi deb faraz qilaylik, u holda $$\text{(3)}\quad |x| \leqslant 1.$$</summary>
+      <div class="sent-body">
+        <p>$x^2 + y^2 = 1$ va $y^2 \geqslant 0$ dan (tartiblangan maydonda kvadrat nomanfiy — 6.1-teorema) $x^2 = 1 - y^2 \leqslant 1$ ni, demak, $|x| \leqslant 1$ ni olamiz: agar $|x| &gt; 1$ bo‘lganida, $x^2 = |x|^2 &gt; 1$ bo‘lar edi. Masalan, $x = 0{,}6$, $y = 0{,}8$ bo‘lganda: $|x| = 0{,}6 \leqslant 1$. Bu shart $x$ umuman kosinus bo‘la olishi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="166–167" data-role="8.1-tasdiqning isboti">(3) shartni qanoatlantiruvchi istalgan haqiqiy son $\cos$ funksiyasining $[0, \pi]$ yopiq intervaldagi qiymatlar sohasiga tegishli.</summary>
+      <div class="sent-body">
+        <p>$[0; \pi]$ kesmada kosinus uzluksiz va $\cos 0 = 1$ dan $\cos\pi = -1$ gacha kamayadi. Oraliq qiymat haqidagi teoremaga ko‘ra (analizdan) u $[-1; 1]$ dagi har bir qiymatni qabul qiladi. Bu yerda Kulikov $\cos$ va $\sin$ funksiyalarining analiz kursidan ma’lum xossalariga ularni isbotlamasdan tayanadi. «Yopiq interval» — bu kesma, uchlari ham kiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">Demak, shunday $\psi$ haqiqiy son mavjudki, $$\text{(4)}\quad x = \cos\psi, \quad 0 \leqslant \psi \leqslant \pi.$$</summary>
+      <div class="sent-body">
+        <p>«Qiymat qabul qilinadi» degani shu: yuqori yarim aylanada kerakli abssissali $\psi$ burchak topiladi. $\cos$ funksiyasi $[0; \pi]$ da qat’iy kamaygani uchun bunday $\psi$ hatto yagona — bu $\arccos x$. Misol: $x = -\frac12$ dan $\psi = \frac{2\pi}{3}$ chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">(1) va (4) ga ko‘ra $y^2 = \sin^2\psi$ va $y = \pm\sin\psi$.</summary>
+      <div class="sent-body">
+        <p>$y^2 = 1 - x^2 = 1 - \cos^2\psi = \sin^2\psi$. Kvadratlar tengligi $y^2 = s^2$ dan $(y - s)(y + s) = 0$ kelib chiqadi, maydonda esa ko‘paytma faqat ko‘paytuvchilardan biri nol bo‘lgandagina nolga teng (maydon — butunlik sohasi), shuning uchun $y = s$ yoki $y = -s$. Abssissa aylana nuqtasini faqat $Ox$ o‘qiga nisbatan «aks ettirish aniqligida» belgilaydi: $\left(-\frac12; \frac{\sqrt3}{2}\right)$ va $\left(-\frac12; -\frac{\sqrt3}{2}\right)$ nuqtalarning abssissasi bir xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">Agar $y = \sin\psi$ bo‘lsa, $\varphi = \psi$ deb olamiz.</summary>
+      <div class="sent-body">
+        <p>«Nuqta yuqori yarim tekislikda yoki o‘qda» holi: bunda $x = \cos\varphi$, $y = \sin\varphi$ va $0 \leqslant \varphi \leqslant \pi &lt; 2\pi$ — (2) shartlarning hammasi bajarilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">Agar $y = -\sin\psi$ bo‘lsa, $\varphi = 2\pi - \psi$ deb olamiz.</summary>
+      <div class="sent-body">
+        <p>Burchakni aks ettiramiz: $\cos(2\pi - \psi) = \cos\psi = x$ va $\sin(2\pi - \psi) = -\sin\psi = y$ (kosinusning juftligi, sinusning toqligi va $2\pi$ davr). Cheklovni tekshiramiz: $0 &lt; \psi \leqslant \pi$ bo‘lganda $\pi \leqslant \varphi &lt; 2\pi$ ni olamiz. Nozik joyi: $\psi = 0$ bo‘lganda $\varphi = 2\pi$ chiqar edi, bu esa yarim intervaldan tashqarida; ammo bunda $\sin\psi = 0 = -\sin\psi$, ya’ni bu holni oldingi jumla allaqachon qamrab olgan ($\varphi = \psi = 0$). Misol: $x = -\frac12$, $y = -\frac{\sqrt3}{2}$, $\psi = \frac{2\pi}{3}$, $\varphi = \frac{4\pi}{3}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">Har qanday holda $\varphi$ haqiqiy son (2) shartlarni qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Mavjudlik isbotlandi. Endi — yagonalik: «yana bir shunday $\theta$ son bor bo‘lsin; $\theta = \varphi$ ekanini ko‘rsatamiz» degan standart usul.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">$\theta$ — quyidagi shartlarni qanoatlantiruvchi ixtiyoriy haqiqiy son deb faraz qilaylik: $$\text{(5)}\quad x = \cos\theta, \quad y = \sin\theta, \quad 0 \leqslant \theta &lt; 2\pi.$$</summary>
+      <div class="sent-body">
+        <p>$\theta$ — o‘sha (2) xossalarga ega bo‘lgan, $\varphi$ sonining «raqibi». «Ixtiyoriy» so‘zi muhim: istalgan shunday $\theta$ uchun $\theta = \varphi$ ni isbotlab, boshqa sonlar yo‘qligini olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">$\theta \leqslant \varphi$ deb faraz qilaylik, u holda $$\sin(\varphi - \theta) = \sin\varphi\cos\theta - \cos\varphi\sin\theta = yx - xy = 0.$$</summary>
+      <div class="sent-body">
+        <p>«$\theta \leqslant \varphi$ deb faraz qilaylik» — umumiylikka zarar yetkazmasdan: agar $\varphi &lt; \theta$ bo‘lsa, xuddi shu mulohazalar rollarni almashtirib yuritiladi. So‘ngra — ayirma sinusi formulasi va $\sin\varphi = y$, $\cos\theta = x$, $\cos\varphi = x$, $\sin\theta = y$ ni o‘rniga qo‘yish. Natijada $\sin(\varphi - \theta) = 0$ hosil bo‘ldi — burchaklar ayirmasi «$\pi$ ga karrali».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">Ammo $0 \leqslant \varphi - \theta &lt; 2\pi$, shuning uchun $\sin(\varphi - \theta) = 0$ tenglik faqat $\varphi - \theta = 0$ yoki $\varphi - \theta = \pi$ bo‘lgan holdagina mumkin.</summary>
+      <div class="sent-body">
+        <p>Farazga ko‘ra $\varphi - \theta \geqslant 0$, $\theta \geqslant 0$ bo‘lgani uchun esa $\varphi - \theta \leqslant \varphi &lt; 2\pi$. $[0; 2\pi)$ da sinus faqat $0$ va $\pi$ nuqtalarda nolga aylanadi. $\pi$ ni istisno qilish qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">Agar $\varphi - \theta = \pi$ bo‘lsa, u holda $\cos\varphi = -\cos\theta = -x = -\cos\varphi$, $\sin\varphi = -\sin\theta = -y = -\sin\varphi$; $\cos\varphi = -\cos\varphi$, $\sin\varphi = -\sin\varphi$ tengliklardan esa $\cos\varphi = \sin\varphi = 0$ kelib chiqadi, bu esa mumkin emas.</summary>
+      <div class="sent-body">
+        <p>$\pi$ ga siljitish — bu nuqtani markazga nisbatan aks ettirish: $\cos(\theta + \pi) = -\cos\theta$, $\sin(\theta + \pi) = -\sin\theta$. U holda $\cos\varphi = -\cos\varphi$, ya’ni $2\cos\varphi = 0$, va $\mathbf{R}$ maydonda (bunda $2 \ne 0$) $\cos\varphi = 0$; xuddi shuningdek $\sin\varphi = 0$. Ammo $\cos^2\varphi + \sin^2\varphi = 1$, shuning uchun ikkalasi bir vaqtda nol bo‘la olmaydi. Ko‘rgazmali qilib aytganda: nuqta va unga diametral qarama-qarshi nuqta har xil, ularning $x$ va $y$ koordinatalari bir xil bo‘lishi mumkin emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">Shunday qilib, $\varphi - \theta = \pi$ bo‘lgan hol mumkin emas.</summary>
+      <div class="sent-body">
+        <p>Oldingi qadamdagi ziddiyatdan xulosa: «$\varphi - \theta = \pi$» tarmog‘i tashlab yuboriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.1-tasdiqning isboti">Demak, $\varphi - \theta = 0$ va $\varphi = \theta$. $\square$</summary>
+      <div class="sent-body">
+        <p>Yagona imkoniyat qoldi. (5) shartlarni qanoatlantiruvchi istalgan $\theta$ soni $\varphi$ bilan ustma-ust tushadi — yagonalik isbotlandi va mavjudlik bilan birga 8.1-tasdiq to‘liq isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teorema">8.2-TEOREMA. <em>Noldan farqli istalgan $z$ kompleks son uchun shunday yagona $r$ va $\varphi$ haqiqiy sonlar jufti mavjudki,</em> $$\text{(1)}\quad z = r(\cos\varphi + i\sin\varphi), \quad 0 &lt; r, \quad 0 \leqslant \varphi &lt; 2\pi.$$</summary>
+      <div class="sent-body">
+        <p>Kichik bo‘limning bosh teoremasi: har bir noldan farqli kompleks son $r$ «uzunlik» va bir aylanishdagi $\varphi$ «burchak» bilan bir qiymatli beriladi. $r$ soni $|z|$ modulning o‘zi bo‘lib chiqadi, $\varphi$ ni esa ko‘pincha <em>bosh argument</em> deb atashadi va $\arg z$ deb yozishadi (2-mashqda bu belgi xuddi shunday ishlatiladi).</p>
+        <div class="bones">
+          <details class="bone" open><summary>«noldan farqli»</summary><div class="bone-body">
+            <p>$z = 0$ uchun $0 = r(\cos\varphi + i\sin\varphi)$ dan $r = 0$ kelib chiqadi (axir $|\cos\varphi + i\sin\varphi| = 1$), $\varphi$ esa istalgancha bo‘lishi mumkin — juft yagona emas. Shuning uchun nol istisno qilingan.</p>
+          </div></details>
+          <details class="bone"><summary>«yagona $r$ va $\varphi$ jufti»</summary><div class="bone-body">
+            <p>Ikki narsa tasdiqlanadi: juft mavjud va u bitta. $r$ ning yagonaligini modullar, $\varphi$ ning yagonaligini 8.1-tasdiq beradi.</p>
+          </div></details>
+          <details class="bone"><summary>«$0 &lt; r$, $0 \leqslant \varphi &lt; 2\pi$»</summary><div class="bone-body">
+            <p>$r &gt; 0$ shartisiz juft yagona emas: $-1 = 1 \cdot (\cos\pi + i\sin\pi) = (-1)(\cos 0 + i\sin 0)$. $\varphi \in [0; 2\pi)$ shartisiz ham shunday: $i = \cos\frac{\pi}{2} + i\sin\frac{\pi}{2} = \cos\frac{5\pi}{2} + i\sin\frac{5\pi}{2}$.</p>
+          </div></details>
+        </div>
+        <p><strong>Misollar.</strong> (1) $z = 1 + i$: $r = \sqrt2$, $\varphi = \frac{\pi}{4}$. (2) $z = -2$: $r = 2$, $\varphi = \pi$. (3) $z = \sqrt3 - i$: $r = 2$, $\varphi = \frac{11\pi}{6}$. Hayotdan — radarning qutb koordinatalari: nishongacha masofa va azimut. Dasturlashda — Python dagi <code>cmath.polar(z)</code> funksiyasi $(|z|, \text{burchak})$ ni qaytaradi, faqat burchak $[0; 2\pi)$ dan emas, $(-\pi; \pi]$ dan olinadi: kelishuv boshqa, g‘oya o‘sha.</p>
+        <p>Quyidagi 1-rasmda $z$ nuqtani sudrab, $r$ va $\varphi$ qanday o‘zgarishini kuzatish mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti"><span class="sp">Isbot</span>. Agar $r$ (1) shartlarni qanoatlantirsa, u holda $|z|^2 = r^2(\cos^2\varphi + \sin^2\varphi) = r^2$ va $r = |z|$.</summary>
+      <div class="sent-body">
+        <p>$r\cos\varphi + (r\sin\varphi)i$ son modulining kvadrati — haqiqiy va mavhum qismlar kvadratlarining yig‘indisi: $r^2\cos^2\varphi + r^2\sin^2\varphi = r^2$. $|z|^2 = r^2$, $|z| \geqslant 0$ va $r &gt; 0$ dan $r = |z|$ kelib chiqadi (kvadratning faqat bitta nomanfiy «ildizi» bor). Shunday qilib, $r$ uzunlik tanlanmaydi — u modulga teng bo‘lishi shart.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti">Demak, (1) shartlarni qanoatlantiruvchi ko‘pi bilan bitta $r$ haqiqiy son mavjud.</summary>
+      <div class="sent-body">
+        <p>Juft birinchi komponentasining yagonaligi: istalgan mos $r$ soni $|z|$ ga teng, demak, ikkita mos $r$ ustma-ust tushadi. «Ko‘pi bilan bitta» — mavjudlikni hali ko‘rsatish kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti">$z = a + bi \ne 0$ bo‘lsin, bunda $a, b$ — haqiqiy sonlar.</summary>
+      <div class="sent-body">
+        <p>Mavjudlikka o‘tamiz: algebraik shakldan boshlaymiz (7-§ ga ko‘ra u har bir kompleks sonda bor). $z \ne 0$ degani: $a$ va $b$ bir vaqtda nolga teng emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti">$r = (a^2 + b^2)^{1/2}$ deb olamiz, $r &gt; 0$.</summary>
+      <div class="sent-body">
+        <p>$(a^2 + b^2)^{1/2}$ — arifmetik kvadrat ildiz (6.4-teoremadan keyingi ta’rif), u $a^2 + b^2 &gt; 0$ bo‘lgani uchun mavjud va musbat. Bu $|z|$ ning o‘zi. Misol: $z = 3 + 4i$, $r = \sqrt{9 + 16} = 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti">U holda $(a/r)^2 + (b/r)^2 = 1$.</summary>
+      <div class="sent-body">
+        <p>$\frac{a^2 + b^2}{r^2} = \frac{r^2}{r^2} = 1$. $r$ ga bo‘lish sonni «normalaydi»: $\frac{z}{r}$ birlik aylanada yotadi. $3 + 4i$ uchun: $(0{,}6)^2 + (0{,}8)^2 = 0{,}36 + 0{,}64 = 1$. Mashinaviy o‘qitishda vektorlar xuddi shunday normalanadi (kosinus o‘xshashlikdan oldin embedding uzunligi birga keltiriladi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti">8.1-tasdiqqa ko‘ra quyidagi shartlarni qanoatlantiruvchi yagona $\varphi$ haqiqiy son mavjud: $$\text{(2)}\quad a/r = \cos\varphi, \quad b/r = \sin\varphi, \quad 0 \leqslant \varphi &lt; 2\pi.$$</summary>
+      <div class="sent-body">
+        <p>8.1-tasdiqni $x = a/r$, $y = b/r$ ga qo‘llaymiz — uning (1) sharti hozirgina tekshirildi. $3 + 4i$ uchun: $\cos\varphi = 0{,}6$, $\sin\varphi = 0{,}8$, $\varphi \approx 0{,}9273$ (taxminan $53{,}13^\circ$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti">$r &gt; 0$ va $z = r\left(\frac{a}{r} + \frac{b}{r}i\right)$ bo‘lgani uchun (2) dan quyidagi kelib chiqadi: $$\text{(3)}\quad z = r(\cos\varphi + i\sin\varphi), \quad 0 \leqslant \varphi &lt; 2\pi.$$</summary>
+      <div class="sent-body">
+        <p>$r$ ni qavsdan tashqariga chiqardik ($\mathbf{C}$ maydondagi distributivlik) va $\frac{a}{r} = \cos\varphi$, $\frac{b}{r} = \sin\varphi$ ni o‘rniga qo‘ydik. Trigonometrik shaklning mavjudligi hosil qilindi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti">Ikkinchi tomondan, (3) dan $a + bi = r\cos\varphi + r\sin\varphi \cdot i$, $a = r\cos\varphi$, $b = r\sin\varphi$ tengliklar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Teskari yo‘nalish: (3) da qavslarni ochamiz va $a + bi$ bilan solishtiramiz. Ikki kompleks son shunda va faqat shunda teng, qachonki ularning haqiqiy va mavhum qismlari teng bo‘lsa (7-§), shuning uchun $a = r\cos\varphi$, $b = r\sin\varphi$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti">Shuning uchun (3) shartlardan (2) shartlar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$a = r\cos\varphi$, $b = r\sin\varphi$ tengliklarni $r \ne 0$ ga bo‘lib, (2) ni olamiz; $0 \leqslant \varphi &lt; 2\pi$ cheklovi (2) va (3) da umumiy.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167" data-role="8.2-teoremaning isboti">Shunday qilib, $r &gt; 0$ bo‘lganda (2) va (3) shartlar teng kuchli.</summary>
+      <div class="sent-body">
+        <p>Oldingi ikki qadamning yakuni: (2) ⇒ (3) va (3) ⇒ (2). Demak, (3) uchun yaraydigan burchaklar — aynan (2) uchun yaraydigan burchaklar, bunday burchak esa 8.1-tasdiqqa ko‘ra bitta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="167–168" data-role="8.2-teoremaning isboti">Demak, (1) shartlarni qanoatlantiruvchi yagona haqiqiy sonlar jufti mavjud. $\square$</summary>
+      <div class="sent-body">
+        <p>Yig‘ib aytganda: $r$ albatta $|z|$ ga teng (№&nbsp;17–18), bunday $r$ da esa $\varphi \in [0; 2\pi)$ burchak mavjud va yagona (№&nbsp;22–26). Demak, $(r, \varphi)$ jufti mavjud va u bitta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="Ta’rif (kompleks sonning trigonometrik shakli)">TA’RIF. <em>$z$ kompleks sonning trigonometrik shakli</em> deb uning $z = r(\cos\varphi + i\sin\varphi)$ ko‘rinishidagi ifodalanishiga aytiladi, bunda $r$ va $\varphi$ — haqiqiy sonlar va $r \geqslant 0$.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«$r(\cos\varphi + i\sin\varphi)$ ko‘rinishidagi ifodalanish»</summary><div class="bone-body">
+            <p>Trigonometrik shakl — sonning o‘zi emas, uning <em>yozuvi</em>: $z$ soni aniq $r$ va $\varphi$ li $r(\cos\varphi + i\sin\varphi)$ ifodaga teng. Bitta sonning bunday yozuvlari cheksiz ko‘p.</p>
+          </div></details>
+          <details class="bone"><summary>«$r$ va $\varphi$ — haqiqiy sonlar»</summary><div class="bone-body">
+            <p>$\varphi$ bu yerda istalgan haqiqiy son, ta’rif hech qanday $[0; 2\pi)$ cheklovini qo‘ymaydi. Shuning uchun $1 + i = \sqrt2\left(\cos\frac{\pi}{4} + i\sin\frac{\pi}{4}\right) = \sqrt2\left(\cos\frac{9\pi}{4} + i\sin\frac{9\pi}{4}\right)$ — bitta sonning ikki trigonometrik shakli.</p>
+          </div></details>
+          <details class="bone"><summary>«$r \geqslant 0$»</summary><div class="bone-body">
+            <p>Qat’iy bo‘lmagan tengsizlik $z = 0$ ga yo‘l qo‘yadi: istalgan $\varphi$ da $0 = 0 \cdot (\cos\varphi + i\sin\varphi)$. Manfiy $r$ taqiqlangan.</p>
+          </div></details>
+        </div>
+        <p><strong>Misollar.</strong> (1) $-3 = 3(\cos\pi + i\sin\pi)$. (2) $-i = \cos\frac{3\pi}{2} + i\sin\frac{3\pi}{2} = \cos\left(-\frac{\pi}{2}\right) + i\sin\left(-\frac{\pi}{2}\right)$. (3) Hayotdan: «rulni $30^\circ$ ga burish» va «$390^\circ$ ga burish» rulning bitta holatini beradi — $2\pi$ aniqligida ayni bir $\varphi$. Dasturlashda: sonlarni «modul + faza» ko‘rinishida FFT dan keyingi spektr saqlaydi (<code>np.abs</code>, <code>np.angle</code>).</p>
+        <p><strong>Kontrmisollar.</strong> $-2(\cos 0 + i\sin 0)$ — $-2$ sonining trigonometrik shakli emas: $r = -2 &lt; 0$ (to‘g‘risi: $2(\cos\pi + i\sin\pi)$). $2(\cos\frac{\pi}{3} + i\sin\frac{\pi}{6})$ — trigonometrik shakl emas: kosinus va sinus ostidagi burchaklar bir xil bo‘lishi kerak. $3(\sin\varphi + i\cos\varphi)$ ham emas (funksiyalar o‘rni almashgan), garchi bu sonni $3\left(\cos\left(\frac{\pi}{2} - \varphi\right) + i\sin\left(\frac{\pi}{2} - \varphi\right)\right)$ ko‘rinishida qayta yozish mumkin bo‘lsa ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teorema">8.3-TEOREMA. <em>Ushbu</em> $$\text{(1)}\quad z = r(\cos\varphi + i\sin\varphi), \quad r &gt; 0,$$ $$\text{(2)}\quad z = r_1(\cos\psi + i\sin\psi), \quad r_1 &gt; 0,$$ <em>— $z$ kompleks sonning trigonometrik shakldagi ikki ifodalanishi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teorema ifodasining birinchi yarmi — shart: ayni bir noldan farqli son ($r &gt; 0$) $[0; 2\pi)$ cheklovisiz, <em>ixtiyoriy</em> $\varphi$, $\psi$ burchakli ikki trigonometrik shaklda yozilgan. Savol: bu ikki yozuv qanday bog‘langan?</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teorema"><em>U holda $r = r_1 = |z|$ va shunday $k$ butun son mavjudki, $\varphi - \psi = 2\pi k$ bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p>Javob: uzunliklar bir xil va modulga teng, burchaklar esa butun sondagi to‘la aylanishlarga farq qiladi. 8.3-teorema — 8.2-teoremadagi qat’iy yagonalikdan farqli o‘laroq, «$2\pi k$ aniqligidagi yagonalik».</p>
+        <p><strong>Misollar.</strong> (1) $i$: burchaklar $\frac{\pi}{2}$ va $-\frac{3\pi}{2}$, ayirmasi $2\pi$, $k = 1$. (2) $-1$: burchaklar $\pi$ va $5\pi$, $k = -2$. (3) Hayotdan: 0, 1, 2, … marta to‘la aylangandan keyin «soat 3» holatida turgan soat mili. Dasturlashda bu «fazani yoyish» (<code>np.unwrap</code>): signal fazasi faqat $2\pi k$ aniqligida aniqlangan va u $2\pi$ ga karrali sonlarni qo‘shib ulanadi.</p>
+        <p><strong>Teskarisi ham to‘g‘ri:</strong> agar $\varphi - \psi = 2\pi k$ va $r = r_1$ bo‘lsa, yozuvlar bitta sonni beradi ($\cos$ va $\sin$ ning davri $2\pi$). Shu tariqa teorema berilgan $z \ne 0$ ning <em>barcha</em> trigonometrik shakllarini tavsiflaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teoremaning isboti"><span class="sp">Isbot</span>. 8.2-teoremada (1) va (2) dan mos ravishda $r = |z|$ va $r_1 = |z|$ tengliklar, ya’ni $r = r_1 = |z|$ kelib chiqishi aniqlangan.</summary>
+      <div class="sent-body">
+        <p>Bu 8.2-teorema isbotining birinchi qadamiga havola (№&nbsp;17): u burchakka qo‘yilgan cheklovdan emas, faqat $\cos^2 + \sin^2 = 1$ va uzunlikning musbatligidan foydalangan edi. Shuning uchun u bu yerda ham qo‘llanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teoremaning isboti">6.3-teoremaga ko‘ra, $\varphi$ va $2\pi$ sonlar jufti uchun shunday $\alpha$ haqiqiy son va $m$ butun son mavjudki, $$\text{(3)}\quad \varphi = 2\pi m + \alpha, \quad 0 \leqslant \alpha &lt; 2\pi.$$</summary>
+      <div class="sent-body">
+        <p>6.3-teorema (6-§, <a data-lesson="7.23"></a>) — haqiqiy sonlar uchun qoldiqli bo‘lish: istalgan $a$ va $b &gt; 0$ uchun $a = mb + r$, $0 \leqslant r &lt; b$ bo‘ladigan $m$ butun son va $r$ haqiqiy son topiladi. Bu yerda $a = \varphi$, $b = 2\pi$: burchak bitta aylanishga «keltiriladi». Misol: $\varphi = \frac{9\pi}{4} = 2\pi \cdot 1 + \frac{\pi}{4}$; $\varphi = -\frac{\pi}{2} = 2\pi \cdot (-1) + \frac{3\pi}{2}$. Dasturlashda — <code>phi % (2*pi)</code> (Python da musbat songa bo‘lish qoldig‘i nomanfiy — aynan 6.3-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teoremaning isboti">Shunga o‘xshash, $\psi$ va $2\pi$ sonlar uchun shunday $\beta$ haqiqiy son va $n$ butun son mavjudki, $$\text{(4)}\quad \psi = 2\pi n + \beta, \quad 0 \leqslant \beta &lt; 2\pi.$$</summary>
+      <div class="sent-body">
+        <p>Ikkinchi burchak uchun ham xuddi shu.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato"><p>Ruscha matnda «deystvitelnoye chislo $\beta$» («haqiqiy son») o‘rniga «deystvitelno chislo $\beta$» bosilgan: «deystvitelnoye» sifatining oxiri tushib qolgan. Tarjimada to‘g‘ri ma’no berilgan.</p></div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teoremaning isboti">(1), (3) formulalar asosida $r = |z|$ ga va quyidagiga egamiz: $$\text{(5)}\quad z = |z|(\cos\alpha + i\sin\alpha).$$</summary>
+      <div class="sent-body">
+        <p>(1) ga $\varphi = 2\pi m + \alpha$ ni qo‘ydik: $\cos(2\pi m + \alpha) = \cos\alpha$, $\sin(2\pi m + \alpha) = \sin\alpha$ — $2\pi$ davr; $r = |z|$ esa — № 31 dan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teoremaning isboti">(2), (4) formulalarga ko‘ra $r_1 = |z|$ ni va quyidagini olamiz: $$\text{(6)}\quad z = |z|(\cos\beta + i\sin\beta).$$</summary>
+      <div class="sent-body">
+        <p>Ikkinchi yozuv uchun ham xuddi shu o‘rniga qo‘yish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teoremaning isboti">$|z| \ne 0$ bo‘lgani uchun (5) va (6) dan quyidagi kelib chiqadi: $$\text{(7)}\quad \cos\alpha + i\sin\alpha = \cos\beta + i\sin\beta.$$</summary>
+      <div class="sent-body">
+        <p>$|z| \ne 0$, chunki $|z| = r &gt; 0$. (5) va (6) ning o‘ng tomonlarini tenglashtiramiz va maydonning noldan farqli elementiga qisqartiramiz — ikkala tomonni $|z|^{-1}$ ga ko‘paytiramiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teoremaning isboti">$0 \leqslant \alpha, \beta &lt; 2\pi$ bo‘lgani uchun, 8.2-teoremaga ko‘ra, (7) dan quyidagini olamiz: $$\text{(8)}\quad \alpha = \beta.$$</summary>
+      <div class="sent-body">
+        <p>(7) ning ikkala tomoni — bitta sonning $r = 1$ bo‘lgan va burchaklari $[0; 2\pi)$ dan olingan trigonometrik shakllari. 8.2-teoremaga ko‘ra bunday $(1, \text{burchak})$ juft yagona, demak, burchaklar bir xil. (To‘g‘ridan-to‘g‘ri 8.1-tasdiqqa ham tayanish mumkin: (7) dan $\cos\alpha = \cos\beta$, $\sin\alpha = \sin\beta$.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168" data-role="8.3-teoremaning isboti">(3), (4) va (8) asosida $\varphi - \psi = 2\pi k$ degan xulosaga kelamiz, bunda $k = m - n$. $\square$</summary>
+      <div class="sent-body">
+        <p>$\varphi - \psi = (2\pi m + \alpha) - (2\pi n + \beta) = 2\pi(m - n)$, $k = m - n$ esa butun sonlarning ayirmasi sifatida butun. Misol: $\varphi = \frac{9\pi}{4}$ ($m = 1$, $\alpha = \frac{\pi}{4}$), $\psi = -\frac{7\pi}{4}$ ($n = -1$, $\beta = \frac{\pi}{4}$), $k = 2$, haqiqatan ham $\frac{9\pi}{4} + \frac{7\pi}{4} = 4\pi$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="168–169" data-role="8.4-teorema">8.4-TEOREMA. <em>Ushbu</em> $z = |z|(\cos\varphi + i\sin\varphi)$, $z_1 = |z_1|(\cos\psi + i\sin\psi)$ <em>berilgan bo‘lsin, bunda $\varphi$ va $\psi$ — haqiqiy sonlar; u holda</em> $$\text{(1)}\quad zz_1 = |z||z_1|[\cos(\varphi + \psi) + i\sin(\varphi + \psi)];$$ $$\text{(2)}\quad \frac{z}{z_1} = \frac{|z|}{|z_1|}[\cos(\varphi - \psi) + i\sin(\varphi - \psi)] \quad z_1 \ne 0\ \textit{bo‘lganda};$$ $$\text{(3)}\quad z^n = |z|^n(\cos n\varphi + i\sin n\varphi) \quad \textit{istalgan natural}\ n \textit{ uchun};$$ $$\text{(4)}\quad (\cos\varphi + i\sin\varphi)^n = \cos n\varphi + i\sin n\varphi.$$</summary>
+      <div class="sent-body">
+        <p>Trigonometrik shakl aynan shu to‘rt qoida uchun kiritilgan edi:</p>
+        <div class="bones">
+          <details class="bone" open><summary>(1) ko‘paytirishda modullar ko‘paytiriladi, argumentlar qo‘shiladi</summary><div class="bone-body">
+            <p>$z_1$ ga ko‘paytirish — bu $\psi$ burchakka <strong>burish</strong> va $|z_1|$ marta <strong>cho‘zish</strong>. Misol: $(1 + i) \cdot i$: $\sqrt2 \cdot 1$ va $\frac{\pi}{4} + \frac{\pi}{2} = \frac{3\pi}{4}$, ya’ni $\sqrt2\left(\cos\frac{3\pi}{4} + i\sin\frac{3\pi}{4}\right) = -1 + i$; algebraik tekshirish: $(1 + i)i = i + i^2 = -1 + i$.</p>
+          </div></details>
+          <details class="bone"><summary>(2) bo‘lishda modullar bo‘linadi, argumentlar ayiriladi</summary><div class="bone-body">
+            <p>$z_1 \ne 0$ bo‘lishi kerak. Misol: $\frac{2i}{1 + i}$: modul $\frac{2}{\sqrt2} = \sqrt2$, burchak $\frac{\pi}{2} - \frac{\pi}{4} = \frac{\pi}{4}$, javob $1 + i$; tekshirish: $(1 + i)(1 + i) = 2i$.</p>
+          </div></details>
+          <details class="bone"><summary>(3), (4) — Muavr formulalari: daraja — modulning $n$-darajasi, burchak esa $n$ ga ko‘paytiriladi</summary><div class="bone-body">
+            <p>Misol: $(1 + i)^8 = (\sqrt2)^8(\cos 2\pi + i\sin 2\pi) = 16$. Algebraik yo‘l bilan qavslarni sakkiz marta ko‘paytirib chiqish (yoki $(1 + i)^2 = 2i$, $(2i)^4 = 16$ ekanini payqash) kerak bo‘lar edi.</p>
+          </div></details>
+        </div>
+        <p><strong>Bu qayerda ishlaydi.</strong> Hayotdan: ketma-ket ikki burish — burishlar qo‘shiladi; uzatmalar qutisidagi ikki uzatma — uzatish sonlari ko‘paytiriladi. Mashinaviy o‘qitishda: RoPE so‘rov vektori koordinatalari juftlarini $m\theta$ burchakka buradi (pozitsiya $m$); (1) ga ko‘ra «so‘rov × qo‘shma kalit» ko‘paytmasi faqat pozitsiyalar ayirmasiga bog‘liq — bu (2) xossaning amaldagi ko‘rinishi. Grafikada: 2D dagi burishlar kompozitsiyasi — birlik kompleks sonlarni ko‘paytirish.</p>
+        <p><strong>E’tibor bering:</strong> bu yerda $\varphi$, $\psi$ — istalgan haqiqiy sonlar, $|z|$, $|z_1|$ esa nol bo‘lishi ham mumkin ((1) formula $z = 0$ uchun ham to‘g‘ri). $\varphi + \psi$ yig‘indi $[0; 2\pi)$ dan chiqib ketishi mumkin — bu normal: trigonometrik shaklning ta’rifi cheklov qo‘ymaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="169" data-role="8.4-teoremaning isboti"><span class="sp">Isbot</span>. Kompleks sonlarni ko‘paytirishning qo‘shishga nisbatan distributivligiga ko‘ra quyidagiga egamiz: $$z \cdot z_1 = |z| \cdot |z_1|[(\cos\varphi\cos\psi - \sin\varphi\sin\psi) + (\cos\varphi\sin\psi + \cos\psi\sin\varphi)i].$$</summary>
+      <div class="sent-body">
+        <p>$(\cos\varphi + i\sin\varphi)(\cos\psi + i\sin\psi)$ ni $\mathbf{C}$ maydondagi ko‘paytirishning distributivligi va kommutativligiga ko‘ra ochamiz: $\cos\varphi\cos\psi + i\cos\varphi\sin\psi + i\sin\varphi\cos\psi + i^2\sin\varphi\sin\psi$, bunda $i^2 = -1$. $|z|$, $|z_1|$ haqiqiy ko‘paytuvchilar oldinga chiqariladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="169" data-role="8.4-teoremaning isboti">Bundan (1) formula kelib chiqadi, chunki $$\cos\varphi\cos\psi - \sin\varphi\sin\psi = \cos(\varphi + \psi);$$ $$\cos\varphi\sin\psi + \cos\psi\sin\varphi = \sin(\varphi + \psi).$$</summary>
+      <div class="sent-body">
+        <p>Yig‘indi kosinusi va sinusining maktabdan ma’lum formulalari. Teskarisiga o‘qish ham qiziq: agar (1) burishlarni ko‘paytirish haqidagi fakt sifatida qabul qilinsa, undan qo‘shish formulalari <em>keltirib chiqariladi</em> — muhandislar ularni ko‘pincha shunday eslab qoladilar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="169" data-role="8.4-teoremaning isboti">(1) formulaga ko‘ra quyidagini olamiz: $$(\cos\psi + i\sin\psi)(\cos(-\psi) + i\sin(-\psi)) = \cos 0 + i\sin 0 = 1,$$ shuning uchun $$\frac{1}{\cos\psi + i\sin\psi} = \cos(-\psi) + i\sin(-\psi)$$ va $z_1 \ne 0$ bo‘lganda $$\frac{1}{z_1} = \frac{1}{|z_1|}(\cos(-\psi) + i\sin(-\psi)).$$</summary>
+      <div class="sent-body">
+        <p>(1) formula $|z| = |z_1| = 1$ va $\psi$, $-\psi$ burchaklarda $1$ ko‘paytmani beradi; demak, $\cos(-\psi) + i\sin(-\psi)$ — $\cos\psi + i\sin\psi$ ga teskari element (maydonda teskari element yagona). $-\psi$ ga burish $\psi$ ga burishni bekor qiladi. $z_1 = |z_1|(\cos\psi + i\sin\psi)$ uchun teskarisi — ko‘paytuvchilarga teskari elementlarning ko‘paytmasi: $\frac{1}{|z_1|}$ va $-\psi$ ga burish; bu yerda $z_1 \ne 0$ sharti $|z_1| \ne 0$ ni ta’minlaydi. Misol: $\frac{1}{i} = \cos\left(-\frac{\pi}{2}\right) + i\sin\left(-\frac{\pi}{2}\right) = -i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="169" data-role="8.4-teoremaning isboti">Demak, (1) formulaga ko‘ra, $$\frac{z}{z_1} = z \cdot \frac{1}{z_1} = \frac{|z|}{|z_1|} \cdot [\cos(\varphi - \psi) + i\sin(\varphi - \psi)].$$</summary>
+      <div class="sent-body">
+        <p>Bo‘lish — teskarisiga ko‘paytirish, $z$ va $\frac{1}{z_1}$ ko‘paytmasiga esa (1) ni qo‘llaymiz: modullar ko‘paytiriladi ($|z| \cdot \frac{1}{|z_1|}$), burchaklar qo‘shiladi ($\varphi + (-\psi)$). (2) formula isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="169" data-role="8.4-teoremaning isboti">(3) formula (1) formula asosida $n$ bo‘yicha induksiya bilan isbotlanadi.</summary>
+      <div class="sent-body">
+        <p>Baza $n = 0$: $z^0 = 1 = |z|^0(\cos 0 + i\sin 0)$ (agar $z \ne 0$ bo‘lsa; $z = 0$ bo‘lganda (3) ravshan bo‘lgan $n = 1$ dan boshlang). Qadam: agar $z^n = |z|^n(\cos n\varphi + i\sin n\varphi)$ bo‘lsa, (1) ga ko‘ra $z^{n+1} = z^n \cdot z = |z|^n|z|[\cos(n\varphi + \varphi) + i\sin(n\varphi + \varphi)] = |z|^{n+1}(\cos(n + 1)\varphi + i\sin(n + 1)\varphi)$. Induksiya — natural sonlar aksiomasi (4-bob, 1-§, <a data-lesson="7.18"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="169" data-role="8.4-teoremaning isboti">(4) formula (3) formuladan $|z| = 1$ bo‘lganda hosil bo‘ladi. $\square$</summary>
+      <div class="sent-body">
+        <p>Xususiy hol: $z = \cos\varphi + i\sin\varphi$ ning moduli $1$ ga teng va $1^n = 1$. Misol: $\left(\cos\frac{\pi}{6} + i\sin\frac{\pi}{6}\right)^6 = \cos\pi + i\sin\pi = -1$; tekshirish: $\left(\frac{\sqrt3}{2} + \frac{i}{2}\right)^2 = \frac12 + \frac{\sqrt3}{2}i$, kubga ko‘tarilsa — $-1$. Formula manfiy butun $n$ uchun ham to‘g‘ri ((2) orqali), garchi Kulikov buni ta’kidlamasa ham.</p>
+      </div>
+    </details>
+
+    <div data-widget="trig-form" data-config='{"fig": 1, "a": 0.9, "b": 0.6, "n": 3}'>
+      <p class="figcaption">$z$ nuqtani sudrang: tabloda — algebraik shakl $a + bi$, modul $r = |z|$ va 8.2-teoremadagi $\varphi \in [0; 2\pi)$ argument ($\pi$ ulushlarida va graduslarda). «daraja $n$» slayderi $z^n$ ni (to‘q sariq nuqta) Muavr formulasi bo‘yicha ko‘rsatadi; «$z, z^2, \ldots, z^n$ ni ko‘rsatish» bayroqchasi barcha darajalar orqali siniq chiziq chizadi: har bir qadam — $\varphi$ ga burish va $r$ marta cho‘zish. Punktir — $r$ radiusli aylana, xira chiziq — birlik aylana.</p>
+    </div>
+    <p>$z$ ni birlik aylanaga ($r = 1$) qo‘yib ko‘ring: darajalar na ichkariga, na tashqariga ketadi — bu (4) formula. $r &gt; 1$ bo‘lganda siniq chiziq spiral bo‘ylab tashqariga, $r &lt; 1$ bo‘lganda ichkariga buraladi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="169" data-role="Ta’rif (Muavr formulalari)">(3) va (4) formulalar <em>Muavr formulalari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Atama «deb ataladi» orqali kursivda kiritilgan — bu nomning ta’rifi. Abraam de Muavr (1667–1754) — Angliyada yashagan fransuz matematigi; $(\cos\varphi + i\sin\varphi)^n = \cos n\varphi + i\sin n\varphi$ formula uning XVIII asr boshidagi ishlari bilan bog‘liq, zamonaviy ko‘rinishini esa unga Eyler bergan.</p>
+        <p><strong>Qo‘llanish misollari.</strong> (1) $\cos 3\varphi$: (4) ga ko‘ra $\cos 3\varphi + i\sin 3\varphi = (\cos\varphi + i\sin\varphi)^3$; o‘ng tomonning haqiqiy qismi $\cos^3\varphi - 3\cos\varphi\sin^2\varphi$ — uchlangan burchak formulasi (9–10-mashqlar shunday yechiladi). (2) Hayotdan: bitta belgisi bor g‘ildirak $n$ marta ayni bir burchakka burildi — belgi $n$ karrali burchakka burildi. (3) Dasturlashda: <code>(cmath.rect(1, t))**n</code> va <code>cmath.rect(1, n*t)</code> yaxlitlash xatoligi aniqligida ustma-ust tushadi.</p>
+        <p><strong>Muavr formulalari nima emas.</strong> $(\cos\varphi + i\sin\varphi)^{1/2} = \cos\frac{\varphi}{2} + i\sin\frac{\varphi}{2}$ — Muavr formulasi emas: kasr ko‘rsatkichlar uchun «qiymat» yagona emas (kvadrat ildizlar ikkita — 8.7-teoremaga qarang), shuning uchun bunday yozuv izohsiz noto‘g‘ri.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="unity">
+  <h2>Birning <em>n</em>-darajali ildizlari</h2>
+  <div class="reader">
+    <p class="reader-h">Birning <em>n</em>-darajali ildizlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="169">$n$ — noldan farqli istalgan natural son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun kichik bo‘lim uchun kelishuv. $n = 0$ istisno qilingan: $w^0 = 1$ shart <em>barcha</em> $w \ne 0$ uchun bajariladi va «nolinchi darajali ildizlar» haqida gapirish ma’nosiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="169" data-role="Ta’rif (birning n-darajali ildizi)">TA’RIF. $w^n = 1$ shartni qanoatlantiruvchi $w$ kompleks son <em>birning $n$</em>-<em>darajali ildizi</em> deyiladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«$w$ kompleks son»</summary><div class="bone-body">
+            <p>Ildizlar faqat $\mathbf{R}$ da emas, $\mathbf{C}$ da izlanadi. $\mathbf{R}$ da $w^4 = 1$ tenglamaning faqat ikkita ildizi bor: $\pm1$, $\mathbf{C}$ da esa — to‘rtta: $1, i, -1, -i$.</p>
+          </div></details>
+          <details class="bone"><summary>«$w^n = 1$»</summary><div class="bone-body">
+            <p>Birning ildizi — $z^n - 1 = 0$ tenglamaning yechimi. Bu yerda «ildiz» so‘zi «arifmetik ildiz» $\sqrt[n]{\ }$ ni emas, «yechim»ni anglatadi: $1$ ning $n$-darajali ildizlari ko‘p va ularning hammasi teng huquqli.</p>
+          </div></details>
+        </div>
+        <p><strong>Misollar.</strong> (1) $n = 2$: $w = \pm1$. (2) $n = 3$: $1$ va $-\frac12 \pm \frac{\sqrt3}{2}i$; tekshirish: $\left(-\frac12 + \frac{\sqrt3}{2}i\right)^2 = -\frac12 - \frac{\sqrt3}{2}i$, yana bir marta ko‘paytirib, $\frac14 + \frac34 = 1$ ni olamiz. (3) Hayotdan: $n$ marta takrorlangandan so‘ng jismni dastlabki holatiga qaytaradigan burishlar — masalan, 12 kabinali charxpalakni bitta kabinaga burish ($n = 12$). (4) Dasturlashda: $n$ uzunlikdagi FFT da $e^{-2\pi i k/n}$ sonlari — $1$ ning $n$-darajali ildizlari («twiddle factors») ishlatiladi.</p>
+        <p><strong>Kontrmisollar.</strong> $w = 2$: istalgan $n \geqslant 1$ uchun $2^n \ne 1$. $w = \cos 1 + i\sin 1$ (burchak $1$ radian): $w^n = \cos n + i\sin n = 1$ bo‘lishi uchun $n = 2\pi k$ bo‘lishi talab qilinar edi, $\pi$ esa irratsional — shuning uchun birlik aylanadagi bu son birning hech bir darajali ildizi emas. Birlik aylanada yotishning o‘zi yetarli emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teorema">8.5-TEOREMA. <em>Birning $n$-darajali aynan $n$ ta har xil ildizi mavjud va ularning hammasi quyidagi formula bo‘yicha hosil bo‘ladi:</em> $$w_k = \cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n} \quad \text{bunda}\ k = 0, 1, \ldots, n - 1.$$</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«aynan $n$ ta har xil»</summary><div class="bone-body">
+            <p>Ikki qism: (a) barcha $w_k$ — ildizlar va ular juft-jufti bilan har xil (demak, ildizlar kamida $n$ ta); (b) boshqa ildizlar yo‘q (demak, ko‘pi bilan $n$ ta).</p>
+          </div></details>
+          <details class="bone"><summary>$w_k$ — burchagi $\frac{2\pi k}{n}$, moduli $1$</summary><div class="bone-body">
+            <p>Aylana $n$ ta teng yoyga bo‘linadi; $w_0 = 1$, Muavr formulasiga ko‘ra esa $w_k = w_1^k$: har bir keyingi ildiz — oldingisini $\frac{2\pi}{n}$ ga burish.</p>
+          </div></details>
+        </div>
+        <p><strong>Misollar.</strong> (1) $n = 4$: $w_0 = 1$, $w_1 = i$, $w_2 = -1$, $w_3 = -i$. (2) $n = 6$: $\pm1$, $\pm\frac12 \pm \frac{\sqrt3}{2}i$. (3) Hayotdan: siferblatdagi 12 ta soat belgisi — bu $n = 12$ dagi $w_0, \ldots, w_{11}$ (agar siferblat — birlik aylana, «soat 3» esa sharqqa yo‘nalish bo‘lsa). (4) Dasturlashda: <code>[cmath.exp(2j*cmath.pi*k/n) for k in range(n)]</code> — barcha ildizlar ro‘yxati; <code>numpy.roots([1, 0, 0, 0, -1])</code> esa $z^4 - 1 = 0$ tenglamaning o‘sha to‘rt ildizini sonli usulda topadi.</p>
+        <p>$\mathbf{R}$ maydon bilan solishtiring: u yerda $x^n = 1$ tenglama toq $n$ da bitta, juft bo‘lganda esa ikkita ildizga ega. «Yetishmayotgan» ildizlar haqiqiy o‘qdan tashqarida yashaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti"><span class="sp">Isbot</span>. $w_k$ sonlarning har biri birning $n$-darajali ildizidir, chunki Muavr formulasiga ko‘ra $$w_k^n = \left(\cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n}\right)^n = \cos 2\pi k + i\sin 2\pi k = 1.$$</summary>
+      <div class="sent-body">
+        <p>8.4-teoremaning (4) formulasi: burchak $n$ ga ko‘paytiriladi va $2\pi k$ ga — butun sondagi aylanishlarga — teng bo‘ladi; $\cos 2\pi k = 1$, $\sin 2\pi k = 0$. Misol: $n = 3$ bo‘lganda $w_1^3$ ning burchagi — $3 \cdot \frac{2\pi}{3} = 2\pi$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">$\frac{2\pi \cdot 0}{n}, \frac{2\pi \cdot 1}{n}, \ldots, \frac{2\pi(n - 1)}{n}$ haqiqiy sonlar nomanfiy, $2\pi$ sonidan kichik va juft-jufti bilan har xil.</summary>
+      <div class="sent-body">
+        <p>$0 \leqslant k \leqslant n - 1 &lt; n$ dan $0 \leqslant \frac{2\pi k}{n} &lt; 2\pi$ kelib chiqadi; $k \ne l$ bo‘lganda $\frac{2\pi k}{n}$ va $\frac{2\pi l}{n}$ sonlari har xil, chunki $\frac{2\pi}{n} \ne 0$. Bu — 8.2-teoremaga tayyorgarlik: barcha burchaklar $[0; 2\pi)$ «yagonalik oynasi»da yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">Demak, 8.2-teoremaga ko‘ra, $w_0, w_1, \ldots, w_{n-1}$ kompleks sonlar juft-jufti bilan har xil.</summary>
+      <div class="sent-body">
+        <p>Agar $w_k = w_l$ bo‘lganida, bitta sonning burchaklari $[0; 2\pi)$ dan olingan ikkita $(1, \frac{2\pi k}{n})$ va $(1, \frac{2\pi l}{n})$ jufti bo‘lar edi — bu 8.2-teoremadagi yagonalikka zid. Shunday qilib, ildizlar kamida $n$ ta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">Bizga birning ixtiyoriy $n$-darajali ildizi $\{w_0, w_1, \ldots, w_{n-1}\}$ to‘plamga tegishli ekanini ko‘rsatish qoldi.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism: boshqa ildizlar yo‘q. Sxema: istalgan $w$ ildizni olib, uni trigonometrik shaklda yozish va burchagini hisoblash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">8.2-teoremaga ko‘ra, $w$ sonini $w = |w|(\cos\varphi + i\sin\varphi)$ ko‘rinishida ifodalash mumkin, bunda $\varphi$ haqiqiy son quyidagi shartlarni qanoatlantiradi: $$\text{(1)}\quad 0 \leqslant \varphi &lt; 2\pi.$$</summary>
+      <div class="sent-body">
+        <p>8.2-teorema qo‘llanadi, chunki $w \ne 0$: $0^n = 0 \ne 1$. Bu yerdagi (1) raqami — isbot ichidagi yangi raqamlash (8.4-teoremaning (1) formulasi bilan adashtirmang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">$w^n = 1$ bo‘lgani uchun $|w|^n = 1$ va, 6.4-teoremaga ko‘ra, $|w| = 1$.</summary>
+      <div class="sent-body">
+        <p>$|w|^n = |w^n|$ — ko‘paytmaning moduli modullar ko‘paytmasiga teng (7-§, <a data-lesson="7.24"></a>), bunda $|1| = 1$. 6.4-teorema: musbat $a$ uchun $c^n = a$ bo‘ladigan <em>yagona</em> musbat $c$ mavjud. $a = 1$ uchun bunday son — $c = 1$, $|w| &gt; 0$ ham $|w|^n = 1$ ni qanoatlantiradi; yagonalikka ko‘ra $|w| = 1$. Birning barcha ildizlari birlik aylanada yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">Demak, $w = \cos\varphi + i\sin\varphi$.</summary>
+      <div class="sent-body">
+        <p>Trigonometrik shaklga $|w| = 1$ ni qo‘ydik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">Muavr formulasiga ko‘ra $w^n = \cos n\varphi + i\sin n\varphi$.</summary>
+      <div class="sent-body">
+        <p>8.4-teoremaning (4) formulasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">Shuning uchun $w^n = 1$ tenglikni ushbu ko‘rinishda yozish mumkin: $$\text{(2)}\quad \cos n\varphi + i\sin n\varphi = \cos 0 + i\sin 0.$$</summary>
+      <div class="sent-body">
+        <p>Bitta sonning ikki trigonometrik shakli haqidagi 8.3-teoremani qo‘llash uchun $1$ soni burchagi $0$ bo‘lgan trigonometrik shaklda yozilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">8.3-teoremaga ko‘ra, (2) dan biror $k$ butun son uchun $n\varphi - 0 = 2\pi k$ ekani kelib chiqadi, shuning uchun $\varphi = \frac{2\pi k}{n}$.</summary>
+      <div class="sent-body">
+        <p>$1$ sonining ikki trigonometrik shakli ($r = r_1 = 1 &gt; 0$) burchaklari $2\pi k$ ga farq qiladi. Aynan shu yerda 8.2-teorema emas, 8.3-teorema kerak: $n\varphi$ burchak $2\pi$ dan katta bo‘lishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">Bundan tashqari, (1) ga ko‘ra $0 \leqslant \varphi = \frac{2\pi k}{n} &lt; 2\pi$ va, demak, $0 \leqslant k &lt; n$.</summary>
+      <div class="sent-body">
+        <p>Tengsizliklarni musbat $\frac{n}{2\pi}$ ga ko‘paytiramiz (tartiblangan maydonda ko‘paytirishning monotonligi): $0 \leqslant k &lt; n$. $k$ butun bo‘lgani uchun $k \in \{0, 1, \ldots, n - 1\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.5-teoremaning isboti">Demak, $$w = \cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n} = w_k \in \{w_0, w_1, \ldots, w_{n-1}\}.$$ $\square$</summary>
+      <div class="sent-body">
+        <p>Ixtiyoriy ildiz $w_k$ lardan biri bo‘lib chiqdi — ikkinchi qism isbotlandi, birinchi qism bilan birga esa: ildizlar aynan $n$ ta. Xuddi shu natija maydon ustidagi $n$-darajali ko‘phadning ko‘pi bilan $n$ ta ildizi bo‘lishi haqidagi umumiy teoremadan ham kelib chiqadi, ammo Kulikov usiz ish ko‘radi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170" data-role="8.6-natija">8.6-NATIJA. <em>Kompleks tekislikning birning $n$-darajali ildizlarini tasvirlovchi nuqtalari markazi koordinatalar boshida bo‘lgan birlik radiusli aylanaga ichki chizilgan muntazam $n$-burchakning uchlaridir, bunda uchlardan biri quyidagi nuqtada joylashgan:</em> $(0, 1)$.</summary>
+      <div class="sent-body">
+        <p>8.5-teoremadan: barcha $w_k$ birlik aylanada yotadi ($|w_k| = 1$), qo‘shnilari $\frac{2\pi}{n}$ ga burish bilan farq qiladi, shuning uchun barcha $w_kw_{k+1}$ tomonlar teng va barcha burchaklar teng — ko‘pburchak muntazam. Misol: $n = 3$ — uchlari $1$, $-\frac12 \pm \frac{\sqrt3}{2}i$ bo‘lgan muntazam uchburchak; $n = 4$ — kvadrat $1, i, -1, -i$; $n = 6$ — oltiburchak. Hayotdan — qor uchquni (oltiburchakli simmetriya), siferblat (12-burchak). Dasturlashda muntazam ko‘pburchakni chizish uchun uning uchlari xuddi shunday hisoblanadi — <code>(cos(2πk/n), sin(2πk/n))</code>.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Har doim mavjud bo‘lgan uch — $w_0 = \cos 0 + i\sin 0 = 1$, ya’ni $(0, 1)$ emas, $(1, 0)$ nuqta: $(0, 1)$ nuqta $i$ sonini tasvirlaydi, $i$ esa faqat $n$ soni $4$ ga karrali bo‘lgandagina $1$ ning $n$-darajali ildizidir ($n = 3$ bo‘lganda uchlar — $1$, $-\frac12 \pm \frac{\sqrt3}{2}i$, ular orasida $i$ yo‘q). Aftidan, koordinatalar o‘rni almashib qolgan: «$(1, 0)$ nuqtada» bo‘lishi kerak.</p>
+        </div>
+        <p>Yana bir izoh: «muntazam $n$-burchak» $n \geqslant 3$ bo‘lgandagina ma’noga ega. $n = 1$ bo‘lganda «ko‘pburchak» — bitta $1$ nuqta, $n = 2$ bo‘lganda esa $-1$ dan $1$ gacha bo‘lgan kesma (diametr).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="170–171" data-role="Ta’rif (birning n-darajali boshlang‘ich ildizi)">TA’RIF. Agar $\{w^0, w^1, \ldots, w^{n-1}\}$ sonlar to‘plami $z^n = 1$ tenglamaning barcha yechimlari to‘plami bo‘lsa, $w$ kompleks son <em>birning $n$-darajali boshlang‘ich ildizi</em> $(n \geqslant 1)$ deyiladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«$\{w^0, w^1, \ldots, w^{n-1}\}$ sonlar to‘plami»</summary><div class="bone-body">
+            <p>$w$ sonining $w^0 = 1$ dan boshlab dastlabki $n$ ta darajasi. Talab: ular 8.5-teoremadagi ildizlarning butun to‘plami bilan ustma-ust tushadi. Ildizlar aynan $n$ ta, sanab o‘tilgan darajalar ham $n$ ta bo‘lgani uchun bu quyidagini anglatadi: barcha $w^0, \ldots, w^{n-1}$ — ildizlar va ular juft-jufti bilan har xil.</p>
+          </div></details>
+          <details class="bone"><summary>tartib orqali teng kuchli ta’rif</summary><div class="bone-body">
+            <p>$w$ shunda va faqat shunda $n$-darajali boshlang‘ich ildiz bo‘ladi, qachonki $w^n = 1$, ammo $1 \leqslant d &lt; n$ da $w^d \ne 1$ bo‘lsa ($w$ ning multiplikativ gruppadagi tartibi $n$ ga teng). Haqiqatan ham, agar $d &lt; n$ da $w^d = 1$ bo‘lsa, u holda $w^d = w^0$ — ro‘yxatda takror bor; agar takrorlar yo‘q va $w^n = 1$ bo‘lsa, barcha $w^j$ — $n$ ta har xil ildiz. «Boshlang‘ich» nomi ham shundan: barcha ildizlar yolg‘iz uning darajalaridan hosil bo‘ladi.</p>
+          </div></details>
+        </div>
+        <p><strong>Misollar.</strong> (1) $n = 4$: $i$ — boshlang‘ich ildiz ($i^0, i^1, i^2, i^3 = 1, i, -1, -i$), $-i$ ham shunday. (2) $n = 6$: $\frac12 + \frac{\sqrt3}{2}i$ — boshlang‘ich ildiz. (3) Hayotdan: har daqiqada $\frac{5}{12}$ aylanishga buriladigan mil joyiga qaytguncha barcha 12 bo‘linmani aylanib chiqadi ($\gcd(5, 12) = 1$), $\frac{4}{12}$ qadamda esa — faqat 3 bo‘linmani. (4) Dasturlashda: $x \mapsto ax \bmod m$ ketma-ketlik generatorining davri $a$ soni $m$ modul bo‘yicha boshlang‘ich ildiz bo‘lganda maksimal — bu tushunchaning arifmetik egizagi.</p>
+        <p><strong>Kontrmisollar.</strong> $n = 4$ bo‘lganda $-1$: $\{(-1)^0, (-1)^1, (-1)^2, (-1)^3\} = \{1, -1\}$ — hamma ildizlar emas. Istalgan $n \geqslant 2$ da $1$: barcha darajalari $1$ ga teng. $n = 8$ bo‘lganda $i$: $i$ — $8$-darajali ildiz, ammo $i^4 = 1$, sakkiz ildizdan faqat to‘rttasi hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171" data-role="Misol">Masalan, istalgan natural $n \geqslant 1$ da $w_1 = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$ soni 8.5-teoremaga ko‘ra birning $n$-darajali boshlang‘ich ildizidir.</summary>
+      <div class="sent-body">
+        <p>Muavr formulasiga ko‘ra $w_1^k = \cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n} = w_k$, shuning uchun $\{w_1^0, \ldots, w_1^{n-1}\} = \{w_0, \ldots, w_{n-1}\}$ — bular esa 8.5-teoremaga ko‘ra barcha ildizlar. Boshlang‘ich ildizlar, umuman aytganda, bittadan ko‘p: $w_k$ shunda va faqat shunda boshlang‘ich ildiz bo‘ladi, qachonki $\gcd(k, n) = 1$ bo‘lsa (15-mashq), demak, ularning soni — $\varphi(n)$ Eyler funksiyasi: $n = 12$ uchun bular $w_1, w_5, w_7, w_{11}$. 2-rasmda «$1$ dan» rejimida boshlang‘ich ildizlar bo‘yab ko‘rsatilgan.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="roots">
+  <h2>Ixtiyoriy kompleks sonning <em>n</em>-darajali ildizlari</h2>
+  <div class="reader">
+    <p class="reader-h">Ixtiyoriy kompleks sonning <em>n</em>-darajali ildizlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171">Kompleks sonning trigonometrik shakli kompleks sonlardan ildiz chiqarish masalasini to‘liq hal qilishga imkon beradi.</summary>
+      <div class="sent-body">
+        <p>«To‘liq» degani — $z^n = c$ tenglamaning <em>barcha</em> yechimlarini va ularning sonini ko‘rsatish. Haqiqiy sonlar uchun javob uzuq-yuluq: $\sqrt{-4}$ soni $\mathbf{R}$ da mavjud emas, $x^2 = 4$ ning ikkita ildizi bor, $x^3 = 8$ ning esa — bitta. $\mathbf{C}$ da hammasi bir xil: har bir $c \ne 0$ ning aynan $n$ ta $n$-darajali ildizi bor (8.7-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171" data-role="8.7-teorema">8.7-TEOREMA. <em>$c = |c|(\cos\varphi + i\sin\varphi)$ — noldan farqli kompleks son va $n$ — nol bo‘lmagan natural son bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teorema shartlari: $c \ne 0$ trigonometrik shaklda qandaydir $\varphi$ burchak bilan yozilgan (bu burchak $[0; 2\pi)$ dan bo‘lishi shart emas), $n \geqslant 1$. $c = 0$ uchun ildiz bitta — $0$ (chunki maydonda $z^n = 0$ ⇒ $z = 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171" data-role="8.7-teorema"><em>$c$ sonining $n$-darajali $n$ ta har xil ildizi mavjud va ularning hammasi quyidagi formula bo‘yicha hosil bo‘ladi:</em> $$u_k = |c|^{1/n}\left(\cos\frac{\varphi + 2\pi k}{n} + i\sin\frac{\varphi + 2\pi k}{n}\right), \quad k = 0, 1, \ldots, n - 1.$$</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«$c$ sonining $n$-darajali ildizi»</summary><div class="bone-body">
+            <p>Bir uchun berilgan ta’rifga o‘xshash — $u^n = c$ bo‘ladigan istalgan $u \in \mathbf{C}$.</p>
+          </div></details>
+          <details class="bone"><summary>$|c|^{1/n}$ modul</summary><div class="bone-body">
+            <p>Muavr formulasiga ko‘ra $|u^n| = |u|^n$, demak, $|u|^n = |c|$ va $|u| = |c|^{1/n}$ — musbat sonning arifmetik ildizi (6.4-teorema). Barcha ildizlar bitta aylanada yotadi.</p>
+          </div></details>
+          <details class="bone"><summary>$\frac{\varphi + 2\pi k}{n}$ burchaklar</summary><div class="bone-body">
+            <p>$\varphi$ burchak $n$ ga bo‘linadi, ammo $\varphi$ faqat $2\pi k$ aniqligida aniqlangan va bo‘lish bu noaniqlikni $\frac{2\pi}{n}$ qadamli $n$ ta har xil burchakka «yoyib yuboradi». Shuning uchun ildizlar birning ildizlari ko‘pburchagiga nisbatan $\frac{\varphi}{n}$ ga burilgan muntazam $n$-burchak hosil qiladi.</p>
+          </div></details>
+        </div>
+        <p><strong>Misollar.</strong> (1) $z^2 = -4 = 4(\cos\pi + i\sin\pi)$: $u_0 = 2\left(\cos\frac{\pi}{2} + i\sin\frac{\pi}{2}\right) = 2i$, $u_1 = 2\left(\cos\frac{3\pi}{2} + i\sin\frac{3\pi}{2}\right) = -2i$. (2) $z^3 = 8i = 8\left(\cos\frac{\pi}{2} + i\sin\frac{\pi}{2}\right)$: modul $2$, burchaklar $\frac{\pi}{6}, \frac{5\pi}{6}, \frac{3\pi}{2}$: $\sqrt3 + i$, $-\sqrt3 + i$, $-2i$; tekshirish: $(-2i)^3 = -8i^3 = 8i$. (3) Hayotdan: «uch marta takrorlanganda $90^\circ$ ga burish beradigan burish qanday?» — $30^\circ$, $150^\circ$ yoki $270^\circ$, uchta javob. (4) Dasturlashda: Python dagi <code>c**(1/n)</code> faqat <em>bitta</em> ildizni — bosh ildizni qaytaradi ($\varphi \in (-\pi; \pi]$ bo‘lganda $k = 0$); qolganlari birning ildizlariga ko‘paytirib olinadi — aynan isbotdagi (1) formula.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171" data-role="8.7-teoremaning isboti"><span class="sp">Isbot</span>. Quyidagini ko‘rsatamiz: $$\text{(1)}\quad u_k = u_0w_k, \quad k = 0, 1, \ldots, n - 1,$$ bunda $w_0, \ldots, w_{n-1}$ — birning $n$-darajali ildizlari va $$u_0 = |c|^{1/n}\left(\cos\frac{\varphi}{n} + i\sin\frac{\varphi}{n}\right).$$</summary>
+      <div class="sent-body">
+        <p>Isbot g‘oyasi: <em>bitta</em> $u_0$ ildizni topib, qolganlarini uni birning 8.5-teoremada o‘rganib bo‘lingan ildizlariga ko‘paytirib hosil qilish. Bu umumiy sxema: $z^n = c$ ning yechimlari to‘plami — $z^n = 1$ yechimlari to‘plamining «siljitilgani» (bir jinsli bo‘lmagan chiziqli sistemaning yechimlari — xususiy yechim plyus bir jinsli sistema yechimlari bo‘lgani kabi).</p>
+        <div class="env note" data-label="Bosma nuqsoni"><p>$u_0$ formulasida $0$ indeks bo‘yoq bilan to‘lib qolgan va $\theta$ ga o‘xshaydi; ma’nosiga va qo‘shni formulalarga ko‘ra bu $u_0$.</p></div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171" data-role="8.7-teoremaning isboti">Haqiqatan ham, Muavr formulasiga ko‘ra $$u_k = |c|^{1/n}\left(\cos\frac{\varphi}{n} + i\sin\frac{\varphi}{n}\right)\left(\cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n}\right) = u_0w_k.$$</summary>
+      <div class="sent-body">
+        <p>Burchak $\frac{\varphi + 2\pi k}{n} = \frac{\varphi}{n} + \frac{2\pi k}{n}$, 8.4-teoremaning (1) formulasiga ko‘ra esa (ko‘paytirish — burchaklarni qo‘shish) bu ikki qavsning ko‘paytmasi demakdir. Qat’iy aytganda, bu yerda (3)–(4) Muavr formulalari emas, 8.4-teoremaning (1) formulasi ishlaydi; aftidan, Kulikov butun 8.4-teoremani «Muavr formulasi» deb atagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171" data-role="8.7-teoremaning isboti">$u_k$ sonlarning har biri $c$ sonining $n$-darajali ildizidir, chunki (1) ga ko‘ra $$u_k^n = u_0^nw_k^n = u_0^n = (|c|^{1/n})^n\left(\cos\frac{\varphi}{n} + i\sin\frac{\varphi}{n}\right)^n = |c|(\cos\varphi + i\sin\varphi) = c.$$</summary>
+      <div class="sent-body">
+        <p>Zanjir: $(u_0w_k)^n = u_0^nw_k^n$ — $\mathbf{C}$ da ko‘paytirishning kommutativligi; $w_k^n = 1$ — 8.5-teorema; $(|c|^{1/n})^n = |c|$ — arifmetik ildiz ta’rifi; $\left(\cos\frac{\varphi}{n} + i\sin\frac{\varphi}{n}\right)^n = \cos\varphi + i\sin\varphi$ — Muavr formulasi (4). Ildizlar mavjud.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171" data-role="8.7-teoremaning isboti">Agar $u$ — $c$ sonining ixtiyoriy $n$-darajali ildizi bo‘lsa, u holda $(uu_0^{-1})^n = u^n(u_0^n)^{-1} = cc^{-1} = 1$.</summary>
+      <div class="sent-body">
+        <p>Endi — boshqa ildizlar yo‘qligi. $u_0 \ne 0$ (uning moduli $|c|^{1/n} &gt; 0$), shuning uchun $u_0^{-1}$ mavjud. $c$ ning ikki ildizi nisbati — birning ildizi: $(ab)^n = a^nb^n$ va $(u_0^{-1})^n = (u_0^n)^{-1}$; $c \ne 0$, demak, $c^{-1}$ mavjud.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171" data-role="8.7-teoremaning isboti">Shuning uchun $$uu_0^{-1} \in \{w_0, \ldots, w_{n-1}\}$$ va (1) ga ko‘ra $$u \in \{u_0w_0, \ldots, u_0w_{n-1}\} = \{u_0, \ldots, u_{n-1}\}.$$</summary>
+      <div class="sent-body">
+        <p>8.5-teoremaga ko‘ra birning $uu_0^{-1}$ ildizi biror $w_k$ ga teng; $u_0$ ga ko‘paytirib, $u = u_0w_k = u_k$ ni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171" data-role="8.7-teoremaning isboti">Demak, $\{u_0, \ldots, u_{n-1}\}$ to‘plam $c$ sonining barcha $n$-darajali ildizlari to‘plamidir.</summary>
+      <div class="sent-body">
+        <p>Ikki tomonlama kirish: har bir $u_k$ — ildiz (№&nbsp;70), har bir ildiz — biror $u_k$ (№&nbsp;71–72). Elementlarni sanash qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="171–172" data-role="8.7-teoremaning isboti">Bu to‘plam aynan $n$ ta har xil elementni o‘z ichiga oladi, chunki $$\{u_0, \ldots, u_{n-1}\} = \{u_0w_0, \ldots, u_0w_{n-1}\},$$ $u_0 \ne 0$ va $w_0, \ldots, w_{n-1}$ sonlar juft-jufti bilan har xil (8.2-teoremaga ko‘ra). $\square$</summary>
+      <div class="sent-body">
+        <p>Noldan farqli $u_0$ ga ko‘paytirish — inyeksiya: $u_0w_k = u_0w_l$ dan $u_0^{-1}$ ga ko‘paytirgach $w_k = w_l$ ni olamiz, $w_k$ lar esa juft-jufti bilan har xil (№ 52 da 8.2-teorema yordamida isbotlangan). Demak, $n$ ta har xil $w_k$ dan $n$ ta har xil $u_k$ hosil bo‘ladi.</p>
+        <p><strong>Sonlarda tekshirish:</strong> $z^3 = -2 - 2i$ (13 (b) mashq): $|c| = 2\sqrt2$, $|c|^{1/3} = \sqrt2$, $\varphi = \frac{5\pi}{4}$; ildizlar $\sqrt2\left(\cos\frac{5\pi}{12} + i\sin\frac{5\pi}{12}\right)$, $\sqrt2\left(\cos\frac{13\pi}{12} + i\sin\frac{13\pi}{12}\right)$, $\sqrt2\left(\cos\frac{7\pi}{4} + i\sin\frac{7\pi}{4}\right) = 1 - i$, bunda $(1 - i)^3 = (-2i)(1 - i) = -2 - 2i$.</p>
+      </div>
+    </details>
+
+    <div data-widget="roots-n" data-config='{"fig": 2, "mode": "c", "n": 5, "a": -0.8, "b": 1.2}'>
+      <p class="figcaption">«$c$ dan» / «$1$ dan» almashtirgichi va «ildiz darajasi $n$» slayderi. «$c$ dan» rejimida to‘q sariq $c$ nuqtani sudrang: $u_0$ ko‘k rangda bo‘yalgan (burchagi $\varphi/n$), qolgan $u_1, \ldots, u_{n-1}$ ildizlar — $|c|^{1/n}$ radiusli aylanadagi (punktir) muntazam $n$-burchak uchlari. «$1$ dan» rejimida 8.5-teoremadagi $w_0, \ldots, w_{n-1}$ ildizlar ko‘rsatilgan; boshlang‘ich ildizlar bo‘yalgan, tabloda — ularning soni.</p>
+    </div>
+    <p>E’tibor bering: $c$ koordinatalar boshini bir marta aylanib chiqqanda, $u_0$ ildiz faqat $\frac{1}{n}$ aylanish yo‘l bosadi — va $u_0$ ning o‘rnida $u_1$ turib qoladi. Shuning uchun noli chiqarib tashlangan butun tekislikda «$n$-darajali ildiz»ni uzluksiz tanlab bo‘lmaydi — kompleks analizdagi ko‘p qiymatli funksiyalar «tarmoqlari»ning manbai shu.</p>
+
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="1-mashq"><strong>1.</strong> Quyidagi kompleks sonlarni trigonometrik shaklda ifodalang: $1$, $i$, $-1$, $-i$, $1 + i$, $1 - i$, $-\frac{1}{2} + i\frac{\sqrt{3}}{2}$, $\sqrt{3} + i$.</summary>
+      <div class="sent-body">
+        <p>Har bir $a + bi$ son uchun: $r = \sqrt{a^2 + b^2}$, $\cos\varphi = \frac{a}{r}$, $\sin\varphi = \frac{b}{r}$ bo‘ladigan $\varphi \in [0; 2\pi)$ burchak (8.2-teorema).</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>$z$</th><th>$r$</th><th>$\varphi$</th><th>trigonometrik shakl</th></tr></thead>
+          <tbody>
+            <tr><td>$1$</td><td>$1$</td><td>$0$</td><td>$\cos 0 + i\sin 0$</td></tr>
+            <tr><td>$i$</td><td>$1$</td><td>$\frac{\pi}{2}$</td><td>$\cos\frac{\pi}{2} + i\sin\frac{\pi}{2}$</td></tr>
+            <tr><td>$-1$</td><td>$1$</td><td>$\pi$</td><td>$\cos\pi + i\sin\pi$</td></tr>
+            <tr><td>$-i$</td><td>$1$</td><td>$\frac{3\pi}{2}$</td><td>$\cos\frac{3\pi}{2} + i\sin\frac{3\pi}{2}$</td></tr>
+            <tr><td>$1 + i$</td><td>$\sqrt2$</td><td>$\frac{\pi}{4}$</td><td>$\sqrt2\left(\cos\frac{\pi}{4} + i\sin\frac{\pi}{4}\right)$</td></tr>
+            <tr><td>$1 - i$</td><td>$\sqrt2$</td><td>$\frac{7\pi}{4}$</td><td>$\sqrt2\left(\cos\frac{7\pi}{4} + i\sin\frac{7\pi}{4}\right)$</td></tr>
+            <tr><td>$-\frac12 + i\frac{\sqrt3}{2}$</td><td>$1$</td><td>$\frac{2\pi}{3}$</td><td>$\cos\frac{2\pi}{3} + i\sin\frac{2\pi}{3}$</td></tr>
+            <tr><td>$\sqrt3 + i$</td><td>$2$</td><td>$\frac{\pi}{6}$</td><td>$2\left(\cos\frac{\pi}{6} + i\sin\frac{\pi}{6}\right)$</td></tr>
+          </tbody>
+        </table></div>
+        <p>Oxirgi satrni tekshirish: $2\cos\frac{\pi}{6} = \sqrt3$, $2\sin\frac{\pi}{6} = 1$. $1 - i$ uchun $-\frac{\pi}{4}$ burchak ham joiz (ta’rifga ko‘ra burchak istalgancha), ammo 8.2-teorema «oynasida» bu $\frac{7\pi}{4}$. Barcha qiymatlar hisoblab tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="2-mashq"><strong>2.</strong> Tekislikning quyidagi shartni qanoatlantiruvchi $z$ kompleks sonlarni tasvirlovchi nuqtalari to‘plamini toping:</summary>
+      <div class="sent-body">
+        <p>8-§ matnida $\arg z$ belgilashi kiritilmagan. Tabiiy talqini: $\arg z$ — 8.2-teoremadagi, $z \ne 0$ uchun aniqlangan $\varphi \in [0; 2\pi)$ burchak (nolning argumenti yo‘q). U holda $\{z : \arg z = \alpha\} = \{t(\cos\alpha + i\sin\alpha) : t &gt; 0\}$ — koordinatalar boshidan $\alpha$ burchak ostida chiquvchi, $0$ nuqtaning o‘zi kirmaydigan <strong>ochiq nur</strong>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="2-mashq (a)">(a) $\arg z = 0$;</summary>
+      <div class="sent-body">
+        <p>Musbat haqiqiy yarim o‘q: $\{x + 0i : x &gt; 0\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="2-mashq (b)">(b) $\arg z = \frac{\pi}{3}$;</summary>
+      <div class="sent-body">
+        <p>$\left\{t\left(\frac12 + \frac{\sqrt3}{2}i\right) : t &gt; 0\right\}$ nur — $y = \sqrt3\,x$, $x &gt; 0$ bo‘lgan $(x; y)$ nuqtalar ($Ox$ o‘qi bilan $60^\circ$ burchak).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="2-mashq (c)">(c) $\arg z = \pi$;</summary>
+      <div class="sent-body">
+        <p>Manfiy haqiqiy yarim o‘q: $\{x : x &lt; 0\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="2-mashq (d)">(d) $\arg z = \frac{\pi}{2}$.</summary>
+      <div class="sent-body">
+        <p>Musbat mavhum yarim o‘q: $\{yi : y &gt; 0\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="3-mashq"><strong>3.</strong> Qanday shartlarda ikki kompleks son yig‘indisining moduli qo‘shiluvchilar modullarining yig‘indisiga teng bo‘ladi?</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> $|z_1 + z_2| = |z_1| + |z_2|$ shunda va faqat shunda o‘rinli, qachonki sonlardan biri nolga teng yoki $t &gt; 0$ uchun $z_2 = tz_1$ bo‘lsa — vektorlar bir xil yo‘nalgan (noldan farqli sonlarning argumenti bir xil).</p>
+        <p><strong>Isbot.</strong> $|z_1 + z_2|^2 = (z_1 + z_2)(\bar z_1 + \bar z_2) = |z_1|^2 + |z_2|^2 + 2\operatorname{Re}(z_1\bar z_2)$ va $(|z_1| + |z_2|)^2 = |z_1|^2 + |z_2|^2 + 2|z_1||z_2|$ tengliklar o‘rinli. Modullar (nomanfiy sonlar) tengligi kvadratlar tengligiga, ya’ni $\operatorname{Re}(z_1\bar z_2) = |z_1\bar z_2|$ ga teng kuchli. $w = z_1\bar z_2$ soni uchun $\operatorname{Re} w = |w|$ sharti $w$ ning nomanfiy haqiqiy son ekanini anglatadi. Agar $z_1 \ne 0$ bo‘lsa: $z_2 = \frac{\bar w}{\bar z_1} = \frac{w}{|z_1|^2}z_1$, ya’ni $t = \frac{w}{|z_1|^2} \geqslant 0$ bilan $z_2 = tz_1$. Aksincha, $z_2 = tz_1$, $t \geqslant 0$ bo‘lganda: $|z_1 + tz_1| = (1 + t)|z_1| = |z_1| + |tz_1|$.</p>
+        <p>Misol: $|(1 + i) + (2 + 2i)| = |3 + 3i| = 3\sqrt2 = \sqrt2 + 2\sqrt2$. Kontrmisol: $|1 + i| = \sqrt2 &lt; 2 = |1| + |i|$. Geometriya: tomonlari $|z_1|$, $|z_2|$, $|z_1 + z_2|$ bo‘lgan «uchburchak»da uchburchak tengsizligi faqat aynigan uchburchak uchun tenglikka aylanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="4-mashq"><strong>4.</strong> Qanday shartlarda ikki kompleks son yig‘indisining moduli qo‘shiluvchilar modullarining ayirmasiga teng bo‘ladi?</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> $|z_1 + z_2| = |z_1| - |z_2|$ shunda va faqat shunda o‘rinli, qachonki $z_2 = 0$ yoki $0 &lt; t \leqslant 1$ uchun $z_2 = -tz_1$ bo‘lsa: vektorlar qarama-qarshi yo‘nalgan va $|z_2| \leqslant |z_1|$.</p>
+        <p><strong>Isbot.</strong> Agar $|z_1 + z_2| = |z_1| - |z_2|$ bo‘lsa, u holda $|z_1| = |z_1 + z_2| + |-z_2|$ — bu $z_1 + z_2$ va $-z_2$ qo‘shiluvchilar uchun 3-mashqdagi tenglik (ularning yig‘indisi $z_1$). 3-mashqqa ko‘ra yo $z_2 = 0$, yo $z_1 + z_2 = 0$ (bunda $z_2 = -z_1$, $t = 1$), yo $s &gt; 0$ uchun $z_1 + z_2 = s(-z_2)$, ya’ni $z_2 = -\frac{1}{1 + s}z_1$, $t = \frac{1}{1 + s} \in (0; 1)$. Aksincha: $z_2 = -tz_1$, $0 \leqslant t \leqslant 1$ bo‘lganda $|z_1 + z_2| = (1 - t)|z_1| = |z_1| - |z_2|$.</p>
+        <p>Misol: $|3 + (-1)| = 2 = 3 - 1$. Agar «modullar ayirmasi» $\bigl||z_1| - |z_2|\bigr|$ deb tushunilsa, javob simmetrik: sonlardan biri nol yoki $t &gt; 0$ uchun $z_2 = -tz_1$ (yo‘nalishlar qarama-qarshi, uzunliklar istalgancha).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq"><strong>5.</strong> Quyidagi $(\mathbf{C} \to \mathbf{C})$ akslantirishlarni tavsiflang:</summary>
+      <div class="sent-body">
+        <p>«Tavsiflash» — akslantirish tekislikning qanday geometrik almashtirishini berishini aytish. $z = r(\cos\varphi + i\sin\varphi)$, $z = x + iy$ deb yozib, 8.4-teoremadan foydalanish qulay: $\rho(\cos\alpha + i\sin\alpha)$ ga ko‘paytirish — $\alpha$ ga burish va $\rho$ marta cho‘zish. E’tibor bering: (b) va (i) bandlarda akslantirish faqat $\mathbf{C} \setminus \{0\}$ da aniqlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq (a)">(a) $z \longmapsto \bar{z}$;</summary>
+      <div class="sent-body">
+        <p>$x + iy \mapsto x - iy$: <strong>haqiqiy o‘qqa nisbatan simmetriya</strong>; modul saqlanadi, burchak ishorasini o‘zgartiradi. Biyeksiya, o‘ziga teskari akslantirish bilan ustma-ust tushadi; $\mathbf{C}$ maydonning avtomorfizmi (7-§).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq (b)">(b) $z \longmapsto \frac{1}{z}$ $(z \ne 0)$;</summary>
+      <div class="sent-body">
+        <p>8.4-teoremaning (2) formulasiga ko‘ra: $r(\cos\varphi + i\sin\varphi) \mapsto \frac{1}{r}(\cos(-\varphi) + i\sin(-\varphi))$. Bu <strong>birlik aylanaga nisbatan inversiya</strong> ($r \mapsto \frac{1}{r}$, burchak o‘sha) va haqiqiy o‘qqa nisbatan simmetriyaning kompozitsiyasi. Birlik aylana o‘ziga o‘tadi (aks etgan holda), doiraning ichki qismi — tashqi qismga. Misol: $2i \mapsto -\frac{i}{2}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq (c)">(c) $z \longmapsto iz$;</summary>
+      <div class="sent-body">
+        <p>$i = \cos\frac{\pi}{2} + i\sin\frac{\pi}{2}$, shuning uchun bu $0$ atrofida <strong>soat miliga teskari yo‘nalishda $90^\circ$ ga burish</strong>: $x + iy \mapsto -y + ix$. Misol: $1 \mapsto i \mapsto -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq (d)">(d) $z \longmapsto i\bar{z}$;</summary>
+      <div class="sent-body">
+        <p>$x + iy \mapsto i(x - iy) = y + ix$: koordinatalar o‘rin almashadi — <strong>$y = x$ to‘g‘ri chiziqqa nisbatan simmetriya</strong> (birinchi va uchinchi koordinata burchaklarining bissektrisasi). Misol: $2 \mapsto 2i$, $1 + i \mapsto 1 + i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq (e)">(e) $z \longmapsto rz$, bunda $r$ — musbat son;</summary>
+      <div class="sent-body">
+        <p>Markazi $0$ va koeffitsiyenti $r$ bo‘lgan <strong>gomotetiya</strong>: modul $r$ ga ko‘paytiriladi, burchak o‘zgarmaydi. $r &gt; 1$ bo‘lganda — cho‘zish, $r &lt; 1$ bo‘lganda — siqish, $r = 1$ bo‘lganda — ayniy akslantirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq (f)">(f) $z \longmapsto (\cos\varphi + i\sin\varphi)$;</summary>
+      <div class="sent-body">
+        <p>Bosilgan ko‘rinishida (tayinlangan $\varphi$ da) bu — <strong>o‘zgarmas</strong> akslantirish: har qanday $z$ birlik aylananing bitta nuqtasiga o‘tadi. Deyarli aniqki, $z \longmapsto z(\cos\varphi + i\sin\varphi)$ nazarda tutilgan — $0$ atrofida <strong>$\varphi$ burchakka burish</strong> (8.4-teorema (1)): $r(\cos\theta + i\sin\theta) \mapsto r(\cos(\theta + \varphi) + i\sin(\theta + \varphi))$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik"><p>Aftidan, shartda $z$ ko‘paytuvchi tushib qolgan: $z \longmapsto z(\cos\varphi + i\sin\varphi)$ bo‘lishi kerak. (h) bandda ham shunday.</p></div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq (g)">(g) $z \longmapsto -\bar{z}$;</summary>
+      <div class="sent-body">
+        <p>$x + iy \mapsto -x + iy$: <strong>mavhum o‘qqa nisbatan simmetriya</strong>. Bu (a) va $180^\circ$ ga burishning ($z \mapsto -z$) kompozitsiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq (h)">(h) $z \longmapsto r(\cos\varphi + i\sin\varphi)$;</summary>
+      <div class="sent-body">
+        <p>Bosilgan ko‘rinishida bu ham o‘zgarmas akslantirish (moduli $r$ va burchagi $\varphi$ bo‘lgan nuqtaga). Nazarda tutilgani $z \longmapsto rz(\cos\varphi + i\sin\varphi)$ ($r &gt; 0$ bo‘lganda) — <strong>burishli gomotetiya</strong> (spiral o‘xshashlik): $\varphi$ ga burish va $r$ marta cho‘zish, (e) va (f) ning kompozitsiyasi. Noldan farqli istalgan kompleks songa ko‘paytirish aynan shunday ta’sir qiladi — demak, $z \mapsto cz$, $c \ne 0$ ko‘rinishidagi akslantirishlar shular va faqat shulardir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="5-mashq (i)">(i) $z \longmapsto \bar{z}^{-1}$.</summary>
+      <div class="sent-body">
+        <p>$\bar z^{-1} = \frac{1}{\bar z} = \frac{z}{|z|^2}$: $r(\cos\varphi + i\sin\varphi) \mapsto \frac{1}{r}(\cos\varphi + i\sin\varphi)$ — <strong>birlik aylanaga nisbatan inversiya</strong>: nuqta o‘sha nurning o‘zida qoladi, markazgacha bo‘lgan $r$ masofa $\frac{1}{r}$ bilan almashtiriladi. $z \ne 0$ da aniqlangan; birlik aylana nuqtalari qo‘zg‘almas. Misol: $2 \mapsto \frac12$, $1 + i \mapsto \frac{1 + i}{2}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="6-mashq"><strong>6.</strong> $w = \cos\frac{2\pi}{3} + i\sin\frac{2\pi}{3}$ va $n$ — natural son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$w = -\frac12 + \frac{\sqrt3}{2}i$ — birning uchinchi darajali boshlang‘ich ildizi: $w^3 = 1$, $1 + w + w^2 = 0$, $\bar w = w^2 = w^{-1}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="6-mashq">Hisoblang:</summary>
+      <div class="sent-body">
+        <p>Quyidagi ikki ifoda — Muavr formulasi bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="6-mashq (a)">(a) $(1 + w)^n$;</summary>
+      <div class="sent-body">
+        <p>$1 + w = \frac12 + \frac{\sqrt3}{2}i = \cos\frac{\pi}{3} + i\sin\frac{\pi}{3}$ ($-w^2$ ning o‘zi). Muavr formulasiga ko‘ra $(1 + w)^n = \cos\frac{n\pi}{3} + i\sin\frac{n\pi}{3}$. Qiymatlar $6$ davr bilan takrorlanadi: $n \equiv 0, 1, 2, 3, 4, 5 \pmod 6$ bo‘lganda $1$, $\frac12 + \frac{\sqrt3}{2}i$, $-\frac12 + \frac{\sqrt3}{2}i$, $-1$, $-\frac12 - \frac{\sqrt3}{2}i$, $\frac12 - \frac{\sqrt3}{2}i$ ni olamiz. ($n = 1, \ldots, 12$ uchun hisoblab tekshirilgan.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="6-mashq (b)">(b) $w^n + \bar{w}^n$.</summary>
+      <div class="sent-body">
+        <p>$\bar w = \cos\frac{2\pi}{3} - i\sin\frac{2\pi}{3} = \cos\left(-\frac{2\pi}{3}\right) + i\sin\left(-\frac{2\pi}{3}\right)$, shuning uchun $w^n + \bar w^n = 2\cos\frac{2\pi n}{3}$: $n$ soni $3$ ga bo‘linsa, bu $2$, aks holda $-1$ (chunki $\cos\frac{2\pi}{3} = \cos\frac{4\pi}{3} = -\frac12$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="7-mashq"><strong>7.</strong> $\frac{1}{2} + \cos x + \cos 2x + \ldots + \cos nx$ yig‘indini hisoblang.</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> $x \ne 2\pi m$ ($m \in \mathbf{Z}$) bo‘lganda $$\frac12 + \sum_{k=1}^{n}\cos kx = \frac{\sin\left(n + \frac12\right)x}{2\sin\frac{x}{2}};$$ $x = 2\pi m$ bo‘lganda yig‘indi $n + \frac12$ ga teng.</p>
+        <p><strong>Kompleks sonlar orqali yechim.</strong> $q = \cos x + i\sin x \ne 1$ bo‘lsin. Muavr formulasiga ko‘ra $\cos kx = \operatorname{Re} q^k$, bunda $1 + q + \ldots + q^n = \frac{q^{n+1} - 1}{q - 1}$. Elementar usul qulayroq: $2\sin\frac{x}{2}\cos kx = \sin\left(k + \frac12\right)x - \sin\left(k - \frac12\right)x$, $k = 1, \ldots, n$ bo‘yicha yig‘indi teleskopik ravishda $\sin\left(n + \frac12\right)x - \sin\frac{x}{2}$ ga keltiriladi; $2\sin\frac{x}{2} \cdot \frac12 = \sin\frac{x}{2}$ ni qo‘shib, $\sin\left(n + \frac12\right)x$ ni olamiz. Tekshirish: $n = 1$, $x = \frac{\pi}{2}$: chapda $\frac12 + 0$, o‘ngda $\frac{\sin\frac{3\pi}{4}}{2\sin\frac{\pi}{4}} = \frac12$. Formula bir nechta $x$ va $n \leqslant 8$ uchun sonli tekshirilgan. Furye analizida bu — «Dirixle yadrosi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="8-mashq"><strong>8.</strong> $\sin x + \sin 2x + \ldots + \sin nx = \dfrac{\sin\frac{n + 1}{2}x \cdot \sin\frac{nx}{2}}{\sin\frac{x}{2}}$ ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p>Formula $\sin\frac{x}{2} \ne 0$, ya’ni $x \ne 2\pi m$ bo‘lganda ma’noga ega ($x = 2\pi m$ bo‘lganda chap tomon $0$ ga teng).</p>
+        <p><strong>Yechim.</strong> $S = \sum_{k=1}^{n}\sin kx = \operatorname{Im}\sum_{k=1}^{n}q^k$, $q = \cos x + i\sin x$. Geometrik progressiya yig‘indisi: $\sum_{k=1}^{n}q^k = q\frac{q^n - 1}{q - 1}$. «Yarim burchaklar»ni qavsdan tashqariga chiqaramiz: $q^n - 1 = q^{n/2}\left(q^{n/2} - q^{-n/2}\right) = q^{n/2} \cdot 2i\sin\frac{nx}{2}$ va $q - 1 = q^{1/2} \cdot 2i\sin\frac{x}{2}$, bunda $q^{t} = \cos tx + i\sin tx$. U holda $\sum q^k = q^{(n+1)/2}\frac{\sin\frac{nx}{2}}{\sin\frac{x}{2}}$, $q^{(n+1)/2}$ ning mavhum qismi esa $\sin\frac{n + 1}{2}x$ ga teng. Isbotlash talab qilingan narsa shu edi.</p>
+        <p>Tekshirish: $n = 2$, $x = \frac{\pi}{2}$: chapda $1 + 0 = 1$, o‘ngda $\frac{\sin\frac{3\pi}{4}\sin\frac{\pi}{2}}{\sin\frac{\pi}{4}} = 1$. Sonli ham tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="9-mashq"><strong>9.</strong> $\cos x$ va $\sin x$ orqali ifodalang:</summary>
+      <div class="sent-body">
+        <p>Usul: $\cos nx + i\sin nx = (\cos x + i\sin x)^n$ (Muavr formulasi); Nyuton binomi bo‘yicha ochamiz va $i^2 = -1$, $i^3 = -i$, $i^4 = 1$ ni yodda tutib, haqiqiy va mavhum qismlarni olamiz. $c = \cos x$, $s = \sin x$ deb belgilaymiz. Quyidagi barcha formulalar sonli tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="9-mashq (a)">(a) $\cos 5x$;</summary>
+      <div class="sent-body">
+        <p>$\cos 5x = c^5 - 10c^3s^2 + 5cs^4$ ($i$ ning juft darajalari qatnashgan qo‘shiluvchilar: $\binom50 c^5$, $\binom52 c^3(is)^2$, $\binom54 c(is)^4$). Faqat kosinus orqali: $16c^5 - 20c^3 + 5c$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="9-mashq (b)">(b) $\sin 5x$;</summary>
+      <div class="sent-body">
+        <p>$\sin 5x = 5c^4s - 10c^2s^3 + s^5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="9-mashq (c)">(c) $\cos 6x$;</summary>
+      <div class="sent-body">
+        <p>$\cos 6x = c^6 - 15c^4s^2 + 15c^2s^4 - s^6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="9-mashq (d)">(d) $\sin 6x$;</summary>
+      <div class="sent-body">
+        <p>$\sin 6x = 6c^5s - 20c^3s^3 + 6cs^5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="9-mashq (e)">(e) $\cos 8x$.</summary>
+      <div class="sent-body">
+        <p>$\cos 8x = c^8 - 28c^6s^2 + 70c^4s^4 - 28c^2s^6 + s^8$ ($\binom80, \binom82, \binom84, \binom86, \binom88$ koeffitsiyentlar $+, -, +, -, +$ ishoralar bilan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="10-mashq"><strong>10.</strong> $\cos nx$ va $\sin nx$ ni $\cos x$ va $\sin x$ orqali ifodalovchi formulalarni toping.</summary>
+      <div class="sent-body">
+        <p>9-mashqning umumiy holi:</p>
+        <div class="eq nonum plain">$$\cos nx = \sum_{j\ \text{juft}} (-1)^{j/2}\binom{n}{j}\cos^{n-j}x\,\sin^jx, \qquad \sin nx = \sum_{j\ \text{toq}} (-1)^{(j-1)/2}\binom{n}{j}\cos^{n-j}x\,\sin^jx,$$</div>
+        <p>bunda $0 \leqslant j \leqslant n$. Keltirib chiqarish: $(c + is)^n = \sum_{j=0}^{n}\binom{n}{j}c^{n-j}i^js^j$, bunda $j$ juft bo‘lganda $i^j = (-1)^{j/2}$, toq bo‘lganda $i^j = (-1)^{(j-1)/2}i$. $n = 2$ bo‘lganda: $\cos 2x = c^2 - s^2$, $\sin 2x = 2cs$ — maktab formulalari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="11-mashq"><strong>11.</strong> $x$ ga karrali burchaklarning kosinus va sinuslaridan tuzilgan birinchi darajali ko‘phad ko‘rinishida ifodalang:</summary>
+      <div class="sent-body">
+        <p>Teskari masala («darajani pasaytirish»). Usul: $\cos x = \frac{q + q^{-1}}{2}$, $\sin x = \frac{q - q^{-1}}{2i}$, bunda $q = \cos x + i\sin x$, $q^k + q^{-k} = 2\cos kx$, $q^k - q^{-k} = 2i\sin kx$. Binom bo‘yicha darajaga ko‘taramiz va simmetrik qo‘shiluvchilarni guruhlaymiz. Sinus va kosinus darajalarining Furye koeffitsiyentlari shunday olinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="11-mashq (a)">(a) $\sin^3 x$;</summary>
+      <div class="sent-body">
+        <p>$\sin^3 x = \frac{(q - q^{-1})^3}{(2i)^3} = \frac{(q^3 - q^{-3}) - 3(q - q^{-1})}{-8i} = \frac{2i\sin 3x - 6i\sin x}{-8i} = \frac{3\sin x - \sin 3x}{4}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="11-mashq (b)">(b) $\cos^5 x$;</summary>
+      <div class="sent-body">
+        <p>$\cos^5 x = \frac{(q + q^{-1})^5}{32} = \frac{2\cos 5x + 5 \cdot 2\cos 3x + 10 \cdot 2\cos x}{32} = \frac{10\cos x + 5\cos 3x + \cos 5x}{16}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="11-mashq (c)">(c) $\sin^5 x$;</summary>
+      <div class="sent-body">
+        <p>$\sin^5 x = \frac{(q - q^{-1})^5}{(2i)^5} = \frac{2i\sin 5x - 5 \cdot 2i\sin 3x + 10 \cdot 2i\sin x}{32i} = \frac{10\sin x - 5\sin 3x + \sin 5x}{16}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="11-mashq (d)">(d) $\cos^6 x$.</summary>
+      <div class="sent-body">
+        <p>$\cos^6 x = \frac{(q + q^{-1})^6}{64} = \frac{2\cos 6x + 6 \cdot 2\cos 4x + 15 \cdot 2\cos 2x + 20}{64} = \frac{10 + 15\cos 2x + 6\cos 4x + \cos 6x}{32}$. $x = 0$ bo‘lganda tekshirish: $\frac{10 + 15 + 6 + 1}{32} = 1$. To‘rtala formula ham sonli tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="12-mashq"><strong>12.</strong> Birning quyidagi darajali barcha ildizlarini toping:</summary>
+      <div class="sent-body">
+        <p>8.5-teoremaga ko‘ra $n$-darajali ildizlar — $w_k = \cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n}$, $k = 0, \ldots, n - 1$. Quyida — ularning algebraik shakli. Yodda tutish qulay: agar $d$ soni $n$ ni bo‘lsa, $d$-darajali ildizlar $n$-darajali ildizlar orasida bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="12-mashq (a)">(a) 2;</summary>
+      <div class="sent-body">
+        <p>$1$, $-1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="12-mashq (b)">(b) 3;</summary>
+      <div class="sent-body">
+        <p>$1$, $-\frac12 + \frac{\sqrt3}{2}i$, $-\frac12 - \frac{\sqrt3}{2}i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="12-mashq (c)">(c) 6;</summary>
+      <div class="sent-body">
+        <p>$\pm1$, $\frac12 \pm \frac{\sqrt3}{2}i$, $-\frac12 \pm \frac{\sqrt3}{2}i$ (burchaklar $60^\circ$ ga karrali).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="12-mashq (d)">(d) 8;</summary>
+      <div class="sent-body">
+        <p>$\pm1$, $\pm i$, $\frac{\sqrt2}{2}(\pm1 \pm i)$ (ishoralarning to‘rtala kombinatsiyasi; burchaklar $45^\circ$ ga karrali).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="12-mashq (e)">(e) 12;</summary>
+      <div class="sent-body">
+        <p>Burchaklar $30^\circ$ ga karrali: $\pm1$, $\pm i$, $\pm\frac12 \pm \frac{\sqrt3}{2}i$, $\pm\frac{\sqrt3}{2} \pm \frac12 i$ (ishoralarning barcha kombinatsiyalarida) — jami $2 + 2 + 4 + 4 = 12$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="12-mashq (f)">(f) 24.</summary>
+      <div class="sent-body">
+        <p>Burchaklar $15^\circ$ ga karrali. (e) banddagi o‘n ikki ildiz ($30^\circ$ ga karrali burchaklar) va burchaklari $15^\circ + 30^\circ j$ bo‘lgan yana o‘n ikkita: $\cos 15^\circ = \frac{\sqrt6 + \sqrt2}{4}$, $\sin 15^\circ = \frac{\sqrt6 - \sqrt2}{4}$ bo‘lgani uchun bular $\pm\frac{\sqrt6 + \sqrt2}{4} \pm \frac{\sqrt6 - \sqrt2}{4}i$ va $\pm\frac{\sqrt6 - \sqrt2}{4} \pm \frac{\sqrt6 + \sqrt2}{4}i$ (ishoralarning barcha kombinatsiyalari: $4 + 4 = 8$) hamda $\pm\frac{\sqrt2}{2} \pm \frac{\sqrt2}{2}i$ ($45^\circ$, $135^\circ$, … — yana $4$ ta). Jami $12 + 8 + 4 = 24$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="13-mashq"><strong>13.</strong> Tenglamalarning barcha kompleks ildizlarini toping:</summary>
+      <div class="sent-body">
+        <p>Har bir tenglamani $z^n = c$ ko‘rinishiga keltiramiz, $c$ ni trigonometrik shaklda yozamiz va 8.7-teoremani qo‘llaymiz. Har bir javob o‘rniga qo‘yib (sonli) tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="13-mashq (a)">(a) $z^3 + i = 0$;</summary>
+      <div class="sent-body">
+        <p>$z^3 = -i = \cos\frac{3\pi}{2} + i\sin\frac{3\pi}{2}$; burchaklar $\frac{\pi}{2} + \frac{2\pi k}{3}$: $\frac{\pi}{2}, \frac{7\pi}{6}, \frac{11\pi}{6}$. Ildizlar: $i$, $-\frac{\sqrt3}{2} - \frac12 i$, $\frac{\sqrt3}{2} - \frac12 i$. Tekshirish: $i^3 = -i$.</p>
+        <div class="env note" data-label="Bosma nuqsoni"><p>Bu banddagi daraja ko‘rsatkichi quyuq bosilgan va $8$ ga o‘xshaydi, ammo kuchli kattalashtirilganda uning shakli (b) banddagi $3$ raqami bilan bir xil (bu shriftdagi uchning uchlari tomchisimon, sakkizdagi kabi chap tomonining o‘rtasidagi ulagich esa yo‘q). Shuning uchun iqtibosda $z^3$ turibdi. Agar $z^8 + i = 0$ bo‘lganida, javob quyidagicha bo‘lar edi: $z = \cos\frac{3\pi + 4\pi k}{16} + i\sin\frac{3\pi + 4\pi k}{16}$, $k = 0, \ldots, 7$.</p></div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="13-mashq (b)">(b) $z^3 + 2 + 2i = 0$;</summary>
+      <div class="sent-body">
+        <p>$z^3 = -2 - 2i = 2\sqrt2\left(\cos\frac{5\pi}{4} + i\sin\frac{5\pi}{4}\right)$; $|c|^{1/3} = (2^{3/2})^{1/3} = \sqrt2$; burchaklar $\frac{5\pi}{12}, \frac{13\pi}{12}, \frac{7\pi}{4}$. Ildizlar: $\frac{\sqrt3 - 1}{2} + \frac{\sqrt3 + 1}{2}i$, $-\frac{\sqrt3 + 1}{2} - \frac{\sqrt3 - 1}{2}i$, $1 - i$ ($\cos\frac{5\pi}{12} = \frac{\sqrt6 - \sqrt2}{4}$, $\sin\frac{5\pi}{12} = \frac{\sqrt6 + \sqrt2}{4}$ orqali).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="13-mashq (c)">(c) $z^4 + \frac{1}{2} + i\frac{\sqrt{3}}{2} = 0$;</summary>
+      <div class="sent-body">
+        <p>$z^4 = -\frac12 - \frac{\sqrt3}{2}i = \cos\frac{4\pi}{3} + i\sin\frac{4\pi}{3}$; burchaklar $\frac{\pi}{3} + \frac{\pi k}{2}$: $\frac{\pi}{3}, \frac{5\pi}{6}, \frac{4\pi}{3}, \frac{11\pi}{6}$. Ildizlar: $\frac12 + \frac{\sqrt3}{2}i$, $-\frac{\sqrt3}{2} + \frac12 i$, $-\frac12 - \frac{\sqrt3}{2}i$, $\frac{\sqrt3}{2} - \frac12 i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="13-mashq (d)">(d) $z^6 + i = 0$;</summary>
+      <div class="sent-body">
+        <p>$z^6 = -i$; burchaklar $\frac{\pi}{4} + \frac{\pi k}{3}$: $\frac{\pi}{4}, \frac{7\pi}{12}, \frac{11\pi}{12}, \frac{5\pi}{4}, \frac{19\pi}{12}, \frac{23\pi}{12}$. Ildizlar (bunda $a = \frac{\sqrt6 + \sqrt2}{4}$, $b = \frac{\sqrt6 - \sqrt2}{4}$): $\frac{\sqrt2}{2}(1 + i)$, $-b + ai$, $-a + bi$, $-\frac{\sqrt2}{2}(1 + i)$, $b - ai$, $a - bi$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="13-mashq (e)">(e) $z^5 - 1 = 0$.</summary>
+      <div class="sent-body">
+        <p>$1$ ning beshinchi darajali ildizlari: $\cos\frac{2\pi k}{5} + i\sin\frac{2\pi k}{5}$, $k = 0, \ldots, 4$. Radikallarda: $1$, $\frac{\sqrt5 - 1}{4} \pm \frac{\sqrt{10 + 2\sqrt5}}{4}i$, $-\frac{\sqrt5 + 1}{4} \pm \frac{\sqrt{10 - 2\sqrt5}}{4}i$ — muntazam beshburchak uchlari (8.6-natija).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="172" data-role="14-mashq"><strong>14.</strong> 1 ning barcha $n$-darajali ildizlari yig‘indisi va ko‘paytmasini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yig‘indi:</strong> $n = 1$ bo‘lganda u $1$ ga, $n \geqslant 2$ bo‘lganda esa $0$ ga teng: $\sum_{k=0}^{n-1}w_1^k = \frac{w_1^n - 1}{w_1 - 1} = 0$, chunki $w_1 \ne 1$. Geometrik jihatdan: muntazam ko‘pburchak uchlarining massa markazi — uning markazi.</p>
+        <p><strong>Ko‘paytma:</strong> $\prod_k w_k = \cos\frac{2\pi(0 + 1 + \ldots + (n - 1))}{n} + i\sin(\ldots) = \cos\pi(n - 1) + i\sin\pi(n - 1) = (-1)^{n-1}$. Tekshirish: $n = 2$: $1 \cdot (-1) = -1$; $n = 4$: $1 \cdot i \cdot (-1) \cdot (-i) = -1$. ($z^n - 1$ uchun Viyet teoremasiga ko‘ra ham shunday.) $n \leqslant 9$ uchun hisoblab tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="15-mashq"><strong>15.</strong> $\varepsilon = \cos\frac{2\pi}{n} + i\sin\frac{2\pi}{n}$ bo‘lsin, bunda $n$ — musbat butun son.</summary>
+      <div class="sent-body">
+        <p>$\varepsilon = w_1$ — birning $n$-darajali boshlang‘ich ildizi (№&nbsp;64); barcha ildizlar — $\varepsilon^0, \ldots, \varepsilon^{n-1}$, bunda $\varepsilon^a = \varepsilon^b$ shunda va faqat shunda o‘rinli, qachonki $a \equiv b \pmod n$ bo‘lsa (8.3-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="15-mashq">$z$ kompleks son shunda va faqat shunda birning $n$-darajali boshlang‘ich ildizi bo‘lishini ko‘rsating, qachonki $n$ bilan o‘zaro tub bo‘lgan biror $m$ natural son uchun $z = \varepsilon^m$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato"><p>Ruscha matnda mashq sharti oxirida nuqta o‘rniga vergul bosilgan («vzaimno prostogo s $n$,», ya’ni «… bilan o‘zaro tub»); tarjimada nuqta qo‘yilgan.</p></div>
+        <p><strong>Zarurligi.</strong> Boshlang‘ich ildiz — ildiz, demak, $z = \varepsilon^m$, $0 \leqslant m &lt; n$. $d = \gcd(m, n) &gt; 1$ bo‘lsin. U holda $z^{n/d} = \varepsilon^{m n/d} = (\varepsilon^n)^{m/d} = 1$, bunda $1 \leqslant \frac{n}{d} &lt; n$: $z^0, \ldots, z^{n-1}$ ro‘yxatida $z^{n/d} = z^0$ takrori bor va u barcha $n$ ta ildizni bermaydi — ziddiyat. Demak, $\gcd(m, n) = 1$.</p>
+        <p><strong>Yetarliligi.</strong> $\gcd(m, n) = 1$, $z = \varepsilon^m$ bo‘lsin. Agar $0 \leqslant a &lt; b &lt; n$ da $z^a = z^b$ bo‘lsa, u holda $\varepsilon^{m(b - a)} = 1$, ya’ni $n \mid m(b - a)$, va $\gcd(m, n) = 1$ bo‘lgani uchun $n \mid b - a$ — $0 &lt; b - a &lt; n$ da bu mumkin emas. Demak, $z^0, \ldots, z^{n-1}$ — $n$ ta har xil ildiz, ya’ni barcha ildizlar, va $z$ boshlang‘ich ildiz ekan. (Foydalanilgan fakt: $n \mid mk$ va $\gcd(m, n) = 1$ ⇒ $n \mid k$. U $am + bn = 1$ Bezu munosabatidan kelib chiqadi: bunda $k = amk + bnk$ soni $n$ ga bo‘linadi. Bezu munosabatining o‘zi esa 4-§ dagi 4-mashqdan keltirib chiqariladi (<a data-lesson="7.21"></a>): $am + bn$ sonlar to‘plami qo‘shish va ayirishga nisbatan yopiq, shuning uchun $d\mathbf{Z}$ ga teng, bunda $d$ soni $m$ va $n$ ni bo‘ladi, ya’ni $d = 1$. Bo‘linish nazariyasi batafsil — kitobning keyingi boblarida.)</p>
+        <p>Misol: $n = 8$; boshlang‘ich ildizlar — $\varepsilon^1, \varepsilon^3, \varepsilon^5, \varepsilon^7$, ya’ni $\frac{\sqrt2}{2}(\pm1 \pm i)$; $\varepsilon^2 = i$ esa boshlang‘ich ildiz emas ($i^4 = 1$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="16-mashq"><strong>16.</strong> Quyidagi darajali boshlang‘ich ildizlarni toping:</summary>
+      <div class="sent-body">
+        <p>15-mashqqa ko‘ra: $n$-darajali boshlang‘ich ildizlar — $\gcd(k, n) = 1$ bo‘lgan $w_k$ lar, ular $\varphi(n)$ ta (Eyler funksiyasi). Birma-bir ko‘rib chiqib tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="16-mashq (a)">(a) 2;</summary>
+      <div class="sent-body"><p>$-1$ (bitta ildiz, $k = 1$).</p></div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="16-mashq (b)">(b) 3;</summary>
+      <div class="sent-body"><p>$-\frac12 \pm \frac{\sqrt3}{2}i$ ($k = 1, 2$).</p></div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="16-mashq (c)">(c) 4;</summary>
+      <div class="sent-body"><p>$\pm i$ ($k = 1, 3$).</p></div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="16-mashq (d)">(d) 5;</summary>
+      <div class="sent-body"><p>$1$ dan boshqa barcha ildizlar: $\cos\frac{2\pi k}{5} + i\sin\frac{2\pi k}{5}$, $k = 1, 2, 3, 4$ (5 — tub son). Radikallardagi ko‘rinishi — 13 (e) mashqda.</p></div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="16-mashq (e)">(e) 6;</summary>
+      <div class="sent-body"><p>$\frac12 \pm \frac{\sqrt3}{2}i$ ($k = 1, 5$).</p></div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="16-mashq (f)">(f) 8;</summary>
+      <div class="sent-body"><p>$\frac{\sqrt2}{2}(\pm1 \pm i)$ — to‘rtta son ($k = 1, 3, 5, 7$).</p></div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="16-mashq (g)">(g) 12;</summary>
+      <div class="sent-body"><p>$\pm\frac{\sqrt3}{2} \pm \frac12 i$ — to‘rtta son ($k = 1, 5, 7, 11$; burchaklar $30^\circ, 150^\circ, 210^\circ, 330^\circ$).</p></div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="16-mashq (h)">(h) 24.</summary>
+      <div class="sent-body"><p>$k = 1, 5, 7, 11, 13, 17, 19, 23$ — burchaklar $15^\circ, 75^\circ, 105^\circ, 165^\circ, 195^\circ, 255^\circ, 285^\circ, 345^\circ$: $\pm\frac{\sqrt6 + \sqrt2}{4} \pm \frac{\sqrt6 - \sqrt2}{4}i$ va $\pm\frac{\sqrt6 - \sqrt2}{4} \pm \frac{\sqrt6 + \sqrt2}{4}i$ — sakkizta son, $\varphi(24) = 8$.</p></div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="17-mashq"><strong>17.</strong> $\bar{z} = z^{n-1}$ shartni qanoatlantiruvchi barcha kompleks sonlarni toping, bunda $n$ — musbat butun son va $\bar{z}$ — $z$ ga qo‘shma son.</summary>
+      <div class="sent-body">
+        <p><strong>Javob.</strong> $n = 1$: $\bar z = z^0 = 1$, ya’ni $z = 1$. $n = 2$: $\bar z = z$ — barcha haqiqiy sonlar. $n \geqslant 3$: $z = 0$ va birning $n$ ta $n$-darajali ildizi.</p>
+        <p><strong>$n \geqslant 3$ bo‘lgandagi yechim.</strong> $z = 0$ yaraydi. Agar $z \ne 0$ bo‘lsa, modullarni olamiz: $|z| = |z|^{n-1}$, bundan $|z|^{n-2} = 1$ va $|z| = 1$ (6.4-teorema). U holda $\bar z = \frac{1}{z}$ (chunki $z\bar z = |z|^2 = 1$) va shart $\frac{1}{z} = z^{n-1}$, ya’ni $z^n = 1$ ko‘rinishini oladi. Aksincha, $z^n = 1$ bo‘lganda: $|z| = 1$, $\bar z = z^{-1} = z^{n-1}$. $n = 3$ uchun misol: $z = 0, 1, -\frac12 \pm \frac{\sqrt3}{2}i$; tekshirish: $w = -\frac12 + \frac{\sqrt3}{2}i$ uchun $\overline{w} = w^2$ — to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="18-mashq"><strong>18.</strong> Quyidagi tasdiqlarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>$U_n$ bilan $1$ ning $n$-darajali ildizlari to‘plamini belgilaymiz; bu ko‘paytirishga nisbatan $n$ ta elementli gruppa (8.5-teorema). $z$ elementning tartibi — $z^d = 1$ bo‘ladigan eng kichik $d \geqslant 1$; $n$-darajali boshlang‘ich ildiz — tartibi aynan $n$ ga teng element (№ 63 tahliliga qarang); shuningdek, $z^k = 1$ ⇔ $z$ ning tartibi $k$ ni bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="18-mashq (a)">(a) 1 ning $m$-darajali ildizining 1 ning $n$-darajali ildiziga ko‘paytmasi 1 ning $mn$-darajali ildizidir;</summary>
+      <div class="sent-body">
+        <p>Agar $u^m = 1$, $v^n = 1$ bo‘lsa, u holda $(uv)^{mn} = (u^m)^n(v^n)^m = 1 \cdot 1 = 1$ (ko‘paytirishning kommutativligi). Bu yerda o‘zaro tublik kerak emas. Misol: $i \cdot (-1) = -i$, $(-i)^8 = 1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni"><p>Skanda ruscha «stepeni» («darajali») so‘zi «stepsni» bo‘lib o‘qiladi: ikkinchi «e» harfining ko‘ndalang chizig‘i bosilmay qolgan. Bu boshqa harf emas: o‘ng chizig‘i shu satrdagi «e» harfida bo‘lgani kabi ko‘ndalang chiziq balandligigacha yetadi, bu shriftdagi «s» harfining uchidagi tomchi esa sezilarli darajada kalta. Asl matn — «stepeni», tarjima ham shunga ko‘ra berilgan.</p></div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="18-mashq (b)">(b) agar $m$ va $n$ o‘zaro tub bo‘lsa, $z^m = 1$ va $z^n = 1$ shartlarni qanoatlantiruvchi faqat bitta $z$ kompleks son mavjud;</summary>
+      <div class="sent-body">
+        <p>$z = 1$ yaraydi. Aksincha: $\gcd(m, n) = 1$ bo‘lgani uchun $am + bn = 1$ bo‘ladigan $a, b$ butun sonlar topiladi (Bezu munosabati, 15-mashqqa qarang). U holda $z = z^{am + bn} = (z^m)^a(z^n)^b = 1$ (manfiy darajalardan foydalanish mumkin: $z \ne 0$). O‘zaro tublik bo‘lmagandagi kontrmisol: $m = 2$, $n = 4$ — $1$ ham, $-1$ ham yaraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="18-mashq (c)">(c) agar $m$ va $n$ sonlar o‘zaro tub bo‘lsa, 1 ning barcha $mn$-darajali ildizlari 1 ning $m$-darajali ildizlarini 1 ning $n$-darajali ildizlariga ko‘paytirish bilan hosil bo‘ladi;</summary>
+      <div class="sent-body">
+        <p>$mn$ ta $uv$ ko‘paytmani qaraymiz, $u \in U_m$, $v \in U_n$. (a) ga ko‘ra ularning hammasi $U_{mn}$ da. Ular juft-jufti bilan har xil: agar $uv = u'v'$ bo‘lsa, u holda $u(u')^{-1} = v'v^{-1}$ ham $U_m$ da, ham $U_n$ da yotadi va (b) ga ko‘ra $1$ ga teng, ya’ni $u = u'$, $v = v'$. Shunday qilib, $U_{mn}$ ning $mn$ ta har xil elementi hosil qilindi, $U_{mn}$ da esa ular aynan $mn$ ta (8.5-teorema) — demak, bular hammasi. Misol: $m = 2$, $n = 3$: $\{\pm1\} \cdot \{1, w, w^2\}$ — oltinchi darajali olti ildiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="173" data-role="18-mashq (d)">(d) agar $m$ va $n$ o‘zaro tub bo‘lsa, u holda 1 ning $m$-darajali boshlang‘ich ildizining 1 ning $n$-darajali boshlang‘ich ildiziga ko‘paytmasi 1 ning $mn$-darajali boshlang‘ich ildizidir va aksincha.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato"><p>Ruscha matnda band oxirida nuqta o‘rniga vergul bosilgan («i obratno,» — «va aksincha»); nuqta bo‘lishi kerak, chunki bu — paragrafning oxirgi jumlasi. Tarjimada nuqta qo‘yilgan.</p></div>
+        <p><strong>To‘g‘ri tomoni.</strong> $u$ ning tartibi $m$, $v$ ning tartibi $n$ va $(uv)^k = 1$ bo‘lsin. U holda $u^k = v^{-k}$ $U_m \cap U_n = \{1\}$ da yotadi ((b) ga ko‘ra), demak, $u^k = 1$ va $v^k = 1$, ya’ni $m \mid k$ va $n \mid k$, o‘zaro tub $m, n$ uchun esa bu $mn \mid k$ ni beradi. $uv$ ning tartibi $mn$ ga teng — u boshlang‘ich ildiz.</p>
+        <p><strong>Aksincha.</strong> $z$ — $mn$-darajali boshlang‘ich ildiz bo‘lsin. (c) ga ko‘ra $z = uv$, $u \in U_m$, $v \in U_n$; $u$, $v$ ning tartiblari $m'$, $n'$ ga teng bo‘lsin ($m' \mid m$, $n' \mid n$, demak, ular o‘zaro tub). Xuddi shu mulohazaga ko‘ra $uv$ ning tartibi $m'n'$ ga teng. U $mn$ bo‘lishi kerak, $m' \leqslant m$, $n' \leqslant n$ esa ma’lum — demak, $m' = m$, $n' = n$: $u$ va $v$ boshlang‘ich ildizlar. Misol: $-1$ (2-darajali boshlang‘ich ildiz) $\cdot$ $w = -\frac12 + \frac{\sqrt3}{2}i$ (3-darajali) $= \frac12 - \frac{\sqrt3}{2}i$ — oltinchi darajali boshlang‘ich ildiz ($k = 5$).</p>
+        <div class="env note" data-label="Bosma nuqsoni"><p>Skanda ruscha «proizvedeniye» («ko‘paytma») so‘zi «proizvedenis» bo‘lib o‘qiladi: oxirgi «e» harfining ko‘ndalang chizig‘i bosilmay qolgan. Bu boshqa harf emas: o‘ng chizig‘i shu so‘zdagi boshqa ikki «e» harfida bo‘lgani kabi ko‘ndalang chiziq balandligigacha yetadi, bu shriftdagi «s» harfining uchidagi tomchi esa sezilarli darajada kalta. Asl matn — «proizvedeniye», tarjima ham shunga ko‘ra berilgan.</p></div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Burchakni faqat arktangens bo‘yicha topish">
+    <p>$a &lt; 0$ uchun $\varphi = \operatorname{arctg}\frac{b}{a}$ noto‘g‘ri: $-1 - i$ uchun arktangens $\frac{\pi}{4}$ ni beradi, haqiqiy burchak esa $\frac{5\pi}{4}$. $\cos\varphi = \frac{a}{r}$ va $\sin\varphi = \frac{b}{r}$ ning ishoralariga bir vaqtda qarash kerak (8.1-tasdiq xuddi shunday tuzilgan; kodda — <code>atan2</code>).</p>
+  </div>
+  <div class="env warn" data-label="Manfiy «modul»">
+    <p>$-2(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3})$ — trigonometrik shakl emas. Minus $\pi$ ga burish bilan yo‘qotiladi: $2\left(\cos\frac{4\pi}{3} + i\sin\frac{4\pi}{3}\right)$.</p>
+  </div>
+  <div class="env warn" data-label="cos va sin ostida har xil burchaklar">
+    <p>$\cos\varphi - i\sin\varphi$ — burchagi $\varphi$ bo‘lgan shakl emas; bu $\cos(-\varphi) + i\sin(-\varphi)$. Qo‘shmasiga o‘tish burchak ishorasini o‘zgartiradi.</p>
+  </div>
+  <div class="env warn" data-label="n ta ildiz o‘rniga bitta ildiz">
+    <p>«$\sqrt[3]{-8} = -2$» — $\mathbf{C}$ da bu uch ildizdan faqat bittasi: yana $1 \pm \sqrt3 i$ bor. Noldan farqli sonning $n$-darajali ildizlari aynan $n$ ta; unutib qo‘yilgan $\frac{2\pi k}{n}$ qo‘shiluvchi — eng ko‘p uchraydigan xato.</p>
+  </div>
+  <div class="env warn" data-label="n ga faqat φ ni bo‘lib, 2πk ni bo‘lmaslik">
+    <p>$\frac{\varphi}{n} + 2\pi k$ barcha $k$ larda bitta nuqtaning o‘zini beradi. To‘g‘risi — $\frac{\varphi + 2\pi k}{n}$: ildizlar orasidagi qadam — $\frac{2\pi}{n}$.</p>
+  </div>
+  <div class="env warn" data-label="Ildizning moduli |c| emas">
+    <p>$c = 8i$ ning ildizlari radiusi $8$ emas, $\sqrt[3]{8} = 2$ bo‘lgan aylanada yotadi. Moduldan arifmetik ildiz chiqariladi: $|c|^{1/n}$.</p>
+  </div>
+  <div class="env warn" data-label="1 ning istalgan ildizi — boshlang‘ich ildiz">
+    <p>$-1$ — $1$ ning to‘rtinchi darajali ildizi, ammo boshlang‘ich emas: uning darajalari faqat $\pm1$ ni beradi. $\gcd(k, n) = 1$ bo‘lgan $w_k$ lar boshlang‘ich ildizlardir.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>8.1-tasdiq:</strong> $x^2 + y^2 = 1$ bo‘lganda $x = \cos\varphi$, $y = \sin\varphi$ bo‘ladigan yagona $\varphi \in [0; 2\pi)$ mavjud.</li>
+      <li><strong>8.2-teorema:</strong> har bir $z \ne 0$ yagona usulda $r(\cos\varphi + i\sin\varphi)$ ko‘rinishida yoziladi, bunda $r &gt; 0$, $0 \leqslant \varphi &lt; 2\pi$; shu bilan birga $r = |z|$. <strong>Trigonometrik shakl</strong> — istalgan $r(\cos\varphi + i\sin\varphi)$ yozuv, $r \geqslant 0$; <strong>8.3-teoremaga</strong> ko‘ra bitta $z \ne 0$ ning ikki shaklida $r$ lar teng, burchaklar esa $2\pi k$ ga farq qiladi.</li>
+      <li><strong>8.4-teorema:</strong> ko‘paytirishda modullar ko‘paytiriladi, burchaklar qo‘shiladi; bo‘lishda — bo‘linadi va ayiriladi; <strong>Muavr formulalari</strong>: $z^n = |z|^n(\cos n\varphi + i\sin n\varphi)$, $(\cos\varphi + i\sin\varphi)^n = \cos n\varphi + i\sin n\varphi$.</li>
+      <li><strong>8.5-teorema:</strong> $1$ ning $n$-darajali ildizlari aynan $n$ ta: $w_k = \cos\frac{2\pi k}{n} + i\sin\frac{2\pi k}{n}$; <strong>8.6-natijaga</strong> ko‘ra bular birlik aylanaga ichki chizilgan muntazam $n$-burchakning uchlari (bir uchi — $1$, ya’ni $(1, 0)$ nuqta).</li>
+      <li><strong>Boshlang‘ich ildiz</strong> — $w^0, \ldots, w^{n-1}$ darajalari barcha ildizlarni beradigan ildiz; masalan, $w_1$; umuman, $w_k$ boshlang‘ich ildiz ⇔ $\gcd(k, n) = 1$.</li>
+      <li><strong>8.7-teorema:</strong> $c = |c|(\cos\varphi + i\sin\varphi) \ne 0$ ning aynan $n$ ta $n$-darajali ildizi bor: $u_k = |c|^{1/n}\left(\cos\frac{\varphi + 2\pi k}{n} + i\sin\frac{\varphi + 2\pi k}{n}\right)$; ular $u_0w_k$ ga teng.</li>
+      <li>Kitobdagi noaniqliklar: «deystvitelnoye chislo» («haqiqiy son») o‘rniga «deystvitelno chislo $\beta$» (168-bet), 8.6-natijada $(1, 0)$ o‘rniga $(0, 1)$ nuqta (170-bet), 5 (f), (h) mashqlarda tushib qolgan $z$ ko‘paytuvchi (172-bet), 15 va 18 (d) mashqlar oxirida nuqta o‘rniga vergul, 18 (a), (d) mashqda «stepeni» va «proizvedeniye» so‘zlarida to‘liq bosilmagan «e» (173-bet).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi yozuv — $-2$ sonining trigonometrik shakli?", "options": ["$-2(\\cos 0 + i\\sin 0)$", "$2(\\cos\\pi + i\\sin\\pi)$", "$2(\\cos\\pi - i\\sin\\pi)$", "$2(\\sin\\pi + i\\cos\\pi)$"], "answer": 1, "explain": "$r \\geqslant 0$ hamda $\\cos$ va $\\sin$ ostida bir xil burchak bo‘lishi kerak: $2(\\cos\\pi + i\\sin\\pi) = -2$. Birinchi variantda $r &lt; 0$; uchinchisi $-2$ ga teng, ammo kerakli shaklda yozilmagan: $i\\sin$ oldida minus turibdi; to‘rtinchisida funksiyalar o‘rni almashgan."},
+      {"q": "$1 - i$ sonining $\\varphi \\in [0; 2\\pi)$ burchagi nimaga teng?", "options": ["$-\\frac{\\pi}{4}$", "$\\frac{\\pi}{4}$", "$\\frac{3\\pi}{4}$", "$\\frac{7\\pi}{4}$"], "answer": 3, "explain": "$\\cos\\varphi = \\frac{1}{\\sqrt2}$, $\\sin\\varphi = -\\frac{1}{\\sqrt2}$: to‘rtinchi chorak, $\\varphi = \\frac{7\\pi}{4}$. $-\\frac{\\pi}{4}$ burchak o‘sha sonning o‘zini beradi, ammo $[0; 2\\pi)$ dan tashqarida yotadi."},
+      {"q": "Agar $z = r(\\cos\\varphi + i\\sin\\varphi) = r_1(\\cos\\psi + i\\sin\\psi)$, $r, r_1 &gt; 0$ bo‘lsa, 8.3-teoremaga ko‘ra…", "options": ["$\\varphi = \\psi$", "$r = r_1$ va $\\varphi + \\psi = 2\\pi k$", "$r = r_1$ va $\\varphi - \\psi = 2\\pi k$, $k \\in \\mathbf{Z}$", "$r = -r_1$ va $\\varphi - \\psi = \\pi$"], "answer": 2, "explain": "Uzunliklar modulga teng, burchaklar esa butun sondagi aylanishlarga farq qiladi."},
+      {"q": "$(1 + i)^8$ nimaga teng?", "options": ["$8$", "$16i$", "$-16$", "$16$"], "answer": 3, "explain": "$1 + i = \\sqrt2(\\cos\\frac{\\pi}{4} + i\\sin\\frac{\\pi}{4})$; Muavr formulasiga ko‘ra $(\\sqrt2)^8(\\cos 2\\pi + i\\sin 2\\pi) = 16$."},
+      {"q": "$i$ ga ko‘paytirganda nuqta bilan nima sodir bo‘ladi?", "options": ["$Ox$ o‘qiga nisbatan simmetriya", "2 marta cho‘zish", "$y = x$ to‘g‘ri chiziqqa nisbatan simmetriya", "soat miliga teskari yo‘nalishda $90^\\circ$ ga burish"], "answer": 3, "explain": "$i = \\cos\\frac{\\pi}{2} + i\\sin\\frac{\\pi}{2}$: modul 1, burchakka $\\frac{\\pi}{2}$ qo‘shiladi (8.4-teorema). $y = x$ ga nisbatan simmetriya — bu $z \\mapsto i\\bar z$."},
+      {"q": "Birning oltinchi darajali ildizlaridan nechtasi boshlang‘ich ildiz?", "options": ["1", "4", "2", "6"], "answer": 2, "explain": "$w_k$ boshlang‘ich ildiz ⇔ $\\gcd(k, 6) = 1$: $k = 1, 5$, ya’ni $\\frac12 \\pm \\frac{\\sqrt3}{2}i$."},
+      {"q": "$z^3 = 8i$ tenglamaning ildizlari qayerda yotadi?", "options": ["radiusi 2 bo‘lgan aylanada", "radiusi 8 bo‘lgan aylanada", "birlik aylanada", "mavhum o‘qda"], "answer": 0, "explain": "Ildizning moduli — $|c|^{1/n} = 8^{1/3} = 2$; $\\sqrt3 + i$, $-\\sqrt3 + i$, $-2i$ ildizlar — muntazam uchburchak uchlari."},
+      {"q": "Qaysi formula $c = |c|(\\cos\\varphi + i\\sin\\varphi) \\ne 0$ ning barcha $n$-darajali ildizlarini beradi?", "options": ["$|c|^{1/n}(\\cos\\frac{\\varphi}{n} + i\\sin\\frac{\\varphi}{n})$", "$|c|^{1/n}(\\cos(\\frac{\\varphi}{n} + 2\\pi k) + i\\sin(\\frac{\\varphi}{n} + 2\\pi k))$", "$|c|^{1/n}(\\cos\\frac{\\varphi + 2\\pi k}{n} + i\\sin\\frac{\\varphi + 2\\pi k}{n})$, $k = 0, \\ldots, n - 1$", "$|c|(\\cos\\frac{\\varphi + 2\\pi k}{n} + i\\sin\\frac{\\varphi + 2\\pi k}{n})$"], "answer": 2, "explain": "8.7-teorema. Birinchi variant bitta $u_0$ ildizni beradi, ikkinchisi — barcha $k$ larda bitta ildizning o‘zini, to‘rtinchisida modul noto‘g‘ri."},
+      {"q": "$n \\geqslant 2$ bo‘lganda birning barcha $n$-darajali ildizlari yig‘indisi nimaga teng?", "options": ["$0$", "$1$", "$n$", "$(-1)^{n-1}$"], "answer": 0, "explain": "$1 + w_1 + \\ldots + w_1^{n-1} = \\frac{w_1^n - 1}{w_1 - 1} = 0$, chunki $w_1 \\ne 1$ (14-mashq). $(-1)^{n-1}$ — bu ko‘paytma."},
+      {"q": "Nega 8.5-teorema isbotida faqat 8.2-teorema emas, 8.3-teorema ham kerak?", "options": ["$n\\varphi$ burchak $[0; 2\\pi)$ dan chiqib ketishi mumkin", "$|w|$ modul manfiy bo‘lishi mumkin", "8.2-teoremani 1 soniga qo‘llab bo‘lmaydi", "$w^n = 1$ ni isbotlash uchun"], "answer": 0, "explain": "$n\\varphi \\geqslant 2\\pi$ bo‘lganda $\\cos n\\varphi + i\\sin n\\varphi = \\cos 0 + i\\sin 0$ dan 8.2-teorema hech narsa bermaydi; 8.3-teorema esa aytadi: $n\\varphi = 2\\pi k$."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

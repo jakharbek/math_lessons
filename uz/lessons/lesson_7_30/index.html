@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.30">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.30 Teskarilanuvchi matritsalar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi oltinchi bobining 2-§ i «Teskarilanuvchi matritsalar» jumlama-jumla: teskarilanuvchi va teskari matritsa, GL(n, F) gruppa, elementar matritsalar, teskarilanuvchanlik shartlari, teskari matritsani hisoblash, n ta chiziqli tenglama sistemasining matritsa shakli va barcha yetti mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_30/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Sonlarni bo‘lish mumkin: $a \ne 0$ bo‘lganda $ax = b$ tenglama bitta $x = a^{-1}b$ formula bilan yechiladi. Bu paragraf bo‘lishni matritsalarga ko‘chiradi. Agar $AA^{-1} = E = A^{-1}A$ shartni qanoatlantiruvchi $A^{-1}$ matritsa mavjud bo‘lsa, $A$ matritsa <span class="term">teskarilanuvchi</span> (invertible) bo‘ladi; u holda $n$ ta noma’lumli $n$ ta tenglama sistemasini $A\mathscr{X} = b$ ko‘rinishda yozish va «bitta bo‘lish» bilan yechish mumkin: $\mathscr{X} = A^{-1}b$. Paragrafning asosiy savollari — <em>qaysi</em> matritsalar teskarilanuvchi va $A^{-1}$ ni <em>qanday</em> topish kerak — <span class="term">elementar matritsalar</span> (elementary matrices) orqali hal qilinadi: satrlarni har bir elementar almashtirish — shunday matritsaga chapdan ko‘paytirishdir.</p>
+  <p>Beshinchi bobga va oltinchi bobning 1-§ iga tayanamiz: maydon, satrlarning chiziqli bog‘liqligi, rang — <a data-lesson="7.26"></a>; elementar almashtirishlar, satr va ustun ranglari, chiziqli tenglamalar sistemalari — <a data-lesson="7.27"></a>; pog‘onali matritsalar va aynimagan matritsani $E$ ga keltirish — <a data-lesson="7.28"></a>; matritsalarni qo‘shish, ko‘paytirish va transponirlash, ko‘paytirishning assotsiativligi haqidagi 1.1-teorema — <a data-lesson="7.29"></a>. Gruppa — <a data-lesson="7.15" data-case="gen"></a>, halqa — <a data-lesson="7.16" data-case="gen"></a>.</p>
+  <p>Bu dasturlashda va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>chiziqli regressiyaning normal tenglamasi</strong> $w = (X^{\mathsf T}X)^{-1}X^{\mathsf T}y$ aynan $X^{\mathsf T}X$ matritsa teskarilanuvchi bo‘lganda, ya’ni belgilar chiziqli erkli bo‘lganda mavjud (2.8-teorema);</li>
+    <li><strong><code>numpy.linalg.inv</code> va <code>numpy.linalg.solve</code></strong> yo‘qotish usuli bilan ishlaydi — bu 2.9-teorema isbotlaydigan o‘sha $(A \mid E) \to (E \mid A^{-1})$ qoidaning o‘zi; <code>LinAlgError: Singular matrix</code> xatosi — 2.5-lemma amalda;</li>
+    <li><strong>neyron tarmoqlarning teskarilanuvchi qatlamlari</strong> (normalizing flows) va ma’lumotlarda bazisni almashtirish (PCA, oqartirish) — teskarilanuvchi matritsalarga ko‘paytirishdir; ularning ko‘paytmasi yana teskarilanuvchi (2.3-natija), ko‘paytmaga teskarisi esa — teskarilarning teskari tartibdagi ko‘paytmasi;</li>
+    <li><strong>$GL(n)$ gruppa</strong> — belgilar fazosining barcha teskarilanuvchi almashtirishlari to‘plami; ma’lumotlarni chiziqli qayta ishlashda nima «axborotni yo‘qotmasligi» shu gruppa bilan tavsiflanadi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) oltinchi bobi «Matritsalar va determinantlar»ning «Teskarilanuvchi matritsalar» nomli 2-§ i bo‘yicha boradi, 215–221-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa — kontrmisollar. Kitobdagi bosma xatolar va bosma nuqsonlari tahlilda qayd etilgan: formulalardagi bosma xatolar kitobda qanday bo‘lsa, shunday qoldirilgan (bosilmay qolgan belgilar tiklangan). Ikkita interaktiv rasm elementar matritsaning matritsa satrlariga (va ustunlariga) qanday ta’sir qilishini hamda teskari matritsani qadam-baqadam hisoblashni ko‘rsatadi. Oxirida — barcha yetti mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{F}$ — maydon, $F$ — uning asosiy to‘plami; $F^{m \times n}$ — $\mathscr{F}$ ustidagi $m \times n$-matritsalar to‘plami (<a data-lesson="7.29"></a>). $A = \|\alpha_{ik}\|$ — elementlari $\alpha_{ik}$ bo‘lgan matritsa ($i$ — satr raqami, $k$ — ustun raqami); $A_i$ — $A$ matritsaning $i$-satri, $A^k$ — uning $k$-ustuni; $(AB)_i$ — ko‘paytmaning $i$-satri. $E$ — birlik matritsa, ${}^tA$ — transponirlangan matritsa. Satr va ustunlar kvadrat qavslarda: $[\alpha_1, \ldots, \alpha_n]$ — satr. $\square$ belgisi — isbotning oxiri.</p>
+    <p>Satrlarning <strong>maxsus bo‘lmagan elementar almashtirishlari</strong> (<a data-lesson="7.26"></a>, <a data-lesson="7.28"></a>): (α) satrni nolmas skalyarga ko‘paytirish; (β) satrga skalyarga ko‘paytirilgan boshqa satrni qo‘shish. Maxsus almashtirish (γ) — nol satrni o‘chirish yoki yozib qo‘yish — matritsaning o‘lchamini o‘zgartiradi, shuning uchun bu paragrafda qatnashmaydi. Satrlar o‘rnini almashtirish ro‘yxatda yo‘q: u uchta (β) va bitta (α) almashtirishdan iborat zanjir bilan hosil qilinadi ($i$-satrga $k$-satrni qo‘shish; $k$-satrdan $i$-satrni ayirish; $i$-satrga $k$-satrni qo‘shish; $k$-satrni $-1$ ga ko‘paytirish: $(a, b) \to (a + b, b) \to (a + b, -a) \to (b, -a) \to (b, a)$).</p>
+    <p><strong>Raqamlash.</strong> Paragrafning tasdiqlari ketma-ket raqamlanadi: 2.1-tasdiq, 2.2-teorema, 2.3-natija, 2.4- va 2.5-lemmalar, 2.6-natija, 2.7-lemma, 2.8–2.10-teoremalar, 2.11-natija. Elementar matritsalarning xossalari alohida raqamlanadi: 2.1–2.4. Shuning uchun «2.4-xossa» va «2.4-lemma» — turli tasdiqlar.</p>
+  </div>
+</section>
+
+<section id="invertible">
+  <h2>Teskarilanuvchi matritsalar</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. TESKARILANUVCHI MATRITSALAR</p>
+    <p class="reader-h">Teskarilanuvchi matritsalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215">$A$ — $\mathscr{F}$ skalyarlar maydoni ustidagi $n \times n$-matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun paragrafning boshlang‘ich ma’lumotlari: <em>kvadrat</em> matritsa — satrlar soni ustunlar soniga teng, $n$ — uning tartibi. $A$ ning elementlari — $\mathscr{F}$ maydonning skalyarlari ($\mathbf{Q}$, $\mathbf{R}$, $\mathbf{C}$, $\mathbf{Z}_p$…). Matritsaning kvadratligi bu yerda muhim: faqat kvadrat matritsalar uchun bitta va o‘sha $B$ bilan olingan ikkala $AB$ va $BA$ ko‘paytmaning o‘lchami $A$ niki bilan bir xil bo‘ladi (1-§, 2-mashq, <a data-lesson="7.29"></a>).</p>
+        <div class="env example" data-name="kvadrat matritsa">
+          <p>$A = \begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$ — $\mathbf{Q}$ ustidagi $2 \times 2$-matritsa. U darsning boshidan oxirigacha misol bo‘lib xizmat qiladi: quyida $A^{-1} = \begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix}$ ekani ma’lum bo‘ladi. NumPy da — <code>np.array([[2, 1], [5, 3]])</code>, kvadratlikni tekshirish — <code>A.shape[0] == A.shape[1]</code>.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215">Agar $E$ birlik $n \times n$-matritsa bo‘lsa, u holda $$(1)\quad AE = A = EA.$$</summary>
+      <div class="sent-body">
+        <p>$E$ birlik matritsa — bosh diagonalda birlar, undan tashqarida nollar. Nega $AE = A$: $AE$ ning $ik$-elementi $A_iE^k = \sum_j \alpha_{ij}\varepsilon_{jk}$ ga teng, $E^k$ ustunda esa yagona nolmas koordinata — $\varepsilon_{kk} = 1$; $\alpha_{ik}$ qoladi. Xuddi shunday $EA = A$ ($E_i$ satr $A$ ning $i$-satrini «kesib oladi»). Demak, $E$ — sonlar orasidagi $1$ kabi, $F^{n \times n}$ dagi ko‘paytirishning neytral elementi.</p>
+        <div class="env example" data-name="E ga ko‘paytirish">
+          <p>$\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix} = \begin{bmatrix}2\cdot 1 + 1\cdot 0 &amp; 2\cdot 0 + 1\cdot 1\\ 5\cdot 1 + 3\cdot 0 &amp; 5\cdot 0 + 3\cdot 1\end{bmatrix} = \begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$. Kodda <code>np.eye(n)</code> — bu $E$, <code>A @ np.eye(2)</code> esa <code>A</code> ni qaytaradi.</p>
+        </div>
+        <p>(1) raqami faqat shu kichik paragraf ichida amal qiladi; quyida, 2.5-lemmada kitob yana o‘zining (1) formulasini kiritadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="Ta’rif (teskarilanuvchi matritsa)">Agar kvadrat matritsa uchun quyidagi shartlarni qanoatlantiruvchi $B$ matritsa mavjud bo‘lsa, bu kvadrat matritsa <em>teskarilanuvchi</em> matritsa deb ataladi: $$(2)\quad AB = E,\quad BA = E.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Kvadrat matritsa» — o‘sha $n$-tartibli $A$ (kitob (2) formulada uni $A$ deb ataydi). «$B$ matritsa mavjud» — kamida bitta; shartlardan $B$ ham $n \times n$ ekani kelib chiqadi: $AB$ aniqlangan, demak, $B$ ning satrlari $n$ ta, $BA$ ning o‘lchami esa $E$ niki bilan bir xil, demak, $B$ ning ustunlari $n$ ta. «(2) shartlarni» — <em>ikkalasini birdaniga</em>: $B$ ham o‘ngdan ($AB = E$), ham chapdan ($BA = E$) teskari bo‘lishi kerak. Bu monoidning simmetriklanuvchi elementi (<a data-lesson="7.12"></a>) va halqaning teskarilanuvchi elementining (<a data-lesson="7.22"></a>) bevosita analogi: $ab = 1 = ba$ bo‘lsa, $a$ element teskarilanuvchi.</p>
+        <div class="env example" data-name="teskarilanuvchi matritsalar">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$, $B = \begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix}$: $AB = \begin{bmatrix}6 - 5 &amp; -2 + 2\\ 15 - 15 &amp; -5 + 6\end{bmatrix} = E$ va $BA = \begin{bmatrix}6 - 5 &amp; 3 - 3\\ -10 + 10 &amp; -5 + 6\end{bmatrix} = E$. $A$ matritsa teskarilanuvchi. $1 \times 1$ o‘lchamli $[a]$ matritsa aynan $a \ne 0$ bo‘lganda teskarilanuvchi.</p>
+          <p><b>(b) Hayotdan.</b> Haroratni bir shkaladan boshqasiga o‘tkazish, rasmni $30^\circ$ ga burish, kalit bilan shifrlash — «bekor qilish» mumkin bo‘lgan amallar. Teskarilanuvchi matritsa — bekor qilinadigan chiziqli amal, bunda bekor qilish ikkala tomonga ham ishlaydi: «bajarish, keyin bekor qilish» ham, «bekor qilish, keyin bajarish» ham «hech narsa qilmaslik»ni beradi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.allclose(A @ B, np.eye(n)) and np.allclose(B @ A, np.eye(n))</code> — ta’rifni suzuvchi nuqtali arifmetikada tekshirish; aniq arifmetikada — <code>sympy.Matrix(A).inv()</code>. Kompyuter grafikasidagi $\begin{bmatrix}\cos t &amp; -\sin t\\ \sin t &amp; \cos t\end{bmatrix}$ burish matritsasi teskarilanuvchi, teskarisi — $-t$ ga burish.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ teskarilanuvchi emas: istalgan $B$ uchun $AB$ ning ikkinchi satri birinchisidan ikki marta katta ($A$ ning satrlari proporsional), $E$ ning $[1, 0]$ va $[0, 1]$ satrlari esa proporsional emas. Nol matritsa teskarilanuvchi emas: $0 \cdot B = 0 \ne E$. Kvadrat bo‘lmagan matritsalar bu ta’rif bo‘yicha umuman teskarilanuvchi bo‘lmaydi: $A = \begin{bmatrix}1 &amp; 0\end{bmatrix}$ va $B = \begin{bmatrix}1\\ 0\end{bmatrix}$ uchun $AB = [1] = E_1$, lekin $BA = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix} \ne E_2$ — teskari matritsaning faqat bir tomondan mavjudligi yetarli emas.</p>
+        </div>
+        <div class="env note" data-label="(2) formula">
+          <p>Bu bobdagi (2) raqamli ikkinchi formula: 1-§ da (1)–(8) raqamlar amallarning xossalariga berilgan edi. Paragraf ichida «(2) ga ko‘ra» havolalari aynan shu yerga olib keladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="Ta’rif (teskari matritsa)">Bu shartlarni qanoatlantiruvchi $B$ matritsa <em>$A$ ga teskari</em> matritsa deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Bu shartlarni» — ikkala (2) tenglikni. «$A$ ga teskari» atamasi <em>juftlik</em> haqida gapiradi: teskari bo‘lish — bitta $B$ matritsaning xossasi emas, balki $B$ bilan berilgan $A$ orasidagi munosabat. Bunday $B$ bitta ekani isbotlanmaguncha «<em>biror</em> teskari matritsa» deyish to‘g‘riroq; quyidagi 2.1-tasdiq bu shartni olib tashlaydi.</p>
+        <div class="env example" data-name="teskari matritsalar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 0\\ 0 &amp; 4\end{bmatrix}$ ga teskarisi — $\begin{bmatrix}1/2 &amp; 0\\ 0 &amp; 1/4\end{bmatrix}$ (diagonal matritsada diagonal elementlar teskarilanadi). $\begin{bmatrix}1 &amp; 7\\ 0 &amp; 1\end{bmatrix}$ ga teskarisi — $\begin{bmatrix}1 &amp; -7\\ 0 &amp; 1\end{bmatrix}$: «birinchisiga 7 ta ikkinchisini qo‘shish» «7 ta ikkinchisini ayirish» bilan bekor qilinadi.</p>
+          <p><b>(b) Hayotdan.</b> Kodlash va dekodlash: agar $A$ xabarni shifrga aylantirsa, $A$ ga teskarisi shifrni qaytadan xabarga aylantiradi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $D$ standart og‘ishlar diagonal matritsasi bilan belgilarni standartlashtirish $x \mapsto D^{-1}(x - \mu)$; unga teskarisi — $z \mapsto Dz + \mu$, uning yordamida bashoratlar dastlabki o‘lchov birliklariga qaytariladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Tengliklarning faqat bittasini qanoatlantiruvchi matritsa teskari deb atalmaydi. $\mathbf{Q}$ ustidagi kvadrat matritsalarda bunday bo‘lmaydi (kvadrat matritsaning bir tomonlama teskarisi o‘z-o‘zidan ikki tomonlama bo‘ladi — bu 2.8-teoremadan kelib chiqadi), lekin ketma-ketliklarni siljitishning cheksiz «matritsa»larida $(x_1, x_2, \ldots) \mapsto (x_2, x_3, \ldots)$ ning o‘ng teskarisi (boshiga nol qo‘yib o‘ngga siljitish) bor, chap teskarisi esa yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="Ta’rif (o‘zaro teskari matritsalar)">$A$ va $B$ matritsalar <em>o‘zaro teskari</em> matritsalar deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> (2) shartlar simmetrik: $A$ va $B$ ning o‘rnini almashtirsak, $BA = E$, $AB = E$ hosil bo‘ladi — o‘sha ikki tenglikning o‘zi. Shuning uchun nafaqat $B$ matritsa $A$ ga teskari, balki $A$ ham $B$ ga teskari; «o‘zaro» so‘zi shundan. 2.2-teoremada ishlatiladigan natija: <em>teskarilanuvchi matritsaga teskari matritsaning o‘zi ham teskarilanuvchi</em>, va $(A^{-1})^{-1} = A$.</p>
+        <div class="env example" data-name="o‘zaro teskari">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$ va $\begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix}$ — o‘zaro teskari (yuqorida tekshirildi). $\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$ o‘ziga o‘zi teskari: uning kvadrati $E$ ga teng.</p>
+          <p><b>(b) Hayotdan.</b> «Kurtkani kiyish» va «kurtkani yechish», «shifrlash» va «shifrdan yechish» — o‘zaro teskari amallar juftlari.</p>
+          <p><b>(c) Dasturlashda.</b> <code>decode(encode(x)) == x</code> va <code>encode(decode(y)) == y</code> shartlarni qanoatlantiruvchi <code>encode</code>/<code>decode</code> funksiyalar jufti; chiziqli holda bu $BA = E$ va $AB = E$ bo‘lgan $A$, $B$ matritsalar juftidir.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ va $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ o‘zaro teskari emas: ko‘paytma $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 1\end{bmatrix} \ne E$. $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ ga teskarisi — $\begin{bmatrix}1 &amp; -1\\ 0 &amp; 1\end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="2.1-tasdiq">2.1-TASDIQ. <em>Agar $A$ matritsa teskarilanuvchi bo‘lsa, u holda $A$ ga teskari bo‘lgan faqat bitta matritsa mavjud.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Teskarilanuvchi» — kamida bitta teskarisi mavjud (ta’rif). «Faqat bitta» — $A$ ga teskari istalgan ikki matritsa bir xil. Mavjudlik shartda berilgan, tasdiq yagonalikni qo‘shadi. Bu monoidlar haqidagi umumiy faktning xususiy holi: assotsiativ amalga nisbatan teskari (simmetrik) element, agar u bor bo‘lsa, yagonadir (uchinchi bobning 1.4-teoremasi, <a data-lesson="7.12"></a>); isbot so‘zma-so‘z o‘sha, faqat matritsalarni ko‘paytirishning assotsiativligi kerak (1.1-teorema, <a data-lesson="7.29"></a>).</p>
+        <div class="env example" data-name="teskarining yagonaligi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$ ga $\begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix}$ dan boshqa hech bir matritsa teskari emas: agar $\begin{bmatrix}x &amp; y\\ z &amp; w\end{bmatrix}$ teskari bo‘lsa, $AB = E$ dan $2x + z = 1$, $5x + 3z = 0$, $2y + w = 0$, $5y + 3w = 1$ sistema hosil bo‘ladi, uning yagona yechimi — $x = 3$, $z = -5$, $y = -1$, $w = 2$.</p>
+          <p><b>(b) Hayotdan.</b> $30^\circ$ ga burishni bekor qiluvchi amal aynan bitta — $-30^\circ$ ga burish; bitta amalni ikki xil «orqaga qaytarish» mumkin emas.</p>
+          <p><b>(c) Dasturlashda.</b> Shuning uchun <code>inv(A)</code> — to‘g‘ri aniqlangan funksiya: natija algoritmga (Gauss, LU, QR) bog‘liq emas, farq faqat yaxlitlash xatolarida.</p>
+        </div>
+        <div class="env warn" data-label="Yagonalik qayerda buziladi">
+          <p>Faqat bir tomonlama teskarilar yagona bo‘lmasligi mumkin: $A = \begin{bmatrix}1 &amp; 0\end{bmatrix}$ ning o‘ng teskarilari cheksiz ko‘p — $\begin{bmatrix}1\\ t\end{bmatrix}$ istalgan $t$ da $AB = [1]$ ni beradi. Ikki tomonlama teskari esa hamisha bitta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="2.1-tasdiqning isboti"><span class="sp">Isbot.</span> $B$ va $C$ — $A$ ga teskari matritsalar deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Yagonalikni isbotlashning standart usuli: kerakli xossaga ega ikki obyektni olamiz va ular tengligini ko‘rsatamiz. $B$ va $C$ qanday topilgani haqida hech narsa faraz qilinmaydi; faqat ta’rif ishlatiladi: $AB = E = BA$ va $AC = E = CA$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="2.1-tasdiqning isboti">U holda $AC = E = BA$ va $B = BE = B(AC) = (BA)C = E \cdot C = C$, ya’ni $B = C$. $\square$</summary>
+      <div class="sent-body">
+        <p>Ta’rifdagi tengliklardan ikkitasi kerak: $AC = E$ ($C$ — o‘ng teskari) va $BA = E$ ($B$ — chap teskari). Zanjir qadamma-qadam: $B = BE$ — (1) bo‘yicha; $BE = B(AC)$ — $E = AC$ ni o‘rniga qo‘yish; $B(AC) = (BA)C$ — matritsalarni ko‘paytirishning assotsiativligi (1.1-teorema); $(BA)C = E \cdot C$ — $BA = E$ ni o‘rniga qo‘yish; $E \cdot C = C$ — yana (1).</p>
+        <p>Yo‘l-yo‘lakay ko‘prog‘i isbotlandi: <em>istalgan chap teskari istalgan o‘ng teskariga teng</em>. Bu 2.9-teoremada kerak bo‘ladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula «$=$» belgisidan keyin keyingi qatorga ko‘chirilgan va belgi yangi qator boshida takrorlangan (terishda shunday qabul qilingan); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215">Agar $A$ matritsa teskarilanuvchi bo‘lsa, u holda $A$ ga teskari matritsa $A^{-1}$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Belgilash aynan 2.1-tasdiq tufayli qonuniy: $A^{-1}$ belgisi <em>bitta</em> obyektni bildirishi kerak. $A^{-1}$ yozuvi sonlardagidek ($5^{-1} = 1/5$), lekin matritsalar $\frac{1}{A}$ kasr ko‘rinishida yozilmaydi: $\frac{B}{A}$ ikki ma’noli bo‘lar edi — $A^{-1}B$ yoki $BA^{-1}$, bular esa, umuman aytganda, turli matritsalar.</p>
+        <div class="env example" data-name="$A^{-1}$">
+          <p>$\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}^{-1} = \begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix}$; $E^{-1} = E$; $\lambda \ne 0$ bo‘lganda $(\lambda E)^{-1} = \lambda^{-1}E$. NumPy da — <code>np.linalg.inv(A)</code>; teskarilanuvchi bo‘lmagan matritsa uchun $A^{-1}$ aniqlanmagan va funksiya istisno (exception) chiqaradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215">Shunday qilib, istalgan teskarilanuvchi matritsa uchun quyidagi tengliklar bajariladi: $$(3)\quad AA^{-1} = E,\quad A^{-1}A = E.$$</summary>
+      <div class="sent-body">
+        <p>Bu $B = A^{-1}$ bo‘lgandagi (2) — hech qanday yangilik yo‘q, lekin alohida raqam bo‘lgani qulay: (3) — ta’rifning «ishchi» shakli, u 2.2- va 2.10-teoremalarda ishlatiladi.</p>
+        <div class="env example" data-name="(3) ni tekshirish">
+          <p>$A = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; 1 &amp; 4\\ 5 &amp; 6 &amp; 0\end{bmatrix}$ uchun teskarisi — $A^{-1} = \begin{bmatrix}-24 &amp; 18 &amp; 5\\ 20 &amp; -15 &amp; -4\\ -5 &amp; 4 &amp; 1\end{bmatrix}$. $AA^{-1}$ ning birinchi satri: $[1, 2, 3] \cdot$ $A^{-1}$ ning ustunlari $= [-24 + 40 - 15,\ 18 - 30 + 12,\ 5 - 8 + 3] = [1, 0, 0]$. Qolgan satrlar ham shunday tekshiriladi (hisoblab tekshirilgan).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215">$\mathscr{F}$ maydon ustidagi barcha teskarilanuvchi $n \times n$-matritsalar to‘plami $GL(n, \mathscr{F})$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>$GL$ — inglizcha general linear group, «to‘la chiziqli gruppa» so‘zlaridan (kitobning o‘zi ham uni shunday ataydi — sakkizinchi bobdagi «To‘la chiziqli gruppa» kichik paragrafi, mundarija bo‘yicha 305-bet). $GL(n, \mathscr{F}) \subset F^{n \times n}$. $\mathbf{R}$ ustida $GL(n, \mathbf{R})$ yoki $GL_n(\mathbf{R})$ deb yoziladi.</p>
+        <div class="env example" data-name="$GL(n, \mathscr{F})$">
+          <p>$GL(1, \mathscr{F})$ — bu $a \ne 0$ bo‘lgan $[a]$ matritsalar, ya’ni mohiyatan maydonning multiplikativ gruppasi $F \setminus \{0\}$. $\mathbf{Z}_2$ ustida $2 \times 2$-matritsalar jami $2^4 = 16$ ta, ulardan $6$ tasi teskarilanuvchi (birinchi satr — uchta nolmas satrdan istalgani, ikkinchisi — $\mathbf{0}$ ga va birinchisiga teng bo‘lmagan ikki satrdan istalgani: $3 \cdot 2 = 6$; birma-bir sanab tekshirilgan).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="2.2-teorema">2.2-TEOREMA. <em>$\langle GL(n, \mathscr{F}), \cdot, {}^{-1}\rangle$ algebra gruppadir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Algebra» — amallari bor to‘plam (<a data-lesson="7.14"></a>): tashuvchi — $GL(n, \mathscr{F})$, binar amal $\cdot$ — matritsalarni ko‘paytirish, unar amal ${}^{-1}$ — teskari matritsaga o‘tish. «Gruppa» (<a data-lesson="7.15"></a>) degani: (a) amallar $GL(n, \mathscr{F})$ dan tashqariga chiqarmaydi — teskarilanuvchi matritsalarning ko‘paytmasi va teskarisi yana teskarilanuvchi; (b) ko‘paytirish assotsiativ; (c) neytral element bor; (d) $AA^{-1} = E = A^{-1}A$. Quyidagi isbot aynan shu bandlarni tekshiradi.</p>
+        <div class="env example" data-name="$GL(n)$ gruppa">
+          <p><b>(a) Sonlarda.</b> $GL(2, \mathbf{Z}_2)$ — $6$ ta elementli gruppa; u nokommutativ: $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix} = \begin{bmatrix}0 &amp; 1\\ 1 &amp; 1\end{bmatrix}$, teskari tartibda esa $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 0\end{bmatrix}$ ($\mathbf{Z}_2$ ustida $1 + 1 = 0$). Bu eng kichik nokommutativ gruppa — u uch elementning o‘rniga qo‘yishlari gruppasiga izomorf (3-§, <a data-lesson="7.31"></a>).</p>
+          <p><b>(b) Hayotdan.</b> Tekislikning barcha teskarilanuvchi chiziqli almashtirishlari (burishlar, cho‘zishlar, siljitishlar, aks ettirishlar), amal — «birini ikkinchisidan keyin bajarish».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Modellarning simmetriyalari: yashirin qatlam vaznlarini teskarilanuvchi $P$ ga, keyingi qatlamnikini esa $P^{-1}$ ga ko‘paytirish chiziqli tarmoqning chiqishini o‘zgartirmaydi; bunday $P$ lar to‘plami — $GL(n)$ gruppa.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Butun $F^{n \times n}$ to‘plam $n \geqslant 1$ bo‘lganda ko‘paytirishga nisbatan gruppa emas: nol matritsa teskarilanuvchi emas. Teskarilanuvchi matritsalar to‘plami qo‘shishga nisbatan yopiq emas: $E + (-E) = 0 \notin GL(n, \mathscr{F})$, shuning uchun $GL(n, \mathscr{F})$ — halqa ham, qism halqa ham emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="2.2-teoremaning isboti"><span class="sp">Isbot.</span> Birlik matritsa $E$, ravshanki, teskarilanuvchi va (1) ga ko‘ra neytral elementdir.</summary>
+      <div class="sent-body">
+        <p>«Ravshanki»: $EE = E$, shuning uchun $E$ o‘ziga o‘zi teskari ((2) da $B = E$), ya’ni $E \in GL(n, \mathscr{F})$. «(1) ga ko‘ra» — istalgan $A$ uchun, xususan, istalgan teskarilanuvchi matritsa uchun $AE = A = EA$: neytral elementning ta’rifi aynan shu.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="215" data-role="2.2-teoremaning isboti">Agar $A$ matritsa teskarilanuvchi bo‘lsa, u holda (2) ga ko‘ra $A^{-1}$ matritsa ham teskarilanuvchi.</summary>
+      <div class="sent-body">
+        <p>Bu o‘zaro teskari matritsalar ta’rifida qayd etilgan (2) ning simmetrikligi: $AA^{-1} = E$, $A^{-1}A = E$ tengliklar $A$ matritsa $A^{-1}$ ga teskari ekanini aytadi. Demak, ${}^{-1}$ amal $GL(n, \mathscr{F})$ dan tashqariga chiqarmaydi va $(A^{-1})^{-1} = A$ (2.1-tasdiqqa ko‘ra teskari matritsa yagona). Yo‘l-yo‘lakay gruppaning teskari element aksiomasi ham tekshirildi: $AA^{-1} = E = A^{-1}A$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="216" data-role="2.2-teoremaning isboti">Teskarilanuvchi $n \times n$-matritsalarning $GL(n, \mathscr{F})$ to‘plami ko‘paytirishga nisbatan ham yopiq.</summary>
+      <div class="sent-body">
+        <p>Keyingi qadamning ifodalanishi: ikki teskarilanuvchi matritsaning ko‘paytmasi yana teskarilanuvchi. Busiz ko‘paytirish $GL(n, \mathscr{F})$ <em>da berilgan</em> amal bo‘lmas edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="216" data-role="2.2-teoremaning isboti">Haqiqatan ham, agar $A, B \in GL(n, \mathscr{F})$ bo‘lsa, u holda $$(AB)(B^{-1}A^{-1}) = E = (B^{-1}A^{-1})(AB),$$ ya’ni $AB$ matritsa $\mathscr{F}$ ustida teskarilanuvchi va shuning uchun $GL(n, \mathscr{F})$ to‘plamga tegishli.</summary>
+      <div class="sent-body">
+        <p>Tengliklarni tekshirish (assotsiativlikka ko‘ra qavslarni ko‘chirish mumkin): $(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = AEA^{-1} = AA^{-1} = E$; $(B^{-1}A^{-1})(AB) = B^{-1}(A^{-1}A)B = B^{-1}EB = B^{-1}B = E$. Demak, $B^{-1}A^{-1}$ — $AB$ ga teskari va 2.1-tasdiqqa ko‘ra</p>
+        <div class="eq nonum">$$(AB)^{-1} = B^{-1}A^{-1}.$$</div>
+        <p>Ko‘paytuvchilar tartibi <strong>o‘zgaradi</strong>: «botinkani yechish, keyin paypoqni» — «paypoqni kiyish, keyin botinkani» ga teskari.</p>
+        <div class="env example" data-name="ko‘paytmaga teskari">
+          <p>$A = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$, $B = \begin{bmatrix}2 &amp; 0\\ 0 &amp; 1\end{bmatrix}$: $AB = \begin{bmatrix}2 &amp; 1\\ 0 &amp; 1\end{bmatrix}$, $B^{-1}A^{-1} = \begin{bmatrix}1/2 &amp; 0\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; -1\\ 0 &amp; 1\end{bmatrix} = \begin{bmatrix}1/2 &amp; -1/2\\ 0 &amp; 1\end{bmatrix}$ va $\begin{bmatrix}2 &amp; 1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1/2 &amp; -1/2\\ 0 &amp; 1\end{bmatrix} = E$. $A^{-1}B^{-1} = \begin{bmatrix}1/2 &amp; -1\\ 0 &amp; 1\end{bmatrix}$ esa $AB$ ga teskari emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="216" data-role="2.2-teoremaning isboti">Nihoyat, 1.1-teoremaga ko‘ra matritsalarni ko‘paytirish assotsiativ. $\square$</summary>
+      <div class="sent-body">
+        <p>1-§ dagi 1.1-teorema (<a data-lesson="7.29"></a>): ko‘paytmalar mavjud bo‘lsa, $(AB)C = A(BC)$; bir xil tartibli kvadrat matritsalar uchun ular hamisha mavjud. $F^{n \times n}$ dagi assotsiativlik $GL(n, \mathscr{F})$ qism to‘plamdagi assotsiativlikni ham beradi. Gruppaning barcha aksiomalari tekshirildi. Kommutativlik yo‘q (misol teorema tahlilida), shuning uchun $n \geqslant 2$ bo‘lganda gruppa abel gruppasi emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="216" data-role="2.3-natija">2.3-NATIJA. <em>Istalgan sondagi teskarilanuvchi matritsalarning ko‘paytmasi teskarilanuvchi matritsadir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Istalgan sondagi» — bir xil $n$-tartibli ko‘paytuvchilarning chekli $s \geqslant 1$ soni. Kitobda isbot keltirilmagan: $s$ bo‘yicha induksiya. $s = 1$ bo‘lganda tasdiq trivial; agar $A_1 \cdots A_{s-1}$ teskarilanuvchi bo‘lsa, $A_1 \cdots A_s = (A_1 \cdots A_{s-1})A_s$ — ikki teskarilanuvchi matritsaning ko‘paytmasi, u 2.2-teoremaga ko‘ra teskarilanuvchi. Teskarisi — teskarilarning teskari tartibdagi ko‘paytmasi: $(A_1 \cdots A_s)^{-1} = A_s^{-1} \cdots A_1^{-1}$.</p>
+        <div class="env example" data-name="teskarilanuvchilarning ko‘paytmasi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}^{5} = \begin{bmatrix}1 &amp; 5\\ 0 &amp; 1\end{bmatrix}$ teskarilanuvchi, teskarisi — $\begin{bmatrix}1 &amp; -5\\ 0 &amp; 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Teskarilanuvchi qadamlar ketma-ketligi (siljitish, burish, cho‘zish) teskarilanuvchi: qadamlarni teskari tartibda bekor qilamiz.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Normalizing flow — teskarilanuvchi qatlamlar kompozitsiyasi; butun model teskarilanuvchi, uning teskarisi esa qatlamlarni oxiridan boshlab o‘tish bilan hisoblanadi.</p>
+        </div>
+        <div class="env warn" data-label="Teskari tasdiqqa kontrmisol">
+          <p>Yig‘indilar uchun o‘xshash tasdiq noto‘g‘ri: $E$ va $-E$ teskarilanuvchi, ularning yig‘indisi $0$ esa teskarilanuvchi emas. Ko‘paytmalar uchun ham kvadrat bo‘lmagan matritsalar haqida shart qo‘ymasdan tasdiqni «teskarisiga aylantirib» bo‘lmaydi: $\begin{bmatrix}1 &amp; 0\end{bmatrix}\begin{bmatrix}1\\ 0\end{bmatrix} = [1]$ teskarilanuvchi, holbuki ko‘paytuvchilar teskarilanuvchi emas (ular kvadrat emas).</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="elementary">
+  <h2>Elementar matritsalar</h2>
+  <div class="reader">
+    <p class="reader-h">Elementar matritsalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="216">Elementar matritsa tushunchasini kiritamiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla va e’lon. Kichik paragrafning g‘oyasi: satrlar ustidagi <em>amallarni</em> (beshinchi bobdagi elementar almashtirishlarni) <em>matritsalar</em> va ko‘paytirish tiliga o‘tkazish. Shunda almashtirishlar zanjirini bitta formula — matritsalar ko‘paytmasi bilan yozish, ko‘paytmaga esa 2.2-teorema va 2.3-natijani qo‘llash mumkin bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="216" data-role="Ta’rif (elementar matritsa)">TA’RIF. Birlik matritsadan satrlar (ustunlar) ustidagi maxsus bo‘lmagan elementar almashtirish natijasida hosil bo‘ladigan kvadrat matritsa shu almashtirishga mos <em>elementar matritsa</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Birlik matritsadan» — $n$-tartibli $E$ ni olamiz. «Maxsus bo‘lmagan elementar almashtirish» — (α) (satrni $\lambda \ne 0$ skalyarga ko‘paytirish) yoki (β) (satrga skalyarga ko‘paytirilgan boshqa satrni qo‘shish) turidagi <em>bitta</em> almashtirish. «Satrlar (ustunlar) ustidagi» — satrlarga ham, ustunlarga ham qo‘llash mumkin. «Shu almashtirishga mos» — elementar matritsaning «pasporti» bor: u hosil qilingan almashtirish. Maxsus almashtirish (γ) istisno qilingan: nol satrni o‘chirish matritsani kvadrat bo‘lmagan qilib qo‘yar edi.</p>
+        <div class="env example" data-name="elementar matritsalar">
+          <p><b>(a) Sonlarda.</b> $E_3$ ning ikkinchi satrini $5$ ga ko‘paytiramiz: $\begin{bmatrix}1 &amp; 0 &amp; 0\\ 0 &amp; 5 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$. $E_3$ ning birinchi satriga $-2$ ga ko‘paytirilgan uchinchi satrni qo‘shamiz: $\begin{bmatrix}1 &amp; 0 &amp; -2\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$. Ikkala matritsa ham elementar.</p>
+          <p><b>(b) Hayotdan.</b> Elementar matritsa — jadval ko‘rinishida yozilgan «bitta amal retsepti»: satrlar bilan nima qilish kerakligi birlik matritsa qanday o‘zgargani bo‘yicha ko‘rinadi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>E = np.eye(3); E[0, 2] = -2</code> — <code>A[0] += -2 * A[2]</code> amalining elementar matritsasi; <code>E @ A</code> bu amalni uch satrli istalgan <code>A</code> matritsa ustida bajaradi (quyidagi 2.3-xossa).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>$\begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$ — elementar emas: u satrni $0$ ga ko‘paytirish bilan hosil qilingan, bu esa umuman elementar almashtirish emas: (α) da skalyar noldan farqli. $\begin{bmatrix}2 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ — elementar emas: u $E$ dan bitta emas, <em>ikkita</em> almashtirish bilan hosil qilinadi (lekin bu ikki elementar matritsaning ko‘paytmasi). $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ — elementar emas, hatto teskarilanuvchi ham emas.</p>
+        </div>
+        <div class="env note" data-label="Satrlar yoki ustunlar — bitta va o‘sha to‘plam">
+          <p>$E$ ning $i$-satriga $\lambda$ ga ko‘paytirilgan $k$-satrni qo‘shish — $(i, k)$ o‘ringa $\lambda$ ni qo‘yish demakdir; $k$-<em>ustunga</em> $\lambda$ ga ko‘paytirilgan $i$-ustunni qo‘shish — xuddi shuning o‘zi. $E$ ning $i$-satrini va $i$-ustunini $\lambda$ ga ko‘paytirish ham bitta matritsani beradi. Shuning uchun elementar matritsalar to‘plami satrlar bilan ishlaymizmi yoki ustunlar bilanmi — bunga bog‘liq emas; faqat «pasport» o‘zgaradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="216">Masalan, ikkinchi tartibli elementar matritsalar quyidagi matritsalardir: $$\begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix},\ \begin{bmatrix}1 &amp; \lambda\\ 0 &amp; 1\end{bmatrix},\ \begin{bmatrix}\lambda &amp; 0\\ 0 &amp; 1\end{bmatrix},\ \begin{bmatrix}1 &amp; 0\\ 0 &amp; \lambda\end{bmatrix},\ \begin{bmatrix}1 &amp; 0\\ \lambda &amp; 1\end{bmatrix},$$ bunda $\lambda$ — istalgan nolmas skalyar.</summary>
+      <div class="sent-body">
+        <p>Pasportlar: $E$ — istalgan satrni $1$ ga ko‘paytirish; $\begin{bmatrix}1 &amp; \lambda\\ 0 &amp; 1\end{bmatrix}$ — birinchi satrga $\lambda$ ga ko‘paytirilgan ikkinchi satr qo‘shilgan; $\begin{bmatrix}\lambda &amp; 0\\ 0 &amp; 1\end{bmatrix}$ va $\begin{bmatrix}1 &amp; 0\\ 0 &amp; \lambda\end{bmatrix}$ — birinchi yoki ikkinchi satrni $\lambda$ ga ko‘paytirish; $\begin{bmatrix}1 &amp; 0\\ \lambda &amp; 1\end{bmatrix}$ — ikkinchi satrga $\lambda$ ga ko‘paytirilgan birinchi satr qo‘shilgan. Boshqa elementar $2 \times 2$-matritsalar yo‘q: (α) almashtirish bitta diagonal elementni, (β) esa bitta diagonaldan tashqari elementni o‘zgartiradi.</p>
+        <p>(α) uchun $\lambda \ne 0$ shart zarur; (β) uchun u ortiqcha: $\lambda = 0$ bo‘lganda $E$ hosil bo‘ladi, u esa shundoq ham ro‘yxatda bor.</p>
+        <div class="env example" data-name="$\mathbf{Z}_2$ ustida">
+          <p>$\mathbf{Z}_2$ ustida yagona nolmas skalyar — $1$, shuning uchun ro‘yxat uchta matritsagacha qisqaradi: $E$, $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$, $\begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$. Ularning ko‘paytmalari bilan $GL(2, \mathbf{Z}_2)$ ning barcha $6$ ta elementi hosil qilinadi (quyidagi 2.7-lemma va 2.8-teorema).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="216">Elementar matritsa $E$ birlik matritsadan quyidagi maxsus bo‘lmagan almashtirishlardan birining natijasida hosil bo‘ladi:<br>1) $E$ matritsaning satrini (ustunini) noldan farqli skalyarga ko‘paytirish;<br>2) $E$ matritsaning biror satriga (ustuniga) skalyarga ko‘paytirilgan boshqa satrni (ustunni) qo‘shish (yoki undan ayirish).</summary>
+      <div class="sent-body">
+        <p>Ta’rifdagi ikki turning ro‘yxati: 1) — (α) almashtirish, 2) — (β) almashtirish. «Yoki undan ayirish» — qo‘shishning xususiy holi: $\lambda$ ga ko‘paytirilgan satrni ayirish — uni $-\lambda$ ga ko‘paytirib qo‘shish bilan bir xil; kitob ayirishni alohida ajratadi, chunki quyida unga $E_{(i)+\lambda(k)}$, $E_{(i)-\lambda(k)}$ juftlik — o‘zaro teskari matritsalar kerak bo‘ladi. «Boshqa satrni» — muhim: $k \ne i$ (2.1-xossa isbotining tahliliga qarang).</p>
+        <div class="env example" data-name="ikki tur">
+          <p>1) tur: $\begin{bmatrix}1 &amp; 0 &amp; 0\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; -4\end{bmatrix}$ (uchinchi satr $-4$ ga ko‘paytirilgan). 2) tur: $\begin{bmatrix}1 &amp; 0 &amp; 0\\ 3 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$ (ikkinchi satrga $3$ ga ko‘paytirilgan birinchi satr qo‘shilgan) — yoki ustunlar tilida: birinchi ustunga $3$ ga ko‘paytirilgan ikkinchi ustun qo‘shilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="216">$E$ matritsaning $i$-satrini nolmas $\lambda$ skalyarga ko‘paytirish natijasida hosil bo‘ladigan matritsani $E_{\lambda(i)}$ bilan belgilaymiz: $$E_{\lambda(i)} = \begin{bmatrix}1 &amp; &amp; &amp; &amp; &amp; &amp; \\ &amp; \ddots &amp; &amp; &amp; &amp; &amp; \\ &amp; &amp; 1 &amp; &amp; &amp; &amp; \\ &amp; &amp; &amp; \lambda &amp; &amp; &amp; \\ &amp; &amp; &amp; &amp; 1 &amp; &amp; \\ &amp; &amp; &amp; &amp; &amp; \ddots &amp; \\ &amp; &amp; &amp; &amp; &amp; &amp; 1\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Belgilash shunday o‘qiladi: «$i$-satrda $\lambda$». Matritsa diagonal: diagonalda birlar, faqat $(i, i)$ o‘rinda $\lambda$ turadi; bo‘sh joylar — nollar (kitobda yozuvni og‘irlashtirmaslik uchun ular yozilmaydi). $\ddots$ ko‘pnuqtasi — «diagonal bo‘yicha va hokazo».</p>
+        <div class="env example" data-name="$E_{\lambda(i)}$">
+          <p>$n = 3$ bo‘lganda: $E_{5(2)} = \begin{bmatrix}1 &amp; 0 &amp; 0\\ 0 &amp; 5 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$, $E_{-1(1)} = \begin{bmatrix}-1 &amp; 0 &amp; 0\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$. NumPy da: <code>E = np.eye(n); E[i, i] = lam</code> (<code>i</code> indeksi noldan boshlanadi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217">$E$ matritsaning $i$-satriga $\lambda$ ga ko‘paytirilgan $k$-satrni qo‘shish (undan ayirish) natijasida hosil bo‘ladigan matritsani $E_{(i)+\lambda(k)}$ $(E_{(i)-\lambda(k)})$ bilan belgilaymiz; $$E_{(i)+\lambda(k)} = \begin{bmatrix}1 &amp; &amp; &amp; &amp; &amp; &amp; \\ &amp; \ddots &amp; &amp; &amp; &amp; &amp; \\ &amp; &amp; 1 &amp; &amp; \lambda &amp; &amp; \\ &amp; &amp; &amp; \ddots &amp; &amp; &amp; \\ &amp; &amp; &amp; &amp; 1 &amp; &amp; \\ &amp; &amp; &amp; &amp; &amp; \ddots &amp; \\ &amp; &amp; &amp; &amp; &amp; &amp; 1\end{bmatrix};\quad E_{(i)-\lambda(k)} = \begin{bmatrix}1 &amp; &amp; &amp; &amp; &amp; &amp; \\ &amp; \ddots &amp; &amp; &amp; &amp; &amp; \\ &amp; &amp; 1 &amp; &amp; -\lambda &amp; &amp; \\ &amp; &amp; &amp; \ddots &amp; &amp; &amp; \\ &amp; &amp; &amp; &amp; 1 &amp; &amp; \\ &amp; &amp; &amp; &amp; &amp; \ddots &amp; \\ &amp; &amp; &amp; &amp; &amp; &amp; 1\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Shunday o‘qiladi: «$(i)$ satrga $\lambda$ ta $(k)$ satrni qo‘shish». $E$ ning $k$-satrida bir $k$-ustunda turadi; uni $\lambda$ ga ko‘paytirib $i$-satrga qo‘shsak, $(i, k)$ o‘rinda — $i$-satr, $k$-ustunda — bitta qo‘shimcha $\lambda$ elementi bo‘lgan $E$ hosil bo‘ladi. Kitobdagi yozuvda $k &gt; i$ (element diagonaldan yuqorida); $k &lt; i$ bo‘lganda u diagonaldan pastda bo‘ladi. Ikkinchi matritsada o‘sha o‘rinda $-\lambda$ turadi.</p>
+        <div class="env example" data-name="$E_{(i)+\lambda(k)}$">
+          <p>$n = 3$ bo‘lganda: $E_{(1)+2(3)} = \begin{bmatrix}1 &amp; 0 &amp; 2\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}$, $E_{(3)-4(1)} = \begin{bmatrix}1 &amp; 0 &amp; 0\\ 0 &amp; 1 &amp; 0\\ -4 &amp; 0 &amp; 1\end{bmatrix}$. Kodda — <code>E = np.eye(n); E[i, k] = lam</code>.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formulalar oldida oldingi jumladagidek ikki nuqta emas, nuqtali vergul turibdi («…$\lambda$ ga ko‘paytirilgan;»); iqtibos kitobdagi belgini saqlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217">$E$ birlik matritsadan satrlar ustidagi $\varphi$ elementar almashtirishni qo‘llash natijasida hosil bo‘ladigan matritsani $E_\varphi$ bilan belgilaymiz; shunday qilib, $E_\varphi$ — $\varphi$ almashtirishga mos matritsa.</summary>
+      <div class="sent-body">
+        <p>Almashtirish turi muhim bo‘lmaganda ishlatiladigan umumiy belgilash: $\varphi$ — amalning o‘zi («retsept»), $E_\varphi = \varphi(E)$ — uni $E$ ga qo‘llash natijasi. Agar $\varphi$ — $i$-satrni $\lambda$ ga ko‘paytirish bo‘lsa, $E_\varphi = E_{\lambda(i)}$; agar $i$-satrga $\lambda$ ga ko‘paytirilgan $k$-satrni qo‘shish bo‘lsa, $E_\varphi = E_{(i)+\lambda(k)}$. Bu yerda $\varphi$ — satrlar ustidagi va (butun kichik paragrafning mazmuniga ko‘ra) maxsus bo‘lmagan almashtirish.</p>
+        <div class="env example" data-name="$E_\varphi$">
+          <p>$\varphi$ — «birinchi satrga $-3$ ga ko‘paytirilgan ikkinchi satrni qo‘shish», $n = 2$: $E_\varphi = \begin{bmatrix}1 &amp; -3\\ 0 &amp; 1\end{bmatrix} = E_{(1)-3(2)}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217">Elementar matritsalarning ba’zi xossalarini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>To‘rtta xossaning e’loni. Mantiq: 2.1 — har bir elementar matritsa teskarilanuvchi; 2.2 — ko‘paytmalari ham; 2.3 — satrlarni bitta almashtirish $E_\varphi$ ga chapdan ko‘paytirishdir; 2.4 — almashtirishlar zanjiri ko‘paytmaga chapdan ko‘paytirishdir. Birgalikda ular Gauss usulini matritsalar algebrasiga aylantiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217" data-role="2.1-xossa">2.1-XOSSA. <em>Istalgan elementar matritsa teskarilanuvchi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Istalgan» — ikkala turdagi, istalgan tartibli, istalgan joiz $\lambda$ li. «Teskarilanuvchi» — $E_\varphi B = E = BE_\varphi$ bo‘ladigan $B$ mavjud. Intuitsiya: maxsus bo‘lmagan almashtirishni boshqa maxsus bo‘lmagan almashtirish bilan bekor qilish mumkin (satrni $\lambda^{-1}$ ga ko‘paytirish; qo‘shilgan narsani ayirish).</p>
+        <div class="env example" data-name="elementar matritsalarning teskarilanuvchanligi">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 5\end{bmatrix}^{-1} = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 1/5\end{bmatrix}$; $\begin{bmatrix}1 &amp; 0\\ 3 &amp; 1\end{bmatrix}^{-1} = \begin{bmatrix}1 &amp; 0\\ -3 &amp; 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> «Porsiyani ikki baravar oshirish» «ikki baravar kamaytirish» bilan, «hisobga 3 ta soliq qo‘shish» esa «3 ta soliqni ayirish» bilan bekor qilinadi.</p>
+          <p><b>(c) Dasturlashda.</b> LU-yoyilmada $L$ — $k &lt; i$ bo‘lgan $E_{(i)+\lambda(k)}$ turidagi elementar matritsalarning ko‘paytmasi; har biriga teskarisi bitta sonning ishorasini almashtirish bilan hosil qilinadi, shuning uchun $L^{-1}$ deyarli tekinga topiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\lambda \ne 0$ shartisiz xossa noto‘g‘ri: «satrni $0$ ga ko‘paytirish» (u elementar almashtirishlar qatoriga kirmaydi) $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$ ni — teskarilanuvchi bo‘lmagan matritsani beradi (unda nol satr bor, quyidagi 2.4-lemma).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217" data-role="2.1-xossa"><em>Elementar matritsaga teskari matritsa elementardir.</em></summary>
+      <div class="sent-body">
+        <p>Xossaning ikkinchi yarmi: teskari matritsa shunchaki mavjud emas, u o‘sha «elementar» ko‘rinishda va o‘sha turda bo‘ladi: $E_{\lambda(i)}^{-1} = E_{\lambda^{-1}(i)}$, $E_{(i)+\lambda(k)}^{-1} = E_{(i)-\lambda(k)}$. Bu 2.7-lemmada ishlatiladi: elementar ko‘paytuvchilarga teskarilari yana elementar.</p>
+        <div class="env example" data-name="elementar matritsaga teskari">
+          <p>$E_{(1)+2(3)}^{-1} = E_{(1)-2(3)}$: $\begin{bmatrix}1 &amp; 0 &amp; 2\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0 &amp; -2\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix} = \begin{bmatrix}1 &amp; 0 &amp; -2 + 2\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix} = E$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Elementar matritsalarning ko‘paytmasi, umuman aytganda, elementar emas: $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix} = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ matritsa $E$ dan uchta o‘rinda farq qiladi. Elementar matritsalar to‘plami teskarilashga nisbatan yopiq, ko‘paytirishga nisbatan esa yopiq emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217" data-role="2.1-xossaning isboti"><span class="sp">Isbot.</span> Bevosita tekshirish ko‘rsatadiki, noldan farqli istalgan $\lambda$ skalyar hamda ixtiyoriy $i$ va $k$ uchun quyidagi tengliklar bajariladi: $$E_{\lambda(i)}E_{\lambda^{-1}(i)} = E = E_{\lambda^{-1}(i)}E_{\lambda(i)};$$ $$E_{(i)+\lambda(k)}E_{(i)-\lambda(k)} = E = E_{(i)-\lambda(k)}E_{(i)+\lambda(k)}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Birinchi qator.</strong> Ikkala matritsa ham diagonal, diagonal matritsalarning ko‘paytmasi esa — diagonallari o‘zaro ko‘paytirilgan diagonal matritsa: $(i, i)$ o‘rinda $\lambda \cdot \lambda^{-1} = 1$, qolganlarida $1 \cdot 1 = 1$ hosil bo‘ladi. Bu yerda $\lambda \ne 0$ kerak: aks holda $\lambda^{-1}$ mavjud emas.</p>
+        <p><strong>Ikkinchi qator.</strong> $E_{(i)+\lambda(k)}$ ga chapdan ko‘paytirish $i$-satrga $\lambda$ ga ko‘paytirilgan $k$-satrni qo‘shadi (quyidagi 2.3-xossa — lekin buni bevosita ham tekshirish mumkin). $E_{(i)-\lambda(k)}$ da $i$-satr — $\varepsilon_i - \lambda\varepsilon_k$, $k$-satr — $\varepsilon_k$ (bu yerda $\varepsilon_j$ — $E$ ning $j$-satri). Qo‘shgandan keyin: $\varepsilon_i - \lambda\varepsilon_k + \lambda\varepsilon_k = \varepsilon_i$, qolgan satrlar o‘zgarmaydi, $E$ hosil bo‘ladi. Ikkinchi tenglik ham shunday tekshiriladi. Bu yerda $\lambda$ istalgan bo‘lishi mumkin, $i$ va $k$ esa istalgan emas.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Ixtiyoriy $i$ va $k$» ni «ixtiyoriy <em>turli</em> $i$ va $k$» deb o‘qish kerak. $i = k$ bo‘lganda «$i$-satrga $\lambda$ ga ko‘paytirilgan shu satrning o‘zini qo‘shish» — satrni $1 + \lambda$ ga ko‘paytirishdir va tenglik noto‘g‘ri bo‘ladi: $E_{(i)+\lambda(i)}E_{(i)-\lambda(i)} = E_{(1+\lambda)(1-\lambda)(i)}$. Masalan, $n = 3$, $i = k = 2$, $\lambda = 2$: $(2, 2)$ o‘rinda $3 \cdot (-1) = -3 \ne 1$ hosil bo‘ladi (hisoblab tekshirilgan). Ta’rif («boshqa satr») bu holni istisno qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217" data-role="2.1-xossaning isboti">Bu tengliklar asosida 2.1-xossa o‘rinli degan xulosaga kelamiz. $\square$</summary>
+      <div class="sent-body">
+        <p>Tengliklar — aynan (2) shartlar: $E_{\lambda^{-1}(i)}$ — $E_{\lambda(i)}$ ga teskari, $E_{(i)-\lambda(k)}$ — $E_{(i)+\lambda(k)}$ ga teskari. Xossaning birinchi qismi (teskarilanuvchanlik) isbotlandi. Ikkinchi qismi topilgan teskari matritsalarning o‘zi elementar bo‘lgani uchun o‘rinli: $\lambda^{-1} \ne 0$ va $E_{(i)-\lambda(k)} = E_{(i)+(-\lambda)(k)}$. <em>Ustunlarni</em> almashtirish bilan hosil qilingan elementar matritsalar — o‘sha matritsalarning o‘zi (ta’rifga berilgan izoh), shuning uchun ular ham qamrab olingan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217" data-role="2.2-xossa">2.2-XOSSA. <em>Elementar matritsalarning ko‘paytmasi teskarilanuvchi matritsadir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Ko‘paytma» — bir xil tartibli chekli sondagi elementar matritsalarning istalgan tartibda olingan ko‘paytmasi. «Teskarilanuvchi» — lekin yuqorida ko‘rsatilganidek, elementar bo‘lishi shart emas. Tez orada (2.8-teorema) teskarisi ham to‘g‘ri ekani ma’lum bo‘ladi: <em>har qanday</em> teskarilanuvchi matritsa — elementar matritsalar ko‘paytmasi.</p>
+        <div class="env example" data-name="elementar matritsalar ko‘paytmasi">
+          <p><b>(a) Sonlarda.</b> $E_{2(1)}E_{(1)+1(2)} = \begin{bmatrix}2 &amp; 0\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix} = \begin{bmatrix}2 &amp; 2\\ 0 &amp; 1\end{bmatrix}$ — teskarilanuvchi, teskarisi $E_{(1)-1(2)}E_{1/2(1)} = \begin{bmatrix}1/2 &amp; -1\\ 0 &amp; 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Bekor qilinadigan qadamlar ketma-ketligi — bekor qilinadigan jarayon.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Belgilar o‘rnini almashtirish (ustunlarni almashtirish) matritsasi — elementar matritsalar ko‘paytmasi, demak, belgilar o‘rnini almashtirishda axborot yo‘qolmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Hech bo‘lmasa bitta teskarilanuvchi bo‘lmagan (demak, elementar bo‘lmagan) kvadrat ko‘paytuvchisi bor ko‘paytma teskarilanuvchi emas: $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix} = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217" data-role="2.2-xossaning isboti">Bu xossa 2.1-xossa va 2.3-natijadan bevosita kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Ikki qadamli asoslash: har bir ko‘paytuvchi teskarilanuvchi (2.1-xossa), istalgan sondagi teskarilanuvchi matritsalarning ko‘paytmasi esa teskarilanuvchi (2.3-natija). Kitobda bu yerda isbot oxiri belgisi $\square$ yo‘q — bu tasdiqdan keyin darhol berilgan qisqa asoslash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217" data-role="2.3-xossa">2.3-XOSSA. <em>Agar satrlar ustidagi maxsus bo‘lmagan $\varphi$ elementar almashtirish $m \times n$ o‘lchamli $A$ matritsani $B$ matritsaga o‘tkazsa, u holda $B = E_\varphi A$ $(E_\varphi \in F^{m \times m})$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $A$ — ixtiyoriy, kvadrat bo‘lishi shart bo‘lmagan matritsa: $m$ ta satr, $n$ ta ustun. «Satrlar ustidagi» — ustunlar ustidagi emas. $E_\varphi$ o‘sha almashtirish bilan $m$-tartibli birlik matritsadan hosil qilinadi — tartibi $A$ ning satrlari soniga teng, shuning uchun $E_\varphi \in F^{m \times m}$, $E_\varphi A$ ko‘paytma aniqlangan va uning o‘lchami $m \times n$. Mohiyati: <strong>$A$ ning satrlari ustida $\varphi$ amalni bajarish — $A$ ni chapdan $\varphi(E)$ ga ko‘paytirish bilan bir xil</strong>. Sababi: $E_\varphi A$ ko‘paytmaning $i$-satri $(E_\varphi)_i A$ — $A$ satrlarining koeffitsiyentlari $E_\varphi$ ning $i$-satridan olingan chiziqli kombinatsiyasi.</p>
+        <div class="env example" data-name="ko‘paytirish bilan bajariladigan amal">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\end{bmatrix}$, $\varphi$ — ikkinchi satrga $-4$ ga ko‘paytirilgan birinchi satrni qo‘shish. $E_\varphi = \begin{bmatrix}1 &amp; 0\\ -4 &amp; 1\end{bmatrix}$ ($3 \times 3$ emas, $2 \times 2$!), $E_\varphi A = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; -3 &amp; -6\end{bmatrix}$ — aynan $\varphi$ ning natijasi.</p>
+          <p><b>(b) Hayotdan.</b> Baholar jadvali: satrlar — o‘quvchilar, ustunlar — nazorat ishlari. «Uchinchi o‘quvchining barcha ballarini ikki baravar oshirish» — jadvalni chapdan $E_{2(3)}$ ga ko‘paytirish.</p>
+          <p><b>(c) Dasturlashda.</b> <code>A[1] += -4 * A[0]</code> va <code>E = [[1, 0], [-4, 1]]</code> bo‘lgandagi <code>A = E @ A</code> bir xil natija beradi; sonli kutubxonalarda $E_\varphi$ matritsalar oshkor tuzilmaydi (bu qimmatga tushadi), lekin isbotlarda ularning o‘rnini hech narsa bosa olmaydi. Quyidagi 1-rasm buni $3 \times 3$-matritsa misolida ko‘rsatadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: chapdan, o‘ngdan emas">
+          <p>$m \ne n$ bo‘lganda $AE_\varphi$ hatto aniqlanmagan, kvadrat $A$ uchun esa <em>o‘ngdan</em> ko‘paytirish satrlarni emas, ustunlarni almashtiradi: $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ -4 &amp; 1\end{bmatrix} = \begin{bmatrix}-7 &amp; 2\\ -13 &amp; 4\end{bmatrix}$ — birinchi ustunga $-4$ ga ko‘paytirilgan ikkinchi ustun qo‘shilgan (1-§, 7-mashq).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda $F^{m \times m}$ yozma $\mathscr{F}$ bilan emas, oddiy lotin kursiv $F$ harfi (maydonning asosiy to‘plami) bilan terilgan — 1-§ dagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217" data-role="2.3-xossa"><em>Teskari tasdiq ham to‘g‘ri.</em></summary>
+      <div class="sent-body">
+        <p>Teskari tasdiq: agar $B = E_\varphi A$ bo‘lsa, bunda $E_\varphi$ — satrlar ustidagi maxsus bo‘lmagan $\varphi$ almashtirishga mos elementar matritsa, u holda $\varphi$ almashtirish $A$ ni $B$ ga o‘tkazadi. Bu o‘sha formula, faqat o‘ngdan chapga o‘qilgan: elementar matritsaga chapdan ko‘paytirish satrlarni elementar almashtirishning <em>o‘zidir</em>. Bu 2.4-xossa va 2.9-teoremada muhim.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="217–218" data-role="2.3-xossaning isboti"><span class="sp">Isbot.</span> Agar $\varphi$ — $A = \|\alpha_{ik}\|$ ning $i$-satrini nolmas $\lambda$ skalyarga ko‘paytirish bo‘lsa, u holda $$E_{\lambda(i)}A = \begin{bmatrix}\alpha_{11}\ \ldots\ \alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \lambda\alpha_{i1}\ \ldots\ \lambda\alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{m1}\ \ldots\ \alpha_{mn}\end{bmatrix},$$ ya’ni $B = E_\varphi A$.</summary>
+      <div class="sent-body">
+        <p>«Satrni ustunga» qoidasi bo‘yicha tekshirish. $E_{\lambda(i)}A$ ko‘paytmaning $j$-satri $(E_{\lambda(i)})_jA$ dir. $j \ne i$ uchun $(E_{\lambda(i)})_j$ satr — bu $\varepsilon_j$ ($j$-o‘rinda bir) va $\varepsilon_jA = A_j$: satr o‘zgarmaydi. $j = i$ uchun satr — $\lambda\varepsilon_i$ va $\lambda\varepsilon_iA = \lambda A_i = [\lambda\alpha_{i1}, \ldots, \lambda\alpha_{in}]$. Bu $\varphi$ ning natijasi, ya’ni $B$ dir.</p>
+        <p>Indekslar: $A = \|\alpha_{ik}\|$ yozuvida $i$, $k$ harflar «soqov» (umumiy element), «$i$-satr»dagi $i$ esa — aniq raqam; harflarning bir xilligi — yozuvning o‘ziga xosligi, ularni aralashtirmang.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Matritsa o‘rta satrining oxirgi elementi $\lambda\alpha_{1n}$ deb bosilgan: indeksda kursiv $i$ emas, tik $1$ raqami turibdi (birinchi satrdagi $\alpha_{1n}$ va $\alpha_{i1}$ dagi harf qolipining o‘zi). $\lambda\alpha_{in}$ bo‘lishi kerak: shu satrning birinchi elementi $\lambda\alpha_{i1}$ ko‘rsatganidek, butun $i$-satr $[\alpha_{i1}, \ldots, \alpha_{in}]$ ko‘paytiriladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.3-xossaning isboti">Agar $E_\varphi = E_{(i)+\lambda(k)}$ bo‘lsa, u holda $$E_{(i)+\lambda(k)}A = \begin{bmatrix}\alpha_{11}\ \ldots\ \alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{i1} + \lambda\alpha_{k1}\ \ldots\ \alpha_{in} + \lambda\alpha_{kn}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{m1}\ \ldots\ \alpha_{mn}\end{bmatrix},$$ ya’ni $B = E_{(i)+\lambda(k)} \cdot A$.</summary>
+      <div class="sent-body">
+        <p>Bu yerda $E_{(i)+\lambda(k)}$ ning $i$-satri $\varepsilon_i + \lambda\varepsilon_k$ ga teng, shuning uchun ko‘paytmaning $i$-satri — $(\varepsilon_i + \lambda\varepsilon_k)A = A_i + \lambda A_k$ (matritsalarni ko‘paytirishning distributivligi, 1-§). Qolgan $\varepsilon_j$ satrlar $A_j$ ni beradi. Ayirish — $-\lambda$ holi. Satrlar ustidagi boshqa maxsus bo‘lmagan almashtirishlar yo‘q, shuning uchun to‘g‘ri tasdiq isbotlandi.</p>
+        <div class="env example" data-name="sonlarda tekshirish">
+          <p>$E_{(1)+2(3)}\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\\ 5 &amp; 6\end{bmatrix} = \begin{bmatrix}1 &amp; 0 &amp; 2\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\\ 5 &amp; 6\end{bmatrix} = \begin{bmatrix}11 &amp; 14\\ 3 &amp; 4\\ 5 &amp; 6\end{bmatrix}$: birinchi satrga $2$ ga ko‘paytirilgan uchinchi satr qo‘shilgan ($1 + 10 = 11$, $2 + 12 = 14$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.3-xossaning isboti">Teskari tasdiq ham to‘g‘ri ekanini tekshirish oson. $\square$</summary>
+      <div class="sent-body">
+        <p>Teskari tasdiqni tekshirish: $B = E_\varphi A$ bo‘lsin, bunda $E_\varphi$ — $\varphi$ almashtirishning elementar matritsasi. Isbotlanganiga ko‘ra $\varphi$ almashtirish $A$ ni $E_\varphi A$ ga, ya’ni $B$ ga o‘tkazadi. Nozik joyi: bitta elementar matritsaga turli «pasport»lar mos kelishi mumkin (masalan, $E_{1(i)} = E$ — istalgan satrni $1$ ga ko‘paytirish), lekin ularning barchasi $A$ ga bir xil — bitta va o‘sha matritsaga ko‘paytirish bilan — ta’sir qiladi, shuning uchun tasdiq pasport tanlanishiga bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-xossa">2.4-XOSSA. <em>Agar $C$ matritsa $A$ matritsadan satrlar ustidagi maxsus bo‘lmagan $\varphi_1, \ldots, \varphi_s$ elementar almashtirishlar zanjiri yordamida hosil qilinsa, u holda $C = E_{\varphi_s} \ldots E_{\varphi_1} \cdot A$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Zanjir» — avval $\varphi_1$, keyin $\varphi_2$, …, oxirida $\varphi_s$. Ko‘paytmada ko‘paytuvchilar <strong>teskari tartibda</strong> keladi: $A$ ga eng yaqin turgani $E_{\varphi_1}$ — birinchi amal, eng chapdagisi $E_{\varphi_s}$ — oxirgisi. Funksiyalar kompozitsiyasi $g(f(x))$ dagidek: avval $f$ bajariladi, lekin u o‘ngroqda yoziladi. Xulosa: <em>butun Gauss usuli — bitta matritsaga chapdan ko‘paytirishdir</em>, bu matritsa $P = E_{\varphi_s} \cdots E_{\varphi_1}$.</p>
+        <div class="env example" data-name="zanjir">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$, $\varphi_1$ — birinchi satrni $1/2$ ga ko‘paytirish, $\varphi_2$ — ikkinchisiga $-5$ ga ko‘paytirilgan birinchisini qo‘shish: $E_{\varphi_2}E_{\varphi_1}A = \begin{bmatrix}1 &amp; 0\\ -5 &amp; 1\end{bmatrix}\begin{bmatrix}1/2 &amp; 0\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix} = \begin{bmatrix}1 &amp; 1/2\\ 0 &amp; 1/2\end{bmatrix}$ — $\varphi_1$, so‘ngra $\varphi_2$ bajarilganda ham xuddi shu natija chiqadi.</p>
+          <p><b>(b) Hayotdan.</b> Bir necha qadamli retseptni bitta murakkab qadamga «yig‘ish» mumkin; lekin uni o‘ngdan chapga o‘qish kerak.</p>
+          <p><b>(c) Dasturlashda.</b> $PA = LU$ LU-yoyilmada Gauss bo‘yicha yo‘qotish aynan shunday yoziladi: $L^{-1} = E_{\varphi_s} \cdots E_{\varphi_1}$.</p>
+        </div>
+        <div class="env warn" data-label="Tartibga kontrmisol">
+          <p>(a) misolda $E_{\varphi_1}E_{\varphi_2}A = \begin{bmatrix}1/2 &amp; 0\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}2 &amp; 1\\ -5 &amp; -2\end{bmatrix} = \begin{bmatrix}1 &amp; 1/2\\ -5 &amp; -2\end{bmatrix}$ — boshqa natija: avval <em>eski</em> birinchi satrning $5$ karrasi ayirildi, keyin birinchi satr ikki baravar kamaytirildi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-xossa"><em>Teskari tasdiq ham to‘g‘ri.</em></summary>
+      <div class="sent-body">
+        <p>Teskari tasdiq: agar $E_{\varphi_1}, \ldots, E_{\varphi_s}$ elementar matritsalar uchun $C = E_{\varphi_s} \cdots E_{\varphi_1}A$ bo‘lsa, u holda $C$ matritsa $A$ dan $\varphi_1, \ldots, \varphi_s$ zanjir bilan hosil qilinadi. 2.7-lemma va 2.9-teorema aynan shu tarzda matritsalar ko‘paytmalaridan satrlar ustidagi amallarga qaytadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-xossaning isboti"><span class="sp">Isbot.</span> 2.3-xossaga ko‘ra $\varphi_1$ almashtirish $A$ matritsani $E_{\varphi_1} \cdot A$ matritsaga o‘tkazadi, $\varphi_2$ esa $E_{\varphi_1} \cdot A$ matritsani $E_{\varphi_2}E_{\varphi_1} \cdot A$ matritsaga o‘tkazadi va hokazo.</summary>
+      <div class="sent-body">
+        <p>2.3-xossa har bir qadamga alohida qo‘llanadi: ikkinchi qadam endi $E_{\varphi_1}A$ matritsaga ta’sir qiladi, shuning uchun $E_{\varphi_2}(E_{\varphi_1}A)$ ni beradi, assotsiativlikka ko‘ra esa bu $E_{\varphi_2}E_{\varphi_1}A$ dir. «Va hokazo» — qadam raqami bo‘yicha induksiya: $j$ ta qadamdan keyin $E_{\varphi_j} \cdots E_{\varphi_1}A$ hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-xossaning isboti">Nihoyat, $\varphi_s$ almashtirish $E_{\varphi_{s-1}} \ldots E_{\varphi_1} \cdot A$ matritsani $E_{\varphi_s}E_{\varphi_{s-1}} \ldots E_{\varphi_1} \cdot A$ matritsaga o‘tkazadi.</summary>
+      <div class="sent-body">
+        <p>Induksiyaning oxirgi qadami. Kitobda ko‘pnuqta keyingi qatorga ko‘chirilgan va uning boshida takrorlangan (qator oxirida va yangi qator boshida «…») — iqtibosda u bir marta berilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-xossaning isboti">Demak, $C = E_{\varphi_s} \ldots E_{\varphi_2}E_{\varphi_1} \cdot A$.</summary>
+      <div class="sent-body">
+        <p>Shartga ko‘ra zanjir $A$ ni $C$ ga, isbotlanganiga ko‘ra esa $E_{\varphi_s} \cdots E_{\varphi_1}A$ ga o‘tkazadi; zanjirning natijasi bitta, demak, bu bitta va o‘sha matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-xossaning isboti">Teskari tasdiq ham to‘g‘ri ekanini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p>Teskari tasdiq: agar $C = E_{\varphi_s} \cdots E_{\varphi_1}A$ bo‘lsa, $A$ ga navbati bilan $\varphi_1, \ldots, \varphi_s$ ni qo‘llaymiz; isbotlanganiga ko‘ra $E_{\varphi_s} \cdots E_{\varphi_1}A = C$ hosil bo‘ladi. Kitobda bu jumladan keyin isbot oxiri belgisi $\square$ yo‘q — isbot kichik paragraf bilan birga tugaydi.</p>
+      </div>
+    </details>
+
+    <div data-widget="elementary-action" data-config='{"fig": 1}'>
+      <p class="figcaption">1-rasm. Elementar matritsa turini — «satrni ko‘paytirish» ($E_{\lambda(i)}$) yoki «satr qo‘shish» ($E_{(i)+\lambda(k)}$), $i$, $k$ satr raqamlarini va $\lambda$ skalyarni tanlang. $E_\varphi$, $A$ matritsa va ularning ko‘paytmasi ko‘rsatilgan: «chapdan» ko‘paytirganda satr (2.3-xossa), «o‘ngdan» — ustun (1-§, 7-mashq) o‘zgaradi. O‘zgargan satr yoki ustun ajratilgan, $E_\varphi$ dagi $\lambda$ elementi doiraga olingan; $\lambda = 0$ bo‘lganda rasm satrni nolga ko‘paytirish endi elementar almashtirish emasligi haqida ogohlantiradi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="conditions">
+  <h2>Matritsaning teskarilanuvchanlik shartlari</h2>
+  <div class="reader">
+    <p class="reader-h">Matritsaning teskarilanuvchanlik shartlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218">2.8-teoremani isbotlash uchun quyidagi uchta lemma zarur.</summary>
+      <div class="sent-body">
+        <p>E’lon. 2.8-teorema — paragrafning bosh natijasi: teskarilanuvchanlik $\iff$ satrlarning erkliligi $\iff$ elementar matritsalar ko‘paytmasiga yoyiluvchanlik. Uchta lemma — 2.4, 2.5 va 2.7; ularning orasida — 2.6-natija (2.5-lemmaning bevosita natijasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-lemma">2.4-LEMMA. <em>Nol satrli (ustunli) kvadrat matritsa teskarilanuvchi emas.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Nol satrli» — kamida bitta satri butunlay nollardan iborat. «(Ustunli)» — ustun uchun ham xuddi shunday. «Teskarilanuvchi emas» — hech bir $B$ (2) ni qanoatlantirmaydi. Intuitsiya: $A$ ning nol satri istalgan $AB$ ko‘paytmaning mos satrini «yo‘q qiladi», $E$ da esa nol satrlar yo‘q.</p>
+        <div class="env example" data-name="nol satr">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 0\end{bmatrix}$ teskarilanuvchi emas: istalgan $B$ da $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 0\end{bmatrix}B$ ning ikkinchi satri $[0, 0] \ne [0, 1]$ bo‘ladi.</p>
+          <p><b>(b) Hayotdan.</b> Agar «qora quti»ning chiqishlaridan biri hamisha nolga teng bo‘lsa, chiqishlar bo‘yicha kirishni tiklab bo‘lmaydi — u haqdagi axborot yetib kelmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Barcha obyektlarda nolga teng belgi $X$ da nol ustunni beradi; u holda $X^{\mathsf T}X$ ning nol satri va nol ustuni bor va u teskarilanuvchi emas — normal tenglama bir qiymatli yechilmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Teskari tasdiqqa kontrmisol">
+          <p>Teskarisi noto‘g‘ri: $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ da nol satrlar yo‘q, lekin u teskarilanuvchi emas. Nol satr — teskarilanuvchi bo‘lmaslikning yetarli, lekin zarur bo‘lmagan sharti; aniq shartni 2.5-lemma va 2.8-teorema beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-lemmaning isboti"><span class="sp">Isbot.</span> $A$ — nol satrli kvadrat matritsa, $B$ — istalgan matritsa, $A, B \in F^{n \times n}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Satr holini isbotlaymiz. Reja: <em>istalgan</em> $B$ da $AB \ne E$ ekanini ko‘rsatish; shunda (2) shartlarning birinchisi bajarilmaydi va teskari matritsa yo‘q. $B$ matritsani darhol $n \times n$ deb olish mumkin — teskari matritsa shunday bo‘lishi shart (ta’rif tahlili).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$F^{n \times n}$ darajasidagi birinchi $n$ harfi to‘liq bosilmagan (tutashmagan harf bo‘lib ko‘rinadi); mazmuniga va ikkinchi ko‘rsatkichga ko‘ra bu $n$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-lemmaning isboti">$A_i$ — $A$ matritsaning nol satri bo‘lsin; u holda $$(AB)_i = [A_iB^1, \ldots, A_iB^n] = [0, \ldots, 0],$$ ya’ni $AB$ matritsaning $i$-satri nol satrdir.</summary>
+      <div class="sent-body">
+        <p>Ko‘paytmaning $i$-satri $A$ ning $i$-satrini $B$ matritsaning $B^1, \ldots, B^n$ ustunlariga ko‘paytirishdan hosil bo‘ladi («satrni ustunga» qoidasi, 1-§). Agar $A_i = [0, \ldots, 0]$ bo‘lsa, har bir $A_iB^k = 0 \cdot \beta_{1k} + \ldots + 0 \cdot \beta_{nk} = 0$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$A_iB^1$ dan keyingi vergul o‘rtasidan uzilib bosilgan va nuqtali vergulga o‘xshaydi. Skan bo‘yicha bu vergul: belgining ikkala qismi balandligi bo‘yicha o‘sha qatordagi «$\ldots$» dan keyingi vergul turgan joyda aynan yotadi (yuqori qismi — vergul boshchasi sathida, qator chizig‘i yonida), o‘sha betdagi haqiqiy nuqtali vergulning («$A$ matritsa; u holda») nuqtasi esa qator chizig‘idan sezilarli balandda turadi. Iqtibosda — vergul: $[A_iB^1, \ldots, A_iB^n]$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.4-lemmaning isboti">Demak, $A$ matritsa teskarilanuvchi emas. $\square$</summary>
+      <div class="sent-body">
+        <p>$E$ ning $i$-satri — $\varepsilon_i$, unda bir bor; demak, istalgan $B$ uchun $AB \ne E$ va (2) bajarilmaydi.</p>
+        <div class="env note" data-label="Ustun holi">
+          <p>Kitob faqat satr holini isbotlaydi. $A^k$ nol ustun uchun xuddi shunday $BA$ ko‘paytmaning $k$-ustuni nol bo‘ladi (har bir elementi — $B_jA^k = 0$), shuning uchun $BA \ne E$. Transponirlash orqali ham mumkin: ${}^tA$ da nol satr bor, u teskarilanuvchi emas, ${}^t(A^{-1}) = ({}^tA)^{-1}$ esa ma’lum (1-§, 4 (c)-mashq, <a data-lesson="7.29"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.5-lemma">2.5-LEMMA. <em>Agar kvadrat matritsaning satrlari chiziqli bog‘liq bo‘lsa, u holda matritsa teskarilanuvchi emas.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Satrlari chiziqli bog‘liq» (<a data-lesson="7.26"></a>) — satrlarning biror notrivial chiziqli kombinatsiyasi nolga teng; bunga ekvivalent: matritsaning rangi $n$ dan kichik. Lemma 2.4-lemmani umumlashtiradi (nol satr — bog‘liqlikning xususiy holi) va unga keltiriladi: elementar almashtirishlar bilan bog‘liq satrlar nol satrga «yig‘iladi».</p>
+        <div class="env example" data-name="bog‘liq satrlar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\\ 7 &amp; 8 &amp; 9\end{bmatrix}$ da satrlar bog‘liq: $A_1 - 2A_2 + A_3 = [1 - 8 + 7, 2 - 10 + 8, 3 - 12 + 9] = [0, 0, 0]$. Matritsa teskarilanuvchi emas.</p>
+          <p><b>(b) Hayotdan.</b> Agar uchinchi datchik hamisha birinchi ikkitasining yig‘indisini ko‘rsatsa, u axborot qo‘shmaydi va uchta ko‘rsatkich bo‘yicha uchta erkli kattalikni tiklab bo‘lmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Multikollinearlik: «so‘mdagi narx» va «dollardagi narx» belgilari (proporsional ustunlar) $X^{\mathsf T}X$ ni teskarilanuvchi bo‘lmagan qilib qo‘yadi; <code>np.linalg.inv</code> <code>LinAlgError</code> xatosini chiqaradi yoki yaxlitlashlar tufayli juda katta sonlarni qaytaradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Lemma satrlari erkli matritsa teskarilanuvchi, deb aytmaydi — bu alohida isbotlanadi (2.7-lemma va 2.8-teorema). «Bog‘liqlik»ni «teng elementlar bor» bilan ham almashtirib bo‘lmaydi: $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ teskarilanuvchi (teskarisi $\begin{bmatrix}2 &amp; -1\\ -1 &amp; 1\end{bmatrix}$).</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«LEMMA 2.5» (2.5-lemma) dan keyingi nuqta to‘liq bosilmagan: undan qator chizig‘i yonida «2.5» dagi nuqtaga o‘xshamagan kichik chiziqcha qolgan. O‘rni va qo‘shni sarlavhalarning yozilishiga («LEMMA 2.4.», «LEMMA 2.7.») ko‘ra bu — nuqta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.5-lemmaning isboti"><span class="sp">Isbot.</span> $A$ — satrlari chiziqli bog‘liq kvadrat matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Lemma sharti. $A$ ning tartibi — $n$, satrlar sistemasining rangi $r &lt; n$ (aks holda $n$ ta satr erkli bo‘lar edi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.5-lemmaning isboti">U holda $A$ ni pog‘onali matritsaga o‘tkazuvchi, satrlar ustidagi maxsus bo‘lmagan elementar almashtirishlar zanjiri mavjud; $\varphi_1, \ldots, \varphi_s$ — shunday zanjir bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Tayanch — beshinchi bobning 3.2-teoremasi (<a data-lesson="7.28"></a>): istalgan matritsa satrlarni elementar almashtirishlar bilan pog‘onali matritsaga keltiriladi. Uning isbotida satrlar o‘rnini almashtirish maxsus bo‘lmagan almashtirishlar zanjiri bilan bajariladi, nol satrlarni esa o‘chirmaslik mumkin — shunda (α) va (β) yetarli bo‘ladi va matritsaning $n \times n$ o‘lchami saqlanadi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«Sepochka» («zanjir») so‘zidan keyingi nuqta to‘liq bosilmagan va vergulga o‘xshaydi; mazmuniga ko‘ra (undan keyin yangi jumla bosh harf bilan boshlanadi) bu — nuqta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218" data-role="2.5-lemmaning isboti">Elementar matritsalarning 2.4-xossasiga ko‘ra $$(1)\quad E_{\varphi_s} \ldots E_{\varphi_1} \cdot A = C,$$ tenglik o‘rinli, bunda $C$ — nol satrli matritsa.</summary>
+      <div class="sent-body">
+        <p>$C$ — hosil qilingan pog‘onali matritsa; 2.4-xossa zanjirni chapdan ko‘paytirish ko‘rinishida yozadi. Nega $C$ da nol satr bor: maxsus bo‘lmagan almashtirishlar satr rangini o‘zgartirmaydi (beshinchi bobning 3.1-tasdig‘i), pog‘onali matritsaning rangi esa uning nolmas satrlari soniga teng (3.3-teorema, <a data-lesson="7.28"></a>). Rang $r &lt; n$, demak, $C$ ning $n$ ta satridan nolmaslari $n$ dan kam — kamida bitta satr nol.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix} \xrightarrow{A_2 - 2A_1} \begin{bmatrix}1 &amp; 2\\ 0 &amp; 0\end{bmatrix} = C$, ya’ni $E_{(2)-2(1)}A = C$.</p>
+        </div>
+        <p>Bu yerdagi (1) raqami yangi, isbot ichida amal qiladi; bu $AE = A = EA$ (1) formulasi emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="218–219" data-role="2.5-lemmaning isboti">Demak, 2.4-lemmaga ko‘ra $C$ matritsa teskarilanuvchi emas.</summary>
+      <div class="sent-body">
+        <p>$C$ da nol satr bor — 2.4-lemma bevosita qo‘llanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.5-lemmaning isboti">Boshqa tomondan, agar $A$ matritsa teskarilanuvchi bo‘lganida edi, (1) tenglikning chap tomonidagi ko‘paytma teskarilanuvchi matritsalar ko‘paytmasi sifatida teskarilanuvchi matritsa bo‘lar edi (2.3-natijaga qarang), bu esa mumkin emas.</summary>
+      <div class="sent-body">
+        <p>Teskarisini faraz qilib isbotlash. $E_{\varphi_1}, \ldots, E_{\varphi_s}$ ko‘paytuvchilar teskarilanuvchi (2.1-xossa), $A$ — farazga ko‘ra; 2.3-natijaga ko‘ra $E_{\varphi_s} \cdots E_{\varphi_1}A$ ko‘paytma teskarilanuvchi. Lekin u $C$ ga teng, $C$ esa teskarilanuvchi emas. Ziddiyat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.5-lemmaning isboti">Demak, $A$ matritsa teskarilanuvchi emas. $\square$</summary>
+      <div class="sent-body">
+        <p>«$A$ teskarilanuvchi» farazi ziddiyatga olib keldi, demak, u yolg‘on.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.6-natija">2.6-NATIJA. <em>Agar kvadrat matritsa teskarilanuvchi bo‘lsa, u holda uning satrlari chiziqli erkli.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Bu 2.5-lemmaning kontrapozitsiyasi: «$P \Rightarrow Q$» tasdiq «$\neg Q \Rightarrow \neg P$» ga teng kuchli (<a data-lesson="7.3"></a>). Lemma: «satrlar bog‘liq $\Rightarrow$ teskarilanuvchi emas»; natija: «teskarilanuvchi $\Rightarrow$ satrlar bog‘liq emas». Shuning uchun isbot talab qilinmaydi — kitob uni keltirmaydi ham.</p>
+        <div class="env example" data-name="erkli satrlar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$ teskarilanuvchi, demak, $[2, 1]$ va $[5, 3]$ erkli (haqiqatan, $5/2 \ne 3/1$ — satrlar proporsional emas).</p>
+          <p><b>(b) Hayotdan.</b> Agar datchiklarning uchta ko‘rsatkichi bo‘yicha uchta kattalikni bir qiymatli tiklash mumkin bo‘lsa, hech bir datchik boshqalarining kombinatsiyasini takrorlamaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Agar <code>np.linalg.inv(X.T @ X)</code> mavjud bo‘lsa, belgilar ($X$ ning ustunlari) chiziqli erkli.</p>
+        </div>
+        <div class="env warn" data-label="Kvadrat bo‘lmaganlarga kontrmisol">
+          <p>Kvadrat bo‘lmagan matritsalar uchun bunday mulohaza yuritib bo‘lmaydi: $\begin{bmatrix}1 &amp; 0 &amp; 0\end{bmatrix}$ da satr erkli, matritsa esa teskarilanuvchi emas (kvadrat emas).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.7-lemma">2.7-LEMMA. <em>Satrlari chiziqli erkli kvadrat matritsani elementar matritsalar ko‘paytmasi ko‘rinishida ifodalash mumkin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Ifodalash mumkin» — $A = P_1 \cdots P_t$ bo‘ladigan $P_1, \ldots, P_t$ elementar matritsalar mavjud; ifoda yagona emas. Elementar matritsalar — istalgan aynimagan matritsa ko‘paytirish bilan yig‘iladigan «atomlar».</p>
+        <div class="env example" data-name="elementar matritsalarga yoyish">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix} = E_{2(1)}\,E_{(2)+5(1)}\,E_{\frac12(2)}\,E_{(1)+\frac12(2)} = \begin{bmatrix}2 &amp; 0\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ 5 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ 0 &amp; 1/2\end{bmatrix}\begin{bmatrix}1 &amp; 1/2\\ 0 &amp; 1\end{bmatrix}$ (hisoblab tekshirilgan; qanday hosil qilingani — isbot tahlilida).</p>
+          <p><b>(b) Hayotdan.</b> Tekislikning istalgan teskarilanuvchi chiziqli almashtirishi — o‘qlar bo‘ylab cho‘zishlar va siljitishlar (shear) kompozitsiyasi.</p>
+          <p><b>(c) Dasturlashda.</b> Ayrim normalizing flows modellarida teskarilanuvchi qatlamlar shunday tuzilgan: matritsa sodda (uchburchakli, diagonal) teskarilanuvchi ko‘paytuvchilar ko‘paytmasi bilan parametrlanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Satrlari bog‘liq matritsa elementar matritsalar ko‘paytmasiga yoyilmaydi: bunday ko‘paytma teskarilanuvchi (2.2-xossa), u esa teskarilanuvchi emas (2.5-lemma).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.7-lemmaning isboti"><span class="sp">Isbot.</span> $A$ — satrlari chiziqli erkli kvadrat matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart: $n$ ta satr erkli, ya’ni $A$ ning rangi $n$ ga teng — beshinchi bob ma’nosida aynimagan matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.7-lemmaning isboti">$A$ matritsani $E$ birlik matritsaga o‘tkazuvchi, satrlar ustidagi maxsus bo‘lmagan $\varphi_1, \ldots, \varphi_s$ elementar almashtirishlar zanjiri mavjud.</summary>
+      <div class="sent-body">
+        <p>Bu beshinchi bobning 3.5-teoremasi (<a data-lesson="7.28"></a>): aynimagan $n \times n$-matritsa $E$ ga satr bo‘yicha ekvivalent. Pog‘onali ko‘rinishga keltirish diagonali nolmas yuqori uchburchakli matritsani beradi (nol satrlar yo‘q — rang $n$); satrlarni diagonal elementlarga bo‘lish va teskari yo‘l $E$ ni beradi. Nol satrlar paydo bo‘lmaydi, shuning uchun maxsus bo‘lmagan almashtirishlar yetarli.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\varphi_1, \ldots, \varphi_s$ ro‘yxatidagi ko‘pnuqta qator ko‘chirilishiga to‘g‘ri kelgan va ikki marta — qator oxirida va keyingisining boshida bosilgan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.7-lemmaning isboti">Elementar matritsalarning 2.4-xossasiga ko‘ra bundan $E_{\varphi_s} \ldots E_{\varphi_1} \cdot A = E$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$A$ ni $C = E$ ga o‘tkazuvchi zanjir chapdan ko‘paytirish ko‘rinishida yozilgan. $A = \begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$ uchun: $\varphi_1 = $ «$A_1 \cdot \frac12$», $\varphi_2 = $ «$A_2 - 5A_1$», $\varphi_3 = $ «$A_2 \cdot 2$», $\varphi_4 = $ «$A_1 - \frac12A_2$» va $E_{(1)-\frac12(2)}E_{2(2)}E_{(2)-5(1)}E_{\frac12(1)}A = E$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.7-lemmaning isboti">Demak, $A = E_{\varphi_s}^{-1} \ldots E_{\varphi_1}^{-1}$, shu bilan birga elementar matritsalarning 2.1-xossasiga ko‘ra $E_{\varphi_1}^{-1}, \ldots, E_{\varphi_s}^{-1}$ ko‘paytuvchilar elementar matritsalardir. $\square$</summary>
+      <div class="sent-body">
+        <p>G‘oya to‘g‘ri: $PA = E$ tenglikni, bunda $P = E_{\varphi_s} \cdots E_{\varphi_1}$ teskarilanuvchi (2.2-xossa), chapdan $P^{-1}$ ga ko‘paytirib, $A = P^{-1}$ ni olamiz, elementar matritsalarga teskarilari esa elementar (2.1-xossa).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Formulada ko‘paytuvchilar tartibi chalkashtirilgan. Ko‘paytmaga teskari — teskarilarning <em>teskari tartibdagi</em> ko‘paytmasi (2.2-teorema tahlili): $P^{-1} = (E_{\varphi_s} \cdots E_{\varphi_1})^{-1} = E_{\varphi_1}^{-1} \cdots E_{\varphi_s}^{-1}$. To‘g‘risi: $A = E_{\varphi_1}^{-1}E_{\varphi_2}^{-1} \cdots E_{\varphi_s}^{-1}$. Misolda tekshirish: $E_{\varphi_1}^{-1}E_{\varphi_2}^{-1}E_{\varphi_3}^{-1}E_{\varphi_4}^{-1} = E_{2(1)}E_{(2)+5(1)}E_{\frac12(2)}E_{(1)+\frac12(2)} = \begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$, kitobdagi tartibdagi ko‘paytma esa $E_{(1)+\frac12(2)}E_{\frac12(2)}E_{(2)+5(1)}E_{2(1)} = \begin{bmatrix}9/2 &amp; 1/4\\ 5 &amp; 1/2\end{bmatrix} \ne A$ (ikkala ko‘paytma ham, xuddi uchta $3 \times 3$-matritsa uchun bo‘lgani kabi, hisoblab tekshirilgan). Lemmaning xulosasiga xato ta’sir qilmaydi: ko‘paytuvchilar istalgan tartibda elementar.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.8-teorema">2.8-TEOREMA. <em>Istalgan $A$ kvadrat matritsa $(A \in F^{n \times n})$ uchun quyidagi uchta tasdiq teng kuchli:</em><br>(a) <em>$A$ matritsa teskarilanuvchi;</em><br>(b) <em>$A$ matritsaning satrlari (ustunlari) chiziqli erkli;</em><br>(<em>c</em>) <em>$A$ matritsani elementar matritsalar ko‘paytmasi ko‘rinishida ifodalash mumkin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Teng kuchli» — uchta tasdiqning har biridan qolgan ikkitasi kelib chiqadi; isbot sikl bo‘yicha olib boriladi: (a) $\Rightarrow$ (b) $\Rightarrow$ (c) $\Rightarrow$ (a). (a) — algebraik shart (teskarisi bor), (b) — geometrik shart (rang $n$, satrlar — $F^n$ ning bazisi), (c) — konstruktiv shart (elementar matritsalardan yig‘iladi). (b) dagi «(ustunlari)» — satrlarning erkliligi ustunlarning erkliligiga teng kuchli: satr va ustun ranglari teng (beshinchi bobning 2.9-teoremasi, <a data-lesson="7.27"></a>).</p>
+        <div class="env example" data-name="teskarilanuvchanlik mezoni">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; 1 &amp; 4\\ 5 &amp; 6 &amp; 0\end{bmatrix}$: satrlari erkli (rangi $3$), demak, teskarilanuvchi; $\begin{bmatrix}1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\\ 7 &amp; 8 &amp; 9\end{bmatrix}$: satrlari bog‘liq, teskarilanuvchi emas.</p>
+          <p><b>(b) Hayotdan.</b> «Shifrni bir qiymatli yechish mumkinmi?» savoliga uchta teng kuchli javob: shifrni yechish kaliti bor (a); shifrning hech bir tenglamasi boshqalarining natijasi emas (b); shifr sodda teskarilanuvchi qadamlardan yig‘ilgan (c).</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> <code>np.linalg.matrix_rank(A) == n</code> — (b) ni, demak, teskarilanuvchanlikni ham tekshirish; amalda shartlanganlik soniga (condition number) ham qaraladi: matritsa «deyarli aynigan» bo‘lishi mumkin.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Turli maydonlar ustida javob har xil bo‘lishi mumkin: $\begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}$ matritsa $\mathbf{Q}$ ustida teskarilanuvchi, lekin $\mathbf{Z}_2$ ustida u $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ ga teng — satrlari bir xil, matritsa teskarilanuvchi emas. Teskarilanuvchanlik — «matritsa va maydon» juftligining xossasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.8-teoremaning isboti"><span class="sp">Isbot.</span> 2.5-lemmaning natijasiga ko‘ra (a) dan (b) kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>«2.5-lemmaning natijasi» — bu 2.6-natija: teskarilanuvchi matritsaning satrlari erkli. Ustunlar uchun — satr va ustun ranglarining tengligiga ko‘ra (yoki 2.6-natijani ${}^tA$ ga qo‘llab; u ham teskarilanuvchi: 1.3-teoremaga ko‘ra ${}^t(A^{-1}){}^tA = {}^t(AA^{-1}) = E$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.8-teoremaning isboti">So‘ngra 2.7-lemmaga ko‘ra (b) dan (c) kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>2.7-lemma — satrlar uchun aynan shu tasdiq. Agar ustunlarning erkliligi berilgan bo‘lsa, avval ranglar tengligiga ko‘ra satrlarga o‘tamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.8-teoremaning isboti">Nihoyat, elementar matritsalarning 2.2-xossasi va 2.3-natijaga ko‘ra (c) dan (a) kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Elementar matritsalar ko‘paytmasi teskarilanuvchi — bu 2.2-xossa, uning o‘zi 2.1-xossa va 2.3-natijadan keltirib chiqarilgan; bu yerdagi 2.3-natijaga havola 2.2-xossaning tayanchini takrorlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.8-teoremaning isboti">Demak, (a), (b) va (c) tasdiqlar teng kuchli. $\square$</summary>
+      <div class="sent-body">
+        <p>Implikatsiyalar sikli (a) $\Rightarrow$ (b) $\Rightarrow$ (c) $\Rightarrow$ (a) yopildi: istalgan tasdiqdan sikl bo‘yicha qolganlari kelib chiqadi. Tahlilda biz allaqachon foydalangan muhim natija: agar kvadrat $A$, $B$ matritsalar uchun $BA = E$ bo‘lsa, u holda $AB = E$ ham o‘rinli. Haqiqatan, $BA = E$ dan $A$ ning satrlari erkli ekani kelib chiqadi (aks holda $BA$ ning rangi $n$ dan kichik bo‘lar edi), teoremaga ko‘ra $A$ teskarilanuvchi va $B = BAA^{-1} = A^{-1}$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="computing">
+  <h2>Teskari matritsani hisoblash</h2>
+  <div class="reader">
+    <p class="reader-h">Teskari matritsani hisoblash.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219">Endi teskari matritsani hisoblashning eng sodda qoidasini asoslash mumkin.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. «Endi» — 2.4-xossa va 2.8-teoremadan keyin. Qoida — Gauss — Jordan usuli (Gauss–Jordan elimination): $A$ ni $E$ ga keltiruvchi almashtirishlar $E$ ni $A^{-1}$ ga aylantiradi. «Eng sodda» — 6-§ da paydo bo‘ladigan algebraik to‘ldiruvchilar orqali yoziladigan formulaga nisbatan (<a data-lesson="7.34"></a>): $n \times n$-matritsa uchun Gauss usuli $n^3$ tartibidagi amallarni talab qiladi, determinantlar orqali yozilgan formula esa — ancha ko‘p amalni.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.9-teorema">2.9-TEOREMA. <em>Agar satrlar ustidagi maxsus bo‘lmagan elementar almashtirishlarning biror zanjiri $A$ kvadrat matritsani $E$ birlik matritsaga o‘tkazsa, u holda $A$ matritsa teskarilanuvchi va xuddi shu almashtirishlar zanjiri $E$ matritsani $A^{-1}$ matritsaga o‘tkazadi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Biror zanjir» — istalgani, beshinchi bobning 3.5-teoremasida quriladigani bo‘lishi shart emas; natija tanlovga bog‘liq emas (teskari matritsa yagona). «$A$ ni $E$ ga o‘tkazsa» — bu ham teskarilanuvchanlik sharti, ham retsept. «Xuddi shu zanjir… $E$ ni $A^{-1}$ ga o‘tkazadi» — o‘sha amallar, o‘sha tartibda, lekin birlik matritsa ustida. Hisoblash sxemasi shundan: $A$ va $E$ ni yonma-yon yozish va amallarni ikkalasi ustida birdaniga bajarish.</p>
+        <div class="env example" data-name="Gauss — Jordan">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}$; «$A_1 \cdot \frac12$», «$A_2 - 5A_1$», «$A_2 \cdot 2$», «$A_1 - \frac12A_2$» zanjir $A$ ni $E$ ga o‘tkazadi. O‘sha amallar $E$ ustida: $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix} \to \begin{bmatrix}1/2 &amp; 0\\ 0 &amp; 1\end{bmatrix} \to \begin{bmatrix}1/2 &amp; 0\\ -5/2 &amp; 1\end{bmatrix} \to \begin{bmatrix}1/2 &amp; 0\\ -5 &amp; 2\end{bmatrix} \to \begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix} = A^{-1}$.</p>
+          <p><b>(b) Hayotdan.</b> Murakkab jarayonni qanday «bekor qilish»ni bilish uchun natijani boshlang‘ich holatga qaytaradigan sodda qadamlarni yozib olish va ularni «toza varaq» $E$ ustida takrorlash yetarli.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Matrix(A).inv(method='GE')</code> aynan shunday ishlaydi; NumPy da <code>inv</code> LU-yoyilma qiladi — bu tejamliroq tashkil qilingan o‘sha Gauss usuli.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Satrlar ustidagi amallarni ustunlar ustidagilari bilan aralashtirib bo‘lmaydi: ustunlarni almashtirish <em>o‘ngdan</em> ko‘paytirishga mos keladi va agar ularni satrlar ustidagilari bilan navbatlashtirsak, $E$ ustida, umuman aytganda, $A^{-1}$ hosil bo‘lmaydi. Misol: $A = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ ustunlar ustidagi bitta «$A^2 - A^1$» amali bilan $E$ ga keltiriladi; o‘sha amal $E$ ustida $\begin{bmatrix}1 &amp; -1\\ 0 &amp; 1\end{bmatrix}$ ni beradi — bu yerda mos keldi, lekin $A = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 2\end{bmatrix}$ uchun «$A_2 \cdot \frac12$» (satr), «$A^2 - A^1$» (ustun) zanjiri $A$ ni $E$ ga, $E$ ni esa $\begin{bmatrix}1 &amp; -1\\ 0 &amp; 1/2\end{bmatrix}$ ga o‘tkazadi, vaholanki $A^{-1} = \begin{bmatrix}1 &amp; -1/2\\ 0 &amp; 1/2\end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.9-teoremaning isboti"><span class="sp">Isbot.</span> $\varphi_1, \ldots, \varphi_s$ — $A$ kvadrat matritsani $E$ birlik matritsaga o‘tkazuvchi, satrlar ustidagi maxsus bo‘lmagan elementar almashtirishlar zanjiri deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti, almashtirishlarga nom berilgan holda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="219" data-role="2.9-teoremaning isboti">U holda elementar matritsalarning 2.4-xossasiga ko‘ra $$E = E_{\varphi_s} \ldots E_{\varphi_1}A.$$</summary>
+      <div class="sent-body">
+        <p>$C = E$ bo‘lgandagi 2.4-xossa. $P = E_{\varphi_s} \cdots E_{\varphi_1}$ deb belgilaymiz; u holda $PA = E$ — $P$ matritsa $A$ ga chap teskari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220" data-role="2.9-teoremaning isboti">2.1-tasdiqqa ko‘ra bundan $A$ matritsa teskarilanuvchi ekani kelib chiqadi va $$A^{-1} = E_{\varphi_s} \ldots E_{\varphi_1}E.$$</summary>
+      <div class="sent-body">
+        <p>Bu yerda kitob o‘quvchiga qoldirgan qadam kerak: birgina $PA = E$ tenglik — bu (2) shartlarning faqat yarmi. Ikkinchi yarmi: $P$ teskarilanuvchi (2.2-xossa), shuning uchun $A = P^{-1}(PA) = P^{-1}E = P^{-1}$ va $AP = P^{-1}P = E$. Endi $PA = E = AP$: $A$ teskarilanuvchi, 2.1-tasdiqqa ko‘ra esa teskari matritsa yagona, shuning uchun $A^{-1} = P$. Kitobdagi formula oxiridagi $E$ ko‘paytuvchi hech narsani o‘zgartirmaydi ($PE = P$), lekin keyingi jumlani tayyorlaydi: $A^{-1}$ — $E$ ni chapdan $P$ ga ko‘paytirish natijasi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>2.1-tasdiqqa havola yetarli emas: u teskari matritsaning yagonaligi haqida, kvadrat matritsaning chap teskarisi o‘ng teskari ham bo‘lishi haqida emas. Kerakli bo‘g‘in — $P$ ning teskarilanuvchanligi (2.2-xossa) yoki yuqorida ko‘rsatilganidek 2.8-teorema.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220" data-role="2.9-teoremaning isboti">Elementar matritsalarning 2.4-xossasiga ko‘ra oxirgi tenglikdan satrlar ustidagi $\varphi_1, \ldots, \varphi_s$ elementar almashtirishlar zanjiri $E$ matritsani $A^{-1}$ matritsaga o‘tkazishi kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>2.4-xossaning $A$ o‘rniga $E$ matritsaga qo‘llangan teskari qismi: $A^{-1} = E_{\varphi_s} \cdots E_{\varphi_1}E$ bo‘lgani uchun $\varphi_1, \ldots, \varphi_s$ zanjir $E$ ni $A^{-1}$ ga o‘tkazadi. «$(A \mid E)$» sxemasi aynan shu bilan asoslanadi: $P$ ga chapdan ko‘paytirish ikkala yarmiga birdaniga ta’sir qiladi, $P(A \mid E) = (PA \mid PE) = (E \mid A^{-1})$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«Matrits» («matritsalarning») so‘zidagi «i» harfi to‘liq bosilmagan (undan «ts» harfi oldida ingichka chiziq ko‘rinadi); tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220">2.9-teorema teskari matritsani topishning quyidagi qoidasini ifodalash imkonini beradi.</summary>
+      <div class="sent-body">
+        <p>Qoidaga bog‘lovchi jumla. Ruscha «dayet» («beradi») so‘zi kitobda «yo» harfi bilan emas, «ye» harfi bilan bosilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220"><em>$n \times n$ o‘lchamli $A$ matritsaga teskari matritsani topish uchun to‘g‘ri to‘rtburchakli $n \times 2n$-matritsa $(A \mid E)$ ni satrlar ustidagi maxsus bo‘lmagan elementar almashtirishlar zanjiri yordamida $(E \mid C)$ ko‘rinishga keltirish kerak; bunda hosil bo‘ladigan $C$ matritsa $A$ matritsaga teskaridir.</em></summary>
+      <div class="sent-body">
+        <p>$(A \mid E)$ — birinchi $n$ ta ustuni $A$, keyingi $n$ tasi $E$ bo‘lgan matritsa; chiziq faqat ikki yarmini ajratib turadi. Satrlar ustidagi almashtirish butun satrga, ya’ni ikkala yarmiga bir vaqtda ta’sir qiladi. Agar chap yarmi $E$ ga aylansa, o‘ng yarmi 2.9-teoremaga ko‘ra $A^{-1}$ ga aylangan bo‘ladi. Agar chap yarmida nol satr paydo bo‘lsa, $A$ ning satrlari bog‘liq va $A^{-1}$ mavjud emas (2.5-lemma, 2.8-teorema) — qoida bir vaqtning o‘zida teskarilanuvchanlikni ham tekshiradi.</p>
+        <div class="env example" data-name="3 × 3-matritsa">
+          <p>$A = \begin{bmatrix}1 &amp; 2 &amp; 3\\ 0 &amp; 1 &amp; 4\\ 5 &amp; 6 &amp; 0\end{bmatrix}$. $\left[\begin{array}{ccc|ccc}1 &amp; 2 &amp; 3 &amp; 1 &amp; 0 &amp; 0\\ 0 &amp; 1 &amp; 4 &amp; 0 &amp; 1 &amp; 0\\ 5 &amp; 6 &amp; 0 &amp; 0 &amp; 0 &amp; 1\end{array}\right] \xrightarrow{A_3 - 5A_1} \left[\begin{array}{ccc|ccc}1 &amp; 2 &amp; 3 &amp; 1 &amp; 0 &amp; 0\\ 0 &amp; 1 &amp; 4 &amp; 0 &amp; 1 &amp; 0\\ 0 &amp; -4 &amp; -15 &amp; -5 &amp; 0 &amp; 1\end{array}\right] \xrightarrow{A_3 + 4A_2} \left[\begin{array}{ccc|ccc}1 &amp; 2 &amp; 3 &amp; 1 &amp; 0 &amp; 0\\ 0 &amp; 1 &amp; 4 &amp; 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; -5 &amp; 4 &amp; 1\end{array}\right]$.</p>
+          <p>Teskari yo‘l: $A_2 - 4A_3$ $[0, 1, 0 \mid 20, -15, -4]$ satrni beradi; $A_1 - 3A_3$ — $[1, 2, 0 \mid 16, -12, -3]$; $A_1 - 2A_2$ — $[1, 0, 0 \mid -24, 18, 5]$. Natija: $A^{-1} = \begin{bmatrix}-24 &amp; 18 &amp; 5\\ 20 &amp; -15 &amp; -4\\ -5 &amp; 4 &amp; 1\end{bmatrix}$ (hisoblab tekshirilgan; bu matritsa — 2-rasmdagi 2-misol).</p>
+        </div>
+        <div class="env example" data-name="teskarilanuvchi bo‘lmagan matritsa">
+          <p>$\left[\begin{array}{cc|cc}1 &amp; 2 &amp; 1 &amp; 0\\ 2 &amp; 4 &amp; 0 &amp; 1\end{array}\right] \xrightarrow{A_2 - 2A_1} \left[\begin{array}{cc|cc}1 &amp; 2 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; -2 &amp; 1\end{array}\right]$: chap yarmida nol satr — $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ teskarilanuvchi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="inverse-steps" data-config='{"fig": 2, "preset": "a"}'>
+      <p class="figcaption">2-rasm. $(A \mid E) \to (E \mid A^{-1})$ qoidasi bo‘yicha teskari matritsani hisoblash. Matritsani tanlang va «Qadam» tugmasini bosing: har bir qadam — satrlar ustidagi bitta maxsus bo‘lmagan almashtirish, «elementar matritsa» ko‘rsatkichida unga mos $E_{\lambda(i)}$ yoki $E_{(i)+\lambda(k)}$ matritsa yozilgan, o‘zgargan satr esa ajratilgan. Satrlar o‘rnini almashtirish yo‘q — Kulikovdagidek, nol yetakchi element pastdagi satrni qo‘shish bilan tuzatiladi (3-misol). 4-misolda matritsa teskarilanuvchi emas: chap yarmida nol satr paydo bo‘ladi. «Orqaga» va «Boshidan» tugmalari oldingi qadamlarga qaytaradi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="matrix-form">
+  <h2>n o‘zgaruvchili n ta chiziqli tenglama sistemasini matritsa shaklida yozish va yechish</h2>
+  <div class="reader">
+    <p class="reader-h"><strong>$n$</strong> o‘zgaruvchili <strong>$n$</strong> ta chiziqli tenglama sistemasini matritsa shaklida yozish va yechish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220">$\mathscr{F}$ maydon ustidagi chiziqli tenglamalar sistemasini qaraymiz: $$(\mathrm{I})\quad \begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = \beta_1,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{n1}x_1 + \ldots + \alpha_{nn}x_n = \beta_n\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Beshinchi bobdagi sistemalarning xususiy holi (<a data-lesson="7.27"></a>): tenglamalar soni noma’lumlar soniga teng, $m = n$, shuning uchun sistemaning matritsasi kvadrat. (I) raqami — rim biri, (1) formula bilan adashtirmaslik uchun.</p>
+        <div class="env example" data-name="2 × 2 sistema">
+          <p>$2x_1 + x_2 = 1$, $5x_1 + 3x_2 = 4$ — $\mathbf{Q}$ ustidagi $n = 2$ bo‘lgan (I) sistema: $\alpha_{11} = 2$, $\alpha_{12} = 1$, $\alpha_{21} = 5$, $\alpha_{22} = 3$, $\beta_1 = 1$, $\beta_2 = 4$.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«Lineynix» («chiziqli») so‘zining qator boshidagi «i» harfi to‘liq bosilmagan (ikki vertikal chiziq bo‘lib ko‘rinadi); tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220">Agar $$A = \begin{bmatrix}\alpha_{11} \ldots \alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{n1} \ldots \alpha_{nn}\end{bmatrix},\quad b = \begin{bmatrix}\beta_1\\ \vdots\\ \beta_n\end{bmatrix},\quad \mathscr{X} = \begin{bmatrix}x_1\\ \vdots\\ x_n\end{bmatrix},$$ belgilashlarni kiritsak, (I) sistemani quyidagi matritsaviy tenglama ko‘rinishida yozish mumkin: $$(2)\quad A\mathscr{X} = b.$$</summary>
+      <div class="sent-body">
+        <p>$A$ — sistemaning asosiy matritsasi ($n \times n$), $b$ — ozod hadlar ustuni ($n \times 1$), $\mathscr{X}$ — noma’lumlar ustuni ($x$ sonidan farqlash uchun yozma $\mathscr{X}$). $A\mathscr{X}$ ko‘paytma — $n \times 1$ ustun, uning $i$-elementi $A_i\mathscr{X} = \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n$ — $i$-tenglamaning chap tomoni. Ustunlarning tengligi — barcha elementlarning, ya’ni barcha $n$ ta tenglamaning birdaniga bajarilishi.</p>
+        <div class="env example" data-name="matritsaviy yozuv">
+          <p>$\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}\begin{bmatrix}x_1\\ x_2\end{bmatrix} = \begin{bmatrix}1\\ 4\end{bmatrix}$. NumPy da: <code>A @ x == b</code>; mashinaviy o‘qitishda butun tanlanmadagi chiziqli model — $X w = \hat y$.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«Vvesti» («kiritish») so‘zining oxirgi «i» harfi to‘liq bosilmagan (ruscha «n» harfiga o‘xshaydi); tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220">(2) tenglama (I) tenglamalar sistemasiga teng kuchli ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>«Teng kuchli» (<a data-lesson="7.27"></a>): ularning yechimlari bir xil. $\begin{bmatrix}\xi_1\\ \vdots\\ \xi_n\end{bmatrix}$ ustun (2) ni qanoatlantiradi $\iff$ barcha $i$ uchun $A_i\mathscr{X} = \beta_i$ $\iff$ $(\xi_1, \ldots, \xi_n)$ — (I) ning yechimi. (I) ning yechimlari — $F^n$ dagi satrlar, (2) ning yechimlari — ustunlar; bu transponirlash aniqligida bir narsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220" data-role="Ta’rif (tenglamalar sistemasini yozishning matritsaviy shakli)">(2) tenglama (I) <em>tenglamalar sistemasini yozishning matritsaviy shakli</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Matritsaviy shakl» — matritsalarning bitta tengligi bilan yozilgan o‘sha sistema. Bu faqat yozuv, yechimning yangi tushunchasi emas; lekin u sistemalarga matritsalar algebrasini qo‘llash — ikkala tomonni sonlardagidek matritsalarga ko‘paytirish imkonini beradi.</p>
+        <div class="env example" data-name="matritsaviy shakllar">
+          <p><b>(a) Sonlarda.</b> $x + y = 3$, $x - y = 1$ $\iff$ $\begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}\mathscr{X} = \begin{bmatrix}3\\ 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Aralashma: $x$ kg A mahsulot va $y$ kg B mahsulot, oqsil va yog‘lar $A$ jadval bo‘yicha; oqsil va yog‘larga talablar — $b$ ustun. Butun masala — $A\mathscr{X} = b$.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $n$ ta nuqtadan aniq o‘tadigan vaznlarni tanlash: $Xw = y$; $X$ kvadrat va teskarilanuvchi bo‘lganda — $w = X^{-1}y$ (amalda <code>np.linalg.solve(X, y)</code>, oshkor teskarilashsiz).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>${}^t\mathscr{X}A = b$ — (I) sistemaning matritsaviy shakli emas: chapda $\mathscr{X}$ satr bo‘lganda $A$ <em>satrlarining</em> kombinatsiyalari, ya’ni ${}^tA$ transponirlangan matritsali sistema hosil bo‘ladi. $A = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ uchun $x_1 + x_2 = \beta_1$, $x_2 = \beta_2$ va $x_1 = \beta_1$, $x_1 + x_2 = \beta_2$ tenglamalar turlicha.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220" data-role="2.10-teorema">2.10-TEOREMA. <em>Agar $A$ matritsaning satrlari chiziqli erkli bo‘lsa, u holda $A^{-1}b$ vektor (2) tenglamaning yagona yechimidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Satrlari chiziqli erkli» — 2.8-teoremaga ko‘ra bu «$A$ teskarilanuvchi» bilan bir xil; shuning uchun ifodadagi $A^{-1}$ ma’noga ega. «$A^{-1}b$ vektor» — ustun, $n \times n$ ning $n \times 1$ ga ko‘paytmasi. «Yagona yechimidir» — ikki qism: yechim mavjud va boshqalari yo‘q. $a \ne 0$ bo‘lgandagi $ax = b \Rightarrow x = a^{-1}b$ ning analogi.</p>
+        <div class="env example" data-name="$\mathscr{X} = A^{-1}b$">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 5 &amp; 3\end{bmatrix}\mathscr{X} = \begin{bmatrix}1\\ 4\end{bmatrix}$: $\mathscr{X} = \begin{bmatrix}3 &amp; -1\\ -5 &amp; 2\end{bmatrix}\begin{bmatrix}1\\ 4\end{bmatrix} = \begin{bmatrix}-1\\ 3\end{bmatrix}$. Tekshirish: $2 \cdot (-1) + 3 = 1$, $5 \cdot (-1) + 3 \cdot 3 = 4$.</p>
+          <p><b>(b) Hayotdan.</b> $A^{-1}$ ni («shifrni yechish» retseptini) bir marta topib, sistemani istalgan $b$ o‘ng tomon uchun bir zumda yechish mumkin — xuddi o‘sha mahsulotlar jadvalidagi har bir yangi aralashma uchun bo‘lgani kabi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Gauss jarayonlarida va ridge-regressiyada $(K + \lambda E)^{-1}y$ — matritsasi ($\lambda &gt; 0$ bo‘lganda) teskarilanuvchi sistemaning yechimi; yagonalik model bir qiymatli aniqlanganini kafolatlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Satrlar erkli bo‘lmasa, yagonalik yo‘q: $x + 2y = 3$, $2x + 4y = 6$ sistema cheksiz ko‘p $(3 - 2t, t)$ yechimga ega; $x + 2y = 3$, $2x + 4y = 7$ esa birorta ham yechimga ega emas. Ikkala holda ham $A^{-1}$ mavjud emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220" data-role="2.10-teoremaning isboti"><span class="sp">Isbot.</span> Biror $\mathscr{X}_0$ vektor-ustun (2) tenglamaning yechimi, ya’ni $A\mathscr{X}_0 = b$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Avval — yagonalik: yechim bor bo‘lsin; u faqat bitta bo‘lishi mumkinligini ko‘rsatamiz. Mavjudlik — alohida, oxirida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220" data-role="2.10-teoremaning isboti">$A\mathscr{X}_0 = b$ tenglikning ikkala tomonini chapdan $A^{-1}$ ga ko‘paytirib, quyidagini olamiz: $$(3)\quad \mathscr{X}_0 = A^{-1} \cdot b.$$</summary>
+      <div class="sent-body">
+        <p>$A^{-1}$ 2.8-teoremaga ko‘ra mavjud (satrlar erkli). Teng matritsalarni chapdan bitta va o‘sha matritsaga ko‘paytirsak, teng matritsalar hosil bo‘ladi: $A^{-1}(A\mathscr{X}_0) = A^{-1}b$; assotsiativlikka va birinchi kichik paragrafdagi (3) ga ko‘ra $A^{-1}(A\mathscr{X}_0) = (A^{-1}A)\mathscr{X}_0 = E\mathscr{X}_0 = \mathscr{X}_0$. «Chapdan» — muhim: $bA^{-1}$ hatto aniqlanmagan ($n \times 1$ ni $n \times n$ ga ko‘paytirish).</p>
+        <p>(3) raqami yana yangi — (1), (2) kabi formulalar raqamlari kichik paragraf ichida amal qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220" data-role="2.10-teoremaning isboti">Shunday qilib, (2) tenglama yo $A^{-1}b$ yechimga ega, yo uning yechimlari yo‘q.</summary>
+      <div class="sent-body">
+        <p>(3) dan xulosa: istalgan yechim $A^{-1}b$ ga teng. Mantiqan ikki imkoniyat qoladi: yechimlar umuman yo‘q yoki yechim bitta — $A^{-1}b$. Birinchisini istisno qilish uchun $A^{-1}b$ haqiqatan yechim ekanini tekshirish kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="220–221" data-role="2.10-teoremaning isboti">Biroq $A(A^{-1} \cdot b) = b$ tenglik $A^{-1} \cdot b$ vektor (2) tenglamaning yechimi ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>$A(A^{-1}b) = (AA^{-1})b = Eb = b$ — assotsiativlikka va birinchi kichik paragrafdagi (3) tengliklarning birinchisiga ko‘ra. Bu yerda <em>o‘ng</em> teskarilik ($AA^{-1} = E$), yagonalikda esa chap teskarilik ($A^{-1}A = E$) ishlatiladi: ikkalasi ham kerak.</p>
+        <div class="env note" data-label="Skanning o‘qilmaydigan joyi">
+          <p>221-betning boshi suv belgisi bilan yopilgan: $A^{-1} \cdot b$ ning ikkinchi uchrashida $-1$ ko‘rsatkichi faqat qisman ko‘rinadi, $A^{-1}$ va $b$ orasidagi nuqta o‘rni esa belgining qizil harfi bilan to‘silgan. Kattalashtirilgan qirqimda (×8, qizil kanal bo‘yicha turli chegaralar) shu harfning pastki chetida, o‘sha formulaning bir qator pastdagi yozuvida nuqta turgan joyning aynan o‘zida bir nechta to‘q piksel ko‘rinadi — bu nuqtaning izi, lekin nuqtaning o‘zi o‘qilmaydi. $\cdot$ ko‘paytirish belgisi shu izga va kitobning oldingi hamda keyingi qatorlarida o‘sha formulaning yozilishiga qarab qo‘yilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="2.10-teoremaning isboti">Demak, $A^{-1} \cdot b$ vektor (2) tenglamaning yagona yechimidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Mavjudlik (oldingi jumla) va yagonalik ((3) formula).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="2.11-natija">2.11-NATIJA. <em>Agar</em> (I) <em>sistemaning asosiy matritsasi $A$ ning satrlari chiziqli erkli bo‘lsa, u holda sistema birgalikda va $A^{-1} \cdot b$ vektor uning yagona yechimidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 2.10-teoremaning sistemalar tiliga tarjimasi: (2) tenglama (I) ga teng kuchli, shuning uchun ularning yechimlari bir xil. «Birgalikda» — kamida bitta yechim bor. Yechim — satr ko‘rinishida yozilgan $A^{-1}b$ ustun. Beshinchi bob bilan bog‘lanish: asosiy matritsaning rangi $n$, kengaytirilgan $n \times (n+1)$-matritsaning rangi ham $n$ (satrlar sonidan katta emas) va Kroneker — Kapelli teoremasiga ko‘ra sistema birgalikda (<a data-lesson="7.27"></a>); yagonalik — rang noma’lumlar soniga teng bo‘lgani uchun.</p>
+        <div class="env example" data-name="teskari matritsa orqali yechish">
+          <p><b>(a) Sonlarda.</b> $x_1 + 2x_2 + 3x_3 = 6$, $x_2 + 4x_3 = 5$, $5x_1 + 6x_2 = 11$: $\mathscr{X} = A^{-1}b = \begin{bmatrix}-24 &amp; 18 &amp; 5\\ 20 &amp; -15 &amp; -4\\ -5 &amp; 4 &amp; 1\end{bmatrix}\begin{bmatrix}6\\ 5\\ 11\end{bmatrix} = \begin{bmatrix}-144 + 90 + 55\\ 120 - 75 - 44\\ -30 + 20 + 11\end{bmatrix} = \begin{bmatrix}1\\ 1\\ 1\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Uchta noma’lum narx uchta erkli chek bo‘yicha bir qiymatli aniqlanadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $x_i$ lari turli bo‘lgan $n$ ta nuqta bo‘yicha darajasi ko‘pi bilan $n - 1$ bo‘lgan ko‘phad bilan interpolyatsiya: Vandermond matritsasi teskarilanuvchi, koeffitsiyentlar yagona.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$m \ne n$ bo‘lganda (tenglamalar noma’lumlardan ko‘p yoki kam) natijani qo‘llab bo‘lmaydi: satrlar erkli bo‘lsa ham, $A^{-1}$ aniqlanmagan. $x_1 + x_2 = 1$ — bitta erkli satr, lekin yechimlar cheksiz ko‘p.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="1-mashq"><strong>1.</strong> $A = \|\alpha_{ij}\|$ — ($\mathscr{F}$ maydon ustidagi) $n$-tartibli kvadrat matritsa bo‘lsin. $i$-satri va $k$-ustuni kesishgan o‘rinda 1 turgan, qolgan barcha elementlari esa nolga teng bo‘lgan matritsani $E_{ik}$ $(i, k = 1, \ldots, n)$ bilan belgilaymiz. Quyidagini ko‘rsating: $$(*)\quad AE_{ik} = \alpha_{1i}E_{ik} + \ldots + \alpha_{ni}E_{nk},\quad E_{ik}A = \alpha_{k1}E_{i1} + \ldots + \alpha_{kn}E_{in}.$$</summary>
+      <div class="sent-body">
+        <p>$E_{ik}$ — «matritsaviy birliklar» (matrix units); ularni $E_{\lambda(i)}$ elementar matritsalar bilan adashtirmang: $E_{ik}$ da bitta bir va $n^2 - 1$ ta nol bor, $n \geqslant 2$ bo‘lganda u teskarilanuvchi emas. Istalgan matritsa ular bo‘yicha yoyiladi: $A = \sum_{p, q}\alpha_{pq}E_{pq}$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Birinchi formula o‘ng tomonining birinchi qo‘shiluvchisi $\alpha_{1i}E_{ik}$ deb bosilgan; $\alpha_{1i}E_{1k}$ bo‘lishi kerak. To‘g‘ri formula: $AE_{ik} = \alpha_{1i}E_{1k} + \alpha_{2i}E_{2k} + \ldots + \alpha_{ni}E_{nk}$ ($E$ ning satr indeksi $1, \ldots, n$ qiymatlarni qabul qiladi, bu oxirgi $\alpha_{ni}E_{nk}$ qo‘shiluvchidan ham ko‘rinadi).</p>
+        </div>
+        <p><strong>Yechim.</strong> $E_{ik}$ ning $(p, q)$ o‘rindagi elementi $p = i$ va $q = k$ bo‘lsa, $1$ ga, aks holda $0$ ga teng. $AE_{ik}$ ko‘paytmaning $(p, q)$ o‘rindagi elementi: $\sum_j \alpha_{pj}(E_{ik})_{jq}$; nolmas qo‘shiluvchi faqat $j = i$, $q = k$ bo‘lganda bo‘lishi mumkin va u $\alpha_{pi}$ ga teng. Demak, $AE_{ik}$ ning $k$-ustunidan boshqa barcha ustunlari nol, $k$-ustuni esa — $A$ ning $i$-ustuni: $(\alpha_{1i}, \ldots, \alpha_{ni})$. Yagona nolmas $k$-ustuni $(\alpha_{1i}, \ldots, \alpha_{ni})$ bo‘lgan matritsa $\alpha_{1i}E_{1k} + \ldots + \alpha_{ni}E_{nk}$ ning o‘zidir.</p>
+        <p>Shunga o‘xshash, $(E_{ik}A)_{pq} = \sum_j (E_{ik})_{pj}\alpha_{jq}$ — faqat $p = i$, $j = k$ bo‘lganda nolmas, $\alpha_{kq}$ ga teng. $E_{ik}A$ ning $i$-satridan boshqa barcha satrlari nol, $i$-satri esa — $A$ ning $k$-satri: $E_{ik}A = \alpha_{k1}E_{i1} + \ldots + \alpha_{kn}E_{in}$. Eslab qolish qoidasi: <em>$E_{ik}$ ga o‘ngdan ko‘paytirish $i$-ustunni $k$-ustun o‘rniga ko‘chiradi; chapdan ko‘paytirish $k$-satrni $i$-satr o‘rniga ko‘chiradi</em>.</p>
+        <div class="env example" data-name="tekshirish">
+          <p>$n = 2$, $A = \begin{bmatrix}a &amp; b\\ c &amp; d\end{bmatrix}$, $E_{12} = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$: $AE_{12} = \begin{bmatrix}0 &amp; a\\ 0 &amp; c\end{bmatrix} = aE_{12} + cE_{22}$, $E_{12}A = \begin{bmatrix}c &amp; d\\ 0 &amp; 0\end{bmatrix} = cE_{11} + dE_{12}$. Ikkala (tuzatilgan) formula barcha $i, k$ lar uchun tasodifiy $3 \times 3$-matritsalarda hisoblab ham tekshirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="2-mashq"><strong>2.</strong> (*) tenglik asosida isbotlangki, $A$ matritsa $E_{ik}$ matritsalarning har biri bilan shunda va faqat shunda o‘rin almashinuvchi bo‘ladi, qachonki $A$ matritsa $\lambda E$ ko‘rinishga ega bo‘lsa, bunda $\lambda \in F$.</summary>
+      <div class="sent-body">
+        <p>«O‘rin almashinuvchi» — $AE_{ik} = E_{ik}A$ (kommutatsiyalanadi).</p>
+        <p><strong>Yechim.</strong> <em>Zarurligi.</em> Barcha $i, k$ uchun $AE_{ik} = E_{ik}A$ bo‘lsin. (*) ga ko‘ra chap tomonning nolmas elementlari faqat $k$-ustunda bo‘lishi mumkin: $(p, k)$-element — $\alpha_{pi}$; o‘ng tomonniki — faqat $i$-satrda: $(i, q)$-element — $\alpha_{kq}$. Elementlarni taqqoslaymiz. $(i, k)$ o‘rin (ikkalasida ham): $\alpha_{ii} = \alpha_{kk}$. $p \ne i$ bo‘lganda $(p, k)$ o‘rin: chapda $\alpha_{pi}$, o‘ngda $0$ (bu $i$-satr emas), demak, $\alpha_{pi} = 0$. $i, k$ ixtiyoriy bo‘lgani uchun diagonaldan tashqaridagi barcha elementlar nolga, barcha diagonal elementlar esa bitta $\lambda = \alpha_{11}$ songa teng: $A = \lambda E$.</p>
+        <p><em>Yetarliligi.</em> $(\lambda E)E_{ik} = \lambda E_{ik} = E_{ik}(\lambda E)$ — 1-§ dagi (8) xossaga ko‘ra: $\lambda(AB) = (\lambda A)B = A(\lambda B)$.</p>
+        <div class="env example" data-name="$2 \times 2$ da tekshirish">
+          <p>$A = \begin{bmatrix}a &amp; b\\ c &amp; d\end{bmatrix}$: $AE_{12} = \begin{bmatrix}0 &amp; a\\ 0 &amp; c\end{bmatrix}$, $E_{12}A = \begin{bmatrix}c &amp; d\\ 0 &amp; 0\end{bmatrix}$; tenglik $c = 0$, $a = d$ ni beradi. $E_{21}$ bilan — yana $b = 0$. Natija $A = aE$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="3-mashq"><strong>3.</strong> Oldingi masalaning natijasidan foydalanib ko‘rsatingki, $A$ matritsa ($\mathscr{F}$ maydon ustidagi) $n$-tartibli ixtiyoriy kvadrat matritsa bilan shunda va faqat shunda o‘rin almashinuvchi bo‘ladi, qachonki $A = \lambda E$ bo‘lsa, bunda $\lambda \in F$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Agar $A$ matritsa $n$-tartibli <em>barcha</em> matritsalar bilan o‘rin almashinuvchi bo‘lsa, xususan, barcha $E_{ik}$ bilan ham shunday va 2-mashqqa ko‘ra $A = \lambda E$. Aksincha, istalgan $B$ uchun $(\lambda E)B = \lambda B = B(\lambda E)$ (1-§ dagi (8) xossa va shu paragrafdagi (1)). Algebra tilida: $F^{n \times n}$ halqaning <em>markazi</em> (barcha elementlar bilan o‘rin almashinuvchi elementlar to‘plami) — $\lambda E$ skalyar matritsalar.</p>
+        <div class="env example" data-name="kodda">
+          <p>$A = 3E_2$ va istalgan $B$ uchun <code>np.allclose(A @ B, B @ A)</code> — <code>True</code>; $A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 2\end{bmatrix}$ va $B = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$ uchun: $AB = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix} \ne BA = \begin{bmatrix}0 &amp; 2\\ 0 &amp; 0\end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="4-mashq"><strong>4.</strong> $A$ — $n$-tartibli kvadrat matritsa bo‘lsin. Isbotlangki, $A$ matritsa $n$-tartibli ixtiyoriy diagonal matritsa bilan shunda va faqat shunda o‘rin almashinuvchi bo‘ladi, qachonki $A$ matritsaning o‘zi diagonal bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Diagonal matritsa — bosh diagonaldan tashqaridagi barcha elementlari nolga teng: $D = \mathrm{diag}(d_1, \ldots, d_n)$.</p>
+        <p><strong>Yechim.</strong> <em>Zarurligi.</em> $E_{ii}$ diagonal matritsalar — xususiy hol. (*) ga ko‘ra $AE_{ii}$ — $i$-ustunidan boshqa barcha ustunlari nol bo‘lgan matritsa, shu ustuni $(\alpha_{1i}, \ldots, \alpha_{ni})$; $E_{ii}A$ esa — $i$-satridan boshqa barcha satrlari nol bo‘lgan matritsa, shu satri $(\alpha_{i1}, \ldots, \alpha_{in})$. $p \ne i$ bo‘lganda $(p, i)$ o‘rindagi tenglik $\alpha_{pi} = 0$ ni beradi. Barcha $i$ uchun shunday: diagonaldan tashqarida nollar, $A$ diagonal.</p>
+        <p><em>Yetarliligi.</em> Agar $A = \mathrm{diag}(a_1, \ldots, a_n)$, $D = \mathrm{diag}(d_1, \ldots, d_n)$ bo‘lsa, u holda $AD = \mathrm{diag}(a_1d_1, \ldots, a_nd_n) = DA$ — maydonda ko‘paytirish kommutativ.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ matritsa $\begin{bmatrix}2 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ bilan o‘rin almashinuvchi emas: ko‘paytmalar $\begin{bmatrix}2 &amp; 3\\ 0 &amp; 3\end{bmatrix}$ va $\begin{bmatrix}2 &amp; 2\\ 0 &amp; 3\end{bmatrix}$.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Shartning oxirgi qatoridagi («$A$ matritsaning o‘zi diagonal bo‘lsa») «matritsa» so‘zining «r» harfi to‘liq bosilmagan (vergulga o‘xshaydi); tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="5-mashq"><strong>5.</strong> $A$ — diagonal matritsa va uning bosh diagonalidagi barcha elementlar o‘zaro turli bo‘lsin. $A$ bilan o‘rin almashinuvchi istalgan matritsa ham diagonal ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A = \mathrm{diag}(a_1, \ldots, a_n)$, $p \ne q$ bo‘lganda $a_p \ne a_q$; $BA = AB$, $B = \|\beta_{pq}\|$ bo‘lsin. Diagonal matritsaga o‘ngdan ko‘paytirish $q$-ustunni $a_q$ ga, chapdan ko‘paytirish esa $p$-satrni $a_p$ ga ko‘paytiradi: $(BA)_{pq} = \beta_{pq}a_q$, $(AB)_{pq} = a_p\beta_{pq}$. Tenglik $\beta_{pq}(a_p - a_q) = 0$ ni beradi; $p \ne q$ bo‘lganda ikkinchi ko‘paytuvchi nol emas, maydonda esa nolning bo‘luvchilari yo‘q, demak, $\beta_{pq} = 0$. $B$ diagonal.</p>
+        <div class="env warn" data-label="«Turli» sharti kerak">
+          <p>$A = \mathrm{diag}(1, 1, 2)$ bo‘lganda $A$ bilan diagonal bo‘lmagan $B = \begin{bmatrix}0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0\end{bmatrix}$ o‘rin almashinuvchi: $AB = B = BA$ ($A$ ga ko‘paytirganda birinchi ikki satr va ustun bir xil $1$ ga ko‘paytiriladi).</p>
+        </div>
+        <p>Mashinaviy o‘qitishda bu xos qiymatlari turli bo‘lgan matritsaning xos vektorlari (ko‘paytuvchi aniqligida) bir qiymatli aniqlanishining asosida yotadi: bunday diagonal matritsa bilan o‘rin almashinuvchi har qanday matritsa o‘sha bazisda diagonaldir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="6-mashq"><strong>6.</strong> O‘sha tartibli har qanday simmetrik matritsa bilan o‘rin almashinuvchi $n$-tartibli $A$ kvadrat matritsa <em>skalyar</em> matritsa ekanini, ya’ni $A = \lambda E$ ekanini ko‘rsating, bunda $\lambda$ — skalyar va $E$ — $n$-tartibli birlik matritsa.</summary>
+      <div class="sent-body">
+        <p>Simmetrik matritsa — $S = {}^tS$ (1-§, 5-mashq, <a data-lesson="7.29"></a>). Skalyar matritsa — $\lambda E$ (atama shu yerda kursiv bilan kiritiladi).</p>
+        <p><strong>Yechim.</strong> 1) Barcha diagonal matritsalar simmetrik, shuning uchun $A$ istalgan diagonal matritsa bilan o‘rin almashinuvchi va 4-mashqqa ko‘ra $A = \mathrm{diag}(a_1, \ldots, a_n)$. 2) $i \ne k$ bo‘lganda $S = E_{ik} + E_{ki}$ simmetrik. (*) ga ko‘ra diagonal $A$ uchun: $AS = a_iE_{ik} + a_kE_{ki}$ ($AE_{ik}$ ko‘paytmada $A$ ning yagona $a_i$ elementli $i$-ustuni $k$-ustun o‘rniga ko‘chadi), $SA = a_kE_{ik} + a_iE_{ki}$. Tenglik $a_i = a_k$ ni beradi. Barcha diagonal elementlar teng: $A = \lambda E$. Teskarisi (skalyar matritsa barchasi bilan o‘rin almashinuvchi) — 3-mashq.</p>
+        <div class="env example" data-name="$n = 2$">
+          <p>$A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 2\end{bmatrix}$ va $S = \begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$: $AS = \begin{bmatrix}0 &amp; 1\\ 2 &amp; 0\end{bmatrix} \ne SA = \begin{bmatrix}0 &amp; 2\\ 1 &amp; 0\end{bmatrix}$ — diagonal, lekin skalyar bo‘lmagan matritsa simmetrik $S$ bilan o‘rin almashinuvchi emas.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«Pokajite» («ko‘rsating») so‘zining oxirgi «e» harfi va «matritsa» so‘zining «ts» harfi to‘liq bosilmagan (dumchasiz «ts» ruscha «sh» harfiga o‘xshaydi); tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="221" data-role="7-mashq"><strong>7.</strong> $A$ — ($\mathscr{F}$ maydon ustidagi) $n$-tartibli kvadrat matritsa bo‘lsin. $A$ matritsa bilan o‘rin almashinuvchi ($\mathscr{F}$ ustidagi) barcha matritsalar to‘plami qo‘shish va ko‘paytirishga nisbatan yopiq ekanini isbotlang,</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Shart nuqta o‘rniga vergul bilan tugaydi (kitobda oxirgi so‘z — «umnojeniya,», «ko‘paytirish»); bundan tashqari, shu so‘zdagi «i» harfi to‘liq bosilmagan (bosma nuqsoni, tiklangan).</p>
+        </div>
+        <p>Gap $n$-tartibli matritsalar haqida: $BA = AB$ o‘rin almashinuvchanlik ikkala ko‘paytma mavjud va bir xil o‘lchamli bo‘lishini talab qiladi (1-§, 2-mashq).</p>
+        <p><strong>Yechim.</strong> $BA = AB$ va $CA = AC$ bo‘lsin. Yig‘indi: $(B + C)A = BA + CA = AB + AC = A(B + C)$ — distributivlikka ko‘ra (1-§). Ko‘paytma: $(BC)A = B(CA) = B(AC) = (BA)C = (AB)C = A(BC)$ — assotsiativlikka ko‘ra (1.1-teorema). Demak, $B + C$ va $BC$ ham $A$ bilan o‘rin almashinuvchi. Bundan tashqari, to‘plamda $0$ va $E$, $B$ bilan birga esa $-B$ va $\lambda B$ ham bor; shuning uchun bu $F^{n \times n}$ halqaning qism halqasi (hatto qism algebrasi) — $A$ matritsaning <em>sentralizatori</em>. 5-mashqqa ko‘ra diagonal elementlari turli bo‘lgan diagonal matritsaning sentralizatori — barcha diagonal matritsalar.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$A = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$: u bilan aynan $\begin{bmatrix}x &amp; y\\ 0 &amp; x\end{bmatrix}$ ko‘rinishdagi matritsalar o‘rin almashinuvchi ($\begin{bmatrix}x &amp; x + y\\ z &amp; z + w\end{bmatrix}$ va $\begin{bmatrix}x + z &amp; y + w\\ z &amp; w\end{bmatrix}$ ni taqqoslab tekshiriladi: $z = 0$, $x = w$). Bunday ikki matritsaning yig‘indisi va ko‘paytmasi yana shunday ko‘rinishda: $\begin{bmatrix}x &amp; y\\ 0 &amp; x\end{bmatrix}\begin{bmatrix}x' &amp; y'\\ 0 &amp; x'\end{bmatrix} = \begin{bmatrix}xx' &amp; xy' + yx'\\ 0 &amp; xx'\end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="$(AB)^{-1} = A^{-1}B^{-1}$">
+    <p>Bu noto‘g‘ri. To‘g‘risi: $(AB)^{-1} = B^{-1}A^{-1}$ — tartib o‘zgaradi. Bu xato hatto kitobda ham uchraydi (2.7-lemma): $E_{\varphi_s} \cdots E_{\varphi_1}A = E$ dan $A = E_{\varphi_1}^{-1} \cdots E_{\varphi_s}^{-1}$ kelib chiqadi.</p>
+  </div>
+  <div class="env warn" data-label="Matritsalarni bo‘lish">
+    <p>$\frac{B}{A}$ yozuvi ikki ma’noli: $A^{-1}B$ va $BA^{-1}$ odatda turlicha. $A\mathscr{X} = b$ ning yechimi — $A^{-1}b$, $bA^{-1}$ emas (oxirgisi hatto aniqlanmagan).</p>
+  </div>
+  <div class="env warn" data-label="«Nol satrlari bo‘lmasa, teskarilanuvchi»">
+    <p>Nol satr — teskarilanuvchi bo‘lmaslikning faqat yetarli sharti. Nol satrlari yo‘q $\begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ teskarilanuvchi emas; mezon — satrlarning erkliligi (2.8-teorema).</p>
+  </div>
+  <div class="env warn" data-label="$(A \mid E)$ usulida ustunlarni almashtirish">
+    <p>$(A \mid E) \to (E \mid A^{-1})$ sxemasida faqat satrlar ustidagi almashtirishlarga ruxsat beriladi: ustunlar ustidagilari o‘ngdan ko‘paytirishga mos keladi va o‘ng yarmini buzadi.</p>
+  </div>
+  <div class="env warn" data-label="O‘lchami noto‘g‘ri elementar matritsa">
+    <p>$m \times n$ o‘lchamli $A$ matritsa uchun satrlarni almashtiruvchi elementar matritsa — $n$ emas, $m$-tartibli (satrlar soniga ko‘ra): $E_\varphi \in F^{m \times m}$.</p>
+  </div>
+  <div class="env warn" data-label="Zanjirdagi ko‘paytuvchilar tartibi">
+    <p>$\varphi_1, \ldots, \varphi_s$ zanjir $E_{\varphi_s} \cdots E_{\varphi_1}A$ ko‘rinishida yoziladi: birinchi almashtirish — $A$ ga eng yaqin.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>2.1-xossa isbotidagi «ixtiyoriy $i$ va $k$» ($i \ne k$ kerak); $E_{\lambda(i)}A$ matritsada $\lambda\alpha_{in}$ o‘rniga $\lambda\alpha_{1n}$ (2.3-xossa isboti); $A = E_{\varphi_s}^{-1} \ldots E_{\varphi_1}^{-1}$ dagi ko‘paytuvchilar tartibi (2.7-lemma); 2.9-teorema isbotida tushirib qoldirilgan «chap teskari — o‘ng teskari ham» bo‘g‘ini; 1-mashqning (*) formulasida $E_{1k}$ o‘rniga $E_{ik}$; 7-mashq oxiridagi vergul.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Teskarilanuvchi matritsa:</strong> $AB = E = BA$ bo‘ladigan $B$ mavjud bo‘lgan kvadrat $A$; teskarisi yagona (2.1-tasdiq), $A^{-1}$ bilan belgilanadi. Teskarilanuvchi $n \times n$-matritsalar $GL(n, \mathscr{F})$ gruppani tashkil qiladi (2.2-teorema); $(AB)^{-1} = B^{-1}A^{-1}$, teskarilanuvchilarning ko‘paytmasi teskarilanuvchi (2.3-natija).</li>
+      <li><strong>Elementar matritsalar</strong> — $E$ ustidagi bitta maxsus bo‘lmagan almashtirish natijasi: $E_{\lambda(i)}$ ($\lambda \ne 0$) va $E_{(i)\pm\lambda(k)}$ ($i \ne k$). Ular teskarilanuvchi, teskarilari elementar: $E_{\lambda(i)}^{-1} = E_{\lambda^{-1}(i)}$, $E_{(i)+\lambda(k)}^{-1} = E_{(i)-\lambda(k)}$ (2.1-xossa).</li>
+      <li><strong>Satrlarni almashtirish = chapdan ko‘paytirish:</strong> $\varphi(A) = E_\varphi A$ (2.3-xossa), $\varphi_1, \ldots, \varphi_s$ zanjir — $E_{\varphi_s} \cdots E_{\varphi_1}$ ga ko‘paytirish (2.4-xossa). O‘ngdan ko‘paytirish ustunlarga ta’sir qiladi.</li>
+      <li><strong>Teskarilanuvchanlik mezoni (2.8-teorema):</strong> $A$ teskarilanuvchi $\iff$ satrlari (ustunlari) chiziqli erkli $\iff$ $A$ — elementar matritsalar ko‘paytmasi. Nol satr yoki bog‘liq satrlar bo‘lsa — teskarilanuvchi emas (2.4-, 2.5-lemmalar).</li>
+      <li><strong>$A^{-1}$ ni hisoblash (2.9-teorema):</strong> $(A \mid E)$ ni satrlar ustidagi almashtirishlar bilan $(E \mid C)$ ga keltirish; u holda $C = A^{-1}$. Chap yarmida nol satr paydo bo‘lsa, $A$ teskarilanuvchi emas.</li>
+      <li><strong>Sistemalar:</strong> $n$ ta noma’lumli $n$ ta tenglama sistemasi — $A\mathscr{X} = b$; $A$ ning satrlari erkli bo‘lganda u birgalikda va uning yagona yechimi $\mathscr{X} = A^{-1}b$ (2.10-teorema, 2.11-natija).</li>
+      <li><strong>Mashqlar:</strong> $E_{ik}$ matritsaviy birliklar; barcha matritsalar bilan faqat $\lambda E$ skalyar matritsalar o‘rin almashinuvchi; barcha diagonal matritsalar bilan — faqat diagonal matritsalar; matritsaning sentralizatori qo‘shish va ko‘paytirishga nisbatan yopiq.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\begin{bmatrix}2 & 1\\\\ 5 & 3\\end{bmatrix}$ ga teskari matritsa nimaga teng?", "options": ["$\\begin{bmatrix}3 & -1\\\\ -5 & 2\\end{bmatrix}$", "$\\begin{bmatrix}1/2 & 1\\\\ 1/5 & 1/3\\end{bmatrix}$", "$\\begin{bmatrix}-3 & 1\\\\ 5 & -2\\end{bmatrix}$", "$\\begin{bmatrix}2 & 5\\\\ 1 & 3\\end{bmatrix}$"], "answer": 0, "explain": "Tekshirish: $\\begin{bmatrix}2 & 1\\\\ 5 & 3\\end{bmatrix}\\begin{bmatrix}3 & -1\\\\ -5 & 2\\end{bmatrix} = E$. Elementlarni alohida-alohida teskarilab bo‘lmaydi; transponirlangan matritsa — teskari emas."},
+      {"q": "Teskarilanuvchi $A$, $B$ uchun $(AB)^{-1}$ nimaga teng?", "options": ["$A^{-1}B^{-1}$", "$B^{-1}A^{-1}$", "$(BA)^{-1}$", "$A^{-1} + B^{-1}$"], "answer": 1, "explain": "$(AB)(B^{-1}A^{-1}) = AEA^{-1} = E$ — ko‘paytuvchilar tartibi o‘zgaradi (2.2-teorema isboti)."},
+      {"q": "Qaysi matritsa elementar?", "options": ["$\\begin{bmatrix}1 & 0\\\\ 0 & 0\\end{bmatrix}$", "$\\begin{bmatrix}2 & 0\\\\ 0 & 3\\end{bmatrix}$", "$\\begin{bmatrix}1 & 0\\\\ -4 & 1\\end{bmatrix}$", "$\\begin{bmatrix}1 & 1\\\\ 1 & 1\\end{bmatrix}$"], "answer": 2, "explain": "Bu $E_{(2)-4(1)}$: $E$ ning ikkinchi satriga $-4$ ga ko‘paytirilgan birinchi satr qo‘shilgan. Birinchisi satrni $0$ ga ko‘paytirish bilan, ikkinchisi ikkita almashtirish bilan hosil qilingan, to‘rtinchisi teskarilanuvchi emas."},
+      {"q": "$E_{(1)+2(3)}A$ ko‘rinishidagi ko‘paytirish nima qiladi ($A$ matritsaning satrlari uchta)?", "options": ["birinchi ustunga 2 ga ko‘paytirilgan uchinchi ustunni qo‘shadi", "birinchi satrga 2 ga ko‘paytirilgan uchinchi satrni qo‘shadi", "uchinchi satrga 2 ga ko‘paytirilgan birinchi satrni qo‘shadi", "birinchi satrni 2 ga ko‘paytiradi"], "answer": 1, "explain": "Chapdan ko‘paytirish — satrlarni almashtirish (2.3-xossa); $E_{(i)+\\lambda(k)}$ $i$-satrga $\\lambda$ ga ko‘paytirilgan $k$-satrni qo‘shadi."},
+      {"q": "$E_{(2)+5(1)}$ ga qaysi matritsa teskari?", "options": ["$E_{(2)+5(1)}$", "$E_{(1)+5(2)}$", "$E_{(2)-5(1)}$", "$E_{\\frac15(2)}$"], "answer": 2, "explain": "2.1-xossa: qo‘shish o‘sha narsaning o‘zini ayirish bilan bekor qilinadi."},
+      {"q": "$\\varphi_1, \\varphi_2, \\varphi_3$ zanjir $A$ ni $C$ ga o‘tkazadi. $C$ qanday yoziladi?", "options": ["$E_{\\varphi_1}E_{\\varphi_2}E_{\\varphi_3}A$", "$E_{\\varphi_3}E_{\\varphi_2}E_{\\varphi_1}A$", "$AE_{\\varphi_1}E_{\\varphi_2}E_{\\varphi_3}$", "$AE_{\\varphi_3}E_{\\varphi_2}E_{\\varphi_1}$"], "answer": 1, "explain": "2.4-xossa: birinchi almashtirish $A$ ga eng yaqin turadi, ko‘paytirish — chapdan."},
+      {"q": "Tasdiqlarning qaysi biri $A$ kvadrat matritsaning teskarilanuvchanligiga teng kuchli EMAS (2.8-teorema)?", "options": ["$A$ ning satrlari chiziqli erkli", "$A$ ning ustunlari chiziqli erkli", "$A$ — elementar matritsalar ko‘paytmasi", "$A$ da nol satrlar yo‘q"], "answer": 3, "explain": "$\\begin{bmatrix}1 & 2\\\\ 2 & 4\\end{bmatrix}$ da nol satrlar yo‘q, lekin u teskarilanuvchi emas. Qolgan uchtasi — 2.8-teoremaning shartlari."},
+      {"q": "$(A \\mid E)$ ni pog‘onali ko‘rinishga keltirishda chap yarmida nol satr paydo bo‘ldi. Bu nimani anglatadi?", "options": ["ustunlar o‘rnini almashtirish kerak", "$A^{-1}$ — o‘ng yarmi", "$A$ teskarilanuvchi emas", "$A = E$"], "answer": 2, "explain": "$A$ ning satrlari chiziqli bog‘liq va 2.5-lemmaga (2.8-teoremaga) ko‘ra $A$ teskarilanuvchi emas."},
+      {"q": "$\\begin{bmatrix}2 & 1\\\\ 5 & 3\\end{bmatrix}\\mathscr{X} = \\begin{bmatrix}1\\\\ 4\\end{bmatrix}$ ni yeching.", "options": ["$\\mathscr{X} = \\begin{bmatrix}1\\\\ -1\\end{bmatrix}$", "$\\mathscr{X} = \\begin{bmatrix}-1\\\\ 3\\end{bmatrix}$", "$\\mathscr{X} = \\begin{bmatrix}3\\\\ -1\\end{bmatrix}$", "yechimlar yo‘q"], "answer": 1, "explain": "$\\mathscr{X} = A^{-1}b = \\begin{bmatrix}3 & -1\\\\ -5 & 2\\end{bmatrix}\\begin{bmatrix}1\\\\ 4\\end{bmatrix} = \\begin{bmatrix}-1\\\\ 3\\end{bmatrix}$; tekshirish: $-2 + 3 = 1$, $-5 + 9 = 4$."},
+      {"q": "Qaysi matritsalar $n$-tartibli barcha matritsalar bilan o‘rin almashinuvchi?", "options": ["barcha diagonal matritsalar", "barcha simmetrik matritsalar", "faqat $\\lambda E$ skalyar matritsalar", "faqat $E$"], "answer": 2, "explain": "2–3-mashqlar: barcha $E_{ik}$ bilan o‘rin almashinuvchanlikdan $A = \\lambda E$ kelib chiqadi va aksincha."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

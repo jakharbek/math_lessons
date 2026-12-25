@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.48">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.48 Simpleks usul — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi to‘qqizinchi bobining 3-§ «Simpleks usul» paragrafi jumlama-jumla: ikkilanma kanonik masalalar juftining jadvali, yetakchi elementli o‘q almashtirish, erkin o‘zgaruvchilarni yo‘qotish, yetakchi elementni tanlash qoidasi, optimallik va joizsizlik belgilari, to‘liq tahlil qilingan sonli misol va barcha yetti mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_48/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead"><a data-lesson="7.47" data-case="prep"></a> chiziqli dasturlashning o‘zaro ikkilanma masalalari juftida optimal qiymatlar bir xil bo‘lishi, optimal vektorlar esa $x_1y_1 = 0, \ldots, x_ny_n = 0$ muvozanat shartlaridan tanilishi isbotlangan. Lekin bu vektorlarni qanday <em>topish</em> mumkin? Javob — <span class="term">simpleks usul</span> (simplex method): ikkala masala bitta <span class="term">jadval</span> (tableau) bilan yoziladi, keyin u qadamma-qadam <span class="term">o‘q almashtirishlar</span> (pivoting) bilan o‘zgartiriladi — bu Gauss yo‘qotishi bo‘lib, unda bir o‘zgaruvchi «sarlavhaga ketadi», boshqasi esa uning o‘rnini egallaydi. Har bir qadam jadval joizligicha qoladigan, minimallashtirilayotgan formaning qiymati esa o‘smaydigan qilib tanlanadi. Oxirgi satrda manfiy sonlar qolmaganda, ikkala masalaning javobi bevosita jadvaldan o‘qiladi.</p>
+  <p>Oldingi darslarga tayanamiz: chiziqli tenglamalar sistemalari va ketma-ket yo‘qotish usuli — <a data-lesson="7.27"></a>, <a data-lesson="7.28"></a>; matritsaning rangi — <a data-lesson="7.27"></a>; matritsalar va teskari matritsa — <a data-lesson="7.29"></a>, <a data-lesson="7.30"></a>; chiziqli tengsizliklar sistemalari — <a data-lesson="7.46"></a>; standart va kanonik masalalar, joiz va optimal vektorlar, 2.8-ikkilanganlik teoremasi va 2.9-muvozanat teoremasi — <a data-lesson="7.47"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>chiziqli dasturlash yechuvchilari</strong>: SciPy’dagi <code>linprog</code> funksiyasi (<code>"highs"</code> usuli), GLPK, CPLEX, Gurobi — ularning ichida ikkilanma va to‘g‘ri simpleks usullar ishlaydi; har bir qadam — o‘sha o‘q almashtirishning o‘zi;</li>
+    <li><strong>rejalashtirish va logistika masalalari</strong>: materialni bichish, transport masalasi, jadvallar tuzish — bularning hammasi chiziqli dasturlash masalalari, butun sonli masalalar esa har bir tugunida simpleks ishlaydigan tarmoqlanish bilan yechiladi;</li>
+    <li><strong>mashinaviy o‘qitish</strong>: $\ell_1$ regulyarizatsiyali tayanch vektorlar usuli, $|y - \hat y|$ yo‘qotishli regressiya (mediana regressiyasi) va taqsimotlar orasidagi optimal transport masalasi chiziqli dasturlashga keltiriladi; jadvalning oxirgi satridagi ikkilanma o‘zgaruvchilar — cheklovlarning «soya narxlari»;</li>
+    <li><strong>algoritmlar</strong>: o‘q almashtirish — Gauss yo‘qotishi qadamining xususiy holi, «yetakchi elementni tanlash qoidasi» esa — har bir qadamda yaxshilanishi isbotlanadigan ochko‘z strategiyaga misol.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) to‘qqizinchi bobi «Chiziqli tengsizliklar sistemalari»ning 3-§ «Simpleks usul» paragrafi bo‘yicha boradi, 335–345-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, hisoblarning har bir qadami tekshiruvi; har bir jadval aniq kasrlarda qayta hisoblangan. Kitobning simpleks jadvallari kitobdagidek terilgan: o‘sha satrlar, ustunlar, chiziqlar va yozuvlar; tor ekranda jadval o‘z bloki ichida suriladi. Kitobdagi bosma xatolar tahlilda belgilab o‘tilgan (formulalardagilari iqtibosda ham bosilganicha qoldirilgan). Ikkita interaktiv rasm simpleks usulni tekislikda qadamma-qadam va o‘q almashtirishning o‘zini ko‘rsatadi. Oxirida — barcha yetti mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p><strong>K masala</strong> (kanonik, minimumga): $\sum_j \alpha_{ij}y_j + \beta_i = 0$ ($i = 1, \ldots, m$) bo‘lib, $v = \gamma_1y_1 + \ldots + \gamma_ny_n$ formani minimallashtiradigan $y_1, \ldots, y_n \geqslant 0$ ni topish; <a data-lesson="7.47" data-case="gen"></a> matritsa yozuvida — $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$, ${}^t\boldsymbol{c}\boldsymbol{y}$ ning minimumi. <strong>K* masala</strong> (ikkilanma, maksimumga): $x_k = \alpha_{1k}z_1 + \ldots + \alpha_{mk}z_m + \gamma_k \geqslant 0$ bo‘lib, $u = \beta_1z_1 + \ldots + \beta_mz_m$ ni maksimallashtiradigan (ishorasi cheklanmagan) $z_1, \ldots, z_m$ ni topish; matritsa yozuvida — ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$, ${}^t\boldsymbol{b}\boldsymbol{z}$ ning maksimumi. «K», «K*» harflari — masalalarning nomlari (tik), $\mathrm{T}$, $\mathrm{T}_1$, $\mathrm{T}'_1$ — jadvallarning nomlari. (1), (2), (I), (II), (III), (*), (α), (β) raqamlarini kitob lokal, ba’zan takroran ishlatadi. «Joiz vektor» — masalaning barcha cheklovlarini qanoatlantiradigan, «optimal» — forma minimumga (maksimumga) erishadigan joiz vektor; «masala joiz» — uning joiz vektori bor. $\square$ — isbotning oxiri.</p>
+  </div>
+</section>
+
+<section id="simplex">
+  <h2>Simpleks usul</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. SIMPLEKS USUL</p>
+    <p class="reader-h">Simpleks usul.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">Chiziqli dasturlash masalalari uchun simpleks usul Dansig tomonidan ishlab chiqilgan.</summary>
+      <div class="sent-body">
+        <p>Tarixiy ma’lumot. Jorj Dansig (G. B. Dantzig) simpleks usulni 1947-yilda, AQSh harbiy-havo kuchlari uchun rejalashtirish masalalari ustida ishlaganida taklif qilgan; «chiziqli dasturlash» iborasining o‘zi o‘sha paytda kompyuterlarni dasturlashni emas, «rejalar tuzish»ni anglatgan. «Simpleks» nomi geometriya bilan bog‘liq: joiz to‘plam — ko‘pyoq, usul esa qirralar bo‘ylab uchdan qo‘shni uchga o‘tadi.</p>
+        <div class="env history" data-label="Tarixdan">
+          <p>1939-yildayoq L.&nbsp;V.&nbsp;Kantorovich «ratsional bichish» masalalarini va «hal qiluvchi ko‘paytuvchilar» usulini — mohiyatan ikkilanma o‘zgaruvchilarni bayon qilgan. Kantorovich va Kupmans «resurslarni optimal taqsimlash nazariyasiga qo‘shgan hissasi uchun» iqtisodiyot bo‘yicha 1975-yilgi Nobel mukofotini olgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">O‘zaro ikkilanma ikki kanonik masalani bir vaqtda yechishning quyida bayon qilingan sodda usulida biz Xollga [27] ergashamiz.</summary>
+      <div class="sent-body">
+        <p>[27] — darslik adabiyotlar ro‘yxatidagi raqam (Xoll ishi; raqam xato — quyidagi izohga qarang). Bayon «Takker jadvallari» (A. W. Tucker) ruhida boradi: bitta jadval satrlar bo‘yicha to‘g‘ri masala, ustunlar bo‘yicha esa ikkilanma masala deb o‘qiladi. Jumlaning asosiy so‘zlari: <em>bir vaqtda</em> (har qadamda ikkala masala birdan o‘zgaradi) va <em>kanonik</em> (to‘g‘ri masala — tenglik cheklovlari va nomanfiy o‘zgaruvchilar bilan, <a data-lesson="7.47" data-case="prep"></a> kabi).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Darslikning adabiyotlar ro‘yxatida (544-bet) 27-raqamda P. Xalmoshning «Chekli o‘lchamli vektor fazolar» kitobi turibdi, Xoll kitobi esa — 28-raqamda: M. Xoll «Kombinatorika» (M., 1970). To‘g‘ri havola — [28]; iqtibosda «[27]» bosilganicha qoldirilgan. Adabiyotlar ro‘yxati <a data-lesson="7.83" data-case="prep"></a> tahlil qilingan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">O‘zaro ikkilanma kanonik masalalarni qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: keyin 2-§ dagi K va K* masalalar yozilgan, lekin matritsa shaklida emas, balki yoyilgan koordinata yozuvida — ularni jadvalga shunday ko‘chirish qulayroq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">K. $$(\mathrm{I})\quad\begin{array}{l}\alpha_{11}y_1 + \ldots + \alpha_{1n}y_n + \beta_1 = 0,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{m1}y_1 + \ldots + \alpha_{mn}y_n + \beta_m = 0,\end{array}\ \ y_1 \geqslant 0,\ \ldots,\ y_n \geqslant 0,$$ <em>sistemaning quyidagi</em> $v$ <em>chiziqli formani minimallashtiradigan yechimi topilsin</em>: $$\gamma_1y_1 + \ldots + \gamma_ny_n = v.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«K.» — masalaning nomi (kanonik); ifodasi 2-§ dagi K masala bilan bir xil: $A\boldsymbol{y} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{y} \geqslant \mathbf{0}$, ${}^t\boldsymbol{c}\boldsymbol{y}$ ning minimumi, bu yerda $A = [\alpha_{ij}]$ — $m \times n$ matritsa, $\boldsymbol{b} = (\beta_1, \ldots, \beta_m)$, $\boldsymbol{c} = (\gamma_1, \ldots, \gamma_n)$;</li>
+          <li>(I) — $n$ noma’lumli $m$ ta tenglama; ozod hadlar $\beta_i$ <em>chapda</em>, o‘ngda esa nollar turibdi (hozir ko‘p yoziladigan «$= b_i$» emas: $\sum_j \alpha_{ij}y_j = -\beta_i$);</li>
+          <li>«$y_1 \geqslant 0, \ldots, y_n \geqslant 0$» — barcha noma’lumlar nomanfiy;</li>
+          <li>«sistemaning $v$ formani minimallashtiradigan yechimi» — joiz vektorlar ((I) ning $y_j \geqslant 0$ bo‘lgan yechimlari) orasidan $v$ eng kichik bo‘ladigani izlanadi; bunday vektor — <em>optimal</em>, undagi $v$ — <em>masalaning qiymati</em>.</li>
+        </ul>
+        <div class="env example" data-name="K masala">
+          <p><b>(a) Sonlarda.</b> $m = 1$, $n = 2$: $y_1 + y_2 - 1 = 0$, $y_1, y_2 \geqslant 0$, $v = 2y_1 + 3y_2$ ni minimallashtirish. Joiz vektorlar — $(1, 0)$ dan $(0, 1)$ gacha kesma; unda $v$ ning qiymati $2$ dan $3$ gacha; optimal vektor $(1, 0)$, $v_{\min} = 2$.</p>
+          <p><b>(b) Hayotdan.</b> Aralashma haqidagi masala: $y_j$ — $j$-mahsulot miqdori, tengliklar — ratsiondagi ozuqa moddalarining aniq miqdori, $\gamma_j$ — bir birlik narxi; eng arzon ratsion izlanadi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>linprog(c, A_eq=A, b_eq=-b, bounds=(0, None))</code> — aynan K masala ($\boldsymbol{b}$ oldidagi ishora $\beta_i$ lar Kulikovda chapda turgani uchun).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">K*. $$(\mathrm{II})\quad\begin{array}{l}\alpha_{11}z_1 + \ldots + \alpha_{m1}z_m + \gamma_1 \geqslant 0,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{1n}z_1 + \ldots + \alpha_{mn}z_m + \gamma_n \geqslant 0,\end{array}$$ <em>sistemaning quyidagi</em> $u$ <em>chiziqli formani maksimallashtiradigan yechimi topilsin</em>: $$\beta_1z_1 + \ldots + \beta_mz_m = u.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ikkilanma masala: $m$ ta noma’lum $z_1, \ldots, z_m$ — K masalaning har bir tenglamasiga bittadan va ularning ishorasi <em>cheklanmagan</em> (tenglamaga erkin o‘zgaruvchi mos keladi). Tengsizliklar $n$ ta — har bir $y_k$ noma’lumga bittadan; $k$-tengsizlikda $A$ matritsa $k$-<em>ustunining</em> koeffitsiyentlari (shuning uchun indekslar $\alpha_{1k}, \ldots, \alpha_{mk}$ — transponirlash) va $\gamma_k$ ozod had — $v$ formadagi $y_k$ ning koeffitsiyenti turadi. Maksimallashtirilayotgan $u$ formaning koeffitsiyentlari — K masalaning $\beta_i$ ozod hadlari. Matritsa yozuvida: ${}^tA\boldsymbol{z} + \boldsymbol{c} \geqslant \mathbf{0}$, ${}^t\boldsymbol{b}\boldsymbol{z}$ ning maksimumi — 2-§ dagi K* masala.</p>
+        <div class="env example" data-name="ikkilanma masala">
+          <p><b>(a) Sonlarda.</b> Yuqoridagi (a) misol masalasi uchun ($\alpha_{11} = \alpha_{12} = 1$, $\beta_1 = -1$, $\gamma = (2, 3)$): $z_1 + 2 \geqslant 0$, $z_1 + 3 \geqslant 0$, $u = -z_1$ ni maksimallashtirish. $u$ eng kichik $z_1 = -2$ da eng katta: $u_{\max} = 2 = v_{\min}$ — 2.8-teorema va’da qilganidek.</p>
+          <p><b>(b) Hayotdan.</b> Agar K — «ratsionni arzonroq sotib olish» bo‘lsa, K* — birorta mahsulot o‘z moddalaridan arzon chiqmaydigan ($x_k \geqslant 0$) qilib «ozuqa moddalariga narx belgilash» va ratsion uchun iloji boricha ko‘p pul olish. Bular — «soya narxlari».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Tayanch vektorlar usulining ikkilanma masalasi: tengsizlik cheklovlaridagi $\lambda_i$ vaznlar; ular faqat tayanch obyektlarda noldan farqli — $x_ky_k = 0$ muvozanat shartlarining namoyon bo‘lishi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="335">Simpleks usul — o‘zaro ikkilanma K va K* kanonik masalalarning ikkalasini bir vaqtda yechish usulidir.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh g‘oyasi. Odatda simpleks usul bitta masalani yechish usuli deb tasvirlanadi; Kulikovda (Xoll izidan) u birdaniga ikkala optimal vektorni — K uchun $\boldsymbol{y}$ ni va K* uchun $\boldsymbol{z}$ ni beradi, $u = v$ tenglik esa javobni tekshiradi (2.8-teorema, <a data-lesson="7.47"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Ushbu $$A = \begin{bmatrix}\alpha_{11}\ \ldots\ \alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{m1}\ \ldots\ \alpha_{mn}\end{bmatrix}$$ — (I) tenglamalar sistemasining matritsasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilash: $A$ — (I) sistema noma’lumlari koeffitsiyentlarining matritsasi, o‘lchami $m \times n$; ozod hadlar ustuni $(\beta_1, \ldots, \beta_m)$ unga kirmaydi (<a data-lesson="7.27"></a>). $A$ ning satrlari — K masalaning tenglamalari, $A$ ning ustunlari — K* masalaning tengsizliklari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Quyida biz $A$ matritsaning rangi $m$ ga teng deb faraz qilamiz; bu faraz simpleks usulni bayon qilish sxemasini biroz soddalashtiradi.</summary>
+      <div class="sent-body">
+        <p>Rang $m$ (<a data-lesson="7.27"></a>) — $A$ ning satrlari chiziqli erkli, ya’ni (I) tenglamalar orasida ortiqchasi yo‘q. U holda (bu birinchi bosqichda kerak bo‘ladi) barcha $m$ ta $z_1, \ldots, z_m$ noma’lumni «jadvaldan chiqarish» mumkin bo‘ladi: o‘ngida nol turgan har bir satrda yuqorisida $y$ turgan ustundagi nolmas element topiladi. Shu bilan birga $m \leqslant n$.</p>
+        <p>Misol: $A = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ ning rangi $1 &lt; m = 2$ — ikkinchi tenglama birinchisiga karrali (yoki ozod hadlar proporsional bo‘lmasa, unga zid).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Umumiy holni osonlik bilan shu holga keltirish mumkin.</summary>
+      <div class="sent-body">
+        <p>Nega. Agar $A$ ning rangi $r &lt; m$ ga teng bo‘lsa, yo (I) sistema birgalikda emas — va K masala joiz emas (bu Gauss usulida ko‘rinadi, <a data-lesson="7.28"></a>), yo $m - r$ ta tenglama qolganlarining chiziqli kombinatsiyalari bo‘ladi va ularni tashlab yuborish mumkin: yechimlar to‘plami o‘zgarmaydi. Tashlangandan keyin rang tenglamalar soniga teng. Ikkilanma masalada tashlangan tenglamalarga $z_i$ o‘zgaruvchilar mos keladi, ularni nolga teng deb olish mumkin. Simpleks usulning o‘zida bu shunday namoyon bo‘ladi: $z$ ni yo‘qotishda o‘ngida nol turgan, $y$ li ustunlardagi barcha elementlari nolga teng satr uchraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Quyidagi jadvalni qaraymiz: $$\begin{array}{rcl} &amp; \begin{array}{ccccc}\hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\eta}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\eta^*}\hspace{0.6em} &amp; \hspace{1.4em}\end{array} &amp; \\ \begin{array}{r}\vphantom{\vdots}\\ x^*\\ \vphantom{\vdots}\\ x\\ \vphantom{\vdots}\end{array}\hspace{-0.45em} &amp; \begin{array}{|ccccc|}\hline \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em}\\ \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.6em}\mathclap{\alpha}\hspace{0.6em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.6em}\mathclap{\beta}\hspace{0.6em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em}\\ \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em}\\ \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.6em}\mathclap{\gamma}\hspace{0.6em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.6em}\mathclap{\delta}\hspace{0.6em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em}\\ \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em} &amp; \hspace{1.4em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}\vphantom{\vdots}\\ =-y^*\\ \vphantom{\vdots}\\ =-y\\ \vphantom{\vdots}\end{array}\\  &amp; \begin{array}{ccccc}\hspace{1.4em} &amp; \hspace{0.6em}\mathclap{=z^*}\hspace{0.6em} &amp; \hspace{1.4em} &amp; \hspace{0.6em}\mathclap{=z}\hspace{0.6em} &amp; \hspace{1.4em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Jadvalni qanday o‘qish kerak.</strong> Bu katta jadvalning bir qismi: ikki satr va ikki ustun ko‘rsatilgan. Yozuvlar to‘rt tomonda turadi: <em>yuqorida</em> — satr-tenglamalarning o‘zgaruvchilari ($\eta^*$, $\eta$), <em>o‘ngda</em> — satr nimaga tengligi ($-y^*$, $-y$), <em>chapda</em> — ustun-tenglamalarning o‘zgaruvchilari ($x^*$, $x$), <em>pastda</em> — ustun nimaga tengligi ($z^*$, $z$). Ko‘p nuqtalar — qolgan satrlar va ustunlar.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ustunlar ustida «$\eta$ … $\eta^*$» deb bosilgan, keyingi jumla ((1) sistema) esa $x^*$ satrni $\alpha\eta^* + \beta\eta = -y^*$ deb o‘qiydi: demak, $\alpha$ ustuni ustida $\eta^*$, $\beta$ ustuni ustida esa $\eta$ turishi kerak. O‘q almashtirishdan keyingi jadval ham (337-bet) buni tasdiqlaydi: u yerda sobiq $\alpha$ ustuni ustida $y^*$ — $\eta^*$ ning o‘rniga kelgan yozuv turibdi. To‘g‘risi: $\alpha$ ustuni ustida — $\eta^*$, $\beta$ ustuni ustida — $\eta$. Iqtibosda yozuvlar bosilganicha qoldirilgan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda ramka faqat jadval kataklarini o‘rab turadi, yozuvlar esa tashqarida; darsning barcha jadvallari ham shunday terilgan. Uch nuqtadan iborat vertikal ustunlar va «…» ko‘p nuqtalar — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">Bu jadval ikkita chiziqli tenglamalar sistemasini bir vaqtda ifodalash uchun qulay.</summary>
+      <div class="sent-body">
+        <p>Takker g‘oyasi: koeffitsiyentlarning bitta $[\alpha_{ij}]$ matritsasi ikki sistemani — satrlari bilan va ustunlari bilan beradi. Ikkinchi sistemani eslab qolish shart emas: u o‘sha jadvalda «yozilgan», faqat vertikal o‘qiladi. Shunday qilib, K masala va ikkilanma K* birga saqlanadi va jadvalning istalgan almashtirilishi avtomatik ravishda ikkalasiga ham ta’sir qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">U satrlar bo‘yicha quyidagi chiziqli sistemani ifodalaydi: $$(1)\quad\begin{array}{l}\hphantom{\ldots+{}}\vdots\\ \ldots+\alpha\eta^*+\ldots+\beta\eta+\ldots=-y^*,\\ \hphantom{\ldots+{}}\vdots\\ \ldots+\gamma\eta^*+\ldots+\delta\eta+\ldots=-y\\ \hphantom{\ldots+{}}\vdots\end{array}$$ va ustunlar bo‘yicha: $$(2)\quad\begin{array}{l}\hphantom{\ldots+{}}\vdots\\ \ldots+\alpha x^*+\ldots+\gamma x+\ldots=z^*,\\ \hphantom{\ldots+{}}\vdots\\ \ldots+\beta x^*+\ldots+\delta x+\ldots=z.\\ \hphantom{\ldots+{}}\vdots\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>O‘qish qoidasi.</strong> <em>Satr bo‘yicha</em>: har bir elementni ustuni <em>ustidagi</em> yozuvga ko‘paytirib, qo‘shib, <em>o‘ngdagi</em> yozuvga tenglashtirish kerak. <em>Ustun bo‘yicha</em>: har bir elementni satrining <em>chapidagi</em> yozuvga ko‘paytirib, qo‘shib, <em>pastdagi</em> yozuvga tenglashtirish kerak.</p>
+        <p>$x^*$ satri $\ldots + \alpha\eta^* + \ldots + \beta\eta + \ldots = -y^*$ ni beradi; $\alpha$ ustuni — $\ldots + \alpha x^* + \ldots + \gamma x + \ldots = z^*$ ni. $\alpha$ soni ikkala sistemada ham qatnashadi: (1) da $\eta^*$ ning koeffitsiyenti, (2) da $x^*$ ning koeffitsiyenti bo‘lib.</p>
+        <div class="env example" data-name="jadvalni o‘qish">
+          <p>Yozuvlari yuqorida $p, q$, o‘ngda $=-a, =-b$, chapda $s, t$, pastda $=c, =d$ va kataklari $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$ bo‘lgan $2 \times 2$ jadval satrlar bo‘yicha $p + 2q = -a$, $3p + 4q = -b$ ni, ustunlar bo‘yicha esa $s + 3t = c$, $2s + 4t = d$ ni beradi. Birinchi sistemaning matritsasi $M$, ikkinchisiniki — ${}^tM$.</p>
+        </div>
+        <p>Nega o‘ngda «$y$» emas, «$-y$» turibdi: shunda ikkala sistema «muvofiq» bo‘ladi — o‘q almashtirishda satrlar va ustunlar uchun formulalar bir xil chiqadi (keyingi jumlalar). Bu Takkerning shartli kelishuvi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336" data-role="Ta’rif (jadvalning o‘q almashtirishi, yetakchi element)"><em>Jadvalning $\alpha$ yetakchi elementli o‘q almashtirishi</em> ($\alpha \ne 0$) — bu dastlabki jadvalni (1) sistemaning $-\eta^*$ ga nisbatan yechimiga va (2) sistemaning $x^*$ ga nisbatan yechimiga mos keladigan jadval bilan almashtiradigan almashtirishdir.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$\alpha$ yetakchi element» (pivot) — jadvalning tanlangan katagi; uning satri va ustuni ham yetakchi;</li>
+          <li>«$\alpha \ne 0$» — aks holda $\alpha$ ga bo‘lib bo‘lmaydi va satr tenglamasidan $\eta^*$ ni ifodalashning iloji bo‘lmaydi;</li>
+          <li>«(1) sistemaning $-\eta^*$ ga nisbatan yechimi» — yetakchi satr tenglamasidan $-\eta^*$ ni qolgan o‘zgaruvchilar ($y^*$ va boshqa $\eta$ lar) orqali ifodalab, qolgan tenglamalarga qo‘yamiz; $\eta^*$ va $y^*$ o‘zgaruvchilar rol almashadi: $y^*$ yuqoriga, $\eta^*$ — o‘ngga ketadi;</li>
+          <li>«(2) sistemaning $x^*$ ga nisbatan yechimi» — ustunlar uchun xuddi shunday: $x^*$ va $z^*$ (chapda va pastda) o‘rin almashadi.</li>
+        </ul>
+        <p>Bu Gauss — Jordan usulining bitta qadami (<a data-lesson="7.28"></a>): bir noma’lum o‘ng qismdan chap qismga «o‘tadi», boshqasi — aksincha.</p>
+        <div class="env example" data-name="o‘q almashtirish">
+          <p><b>(a) Sonlarda.</b> Satrlar $2\eta^* + \eta = -y^*$, $\eta^* + 3\eta = -y$, yetakchi element $2$. Birinchisidan: $-\eta^* = \frac12y^* + \frac12\eta$; ikkinchisiga qo‘yish: $-\frac12y^* + \frac52\eta = -y$. Yangi jadval: $\begin{bmatrix}1/2 &amp; 1/2\\ -1/2 &amp; 5/2\end{bmatrix}$ — $\alpha^{-1}$, $\alpha^{-1}\beta$, $-\alpha^{-1}\gamma$, $\delta - \alpha^{-1}\beta\gamma = 3 - \frac12$ formulalari bo‘yicha.</p>
+          <p><b>(b) Hayotdan.</b> Valyuta kursi: «1 yevro = 1,1 dollar»ni «1 dollar = $1/1{,}1$ yevro» deb qayta yozish mumkin — «yetakchi» kattalik va bazaviy kattalik o‘rin almashadi, qolgan barcha kurslar esa yangi baza orqali qayta hisoblanadi.</p>
+          <p><b>(c) Dasturlashda.</b> NumPy da qadam shunday ko‘rinadi: <code>T[r] /= p</code>, keyin barcha $i \ne r$ satrlar uchun <code>T[i] -= T[i, s] * T[r]</code> — yetakchi ustundagi ishoralarga Takker tuzatishi bilan (quyida).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\alpha = 0$ bo‘lgan katak yetakchi bo‘la olmaydi: $0 \cdot \eta^* + \beta\eta + \ldots = -y^*$ dan $\eta^*$ ni ifodalab bo‘lmaydi. Satrlarning o‘rnini almashtirish yoki satrlarni qo‘shish ham o‘q almashtirish emas: ular o‘zgaruvchilar juftining o‘rnini almashtirmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="336">(1) sistemaning $\alpha$ yetakchi elementi bor tenglamasini $-\eta^*$ ga nisbatan yechib, quyidagiga ega bo‘lamiz: $$\ldots+\alpha^{-1}y^*+\ldots+\alpha^{-1}\beta\eta+\ldots=-\eta^*.$$</summary>
+      <div class="sent-body">
+        <p><strong>Qadamni tekshirish.</strong> Yetakchi tenglama: $\alpha\eta^* + \beta\eta + R = -y^*$, bu yerda $R$ — qolgan qo‘shiluvchilar. Hadlarni o‘tkazamiz: $\alpha\eta^* = -y^* - \beta\eta - R$; $\alpha \ne 0$ ga bo‘lamiz va ishorani o‘zgartiramiz: $-\eta^* = \alpha^{-1}y^* + \alpha^{-1}\beta\eta + \alpha^{-1}R$. Demak, yangi yetakchi satrda: $\alpha$ ning o‘rnida $\alpha^{-1}$ ($y^*$ ning koeffitsiyenti) turadi, satrning boshqa har bir $\beta$ elementi $\alpha^{-1}\beta$ ga almashadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">$-\eta^*$ uchun topilgan bu ifodani (1) sistemaning boshqa tenglamalariga qo‘yib, quyidagini hosil qilamiz: $$(1)\quad\begin{array}{l}\ldots+\alpha^{-1}y^*+\ldots+\alpha^{-1}\beta\eta+\ldots=-\eta^*,\\ \ldots-\alpha^{-1}\gamma y^*+\ldots+(\delta-\alpha^{-1}\beta\gamma)\,\eta+\ldots=-y.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Qadamni tekshirish.</strong> Boshqa tenglama: $\gamma\eta^* + \delta\eta + S = -y$. $\eta^* = -(\alpha^{-1}y^* + \alpha^{-1}\beta\eta + \alpha^{-1}R)$ ni qo‘yamiz: $\gamma\eta^* = -\alpha^{-1}\gamma y^* - \alpha^{-1}\beta\gamma\,\eta - \alpha^{-1}\gamma R$, bundan $-\alpha^{-1}\gamma y^* + (\delta - \alpha^{-1}\beta\gamma)\eta + \ldots = -y$. Yetakchi element bo‘lmagan satr uchun yakun: yetakchi ustunda $\gamma \mapsto -\alpha^{-1}\gamma$, qolgan ustunlarda $\delta \mapsto \delta - \alpha^{-1}\beta\gamma$ («to‘g‘ri to‘rtburchak qoidasi»: elementdan u bilan va yetakchi element bilan bitta to‘g‘ri to‘rtburchakda turgan ikki elementning ko‘paytmasi yetakchi elementga bo‘linib ayiriladi).</p>
+        <p>$\alpha^{-1}\beta\gamma$ soni — bu $\beta\gamma/\alpha$; $\beta$ yetakchi element satrida, $\gamma$ — yetakchi element ustunida, $\delta$ — to‘g‘ri to‘rtburchakning qarama-qarshi burchagida turadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Shunga o‘xshash, (2) sistemani $x^*$ ga nisbatan yechib, quyidagini hosil qilamiz: $$(2)\quad\begin{array}{l}\hphantom{\ldots}\vdots\hphantom{{}+\alpha^{-1}z^*+\ldots+(-}\vdots\\ \ldots+\alpha^{-1}z^*+\ldots+(-\alpha^{-1}\gamma)x+\ldots=x^*,\\ \hphantom{\ldots}\vdots\hphantom{{}+\alpha^{-1}z^*+\ldots+(-}\vdots\\ \ldots+\alpha^{-1}\beta z^*+\ldots+(\delta-\alpha^{-1}\beta\gamma)\,x+\ldots=z.\\ \hphantom{\ldots}\vdots\hphantom{{}+\alpha^{-1}z^*+\ldots+(-}\vdots\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Qadamni tekshirish.</strong> Yetakchi ustun: $\alpha x^* + \gamma x + C = z^*$, bundan $x^* = \alpha^{-1}z^* - \alpha^{-1}\gamma x - \alpha^{-1}C$ — koeffitsiyentlar $\alpha^{-1}$ va $-\alpha^{-1}\gamma$. Boshqa ustun: $\beta x^* + \delta x + D = z$; $x^*$ ni qo‘yamiz: $\alpha^{-1}\beta z^* + (\delta - \alpha^{-1}\beta\gamma)x + \ldots = z$.</p>
+        <p><strong>Asosiy kuzatish.</strong> Ustunlar bo‘yicha yangi koeffitsiyentlar — satrlar bo‘yicha chiqqan <em>sonlarning aynan o‘zi</em>: $\alpha^{-1}$, $\alpha^{-1}\beta$, $-\alpha^{-1}\gamma$, $\delta - \alpha^{-1}\beta\gamma$. Ular o‘sha joylarda turadi: yetakchi element $\to \alpha^{-1}$, yetakchi satrning qolgan elementlari $\to \alpha^{-1}\beta$, yetakchi ustunniki $\to -\alpha^{-1}\gamma$, boshqalari $\to \delta - \alpha^{-1}\beta\gamma$. Satrlar bo‘yicha yechish va ustunlar bo‘yicha yechish aynan bitta yangi jadvalni beradi. O‘ngda «$-y$» yozilgani ham shu moslik uchun: jadvalning bitta almashtirilishi birdaniga ikkala sistemani yechadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Shunday qilib, jadvalning $\alpha$ yetakchi elementli o‘q almashtirishi dastlabki jadvalni quyidagi jadval bilan almashtiradi: $$\begin{array}{rcl}\vdots\hspace{-0.45em} &amp; \begin{array}{ccccc}\hspace{1.6em} &amp; \hspace{1.1em}\mathclap{y^*}\hspace{1.1em} &amp; \hspace{1em} &amp; \hspace{1.8em}\mathclap{\eta}\hspace{1.8em} &amp; \hspace{1em}\end{array} &amp; \\ \begin{array}{r}z^*\\ \vdots\\ x\\ \vdots\end{array}\hspace{-0.45em} &amp; \begin{array}{|ccccc|}\hline \hspace{1.6em}\mathllap{\ldots} &amp; \hspace{1.1em}\mathclap{\overset{\cdot}{\alpha}{}^{-1}}\hspace{1.1em} &amp; \hspace{0.5em}\mathclap{\ldots}\hspace{0.5em} &amp; \hspace{1.8em}\mathclap{\alpha^{-1}\beta}\hspace{1.8em} &amp; \mathrlap{\ldots}\hspace{1em}\\ \hspace{1.6em} &amp; \hspace{1.1em}\mathclap{\vdots}\hspace{1.1em} &amp; \hspace{1em} &amp; \hspace{3.6em} &amp; \hspace{1em}\\ \hspace{1.6em}\mathllap{\ldots-} &amp; \hspace{1.1em}\mathclap{\underset{\cdot}{\alpha}{}^{-1}\gamma}\hspace{1.1em} &amp; \hspace{0.5em}\mathclap{\ldots}\hspace{0.5em} &amp; \hspace{1.8em}\mathclap{\delta-\alpha^{-1}\beta\gamma}\hspace{1.8em} &amp; \mathrlap{\ldots}\hspace{1em}\\ \mathrlap{\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot}\hspace{1.6em} &amp; \hspace{2.2em} &amp; \hspace{1em} &amp; \hspace{3.6em} &amp; \hspace{1em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-\eta^*\\ \vphantom{\vdots}\\ =-y\\ \,\end{array}\\  &amp; \begin{array}{ccccc}\hspace{0.8em}\mathclap{\ldots=}\hspace{0.8em} &amp; \hspace{1.1em}\mathclap{\overset{:}{x}{}^*}\hspace{1.1em} &amp; \hspace{0.5em}\mathclap{\ldots}\hspace{0.5em} &amp; \hspace{1.8em}\mathclap{=z}\hspace{1.8em} &amp; \hspace{1em}\end{array} &amp; \end{array}$$ bu jadval (1) sistemaning satrlar bo‘yicha $-\eta^*$ ga nisbatan va (2) sistemaning ustunlar bo‘yicha $x^*$ ga nisbatan yechimiga mos keladi.</summary>
+      <div class="sent-body">
+        <p><strong>O‘q almashtirishning yakuniy qoidalari</strong> (amalda shular qo‘llanadi):</p>
+        <ol>
+          <li>$\alpha$ yetakchi element $\alpha^{-1}$ ga almashadi;</li>
+          <li>yetakchi satrning qolgan elementlari $\alpha$ ga bo‘linadi: $\beta \mapsto \alpha^{-1}\beta$;</li>
+          <li>yetakchi ustunning qolgan elementlari $\alpha$ ga bo‘linadi va ishorasini o‘zgartiradi: $\gamma \mapsto -\alpha^{-1}\gamma$;</li>
+          <li>boshqa barcha elementlar: $\delta \mapsto \delta - \alpha^{-1}\beta\gamma$;</li>
+          <li>yozuvlar: yetakchi ustun ustida $\eta^*$ o‘rniga $y^*$ yoziladi (satrning o‘ngida — $-\eta^*$); yetakchi satrning chapida $x^*$ o‘rniga $z^*$ yoziladi (ustun ostida — $x^*$).</li>
+        </ol>
+        <p>Iqtibosdagi yozuvlar qoidalarga mos: yuqorida $y^*$ va $\eta$, o‘ngda $-\eta^*$ va $-y$, chapda $z^*$ va $x$, pastda $x^*$ va $z$. Chapdagi nuqtalar, $\alpha^{-1}$ ustidagi va ostidagi nuqtalar hamda ramka ichidagi nuqtalar qatori dastlabki jadvaldagi kabi qolgan satrlar va ustunlarni bildiradi.</p>
+        <div class="env example" data-name="2 × 2 jadval">
+          <p>$\begin{bmatrix}2 &amp; 1\\ 1 &amp; 3\end{bmatrix}$ jadval $2$ yetakchi element (chap yuqoridagi) bilan almashtirilganda $\begin{bmatrix}1/2 &amp; 1/2\\ -1/2 &amp; 5/2\end{bmatrix}$ ga o‘tadi: $2 \mapsto \frac12$; $1 \mapsto \frac12$ (satr); $1 \mapsto -\frac12$ (ustun); $3 \mapsto 3 - \frac{1 \cdot 1}{2} = \frac52$. $\frac12$ yetakchi elementli takroriy almashtirish dastlabki jadvalni qaytaradi: o‘q almashtirish teskarilanuvchi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\alpha^{-1}$ ustida va $\alpha^{-1}\gamma$ dagi $\alpha$ ostida kitob ustunning bittadan nuqtasini, ramka ostida $x^*$ ustida — ikki nuqta qo‘yadi ($\overset{:}{x}$ deb terilgan); ramkadagi 13 ta nuqta qatori va chapdagi yozuvlar ustida, orasida va ostidagi uchtadan nuqta — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">O‘zaro ikkilanma K va K* kanonik masalalarning ikkalasini quyidagi jadval ifodalaydi: $$\mathrm{T}_1\qquad\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.8em}\mathclap{y_1}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{y_n}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{1}\hspace{0.6em}\end{array} &amp; \\ \begin{array}{r}z_1\\ \cdot\ \cdot\\ z_m\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{0.8em}\mathclap{\alpha_{11}}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{\alpha_{1n}}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{\beta_1}\hspace{0.6em}\\ \mathrlap{\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot\;\,\cdot}\hspace{1.6em} &amp; \hspace{1.4em} &amp; \hspace{1.6em} &amp; \hspace{1.2em}\\ \hspace{0.8em}\mathclap{\alpha_{m1}}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{\alpha_{mn}}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{\beta_m}\hspace{0.6em}\\ \hspace{0.8em}\mathclap{\gamma_1}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{\gamma_m}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{0}\hspace{0.6em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ \cdot\ \cdot\\ =0\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.8em}\mathclap{=x_1}\hspace{0.8em} &amp; \hspace{0.7em}\mathclap{\ldots}\hspace{0.7em} &amp; \hspace{0.8em}\mathclap{=x_n}\hspace{0.8em} &amp; \hspace{0.6em}\mathclap{=u}\hspace{0.6em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>O‘qishni tekshirish.</strong> $z_i$ satri bo‘yicha: $\alpha_{i1}y_1 + \ldots + \alpha_{in}y_n + \beta_i \cdot 1 = 0$ — bu (I) ning $i$-tenglamasi (oxirgi ustun ustida «$1$» turibdi, shuning uchun $\beta_i$ — ozod had). $1$ satri bo‘yicha: $\gamma_1y_1 + \ldots + \gamma_ny_n + 0 = v$ — K masalaning formasi. $k$-ustun bo‘yicha: $\alpha_{1k}z_1 + \ldots + \alpha_{mk}z_m + \gamma_k \cdot 1 = x_k$ — (II) ning $k$-tengsizligi chap qismi; $x_k \geqslant 0$ talab qilinadi. Oxirgi ustun bo‘yicha: $\beta_1z_1 + \ldots + \beta_mz_m + 0 = u$ — K* masalaning formasi.</p>
+        <p>Demak, $z_i$ satrlarining o‘ngida («$= -y_i$» emas) «$=0$» turibdi: bu satrlar — tenglamalar; chapdagi $z_i$ o‘zgaruvchilar hech narsa bilan cheklanmagan. $\mathrm{T}_1$ da hali «tayyor bazis» yo‘q; uni usulning birinchi bosqichi hosil qiladi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Oxirgi satrda «$\gamma_1\ \ldots\ \gamma_m$» deb bosilgan; $y$ li ustunlar jami $n$ ta, shuning uchun $\gamma_1\ \ldots\ \gamma_n$ bo‘lishi kerak ($v = \gamma_1y_1 + \ldots + \gamma_ny_n$ formadagi kabi). Iqtibosda bosilganicha qoldirilgan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ramkadagi 10 ta nuqta qatori va chapda hamda o‘ngda ikkitadan nuqta — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Ikkala masalaning yechimini bir vaqtda izlaymiz.</summary>
+      <div class="sent-body">
+        <p>Reja: avval (birinchi bosqich) jadvaldan cheklanmagan $z_i$ o‘zgaruvchilarni chiqarish, keyin (ikkinchi bosqich) joizlik va optimallikka erishish. Har bir qadam — birdaniga ikkala masalaga ta’sir qiladigan o‘q almashtirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Avval cheklovlar qo‘yilmagan $z_1, \ldots, z_m$ o‘zgaruvchilarni yo‘qotamiz.</summary>
+      <div class="sent-body">
+        <p>Nega aynan $z$: $y_j$ va $x_k$ da $\geqslant 0$ cheklovlari bor va ikkinchi bosqichning barcha mulohazalari ishoralarni kuzatadi; $z_i$ ning ishorasi istalgancha, shuning uchun ularni «pastga», ustunlarning yozuvlariga olib tashlash, keyin esa (III) formulalar bilan $x$ orqali ifodalash qulay.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">Bu yechishning birinchi bosqichidir.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. Zamonaviy atamalarda birinchi bosqich — <em>bazisga</em> o‘tish: $m$ ta $y$ o‘zgaruvchi «bazis» o‘zgaruvchiga aylanadi (qolganlari orqali ifodalanadi), tenglamalar esa ular uchun formulalarga aylanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337">U $\mathrm{T}_1$ jadvaldan boshlab, o‘q almashtirishlar zanjiri yordamida amalga oshiriladi.</summary>
+      <div class="sent-body">
+        <p>Yetakchi elementi $z_i$ satrida bo‘lgan har bir o‘q almashtirish chapdagi $z_i$ yozuvini pastdagi $x_k$ yozuviga, o‘ngdagi «$=0$» yozuvini esa «$=-y_k$» ga almashtiradi; ustun ustida $y_k$ o‘rniga $0$ paydo bo‘ladi. Bunday $m$ ta qadamdan keyin chapda birorta ham $z$ qolmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="337–338">Jadvalda yuqorisida $y$, satrining o‘ngida esa nol turgan nolmas elementni topish mumkin bo‘lib turar ekan, bu jarayon davom ettiriladi.</summary>
+      <div class="sent-body">
+        <p><strong>Birinchi bosqichda yetakchi elementni tanlash sharti:</strong> satr — o‘ngida «$=0$» turgan (hali yo‘qotilmagan $z_i$ satri), ustun — yuqorisida $y_j$ turgan (allaqachon yo‘qotilgan $z$ ning «$0$» ustuni ham, «$1$» ustuni ham emas), elementning o‘zi $\ne 0$. Bu yerda ishoralar muhim emas.</p>
+        <p>Jarayon nega oxirigacha boradi: joriy jadvaldagi $z$ satrlari — dastlabki tenglamalarning chiziqli kombinatsiyalari va agar biror $z$ satrida $y$ lar ostidagi barcha elementlar nol bo‘lganida, bu satr qolganlarining chiziqli kombinatsiyasi bo‘lar edi — rang $m$ ga tengligiga zid (ozod had $\ne 0$ bo‘lganida esa (I) sistema birgalikda bo‘lmas edi).</p>
+        <p>Kitob misoli (342–343-betlar): yetakchi elementlar $\mathbf{1}$ ($z_2$ satri, $y_5$ ustuni), keyin $4$ ($z_1$ satri, $y_1$ ustuni).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Natijada quyidagi ko‘rinishdagi jadvalga kelamiz: $$\begin{array}{r}\mathrm{T}'_1\quad\begin{array}{rcl} &amp; \begin{array}{ccccccc}\hspace{1em}\mathclap{y'_{m+1}}\hspace{1em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.8em}\mathclap{y'_n}\hspace{0.8em} &amp; \hspace{0.5em}\mathclap{0}\hspace{0.5em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.5em}\mathclap{0}\hspace{0.5em} &amp; \hspace{0.5em}\mathclap{1}\hspace{0.5em}\end{array} &amp; \\ \begin{array}{r}x'_1\\ \vdots\\ x'_m\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|c|}\hline \hspace{2em} &amp; \hspace{1.2em} &amp; \hspace{1.6em} &amp; \hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{1em} &amp; \hspace{1em}\\ \hspace{2em} &amp; \hspace{1.2em} &amp; \hspace{1.6em} &amp; \hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{1em} &amp; \hspace{1em}\\ \hspace{2em} &amp; \hspace{1.2em} &amp; \hspace{1.6em} &amp; \hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{1em} &amp; \hspace{1em}\\ \hline \hspace{1em}\mathclap{\gamma'_{m+1}}\hspace{1em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.8em}\mathclap{\gamma'_n}\hspace{0.8em} &amp; \hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{1em} &amp; \hspace{1em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y'_1\\ \vdots\\ =-y'_m\\ =v\end{array}\\  &amp; \begin{array}{ccccccc}\hspace{1em}\mathclap{=x'_{m+1}}\hspace{1em} &amp; \hspace{1.2em} &amp; \hspace{0.8em}\mathclap{=x'_n}\hspace{0.8em} &amp; \hspace{0.5em}\mathclap{=z'_1}\hspace{0.5em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.5em}\mathclap{=z'_m}\hspace{0.5em} &amp; \hspace{0.5em}\mathclap{=u}\hspace{0.5em}\end{array} &amp; \end{array}\\ (x'_i \geqslant 0,\ \ y'_j \geqslant 0)\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>$\mathrm{T}'_1$ ning tuzilishi.</strong> Ustunlar va satrlarning o‘rni shunday almashtirilgan: yuqorida avval qolgan $y'_{m+1}, \ldots, y'_n$, keyin yuqorisida nol turgan $m$ ta ustun (sobiq yetakchi ustunlar, ularning pastida $z'_1, \ldots, z'_m$), keyin «$1$» ustuni; chapda — $x'_1, \ldots, x'_m$ ($z$ larning o‘rniga kelgan o‘zgaruvchilar), o‘ngda — $-y'_1, \ldots, -y'_m$. Pastda $v$ forma satri: $y'$ lar ostida $\gamma'_{m+1}, \ldots, \gamma'_n$ turibdi. Vertikal chiziq ozod hadlar ustunini, gorizontal chiziq esa forma satrini ajratadi.</p>
+        <p>Shtrixlar — bular o‘sha o‘zgaruvchilar, faqat (o‘rin almashtirishdan keyin) yangi raqamli ekanining belgisi. $x'_i \geqslant 0$, $y'_j \geqslant 0$ cheklovlar (jadval ostidagi yozuv) kuchda qoladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Yozuvlarning pastki satrida kitob $=x'_{m+1}$ va $=x'_n$ orasiga ko‘p nuqta qo‘ymagan (ularning yuqorisida u bor); iqtibosda — kitobdagidek. Ramkaning bo‘sh kataklari ham — kitobdagidek: jadval faqat joylashuvni ko‘rsatadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Bu jadvalda shtrixli o‘zgaruvchilar — $\mathrm{T}_1$ dastlabki jadvalga kiruvchi, boshqacha joylashtirilgan o‘zgaruvchilar, satrlar va ustunlarning o‘rni esa nollarning joylashuviga muvofiq almashtirilgan.</summary>
+      <div class="sent-body">
+        <p>Satrlar va ustunlarni yozuvlari bilan birga o‘rin almashtirish hech narsani o‘zgartirmaydi: tenglamalar o‘sha, faqat boshqa tartibda yozilgan. «Nollarning joylashuviga muvofiq» — yuqorisida $0$ turgan ustunlar o‘ngda («$1$» dan oldin) birga yig‘ilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Oxirgi $m$ ta ustun $z'_1, \ldots, z'_m$ o‘zgaruvchilarni $x'_1, \ldots, x'_m$ o‘zgaruvchilar orqali ifodalaydigan tenglamalarni beradi.</summary>
+      <div class="sent-body">
+        <p>Yuqorisida $0$ turgan ustunlar: satrlar bo‘yicha ular hech narsaga ta’sir qilmaydi (element $0$ ga ko‘paytiriladi), ustunlar bo‘yicha esa $z'_k = (\ldots)x'_1 + \ldots + (\ldots)x'_m + (\text{«1» satrining elementi})$ ni beradi. «Oxirgi $m$ ta» — «$1$» ustunisiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Bu tenglamalarni yozib olish kerak: $$(\mathrm{III})\quad\begin{array}{l}z'_1 = d_{11}x'_1 + \ldots + d_{1m}x'_m,\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ z'_m = d_{m1}x'_1 + \ldots + d_{mm}x'_m.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Nega yozib olinadi: yo‘qotishdan keyin yuqorisida nol turgan ustunlar K masala uchun endi kerak emas va ular o‘chiriladi (keyingi jumla); lekin oxirida $x'$ lar ma’lum bo‘lganda ikkilanma $z$ o‘zgaruvchilar shular bo‘yicha hisoblanadi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Umumiy holda $z'_k$ ning ozod hadi ham bor — o‘sha ustundagi pastki satrning («$1$» satrining) elementi: $z'_k = d_{k1}x'_1 + \ldots + d_{km}x'_m + d_k$. Kitobning misolida u bor: 343-betdagi (III) da «$+1$» va «$-6$» turibdi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>13 ta nuqta qatori — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Keyin faqat $x'_i$ va $y'_j$ o‘zgaruvchilarni bog‘laydigan hamda $\mathrm{T}'_1$ jadvalning birinchi $n - m$ ta ustunni o‘z ichiga olgan qismi bilan ifodalanadigan tengliklarni qarash kerak.</summary>
+      <div class="sent-body">
+        <p>Yuqorisida $y'$ turgan ustunlar $n - m$ ta ($n$ ta edi, $m$ tasi ketdi). Jadvalning shu ustunlar va «$1$» ustuni bilan olingan satrlari — (I) ga teng kuchli sistema: $y'_1, \ldots, y'_m$ lar $y'_{m+1}, \ldots, y'_n$ orqali ifodalangan. $0$ li ustunlar tashlab yuboriladi: K masala uchun ular bo‘sh, K* uchun esa (III) da allaqachon saqlangan.</p>
+        <p>Aniqlashtirish: birinchi $n - m$ ta ustun bilan birga oxirgi «$1$» ustuni (ozod hadlar) ham saqlanadi — quyidagi $\mathrm{T}$ jadval buni ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Shunday qilib, $z_1, \ldots, z_m$ o‘zgaruvchilarni yo‘qotish natijasida quyidagi jadvalga kelamiz: $$\mathrm{T}\ \ \begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{y_n}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{1}\hspace{0.6em}\end{array} &amp; \\ \begin{array}{r}x_1\\ \vdots\\ x_m\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|ccc|c|}\hline \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\beta_1}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\beta_m}\hspace{0.6em}\\ \hline \hspace{0.9em}\mathclap{c_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{c_n}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{d}\hspace{0.6em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_1\\ \vphantom{\vdots}\\ =-y_m\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{x_n}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{u}\hspace{0.6em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>$\mathrm{T}$ jadval</strong> — ikkinchi bosqichning ishchi jadvali (shtrixlar olib tashlangan, o‘zgaruvchilar qayta raqamlangan). Bloklar: chap yuqorida — $m \times (n - m)$ koeffitsiyentlar matritsasi, o‘ngda — $\beta_1, \ldots, \beta_m$ ozod hadlar, pastda — formaning $c_{m+1}, \ldots, c_n$ koeffitsiyentlari va $d$ soni.</p>
+        <p>O‘qish: $i$-satr: $\sum_j \alpha_{ij}y_j + \beta_i = -y_i$, ya’ni $y_i = -\beta_i - \sum_j \alpha_{ij}y_j$ ($j = m+1, \ldots, n$); «$1$» satri: $v = c_{m+1}y_{m+1} + \ldots + c_ny_n + d$. $j$-ustun: $x_j = \sum_i \alpha_{ij}x_i + c_j$; «$1$» ustuni: $u = \beta_1x_1 + \ldots + \beta_mx_m + d$.</p>
+        <p>Agar erkin o‘zgaruvchilarni $y_{m+1} = \ldots = y_n = 0$ deb olsak, $y_i = -\beta_i$ va $v = d$ bo‘ladi; agar $x_1 = \ldots = x_m = 0$ bo‘lsa, $x_j = c_j$ va $u = d$ bo‘ladi. Demak, o‘ng pastki burchakdagi $d$ soni — <em>ikkala formaning joriy qiymati</em>.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Yozuvlarning pastki satrida kitob «$=$» belgilarini qo‘ymagan («$x_{m+1}\ \ldots\ x_n\ \ u$»); ma’nosi o‘sha: $= x_{m+1}, \ldots, = u$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338" data-role="Ta’rif (satrlar bo‘yicha joiz jadval)">Agar $$(1)\quad \beta_1 \leqslant 0,\ \ldots,\ \beta_m \leqslant 0.$$ shartlar bajarilsa, $\mathrm{T}$ jadval <em>satrlar bo‘yicha joiz</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shart faqat pastki $d$ elementdan tashqari ozod hadlar ustuniga (yuqorisida «$1$» turgan) tegishli. Barcha $\beta_i \leqslant 0$ — demak, erkin o‘zgaruvchilar nol bo‘lganda $y_i = -\beta_i \geqslant 0$: K masalaning «bazis» yechimi joiz. Shunga o‘xshash, barcha $c_j \geqslant 0$ bo‘lgan jadvalni <em>ustunlar bo‘yicha joiz</em> deb atash tabiiy — u holda $x_j = c_j \geqslant 0$ K* uchun joiz.</p>
+        <div class="env example" data-name="satrlar bo‘yicha joiz jadval">
+          <p><b>(a) Sonlarda.</b> Kitob misolining ozod hadlari $-3, -5$ bo‘lgan 343-betdagi jadvali satrlar bo‘yicha joiz ($y_1 = 3$, $y_5 = 5$); $\beta = (-2, 3)$ bo‘lgan jadval esa — yo‘q: $y_2 = -3 &lt; 0$.</p>
+          <p><b>(b) Hayotdan.</b> «Bajarish mumkin bo‘lgan reja»: barcha zaxiralar nomanfiy, garchi u hali eng foydalisi bo‘lmasa ham.</p>
+          <p><b>(c) Dasturlashda.</b> <code>all(T[i][-1] &lt;= 0 for i in range(m))</code> — ikkinchi bosqichdan oldingi tekshiruv; agar yolg‘on bo‘lsa, «joiz yechimni izlashning birinchi bosqichi» kerak (341-bet).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Satrlar bo‘yicha joizlik optimallikni bildirmaydi: $\beta = (-3, -5)$ va pastki satri $(8, -24, 5 \mid 28)$ bo‘lgan jadvalda (343-bet) manfiy $c_j = -24$ bor va $v = 28$ qiymatni kamaytirish mumkin.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">Bu shartlar $(-\beta_1, \ldots, -\beta_m, 0, \ldots, 0)$ vektor K masalaning joiz vektori ekanini, ya’ni (I) sistemani qanoatlantirishini bildiradi.</summary>
+      <div class="sent-body">
+        <p><strong>Nega.</strong> $y_1 = -\beta_1, \ldots, y_m = -\beta_m$, $y_{m+1} = \ldots = y_n = 0$ ni $\mathrm{T}$ ning satrlariga qo‘yamiz: $0 + \beta_i = -y_i$ — to‘g‘ri. $\mathrm{T}$ ning satrlari (I) ga teng kuchli (o‘q almashtirishlar — sistemalarning teng kuchli almashtirishlari), demak, (I) ham bajarilgan; nomanfiylik — (1) shartlardan. Bunday vektor <em>bazis</em> joiz yechim deb ataladi: uning nolmas koordinatalari $m$ tadan ko‘p emas.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «Eti» («Bu») so‘zida «t» harfi yuqori to‘sinchasiz bosilgan (faqat oyoqchasi ko‘rinadi). Iqtibosda — to‘g‘ri so‘z.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Vektor «$0, \ldots$» dan keyin satr ko‘chirilgan joyda bo‘lingan va ko‘p nuqta keyingi satr boshida takrorlangan («$\ldots, 0$»); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338">$\mathrm{T}$ jadval satrlar bo‘yicha joiz, ya’ni (1) shartlar bajarilgan deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi bosqichning ishchi farazi. U noto‘g‘ri bo‘lsa, nima qilish kerakligini kitob 341-betda aytadi («T jadval joiz bo‘lmasligi ham mumkin…»).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="338–339">Masalani yechishning keyingi bosqichining maqsadi — $\mathrm{T}$ dan o‘q almashtirishlar zanjiri natijasida hosil qilingan jadval bo‘yicha ikkala masalaning (K va K*) quyidagi shartlarni qanoatlantiradigan joiz vektorlarini topishdan iborat: $$(*)\quad x_1y_1 = 0,\ \ldots,\ x_ny_n = 0\qquad (x_i \geqslant 0,\ y_j \geqslant 0).$$</summary>
+      <div class="sent-body">
+        <p>(*) shartlar — 2.9-muvozanat teoremasining shartlari (<a data-lesson="7.47"></a>): har bir $(x_k, y_k)$ juftda kamida bitta o‘zgaruvchi nolga teng. Istalgan jadvalda ular «bazis» qiymatlar uchun avtomatik bajariladi: har bir $x_k, y_k$ juft jadvalning bitta «joyida» turadi — yo $y_k$ yuqorida (u holda $y_k = 0$), yo $x_k$ chapda (u holda $x_k = 0$). Demak, <em>ikkala masalaning joizligiga</em> erishish qoladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Muvozanat teoremasiga ko‘ra bunday vektorlar mos masalalarning optimal vektorlari bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>2.9-teorema: agar $\boldsymbol{y}$ — K ning joiz vektori, $\boldsymbol{z}$ — K* ning joiz vektori bo‘lsa va (*) bajarilsa, ikkalasi ham optimal. Isboti qisqa: 2.4-natijaga ko‘ra ${}^t\boldsymbol{c}\boldsymbol{y} - {}^t\boldsymbol{b}\boldsymbol{z} = x_1y_1 + \ldots + x_ny_n = 0$, formalarning joiz vektorlardagi qiymatlari esa doim ajratilgan: $u \leqslant v$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Belgilashlar kiritamiz: $\oplus$ — nomanfiy son, $\ominus$ — nomusbat son.</summary>
+      <div class="sent-body">
+        <p>«Ishoralar sxemalari» uchun belgilashlar: $\oplus$ belgisi $\geqslant 0$ ni bildiradi (nolga ruxsat), $\ominus$ — $\leqslant 0$ ni. Quyida «qat’iy» belgilar ham uchraydi: $+$ — musbat son, $-$ — manfiy son. Masalan, $0$ bir vaqtda ham $\oplus$, ham $\ominus$, lekin $+$ ham, $-$ ham emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">$\mathrm{T}$ jadvaldan boshlab, quyidagi ko‘rinishdagi jadvalga o‘ta oldik deb faraz qilaylik: $$\begin{array}{|c|c|}\hline \hspace{5.5em} &amp; \ominus\\ &amp; \vdots\\ &amp; \ominus\\ \hline \oplus\ \ldots\ \oplus &amp; \\ \hline\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Sxemani qanday o‘qish kerak.</strong> Yozuvlar tushirib qoldirilgan; chap yuqori qism — istalgan sonlar. Ozod hadlar ustuni (o‘ng yuqorida) — hammasi $\ominus$: jadval satrlar bo‘yicha joiz. Pastki satr ($y$ li ustunlar ostida) — hammasi $\oplus$: jadval ustunlar bo‘yicha joiz. O‘ng pastki burchak ($d$) — istalgan. Usul intiladigan <em>optimal jadval</em> shuning o‘zi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\ominus$ lar orasidagi uch nuqtali ustun va $\oplus$ lar orasidagi ko‘p nuqta — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">U holda erkin $x_1, \ldots, x_m$ va $y_{m+1}, \ldots, y_n$ o‘zgaruvchilarga nolga teng qiymatlar berib, ikkala masala (K va K*) uchun joiz vektorlarni hosil qilamiz, ular shu masalalarning optimal vektorlaridir.</summary>
+      <div class="sent-body">
+        <p><strong>Tekshiruv.</strong> $y_{m+1} = \ldots = y_n = 0$ bo‘lganda: $y_i = -\beta_i \geqslant 0$ (barcha $\beta_i$ lar — $\ominus$), shuning uchun $\boldsymbol{y}$ K uchun joiz. $x_1 = \ldots = x_m = 0$ bo‘lganda: $x_j = c_j \geqslant 0$ (pastki satr — $\oplus$), $z$ lar esa (III) dan topiladi — K* ning joiz vektorini hosil qilamiz. $(x_k, y_k)$ juftlar: $k \leqslant m$ uchun $x_k = 0$, $k &gt; m$ uchun $y_k = 0$ — (*) shartlar bajarilgan. Muvozanat teoremasiga ko‘ra ikkala vektor optimal va $v = u = d$.</p>
+        <p>«Erkin» o‘zgaruvchilar — yuqorida ($y$) va chapda ($x$) turganlari; ularning qiymatlarini ixtiyoriy berish mumkin, qolganlari ular orqali ifodalanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Yetakchi elementi $\alpha_{rs}$ bo‘lgan o‘q almashtirishning ozod hadlar ustuniga va minimallashtirilishi kerak bo‘lgan $v$ chiziqli formaning qiymatiga ta’sirini qaraymiz: $$\begin{array}{c}\alpha_{rs}\ \ldots\ \beta_r\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ \alpha_{is}\ \ldots\ \beta_i\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ \gamma_s\ \ldots\ \delta\end{array}\qquad\qquad\begin{array}{c}\ldots\ \alpha_{rs}^{-1}\ \ldots\ \alpha_{rs}^{-1}\beta_r,\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ \ldots-\alpha_{rs}^{-1}\alpha_{is}\ \ldots\ \beta_i-\alpha_{rs}^{-1}\beta_r\alpha_{is},\\ \cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\;\;\cdot\\ \ldots-\alpha_{rs}^{-1}\gamma_s\ \ldots\ \delta-\alpha_{rs}^{-1}\beta_r\gamma_s.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Qanday o‘qish kerak.</strong> Chapda — jadvalning almashtirishdan oldingi qismi: $\alpha_{rs}$ yetakchi element ($r$-satr, $s$-ustun), uning satrida $\beta_r$ ozod had; $\alpha_{is}$ va $\beta_i$ elementli boshqa $i$-satr; $\gamma_s$ (formaning $s$-ustundagi koeffitsiyenti) va $\delta$ (formaning joriy qiymati) li pastki satr. O‘ngda — 337-betdagi jadval haqidagi jumla qoidalari bo‘yicha almashtirishdan keyingi o‘sha joylar:</p>
+        <ul>
+          <li>$\alpha_{rs} \mapsto \alpha_{rs}^{-1}$, $\beta_r \mapsto \alpha_{rs}^{-1}\beta_r$ (yetakchi satr);</li>
+          <li>$\alpha_{is} \mapsto -\alpha_{rs}^{-1}\alpha_{is}$, $\gamma_s \mapsto -\alpha_{rs}^{-1}\gamma_s$ (yetakchi ustun);</li>
+          <li>$\beta_i \mapsto \beta_i - \alpha_{rs}^{-1}\beta_r\alpha_{is}$, $\delta \mapsto \delta - \alpha_{rs}^{-1}\beta_r\gamma_s$ (to‘g‘ri to‘rtburchak qoidasi).</li>
+        </ul>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Nuqtalar qatorlari: kitobdagidek, chapda 5 tadan, o‘ngda 14 tadan; o‘ng qatorlarning oxirgi nuqtasi biroz yirikroq bosilgan, lekin qolganlari bilan bir xil oraliqda turibdi — bu tinish belgisi emas, qatorning nuqtasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Biz (chapdagi) jadvalda ozod hadlar ustunining $\beta_i$ elementlari nomusbat deb faraz qilamiz, ya’ni $$(1)\quad \beta_i \leqslant 0\quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>Bu dastlabki jadvalning satrlar bo‘yicha joizligi ((1) raqami 338-betdagi shartni takrorlaydi). Keyingi jumlalarning maqsadi — $\alpha_{rs}$ qanday tanlanganda yangi jadval (o‘ngdagi) ham satrlar bo‘yicha joiz bo‘lishini va $v$ forma o‘smasligini tushunish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Biz $v$ chiziqli formaning yangi qiymati oldingisidan katta bo‘lmasligini, ya’ni $\delta - \alpha_{rs}^{-1}\beta_r\gamma_s \leqslant \delta$ bo‘lishini istaymiz.</summary>
+      <div class="sent-body">
+        <p>$v$ ning jadvaldagi qiymati — o‘ng pastki element ($\mathrm{T}$ jadvalning tahliliga qarang), qadamdan oldin $\delta$, qadamdan keyin $\delta - \alpha_{rs}^{-1}\beta_r\gamma_s$. Tengsizlik $\alpha_{rs}^{-1}\beta_r\gamma_s \geqslant 0$ ga, ya’ni $\dfrac{\beta_r\gamma_s}{\alpha_{rs}} \geqslant 0$ ga teng kuchli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Bu tengsizlik quyidagi shartlar bajarilganda bajariladi: $$(\alpha)\quad \alpha_{rs} &gt; 0,\ \gamma_s &lt; 0.$$</summary>
+      <div class="sent-body">
+        <p><strong>Tekshiruv.</strong> (1) ga ko‘ra $\beta_r \leqslant 0$, $\gamma_s &lt; 0$, shuning uchun $\beta_r\gamma_s \geqslant 0$; $\alpha_{rs} &gt; 0$ bo‘lganda $\beta_r\gamma_s/\alpha_{rs} \geqslant 0$ ham. (α) shartlar zarur emas, yetarli (masalan, $\beta_r = 0$ bo‘lganda istalgan ishora yaraydi), lekin aynan ular yangi jadvalning joizligi uchun ham kerak.</p>
+        <p>$\gamma_s &lt; 0$ ning ma’nosi: $v = \ldots + \gamma_sy_s + \ldots + \delta$ formada erkin $y_s$ o‘zgaruvchini noldan oshirish $v$ ni <em>kamaytiradi</em> — $y_s$ ni bazisga kiritish foydali. $-\beta_r/\alpha_{rs} \geqslant 0$ soni — $y_r$ nolga aylanguncha $y_s$ ni qanchaga oshirish mumkinligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="339">Bu shartlar bajarilganda $v$ chiziqli formaning yangi qiymati oldingisidan katta emas, bunda $\beta_r &lt; 0$ bo‘lsa, $v$ formaning yangi qiymati oldingisidan qat’iy kichik.</summary>
+      <div class="sent-body">
+        <p>$\beta_r &lt; 0$, $\gamma_s &lt; 0$, $\alpha_{rs} &gt; 0$ bo‘lganda: $\alpha_{rs}^{-1}\beta_r\gamma_s &gt; 0$ va $v$ qat’iy kamayadi. $\beta_r = 0$ bo‘lganda (<em>aynigan</em> qadam) $v$ o‘zgarmaydi: jadval o‘zgaradi, ko‘pyoqning uchi esa o‘sha.</p>
+        <div class="env note" data-label="Usulning chekliligi">
+          <p>Agar barcha qadamlar aynimagan bo‘lsa, usul chekli: $v$ ning qiymati qat’iy kamayadi, shuning uchun jadvallar takrorlanmaydi, turli jadvallar ($n$ tadan $m$ ta «bazis» o‘zgaruvchini tanlashlar) esa $\binom{n}{m}$ tadan ko‘p emas. Aynigan qadamlarda <em>sikllanish</em> mumkin; kitob bu holni muhokama qilmaydi. Uni, masalan, Bland qoidasi bartaraf qiladi: mos ustun va satrlardan o‘zgaruvchisining raqami eng kichigini olish.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Bundan tashqari, biz ozod hadlar ustunining yangi elementlari nomusbat bo‘lishini istaymiz, ya’ni $$\beta_i - \alpha_{rs}^{-1}\beta_r\alpha_{is} \leqslant 0.$$</summary>
+      <div class="sent-body">
+        <p>Satrlar bo‘yicha joizlikni saqlash talabi. Yetakchi satr uchun u o‘z-o‘zidan bajariladi: $\alpha_{rs} &gt; 0$, $\beta_r \leqslant 0$ bo‘lganda yangi ozod had $\alpha_{rs}^{-1}\beta_r \leqslant 0$. $i \ne r$ satrlar qoladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">(α) shartlar bajarilganda va $\alpha_{is} \leqslant 0$ bo‘lganda bu tengsizlik bajariladi.</summary>
+      <div class="sent-body">
+        <p><strong>Tekshiruv.</strong> $\alpha_{rs}^{-1} &gt; 0$, $\beta_r \leqslant 0$, $\alpha_{is} \leqslant 0$ — ko‘paytma $\alpha_{rs}^{-1}\beta_r\alpha_{is} \geqslant 0$; uni $\beta_i \leqslant 0$ dan ayirib, $\leqslant 0$ sonni hosil qilamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Agar $\alpha_{is} &gt; 0$ bo‘lsa, tengsizlikni quyidagi ko‘rinishda yozish mumkin: $$(\beta)\quad \frac{\beta_r}{\alpha_{rs}} \geqslant \frac{\beta_i}{\alpha_{is}}\ \text{barcha}\ \alpha_{is} &gt; 0 \text{ uchun}\quad (i \ne r).$$</summary>
+      <div class="sent-body">
+        <p><strong>Tekshiruv.</strong> $\beta_i - \dfrac{\beta_r\alpha_{is}}{\alpha_{rs}} \leqslant 0$; $\alpha_{is} &gt; 0$ ga bo‘lamiz (tengsizlik belgisi saqlanadi): $\dfrac{\beta_i}{\alpha_{is}} - \dfrac{\beta_r}{\alpha_{rs}} \leqslant 0$, ya’ni (β).</p>
+        <p>Barcha $\beta_i/\alpha_{is}$ nisbatlar nomusbat; (β) <em>eng katta</em> (nolga eng yaqin) nisbatli, ya’ni $|\beta_i|/\alpha_{is}$ eng kichik bo‘lgan satrni olishni talab qiladi. Bu tanish «nisbatlar testi» (ratio test): $y_s$ bazis $y_i = -\beta_i - \alpha_{is}y_s$ o‘zgaruvchilardan birinchisi nolga aylanguncha o‘sadi.</p>
+        <div class="env example" data-name="nisbatlar testi">
+          <p>$(2, 3)$ ustun, $(-3, -5)$ ozod hadlar (kitob misoli, 343-bet): nisbatlar $-\frac32$ va $-\frac53$; eng kattasi $-\frac32$ — yetakchi element $2$. $3$ tanlansa, birinchi satrda $-3 - \frac{(-5)\cdot 2}{3} = \frac13 &gt; 0$ chiqar edi — joiz emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Shunday qilib, biz satrlar bo‘yicha joiz jadvalning o‘q almashtirishi uchun <em>yetakchi elementni tanlashning quyidagi qoidasiga</em> kelamiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: yuqorida keltirib chiqarilgan (α) va (β) shartlar qoidaga yig‘iladi. Termin kursiv bilan terilgan, qoidaning o‘z ifodasi esa — keyingi ikki jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340" data-role="Ta’rif (yetakchi elementni tanlash qoidasi)">Jadval satrlar bo‘yicha joiz bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Qoidaning kirish farazi: keyingi jumla usiz o‘qilmaydi ((β) shart $\beta_r, \beta_i \leqslant 0$ dan foydalanadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340" data-role="Ta’rif (yetakchi elementni tanlash qoidasi)"><em>Yetakchi element sifatida</em> (<em>o‘q almashtirishda</em>) <em>$\alpha_{rs}$ elementni tanlash kerak, agar quyidagi shartlar bajarilsa:</em> $$\begin{array}{l}(\alpha)\ \gamma_s &lt; 0,\ \alpha_{rs} &gt; 0;\\[4pt] (\beta)\ \dfrac{\beta_r}{\alpha_{rs}} \geqslant \dfrac{\beta_i}{\alpha_{is}}\ \text{bunda}\ \alpha_{is} &gt; 0\quad (i \ne r).\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>(α) $\gamma_s &lt; 0$ — <em>ustun</em> pastki satr bo‘yicha tanlanadi: forma koeffitsiyenti manfiy bo‘lgan istalgani (kitob qaysi biri ekanini aniqlashtirmaydi; ko‘pincha eng kichik $\gamma_s$ olinadi);</li>
+          <li>(α) $\alpha_{rs} &gt; 0$ — bu ustunda faqat musbat element yetakchi bo‘lishi mumkin;</li>
+          <li>(β) — <em>satr</em> $\alpha_{is} &gt; 0$ bo‘lgan satrlar orasidan eng katta $\beta_i/\alpha_{is}$ nisbat bo‘yicha tanlanadi (teng bo‘lsa — ulardan istalgani).</li>
+        </ul>
+        <div class="env example" data-name="tanlash qoidasi">
+          <p><b>(a) Sonlarda.</b> Kitobning 343-betdagi jadvali (satrlar $(-3/4, 2, -1/4 \mid -3)$, $(-1/4, 3, -3/4 \mid -5)$, pastkisi $(8, -24, 5 \mid 28)$): faqat $\gamma = -24$ manfiy ($y_3$ ustuni); $2$ va $3$ musbat; nisbatlar $-3/2 &gt; -5/3$ — yetakchi element $2$.</p>
+          <p><b>(b) Hayotdan.</b> Korxona: ustun — ishlab chiqarishni boshlash foydali bo‘lgan mahsulot ($\gamma_s &lt; 0$ — har bir birlik xarajatni kamaytiradi); satr — ishlab chiqarish oshirilganda birinchi bo‘lib tugaydigan resurs.</p>
+          <p><b>(c) Dasturlashda.</b> <code>s = next(j for j in range(n) if g[j] &lt; 0)</code>; <code>r = max((i for i in range(m) if a[i][s] &gt; 0), key=lambda i: b[i] / a[i][s])</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>O‘sha misolda yetakchi $3$ ($x_5$ satri) (β) ni buzadi: birinchi satrning ozod hadlar ustunida $+1/3$ chiqar edi — jadval joiz bo‘lmay qolar edi. Yetakchi $-1/4$ ($y_4$ ustuni) (α) ni ikki marta buzadi: $\gamma = 5 &gt; 0$ va element manfiy — $v$ ning qiymati o‘sar edi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="pivot-rule" data-config='{"fig": 1}'>
+      <p class="figcaption">1-rasm. Kitobning 343-betdagi jadvali ($z_1$, $z_2$ yo‘qotilgandan keyin). Istalgan sonli katakni bosing — u yetakchi bo‘ladi: yonida (tor ekranda — pastda) o‘q almashtirishdan keyingi jadval, uning ostida esa (α), (β) shartlarning tekshiruvi, yangi jadvalning satrlar bo‘yicha joizligi va $v$ ning yangi qiymati paydo bo‘ladi. Yetakchi element ko‘k bilan, yetakchi satr va ustun kulrang fon bilan, joizlikni buzadigan kataklar to‘q sariq bilan ajratilgan. «Qaytadan» tugmasi dastlabki jadvalni qaytaradi, «Qo‘llash» tanlangan almashtirishni bajaradi va kitobdagidek davom etishga imkon beradi: $2$, keyin $7/8$.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Yetakchi elementni shu qoidaga muvofiq tanlash yangi jadvalning satrlar bo‘yicha joizligini ta’minlaydi va $\beta_r &lt; 0$ bo‘lganda (minimallashtirilishi kerak bo‘lgan) $v$ chiziqli formaning oldingisidan qat’iy kichik yangi qiymatini beradi.</summary>
+      <div class="sent-body">
+        <p>Oldingi tekshiruvlarning yakuni: (α) $\delta' \leqslant \delta$ ni va yangi yetakchi satrning nomusbat ozod hadini, (α) $\alpha_{is} \leqslant 0$ yoki (β) bilan birga — qolgan ozod hadlarning nomusbatligini beradi. Qat’iy kamayish — $\beta_r &lt; 0$ bo‘lganda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Satrlar bo‘yicha joiz jadvaldan boshlab, yetakchi elementni tanlash qoidasiga amal qilgan holda o‘q almashtirishlar zanjiri bajariladi.</summary>
+      <div class="sent-body">
+        <p>Simpleks usulning ikkinchi bosqichi shu: «$\gamma_s &lt; 0$ bo‘lgan ustunni tanlash — (β) bo‘yicha satrni tanlash — o‘q almashtirish» qadamini takrorlash. Har bir qadam satrlar bo‘yicha joizlikni saqlaydi va $v$ ni oshirmaydi. To‘xtash — keyingi jumlalardagi ikki holda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Agar jadvalning oxirgi satrida manfiy elementlar bo‘lmasa, jarayon tugaydi; bu jadval satrlar bo‘yicha ham, ustunlar bo‘yicha ham joiz ekanini, ya’ni ikkala K va K* masalaning yechimlari topilganini (optimal vektorlar topilganini) bildiradi.</summary>
+      <div class="sent-body">
+        <p>1-hol — <strong>optimum</strong>. Pastki satr ($d$ dan tashqari) — hammasi $\oplus$: jadval 339-betdagi $\oplus/\ominus$ sxema ko‘rinishida va «U holda erkin … o‘zgaruvchilarga…» jumlasiga ko‘ra vektorlar optimal. Javob: o‘ngdagi $y$ lar $-\beta_i$ ga teng, yuqoridagi $y$ lar — nollar; pastdagi $x$ lar pastki satr elementlariga teng, chapdagi $x$ lar — nollar; $z$ lar — (III) formulalar bo‘yicha; $v_{\min} = u_{\max} = d$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Jadvalda quyidagi ko‘rinishdagi manfiy (oxirgi bo‘lmagan) ustun uchrab, $$\begin{array}{|c|}\hline \ominus\\ \vdots\\ \ominus\\ \hline -\\ \hline\end{array}$$ demak, yetakchi elementni tanlash qoidasini qo‘llab bo‘lmaganda ham jarayon tugaydi.</summary>
+      <div class="sent-body">
+        <p>2-hol — <strong>chegaralanmaganlik</strong>. $s$-ustun (ozod hadlar ustuni emas — «oxirgi bo‘lmagan»): chiziq ustidagi barcha elementlar $\ominus$, pastda $\gamma_s$ — manfiy son. (α) ga ko‘ra ustunda musbat element kerak — u yo‘q, qoidani qo‘llab bo‘lmaydi. «Manfiy ustun» — bunday ustunning qisqacha nomi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\ominus$ lar orasidagi uch nuqta — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="340">Bu K* masala joiz emasligini bildiradi, chunki $x_s \geqslant 0$ shartni qanoatlantirib bo‘lmaydi.</summary>
+      <div class="sent-body">
+        <p><strong>Isbot.</strong> $s$-ustunni ustun bo‘yicha o‘qiymiz: $x_s = \alpha_{1s}x_1 + \ldots + \alpha_{ms}x_m + \gamma_s$. K* ning joiz vektori uchun barcha $x_i \geqslant 0$ va $\alpha_{is} \leqslant 0$, shuning uchun $x_s \leqslant \gamma_s &lt; 0$ — $x_s \geqslant 0$ ga zid.</p>
+        <p>K masala uchun bu nimani bildiradi: u joiz (jadval satrlar bo‘yicha joiz), lekin $v$ forma quyidan chegaralanmagan. Haqiqatan ham, qolgan erkin o‘zgaruvchilar nol bo‘lganda $y_s = t \to +\infty$ ni oshirib, $y_i = -\beta_i - \alpha_{is}t \geqslant 0$ va $v = d + \gamma_st \to -\infty$ ni hosil qilamiz. Bu 2.8-teoremaga mos: agar masalalardan biri joiz bo‘lmasa, birortasi ham yechimga ega emas.</p>
+      </div>
+    </details>
+
+    <div data-widget="simplex-steps" data-config='{"fig": 2}'>
+      <p class="figcaption">2-rasm. Tekislikda simpleks usul qadamma-qadam: ikkita «o‘z» $y_1, y_2$ o‘zgaruvchisi va (har bir cheklovga bittadan) qo‘shimcha o‘zgaruvchilari bo‘lgan K masala. Yuqorida — Kulikov jadvali, uning ostida — $(y_1, y_2)$ joiz vektorlar ko‘pburchagi, $v$ formaning joriy uchdan o‘tuvchi sath chizig‘i va usulning yo‘li. «Qadam» tugmasi yetakchi elementni tanlash qoidasi bo‘yicha bitta o‘q almashtirishni bajaradi (ustun — chapdan birinchi $\gamma_s &lt; 0$ bo‘lgani); birinchi qadam dastlabki ma’lumotlarni ko‘rsatadi, «Qaytadan» boshidan boshlaydi. O‘zgartirgich masalani, shu jumladan formasi chegaralanmaganini tanlaydi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">$\mathrm{T}$ jadval satrlar bo‘yicha ham, ustunlar bo‘yicha ham joiz bo‘lmasligi mumkin.</summary>
+      <div class="sent-body">
+        <p>Endi ikkinchi bosqichning boshlang‘ich farazi bajarilmagan: ozod hadlar orasida musbatlari bor ($y_i = -\beta_i$ bazis yechim manfiy). Joiz jadvalni topish yoki u yo‘qligini isbotlash usuli kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Bu holda, K masalaning joiz yechimini topishga yoki K* masala joiz emasligini aniqlashga intilib, quyidagicha ish tutamiz.</summary>
+      <div class="sent-body">
+        <p>Yordamchi bosqichning maqsadi — jadvalni satrlar bo‘yicha joiz holga keltirish (shunda ikkinchi bosqich ishlaydi) yoki «plyusli satr»ni topish.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«K* masala joiz emasligini» deb bosilgan — yulduzcha ortiqcha: «K masala joiz emasligini» bo‘lishi kerak. Quyidagi tartib aynan <em>K</em> masala joiz emasligini aniqlaydi (uning yakunida shunday deyilgan ham: «bu K masala joiz emasligini bildiradi»), K* ni emas. 2.8-teoremaga ko‘ra K joiz bo‘lmaganda K* masala yo joiz emas, yo yechimga ega emas ($u$ forma chegaralanmagan) — demak, bundan «K* joiz emas» degan xulosa chiqmaydi. Iqtibosda — bosilganicha.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">$\mathrm{T}$ jadval satrlarining o‘rnini shunday almashtiramizki, barcha joiz satrlar jadvalning yuqorisida joylashsin: $$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{y_n}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{1}\hspace{0.6em}\end{array} &amp; \\ \begin{array}{r}x_1\\ \vdots\\ x_k\\ x_{k+1}\\ \vdots\\ x_m\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|ccc|c|}\hline \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\ominus}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\ominus}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{+}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em}\\ \hspace{1.8em} &amp; \hspace{1.2em} &amp; \hspace{1.2em} &amp; \hspace{0.6em}\mathclap{+}\hspace{0.6em}\\ \hline \hspace{0.9em}\mathclap{\gamma_{m+1}}\hspace{0.9em} &amp; \hspace{0.6em}\mathclap{\ldots}\hspace{0.6em} &amp; \hspace{0.6em}\mathclap{\gamma_n}\hspace{0.6em} &amp; \hspace{1.2em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_1\\ \vdots\\ =-y_k\\ =-y_{k+1}\\ \vdots\\ =-y_m\\ \,\end{array}\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Joiz satrlar — ozod hadlar ustunida $\ominus$ turganlari ($k$ ta), joiz bo‘lmaganlari — $+$ (musbat son) turganlari. Satrlarning o‘rnini (yozuvlari bilan birga) almashtirish sistemalarni o‘zgartirmaydi. Pastki satr — $v$ forma; uning ishoralari hozir muhim emas. Nuqtalar — kitobdagidek (uchtadan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Bu jadvalning dastlabki $k+1$ ta satrini satrlar bo‘yicha joiz jadval deb qaraymiz va $(-y_{k+1})$ ni minimallashtirishga harakat qilamiz.</summary>
+      <div class="sent-body">
+        <p><strong>G‘oya.</strong> $x_{k+1}$ satrini vaqtincha «forma satri» deb hisoblaymiz: u $-y_{k+1} = \sum_j \alpha_{k+1,j}y_j + \beta_{k+1}$ ni beradi va uning $\beta_{k+1} &gt; 0$ ozod hadi $d$ rolini o‘ynaydi. Dastlabki $k$ ta satr joiz, — demak, bu ikkinchi bosqichdagi kabi masala va unga yetakchi elementni tanlash qoidasini qo‘llash mumkin. $-y_{k+1}$ ni kamaytirib, uni $\leqslant 0$ qilishga, ya’ni $y_{k+1} \geqslant 0$ ga erishishga intilamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Agar biror qadamda $(-y_{k+1})$ ning nomusbat qiymatiga erishsak, $k+1$ ta yoki undan ko‘p joiz satr hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>$k+1$-satrning ozod hadi $\leqslant 0$ bo‘ldi — satr joiz; dastlabki $k$ ta satr joizligicha qoldi (qoida buni kafolatlaydi). Qolgan satrlar ham almashtirishlarda o‘zgaradi va tasodifan joiz bo‘lib qolishi mumkin — «yoki undan ko‘p» shundan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Iloji boricha ko‘proq satrni joiz shaklda ifodalashga intilib, jarayonni shunga o‘xshash davom ettiramiz.</summary>
+      <div class="sent-body">
+        <p>Joiz satrlar soni kamaymaydi, shuning uchun chekli sondagi «kichik bosqichlar»dan keyin yo barcha satrlar joiz bo‘ladi (ikkinchi bosqichga o‘tamiz), yo plyusli satr uchraydi (keyingi jumla).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Agar bunda jadvalda plyusli satr, ya’ni quyidagi ko‘rinishdagi (joiz bo‘lmagan) satr paydo bo‘lsa: $$\begin{array}{|c|c|}\hline \oplus\ \ \ldots\ \ \oplus &amp; +\\ \hline\end{array}$$ bu K masala joiz emasligini bildiradi, chunki $-y_j \leqslant 0$ shartni qanoatlantirib bo‘lmaydi.</summary>
+      <div class="sent-body">
+        <p><strong>Isbot.</strong> Satr: $\alpha_{j,m+1}y_{m+1} + \ldots + \alpha_{jn}y_n + \beta_j = -y_j$, barcha $\alpha \geqslant 0$, $\beta_j &gt; 0$. $y \geqslant 0$ bo‘lganda chap qism $\geqslant \beta_j &gt; 0$, demak, $-y_j &gt; 0$, $y_j &lt; 0$ — zidlik. Birorta ham joiz vektor yo‘q.</p>
+        <p>Misol: $y_1 + 2y_2 + 3 = -y_3$ — $y$ lar nomanfiy bo‘lganda bajarilishi mumkin emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Agar $(-y_{k+1})$ ning minimal qiymati musbat bo‘lib chiqsa, quyidagi ko‘rinishdagi jadval paydo bo‘ladi: $$\begin{array}{rcl} &amp; \rule{0pt}{0.2em} &amp; \\[-1em] \begin{array}{r}\vphantom{\ominus}\\ \vphantom{\vdots}\\ \vphantom{\ominus}\\ \searrow\end{array}\hspace{-0.45em} &amp; \begin{array}{|c|c|c|}\hline \hspace{1.2em} &amp; \hspace{3em} &amp; \hspace{0.6em}\mathclap{\ominus}\hspace{0.6em}\\ \hspace{1.2em} &amp; \hspace{3em} &amp; \hspace{0.6em}\mathclap{\vdots}\hspace{0.6em}\\ \hspace{1.2em} &amp; \hspace{3em} &amp; \hspace{0.6em}\mathclap{\ominus}\hspace{0.6em}\\ \hline \hspace{0.6em}\mathclap{-}\hspace{0.6em} &amp; \hspace{3em} &amp; \hspace{0.6em}\mathclap{+}\hspace{0.6em} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}\vphantom{\ominus}\\ \vphantom{\vdots}\\ \vphantom{\ominus}\\ =-y_{k+1}\end{array}\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Nega bunday jadval paydo bo‘ladi.</strong> Yordamchi masalada «$(-y_{k+1})$ ning minimumi»ga odatdagi qoida bilan ikki holda erishilmaydi: (1) $k+1$-satrda manfiy elementlar yo‘q — u holda satr plyusli (oldingi jumla); (2) $k+1$-satrda manfiy elementi bor ustun mavjud, lekin uning yuqorisida, joiz satrlarda, faqat $\ominus$ lar — qoidani qo‘llab bo‘lmaydi. Sxema (2) holni ko‘rsatadi: chap ustun — yuqorida $\ominus$ (bu yerda bo‘sh kataklar), $k+1$-satrda $-$; o‘ngda $+$ ustida $\ominus$.</p>
+        <p>«Minimal qiymati musbat» so‘zlari bu yerda mohiyatan noaniq: ikkinchi holda $-y_{k+1}$ ni istalgancha kichik qilish mumkin (yordamchi forma quyidan chegaralanmagan); kitob tanlash qoidasi $(-y_{k+1})$ ni ortiq kamaytirmasligini nazarda tutadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Bu holda yetakchi element sifatida strelka bilan belgilangan elementni tanlaymiz.</summary>
+      <div class="sent-body">
+        <p>Strelka $k+1$-satrning o‘zidagi $\alpha_{k+1,s} &lt; 0$ manfiy elementni ko‘rsatadi — yetakchi qilib «forma satri»ning elementi olinadi, ikkinchi bosqichda bunday bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341">Bunday tanlash $k+1$ ta yoki undan ham ko‘p joiz satr berishini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p><strong>Tekshiruv.</strong> $\alpha = \alpha_{k+1,s} &lt; 0$, $\beta_{k+1} &gt; 0$ bo‘lsin. Yetakchi satrning yangi ozod hadi: $\alpha^{-1}\beta_{k+1} &lt; 0$ — satr joiz bo‘ldi. $i \leqslant k$ satrlar: $\beta_i - \alpha^{-1}\beta_{k+1}\alpha_{is}$, bu yerda $\alpha^{-1}\beta_{k+1} &lt; 0$, $\alpha_{is} \leqslant 0$, shuning uchun ayriluvchi $\geqslant 0$ va yangi had $\leqslant \beta_i \leqslant 0$. Shunday qilib, $k+1$ ta joiz satr.</p>
+        <p>Misol — quyidagi 7-mashq: u yerda bunday qadam darhol joiz yechimni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="341–342">Shunday qilib, K masalaning joiz yechimini barcha mumkin bo‘lgan hollarda topish usuli tasvirlandi.</summary>
+      <div class="sent-body">
+        <p>Butun algoritmning yakuni:</p>
+        <ol>
+          <li>Birinchi bosqich: $z_1, \ldots, z_m$ ni yo‘qotish (yetakchilar — o‘ngida «$=0$» turgan satrlardagi nolmas elementlar), (III) ni yozib olish, yuqorisida $0$ turgan ustunlarni o‘chirish.</li>
+          <li>Yordamchi bosqich (musbat $\beta_i$ lar bo‘lsa): satrlarni bittalab joiz qilish; plyusli satr — K joiz emas.</li>
+          <li>Ikkinchi bosqich: optimumgacha (pastki satr $\oplus$) yoki manfiy ustungacha (K* joiz emas, $v$ chegaralanmagan) yetakchi elementni tanlash qoidasi.</li>
+        </ol>
+        <p>Har bir bosqichning chekliligi, qadamlar aynimagan bo‘lganda, mos formaning qat’iy kamayishidan kelib chiqadi; aynishda sikllanishdan himoya kerak (yuqoridagi izohga qarang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Misol"><span class="sp">Masala</span>. $$(\mathrm{I})\quad\begin{array}{l}5y_1 - 4y_2 + 13y_3 - 2y_4 + y_5 - 20 = 0,\\ y_1 - y_2 + 5y_3 - y_4 + y_5 - 8 = 0,\\ y_1 \geqslant 0,\ y_2 \geqslant 0,\ y_3 \geqslant 0,\ y_4 \geqslant 0,\ y_5 \geqslant 0,\end{array}$$ sistemaning quyidagi $v$ chiziqli formani minimallashtiradigan yechimi topilsin: $$y_1 + 6y_2 - 7y_3 + y_4 + 5y_5 = v.$$</summary>
+      <div class="sent-body">
+        <p>Butun algoritmning sonli misoli. Bu yerda $m = 2$, $n = 5$; $A = \begin{bmatrix}5 &amp; -4 &amp; 13 &amp; -2 &amp; 1\\ 1 &amp; -1 &amp; 5 &amp; -1 &amp; 1\end{bmatrix}$ (rangi $2$: $y_1$ va $y_5$ ustunlari $5 - 1 = 4 \ne 0$ minorni beradi), $\boldsymbol{b} = (-20, -8)$, $\boldsymbol{c} = (1, 6, -7, 1, 5)$. Quyidagi barcha sonlar aniq kasrlarda qayta hisoblab (Python da <code>fractions.Fraction</code> bilan yozilgan skript) va <code>scipy.optimize.linprog</code> yechuvchisi bilan tekshirilgan.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda (I) va (II) belgilari chapda, sistemaning o‘rta satri yonida turadi; iqtibosda ham shunday. «Masala» so‘zi boshqa paragraflardagi «Misol» kabi siyrak harflar bilan terilgan: bu muallifning sonli misoli, shuning uchun uning barcha jumlalari — «Masala.»dan yakuniy «Bunda $u = v = -\,60/7$…» jumlasigacha — «Misol» roliga ega.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Misol">Berilgan masalaga ikkilanma masala shunday ifodalanadi: $$(\mathrm{II})\quad\begin{array}{l}x_1 = 5z_1 + z_2 + 1 \geqslant 0,\\ x_2 = -\,4z_1 - z_2 + 6 \geqslant 0,\\ x_3 = 13z_1 + 5z_2 - 7 \geqslant 0,\\ x_4 = -\,2z_1 - z_2 + 1 \geqslant 0,\\ x_5 = z_1 + z_2 + 5 \geqslant 0,\end{array}$$ sistemaning quyidagi $u$ chiziqli formani maksimallashtiradigan yechimi topilsin: $$-\,20z_1 - 8z_2 = u.$$</summary>
+      <div class="sent-body">
+        <p><strong>K* ni tuzish qoidasi bo‘yicha tekshiruv.</strong> $k$-tengsizlik: $A$ ning $k$-ustuni koeffitsiyentlari plyus $\gamma_k$. $y_1$ ustuni: $(5, 1)$, $\gamma_1 = 1$ — $x_1 = 5z_1 + z_2 + 1$ ✓; $y_2$: $(-4, -1)$, $6$ ✓; $y_3$: $(13, 5)$, $-7$ ✓; $y_4$: $(-2, -1)$, $1$ ✓; $y_5$: $(1, 1)$, $5$ ✓. Forma: $\beta_1z_1 + \beta_2z_2 = -20z_1 - 8z_2$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Misol">Bu ikkala masalani quyidagi jadval ifodalaydi: $$\begin{array}{rcl} &amp; \begin{array}{cccccc}\hspace{1em}\mathclap{y_1}\hspace{1em} &amp; \hspace{1em}\mathclap{y_2}\hspace{1em} &amp; \hspace{1em}\mathclap{y_3}\hspace{1em} &amp; \hspace{1em}\mathclap{y_4}\hspace{1em} &amp; \hspace{1em}\mathclap{y_5}\hspace{1em} &amp; \hspace{1em}\mathclap{1}\hspace{1em}\end{array} &amp; \\ \begin{array}{r}z_1\\ z_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|}\hline \hspace{2em}\mathllap{5} &amp; \hspace{2em}\mathllap{-4} &amp; \hspace{2em}\mathllap{13} &amp; \hspace{2em}\mathllap{-2} &amp; \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{-20}\\ \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{5} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{\mathbf{1}} &amp; \hspace{2em}\mathllap{-8}\\ \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{6} &amp; \hspace{2em}\mathllap{-7} &amp; \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{5} &amp; \hspace{2em}\mathllap{0} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ =0\\ =v\end{array}\\  &amp; \begin{array}{cccccc}\hspace{1em}\mathclap{x_1}\hspace{1em} &amp; \hspace{1em}\mathclap{x_2}\hspace{1em} &amp; \hspace{1em}\mathclap{x_3}\hspace{1em} &amp; \hspace{1em}\mathclap{x_4}\hspace{1em} &amp; \hspace{1em}\mathclap{x_5}\hspace{1em} &amp; \hspace{1em}\mathclap{=u}\hspace{1em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Bu — ushbu misol uchun $\mathrm{T}_1$ jadval. $z_1$ satri: $5y_1 - 4y_2 + 13y_3 - 2y_4 + y_5 - 20 = 0$; «$1$» satri: $v$; $y_1$ ustuni: $5z_1 + z_2 + 1 = x_1$; oxirgi ustun: $-20z_1 - 8z_2 + 0 = u$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ustunlar ostidagi $x_1, \ldots, x_5$ yozuvlari «$=$» belgisisiz, oxirgi ustun ostidagisi «$=u$» deb terilgan; o‘ngda — «$=0$», «$=0$», «$=v$». $z_2$ satri va $y_5$ ustunidagi $1$ elementi qalin terilgan — bu keyingi qadamning yetakchi elementi (keyingi jumla); bo‘yoq massasini bir satr yuqoridagi bir raqami bilan solishtirish qalinligini tasdiqlaydi. Ustunlardagi sonlar o‘ng chetga tekislangan, kitobda ham taxminan shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Misol">Ikkala masalaning yechimlarini bir vaqtda izlaymiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: keyin — birinchi bosqich, so‘ng ikkinchisi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Misol">Avval $z_1$ va $z_2$ noma’lumlarni yo‘qotamiz.</summary>
+      <div class="sent-body">
+        <p>Ikkala satrning o‘ngida «$=0$» turibdi; yetakchi elementlarni shu satrlardan, yuqorisida $y$ turgan ustunlardan izlaymiz, istalgan nolmasi yaraydi. $1$ ga teng elementlar qulay (kasrlar kamroq).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="342" data-role="Misol">$z_2$ ni qalin harf bilan belgilangan $1$ yetakchi elementli o‘q almashtirish yordamida yo‘qotib, quyidagini hosil qilamiz: $$\begin{array}{rcl} &amp; \begin{array}{cccccc}\hspace{1em}\mathclap{y_1}\hspace{1em} &amp; \hspace{1em}\mathclap{y_2}\hspace{1em} &amp; \hspace{1em}\mathclap{y_3}\hspace{1em} &amp; \hspace{1em}\mathclap{y_4}\hspace{1em} &amp; \hspace{1em}\mathclap{0}\hspace{1em} &amp; \hspace{1em}\mathclap{1}\hspace{1em}\end{array} &amp; \\ \begin{array}{r}z_1\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|}\hline \hspace{2em}\mathllap{4} &amp; \hspace{2em}\mathllap{-3} &amp; \hspace{2em}\mathllap{8} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{-12}\\ \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{5} &amp; \hspace{2em}\mathllap{-1} &amp; \hspace{2em}\mathllap{1} &amp; \hspace{2em}\mathllap{-8}\\ \hspace{2em}\mathllap{-4} &amp; \hspace{2em}\mathllap{11} &amp; \hspace{2em}\mathllap{-32} &amp; \hspace{2em}\mathllap{6} &amp; \hspace{2em}\mathllap{-5} &amp; \hspace{2em}\mathllap{40} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccccc}\hspace{1em}\mathclap{x_1}\hspace{1em} &amp; \hspace{1em}\mathclap{x_2}\hspace{1em} &amp; \hspace{1em}\mathclap{x_3}\hspace{1em} &amp; \hspace{1em}\mathclap{x_4}\hspace{1em} &amp; \hspace{1em}\mathclap{z_2}\hspace{1em} &amp; \hspace{1em}\mathclap{=u}\hspace{1em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Qayta hisoblash</strong> (yetakchi $\alpha = 1$: $z_2$ satri, $y_5$ ustuni).</p>
+        <ul>
+          <li>Yetakchi satr ($1$ ga bo‘lamiz): $1, -1, 5, -1, \underline{1}, -8$ — o‘zgarishsiz; yozuvlar: chapda $z_2 \to x_5$, o‘ngda $0 \to -y_5$.</li>
+          <li>Yetakchi ustun: $1 \mapsto -1$ ($z_1$ satri), $5 \mapsto -5$ («$1$» satri); yuqorida $y_5 \to 0$, pastda $x_5 \to z_2$.</li>
+          <li>$z_1$ satri: $5 - 1\cdot1 = 4$, $-4 - 1\cdot(-1) = -3$, $13 - 5 = 8$, $-2 + 1 = -1$, $-20 + 8 = -12$.</li>
+          <li>«$1$» satri: $1 - 5 = -4$, $6 + 5 = 11$, $-7 - 25 = -32$, $1 + 5 = 6$, $0 + 40 = 40$.</li>
+        </ul>
+        <p>Hammasi kitob bilan mos tushadi. Beshinchi ustun ustida endi $0$ — ustun satrlarda boshqa qatnashmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Misol">Endi $z_2$ ni birinchi ustundagi $4$ yetakchi elementli o‘q almashtirish bilan yo‘qotamiz: $$\begin{array}{rcl} &amp; \begin{array}{cccccc}\hspace{1.2em}\mathclap{0}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{0}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_1\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|}\hline \hspace{2.4em}\mathllap{1/4} &amp; \hspace{2.4em}\mathllap{-3/4} &amp; \hspace{2.4em}\mathllap{2} &amp; \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{-3}\\ \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{3} &amp; \hspace{2.4em}\mathllap{-3/4} &amp; \hspace{2.4em}\mathllap{5/4} &amp; \hspace{2.4em}\mathllap{-5}\\ \hspace{2.4em}\mathllap{1} &amp; \hspace{2.4em}\mathllap{8} &amp; \hspace{2.4em}\mathllap{-24} &amp; \hspace{2.4em}\mathllap{5} &amp; \hspace{2.4em}\mathllap{-6} &amp; \hspace{2.4em}\mathllap{28} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_1\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccccc}\hspace{1.2em}\mathclap{z_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{z_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Qayta hisoblash</strong> (yetakchi $4$: $z_1$ satri, $y_1$ ustuni).</p>
+        <ul>
+          <li>Yetakchi satr: $\frac14$; $-\frac34$, $\frac84 = 2$, $-\frac14$, $-\frac14$, $-\frac{12}{4} = -3$; yozuvlar $z_1 \to x_1$ (chapda), $0 \to -y_1$ (o‘ngda).</li>
+          <li>Yetakchi ustun: $x_5$ satri: $-\frac14$; «$1$» satri: $-\frac{-4}{4} = 1$; yuqorida $y_1 \to 0$, pastda $x_1 \to z_1$.</li>
+          <li>$x_5$ satri: $-1 - \frac{1\cdot(-3)}{4} = -\frac14$; $5 - \frac{1\cdot8}{4} = 3$; $-1 - \frac{-1}{4} = -\frac34$; $1 - \frac{-1}{4} = \frac54$; $-8 - \frac{-12}{4} = -5$.</li>
+          <li>«$1$» satri: $11 - \frac{(-4)(-3)}{4} = 8$; $-32 - \frac{(-4)\cdot8}{4} = -24$; $6 - \frac{(-4)(-1)}{4} = 5$; $-5 - \frac{(-4)(-1)}{4} = -6$; $40 - \frac{(-4)(-12)}{4} = 28$.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$z_2$ ni … yo‘qotamiz» deb bosilgan, lekin $z_2$ oldingi qadamda allaqachon yo‘qotilgan; $4$ yetakchi element $z_1$ satrida turibdi va qadamdan keyin $z_1$ pastga, birinchi ustun ostiga ketadi. «$z_1$ ni … yo‘qotamiz» bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Misol">Birinchi va beshinchi ustunlardan $z_1$ va $z_2$ ning $x_1$ va $x_5$ orqali quyidagicha ifodalanishi ko‘rinadi: $$(\mathrm{III})\quad\begin{array}{l}z_1 = \dfrac{1}{4}\,x_1 - \dfrac{1}{4}\,x_5 + 1;\\[4pt] z_2 = -\,\dfrac{1}{4}\,x_1 + \dfrac{5}{4}\,x_5 - 6.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Ustunlar bo‘yicha o‘qish.</strong> Birinchi ustun (pastda $z_1$): $\frac14x_1 - \frac14x_5 + 1\cdot1 = z_1$; beshinchisi (pastda $z_2$): $-\frac14x_1 + \frac54x_5 - 6 = z_2$. Bular umumiy sxemaning (III) formulalari — bu yerda $1$ va $-6$ ozod hadlar bilan (pastki satr elementlari).</p>
+        <p>(II) ga qo‘yib tekshirish: $x_1 = 5z_1 + z_2 + 1 = \frac54x_1 - \frac54x_5 + 5 - \frac14x_1 + \frac54x_5 - 6 + 1 = x_1$ ✓; $x_5 = z_1 + z_2 + 5 = x_5$ ✓ (ozod hadlar $1 - 6 + 5 = 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Misol">Oldingi jadvaldagi birinchi va beshinchi ustunlarni chiqarib tashlab, quyidagini hosil qilamiz: $$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_1\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{-3/4} &amp; \hspace{2.4em}\mathllap{2} &amp; \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{-3}\\ \hspace{2.4em}\mathllap{-1/4} &amp; \hspace{2.4em}\mathllap{3} &amp; \hspace{2.4em}\mathllap{-3/4} &amp; \hspace{2.4em}\mathllap{-5}\\ \hspace{2.4em}\mathllap{8} &amp; \hspace{2.4em}\mathllap{-24} &amp; \hspace{2.4em}\mathllap{5} &amp; \hspace{2.4em}\mathllap{28} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_{\mathrm{I}}\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Yuqorisida $0$ turgan ustunlar o‘chirilgan — bu misolning $\mathrm{T}$ jadvali ($m = 2$ ta satr, $y$ li $n - m = 3$ ta ustun). Bazis yechim: $y_2 = y_3 = y_4 = 0$, $y_1 = 3$, $y_5 = 5$, $v = 28$. (I) da tekshirish: $15 + 5 - 20 = 0$, $3 + 5 - 8 = 0$ ✓; $v = 3 + 25 = 28$ ✓.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Birinchi satrning o‘ngida «$-y_{\mathrm{I}}$» deb bosilgan: indeks tik bosh «I» harfi bilan terilgan — uning yuqorisida, o‘sha betdagi «(III)» belgisining «I» sidagi kabi, ikki tomonida ham kertik bor, betning barcha «$1$» indekslarida esa (masalan, yuqoridagi jadvalning «$-y_1$» yozuvida) yuqorida faqat chapga bayroqcha bor. $-y_1$ bo‘lishi kerak: oldingi jadvalning $x_1$ satri $-y_1$ ni beradi. Iqtibosda — bosilganicha.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Uchinchi ustun ostidagi $x_4$ ning $4$ indeksi to‘liq bosilmagan (faqat «J» ga o‘xshash pastki qismi ko‘rinadi). Iqtibosda — to‘g‘ri raqam: $x_4$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Misol">Bu jadval satrlar bo‘yicha joiz.</summary>
+      <div class="sent-body">
+        <p>Ozod hadlar $-3 \leqslant 0$, $-5 \leqslant 0$. Ikkinchi bosqich boshlanadi. Ustunlar bo‘yicha jadval joiz emas: pastki satrda $-24 &lt; 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343" data-role="Misol">Yetakchi elementni tanlash qoidasiga muvofiq ikkinchi ustundagi $2$ elementni tanlaymiz va o‘q almashtirishni bajarib, quyidagi jadvalga kelamiz: $$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_3\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{-3/8} &amp; \hspace{2.4em}\mathllap{1/2} &amp; \hspace{2.4em}\mathllap{-1/8} &amp; \hspace{2.4em}\mathllap{-3/2}\\ \hspace{2.4em}\mathllap{7/8} &amp; \hspace{2.4em}\mathllap{-3/2} &amp; \hspace{2.4em}\mathllap{-3/8} &amp; \hspace{2.4em}\mathllap{-1/2}\\ \hspace{2.4em}\mathllap{-1} &amp; \hspace{2.4em}\mathllap{12} &amp; \hspace{2.4em}\mathllap{2} &amp; \hspace{2.4em}\mathllap{-8} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Tanlash.</strong> (α): faqat $\gamma = -24$ manfiy — ikkinchi ustun ($y_3$); musbat elementlar $2$ va $3$. (β): $\frac{-3}{2} = -1{,}5 &gt; \frac{-5}{3} \approx -1{,}67$ — $x_1$ satri, yetakchi $2$.</p>
+        <p><strong>Qayta hisoblash.</strong> Yetakchi satr: $\frac12$; $-\frac38$, $-\frac18$, $-\frac32$. Yetakchi ustun: $-\frac32$ ($x_5$ satri), $-\frac{-24}{2} = 12$. $x_5$ satri: $-\frac14 - \frac{3\cdot(-3/4)}{2} = \frac78$; $-\frac34 - \frac{3\cdot(-1/4)}{2} = -\frac38$; $-5 - \frac{3\cdot(-3)}{2} = -\frac12$. «$1$» satri: $8 - \frac{(-24)(-3/4)}{2} = -1$; $5 - \frac{(-24)(-1/4)}{2} = 2$; $28 - \frac{(-24)(-3)}{2} = -8$. Yozuvlar: $y_3 \leftrightarrow y_1$, $x_1 \leftrightarrow x_3$. Kitob bilan mos tushadi.</p>
+        <p>$v$ ning qiymati: $28 \to -8$ ($\beta_r = -3 &lt; 0$ bo‘lgani uchun qat’iy kichik). Yangi bazis yechim: $y_3 = \frac32$, $y_5 = \frac12$, $v = -\frac{21}{2} + \frac52 = -8$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="343–344" data-role="Misol">Hosil qilingan jadvalda yetakchi element sifatida birinchi ustundagi $7/8$ elementni tanlaymiz va o‘q almashtirishni bajarib, quyidagi jadvalga kelamiz: $$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.3em}\mathclap{y_5}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{y_1}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{y_4}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{1}\hspace{1.3em}\end{array} &amp; \\ \begin{array}{r}x_3\\ x_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.6em}\mathllap{3/7} &amp; \hspace{2.6em}\mathllap{-1/7} &amp; \hspace{2.6em}\mathllap{-2/7} &amp; \hspace{2.6em}\mathllap{-12/7}\\ \hspace{2.6em}\mathllap{8/7} &amp; \hspace{2.6em}\mathllap{-12/7} &amp; \hspace{2.6em}\mathllap{-3/7} &amp; \hspace{2.6em}\mathllap{-4/7}\\ \hspace{2.6em}\mathllap{8/7} &amp; \hspace{2.6em}\mathllap{72/7} &amp; \hspace{2.6em}\mathllap{11/7} &amp; \hspace{2.6em}\mathllap{-60/7} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =-y_2\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.3em}\mathclap{x_5}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{x_1}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{x_4}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{=u}\hspace{1.3em}\end{array} &amp; \end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Tanlash.</strong> Pastki satr $(-1, 12, 2)$: faqat $-1$ manfiy — birinchi ustun ($y_2$); unda faqat $\frac78$ musbat ($-\frac38 &lt; 0$), shuning uchun (β) ni solishtiradigan narsa yo‘q.</p>
+        <p><strong>Qayta hisoblash</strong> ($\alpha^{-1} = \frac87$). Yetakchi satr: $\frac87$; $-\frac32\cdot\frac87 = -\frac{12}{7}$; $-\frac38\cdot\frac87 = -\frac37$; $-\frac12\cdot\frac87 = -\frac47$. Yetakchi ustun: $\frac38\cdot\frac87 = \frac37$; $1\cdot\frac87 = \frac87$. $x_3$ satri: $\frac12 - \frac{(-3/8)(-3/2)}{7/8} = \frac12 - \frac9{14} = -\frac17$; $-\frac18 - \frac{(-3/8)(-3/8)}{7/8} = -\frac18 - \frac{9}{56} = -\frac27$; $-\frac32 - \frac{(-3/8)(-1/2)}{7/8} = -\frac32 - \frac3{14} = -\frac{12}{7}$. «$1$» satri: $12 - \frac{(-1)(-3/2)}{7/8} = 12 - \frac{12}{7} = \frac{72}{7}$; $2 - \frac{(-1)(-3/8)}{7/8} = 2 - \frac37 = \frac{11}{7}$; $-8 - \frac{(-1)(-1/2)}{7/8} = -8 - \frac47 = -\frac{60}{7}$. Kitob bilan mos tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Misol">Bu jadval satrlar bo‘yicha ham, ustunlar bo‘yicha ham joiz.</summary>
+      <div class="sent-body">
+        <p>Ozod hadlar $-\frac{12}{7}, -\frac47 \leqslant 0$; pastki satr $\frac87, \frac{72}{7}, \frac{11}{7} \geqslant 0$. Bu $\oplus/\ominus$ sxema — jarayon tugadi (optimum).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Misol">«Erkin» $x_2$, $x_3$, $y_1$, $y_4$, $y_5$ o‘zgaruvchilarni nolga teng deb olib, quyidagini hosil qilamiz: $$\begin{array}{l}x_1 = 72/7,\ x_2 = 0,\ x_3 = 0,\ x_4 = 11/7,\ x_5 = 8/7,\\ y_1 = 0,\ y_2 = 4/7,\ y_3 = 12/7,\ y_4 = 0,\ y_5 = 0.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Erkinlari — yuqoridagi ($y_5, y_1, y_4$) va chapdagi ($x_3, x_2$) yozuvlar. Qolganlari: pastda $x_5 = \frac87$, $x_1 = \frac{72}{7}$, $x_4 = \frac{11}{7}$ (pastki satr); o‘ngda $y_3 = \frac{12}{7}$, $y_2 = \frac47$ (ozod hadlar minus ishora bilan).</p>
+        <p>(I) ni tekshirish: $-4\cdot\frac47 + 13\cdot\frac{12}{7} - 20 = \frac{-16 + 156 - 140}{7} = 0$; $-\frac47 + 5\cdot\frac{12}{7} - 8 = \frac{-4 + 60 - 56}{7} = 0$ ✓. (*) juftlar: $x_1y_1 = \frac{72}{7}\cdot0$, $x_2y_2 = 0\cdot\frac47$, $x_3y_3 = 0$, $x_4y_4 = 0$, $x_5y_5 = 0$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Misol">$x_1$ va $x_5$ ning topilgan qiymatlarini (III) formulalarga qo‘yib, $z_1 = 23/7$, $z_2 = -\,50/7$ ni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>$z_1 = \frac14\cdot\frac{72}{7} - \frac14\cdot\frac87 + 1 = \frac{18 - 2}{7} + 1 = \frac{23}{7}$; $z_2 = -\frac14\cdot\frac{72}{7} + \frac54\cdot\frac87 - 6 = \frac{-18 + 10}{7} - 6 = -\frac{50}{7}$ ✓.</p>
+        <p>(II) ni tekshirish: $x_2 = -4\cdot\frac{23}{7} + \frac{50}{7} + 6 = \frac{-92 + 50 + 42}{7} = 0$ ✓; $x_3 = 13\cdot\frac{23}{7} - 5\cdot\frac{50}{7} - 7 = \frac{299 - 250 - 49}{7} = 0$ ✓; $x_4 = -\frac{46}{7} + \frac{50}{7} + 1 = \frac{11}{7}$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Misol">Demak, $(0, 4/7, 12/7, 0, 0)$ vektor birinchi masalaning yechimi, $(23/7, -\,50/7)$ vektor esa ikkilanma masalaning yechimidir.</summary>
+      <div class="sent-body">
+        <p>Kulikovda «masalaning yechimi» — optimal vektor. Ikkala vektor joiz, (*) shartlar bajarilgan — muvozanat teoremasiga ko‘ra ular optimal. Mustaqil tekshiruv: <code>linprog([1, 6, -7, 1, 5], A_eq=[[5, -4, 13, -2, 1], [1, -1, 5, -1, 1]], b_eq=[20, 8])</code> o‘sha vektorni va $-8{,}5714\ldots = -60/7$ qiymatni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="Misol">Bunda $u = v = -\,60/7$, ya’ni $v$ chiziqli formaning minimal qiymati va $u$ chiziqli formaning maksimal qiymati $(-\,60/7)$ ga teng.</summary>
+      <div class="sent-body">
+        <p>$v = 6\cdot\frac47 - 7\cdot\frac{12}{7} = \frac{24 - 84}{7} = -\frac{60}{7}$; $u = -20\cdot\frac{23}{7} - 8\cdot\left(-\frac{50}{7}\right) = \frac{-460 + 400}{7} = -\frac{60}{7}$ — oxirgi jadvalning o‘ng pastki burchagidagi sonning o‘zi, 2.8-ikkilanganlik teoremasi va’da qilganidek.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="1-mashq"><strong>1.</strong> $4x_1 + 2x_2 + x_3 = 4$, $x_1 + 3x_2 = 5$ shartlar bajarilganda $2x_1 + 3x_2$ chiziqli formani maksimallashtiring.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Butun bobdagi kabi, o‘zgaruvchilar nomanfiy: $x_1, x_2, x_3 \geqslant 0$ (busiz forma chegaralanmagan: tenglamalardan $x_1 = 5 - 3x_2$, va $x_2 \to -\infty$ bo‘lganda $2x_1 + 3x_2 = 10 - 3x_2 \to +\infty$). $2x_1 + 3x_2$ ning maksimumi — bu $v = -2x_1 - 3x_2$ ning minimumi. Jadval belgilashlari bilan adashmaslik uchun masalaning noma’lumlarini $y_1, y_2, y_3$ deb qayta nomlaymiz; K masala: $4y_1 + 2y_2 + y_3 - 4 = 0$, $y_1 + 3y_2 - 5 = 0$, $v = -2y_1 - 3y_2$ ning minimumi. $\mathrm{T}_1$ jadval (yetakchi element ajratilgan):</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}z_1\\ z_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{1.8em}\mathllap{4} &amp; \hspace{1.8em}\mathllap{2} &amp; \hspace{1.8em}\mathllap{\mathbf{1}} &amp; \hspace{1.8em}\mathllap{-4}\\ \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{3} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{-5}\\ \hspace{1.8em}\mathllap{-2} &amp; \hspace{1.8em}\mathllap{-3} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{0} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ =0\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{=u}\hspace{0.9em}\end{array} &amp; \end{array}$$</div>
+        <p>Birinchi bosqich. Yetakchi $1$ ($z_1$ satri, $y_3$ ustuni) — $z_1$ satri o‘zgarmaydi, qolgan satrlar ham o‘zgarmaydi ($y_3$ ustunida ularda nollar turibdi):</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{0}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}x_3\\ z_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{1.8em}\mathllap{4} &amp; \hspace{1.8em}\mathllap{2} &amp; \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{-4}\\ \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{\mathbf{3}} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{-5}\\ \hspace{1.8em}\mathllap{-2} &amp; \hspace{1.8em}\mathllap{-3} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{0} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =0\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{z_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{=u}\hspace{0.9em}\end{array} &amp; \end{array}$$</div>
+        <p>Yetakchi $3$ ($z_2$ satri, $y_2$ ustuni):</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{0}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{0}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_3\\ x_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{10/3} &amp; \hspace{2.4em}\mathllap{-2/3} &amp; \hspace{2.4em}\mathllap{1} &amp; \hspace{2.4em}\mathllap{-2/3}\\ \hspace{2.4em}\mathllap{1/3} &amp; \hspace{2.4em}\mathllap{1/3} &amp; \hspace{2.4em}\mathllap{0} &amp; \hspace{2.4em}\mathllap{-5/3}\\ \hspace{2.4em}\mathllap{-1} &amp; \hspace{2.4em}\mathllap{1} &amp; \hspace{2.4em}\mathllap{0} &amp; \hspace{2.4em}\mathllap{-5} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =-y_2\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{z_2}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{z_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</div>
+        <p>(III) formulalar: $z_2$ ustuni $z_2 = -\frac23x_3 + \frac13x_2 + 1$ ni, $z_1$ ustuni $z_1 = x_3$ ni beradi. Yuqorisida $0$ turgan ustunlarni o‘chiramiz. Jadval satrlar bo‘yicha joiz ($-\frac23, -\frac53 \leqslant 0$), lekin pastki satrda $-1 &lt; 0$. $y_1$ ustuni; $\frac{10}{3}$ va $\frac13$ musbat; nisbatlar $\frac{-2/3}{10/3} = -\frac15 &gt; \frac{-5/3}{1/3} = -5$ — yetakchi $\frac{10}{3}$:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cc}\hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_3\\ x_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cc|}\hline \hspace{2.4em}\mathllap{\mathbf{10/3}} &amp; \hspace{2.4em}\mathllap{-2/3}\\ \hspace{2.4em}\mathllap{1/3} &amp; \hspace{2.4em}\mathllap{-5/3}\\ \hspace{2.4em}\mathllap{-1} &amp; \hspace{2.4em}\mathllap{-5} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_3\\ =-y_2\\ =v\end{array}\\  &amp; \begin{array}{cc}\hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</div>
+        <p>Almashtirishdan keyin:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cc}\hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_1\\ x_2\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cc|}\hline \hspace{2.4em}\mathllap{3/10} &amp; \hspace{2.4em}\mathllap{-1/5}\\ \hspace{2.4em}\mathllap{-1/10} &amp; \hspace{2.4em}\mathllap{-8/5}\\ \hspace{2.4em}\mathllap{3/10} &amp; \hspace{2.4em}\mathllap{-26/5} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_1\\ =-y_2\\ =v\end{array}\\  &amp; \begin{array}{cc}\hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</div>
+        <p>Jadval satrlar bo‘yicha ham ($-\frac15, -\frac85$), ustunlar bo‘yicha ham ($\frac{3}{10} \geqslant 0$) joiz. Javob: $y_1 = \frac15$, $y_2 = \frac85$, $y_3 = 0$, $v_{\min} = -\frac{26}{5}$.</p>
+        <p><strong>Javob:</strong> $2x_1 + 3x_2$ ning maksimumi $\frac{26}{5} = 5{,}2$ ga teng, bunda $x_1 = \frac15$, $x_2 = \frac85$, $x_3 = 0$. Tekshirish: $\frac45 + \frac{16}{5} = 4$, $\frac15 + \frac{24}{5} = 5$; $\frac25 + \frac{24}{5} = \frac{26}{5}$.</p>
+        <p>Ikkilanma masala: $x_1 = x_2 = 0$, $x_3 = \frac{3}{10}$, bundan $z_1 = \frac{3}{10}$, $z_2 = -\frac15 + 1 = \frac45$; $u = -4z_1 - 5z_2 = -\frac65 - 4 = -\frac{26}{5} = v_{\min}$ ✓. Jadvallarsiz: $x_1 = 5 - 3x_2 \geqslant 0$ va $x_3 = 10x_2 - 16 \geqslant 0$ dan $\frac85 \leqslant x_2 \leqslant \frac53$ chiqadi, $10 - 3x_2$ forma esa $x_2$ bo‘yicha kamayadi — maksimum $x_2 = \frac85$ bo‘lganda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="2-mashq"><strong>2.</strong> $5x_1 + 3x_2 \leqslant 3$, $x_1 + 2x_2 + 4x_3 \leqslant 4$ shartlar bajarilganda $x_1 + 3x_2 + x_3$ chiziqli formani maksimallashtiring.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim</strong> ($x_1, x_2, x_3 \geqslant 0$ bo‘lganda). Kanonik masalaga keltirish: qo‘shimcha o‘zgaruvchilar $x_4 = 3 - 5x_1 - 3x_2 \geqslant 0$, $x_5 = 4 - x_1 - 2x_2 - 4x_3 \geqslant 0$. $y$ deb qayta nomlaymiz; K masala: $5y_1 + 3y_2 + y_4 - 3 = 0$, $y_1 + 2y_2 + 4y_3 + y_5 - 4 = 0$, $v = -y_1 - 3y_2 - y_3$ ning minimumi. Ikki qadamli birinchi bosqich (yetakchilar — $y_4$ va $y_5$ ustunlaridagi birlar) hech narsani qayta hisoblamaydi: $y_4$, $y_5$ ustunlari — birlik ustunlar va o‘chirishdan keyin satrlar bo‘yicha joiz jadval hosil bo‘ladi; (III) formulalar: $z_1 = x_4$, $z_2 = x_5$.</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}x_4\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{1.8em}\mathllap{5} &amp; \hspace{1.8em}\mathllap{\mathbf{3}} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{-3}\\ \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{2} &amp; \hspace{1.8em}\mathllap{4} &amp; \hspace{1.8em}\mathllap{-4}\\ \hspace{1.8em}\mathllap{-1} &amp; \hspace{1.8em}\mathllap{-3} &amp; \hspace{1.8em}\mathllap{-1} &amp; \hspace{1.8em}\mathllap{0} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_4\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{=u}\hspace{0.9em}\end{array} &amp; \end{array}$$</div>
+        <p>Uchala $\gamma$ ham manfiy; $y_2$ ustunini olamiz (eng katta yutuq). Nisbatlar: $\frac{-3}{3} = -1 &gt; \frac{-4}{2} = -2$ — yetakchi $3$:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_2\\ x_5\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{5/3} &amp; \hspace{2.4em}\mathllap{1/3} &amp; \hspace{2.4em}\mathllap{0} &amp; \hspace{2.4em}\mathllap{-1}\\ \hspace{2.4em}\mathllap{-7/3} &amp; \hspace{2.4em}\mathllap{-2/3} &amp; \hspace{2.4em}\mathllap{\mathbf{4}} &amp; \hspace{2.4em}\mathllap{-2}\\ \hspace{2.4em}\mathllap{4} &amp; \hspace{2.4em}\mathllap{1} &amp; \hspace{2.4em}\mathllap{-1} &amp; \hspace{2.4em}\mathllap{-3} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_2\\ =-y_5\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{=u}\hspace{1.2em}\end{array} &amp; \end{array}$$</div>
+        <p>$v = -3$. Endi faqat $y_3$ ustunidagi $-1$ manfiy; unda faqat $4$ musbat — u yetakchi:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.3em}\mathclap{y_1}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{y_4}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{y_5}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{1}\hspace{1.3em}\end{array} &amp; \\ \begin{array}{r}x_2\\ x_3\\ 1\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.6em}\mathllap{5/3} &amp; \hspace{2.6em}\mathllap{1/3} &amp; \hspace{2.6em}\mathllap{0} &amp; \hspace{2.6em}\mathllap{-1}\\ \hspace{2.6em}\mathllap{-7/12} &amp; \hspace{2.6em}\mathllap{-1/6} &amp; \hspace{2.6em}\mathllap{1/4} &amp; \hspace{2.6em}\mathllap{-1/2}\\ \hspace{2.6em}\mathllap{41/12} &amp; \hspace{2.6em}\mathllap{5/6} &amp; \hspace{2.6em}\mathllap{1/4} &amp; \hspace{2.6em}\mathllap{-7/2} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_2\\ =-y_3\\ =v\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.3em}\mathclap{x_1}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{x_4}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{x_5}\hspace{1.3em} &amp; \hspace{1.3em}\mathclap{=u}\hspace{1.3em}\end{array} &amp; \end{array}$$</div>
+        <p>Pastki satr $\frac{41}{12}, \frac56, \frac14 \geqslant 0$, ozod hadlar $-1, -\frac12 \leqslant 0$ — optimum.</p>
+        <p><strong>Javob:</strong> maksimum $\frac72$ ga teng, bunda $x_1 = 0$, $x_2 = 1$, $x_3 = \frac12$. Tekshirish: $3 \leqslant 3$, $2 + 2 = 4 \leqslant 4$; $3 + \frac12 = \frac72$. Ikkilanma masala: $z_1 = x_4 = \frac56$, $z_2 = x_5 = \frac14$; odatdagi yozuvda — $5w_1 + w_2 \geqslant 1$, $3w_1 + 2w_2 \geqslant 3$, $4w_2 \geqslant 1$, $w \geqslant 0$ bo‘lganda $3w_1 + 4w_2$ ning minimumi; $3\cdot\frac56 + 4\cdot\frac14 = \frac72$ ✓. (Agar $y_1$ ustunidan boshlansa, uch qadam kerak bo‘ladi: $5$, keyin $\frac35$, keyin $4$, — javob o‘sha.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="3-mashq"><strong>3.</strong> Quyidagi chiziqli tengsizliklar sistemasining birgalikda bo‘lish-bo‘lmasligi masalasini hal qiling: $$\begin{array}{l}5x_1 + 4x_2 - 7x_3 \leqslant 1,\\ -x_1 + 2x_2 - x_3 \leqslant -4,\\ -\,3x_1 - 2x_2 + 4x_3 \leqslant 3,\\ 3x_1 - 2x_2 - 2x_3 \leqslant -7.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Javob: sistema birgalikda.</strong> Masalan, $x = (7, 6, 9)$: $35 + 24 - 63 = -4 \leqslant 1$; $-7 + 12 - 9 = -4 \leqslant -4$; $-21 - 12 + 36 = 3 \leqslant 3$; $21 - 12 - 18 = -9 \leqslant -7$ ✓. (Bu yechim hatto nomanfiy; $|x_i| \leqslant 10$ kubidagi ikkinchi butun yechim — $(8, 7, 10)$.)</p>
+        <p><strong>Uni simpleks usul bilan qanday topish mumkin.</strong> $s_i \geqslant 0$ ni qo‘shamiz: $\sum_j a_{ij}x_j + s_i = b_i$, ishorasi cheklanmagan o‘zgaruvchilarni esa $x_j = x'_j - x''_j$ deb yozamiz. $v = 0$ formali K masala hosil bo‘ladi; yordamchi bosqich (341-bet) joiz jadvalni izlaydi. <code>linprog</code> yechuvchisi nol forma bilan, masalan, $(6;\ 29/6;\ 23/3)$ ni topadi — bu ham yechim: $30 + \frac{58}{3} - \frac{161}{3} = -\frac{13}{3}$, $-6 + \frac{29}{3} - \frac{23}{3} = -4$, $-18 - \frac{29}{3} + \frac{92}{3} = 3$, $18 - \frac{29}{3} - \frac{46}{3} = -7$.</p>
+        <p><strong>Nega yechimni taxminan topish qiyin.</strong> $|x_i| \leqslant 10$ kubida jami ikkita butun yechim bor va ikkalasida ham ikkinchi tengsizlik tenglikka aylanadi, $(7, 6, 9)$ da esa uchinchisi ham; linprog yechimida ikkinchi, uchinchi va to‘rtinchi tengsizliklar tenglikka aylangan. Yechimlar chegaralarga «qisilgan», ularni tavakkal qilib topib bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="4-mashq"><strong>4.</strong> Quyidagi chiziqli tengsizliklar sistemasi birgalikdami, aniqlang: $$\begin{array}{l}4x_1 - 5x_2 \geqslant 3,\\ -\,2x_1 - 7x_2 \geqslant 1,\\ -\,2x_1 + x_2 \geqslant -\,2?\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Javob: birgalikda</strong>, masalan $x = (0, -1)$: $0 + 5 = 5 \geqslant 3$, $0 + 7 = 7 \geqslant 1$, $0 - 1 = -1 \geqslant -2$ ✓.</p>
+        <p>Agar $x_1, x_2 \geqslant 0$ talab qilinsa, sistema birgalikda emas: $-2x_1 - 7x_2 \leqslant 0 &lt; 1$. Ishni aynan o‘zgaruvchilarning ishorasi hal qiladi — 5–7-mashqlarda u ochiq aytilgan, bu yerda esa yo‘q.</p>
+        <p>Barcha yechimlarning tavsifi ($x_1$ ni yo‘qotish): birinchisidan $x_1 \geqslant \frac{3 + 5x_2}{4}$, ikkinchi va uchinchisidan $x_1 \leqslant \frac{-1 - 7x_2}{2}$, $x_1 \leqslant \frac{2 + x_2}{2}$. Birgalikda bo‘lishi uchun $\frac{3 + 5x_2}{4} \leqslant \frac{-1 - 7x_2}{2}$, ya’ni $x_2 \leqslant -\frac{5}{19}$, va $\frac{3 + 5x_2}{4} \leqslant \frac{2 + x_2}{2}$, ya’ni $x_2 \leqslant \frac13$ bo‘lishi kerak. Shunday qilib, istalgan $x_2 \leqslant -\frac5{19}$ da yechimlar bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="344" data-role="5-mashq"><strong>5.</strong> $$\begin{array}{l}3x_1 - 5x_2 + 2x_3 = 0,\\ 2x_1 - 4x_2 + x_3 = 0\end{array}$$ chiziqli tenglamalar sistemasi nomanfiy nolmas yechimlarga egami?</summary>
+      <div class="sent-body">
+        <p><strong>Javob: yo‘q.</strong> Ikkinchi tenglamadan $x_3 = 4x_2 - 2x_1$; birinchisiga qo‘yamiz: $3x_1 - 5x_2 + 8x_2 - 4x_1 = -x_1 + 3x_2 = 0$, ya’ni $x_1 = 3x_2$, va u holda $x_3 = -2x_2$. Barcha yechimlar: $t(3, 1, -2)$. Nomanfiylik $t \geqslant 0$ ni ($x_2$ dan) va $-2t \geqslant 0$ ni ($x_3$ dan) talab qiladi, ya’ni $t = 0$ — faqat nol yechim.</p>
+        <p>Bob ruhidagi qisqa sertifikat: $4\cdot$(birinchi) $- 5\cdot$(ikkinchi) $= 2x_1 + 3x_3 = 0$. $x \geqslant 0$ bo‘lganda bundan $x_1 = x_3 = 0$, u holda birinchi tenglama $-5x_2 = 0$, $x_2 = 0$ ni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="345" data-role="6-mashq"><strong>6.</strong> $$\begin{array}{l}5x_1 - 4x_2 \leqslant 7,\\ -\,3x_1 + 3x_2 \leqslant -\,5\end{array}$$ chiziqli tengsizliklar sistemasi nomanfiy yechimlarga ega emasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Isbot.</strong> $3$ ga ko‘paytirilgan birinchi tengsizlikni $5$ ga ko‘paytirilgan ikkinchisi bilan qo‘shamiz (ko‘paytuvchilar nomanfiy — tengsizlik belgisi saqlanadi): $15x_1 - 12x_2 - 15x_1 + 15x_2 \leqslant 21 - 25$, ya’ni $3x_2 \leqslant -4$, $x_2 \leqslant -\frac43 &lt; 0$. Bu $x_2 \geqslant 0$ ga zid. $\square$</p>
+        <p>Bu Farkash lemmasiga misol (<a data-lesson="7.46"></a>): $(3, 5) \geqslant 0$ ko‘paytuvchilar chapda $x$ oldidagi koeffitsiyentlari nomanfiy ($0$ va $3$), o‘ng qismi esa manfiy kombinatsiyani beradi. Nomanfiylik shartisiz yechimlar bor, masalan $(\frac13, -\frac43)$: $\frac53 + \frac{16}{3} = 7$, $-1 - 4 = -5$.</p>
+        <p>Simpleks usul bilan: kanonik shakl $5y_1 - 4y_2 + y_3 - 7 = 0$, $-3y_1 + 3y_2 + y_4 + 5 = 0$; $z$ lar yo‘qotilgandan keyin (yetakchilar — $y_3$, $y_4$ oldidagi birlar) $(5, -4 \mid -7) = -y_3$ va $(-3, 3 \mid 5) = -y_4$ satrlari; ikkinchisi joiz emas. Yordamchi bosqich: $y_1$ ustuni ($y_4$ satrida $-3$), yetakchi $5$; $y_4$ satri $\bigl(\frac35, \frac35 \mid \frac45\bigr)$ bo‘ladi: $-\frac{-3}{5} = \frac35$, $3 - \frac{(-3)(-4)}{5} = \frac35$, $5 - \frac{(-3)(-7)}{5} = \frac45$ — plyusli satr, K masala joiz emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="345" data-role="7-mashq"><strong>7.</strong> Quyidagi chiziqli tenglamalar sistemasining nomanfiy yechimini toping: $$\begin{array}{l}5x_1 + x_2 + 6x_3 - 5x_5 = 2;\\ -\,7x_1 - x_2 - 2x_3 + x_4 + 2x_5 = -\,5.\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Kitob bo‘yicha yechim.</strong> $v = 0$ formali K masala (forma satrini yozmaymiz). O‘zgaruvchilarni $y_1, \ldots, y_5$ deb nomlaymiz; tenglamalar: $5y_1 + y_2 + 6y_3 - 5y_5 - 2 = 0$, $-7y_1 - y_2 - 2y_3 + y_4 + 2y_5 + 5 = 0$:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_4}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_5}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}z_1\\ z_2\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccccc|}\hline \hspace{1.8em}\mathllap{5} &amp; \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{6} &amp; \hspace{1.8em}\mathllap{0} &amp; \hspace{1.8em}\mathllap{-5} &amp; \hspace{1.8em}\mathllap{-2}\\ \hspace{1.8em}\mathllap{-7} &amp; \hspace{1.8em}\mathllap{-1} &amp; \hspace{1.8em}\mathllap{-2} &amp; \hspace{1.8em}\mathllap{1} &amp; \hspace{1.8em}\mathllap{2} &amp; \hspace{1.8em}\mathllap{5} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=0\\ =0\end{array}\\  &amp; \begin{array}{cccccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_2}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_4}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_5}\hspace{0.9em} &amp; \hspace{1.8em}\end{array} &amp; \end{array}$$</div>
+        <p>Birinchi bosqich: yetakchi $1$ ($z_2$ satri, $y_4$ ustuni), keyin $1$ ($z_1$ satri, $y_2$ ustuni). Yuqorisida nol turgan ustunlar o‘chirilgandan keyin:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{y_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{y_5}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{1}\hspace{0.9em}\end{array} &amp; \\ \begin{array}{r}x_2\\ x_4\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{1.8em}\mathllap{5} &amp; \hspace{1.8em}\mathllap{6} &amp; \hspace{1.8em}\mathllap{-5} &amp; \hspace{1.8em}\mathllap{-2}\\ \hspace{1.8em}\mathllap{-2} &amp; \hspace{1.8em}\mathllap{4} &amp; \hspace{1.8em}\mathllap{\mathbf{-3}} &amp; \hspace{1.8em}\mathllap{3} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_2\\ =-y_4\end{array}\\  &amp; \begin{array}{cccc}\hspace{0.9em}\mathclap{x_1}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_3}\hspace{0.9em} &amp; \hspace{0.9em}\mathclap{x_5}\hspace{0.9em} &amp; \hspace{1.8em}\end{array} &amp; \end{array}$$</div>
+        <p>$x_2$ satri joiz ($-2$), $x_4$ satri esa — yo‘q ($3 &gt; 0$, ya’ni $y_4 = -3$). Yordamchi bosqich, $k = 1$: $x_4$ satrini forma satri deb hisoblaymiz. $y_5$ ustunida uning yuqorisida $-5$ ($\ominus$), uning o‘zida $-3$ ($-$) turibdi — bu «strelkali» jadval (341-bet), yetakchi $-3$:</p>
+        <div class="eq nonum plain">$$\begin{array}{rcl} &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{y_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{y_4}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{1}\hspace{1.2em}\end{array} &amp; \\ \begin{array}{r}x_2\\ x_5\end{array}\hspace{-0.45em} &amp; \begin{array}{|cccc|}\hline \hspace{2.4em}\mathllap{25/3} &amp; \hspace{2.4em}\mathllap{-2/3} &amp; \hspace{2.4em}\mathllap{-5/3} &amp; \hspace{2.4em}\mathllap{-7}\\ \hspace{2.4em}\mathllap{2/3} &amp; \hspace{2.4em}\mathllap{-4/3} &amp; \hspace{2.4em}\mathllap{-1/3} &amp; \hspace{2.4em}\mathllap{-1} \\ \hline\end{array} &amp; \hspace{-0.45em}\begin{array}{l}=-y_2\\ =-y_5\end{array}\\  &amp; \begin{array}{cccc}\hspace{1.2em}\mathclap{x_1}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_3}\hspace{1.2em} &amp; \hspace{1.2em}\mathclap{x_4}\hspace{1.2em} &amp; \hspace{2.4em}\end{array} &amp; \end{array}$$</div>
+        <p>Ikkala satr joiz. <strong>Javob:</strong> $x = (0, 7, 0, 0, 1)$. Tekshirish: $7 - 5 = 2$; $-7 + 2 = -5$ ✓.</p>
+        <p>Bazis o‘zgaruvchilarning barcha juftlarini ko‘rib chiqib, yana bitta nomanfiy bazis yechim topiladi — $x = (\frac{21}{25}, 0, 0, 0, \frac{11}{25})$: $\frac{105 - 55}{25} = 2$, $\frac{-147 + 22}{25} = -5$ ✓; ularning istalgan qavariq kombinatsiyasi ham nomanfiy yechimdir.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Yetakchi ustunda ishorani almashtirish unutilgan">
+    <p>Takker bo‘yicha: yetakchi satr elementlari $\alpha$ ga bo‘linadi, yetakchi ustun elementlari esa $\alpha$ ga bo‘linadi <em>va ishorasini o‘zgartiradi</em>: $\gamma \mapsto -\alpha^{-1}\gamma$. Ishora almashtirilmasa, jadval sistemani ifodalamay qo‘yadi.</p>
+  </div>
+  <div class="env warn" data-label="Yetakchi element eng katta element bo‘yicha tanlangan">
+    <p>Satr $\beta_i/\alpha_{is}$ <em>nisbat</em> bo‘yicha (musbat $\alpha_{is}$ lar orasida eng kattasi) tanlanadi, $\alpha_{is}$ ning kattaligi bo‘yicha emas. Kitob misolida kattaroq $3$ element joiz bo‘lmagan jadvalni bergan bo‘lar edi (ozod hadlar ustunida $+1/3$).</p>
+  </div>
+  <div class="env warn" data-label="Yetakchi element manfiy yoki $\gamma_s \geqslant 0$ bo‘lgan ustunda">
+    <p>Ikkinchi bosqichda bu (α) ni buzadi: $v$ ning qiymati o‘sishi, joizlik esa yo‘qolishi mumkin. Manfiy yetakchi elementga faqat yordamchi bosqichda — «strelkali» jadvalda yo‘l qo‘yiladi.</p>
+  </div>
+  <div class="env warn" data-label="Javob noto‘g‘ri tomondan o‘qiladi">
+    <p><em>Yuqorida</em> turgan $y$ lar nolga teng; <em>o‘ngda</em> «$=-y_i$» ko‘rinishida turgan $y$ lar $-\beta_i$ ga teng. Shunga o‘xshash: chapdagi $x$ lar — nollar, pastdagi $x$ lar — pastki satr elementlari. $z$ lar esa — faqat (III) formulalar bo‘yicha.</p>
+  </div>
+  <div class="env warn" data-label="Manfiy ustun — demak, K masala joiz emas">
+    <p>Aksincha: jadval satrlar bo‘yicha joiz, demak, K joiz; K* joiz emas, K masalaning $v$ formasi esa quyidan chegaralanmagan. K joiz emasligini plyusli satr ko‘rsatadi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Umumiy jadval ustunlari ustidagi $\eta$ va $\eta^*$ yozuvlarining o‘rni almashib qolgan (336-bet); $\mathrm{T}_1$ ning pastki satrida $\gamma_n$ o‘rniga $\gamma_m$ (337-bet); umumiy (III) formulalarda ozod hadlar yo‘q (338-bet); K o‘rniga «K* masala joiz emasligini» (341-bet); «$z_1$ ni yo‘qotamiz» o‘rniga «$z_2$ ni yo‘qotamiz» (343-bet); $-y_1$ o‘rniga «$-y_{\mathrm{I}}$» (343-bet). [28] o‘rniga «Xollga [27]» havolasi (335-bet, <a href="#s2">№&nbsp;2</a>). Bosma nuqsonlar: «Eti» (338-bet), $x_4$ ning indeksi (343-bet).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Takker jadvali</strong> ikkala masalani saqlaydi: satrlar bo‘yicha (yuqoridagi yozuv × element = o‘ngdagi yozuv) — K masalani, ustunlar bo‘yicha (chapdagi yozuv × element = pastdagi yozuv) — ikkilanma K* ni.</li>
+      <li>Yetakchi elementi $\alpha \ne 0$ bo‘lgan <strong>o‘q almashtirish</strong>: $\alpha \mapsto \alpha^{-1}$, satr $\beta \mapsto \alpha^{-1}\beta$, ustun $\gamma \mapsto -\alpha^{-1}\gamma$, qolganlari $\delta \mapsto \delta - \alpha^{-1}\beta\gamma$; yetakchi satr va ustunning yozuvlari o‘rin almashadi. U bir vaqtda satrlar sistemasini $-\eta^*$ ga nisbatan va ustunlar sistemasini $x^*$ ga nisbatan yechadi.</li>
+      <li><strong>Birinchi bosqich</strong>: cheklanmagan $z_i$ larni yo‘qotish (yetakchilar — o‘ngida «$=0$» turgan satrlardagi nolmas elementlar), $z$ lar uchun (III) ni yozib olish va ularning ustunlarini o‘chirish — $\mathrm{T}$ jadval hosil bo‘ladi.</li>
+      <li><strong>Satrlar bo‘yicha joizlik</strong>: barcha $\beta_i \leqslant 0$ (u holda $y_i = -\beta_i$ — K ning joiz vektori). Yetakchini tanlash qoidasi: $\gamma_s &lt; 0$ bo‘lgan ustun, unda $\beta_r/\alpha_{rs}$ si eng katta bo‘lgan $\alpha_{rs} &gt; 0$. Qadam joizlikni saqlaydi va $v = d$ ni oshirmaydi.</li>
+      <li><strong>To‘xtash</strong>: pastki satr $\geqslant 0$ — ikkala vektor optimal (muvozanat shartlari avtomatik bajarilgan), $v_{\min} = u_{\max} = d$; manfiy ustun — K* joiz emas, $v$ chegaralanmagan; plyusli satr — K joiz emas.</li>
+      <li><strong>Kitob misoli</strong>: $\boldsymbol{y} = (0, \frac47, \frac{12}{7}, 0, 0)$, $\boldsymbol{z} = (\frac{23}{7}, -\frac{50}{7})$, $u = v = -\frac{60}{7}$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$2$ yetakchi elementli o‘q almashtirish $\\begin{bmatrix}2 & 4\\\\ 6 & 1\\end{bmatrix}$ jadvalni nimaga o‘tkazadi?", "options": ["$\\begin{bmatrix}1/2 & 2\\\\ -3 & -11\\end{bmatrix}$", "$\\begin{bmatrix}1/2 & 2\\\\ 3 & -11\\end{bmatrix}$", "$\\begin{bmatrix}1 & 2\\\\ 0 & -11\\end{bmatrix}$", "$\\begin{bmatrix}1/2 & -2\\\\ -3 & 13\\end{bmatrix}$"], "answer": 0, "explain": "$2 \\mapsto \\frac12$; satr: $4/2 = 2$; ustun: $-6/2 = -3$; qolgani: $1 - \\frac{4 \\cdot 6}{2} = -11$."},
+      {"q": "Elementlari $\\alpha_{ij}$ va ozod hadi $\\beta_i$ bo‘lgan $\\mathrm{T}$ jadvalning $x_i$ satri qanday o‘qiladi?", "options": ["$\\sum_j \\alpha_{ij}y_j + \\beta_i = -y_i$", "$\\sum_j \\alpha_{ij}x_j + \\beta_i = y_i$", "$\\sum_j \\alpha_{ij}y_j = \\beta_i$", "$\\sum_j \\alpha_{ij}z_j + \\beta_i = x_i$"], "answer": 0, "explain": "Satr bo‘yicha: elementlar yuqoridagi yozuvlarga ($y_j$ va $1$) ko‘paytiriladi, natija o‘ngdagi yozuvga ($-y_i$) teng."},
+      {"q": "Jadval satrlar bo‘yicha joiz, agar…", "options": ["barcha ozod hadlar $\\beta_i \\leqslant 0$ bo‘lsa", "barcha $\\beta_i \\geqslant 0$ bo‘lsa", "pastki satr nomanfiy bo‘lsa", "barcha elementlar nomanfiy bo‘lsa"], "answer": 0, "explain": "U holda $y_i = -\\beta_i \\geqslant 0$ — K masalaning joiz vektori. Pastki satrning nomanfiyligi — ustunlar bo‘yicha joizlik."},
+      {"q": "Satrlar bo‘yicha joiz jadvalda pastki satr $(3, -2, 5)$, $-2$ turgan $y$ ustuni esa $(1, 4)$ ga teng, ozod hadlar $(-2, -6)$. Yetakchi element:", "options": ["$1$", "$4$", "$-2$", "$5$"], "answer": 1, "explain": "$-2$ li ustun; nisbatlar $-2/1 = -2$ va $-6/4 = -1{,}5$; (β) qoida eng kattasini, $-1{,}5$ ni, — $4$ elementni oladi. Yetakchi $1$ bo‘lsa, ikkinchi satrda $-6 - \\frac{(-2) \\cdot 4}{1} = 2 &gt; 0$ chiqar edi."},
+      {"q": "Chiziq ustida $\\ominus$ elementlari, pastida esa manfiy son bo‘lgan (oxirgi bo‘lmagan) ustun nimani bildiradi?", "options": ["K* masala joiz emas, $v$ forma quyidan chegaralanmagan", "K masala joiz emas", "optimum topildi", "satrlarning o‘rnini almashtirish kerak"], "answer": 0, "explain": "Ustundan $x_s = \\sum \\alpha_{is}x_i + \\gamma_s \\leqslant \\gamma_s &lt; 0$ — $x_s \\geqslant 0$ shartni bajarib bo‘lmaydi."},
+      {"q": "Plyusli satr ($\\oplus \\ldots \\oplus \\mid +$) nimani bildiradi?", "options": ["K masala joiz emas", "K* masala joiz emas", "optimum topildi", "$u$ forma chegaralanmagan"], "answer": 0, "explain": "$\\alpha \\geqslant 0$, $\\beta &gt; 0$ bo‘lganda $\\sum \\alpha_{ij}y_j + \\beta = -y_i$ dan $y_i &lt; 0$ kelib chiqadi."},
+      {"q": "$\\mathrm{T}$ jadvalning bazis yechimida $v$ formaning qiymati — bu…", "options": ["o‘ng pastki $d$ element", "pastki satrning yig‘indisi", "eng kichik ozod had", "yetakchi ustunning $\\gamma_s$ elementi"], "answer": 0, "explain": "Erkin $y$ lar nol bo‘lganda «1» satri $v = d$ ni beradi; $x$ lar nol bo‘lganda «1» ustuni $u = d$ ni beradi."},
+      {"q": "$\\beta_r = 0$ bo‘lgan holda qoida bo‘yicha qadam bajarilsa, $v$ ning qiymati…", "options": ["o‘zgarmaydi (aynigan qadam)", "qat’iy kamayadi", "o‘sadi", "nolga teng bo‘lib qoladi"], "answer": 0, "explain": "$\\delta' = \\delta - \\alpha_{rs}^{-1}\\beta_r\\gamma_s = \\delta$. Sikllanish mumkinligini kitob muhokama qilmaydi."},
+      {"q": "Kitob misolining javobi: $v$ ning minimumi va $u$ ning maksimumi nechaga teng?", "options": ["$-60/7$", "$28$", "$-8$", "$72/7$"], "answer": 0, "explain": "$v = 6 \\cdot \\frac47 - 7 \\cdot \\frac{12}{7} = -\\frac{60}{7}$, $u = -20 \\cdot \\frac{23}{7} + 8 \\cdot \\frac{50}{7} = -\\frac{60}{7}$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

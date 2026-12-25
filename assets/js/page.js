@@ -58,7 +58,7 @@
     for (const L of MC.LANGS) {
       // урок только на русском (ruOnly): на другом языке его ещё нет — ведём на главную того языка
       // страница-приложение (тренажёр) знает свои адреса на других языках сама
-      const href = langHref ? langHref(L, r) : lesson && (!lesson.ruOnly || L === 'ru') ? MC.course.href(lesson.id, r, L) : MC.course.home(r, L);
+      const href = langHref ? langHref(L, r) : lesson && MC.course.hasLang(lesson, L) ? MC.course.href(lesson.id, r, L) : MC.course.home(r, L);
       const a = H('a', { href, lang: L, hreflang: L, title: MC.i18n.names[L], 'aria-current': L === MC.lang ? 'true' : null }, MC.i18n.short[L]);
       a.addEventListener('click', () => MC.storage.set('lang', L));
       nav.appendChild(a);
@@ -438,7 +438,7 @@
       const pars = c.paragraphs.map((p) => {
         const l = ready(p.lesson) ? p.lesson : null;
         const isCur = !!(cur && (p.lesson === cur || p.extras.includes(cur)));
-        const title = '§ ' + p.n + '. ' + p.title;
+        const title = T.reader.par(p.n) + '. ' + p.title;
         const tag = l
           ? H('span', { class: 'bt-tag on' }, isCur && p.lesson === cur ? B.here : B.lesson(l.id))
           : H('span', { class: 'bt-tag' }, p.lesson ? B.lesson(p.lesson.id) + ' · ' + B.soon : B.soon);
@@ -476,7 +476,8 @@
 
   /** Урок по учебнику: свёрнутое «Оглавление учебника» над текстом, текущий параграф раскрыт и выделен. */
   function bookNav(lesson, main) {
-    if (!lesson.book || MC.lang !== 'ru') return;
+    // оглавление есть на русском и на языках, для которых оно переведено (TOC_TR в course.js)
+    if (!lesson.book || !(MC.lang === 'ru' || (MC.course.books[lesson.book.id] || {}).localized)) return;
     const view = bookTocView(lesson.book.id, { current: lesson, root: rootPath() });
     if (!view) return;
     main.prepend(H('details', { class: 'book-nav' }, H('summary', null, T.bookToc.open), view));
@@ -485,8 +486,9 @@
   /* ---------- адрес цитаты в книге: глава › параграф › подпараграф › роль · страница ---------- */
   let book = null; // {cite, chapter, paragraph, …} — из записи урока в course.js
   const TYPES = [
-    ['def', /^Определение/], ['thm', /^(Теорема|Следствие|Предложение|Лемма|Свойство)/], ['proof', /^Доказательство/],
-    ['example', /^Пример/], ['remark', /^Замечание/], ['exercise', /^Упражнение/],
+    ['def', /^(Определение|Ta’rif)/], ['proof', /^Доказательство|ning isboti$/],
+    ['thm', /^(Теорема|Следствие|Предложение|Лемма|Свойство)|^([\d.]+-)?(teorema|natija|tasdiq|lemma|xossa)$/i],
+    ['example', /^Пример|^(\d+-)?misol$/i], ['remark', /^Замечание|^Izoh$/], ['exercise', /^Упражнение|^\d+-mashq/],
   ];
   const typeOf = (role) => (role ? (TYPES.find(([, re]) => re.test(role)) || ['text'])[0] : 'text');
   const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -517,7 +519,7 @@
       if (!key || seen.has(role)) return;
       seen.add(role);
       // в группе «Определения» — только термины: «функция», а не «Определение (функция)»
-      const label = key === 'def' ? role.replace(/^Определение \((.*)\)$/, '$1').replace(/^./, (c) => c.toUpperCase()) : role;
+      const label = key === 'def' ? role.replace(/^(?:Определение|Ta’rif) \((.*)\)$/, '$1').replace(/^./, (c) => c.toUpperCase()) : role;
       groups[key].push({ role, label, href: '#' + (d.id || 's' + (i + 1)), page: s.dataset.page, sub: subOf(d) });
     });
     if (!groups.def.length && !groups.thm.length) return;
@@ -543,8 +545,8 @@
   function citeText(page, role) {
     const R = T.reader;
     // раздел вне глав (book.front: «Предисловие», book.back: «Литература») — вместо главы и параграфа его название
-    const outside = book.front || book.back;
-    const parts = outside ? [outside] : [R.chFull(book.chapter), '§ ' + book.paragraph];
+    const outside = book.label || book.front || book.back;
+    const parts = outside ? [outside] : [R.chFull(book.chapter), R.par(book.paragraph)];
     if (role) parts.push(lowerFirst(role));
     if (page) parts.push(R.pageFull(page));
     return book.cite + '. — ' + parts.join(', ') + '.';
@@ -623,7 +625,7 @@
         let sub = subOf(d);
         // раздел вне глав (book.front / book.back): адрес «Предисловие › Текст · с. 3»; заголовок раздела урока с тем же
         // названием не повторяется
-        const outside = book.front || book.back;
+        const outside = book.label || book.front || book.back;
         if (outside && sub.toLowerCase() === outside.toLowerCase()) sub = '';
         const place = outside ? [[outside, '']] : [[R.ch(book.chapter), 'c-wide'], [R.par(book.paragraph), '']];
         const crumb = [...place, [sub, 'c-wide'], [role || R.text, role ? 'c-role' : 'c-text']].filter(([t]) => t);

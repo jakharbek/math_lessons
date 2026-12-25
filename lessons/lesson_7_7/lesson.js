@@ -6,7 +6,7 @@
   const H = MC.h;
   const S = MC.svg;
 
-  /* Строки интерфейса (пока только русский; переводы добавятся словарями en и uz). */
+  /* Строки интерфейса: русский и узбекский (en добавится словарём). */
   const T = MC.i18n.pick({
     ru: {
       fig1: 'Рисунок 1',
@@ -38,6 +38,71 @@
       badNote: (k, reg, side, x) => 'Не совпало строк: ' + k + '. Например, область ' + reg + ' закрашена ' + side + '. Контрпример уже на этих множествах: элемент ' + x + ' лежит в одной части равенства и не лежит в другой.',
       onlyLeft: 'слева, но не справа',
       onlyRight: 'справа, но не слева',
+      cond: {
+        union: 'x ∈ A или x ∈ B',
+        inter: 'x ∈ A и x ∈ B',
+        diff: 'x ∈ A и x ∉ B',
+        rdiff: 'x ∈ B и x ∉ A',
+        comp: 'x ∉ A (x ∈ U)',
+        dm: 'x ∉ A и x ∉ B',
+        abc: 'x лежит во всех трёх множествах',
+        d7: 'x ∈ A или (x ∈ B и x ∈ C)',
+        d8: 'x ∈ A и (x ∈ B или x ∈ C)',
+        e1e: 'x ∈ A, но x ∉ B и x ∉ C',
+      },
+      thm: (t, n) => 'теорема ' + t + ', (' + n + ')',
+      dmLabel: (n) => 'де Морган (' + n + ')',
+      dmBad: 'ошибка де Моргана',
+      exLabel: (e, p) => 'упр. ' + e + ' (' + p + ')',
+      ex: (e, p) => 'упражнение ' + e + ' (' + p + ')',
+    },
+    uz: {
+      fig1: '1-rasm',
+      title1: 'To‘plamlar ustida amallar Eyler — Venn diagrammasida',
+      plot1: 'Eyler — Venn diagrammasi: U to‘g‘ri to‘rtburchak va elementlari yozilgan A, B, C doiralar',
+      op: 'Amal',
+      showC: '$C$ ni ko‘rsatish',
+      expr: 'ifoda',
+      count: 'elementlar soni',
+      regions: 'bo‘yalgan sohalar',
+      of: (a, b) => b + ' tadan ' + a + ' tasi',
+      note1: (cond, list) => 'Quyidagi shartni qanoatlantiradigan x nuqtalar bo‘yalgan: ' + cond + '. Elementlar: ' + list + '.',
+      fig2: '2-rasm',
+      title2: 'Tenglikni diagramma sohalari bo‘yicha tekshirish',
+      plot2: (side) => 'Eyler — Venn diagrammasi: bo‘yalgani — ' + side,
+      law: 'Tenglik',
+      left: 'chap qism',
+      right: 'o‘ng qism',
+      leftShort: 'chap',
+      rightShort: 'o‘ng',
+      region: 'soha',
+      elems: 'elementlar',
+      match: 'mos kelgan sohalar',
+      verdict: 'xulosa',
+      yes: 'ayniyat',
+      no: 'ayniyat emas',
+      tableAria: 'Diagramma sohalari bo‘yicha tegishlilik jadvali',
+      okNote: (n, src) => 'Chap va o‘ng qismlar jadvalning barcha ' + n + ' ta satrida ayni bir sohalarni bo‘yaydi. Demak, tenglik istalgan to‘plamlar uchun to‘g‘ri (' + src + ').',
+      badNote: (k, reg, side, x) => 'Mos kelmagan satrlar soni: ' + k + '. Masalan, ' + reg + ' sohasi ' + side + '. Shu to‘plamlarning o‘zidayoq kontrmisol bor: ' + x + ' elementi tenglikning bir qismida yotadi, ikkinchisida esa yotmaydi.',
+      onlyLeft: 'chapda bo‘yalgan, o‘ngda esa bo‘yalmagan',
+      onlyRight: 'o‘ngda bo‘yalgan, chapda esa bo‘yalmagan',
+      cond: {
+        union: 'x ∈ A yoki x ∈ B',
+        inter: 'x ∈ A va x ∈ B',
+        diff: 'x ∈ A va x ∉ B',
+        rdiff: 'x ∈ B va x ∉ A',
+        comp: 'x ∉ A (x ∈ U)',
+        dm: 'x ∉ A va x ∉ B',
+        abc: 'x uchala to‘plamda ham yotadi',
+        d7: 'x ∈ A yoki (x ∈ B va x ∈ C)',
+        d8: 'x ∈ A va (x ∈ B yoki x ∈ C)',
+        e1e: 'x ∈ A, lekin x ∉ B va x ∉ C',
+      },
+      thm: (t, n) => t + '-teorema, (' + n + ')',
+      dmLabel: (n) => 'de Morgan (' + n + ')',
+      dmBad: 'de Morgan xatosi',
+      exLabel: (e, p) => e + ' (' + p + ') mashq',
+      ex: (e, p) => e + ' (' + p + ') mashq',
     },
   });
 
@@ -197,16 +262,16 @@
    * Рисунок 1. Операции: выбираем выражение — закрашивается область, перечисляются элементы.
    * ================================================================================= */
   const OPS = [
-    { id: 'union', label: '$A \\cup B$', text: 'A ∪ B', c: false, f: (a, b) => a || b, cond: 'x ∈ A или x ∈ B' },
-    { id: 'inter', label: '$A \\cap B$', text: 'A ∩ B', c: false, f: (a, b) => a && b, cond: 'x ∈ A и x ∈ B' },
-    { id: 'diff', label: '$A \\setminus B$', text: 'A \\ B', c: false, f: (a, b) => a && !b, cond: 'x ∈ A и x ∉ B' },
-    { id: 'rdiff', label: '$B \\setminus A$', text: 'B \\ A', c: false, f: (a, b) => b && !a, cond: 'x ∈ B и x ∉ A' },
-    { id: 'comp', label: "$A'$", text: 'A′', c: false, f: (a) => !a, cond: 'x ∉ A (x ∈ U)' },
-    { id: 'dm', label: "$(A \\cup B)'$", text: '(A ∪ B)′', c: false, f: (a, b) => !(a || b), cond: 'x ∉ A и x ∉ B' },
-    { id: 'abc', label: '$A \\cap B \\cap C$', text: 'A ∩ B ∩ C', c: true, f: (a, b, c) => a && b && c, cond: 'x лежит во всех трёх множествах' },
-    { id: 'd7', label: '$A \\cup (B \\cap C)$', text: 'A ∪ (B ∩ C)', c: true, f: (a, b, c) => a || (b && c), cond: 'x ∈ A или (x ∈ B и x ∈ C)' },
-    { id: 'd8', label: '$A \\cap (B \\cup C)$', text: 'A ∩ (B ∪ C)', c: true, f: (a, b, c) => a && (b || c), cond: 'x ∈ A и (x ∈ B или x ∈ C)' },
-    { id: 'e1e', label: '$A \\setminus (B \\cup C)$', text: 'A \\ (B ∪ C)', c: true, f: (a, b, c) => a && !(b || c), cond: 'x ∈ A, но x ∉ B и x ∉ C' },
+    { id: 'union', label: '$A \\cup B$', text: 'A ∪ B', c: false, f: (a, b) => a || b, cond: T.cond.union },
+    { id: 'inter', label: '$A \\cap B$', text: 'A ∩ B', c: false, f: (a, b) => a && b, cond: T.cond.inter },
+    { id: 'diff', label: '$A \\setminus B$', text: 'A \\ B', c: false, f: (a, b) => a && !b, cond: T.cond.diff },
+    { id: 'rdiff', label: '$B \\setminus A$', text: 'B \\ A', c: false, f: (a, b) => b && !a, cond: T.cond.rdiff },
+    { id: 'comp', label: "$A'$", text: 'A′', c: false, f: (a) => !a, cond: T.cond.comp },
+    { id: 'dm', label: "$(A \\cup B)'$", text: '(A ∪ B)′', c: false, f: (a, b) => !(a || b), cond: T.cond.dm },
+    { id: 'abc', label: '$A \\cap B \\cap C$', text: 'A ∩ B ∩ C', c: true, f: (a, b, c) => a && b && c, cond: T.cond.abc },
+    { id: 'd7', label: '$A \\cup (B \\cap C)$', text: 'A ∪ (B ∩ C)', c: true, f: (a, b, c) => a || (b && c), cond: T.cond.d7 },
+    { id: 'd8', label: '$A \\cap (B \\cup C)$', text: 'A ∩ (B ∪ C)', c: true, f: (a, b, c) => a && (b || c), cond: T.cond.d8 },
+    { id: 'e1e', label: '$A \\setminus (B \\cup C)$', text: 'A \\ (B ∪ C)', c: true, f: (a, b, c) => a && !(b || c), cond: T.cond.e1e },
   ];
 
   MC.widget('venn', (el) => {
@@ -251,19 +316,19 @@
    * Рисунок 2. Тождества: левая и правая части на двух диаграммах + таблица по областям.
    * ================================================================================= */
   const LAWS = [
-    { id: 'd7', label: '(7)', three: true, src: 'теорема 1.3, (7)', L: 'A \\cup (B \\cap C)', R: '(A \\cup B) \\cap (A \\cup C)', l: (a, b, c) => a || (b && c), r: (a, b, c) => (a || b) && (a || c) },
-    { id: 'd8', label: '(8)', three: true, src: 'теорема 1.3, (8)', L: 'A \\cap (B \\cup C)', R: '(A \\cap B) \\cup (A \\cap C)', l: (a, b, c) => a && (b || c), r: (a, b, c) => (a && b) || (a && c) },
-    { id: 'dm4', label: 'де Морган (4)', three: false, src: 'теорема 1.6, (4)', L: "(A \\cup B)'", R: "A' \\cap B'", l: (a, b) => !(a || b), r: (a, b) => !a && !b },
-    { id: 'dm5', label: 'де Морган (5)', three: false, src: 'теорема 1.6, (5)', L: "(A \\cap B)'", R: "A' \\cup B'", l: (a, b) => !(a && b), r: (a, b) => !a || !b },
-    { id: 'e1a', label: 'упр. 1 (a)', three: false, src: 'упражнение 1 (a)', L: 'A \\setminus B', R: "A \\cap B'", l: (a, b) => a && !b, r: (a, b) => a && !b },
-    { id: 'e1b', label: 'упр. 1 (b)', three: false, src: 'упражнение 1 (b)', L: 'A \\setminus (A \\setminus B)', R: 'A \\cap B', l: (a, b) => a && !(a && !b), r: (a, b) => a && b },
-    { id: 'e1c', label: 'упр. 1 (c)', three: false, src: 'упражнение 1 (c)', L: 'B \\cup (A \\setminus B)', R: 'A \\cup B', l: (a, b) => b || (a && !b), r: (a, b) => a || b },
-    { id: 'e1d', label: 'упр. 1 (d)', three: false, src: 'упражнение 1 (d)', L: 'B \\cap (A \\setminus B)', R: '\\varnothing', l: (a, b) => b && a && !b, r: () => false },
-    { id: 'e1e', label: 'упр. 1 (e)', three: true, src: 'упражнение 1 (e)', L: 'A \\setminus (B \\cup C)', R: '(A \\setminus B) \\cap (A \\setminus C)', l: (a, b, c) => a && !(b || c), r: (a, b, c) => a && !b && a && !c },
-    { id: 'e1f', label: 'упр. 1 (f)', three: true, src: 'упражнение 1 (f)', L: 'A \\setminus (B \\cap C)', R: '(A \\setminus B) \\cup (A \\setminus C)', l: (a, b, c) => a && !(b && c), r: (a, b, c) => (a && !b) || (a && !c) },
-    { id: 'e2a', label: 'упр. 2 (a)', three: false, src: 'упражнение 2 (a)', L: '(A \\cup B) \\setminus B', R: 'A', l: (a, b) => (a || b) && !b, r: (a) => a },
-    { id: 'e2b', label: 'упр. 2 (b)', three: false, src: 'упражнение 2 (b)', L: '(A \\setminus B) \\cup B', R: 'A', l: (a, b) => (a && !b) || b, r: (a) => a },
-    { id: 'bad', label: 'ошибка де Моргана', three: false, src: '', L: "(A \\cup B)'", R: "A' \\cup B'", l: (a, b) => !(a || b), r: (a, b) => !a || !b },
+    { id: 'd7', label: '(7)', three: true, src: T.thm('1.3', 7), L: 'A \\cup (B \\cap C)', R: '(A \\cup B) \\cap (A \\cup C)', l: (a, b, c) => a || (b && c), r: (a, b, c) => (a || b) && (a || c) },
+    { id: 'd8', label: '(8)', three: true, src: T.thm('1.3', 8), L: 'A \\cap (B \\cup C)', R: '(A \\cap B) \\cup (A \\cap C)', l: (a, b, c) => a && (b || c), r: (a, b, c) => (a && b) || (a && c) },
+    { id: 'dm4', label: T.dmLabel(4), three: false, src: T.thm('1.6', 4), L: "(A \\cup B)'", R: "A' \\cap B'", l: (a, b) => !(a || b), r: (a, b) => !a && !b },
+    { id: 'dm5', label: T.dmLabel(5), three: false, src: T.thm('1.6', 5), L: "(A \\cap B)'", R: "A' \\cup B'", l: (a, b) => !(a && b), r: (a, b) => !a || !b },
+    { id: 'e1a', label: T.exLabel(1, 'a'), three: false, src: T.ex(1, 'a'), L: 'A \\setminus B', R: "A \\cap B'", l: (a, b) => a && !b, r: (a, b) => a && !b },
+    { id: 'e1b', label: T.exLabel(1, 'b'), three: false, src: T.ex(1, 'b'), L: 'A \\setminus (A \\setminus B)', R: 'A \\cap B', l: (a, b) => a && !(a && !b), r: (a, b) => a && b },
+    { id: 'e1c', label: T.exLabel(1, 'c'), three: false, src: T.ex(1, 'c'), L: 'B \\cup (A \\setminus B)', R: 'A \\cup B', l: (a, b) => b || (a && !b), r: (a, b) => a || b },
+    { id: 'e1d', label: T.exLabel(1, 'd'), three: false, src: T.ex(1, 'd'), L: 'B \\cap (A \\setminus B)', R: '\\varnothing', l: (a, b) => b && a && !b, r: () => false },
+    { id: 'e1e', label: T.exLabel(1, 'e'), three: true, src: T.ex(1, 'e'), L: 'A \\setminus (B \\cup C)', R: '(A \\setminus B) \\cap (A \\setminus C)', l: (a, b, c) => a && !(b || c), r: (a, b, c) => a && !b && a && !c },
+    { id: 'e1f', label: T.exLabel(1, 'f'), three: true, src: T.ex(1, 'f'), L: 'A \\setminus (B \\cap C)', R: '(A \\setminus B) \\cup (A \\setminus C)', l: (a, b, c) => a && !(b && c), r: (a, b, c) => (a && !b) || (a && !c) },
+    { id: 'e2a', label: T.exLabel(2, 'a'), three: false, src: T.ex(2, 'a'), L: '(A \\cup B) \\setminus B', R: 'A', l: (a, b) => (a || b) && !b, r: (a) => a },
+    { id: 'e2b', label: T.exLabel(2, 'b'), three: false, src: T.ex(2, 'b'), L: '(A \\setminus B) \\cup B', R: 'A', l: (a, b) => (a && !b) || b, r: (a) => a },
+    { id: 'bad', label: T.dmBad, three: false, src: '', L: "(A \\cup B)'", R: "A' \\cup B'", l: (a, b) => !(a || b), r: (a, b) => !a || !b },
   ];
 
   /** Название области: A ∩ B′ ∩ C. */

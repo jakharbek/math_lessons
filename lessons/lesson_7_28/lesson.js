@@ -94,7 +94,7 @@
       fig: (n) => n + '-rasm',
       t1: 'Matritsani pog‘onali va keltirilgan pog‘onali ko‘rinishga qadam-baqadam keltirish',
       t2: 'Ikki noma’lumli ikki tenglama sistemasi tekislikda',
-      aria1: 'Joriy qadamdagi matritsa: yetakchi elementlar aylantirilgan, asosiy ustunlar ajratilgan',
+      aria1: 'Joriy qadamdagi matritsa: yetakchi elementlar doiraga olingan, asosiy ustunlar ajratilgan',
       aria2: 'Sistema tenglamalari bergan to‘g‘ri chiziqlar va yechimlar to‘plami',
       preset: 'Matritsa',
       ex: (k) => k + '-misol',

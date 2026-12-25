@@ -6,7 +6,7 @@
   const F = MC.fig;
   const S = MC.svg;
 
-  /* Строки интерфейса (пока только ru; en и uz добавятся вместе с переводом урока). */
+  /* Строки интерфейса (ru и uz; en добавится вместе с переводом урока). */
   const T = MC.i18n.pick({
     ru: {
       fig: (n) => 'Рисунок ' + n,
@@ -47,6 +47,46 @@
       symNone: (a) => 'Симметричных к ' + a + ' нет.',
       symNoE: 'О симметричных элементах говорить нельзя: нейтрального элемента нет.',
       ex: { add: 'сложение по модулю n', mul: 'умножение по модулю n', sub: 'вычитание по модулю n', pow: 'степень по модулю n', max: 'max', proj: 'левая проекция a ⊤ b = a', cup: '∪ на P({a, b})', cap: '∩ на P({a, b})', sym: 'Δ на P({a, b})', comp2: 'композиция отображений {1, 2} → {1, 2}', comp3: 'композиция отображений {1, 2, 3} → {1, 2}' },
+    },
+    uz: {
+      fig: (n) => n + '-rasm',
+      title: 'Keli jadvali: amalning xossalari kataklarda ko‘rinadi',
+      preset: 'Amal',
+      modn: 'elementlar soni $n$',
+      tableAria: 'Amalning Keli jadvali',
+      cellAria: (a, b) => a + ', ' + b + ' katak',
+      comm: 'kommutativ',
+      assoc: 'assotsiativ',
+      neutral: 'neytral',
+      regular: 'regulyar',
+      symm: 'simmetriklanuvchi',
+      yes: 'ha',
+      no: 'yo‘q',
+      none: 'yo‘q',
+      all: 'hammasi',
+      dash: '—',
+      of: (k, n) => n + ' tadan ' + k + ' tasi',
+      setWord: (items) => '{' + items.join(', ') + '}',
+      commYes: 'Kommutativ: jadval diagonalga nisbatan simmetrik. ',
+      commNo: (a, b, ab, ba) => 'Kommutativ emas: ' + a + ' ⊤ ' + b + ' = ' + ab + ', lekin ' + b + ' ⊤ ' + a + ' = ' + ba + '. ',
+      assocYes: (n) => 'Assotsiativ: barcha ' + n + ' ta uchlik tekshirildi. ',
+      assocNo: (a, b, c, l, r) => 'Assotsiativ emas: ' + a + ' ⊤ (' + b + ' ⊤ ' + c + ') = ' + l + ', lekin (' + a + ' ⊤ ' + b + ') ⊤ ' + c + ' = ' + r + '. ',
+      eYes: (e) => 'Neytral element — ' + e + '. ',
+      eNone: 'Neytral elementlar yo‘q, hatto bir tomonlamalari ham. ',
+      eLeft: (l) => 'Neytral element yo‘q; chap neytrallar: ' + l + ', o‘ng neytrallar yo‘q. ',
+      eRight: (r) => 'Neytral element yo‘q; o‘ng neytrallar: ' + r + ', chap neytrallar yo‘q. ',
+      intro: (name, size) => 'Amal: ' + name + ', elementlar soni: ' + size + '. ',
+      hint: 'Katakni bosing — uning satri va ustunini tahlil qilaman.',
+      cellNote: (a, b, ab, ba) => a + ' ⊤ ' + b + ' = ' + ab + ', ' + b + ' ⊤ ' + a + ' = ' + ba + (ab === ba ? ' — mos keladi. ' : ' — mos kelmaydi: (' + a + '; ' + b + ') juft kommutativlikni buzadi. '),
+      regBoth: (a) => a + ' element regulyar: uning satrida ham, ustunida ham takrorlanishlar yo‘q, unga ikkala tomondan qisqartirish mumkin. ',
+      regR: (a) => a + ' element faqat o‘ngdan regulyar: ' + a + ' satrda takrorlanishlar yo‘q (a ⊤ b = a ⊤ c dan b = c kelib chiqadi), ustunda esa bor. ',
+      regL: (a) => a + ' element faqat chapdan regulyar: ' + a + ' ustunda takrorlanishlar yo‘q, satrda esa bor. ',
+      regNo: (a, b, c, r) => a + ' element o‘ngdan ham, chapdan ham regulyar emas (satrda ham, ustunda ham takrorlanishlar bor): masalan, ' + a + ' ⊤ ' + b + ' = ' + a + ' ⊤ ' + c + ' = ' + r + ', holbuki ' + b + ' ≠ ' + c + '. ',
+      symOk: (a, s) => a + ' ga simmetrik element: ' + s + ' (ikkala tomondan ham neytral element hosil bo‘ladi).',
+      symHalf: (a, l, r) => a + ' ga ikki tomonlama simmetrik element yo‘q; chap simmetriklar: ' + l + '; o‘ng simmetriklar: ' + r + '.',
+      symNone: (a) => a + ' ga simmetrik elementlar yo‘q.',
+      symNoE: 'Simmetrik elementlar haqida gapirib bo‘lmaydi: neytral element yo‘q.',
+      ex: { add: 'n modul bo‘yicha qo‘shish', mul: 'n modul bo‘yicha ko‘paytirish', sub: 'n modul bo‘yicha ayirish', pow: 'n modul bo‘yicha daraja', max: 'max', proj: 'chap proyeksiya a ⊤ b = a', cup: 'P({a, b}) da ∪', cap: 'P({a, b}) da ∩', sym: 'P({a, b}) da Δ', comp2: '{1, 2} → {1, 2} akslantirishlar kompozitsiyasi', comp3: '{1, 2, 3} → {1, 2} akslantirishlar kompozitsiyasi' },
     },
   });
 

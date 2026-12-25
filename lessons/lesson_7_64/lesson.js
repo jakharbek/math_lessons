@@ -59,7 +59,7 @@
       t1: '$n\\mathbf{Z}$ ideal, $a + n\\mathbf{Z}$ chegirmalar sinflari va $\\mathfrak{Z}/(n)$ faktor-halqa',
       t2: 'Xarakteristika: $e, 2e, 3e, \\ldots$ yo‘li nolgacha va eng kichik qism halqa',
       aria1: 'Sonlar o‘qi: nZ ideal nuqtalari va tanlangan a + nZ chegirmalar sinfi nuqtalari',
-      aria2: 'Halqa elementlari doira bo‘ylab; strelkalar birning har bir karralisidan keyingisiga olib boradi',
+      aria2: 'Halqa elementlari doira bo‘ylab; strelkalar birlikning har bir karralisidan keyingisiga olib boradi',
       n: '$n$ modul', a: '$a$ sinf', zd: 'Nolning bo‘luvchilari',
       add: 'Qo‘shish', mul: 'Ko‘paytirish',
       cls: '$\\bar{a}$ sinf', inv: 'teskarilanuvchimi?', zdq: 'nolning bo‘luvchisimi?', field: '$\\mathfrak{Z}/(n)$ maydonmi?',
@@ -70,7 +70,7 @@
       note1: (n, a, inv, z, f) => '$' + n + '\\mathbf{Z}$ ideal — ko‘k nuqtalar, $\\bar{' + a + '} = ' + a + ' + ' + n + '\\mathbf{Z}$ sinf — to‘q sariq. ' +
         (a === 0 ? '$\\bar{0}$ sinf — idealning o‘zi, faktor-halqaning noli. ' : inv ? '$\\bar{' + a + '}$ sinf teskarilanuvchi: $\\bar{' + a + '} \\cdot \\bar{' + inv + '} = \\bar{1}$. ' : z ? '$\\bar{' + a + '}$ sinf — nolning bo‘luvchisi: $\\bar{' + a + '} \\cdot \\bar{' + z + '} = \\bar{0}$. ' : '') +
         (f ? '$' + n + '$ modul tub — $\\mathfrak{Z}/(' + n + ')$ maydon (1.8-teorema).' : '$' + n + '$ modul murakkab — $\\mathfrak{Z}/(' + n + ')$ da nolning bo‘luvchilari bor, u maydon emas.'),
-      start: (name) => '$' + name + '$ halqa. Yo‘l boshi: $1 \\cdot e = e$. «Qadam» tugmasini bosing — elementga bir qo‘shiladi.',
+      start: (name) => '$' + name + '$ halqa. Yo‘l boshi: $1 \\cdot e = e$. «Qadam» tugmasini bosing — elementga birlik qo‘shiladi.',
       went: (k, lab) => '$' + k + 'e = ' + lab + '$. Nolga hali yetilmadi.',
       back: (m, name, dom, prime) => 'Yo‘l nolga qaytdi: $' + m + 'e = 0$, xarakteristika $' + m + '$. O‘tilgan elementlar — eng kichik qism halqa $\\mathscr{E} \\cong \\mathfrak{Z}/(' + m + ')$. ' +
         (dom ? '$' + name + '$ halqa — butunlik sohasi, xarakteristika tub (1.7-teorema), $\\mathscr{E}$ esa maydon (1.10-natija).' : '$' + name + '$ halqada nolning bo‘luvchilari bor' + (prime ? '.' : ', shuning uchun murakkab xarakteristika 1.7-teoremaga zid emas.')),

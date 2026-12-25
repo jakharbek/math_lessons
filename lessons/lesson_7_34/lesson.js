@@ -104,7 +104,7 @@
       stepNo: 'qadam', detA: '|A|', cell: 'katak', value: 'qiymat',
       start: 'Boshlang‘ich A matritsa. «Qadam» tugmasini bosing: A* kataklari satrma-satr to‘ldiriladi.',
       cellMsg: (i, k, sgn, m, v) => 'A* ning (' + i + ', ' + k + ') katagi: bu A' + k + i + ' — A ning ' + k + '-satri va ' + i + '-ustuni o‘chiriladi. Minor M' + k + i + ' = ' + m + ', ishora (−1)^' + (k + i) + ' = ' + sgn + ', A' + k + i + ' = ' + v + '.',
-      doneInv: (d, inv) => 'A* to‘ldirildi. AA* = ' + d + '·E (5.3 va 5.4-teoremalar). |A| = ' + d + ' ≠ 0 bo‘lgani uchun A⁻¹ = |A|⁻¹A* = ' + inv + ' (6.2-teorema).',
+      doneInv: (d, inv) => 'A* to‘ldirildi. AA* = ' + d + '·E (5.3- va 5.4-teoremalar). |A| = ' + d + ' ≠ 0 bo‘lgani uchun A⁻¹ = |A|⁻¹A* = ' + inv + ' (6.2-teorema).',
       doneSing: 'A* to‘ldirildi. |A| = 0, shuning uchun AA* — nol matritsa; teskari matritsa yo‘q. A* ustunlari AX = 0 bir jinsli sistemaning yechimlari.',
       lA: 'A', lAs: 'A*', lP: 'AA*',
       s0: 'Sistema A | b ko‘rinishida yozilgan. «Qadam» tugmasini bosing: avval sistema determinanti.',

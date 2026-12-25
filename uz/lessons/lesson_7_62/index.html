@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.62">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.62 Boshlang‘ich ildizlar va indekslar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n ikkinchi bobining 5-§ «Boshlang‘ich ildizlar va indekslar» paragrafi jumlama-jumla: sonning modul bo‘yicha tartibi, tub modul bo‘yicha boshlang‘ich ildizlar, indekslar (diskret logarifmlar) va indekslar jadvallari, ikki hadli taqqoslamalar, k-darajali chegirmalar va barcha to‘qqizta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_62/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">$13$ modulni olib, $2$ ni darajalarga ko‘taramiz: $2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7, 1$. O‘n ikki qadamda <em>barcha</em> noldan farqli qoldiqlarni aylanib chiqib, $1$ ga qaytdik. Bunday xossali son <span class="term">boshlang‘ich ildiz</span> (primitive root) deb ataladi: $13$ modul bo‘yicha har bir noldan farqli qoldiq uning biror darajasidir, $a \equiv 2^k$. $k$ ko‘rsatkich — $a$ sonining <span class="term">indeksi</span> (index), ya’ni <span class="term">diskret logarifmi</span> (discrete logarithm): oddiy logarifm sonlarni ko‘paytirishni qo‘shishga aylantirgani kabi, u qoldiqlarni ko‘paytirishni ko‘rsatkichlarni qo‘shishga aylantiradi. Paragraf shu nazariyani quradi: sonning modul bo‘yicha <span class="term">tartibi</span> (multiplicative order) — $a^d \equiv 1$ bo‘ladigan eng kichik $d$ ko‘rsatkich, uning xossalari, tub modul bo‘yicha boshlang‘ich ildizlarning mavjudligi, indekslar jadvallari va $ax^n \equiv b \pmod{p}$ ko‘rinishidagi taqqoslamalarni yechish.</p>
+  <p>Shu bobning oldingi paragraflariga tayanamiz: taqqoslamalar va ularning xossalari — <a data-lesson="7.58"></a>; $a \bmod m$ chegirmalar sinflari va chegirmalarning to‘la sistemasi — <a data-lesson="7.59"></a>; chegirmalarning keltirilgan sistemasi, $\varphi(m)$ Eyler funksiyasi, Eylerning $a^{\varphi(m)} \equiv 1 \pmod{m}$ teoremasi va Ferma teoremasi, 3.11-teorema $\sum_{d \mid n} \varphi(d) = n$ — <a data-lesson="7.60"></a>; birinchi darajali taqqoslamalar va $x^d \equiv 1 \pmod{p}$ taqqoslamaning yechimlari soni haqidagi 4.6-teorema — <a data-lesson="7.61"></a>. Gruppalar nazariyasidan: element tartibi va siklik gruppalar — <a data-lesson="7.51"></a>, Lagranj teoremasi — <a data-lesson="7.50"></a>, izomorfizm — <a data-lesson="7.15"></a>; qoldiqli bo‘lish va bo‘linish — <a data-lesson="7.21"></a>; eng katta umumiy bo‘luvchi — <a data-lesson="7.54"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>ochiq kalitli kriptografiya</strong>: Diffi — Xellman protokoli, El-Gamal shifri va DSA imzosi $p$ tub sonni va $g$ boshlang‘ich ildizni oladi; maxfiy $x$ ko‘rsatkichni $g^x \bmod p$ ga aylantirish oson (<code>pow(g, x, p)</code>), teskari masala — indeksni topish — esa katta $p$ lar uchun amalda yechilmaydi;</li>
+    <li><strong>psevdotasodifiy sonlar generatorlari</strong>: Lemerning $x_{n+1} = a x_n \bmod m$ generatori davri $a$ ning $m$ modul bo‘yicha tartibiga teng; MINSTD standartida $m = 2^{31} - 1$ — tub son, $a = 16\,807$ — boshlang‘ich ildiz, shuning uchun davr maksimal: $2^{31} - 2$;</li>
+    <li><strong>tez ko‘paytirish va xeshlash</strong>: chekli maydonlardagi «logarifmlar jadvallari» ko‘paytirishni qo‘shish bilan almashtiradi (Rid — Solomon kodlari, QR-kodlar va RAID-6 dagi arifmetika shunday tuzilgan), $1/p$ o‘nli kasr davrining uzunligi esa — bu $10$ ning $p$ modul bo‘yicha tartibi;</li>
+    <li><strong>aralashtirish va aylanib chiqish</strong>: boshlang‘ich ildizning darajalari barcha noldan farqli qoldiqlarni roppa-rosa bir martadan bosib o‘tadi — indekslarni takrorsiz va o‘rin almashtirishni saqlamasdan psevdotasodifiy tartibda aylanib chiqish shunday quriladi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n ikkinchi bobi «Taqqoslamalar nazariyasi va uning arifmetik tatbiqlari»ning (bob matnida, 397-betda shunday; kitob mundarijasida «prilojeniyami» («tatbiqlari») o‘rniga «polojeniyami» («qoidalari») degan bosma xato bor) 5-§ «Boshlang‘ich ildizlar va indekslar» paragrafi bo‘yicha boradi, 413–421-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan, bosma xatolar va bosma nuqsonlarining hammasi (bosilmay qolgan harflar tiklangan) tahlilda qayd etilgan. Ikkita interaktiv rasm sonning qoldiqlar aylanasi bo‘ylab darajalarini (tartib va boshlang‘ich ildiz) hamda ko‘paytirishni qo‘shish bilan almashtiradigan indekslar jadvalini ko‘rsatadi. Oxirida — barcha to‘qqizta mashqning yechimlari, har biri hisoblab tekshirilgan.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$a \equiv b \pmod{m}$ — «$a$ soni $m$ modul bo‘yicha $b$ bilan taqqoslanadi», ya’ni $m \mid a - b$; $a \bmod m$ — $a$ sonining chegirmalar sinfi ($a + m\mathbf{Z}$ to‘plam). $(a, b)$ — eng katta umumiy bo‘luvchi (musbat), $(a, m) = 1$ — «$a$ soni $m$ bilan o‘zaro tub». $\varphi(m)$ — Eyler funksiyasi: $1, \ldots, m$ qoldiqlardan $m$ bilan o‘zaro tublarining soni. $\mathscr{O}(a \bmod m)$ — chegirmalar sinfining tartibi (gruppa elementining tartibidagi kabi qo‘lyozma $\mathscr{O}$, <a data-lesson="7.51"></a>); bitta isbotda Kulikov uni $\mathscr{O}(a)$ gacha qisqartiradi. $\operatorname{ind} a = \operatorname{ind}_g a$ — $a$ sonining $g$ asosga ko‘ra indeksi (zamonaviy adabiyotda — $\log_g a$ diskret logarifm). $\mathscr{G}_p$ — $p$ modul bo‘yicha $p$ bilan o‘zaro tub chegirmalar sinflarining multiplikativ gruppasi (odatda $\mathbf{Z}_p^{*}$). $\leqslant$, $\geqslant$ belgilari — $\le$, $\ge$ ning o‘zi. (1), (2), (3) formula raqamlari har bir isbot va kichik paragrafda o‘ziniki.</p>
+  </div>
+</section>
+
+<section id="order">
+  <h2>Sonning va chegirmalar sinfining modul bo‘yicha tartibi</h2>
+  <div class="reader">
+    <p class="reader-h">5-§. BOSHLANG‘ICH ILDIZLAR VA INDEKSLAR</p>
+    <p class="reader-h">Sonning va chegirmalar sinfining modul bo‘yicha tartibi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413">$a$ — $m$ bilan o‘zaro tub son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning umumiy sharti: $a$ — butun son, $m$ — modul (natural son, $m &gt; 1$) va $(a, m) = 1$. Bu yerda asosiysi — o‘zaro tublik sharti. Faqat shunday $a$ larning $a, a^2, a^3, \ldots$ darajalari $m$ modul bo‘yicha $1$ ga qaytishi mumkin: Eyler teoremasiga ko‘ra (<a data-lesson="7.60"></a>) $a^{\varphi(m)} \equiv 1 \pmod{m}$.</p>
+        <p>Agar $(a, m) = d &gt; 1$ bo‘lsa, u holda har bir $a^k$ daraja $d$ ga bo‘linadi va $a^k \equiv 1 \pmod{m}$ bo‘lishi mumkin emas: aks holda $d$ soni $a^k - (a^k - 1) = 1$ ni bo‘lar edi. Misol: $m = 12$, $a = 4$: $4, 16 \equiv 4, 4, \ldots$ — bir hech qachon paydo bo‘lmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="Ta’rif (sonning tartibi)"><em>$a$ sonining $m$ modul bo‘yicha tartibi</em> deb $a^d \equiv 1 \pmod{m}$ bo‘ladigan eng kichik butun musbat $d$ songa aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>$a$ sonining $m$ modul bo‘yicha tartibi</strong> — $a$ ning darajasi birga «qaytadigan» birinchi ko‘rsatkich. Mayda detallarigacha:</p>
+        <ul>
+          <li>«eng kichik» — bunday ko‘rsatkichlar cheksiz ko‘p ($d$ bilan birga $2d, 3d, \ldots$ ham, Eyler teoremasiga ko‘ra $\varphi(m)$ ham to‘g‘ri keladi); ularning eng kichigi olinadi;</li>
+          <li>«butun musbat» — $0$ ko‘rsatkichi chiqarib tashlangan: $a^0 = 1$ hamisha o‘rinli, u son haqida hech narsa aytmaydi;</li>
+          <li>$a^d \equiv 1 \pmod{m}$ — $m$ soni $a^d - 1$ ni bo‘ladi. Bunday $d$ soni $(a, m) = 1$ shart tufayli mavjud (<a href="#s1">№&nbsp;1</a> va Eyler teoremasi), shuning uchun tartib to‘g‘ri aniqlangan: natural sonlarning bo‘sh bo‘lmagan to‘plami eng kichik elementga ega (<a data-lesson="7.20"></a>);</li>
+          <li>gruppalar tilida (<a data-lesson="7.51"></a>) bu $a \bmod m$ elementning $m$ bilan o‘zaro tub chegirmalar sinflari multiplikativ gruppasidagi tartibi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $7$ modul bo‘yicha: $2^1 = 2$, $2^2 = 4$, $2^3 = 8 \equiv 1$ — $2$ ning tartibi $3$ ga teng; $3$ da: $3, 2, 6, 4, 5, 1$ — tartibi $6$. $1, \ldots, 6$ sonlarning $7$ modul bo‘yicha tartiblari: $1, 3, 6, 3, 6, 2$.</li>
+          <li><strong>Hayotdan.</strong> $52$ ta kartali dastani ideal «oralatib» aralashtirish (out-shuffle: dasta teng ikkiga bo‘linadi, kartalar navbatma-navbat taxlanadi, ustkisi ustda qoladi) $i$-o‘rindagi ($0 \leqslant i \leqslant 51$) kartani $2i \bmod 51$-o‘ringa o‘tkazadi (oxirgisi joyida qoladi). $2$ ning $51$ modul bo‘yicha tartibi qancha bo‘lsa, dasta shuncha aralashtirishdan keyin dastlabki tartibiga qaytadi, ya’ni $8$ tadan keyin: $2^8 = 256 = 5 \cdot 51 + 1$.</li>
+          <li><strong>Dasturlashdan.</strong> Lemerning multiplikativ generatori <code>x = a * x % m</code> $a$ ning $m$ modul bo‘yicha tartibiga teng davr bilan takrorlanadi ($(x_0, m) = 1$ bo‘lganda). Tartib birma-bir sinab topiladi: <code>d = 1; y = a % m; while y != 1: y = y * a % m; d += 1</code>; SymPy da — <code>n_order(a, m)</code>. $1/7 = 0{,}(142857)$ o‘nli kasr davrining uzunligi $6$ ga — $10$ ning $7$ modul bo‘yicha tartibiga teng.</li>
+        </ol>
+        <p>Kontrmisollar. (1) O‘zaro tublik bo‘lmasa, tartib aniqlanmagan: $a = 2$, $m = 4$ bo‘lganda darajalar $2, 0, 0, \ldots$ — ular orasida bir yo‘q. (2) «Eng kichik» muhim: $2^6 = 64 \equiv 1 \pmod{7}$, lekin $2$ ning $7$ modul bo‘yicha tartibi $6$ emas, $3$ ga teng. (3) Tartib modulga bog‘liq: $2$ ning $7$ modul bo‘yicha tartibi $3$ ga, $13$ modul bo‘yicha tartibi — $12$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413">Agar $b \equiv a \pmod{m}$ bo‘lsa, u holda $b$ ning $m$ modul bo‘yicha tartibi $a$ niki bilan bir xil.</summary>
+      <div class="sent-body">
+        <p>Sababi: taqqoslamalarni darajaga ko‘tarish mumkin (<a data-lesson="7.58"></a>): $b \equiv a$ dan istalgan $k$ uchun $b^k \equiv a^k \pmod{m}$ kelib chiqadi. Shuning uchun $b^k \equiv 1$ shunda va faqat shunda bajariladi, qachonki $a^k \equiv 1$ bo‘lsa, — $a$ va $b$ ning «qaytaruvchi» ko‘rsatkichlari to‘plamlari bir xil, demak, ularning eng kichik elementlari ham bir xil. Shu bilan birga $(b, m) = (a, m) = 1$, ya’ni $b$ ning tartibi aniqlangan.</p>
+        <p>Misol: $9 \equiv 2 \pmod{7}$, va $9$ da: $9 \equiv 2$, $81 \equiv 4$, $729 \equiv 1$ — tartibi $2$ niki kabi $3$. Manfiy sonlar ham shunday: $-5 \equiv 2 \pmod{7}$, $(-5)^3 = -125 = -18 \cdot 7 + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="Ta’rif (chegirmalar sinfining tartibi)">Shunday qilib, $a \bmod m$ chegirmalar sinfining barcha elementlari $d$ tartibga ega; $d$ soni $a \bmod m$ <em>chegirmalar sinfining tartibi</em> deb ataladi va $\mathscr{O}(a \bmod m)$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><a href="#s3">№&nbsp;3</a> dan: tartib — sonning emas, butun $a \bmod m = \{a + km : k \in \mathbf{Z}\}$ sinfning xossasi (<a data-lesson="7.59"></a>). <strong>Chegirmalar sinfining tartibi</strong> $\mathscr{O}(a \bmod m)$ — sinfdagi barcha sonlarning umumiy tartibi. Mayda detallarigacha:</p>
+        <ul>
+          <li>«$a \bmod m$ chegirmalar sinfi» — $\mathbf{Z}_m$ halqaning elementi; sinfga o‘tish qonuniy, chunki tartib vakilning tanlanishiga bog‘liq emas (<a href="#s3">№&nbsp;3</a>). Bu — standart usul: ekvivalentlik sinflarida o‘zgarmas bo‘lgan funksiya sinflarning o‘ziga ko‘chiriladi (<a data-lesson="7.10"></a>);</li>
+          <li>$\mathscr{O}$ — gruppa elementi tartibining o‘sha belgilanishi (<a data-lesson="7.51"></a>): $\mathscr{O}(a \bmod m)$ — $m$ bilan o‘zaro tub sinflarning $\mathbf{Z}_m^{*}$ gruppasida $a \bmod m$ elementning tartibi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathscr{O}(2 \bmod 7) = 3$: $\{\ldots, -5, 2, 9, 16, \ldots\}$ sinfdagi har bir sonning tartibi $3$. $13$ modul bo‘yicha (birma-bir sinab tekshirilgan): $\mathscr{O} = 1$ — $1$ sinfida; $2$ — $12$ da; $3$ — $3$ va $9$ da; $4$ — $5$ va $8$ da; $6$ — $4$ va $10$ da; $12$ — $2, 6, 7, 11$ da.</li>
+          <li><strong>Hayotdan.</strong> Siferblatda «umuman» soatning raqami emas, uning qoldig‘i muhim: soat $14$ va soat $2$ — bitta nuqta. Tartib ham xuddi shunday faqat qoldiqqa bog‘liq: $7$ modul bo‘yicha «$9$ ga ko‘paytirish» o‘zini «$2$ ga ko‘paytirish» kabi tutadi.</li>
+          <li><strong>Dasturlashdan.</strong> Modulli arifmetikaga oid kodda <code>a</code> ni yoki <code>a % m</code> ni uzatishning farqi yo‘q: <code>n_order(9, 7) == n_order(2, 7) == 3</code>. Shuning uchun tartib <code>a % m</code> qoldiqdan hisoblanadi — tartiblar keshini barcha butun sonlar uchun emas, $m$ ta kalit uchun saqlash mumkin.</li>
+        </ol>
+        <p>Kontrmisol: xossani sonlardan sinflarga ko‘chirish hamisha ham qonuniy emas. «Juftlik» $7$ modul bo‘yicha sinfning xossasi emas: $2 \equiv 9 \pmod{7}$, lekin $2$ juft, $9$ esa toq. Tartibda bunday muammo yo‘q — u faqat sinfga bog‘liq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.1-tasdiq">5.1-TASDIQ. <em>Agar $\mathscr{O}(a \bmod m) = d$ bo‘lsa, u holda $a$, $a^2$, $\ldots$, $a^d$ sonlar $m$ modul bo‘yicha juft-jufti bilan taqqoslanmaydi.</em></summary>
+      <div class="sent-body">
+        <p>Dastlabki $d$ ta daraja $d$ ta <em>turli</em> qoldiq beradi; takrorlanish faqat birga qaytgandan keyin bo‘lishi mumkin. Mayda detallarigacha:</p>
+        <ul>
+          <li>«juft-jufti bilan taqqoslanmaydi» — $\{1, \ldots, d\}$ dan olingan istalgan ikki turli $k \neq s$ ko‘rsatkich uchun $a^k \not\equiv a^s \pmod{m}$;</li>
+          <li>ularning oxirgisi $a^d \equiv 1$; keyin darajalar aylana bo‘ylab boradi: $a^{d+1} \equiv a$, $a^{d+2} \equiv a^2, \ldots$ Demak, $a, a^2, \ldots, a^d$ — $a$ ning $m$ modul bo‘yicha <em>barcha</em> turli darajalari, ular roppa-rosa $d$ ta.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathscr{O}(3 \bmod 13) = 3$: $3, 9, 27 \equiv 1$ — uchta turli qoldiq. $\mathscr{O}(2 \bmod 13) = 12$: $2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7, 1$ — o‘n ikkita turli qoldiq.</li>
+          <li><strong>Hayotdan.</strong> <a href="#s2">№&nbsp;2</a> dagi dasta $1, 2, \ldots, 7$ aralashtirishdan keyin yettita turli holatda bo‘ladi va ularning birortasi ham dastlabki holat emas: dastlabki tartib birinchi marta sakkizinchi aralashtirishda qaytadi.</li>
+          <li><strong>Dasturlashdan.</strong> Davri $d$ bo‘lgan Lemer generatori ketma-ket $d$ ta turli qiymatni takrorsiz beradi; qiymatning takrorlanishi davr tugaganini bildiradi. Davrni topishning oddiy usuli shunga qurilgan: $1$ uchramaguncha yurish.</li>
+        </ol>
+        <p>Kontrmisol: «eng kichik» sharti bo‘lmasa, da’vo yolg‘on. $2^6 \equiv 1 \pmod{7}$, lekin $2, 2^2, \ldots, 2^6$ sonlar orasida taqqoslanadiganlari bor: $2^1 \equiv 2^4 = 16 \pmod{7}$. Bu yerda $6$ — tartib emas, faqat $3$ tartibga karrali son.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.1-tasdiqning isboti"><span class="sp">Isbot.</span> Agar $k &lt; s$, $k,\ s \in \{1,\ 2,\ \ldots,\ d\}$ bo‘lganda $a^s \equiv a^k \pmod{m}$ bo‘lsa, u holda $a^{s-k} \equiv 1 \pmod{m}$, bu esa shartga zid, chunki $0 &lt; s - k &lt; d$. □</summary>
+      <div class="sent-body">
+        <p>Bir satrda teskarisini faraz qilish yo‘li bilan isbot. Qadamlar:</p>
+        <ol>
+          <li>$\{1, \ldots, d\}$ dagi ikki $k &lt; s$ ko‘rsatkich taqqoslanadigan darajalar bergan bo‘lsin: $a^s \equiv a^k$, ya’ni $a^k \cdot a^{s-k} \equiv a^k \cdot 1$.</li>
+          <li>$a^k$ ga qisqartirish mumkin: $(a^k, m) = 1$, modul bilan o‘zaro tub ko‘paytuvchiga esa taqqoslama qisqaradi (<a data-lesson="7.58"></a>). $a^{s-k} \equiv 1$ qoladi. Kitob bu qadamni aytmasdan bajaradi.</li>
+          <li>$s - k$ — $d$ dan kichik musbat son ($1 \leqslant k &lt; s \leqslant d$) va $a$ ning shu darajasi $1$ ni beradi. Bu $d$ — bunday ko‘rsatkichlarning <em>eng kichigi</em> ekaniga zid.</li>
+        </ol>
+        <p>2-qadamga misol: $2^5 \equiv 2^2 \pmod{7}$ ($32 \equiv 4$); $2^2$ ga qisqartirib, $2^3 \equiv 1$ ni olamiz — $3$ ko‘rsatkichi aynan tartibdir. O‘zaro tublik bo‘lmasa, qisqartirish mumkin emas: $2^3 \equiv 2^2 \pmod{4}$ ($0 \equiv 0$), lekin $2 \not\equiv 1 \pmod{4}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiq">5.2-TASDIQ. <em>$\mathscr{O}(a \bmod m) = d$ va $n$ — istalgan butun nomanfiy son bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>5.2-tasdiqning sharti: $d$ tartib ma’lum va ixtiyoriy $n \geqslant 0$ ko‘rsatkich qaralyapti (jumladan $n = 0$ ham: $a^0 = 1$, va $0$ soni $d$ ga bo‘linadi — da’vo u uchun ham to‘g‘ri).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiq"><em>$a^n \equiv 1 \pmod{m}$ taqqoslama shunda va faqat shunda bajariladi, qachonki $n$ soni $d$ ga bo‘linsa.</em></summary>
+      <div class="sent-body">
+        <p>Tartibning asosiy xossasi: birga «qaytaradigan» ko‘rsatkichlar — aynan tartibga karralilar. Mayda detallarigacha:</p>
+        <ul>
+          <li>«shunda va faqat shunda» — ikki da’vo: $a^n \equiv 1$ dan $d \mid n$ kelib chiqadi (zarurlik) va $d \mid n$ dan $a^n \equiv 1$ kelib chiqadi (yetarlilik);</li>
+          <li>bu — chegirmalar sinflari gruppasi uchun <a data-lesson="7.51"></a> dagi 3.1-teorema ($a^n = e \iff \mathscr{O}(a) \mid n$).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathscr{O}(2 \bmod 7) = 3$: $2^{3} \equiv 2^{6} \equiv 2^{99} \equiv 1$, ammo $2^{100} = 2^{99} \cdot 2 \equiv 2 \pmod{7}$. $2^{100}$ ni $7$ ga bo‘lgandagi qoldiq katta sonlar ustida hisoblashlarsiz topildi.</li>
+          <li><strong>Hayotdan.</strong> <a href="#s2">№&nbsp;2</a> dagi dasta dastlabki tartibga $8, 16, 24, \ldots$ aralashtirishdan keyin — va faqat shulardan keyin — qaytadi; $100$ ta aralashtirishdan keyin ($100 = 12 \cdot 8 + 4$) u $4$ ta aralashtirishdan keyingi holatida bo‘ladi.</li>
+          <li><strong>Dasturlashdan.</strong> Modul bo‘yicha tez darajaga ko‘tarishda ko‘rsatkich qisqartiriladi: agar $d$ tartib ma’lum bo‘lsa, <code>pow(a, n, m) == pow(a, n % d, m)</code>. RSA va Diffi — Xellmanda ko‘rsatkichlar aynan shu tarzda «gruppa tartibi moduli bo‘yicha» olinadi.</li>
+        </ol>
+        <p>«$a^n \equiv 1 \iff n$ soni $\varphi(m)$ ga bo‘linadi» degan «soddalashtirilgan» variantga kontrmisol: u noto‘g‘ri. $2^3 \equiv 1 \pmod{7}$, vaholanki $3$ soni $\varphi(7) = 6$ ga bo‘linmaydi. Faqat bir tomonga to‘g‘ri: $\varphi(m)$ tartibga bo‘linadi (5.3-tasdiq).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiqning isboti"><span class="sp">Isbot.</span> Avval $a^n \equiv 1 \pmod{m}$ dan $n$ soni $d$ ga bo‘linishi kelib chiqishini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Reja: avval zarurlik (<a href="#s9">№&nbsp;9</a>–<a href="#s14">14</a>), so‘ng yetarlilik (<a href="#s15">№&nbsp;15</a>–<a href="#s16">16</a>). Zarurlik g‘oyasi — $n$ ni $d$ ga qoldiqli bo‘lish va qoldiq nol bo‘lishi kerakligini ko‘rsatish; aks holda u $d$ dan kichik «qaytish ko‘rsatkichi» bo‘lib chiqar edi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $a^n$ dan keyingi $\equiv$ belgisi satr oxirida turibdi va formulalarni ko‘chirish qoidasiga ko‘ra keyingi satr boshida takrorlangan («$a^n \equiv$ / $\equiv 1 \pmod{m}$»). Iqtibosda belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiqning isboti">Qoldiqli bo‘lish haqidagi teoremaga ko‘ra, $n$ va $d$ uchun shunday $q$ va $r$ natural sonlar mavjudki, $$\text{(1)}\quad n = dq + r,\ 0 \leqslant r &lt; d.$$</summary>
+      <div class="sent-body">
+        <p>Qoldiqli bo‘lish haqidagi teorema (to‘rtinchi bobning 4.4-teoremasi, <a data-lesson="7.21"></a>): $n$ butun son va $d \geqslant 1$ natural son uchun $n = dq + r$, $0 \leqslant r &lt; d$ bo‘ladigan yagona $q$, $r$ mavjud. «Natural» — chunki $n \geqslant 0$, va u holda $q \geqslant 0$; Kulikovda natural sonlar noldan boshlanadi, shuning uchun $q = 0$ va $r = 0$ bo‘lishi mumkin.</p>
+        <p>Misol: $n = 100$, $d = 3$: $100 = 3 \cdot 33 + 1$, $q = 33$, $r = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiqning isboti">$r = 0$ ekanini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Maqsad e’lon qilinyapti: agar $r = 0$ bo‘lsa, u holda $n = dq$ — bu esa «$n$ soni $d$ ga bo‘linadi» deganining o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiqning isboti">(1) va $a^d \equiv 1 \pmod{m}$ shartga ko‘ra $$a^n \equiv a^{dq}a^r \equiv (a^d)^q a^r \equiv a^r \equiv 1 \pmod{m}.$$</summary>
+      <div class="sent-body">
+        <p>Zanjirni bo‘g‘inma-bo‘g‘in ko‘ramiz:</p>
+        <ul>
+          <li>$a^n = a^{dq + r} = a^{dq}a^r$ — (1) formula va darajalar xossasi;</li>
+          <li>$a^{dq} = (a^d)^q$ — yana darajalar xossasi;</li>
+          <li>$(a^d)^q a^r \equiv 1^q a^r = a^r$ — $a^d \equiv 1$ taqqoslamani $q$ darajaga ko‘taramiz va $a^r$ ga ko‘paytiramiz (<a data-lesson="7.58"></a>);</li>
+          <li>oxirgi $\equiv 1$ — bu zarurlik isboti boshlangan $a^n \equiv 1$ faraz (<a href="#s9">№&nbsp;9</a>): zanjir shunday o‘qiladi: $a^r \equiv a^n \equiv 1$.</li>
+        </ul>
+        <p>Yakun: $a^r \equiv 1 \pmod{m}$. Misol: $2^{100} \equiv 2^{3 \cdot 33}\, 2^1 \equiv 2 \pmod{7}$ — bu yerda $2^{100} \not\equiv 1$, va zanjir buning sababini ko‘rsatadi: $2^r = 2 \not\equiv 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiqning isboti">Shartga ko‘ra $0 &lt; r &lt; d$ bo‘lganda $a^r \not\equiv 1 \pmod{m}$ bo‘lgani uchun, $a^r \equiv 1 \pmod{m}$ taqqoslama faqat $r = 0$ bo‘lgandagina bo‘lishi mumkin.</summary>
+      <div class="sent-body">
+        <p>«Shartga ko‘ra» — tartib ta’rifiga ko‘ra: $d$ — $a^d \equiv 1$ bo‘ladigan eng kichik musbat ko‘rsatkich, demak, $1, \ldots, d - 1$ dagi birorta ham $r$ ko‘rsatkich birni bermaydi. $a^r \equiv 1$ ni esa hozirgina oldik (<a href="#s12">№&nbsp;12</a>). Mumkin bo‘lgan $0 \leqslant r &lt; d$ qiymatlardan yagonasi qoladi: $r = 0$ ($a^0 = 1$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiqning isboti">Demak, $n$ soni $d$ ga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>(1) da $r = 0$ desak, $n = dq$ hosil bo‘ladi — zarurlik isbotlandi. Misol: $2^n \equiv 1 \pmod{13}$ faqat $12 \mid n$ bo‘lganda bajariladi, chunki $\mathscr{O}(2 \bmod 13) = 12$: o‘n ikkita $1, \ldots, 12$ ko‘rsatkichdan faqat oxirgisi birni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiqning isboti">Endi $n$ soni $d$ ga bo‘linadi, biror $k$ uchun $n = dk$ deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Teskari da’voning (yetarlilikning) boshlanishi. $k = n/d$ — butun nomanfiy son, $k$ harfi bu yerda o‘ziniki, boshqa jumlalar bilan bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5.2-tasdiqning isboti">U holda $$a^n \equiv a^{dk} \equiv (a^d)^k \equiv 1 \pmod{m},\ \text{ya’ni}\ a^n \equiv 1 \pmod{m}.$$ □</summary>
+      <div class="sent-body">
+        <p>$a^d \equiv 1$ taqqoslamani $k$ darajaga ko‘taramiz: $(a^d)^k \equiv 1^k = 1$. $a^n$ va $a^{dk}$ orasidagi $\equiv$ belgisi — aslida tenglik ($n = dk$). «Shunda va faqat shunda»ning ikkala qismi isbotlandi.</p>
+        <p>Misol: $\mathscr{O}(5 \bmod 13) = 4$, $n = 8$: $5^8 = (5^4)^2 \equiv 1^2 = 1 \pmod{13}$; tekshirish: $5^4 = 625 = 48 \cdot 13 + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.3-tasdiq">5.3-TASDIQ. <em>Agar $\mathscr{O}(a \bmod m) = d$ bo‘lsa, u holda $\varphi(m)$ soni $d$ ga bo‘linadi.</em></summary>
+      <div class="sent-body">
+        <p>Istalgan sinfning tartibi — Eyler funksiyasi qiymatining bo‘luvchisi. Mayda detallarigacha: $\varphi(m)$ — $m$ bilan o‘zaro tub chegirmalar sinflarining soni, ya’ni $\mathbf{Z}_m^{*}$ gruppaning tartibi (<a data-lesson="7.60"></a>); gruppalar nazariyasida bu Lagranj teoremasining natijasi (<a data-lesson="7.50"></a>): elementning tartibi gruppaning tartibini bo‘ladi.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\varphi(13) = 12$, va $13$ modul bo‘yicha barcha $1, 2, 3, 4, 6, 12$ tartiblar — $12$ ning bo‘luvchilari. $\varphi(7) = 6$; tartiblar $1, 2, 3, 6$.</li>
+          <li><strong>Hayotdan.</strong> <a href="#s2">№&nbsp;2</a> dagi dastani aralashtirish: $\varphi(51) = \varphi(3)\varphi(17) = 2 \cdot 16 = 32$, va $8$ tartib $32$ ni bo‘ladi. Demak, tartib noma’lum bo‘lsa ham, $32$ ta aralashtirish dastani albatta qaytaradi.</li>
+          <li><strong>Dasturlashdan.</strong> Tartibni izlashda birma-bir sinashni tezlashtirish mumkin: barcha $d = 1, 2, \ldots$ larni emas, faqat $\varphi(m)$ ning bo‘luvchilarini tekshirish. <code>sympy.n_order</code> shunday ishlaydi: $\varphi(m)$ dan boshlaydi va $a^{d/q} \equiv 1$ bo‘lib turgan ekan, tub ko‘paytuvchilarni tashlab boradi.</li>
+        </ol>
+        <p>Teskarisiga kontrmisol: $\varphi(m)$ ning har bir bo‘luvchisi ham biror sinfning tartibi bo‘lavermaydi. $8$ modul bo‘yicha: $\varphi(8) = 4$, lekin $4$ tartibli sinflar yo‘q — $1^2 \equiv 3^2 \equiv 5^2 \equiv 7^2 \equiv 1 \pmod{8}$, tartiblar faqat $1$ va $2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.3-tasdiqning isboti"><span class="sp">Isbot.</span> 5.2-tasdiqqa ko‘ra $a^{\varphi(m)} \equiv 1 \pmod{m}$ dan va $\mathscr{O}(a \bmod m) = d$ shartdan $\varphi(m)$ soni $d$ ga bo‘linishi kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>Ikkita havola: $a^{\varphi(m)} \equiv 1 \pmod{m}$ taqqoslama — Eyler teoremasi (3-§, <a data-lesson="7.60"></a>), uni qo‘llash mumkin, chunki $(a, m) = 1$. $n = \varphi(m)$ dagi 5.2-tasdiq: daraja birni bergani uchun, ko‘rsatkich tartibga bo‘linadi.</p>
+        <p>Misol: $3^{12} \equiv 1 \pmod{13}$ (Eyler — bu yerda bu Ferma teoremasi), $\mathscr{O}(3 \bmod 13) = 3$, va $3 \mid 12$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.4-tasdiq">5.4-TASDIQ. <em>$\mathscr{O}(a \bmod m) = d$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>5.4-tasdiqning sharti: $a \bmod m$ sinfning $d$ tartibi ma’lum.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.4-tasdiq"><em>$a^s \equiv a^k \pmod{m}$ taqqoslama shunda va faqat shunda o‘rinli bo‘ladi, qachonki $k \equiv s \pmod{d}$ bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>$a$ ning $m$ modul bo‘yicha darajalari aynan ko‘rsatkichlar tartib moduli bo‘yicha bir xil bo‘lgandagina bir xil bo‘ladi. Ko‘rsatkichlar «$d$ modul bo‘yicha», darajalarning o‘zi esa «$m$ modul bo‘yicha» yashaydi. Mayda detallarigacha:</p>
+        <ul>
+          <li>$k \equiv s \pmod{d}$ — $d \mid k - s$; ko‘rsatkichlarning moduli boshqa: $m$ emas, $d$ tartib;</li>
+          <li>$s = 0$ xususiy holi — 5.2-tasdiq: $a^k \equiv 1 \iff d \mid k$.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathscr{O}(2 \bmod 13) = 12$: $2^{5} \equiv 2^{17} \equiv 2^{29} \equiv 6 \pmod{13}$, chunki $5 \equiv 17 \equiv 29 \pmod{12}$; $2^5 \not\equiv 2^6$ esa o‘rinli ($6 \neq 12$).</li>
+          <li><strong>Hayotdan.</strong> Hafta kunlari: agar $k \equiv s \pmod{7}$ bo‘lsa, «$k$ kundan keyin» va «$s$ kundan keyin» — haftaning ayni bir kuni. Bu yerda tartib rolini $7$ — takrorlanish davri — o‘ynaydi.</li>
+          <li><strong>Dasturlashdan.</strong> Bu — <code>pow(a, k, m) == pow(a, k % d, m)</code> optimallashtirishining asosi; kriptografiyada ko‘rsatkichlar gruppa tartibi moduli bo‘yicha saqlanadi, masalan, DSA imzosida ko‘rsatkichlar ustidagi barcha hisoblashlar qism gruppaning $q$ tartibi moduli bo‘yicha boradi.</li>
+        </ol>
+        <p>Kontrmisol: ko‘rsatkichlarning moduli — $m$ emas, aynan tartib. $2^{1} \not\equiv 2^{14} \pmod{13}$ ($2^{14} \equiv 2^{2} = 4$), vaholanki $1 \equiv 14 \pmod{13}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.4-tasdiqning isboti"><span class="sp">Isbot.</span> Agar $$\text{(1)}\quad a^k \equiv a^s \pmod{m},\ k \geqslant s,$$ bo‘lsa, u holda $$\text{(2)}\quad a^{k-s} \equiv 1 \pmod{m}$$ va shuning uchun 5.2-tasdiqqa ko‘ra $k - s$ soni $d$ ga bo‘linadi, ya’ni $$\text{(3)}\quad k \equiv s \pmod{d}.$$</summary>
+      <div class="sent-body">
+        <p>Qadamlar:</p>
+        <ul>
+          <li>«$k \geqslant s$» — umumiylikka zarar yetkazmaydi: ko‘rsatkichlarning nomlarini almashtirish mumkin, $k \equiv s \pmod{d}$ shart esa simmetrik;</li>
+          <li>(1) $\Rightarrow$ (2): $a^k = a^s a^{k-s}$, va $a^s a^{k-s} \equiv a^s \cdot 1$ taqqoslama $m$ bilan o‘zaro tub bo‘lgan $a^s$ ga qisqaradi (<a href="#s6">№&nbsp;6</a> dagi kabi);</li>
+          <li>(2) $\Rightarrow$ (3): $n = k - s \geqslant 0$ dagi 5.2-tasdiq, «$d$ soni $k - s$ ni bo‘ladi» esa — aynan $k \equiv s \pmod{d}$.</li>
+        </ul>
+        <p>Misol: $2^{17} \equiv 2^{5} \pmod{13}$ $\Rightarrow$ $2^{12} \equiv 1$ $\Rightarrow$ $12 \mid 12$ $\Rightarrow$ $17 \equiv 5 \pmod{12}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.4-tasdiqning isboti">Aksincha: (3) dan (2) va (1) kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>Teskari yo‘l: (3) dan $d \mid k - s$, 5.2-tasdiqqa (yetarlilikka) ko‘ra $a^{k-s} \equiv 1$ — bu (2); (2) ni $a^s$ ga ko‘paytirib, $a^k \equiv a^s$ ni olamiz — bu (1). To‘g‘ri mulohazaning har bir qadami teskarilanuvchi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiq">5.5-TASDIQ. <em>$a$, $b$ — $m$ bilan o‘zaro tub sonlar bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: tartiblari aniqlangan ikki sinf olinadi. U holda $(ab, m) = 1$ ham o‘rinli, shuning uchun ko‘paytmaning tartibi ham aniqlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiq"><em>Agar $\mathscr{O}(a \bmod m)$</em> va <em>$\mathscr{O}(b \bmod m)$ sonlar o‘zaro tub bo‘lsa, u holda</em> $$\mathscr{O}(ab \bmod m) = \mathscr{O}(a \bmod m) \cdot \mathscr{O}(b \bmod m).$$</summary>
+      <div class="sent-body">
+        <p>O‘zaro tub tartiblar ko‘paytiriladi. Mayda detallarigacha:</p>
+        <ul>
+          <li>«o‘zaro tub» — $a$ va $b$ ga emas, $d$ va $e$ tartiblarning o‘ziga qo‘yilgan shart: $(d, e) = 1$;</li>
+          <li>umumiy holda $ab$ ning tartibi $\text{EKUK}(d, e)$ ni bo‘ladi, lekin undan kichik bo‘lishi mumkin; o‘zaro tublik $de$ maksimumni kafolatlaydi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $13$ modul bo‘yicha: $\mathscr{O}(3) = 3$, $\mathscr{O}(5) = 4$, $(3, 4) = 1$, va $3 \cdot 5 = 15 \equiv 2$ ning tartibi $12 = 3 \cdot 4$. $7$ modul bo‘yicha: $\mathscr{O}(2) = 3$, $\mathscr{O}(6) = 2$, va $12 \equiv 5$ ning tartibi $6$.</li>
+          <li><strong>Hayotdan.</strong> Bir vaqtda yoqilgan, sikllari $3$ va $4$ minut bo‘lgan ikki svetofor birinchi marta $12$ minutdan keyin yana birga «boshlang‘ich holat»ga keladi. Agar sikllar $4$ va $6$ bo‘lsa (o‘zaro tub emas), — $24$ emas, $12$ minutdan keyin.</li>
+          <li><strong>Dasturlashdan.</strong> Davri uzun generatorlar shunday quriladi: davrlari o‘zaro tub generatorlar birlashtiriladi (Uichman — Xill generatori uchta Lemer generatorini qo‘shadi) va umumiy davr — ko‘paytma bo‘ladi. Boshlang‘ich ildiz ham shunday izlanadi: $p - 1$ ning barcha tub bo‘luvchilari uchun $p_i^{\alpha_i}$ tartibli elementlar ko‘paytiriladi.</li>
+        </ol>
+        <p>Shartsiz kontrmisol: $15$ modul bo‘yicha $\mathscr{O}(2) = 4$, $\mathscr{O}(7) = 4$, lekin $2 \cdot 7 = 14 \equiv -1$ ning tartibi $16$ emas, $2$. Yanada yaqqolroq: $\mathscr{O}(a) = \mathscr{O}(a^{-1})$, $a \cdot a^{-1} = 1$ ning tartibi esa $1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti"><span class="sp">Isbot.</span> $\mathscr{O}(a) = d$, $\mathscr{O}(b) = e$ va $\mathscr{O}(ab) = f$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar. $\mathscr{O}(a)$ — $\mathscr{O}(a \bmod m)$ ning qisqartmasi: butun isbotda modul bitta. Shartga ko‘ra $(d, e) = 1$; $f = de$ ni isbotlash kerak — ikkita bo‘linish orqali: $de \mid f$ (<a href="#s26">№&nbsp;26</a>–<a href="#s31">31</a>) va $f \mid de$ (<a href="#s32">№&nbsp;32</a>–<a href="#s33">33</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti">$f$ soni $de$ ga bo‘linishini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Birinchi yarmi. Reja: $f$ soni $d$ ga ham, $e$ ga ham bo‘linishini ko‘rsatish; $(d, e) = 1$ bo‘lganda bundan $de \mid f$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti">$b^e \equiv 1 \pmod{m}$ bo‘lgani uchun $a^e \equiv a^e b^e \equiv (ab)^e \pmod{m}$ va $a^{ef} \equiv (ab)^{ef} \equiv ((ab)^f)^e \equiv 1 \pmod{m}$.</summary>
+      <div class="sent-body">
+        <p>Usul: $e$ darajaga ko‘tarib, $b$ ni «yo‘qotish». Bo‘g‘inma-bo‘g‘in:</p>
+        <ul>
+          <li>$a^e \equiv a^e \cdot 1 \equiv a^e b^e$ — chunki $b^e \equiv 1$ ($e$ — $b$ ning tartibi);</li>
+          <li>$a^e b^e = (ab)^e$ — sonlarni ko‘paytirishning kommutativligi;</li>
+          <li>$a^e \equiv (ab)^e$ ni $f$ darajaga ko‘taramiz: $a^{ef} \equiv (ab)^{ef} = ((ab)^f)^e \equiv 1^e = 1$, chunki $(ab)^f \equiv 1$.</li>
+        </ul>
+        <p>Misol ($m = 13$, $a = 3$, $b = 5$, $d = 3$, $e = 4$, $f = 12$): $3^{48} \equiv 15^{48} \equiv (15^{12})^4 \equiv 1$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda satrlar ko‘chirilgan joylarda $\equiv$ belgisi («$b^e \equiv$ / $\equiv 1$», «$(ab)^{ef} \equiv$ / $\equiv ((ab)^f)^e$») takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti">5.2-tasdiqqa ko‘ra $a^{ef} \equiv 1 \pmod{m}$ dan $ef$ soni $d$ ga bo‘linishi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$a$ (tartibi $d$) va $n = ef$ ko‘rsatkich uchun 5.2-tasdiq: $a^{ef} \equiv 1 \Rightarrow d \mid ef$. Misolda: $3 \mid 48$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti">Shartga ko‘ra $(d,\ e) = 1$ bo‘lgani uchun, $f$ soni $d$ ga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>Bo‘linish haqidagi Yevklid lemmasi (<a data-lesson="7.54"></a>): agar $d \mid ef$ va $(d, e) = 1$ bo‘lsa, u holda $d \mid f$. Tartiblarning o‘zaro tublik sharti bu yerda birinchi marta ishlatiladi. Usiz qadam yolg‘on: $4 \mid 4 \cdot 2$, lekin $4 \nmid 2$ — <a href="#s24">№&nbsp;24</a> dagi $15$ modul bo‘yicha kontrmisol shunday hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti">Shuningdek, $f$ soni $e$ ga bo‘linishini topamiz.</summary>
+      <div class="sent-body">
+        <p>Rollar almashgan o‘sha mulohaza: $d$ darajaga ko‘tarib, $a$ ni «yo‘qotamiz»: $b^d \equiv a^d b^d = (ab)^d$, $b^{df} \equiv ((ab)^f)^d \equiv 1$, 5.2-tasdiqqa ko‘ra $e \mid df$, $(e, d) = 1$ dan esa — $e \mid f$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti">Demak, $f$ soni $de$ ga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>$f$ — $d$ va $e$ ning umumiy karralisi, demak, $\text{EKUK}(d, e)$ ga bo‘linadi; $(d, e) = 1$ bo‘lganda $\text{EKUK}(d, e) = de$ (<a data-lesson="7.54"></a>). Boshqacha: $f = d f'$, $e \mid d f'$, $(e, d) = 1 \Rightarrow e \mid f'$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti">Ikkinchi tomondan, $(ab)^{de} \equiv (a^d)^e (b^e)^d \equiv 1 \pmod{m}$.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi yarmi: $(ab)^{de} = a^{de}b^{de} = (a^d)^e (b^e)^d \equiv 1^e \cdot 1^d = 1$. Bu yerda o‘zaro tublik kerak emas: $de$ — $ab$ uchun hamisha «qaytaruvchi» ko‘rsatkich. $13$ modul bo‘yicha misolda: $15^{12} \equiv 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti">5.2-tasdiqqa ko‘ra, bundan $de$ soni $f$ ga bo‘linishi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$ab$ (tartibi $f$) va $n = de$ uchun 5.2-tasdiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.5-tasdiqning isboti">Demak, $f = de$. □</summary>
+      <div class="sent-body">
+        <p>$de \mid f$ va $f \mid de$, ikkala son ham musbat — demak, ular teng (agar $f = de \cdot s$ va $de = f \cdot t$ bo‘lsa, u holda $st = 1$, $s = t = 1$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.6-tasdiq">5.6-TASDIQ. <em>Agar $\mathscr{O}(a \bmod m) = n$ va $d$ — $n$ sonining natural bo‘luvchisi bo‘lsa, u holda $\mathscr{O}(a^d \bmod m) = n/d$.</em></summary>
+      <div class="sent-body">
+        <p>$a^d$ daraja $n$ ta darajadan iborat aylana bo‘ylab $d$ tadan «qadamlaydi» va $1$ ga $n/d$ qadamda qaytadi. Mayda detallarigacha: $n$ endi tartibni bildiradi (5.2 dagi kabi ko‘rsatkichni emas); $d$ — tartibning bo‘luvchisi, $1 \leqslant d \leqslant n$.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathscr{O}(2 \bmod 13) = 12$: $\mathscr{O}(2^2 = 4) = 6$, $\mathscr{O}(2^3 = 8) = 4$, $\mathscr{O}(2^4 \equiv 3) = 3$, $\mathscr{O}(2^6 \equiv 12) = 2$, $\mathscr{O}(2^{12} \equiv 1) = 1$ — hammasi 416-betdagi misoldagidek.</li>
+          <li><strong>Hayotdan.</strong> $12$ soatlik siferblatda $3$ soatdan sakraydigan mil dastlabki holatiga $12/3 = 4$ sakrashda qaytadi (additiv yozuvda xuddi shuning o‘zi: $\mathbf{Z}_{12}$ dagi $3$ elementning tartibi $4$).</li>
+          <li><strong>Dasturlashdan.</strong> Agar $n$ tartibli gruppaning yasovchisi ma’lum bo‘lsa, $q$ tartibli element ($q \mid n$) $g^{n/q}$ kabi olinadi: DSA da $q$ tartibli qism gruppaning yasovchisi shunday, <code>pow(h, (p - 1) // q, p)</code> ni hisoblab quriladi.</li>
+        </ol>
+        <p>Kontrmisol: $n$ ni bo‘lmaydigan ko‘rsatkich uchun $n/d$ formula yaramaydi. $\mathscr{O}(2^5 \bmod 13) = \mathscr{O}(6) = 12$, «$12/5$» esa butun emas; bu holni 5.7-tasdiq ko‘rib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.6-tasdiqning isboti"><span class="sp">Isbot.</span> $\mathscr{O}(a^d \bmod m) = f$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Izlanayotgan tartibning belgilanishi; $f = n/d$ ni isbotlash kerak. $a^d$ ning tartibi aniqlangan: $(a^d, m) = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.6-tasdiqning isboti">Shartga ko‘ra, $a^n \equiv (a^d)^{n/d} \equiv 1 \pmod{m}$.</summary>
+      <div class="sent-body">
+        <p>$n/d$ — butun son ($d \mid n$), $a^n = (a^d)^{n/d}$, va $a^n \equiv 1$, chunki $n$ — $a$ ning tartibi. Demak, $n/d$ — $a^d$ uchun «qaytaruvchi» ko‘rsatkich.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.6-tasdiqning isboti">5.2-tasdiqqa ko‘ra, bundan $n/d$ soni $f$ ga bo‘linishi, ya’ni biror $k$ natural son uchun $n/d = kf$, $n = kfd$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$a^d$ (tartibi $f$) va $n/d$ ko‘rsatkich uchun 5.2-tasdiq. $k \geqslant 1$ bo‘ladi, chunki $n/d \geqslant 1$. Maqsad — $k = 1$ ni ko‘rsatish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.6-tasdiqning isboti">Demak, $a^{fd} \equiv (a^d)^f \equiv 1 \pmod{m}$.</summary>
+      <div class="sent-body">
+        <p>$f$ ning ta’rifiga ko‘ra $a^{fd} = (a^d)^f \equiv 1$. Kitobda satr ko‘chirilgan joyda $\equiv$ belgisi takrorlangan, iqtibosda — bir marta (terishning o‘ziga xosligi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.6-tasdiqning isboti">Bundan $fd$ soni $n$ ga bo‘linishi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$a$ (tartibi $n$) va $fd$ ko‘rsatkich uchun 5.2-tasdiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.6-tasdiqning isboti">Shuning uchun $k = 1$, $n = fd$ va $f = n/d$. □</summary>
+      <div class="sent-body">
+        <p>$n = kfd$ soni $fd$ ni bo‘ladi, ya’ni $kfd \leqslant fd$, bundan $k \leqslant 1$, $k \geqslant 1$ ham o‘rinli — demak, $k = 1$. U holda $n = fd$, $f = n/d$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="414" data-role="5.7-tasdiq">5.7-TASDIQ. <em>Agar $\mathscr{O}(a \bmod m) = n$ va $(k,\ n) = d$ bo‘lsa, u holda $\mathscr{O}(a^k \bmod m) = n/d$.</em></summary>
+      <div class="sent-body">
+        <p>Daraja tartibining umumiy formulasi: $\mathscr{O}(a^k) = \dfrac{\mathscr{O}(a)}{(k, \mathscr{O}(a))}$. 5.6 ni umumlashtiradi (u yerda $d \mid n$ va $(d, n) = d$). Mayda detallarigacha: $(k, n)$ — ko‘rsatkich va tartibning eng katta umumiy bo‘luvchisi; $k \geqslant 1$.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $13$ modul bo‘yicha, $a = 2$, $n = 12$: $k = 8$, $(8, 12) = 4$, $\mathscr{O}(2^8 = 256 \equiv 9) = 3$; $k = 10$, $(10, 12) = 2$, $\mathscr{O}(2^{10} \equiv 10) = 6$; $k = 5$, $(5, 12) = 1$, $\mathscr{O}(2^5 \equiv 6) = 12$. $k = 1, \ldots, 12$ uchun $\mathscr{O}(2^k)$ larning to‘liq ro‘yxati: $12, 6, 4, 3, 12, 2, 12, 3, 4, 6, 12, 1$ (birma-bir sinab tekshirilgan).</li>
+          <li><strong>Hayotdan.</strong> $12$ soatlik siferblat va $8$ soatlik sakrashlar: $0 \to 8 \to 4 \to 0$ — uchta sakrash, $12/(8, 12) = 3$.</li>
+          <li><strong>Dasturlashdan.</strong> Uzunligi $n$ bo‘lgan massivni $k$ qadam bilan aylanib chiqishda (<code>i = (i + k) % n</code>) $n/(k, n)$ ta katakka kiriladi; $(k, n) = 1$ bo‘lganda — barchasiga. Bu — o‘sha da’voning additiv varianti, ikki karra xeshlashli xesh-jadvallar shunga qurilgan.</li>
+        </ol>
+        <p>«Sodda» $\mathscr{O}(a^k) = n/k$ formulaga kontrmisol: $\mathscr{O}(2^8 \bmod 13) = 3$, $12/8$ esa hatto butun ham emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.7-tasdiqning isboti"><span class="sp">Isbot.</span> $\mathscr{O}(a^k \bmod m) = f$, $k = k_1d$, $n = n_1d$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Umumiy bo‘luvchini ajratib chiqaramiz: $k_1 = k/d$, $n_1 = n/d$, va $(k_1, n_1) = 1$ — EKUB ga bo‘lingandan keyin sonlar o‘zaro tub bo‘lib qoladi (<a data-lesson="7.54"></a>). Maqsad: $f = n_1$. Misol: $k = 8$, $n = 12$, $d = 4$, $k_1 = 2$, $n_1 = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.7-tasdiqning isboti">Shartdan quyidagi kelib chiqadi: $$(a^k)^{n/d} \equiv (a^n)^{k/d} \equiv 1 \pmod{m}.$$</summary>
+      <div class="sent-body">
+        <p>Ikkala ko‘rsatkich ham $kn/d$ ga teng: $(a^k)^{n/d} = a^{kn/d} = (a^n)^{k/d}$, va $a^n \equiv 1$. Bu yerda $k/d = k_1$ butun ekani muhim.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.7-tasdiqning isboti">Demak, $n/d = n_1$ soni $f$ ga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>$a^k$ (tartibi $f$) va $n_1$ ko‘rsatkich uchun 5.2-tasdiq: $f \mid n_1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.7-tasdiqning isboti">Ikkinchi tomondan, $(a^k)^f \equiv a^{kf} \equiv 1 \pmod{m}$.</summary>
+      <div class="sent-body">
+        <p>$f$ ning ta’rifiga ko‘ra: $(a^k)^f \equiv 1$, bu esa $a^{kf}$ dir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.7-tasdiqning isboti">5.2-tasdiqqa ko‘ra, bundan $kf$ soni $n$ ga bo‘linishi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$a$ (tartibi $n$) va $kf$ ko‘rsatkich uchun 5.2-tasdiq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.7-tasdiqning isboti">Shuning uchun $k_1f$ soni $n_1$ ga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>$kf = k_1 d f$ soni $n = n_1 d$ ga bo‘linadi; $d$ ga qisqartirib, $n_1 \mid k_1 f$ ni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.7-tasdiqning isboti">$(k_1,\ n_1) = 1$ bo‘lgani uchun $f$ soni $n_1$ ga bo‘linadi; demak, $f = n_1 = n/d$. □</summary>
+      <div class="sent-body">
+        <p>Yevklid lemmasi: $n_1 \mid k_1 f$ va $(n_1, k_1) = 1$ dan $n_1 \mid f$ kelib chiqadi. $f \mid n_1$ (<a href="#s45">№&nbsp;45</a>) bilan birga — $f = n_1$. Kitob nega $(k_1, n_1) = 1$ ekanini tushuntirmaydi: bu $\text{EKUB}$ ning xossasi — agar $k_1$ va $n_1$ ning umumiy $c &gt; 1$ bo‘luvchisi bo‘lganida edi, $cd$ soni $k$ va $n$ ning $d$ dan katta umumiy bo‘luvchisi bo‘lar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.8-tasdiq">5.8-TASDIQ. <em>Agar $\mathscr{O}(a \bmod m) = n$ va $(k,\ n) = 1$ bo‘lsa, u holda $\mathscr{O}(a^k \bmod m) = n$.</em></summary>
+      <div class="sent-body">
+        <p>Ko‘rsatkichi tartib bilan o‘zaro tub bo‘lgan darajaning tartibi o‘zgarmaydi. Bu — 5.7 ning $d = 1$ dagi xususiy holi, ammo muhim: u $n$ tartibli elementning darajalari orasida shu tartibli nechta «birodari» borligini aytadi — roppa-rosa $\varphi(n)$ ta ($n$ bilan o‘zaro tub $k = 1, \ldots, n$ ko‘rsatkichlar).</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathscr{O}(2 \bmod 13) = 12$; $12$ bilan o‘zaro tub ko‘rsatkichlar: $1, 5, 7, 11$, va $2^1 = 2$, $2^5 \equiv 6$, $2^7 \equiv 11$, $2^{11} \equiv 7$ — hammasi $12$ tartibli. Bu — 416-betdagi misoldagi to‘rtta boshlang‘ich ildizning o‘zi: $2, 6, 7, 11$.</li>
+          <li><strong>Hayotdan.</strong> $12$ soatlik siferblatda $5$ soatlik sakrashlar bilan mil qaytishidan oldin barcha $12$ ta belgini aylanib chiqadi ($(5, 12) = 1$).</li>
+          <li><strong>Dasturlashdan.</strong> $p$ modul bo‘yicha bitta $g$ boshlang‘ich ildizni bilgan holda qolgan barchasi <code>[pow(g, k, p) for k in range(1, p) if gcd(k, p - 1) == 1]</code> kabi olinadi.</li>
+        </ol>
+        <p>Teskarisiga kontrmisol: $\mathscr{O}(a^k) = \mathscr{O}(a)$ tartiblar tengligi aynan $(k, n) = 1$ ni talab qiladi: $\mathscr{O}(2^2 \bmod 13) = 6 \neq 12$, $(2, 12) = 2$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Skanda «$\mathscr{O}(a \bmod m)$» dagi «$m$» dan keyin va ruscha «i» («va») bog‘lovchisi oldidagi «$n$» dan keyin bo‘yoq dog‘i bo‘lgan nuqtalar ko‘rinadi («$m\cdot)$», «$n.$ i»). Bular matn belgilari emas; iqtibosda ular tushirib qoldirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.8-tasdiqning isboti">Bu tasdiq bevosita oldingisidan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>5.7-tasdiqda $d = (k, n) = 1$ bo‘lganda $\mathscr{O}(a^k \bmod m) = n/1 = n$ ni olamiz.</p>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="primitive-roots">
+  <h2>Tub modul bo‘yicha boshlang‘ich ildizlar</h2>
+  <div class="reader">
+    <p class="reader-h">Tub modul bo‘yicha boshlang‘ich ildizlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415">Tub modul bo‘yicha chegirmalarning multiplikativ gruppasini tavsiflash uchun shu modul bo‘yicha eng katta tartibga ega bo‘lgan sonlarni o‘rganish zarur.</summary>
+      <div class="sent-body">
+        <p>Kirish. $p$ (tub) modul bo‘yicha barcha noldan farqli $1, 2, \ldots, p - 1$ sinflar $p$ bilan o‘zaro tub va ko‘paytirishga nisbatan $\varphi(p) = p - 1$ tartibli gruppani tashkil etadi. 5.3-tasdiqqa ko‘ra istalgan sinfning tartibi $p - 1$ ni bo‘ladi, shuning uchun «eng katta tartib» $p - 1$ dan katta emas. Kichik paragrafning bosh savoli: unga erishiladimi? Agar shunday bo‘lsa, gruppa siklik — uning har bir elementi bitta elementning darajasi (<a data-lesson="7.51"></a>) va uning tuzilishi to‘liq tushunarli.</p>
+        <p>Misol: $7$ modul bo‘yicha tartiblar $1, 3, 6, 3, 6, 2$; eng katta $6 = p - 1$ tartibga $3$ va $5$ ega.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teorema">5.9-TEOREMA. <em>$p$ — tub son va $d$ — $p - 1$ sonining natural bo‘luvchisi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>5.9-teoremaning sharti: modul tub, $d$ — $p - 1$ ning istalgan bo‘luvchisi (masalan, $p = 13$ uchun: $d = 1, 2, 3, 4, 6, 12$). Modulning tubligi muhim: u $x^d \equiv 1$ taqqoslamaning yechimlari soni haqidagi 4.6-teoremani beradi, isbot shunga tayanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teorema"><em>$p$ modul bo‘yicha chegirmalarning keltirilgan sistemasida $d$ tartibga ega bo‘lgan roppa-rosa $\varphi(d)$ ta son mavjud.</em></summary>
+      <div class="sent-body">
+        <p>Har bir tartibli elementlar nechtaligi: $p - 1$ sonining har bir $d$ bo‘luvchisi uchun ular roppa-rosa $\varphi(d)$ ta, xususan, kamida bittasi bor. Mayda detallarigacha:</p>
+        <ul>
+          <li>«chegirmalarning keltirilgan sistemasi» — $p$ bilan o‘zaro tub barcha sinflarning vakillari majmuasi, masalan $1, 2, \ldots, p - 1$ (<a data-lesson="7.60"></a>);</li>
+          <li>«roppa-rosa $\varphi(d)$ ta» — ko‘p ham emas, kam ham emas; $\varphi(d) \geqslant 1$, shuning uchun har bir $d \mid p - 1$ tartibli elementlar mavjud. $d = p - 1$ uchun bu — boshlang‘ich ildizlarning mavjudligi (5.10-teorema).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $p = 13$: $1$ tartib — $\varphi(1) = 1$ ta sonda ($1$), $2$ — $\varphi(2) = 1$ tasida ($12$), $3$ — $\varphi(3) = 2$ tasida ($3, 9$), $4$ — $2$ tasida ($5, 8$), $6$ — $2$ tasida ($4, 10$), $12$ — $\varphi(12) = 4$ tasida ($2, 6, 7, 11$). Yig‘indi $1 + 1 + 2 + 2 + 2 + 4 = 12$ (birma-bir sinab tekshirilgan).</li>
+          <li><strong>Hayotdan.</strong> $12$ ta pozitsiyali aylana bo‘ylab o‘n ikki xil «qadam» (additiv o‘xshashi — $\mathbf{Z}_{12}$ siklik gruppa) sikl uzunligi bo‘yicha xuddi shunday bo‘linadi: $1, 5, 7, 11$ qadamlar butun aylanani, $2, 10$ — yarmini, $3, 9$ — uchdan birini, $4, 8$ — choragini aylanib chiqadi… Teorema tub modul bo‘yicha multiplikativ gruppa aynan shunday aylana kabi tuzilganini aytadi.</li>
+          <li><strong>Dasturlashdan.</strong> Diffi — Xellman uchun katta tartibli element kerak. Teorema $q$ tartibli elementlar ($q \mid p - 1$ tub son uchun) roppa-rosa $q - 1$ ta ekanini kafolatlaydi — ular ko‘p, va $1$ dan farqli tasodifiy $h^{(p-1)/q}$ to‘g‘ri keladi.</li>
+        </ol>
+        <p>Murakkab modul uchun kontrmisol: $8$ modul bo‘yicha keltirilgan sistema $1, 3, 5, 7$; $d = 4$ soni $\varphi(8) = 4$ ni bo‘ladi, lekin $4$ tartibli elementlar yo‘q ($\varphi(4) = 2$ ta bo‘lishi kerak edi): barcha $3, 5, 7$ sonlarning tartibi $2$ — ular $\varphi(2) = 1$ ta emas, uchta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti"><span class="sp">Isbot.</span> $B$ — $p$ modul bo‘yicha chegirmalarning keltirilgan sistemasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$B$ — masalan, $\{1, 2, \ldots, p - 1\}$; unda har bir noldan farqli sinfdan bittadan, jami $p - 1$ ta element bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti">$d$ — $p - 1$ sonining biror natural bo‘luvchisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ixtiyoriy bo‘luvchini tayinlaymiz; mulohaza har bir $d$ uchun alohida yuritiladi, oxirida esa (<a href="#s64">№&nbsp;64</a>–<a href="#s66">66</a>) barcha $d$ lar birga qo‘shiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti">$B$ ning tartibi $d$ ga teng bo‘lgan elementlari sonini $\psi(d)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$\psi(d)$ (psi) — sanash kerak bo‘lgan narsa; teorema $\psi(d) = \varphi(d)$ ekanini ta’kidlaydi. $p = 13$ uchun (<a href="#s54">№&nbsp;54</a>): $\psi(1) = 1$, $\psi(2) = 1$, $\psi(3) = \psi(4) = \psi(6) = 2$, $\psi(12) = 4$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti">Tartibi $p$ bo‘lgan kamida bitta $a \in B$ element mavjud, ya’ni $\psi(d) &gt; 0$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Birinchi hol: $d$ tartibli element bor. U holda (<a href="#s59">№&nbsp;59</a>–<a href="#s62">62</a>) ular roppa-rosa $\varphi(d)$ ta; agar bo‘lmasa — $\psi(d) = 0$. Ikkala holda ham $\psi(d) \leqslant \varphi(d)$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«Tartibi $p$ bo‘lgan» deb bosilgan; «tartibi $d$ bo‘lgan» bo‘lishi kerak — «ya’ni $\psi(d) &gt; 0$» degan davomi va keyingi butun mulohaza shuni talab qiladi. $p$ tartibli elementlar umuman yo‘q: tartib $p - 1$ ni bo‘ladi (5.3-tasdiq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti">U holda $a$, $a^2$, $\ldots$, $a^d$ — $$\text{(1)}\quad x^d \equiv 1 \pmod{p}$$ taqqoslamaning $p$ modul bo‘yicha turli yechimlari va, 4.6-teoremaga ko‘ra, boshqa yechimlar yo‘q.</summary>
+      <div class="sent-body">
+        <p>Uchta fakt:</p>
+        <ul>
+          <li>«turli» — 5.1-tasdiq ($a$ ning tartibi $d$ ga teng);</li>
+          <li>«(1) ning yechimlari» — $(a^k)^d = (a^d)^k \equiv 1$;</li>
+          <li>«boshqa yechimlar yo‘q» — 4.6-teorema (4-§, <a data-lesson="7.61"></a>): $d \mid p - 1$ bo‘lganda $x^d - 1 \equiv 0 \pmod{p}$ taqqoslama roppa-rosa $d$ ta yechimga ega. Bizda $d$ ta turli yechim allaqachon bor — demak, hammasi shu. Bu yerda modulning tubligi ishlaydi: murakkab modul bo‘yicha $d$-darajali taqqoslamaning yechimlari $d$ tadan ko‘p bo‘lishi mumkin ($x^2 \equiv 1 \pmod{8}$ to‘rtta yechimga ega).</li>
+        </ul>
+        <p>Misol: $p = 13$, $d = 4$, $a = 5$: $5, 25 \equiv 12, 60 \equiv 8, 40 \equiv 1$ — $x^4 \equiv 1 \pmod{13}$ ning to‘rtta yechimi, boshqasi yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti">Shuning uchun $d$ tartibli barcha chegirmalar quyidagi to‘plamga tegishli bo‘lishi kerak: $$M = \{a,\ a^2,\ \ldots,\ a^d\}.$$</summary>
+      <div class="sent-body">
+        <p>$d$ tartibli har bir $b$ chegirma $b^d \equiv 1$ ni qanoatlantiradi, ya’ni (1) ning yechimi, barcha yechimlar esa — $M$ da. Demak, $d$ tartibli elementlarni faqat $a$ ning darajalari orasidan izlash kerak. Misolda: $13$ modul bo‘yicha $4$ tartibli elementlar — $\{5, 12, 8, 1\}$ orasida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti">5.7- va 5.8-tasdiqlarga ko‘ra, $a^k$ soni $d$ tartibga shunda va faqat shunda ega bo‘ladi, qachonki $(d,\ k) = 1$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>$k = 1, \ldots, d$ uchun: 5.7 ga ko‘ra $\mathscr{O}(a^k) = d/(k, d)$, bu esa aynan $(k, d) = 1$ bo‘lganda $d$ ga teng (5.8 — yetarlilik). Misolda: $5^1 = 5$ va $5^3 \equiv 8$ — $4$ tartibli ($k = 1, 3$ sonlari $4$ bilan o‘zaro tub), $5^2 \equiv 12$ — $2$ tartibli, $5^4 \equiv 1$ — $1$ tartibli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti">Bundan, agar $d$ tartibli kamida bitta element mavjud bo‘lsa, $\psi(d) = \varphi(d)$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$(k, d) = 1$ bo‘lgan $k \in \{1, \ldots, d\}$ ko‘rsatkichlar roppa-rosa $\varphi(d)$ ta (Eyler funksiyasining ta’rifi), turli $k$ lar esa turli $a^k$ larni beradi (5.1-tasdiq). Demak, $d$ tartibli elementlar roppa-rosa $\varphi(d)$ ta. Misol: $4$ tartibli $\varphi(4) = 2$ ta element — $5$ va $8$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti">Shunday qilib, $$\text{(2)}\quad (p - 1)\ \text{sonining istalgan}\ d\ \text{bo‘luvchisi uchun}\ \psi(d) \leqslant \varphi(d).$$</summary>
+      <div class="sent-body">
+        <p>Ikki holni birlashtiramiz: $d$ tartibli element bor — $\psi(d) = \varphi(d)$; yo‘q — $\psi(d) = 0 &lt; \varphi(d)$. Ba’zi $d$ lar uchun elementlar yo‘q bo‘lishi hozircha istisno qilinmagan; buni sanash istisno qiladi (<a href="#s64">№&nbsp;64</a>–<a href="#s66">66</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="415" data-role="5.9-teoremaning isboti">Har bir chegirma $p - 1$ ning bo‘luvchisi bo‘lgan biror $d$ tartibga ega bo‘lgani uchun $$\sum_{d \mid (p-1)} \psi(d) = p - 1.$$</summary>
+      <div class="sent-body">
+        <p>$B$ ni ($p - 1$ ta element) tartibiga qarab guruhlarga ajratamiz. Har bir elementning tartibi $p - 1$ ni bo‘ladi (5.3-tasdiq), shuning uchun bo‘luvchilar qancha bo‘lsa, guruhlar ham shuncha, va har bir element roppa-rosa bittasiga tushadi. Guruhlar hajmlarining yig‘indisi $|B| = p - 1$ ga teng. $p = 13$ uchun: $1 + 1 + 2 + 2 + 2 + 4 = 12$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="5.9-teoremaning isboti">Ikkinchi tomondan, 3.11-teoremaga ko‘ra, $$\sum_{d \mid (p-1)} \varphi(d) = p - 1,$$ shuning uchun $$\text{(3)}\quad \sum_{d \mid (p-1)} (\varphi(d) - \psi(d)) = 0.$$</summary>
+      <div class="sent-body">
+        <p>3.11-teorema (3-§, <a data-lesson="7.60"></a>): istalgan $n$ natural son uchun $\sum_{d \mid n} \varphi(d) = n$; bu yerda $n = p - 1$. Misol: $\varphi(1) + \varphi(2) + \varphi(3) + \varphi(4) + \varphi(6) + \varphi(12) = 1 + 1 + 2 + 2 + 2 + 4 = 12$. Bu tenglikdan <a href="#s64">№&nbsp;64</a> dagi tenglikni ayirib, (3) ni olamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="5.9-teoremaning isboti">(2) va (3) ga asosan $p - 1$ sonining istalgan $d$ natural bo‘luvchisi uchun $\psi(d) = \varphi(d)$ degan xulosaga kelamiz. □</summary>
+      <div class="sent-body">
+        <p>Nomanfiy qo‘shiluvchilarning ((2) ga ko‘ra $\varphi(d) - \psi(d) \geqslant 0$) yig‘indisi nolga teng — demak, har bir qo‘shiluvchi nol. «Yuqoridan baho + yig‘indilarning tengligi» — chiroyli usul: birorta ham $d$ uchun elementlar «yetmay» qolishi mumkin emas, aks holda $\psi$ larning yig‘indisi $p - 1$ dan kichik bo‘lar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="Ta’rif (boshlang‘ich ildiz)">Agar $m$ modul bo‘yicha $a$ chegirma $\varphi(m)$ tartibga ega bo‘lsa, u holda $a$ <em>$m$ modul bo‘yicha boshlang‘ich ildiz</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>$m$ modul bo‘yicha boshlang‘ich ildiz</strong> — mumkin bo‘lgan eng katta $\varphi(m)$ tartibli son (5.3-tasdiqqa ko‘ra bundan katta bo‘lishi mumkin emas). Mayda detallarigacha:</p>
+        <ul>
+          <li>«$m$ modul bo‘yicha $a$ chegirma» — bu yerda $m$ bilan o‘zaro tub son (aks holda tartib yo‘q);</li>
+          <li>$\varphi(m)$ tartib shuni anglatadi: $a, a^2, \ldots, a^{\varphi(m)}$ darajalar juft-jufti bilan turli (5.1), ular $\varphi(m)$ ta — keltirilgan sistemadagi sinflar qancha bo‘lsa, shuncha, shuning uchun ular butun keltirilgan sistemaning o‘zidir (5.11-tasdiq). $\mathbf{Z}_m^{*}$ gruppa siklik, $a \bmod m$ esa — uning yasovchisi;</li>
+          <li>«ildiz» nomi: $a$ — $x^{\varphi(m)} \equiv 1$ taqqoslamaning ildizi, «boshlang‘ich» — $d$ si kichikroq bo‘lgan birorta ham $x^{d} \equiv 1$ ning ildizi emas (kompleks sonlardagi birning $\mathrm{e}^{2\pi i/n}$ boshlang‘ich ildizi kabi).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $7$ modul bo‘yicha: $3$ va $5$; $11$ modul bo‘yicha: $2, 6, 7, 8$; $9$ modul bo‘yicha ($\varphi = 6$): $2$ va $5$ ($2, 4, 8, 7, 5, 1$); $4$ modul bo‘yicha: $3$ (birma-bir sinab tekshirilgan).</li>
+          <li><strong>Hayotdan.</strong> Dasta qaytishidan oldin barcha mumkin bo‘lgan «burilish»lardan o‘tadigan aralashtirish: $p - 1$ ta karta va «$i$-o‘rindagi karta $g \cdot i \bmod p$-o‘ringa o‘tadi» qoidasi uchun dasta aynan $g$ boshlang‘ich ildiz bo‘lgandagina $p - 1$ ta aralashtirishdan keyin qaytadi (bunda har bir karta har bir o‘rinda bo‘ladi).</li>
+          <li><strong>Dasturlashdan.</strong> MINSTD generatori: $16\,807 = 7^5$ — $2^{31} - 1$ tub modul bo‘yicha boshlang‘ich ildiz, shuning uchun <code>x = 16807 * x % (2**31 - 1)</code> barcha $2^{31} - 2$ ta noldan farqli qiymatni bosib o‘tadi. $p = 23$, $g = 5$ (boshlang‘ich ildiz) bo‘lgan Diffi — Xellman protokolida: Alisa $a = 6$ ni oladi, $5^6 \bmod 23 = 8$ ni yuboradi; Bob $b = 15$ ni oladi, $5^{15} \bmod 23 = 19$ ni yuboradi; umumiy sir $8^{15} \equiv 19^{6} \equiv 2 \pmod{23}$.</li>
+        </ol>
+        <p>Kontrmisollar. (1) $8$ modul bo‘yicha boshlang‘ich ildizlar yo‘q: $\varphi(8) = 4$, $3, 5, 7$ ning tartiblari esa $2$ ga teng. (2) $p - 1$ tartib — shunchaki «katta» tartib emas: $3$ ning $13$ modul bo‘yicha tartibi $3$, uning $3, 9, 1$ darajalari — sinflarning atigi choragi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="5.10-teorema">5.10-TEOREMA. <em>$p$ modul bo‘yicha, modul bilan o‘zaro tub chegirmalar gruppasi siklikdir.</em></summary>
+      <div class="sent-body">
+        <p>$\mathscr{G}_p = \mathbf{Z}_p^{*}$ multiplikativ gruppa siklik: darajalari butun gruppani beradigan $g$ element bor. Mayda detallarigacha: «modul bilan o‘zaro tub chegirmalar gruppasi» — $p$ modul bo‘yicha ko‘paytirish amalli $1, \ldots, p - 1$ sinflar; «siklik» — uni bitta element yasaydi (<a data-lesson="7.51"></a>), ya’ni $\mathbf{Z}_{p-1}$ additiv gruppaga izomorf — buni ikkinchi «5.12-teorema» oshkora ko‘rsatadi.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathbf{Z}_{13}^{*} = \{2^0, 2^1, \ldots, 2^{11}\} = \{1, 2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7\}$.</li>
+          <li><strong>Hayotdan.</strong> Tub modul bo‘yicha barcha noldan farqli qoldiqlar bir milli soat kabi bitta «$g$ ga ko‘paytir» aylanasiga tiziladi: istalgan pozitsiyadan istalganiga ayni bir amalni takrorlab yetish mumkin.</li>
+          <li><strong>Dasturlashdan.</strong> Butun «diskret-logarifmik» kriptografiya va chekli maydonlar arifmetikasi sikliklikka tayanadi (AES va Rid — Solomon uchun $\mathrm{GF}(2^8)$ da ham multiplikativ gruppa siklik va ko‘paytirish logarifmlar jadvallari orqali bajariladi).</li>
+        </ol>
+        <p>Murakkab modul uchun kontrmisol: $\mathbf{Z}_8^{*} = \{1, 3, 5, 7\}$ siklik emas ($1$ dan boshqa barcha elementlar $2$ tartibli; bu Kleynning to‘rtlik gruppasi), $\mathbf{Z}_{15}^{*}$ ham ($\varphi = 8$, eng katta tartib $4$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="5.10-teorema"><em>$p$ modul bo‘yicha boshlang‘ich ildizlar soni $\varphi(p - 1)$ ga teng.</em></summary>
+      <div class="sent-body">
+        <p>Yasovchilar nechta: $\varphi(p - 1)$. Misollar (birma-bir sinab tekshirilgan): $p = 7$ — $\varphi(6) = 2$ ($3, 5$); $p = 11$ — $\varphi(10) = 4$; $p = 13$ — $\varphi(12) = 4$ ($2, 6, 7, 11$); $p = 17$ — $\varphi(16) = 8$ ($3, 5, 6, 7, 10, 11, 12, 14$); $p = 23$ — $\varphi(22) = 10$. Boshlang‘ich ildizlarning $\varphi(p - 1)/(p - 1)$ ulushi juda sekin kamayadi (o‘zgarmas ko‘paytuvchi aniqligida $1/\ln\ln p$ dan tez emas), shuning uchun boshlang‘ich ildiz tasodifiy tanlab, tekshirib topiladi.</p>
+        <p>Kontrmisol: boshlang‘ich ildizlar «kichik» bo‘lishi shart emas — $41$ modul bo‘yicha eng kichik boshlang‘ich ildiz $6$ ga, $71$ modul bo‘yicha — $7$ ga teng; shuning uchun «$2$ hamisha boshlang‘ich ildiz» degan gap noto‘g‘ri ($2$ ning $7$ modul bo‘yicha tartibi $3$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="5.10-teoremaning isboti">Bu teorema bevosita oldingi teoremadan kelib chiqadi, unga ko‘ra $p$ bilan o‘zaro tub chegirmalar gruppasining $\varphi(p - 1)$ ta yasovchisi mavjud.</summary>
+      <div class="sent-body">
+        <p>$d = p - 1$ dagi 5.9-teorema: $p - 1$ tartibli elementlar roppa-rosa $\varphi(p - 1) \geqslant 1$ ta. $p - 1$ ta elementli gruppadagi $p - 1$ tartibli element — yasovchi (uning $p - 1$ ta turli darajasi butun gruppani tashkil etadi), ya’ni boshlang‘ich ildiz. Demak, gruppa siklik va yasovchilar (boshlang‘ich ildizlar) roppa-rosa $\varphi(p - 1)$ ta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416">Agar $g$ — $p$ modul bo‘yicha boshlang‘ich ildiz bo‘lsa, u holda $p - 1$ ta $$\text{(1)}\quad g,\ g^2,\ \ldots,\ g^{p-1}$$ daraja $p$ modul bo‘yicha taqqoslanmaydi.</summary>
+      <div class="sent-body">
+        <p>$d = \mathscr{O}(g) = p - 1$ dagi 5.1-tasdiq. Misol: $7$ modul bo‘yicha $3$ ning darajalari: $3, 2, 6, 4, 5, 1$ — oltita turli qoldiq. (1) raqami — shu joyning o‘z raqamlashi; keyingi «(1) qator» (<a href="#s82">№&nbsp;82</a>) 416-betda takrorlangan xuddi shu qatorga ishora qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416">Demak, quyidagi tasdiq to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: $p$ bilan o‘zaro tub, juft-jufti bilan taqqoslanmaydigan $p - 1$ ta son — aynan chegirmalarning keltirilgan sistemasi (unda $\varphi(p) = p - 1$ ta sinf bor, <a data-lesson="7.60"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="5.11-tasdiq">5.11-TASDIQ. <em>Agar $g$ — $p$ modul bo‘yicha boshlang‘ich ildiz bo‘lsa, u holda $p - 1$ ta $g$, $g^2$, $\ldots$, $g^{p-1}$ daraja $p$ modul bo‘yicha chegirmalarning keltirilgan sistemasidir.</em></summary>
+      <div class="sent-body">
+        <p>$p$ ga bo‘linmaydigan har bir son roppa-rosa bitta $g^k$, $1 \leqslant k \leqslant p - 1$ daraja bilan taqqoslanadi. Asoslanishi — <a href="#s71">№&nbsp;71</a>–<a href="#s72">72</a>: darajalar juft-jufti bilan taqqoslanmaydi, ular $p - 1$ ta, hammasi $p$ bilan o‘zaro tub.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $g = 3$, $p = 7$: $\{3, 2, 6, 4, 5, 1\} = \{1, \ldots, 6\}$; $g = 2$, $p = 13$ — barcha o‘n ikki qoldiq (darsning kirish qismi).</li>
+          <li><strong>Hayotdan.</strong> Aylanadagi o‘rinlarni raqamlash kabi: «$5$ soni» o‘rniga «$7$ modul bo‘yicha $g = 3$ da $5$ — bu $g^5$» deyish mumkin; har bir o‘rinning o‘z yagona qadam raqami bor.</li>
+          <li><strong>Dasturlashdan.</strong> Takrorsiz psevdotasodifiy aylanib chiqish: $1, \ldots, p - 1$ indekslarni o‘rin almashtirishni saqlamasdan «aralashtirilgan» tartibda bosib o‘tish uchun <code>i = g * i % p</code> olinadi — bu aynan boshlang‘ich ildizning darajalari (masalan, katta jadvallardan takrorsiz tanlab olishda va tarmoq skanerlari IP-manzillarni «chiziqli» aylanib chiqishida shunday qilinadi).</li>
+        </ol>
+        <p>Kontrmisol: boshlang‘ich ildiz bo‘lmagan sonning darajalari faqat qism gruppani qoplaydi: $7$ modul bo‘yicha $g = 4$ ning darajalari faqat $4, 2, 1$ ni beradi — oltita sinfdan uchtasini.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416">Boshlang‘ich ildizlar har qanday $m$ modul uchun emas, faqat $m = 2,\ 4,\ p^k,\ 2p^k$ uchun mavjud ($p$ — toq tub son).</summary>
+      <div class="sent-body">
+        <p>Gaussning klassik teoremasi, kitobda isbotsiz (4–6-mashqlar $p^n$ va $2p^n$ ga tegishli). Nega boshqa modullar yo‘q: agar $(m_1, m_2) = 1$, $m_1, m_2 &gt; 2$ bo‘lgan $m = m_1 m_2$ bo‘lsa, u holda $\varphi(m_1)$ va $\varphi(m_2)$ ikkalasi ham juft va istalgan $a$ ning tartibi $\text{EKUK}(\varphi(m_1), \varphi(m_2)) \leqslant \varphi(m)/2$ ni bo‘ladi; $2^k$, $k \geqslant 3$ modul bo‘yicha esa barcha toq $a$ lar uchun $a^{2^{k-2}} \equiv 1$.</p>
+        <p>Birma-bir sinab tekshirish: boshlang‘ich ildizlar $2$ ($1$), $4$ ($3$), $9$ ($2, 5$), $18$ ($5, 11$), $25$, $27$, $50$ modullar bo‘yicha bor; $8$, $12$, $15$ modullar bo‘yicha yo‘q. ($1$ moduli bu yerda qaralmaydi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="Misol"><span class="sp">Misol.</span> $p = 13$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Misol butun kichik paragrafdan o‘tadi: $13$ modul bo‘yicha boshlang‘ich ildizlarni va barcha sonlarning tartiblarini topamiz. Kulikov indekslar jadvali uchun ham shu modulni oladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="Misol">Bu modul bo‘yicha boshlang‘ich ildizlarni topamiz.</summary>
+      <div class="sent-body">
+        <p>5.10-teoremaga ko‘ra ular $\varphi(12) = 4$ ta. Tekshirishning qulay usuli: $g$ soni $13$ modul bo‘yicha shunda va faqat shunda boshlang‘ich ildiz bo‘ladi, qachonki har bir tub $q \mid 12$ uchun $g^{12/q} \not\equiv 1$, ya’ni $g^{6} \not\equiv 1$ va $g^{4} \not\equiv 1$ bo‘lsa (agar tartib $12$ ning xos bo‘luvchisi bo‘lsa, u $6$ ni yoki $4$ ni bo‘ladi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="Misol">$p - 1 = 12$ soni $6$ ta natural bo‘luvchiga ega: $1$, $2$, $3$, $4$, $6$, $12$; $$\varphi(1) = 1,\ \varphi(2) = 1,\ \varphi(3) = 2,\ \varphi(4) = 2,\ \varphi(6) = 2,\ \varphi(12) = 4.$$</summary>
+      <div class="sent-body">
+        <p>5.9-teoremaga ko‘ra bular — har bir tartibli elementlar sonlarining o‘zi. $\varphi$ ni tekshirish: $\varphi(4) = |\{1, 3\}| = 2$, $\varphi(6) = |\{1, 5\}| = 2$, $\varphi(12) = |\{1, 5, 7, 11\}| = 4$; yig‘indi $12$ (3.11-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="Misol">$2$, $6$, $7$, $11$ sonlari $13$ modul bo‘yicha boshlang‘ich ildizlardir.</summary>
+      <div class="sent-body">
+        <p>$2$ uchun tekshirish: $2^4 = 16 \equiv 3$, $2^6 = 64 \equiv 12$ — ikkalasi ham $1$ emas, demak, tartib $12$. Qolganlari — 5.8-tasdiqqa ko‘ra: $2^5 \equiv 6$, $2^7 \equiv 11$, $2^{11} \equiv 7$, $5, 7, 11$ ko‘rsatkichlar $12$ bilan o‘zaro tub. Birma-bir sinash boshqa boshlang‘ich ildizlar yo‘qligini tasdiqlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416" data-role="Misol">$12$ soni $2$ tartibga ega; $3$ soni — $3$ tartibga; 5,8 sonlari — $4$ tartibga; 4,10 sonlari — $6$ tartibga, $1$ soni — $1$ tartibga ega.</summary>
+      <div class="sent-body">
+        <p>Tekshirish: $12 \equiv -1$, $(-1)^2 = 1$; $3^3 = 27 \equiv 1$; $5^2 \equiv 12$, $5^4 \equiv 1$; $8^2 = 64 \equiv 12$, $8^4 \equiv 1$; $4^2 = 16 \equiv 3$, $4^3 \equiv 12$, $4^6 \equiv 1$; $10 \equiv -3$, $10^2 \equiv 9$, $10^3 \equiv 12$, $10^6 \equiv 1$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$9$ soni tushib qolgan: uning tartibi ham $3$ ($9 = 3^2$, $9^3 = 3^6 \equiv 1$, $9 \not\equiv 1$). 5.9-teoremaga ko‘ra $3$ tartibli elementlar $\varphi(3) = 2$ ta bo‘lishi kerak — bular $3$ va $9$; aks holda ro‘yxatda $12$ ta o‘rniga $11$ ta son bo‘lib qolar edi. «$3, 9$ sonlari — $3$ tartibga» deb o‘qish kerak.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«5,8» va «4,10» verguldan keyin bo‘sh joysiz terilgan — bular o‘nli kasrlar emas, sonlarning sanab o‘tilishi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="power-cycle" data-config='{"fig": 1, "p": 13, "a": 2}'>
+      <p class="figcaption">1-rasm. $p$ tub modul bo‘yicha noldan farqli $1, 2, \ldots, p - 1$ qoldiqlar aylana bo‘ylab turibdi. «Qadam» tugmasi joriy sonni $p$ modul bo‘yicha $a$ ga ko‘paytiradi: strelka $a^k$ dan $a^{k+1}$ ga olib boradi, o‘tilgan qoldiqlar ko‘k rangga bo‘yalgan, joriysi to‘q sariq halqa ichida. «Qaytadan» $a^1 = a$ ga qaytaradi, «Barcha darajalar» $1$ ga qaytguncha yo‘lni bosib o‘tadi. $p$ modul va $a$ son almashtirgich va slayder bilan tanlanadi. Yo‘l $1$ ga qaytganda qadamlar soni — $\mathscr{O}(a \bmod p)$ tartib; agar u $p - 1$ ga teng bo‘lsa, butun aylana bo‘yalgan va $a$ — boshlang‘ich ildiz. Tablo: joriy daraja, tartib va u $p - 1$ ni bo‘lish-bo‘lmasligi.</p>
+    </div>
+  </div>
+</section>
+<section id="indices">
+  <h2>Tub modul bo‘yicha indekslar</h2>
+  <div class="reader">
+    <p class="reader-h">Tub modul bo‘yicha indekslar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416">$g$ — $p$ modul bo‘yicha boshlang‘ich ildiz bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning umumiy sharti: $g$ asos tayinlangan. Indekslar $g$ ning tanlanishiga bog‘liq bo‘ladi (logarifmlar asosga bog‘liq bo‘lgani kabi): $p = 13$ da $2, 6, 7, 11$ dan istalganini olish mumkin; Kulikov $2$ ni oladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="416–417">U holda $$\text{(1)}\quad g,\ g^2,\ \ldots,\ g^{p-1}$$ sonlar $p$ modul bo‘yicha chegirmalarning keltirilgan sistemasini tashkil etadi.</summary>
+      <div class="sent-body">
+        <p>5.11-tasdiqning takrori — endi indekslar uchun boshlang‘ich nuqta sifatida. Qatorning oxirgi soni $g^{p-1} \equiv 1$ (Ferma teoremasi), shuning uchun $1, \ldots, p - 1$ ko‘rsatkichlar o‘rniga ko‘pincha $0, \ldots, p - 2$ olinadi — Kulikovning quyidagi jadvallarida shunday qilingan ($\operatorname{ind} 1 = 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417">Shuning uchun $p$ bilan o‘zaro tub istalgan $a$ son (1) qator sonlaridan bittasi va faqat bittasi bilan taqqoslanadi.</summary>
+      <div class="sent-body">
+        <p>Chegirmalar keltirilgan sistemasining xossasi (<a data-lesson="7.60"></a>): modul bilan o‘zaro tub har bir son uning roppa-rosa bitta sinfiga tushadi. Misol ($p = 13$, $g = 2$): $a = 5 \equiv 2^9$, $a = 100 \equiv 9 \equiv 2^8$, $a = -1 \equiv 12 \equiv 2^6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417" data-role="Ta’rif (indeks)">Agar $a \equiv g^k \pmod{p}$ bo‘lsa, u holda $k$ soni $g$ asosga ko‘ra <em>$a$ sonining $p$ modul bo‘yicha indeksi</em> deb ataladi va $\operatorname{ind} a$ yoki $\operatorname{ind}_g a$ simvoli bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Indeks</strong> — $p$ modul bo‘yicha $a$ ni olish uchun boshlang‘ich ildizni ko‘tarish kerak bo‘lgan daraja ko‘rsatkichi; «modul bo‘yicha logarifm». Mayda detallarigacha:</p>
+        <ul>
+          <li>$a \equiv g^k \pmod{p}$ — tenglik emas, taqqoslama: $2^9 = 512 \neq 5$, lekin $512 \equiv 5 \pmod{13}$;</li>
+          <li>«$g$ asosga ko‘ra» — indeks logarifm kabi asosga bog‘liq: $\operatorname{ind}_2 3 = 4$ ($2^4 = 16 \equiv 3$), $\operatorname{ind}_6 3 = 8$ esa ($6^8 \equiv 3 \pmod{13}$, hisoblab tekshirilgan). Bir asosdan boshqasiga o‘tish — logarifmlardagi kabi: $\operatorname{ind}_6 a \equiv \operatorname{ind}_2 a \cdot (\operatorname{ind}_2 6)^{-1} \pmod{12}$, bu yerda $\operatorname{ind}_2 6 = 5$, $5^{-1} \equiv 5 \pmod{12}$, $4 \cdot 5 = 20 \equiv 8$;</li>
+          <li>$k$ bir qiymatli emas, $p - 1$ ga karrali son aniqligida aniqlangan (keyingi jumlalar): $5 \equiv 2^9 \equiv 2^{21} \equiv 2^{-3}$. Asossiz $\operatorname{ind} a$ yozuvi — $g$ kontekstdan ma’lum bo‘lganda.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $p = 13$, $g = 2$: $\operatorname{ind} 1 = 0$, $\operatorname{ind} 2 = 1$, $\operatorname{ind} 3 = 4$ ($2^4 = 16 \equiv 3$), $\operatorname{ind} 12 = 6$ ($2^6 = 64 \equiv 12$), $\operatorname{ind} 7 = 11$.</li>
+          <li><strong>Hayotdan.</strong> Oddiy logarifm: $\log_{10} 1000 = 3$, chunki $10^3 = 1000$. Indeks — xuddi shuning o‘zi, faqat «siferblatda»: «$13$ bo‘linmali soatda $5$ belgisiga tushish uchun $2$ ni qaysi darajaga ko‘tarish kerak?» degan savolga javob — $9$.</li>
+          <li><strong>Dasturlashdan.</strong> Bu — diskret logarifmlash masalasi. To‘g‘ri amal <code>pow(2, 9, 13)</code> tez bajariladi (kvadratga ko‘tarish orqali), teskarisi (<code>sympy.discrete_log(13, 5, 2) == 9</code>) esa yuzlab raqamli $p$ uchun amalda yechilmaydi — Diffi — Xellman, El-Gamal va DSA shu asimmetriyaga asoslangan.</li>
+        </ol>
+        <p>Kontrmisollar. (1) Asos boshlang‘ich ildiz bo‘lishi kerak: $13$ modul bo‘yicha $g = 3$ bo‘lganda darajalar faqat $3, 9, 1$ ni beradi, va $a = 2$ ning «$3$ asosga ko‘ra indeksi» yo‘q. (2) $p$ ga bo‘linadigan son indeksga ega emas: $g^k \equiv 0 \pmod{p}$ bo‘lishi mumkin emas ($p \nmid g$), nolning oddiy logarifmi yo‘qligi kabi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417">Agar $k'$ — $a \equiv g^{k'} \pmod{p}$ bo‘ladigan boshqa son bo‘lsa, u holda $g^k \equiv g^{k'} \pmod{p}$ va, 5.4-tasdiqqa ko‘ra, $k \equiv k' \pmod{(p - 1)}$.</summary>
+      <div class="sent-body">
+        <p>Indeksning $p - 1$ modul bo‘yicha yagonaligi: $g^k \equiv a \equiv g^{k'}$ (taqqoslamalarning tranzitivligi), $\mathscr{O}(g \bmod p) = p - 1$ bo‘lgani uchun esa 5.4-tasdiq $k \equiv k' \pmod{p - 1}$ ni beradi. Misol: $2^9 \equiv 2^{21} \equiv 5 \pmod{13}$ va $9 \equiv 21 \pmod{12}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417">Shunday qilib, berilgan $a$ sonining indekslari to‘plami $p - 1$ modul bo‘yicha chegirmalar sinfini tashkil etadi.</summary>
+      <div class="sent-body">
+        <p>$a$ sonining barcha indekslari — bu $k + (p - 1)\mathbf{Z}$: <a href="#s84">№&nbsp;84</a> ga ko‘ra istalgan ikkitasi $p - 1$ modul bo‘yicha taqqoslanadi, 5.4-tasdiqqa (teskari qismiga) ko‘ra esa istalgan $k'' \equiv k$ ham indeks. Shuning uchun indeksni $\mathbf{Z}_{p-1}$ ning elementi — chegirmalar sinfi deb hisoblash tabiiy, ikkinchi «5.12-teorema»da shunday bo‘ladi. Misol: $5$ ning $13$ modul bo‘yicha indekslari — $\ldots, -3, 9, 21, 33, \ldots$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha matnda «mnojestvo … obrazuyut» («to‘plam … tashkil etadilar») deb bosilgan — «mnojestvo» («to‘plam») birlikdagi egaga ko‘plikdagi kesim qo‘yilgan; to‘g‘risi — «obrazuyet» («tashkil etadi»). Tarjimada to‘g‘ri shakl berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417">Indeksning ta’rifidan $a \equiv b \pmod{p}$ dan $\operatorname{ind} a \equiv \operatorname{ind} b \pmod{p - 1}$ kelib chiqishi ko‘rinadi.</summary>
+      <div class="sent-body">
+        <p>Agar $a \equiv b$ bo‘lsa, u holda $a \equiv g^{\operatorname{ind} b}$, ya’ni $\operatorname{ind} b$ ham $a$ sonining indeksi, va <a href="#s84">№&nbsp;84</a> ga ko‘ra $\operatorname{ind} a \equiv \operatorname{ind} b \pmod{p - 1}$. Indeks — $a \bmod p$ sinfning funksiyasi, qiymatlari $p - 1$ modul bo‘yicha sinflarda. Misol: $13$ modul bo‘yicha $\operatorname{ind} 15 = \operatorname{ind} 2 = 1$. Teskarisi ham to‘g‘ri: $\operatorname{ind} a \equiv \operatorname{ind} b$ dan $a \equiv g^{\operatorname{ind} a} \equiv g^{\operatorname{ind} b} \equiv b$ kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417" data-role="Misol"><span class="sp">Misol.</span> $p = 13$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$13$ moduli uchun indekslar jadvali — oldingi kichik paragrafdagi misolning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417" data-role="Misol">$2$ soni — $13$ modul bo‘yicha boshlang‘ich ildiz.</summary>
+      <div class="sent-body">
+        <p><a href="#s78">№&nbsp;78</a> da tekshirilgan: $2^4 \equiv 3 \not\equiv 1$, $2^6 \equiv 12 \not\equiv 1$, tartib $12$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417" data-role="Misol">$g = 2$ asosga ko‘ra $1,\ 2,\ \ldots,\ 12$ sonlarning indekslari quyidagicha: $$\begin{array}{r|rrrrrrrrrrrr} a &amp; 1 &amp; 2 &amp; 3 &amp; 4 &amp; 5 &amp; 6 &amp; 7 &amp; 8 &amp; 9 &amp; 10 &amp; 11 &amp; 12 \\ \hline \operatorname{ind} a &amp; 0 &amp; 1 &amp; 4 &amp; 2 &amp; 9 &amp; 5 &amp; 11 &amp; 3 &amp; 8 &amp; 10 &amp; 7 &amp; 6 \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Qanday tuziladi: $2^0, 2^1, \ldots, 2^{11}$ darajalarni $13$ modul bo‘yicha yozib chiqamiz — $1, 2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7$ (har bir son oldingisidan ikki marta katta, $13$ dan o‘tilganda $13$ ni ayiramiz) — va har bir $a$ uchun u qaysi qadamda paydo bo‘lganini yozamiz. Kitobning jadvali barcha $12$ katakda hisoblash bilan mos tushadi (skript bilan tekshirilgan).</p>
+        <p>$0, \ldots, 11$ dan har bir indeks ikkinchi satrda roppa-rosa bir marta uchraydi — indeks $\{1, \ldots, 12\} \to \{0, \ldots, 11\}$ biyeksiyadir. Foydali qonuniyatlar: $\operatorname{ind} 12 = \operatorname{ind}(-1) = 6 = \frac{p - 1}{2}$ (7-mashq); qarama-qarshi $a$ va $13 - a$ sonlarning indekslari $6$ ga farq qiladi: $\operatorname{ind} 2 = 1$, $\operatorname{ind} 11 = 7$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda jadval ikki satr qilib, yozuvdan keyin vertikal chiziq va satrlar orasida gorizontal chiziq bilan terilgan; iqtibosda — xuddi shunday, KaTeX massivi orqali.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417" data-role="Misol">Bu jadval yordamida berilgan $a$ songa ko‘ra uning $13$ modul bo‘yicha indeksi topiladi.</summary>
+      <div class="sent-body">
+        <p>Birinchi jadval — «logarifmik»: songa ko‘ra indeksni topamiz. Misol: $\operatorname{ind} 10 = 10$, $\operatorname{ind} 7 = 11$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417" data-role="Misol">Keyingi jadval berilgan indeksga ko‘ra mos sonni topish imkonini beradi: $$\begin{array}{r|rrrrrrrrrrrr} \operatorname{ind} a &amp; 0 &amp; 1 &amp; 2 &amp; 3 &amp; 4 &amp; 5 &amp; 6 &amp; 7 &amp; 8 &amp; 9 &amp; 10 &amp; 11 \\ \hline a &amp; 1 &amp; 2 &amp; 4 &amp; 8 &amp; 3 &amp; 6 &amp; 12 &amp; 11 &amp; 9 &amp; 5 &amp; 10 &amp; 7 \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Ikkinchi jadval — «antilogarifmik»: bular shunchaki $2^k \bmod 13$ darajalar, $k = 0, \ldots, 11$. Barcha kataklarda hisoblash bilan mos tushadi. Ikkala jadval birgalikda eski ma’lumotnomalardagi logarifmlar va antilogarifmlar jadvallari kabi ishlaydi: ko‘paytirish uchun birinchisidan olingan indekslarni qo‘shamiz va ikkinchisidan sonni topamiz.</p>
+        <p>Misol: $7 \cdot 11 \bmod 13$: $\operatorname{ind} 7 + \operatorname{ind} 11 = 11 + 7 = 18 \equiv 6 \pmod{12}$, ikkinchi jadvalga ko‘ra $6$ indeksga $12$ mos keladi; tekshirish: $77 = 5 \cdot 13 + 12$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417">Logarifmlardan foydalanib sonlarni oddiy ko‘paytirishni qo‘shishga keltirish mumkin bo‘lganiga o‘xshash, indekslar yordamida $p$ modul bo‘yicha ko‘paytirishni $p - 1$ modul bo‘yicha qo‘shishga keltirish mumkin.</summary>
+      <div class="sent-body">
+        <p>5.12-teoremaning e’loni: $\log(xy) = \log x + \log y$ va $\operatorname{ind}(ab) \equiv \operatorname{ind} a + \operatorname{ind} b \pmod{p - 1}$. Farqi: indekslarni qo‘shish $p$ modul bo‘yicha emas, $p - 1$ modul bo‘yicha (ko‘rsatkichlar aylanasi) boradi.</p>
+        <p>Qayerda qo‘llanadi: Rid — Solomon kodlarida va RAID-6 da $\mathrm{GF}(2^8)$ maydonda ko‘paytirish har biri $256$ baytli ikki jadval orqali bajariladi — <code>exp[(log[a] + log[b]) % 255]</code> — aynan Kulikov sxemasi bo‘yicha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417" data-role="5.12-teorema">5.12-TEOREMA. <em>Agar $a$, $b$ sonlar $p$ bilan o‘zaro tub va $n$ — istalgan natural son bo‘lsa, u holda</em> $$\text{(1)}\ \ \begin{array}{l} \operatorname{ind} ab \equiv \operatorname{ind} a + \operatorname{ind} b \pmod{p - 1}, \\ \operatorname{ind} a^n \equiv n \operatorname{ind} a \pmod{p - 1}. \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Ko‘paytmaning indeksi — indekslar yig‘indisi, darajaning indeksi — ko‘rsatkichning indeksga ko‘paytmasi; hammasi $p - 1$ modul bo‘yicha. Mayda detallarigacha: «$p$ bilan o‘zaro tub» — indekslar mavjud bo‘lishi uchun; $n$ — natural (Kulikovda $n = 0$ ham mumkin: $\operatorname{ind} 1 = 0$); tenglik emas, $p - 1$ modul bo‘yicha $\equiv$ belgisi, chunki indeks — sinf (<a href="#s85">№&nbsp;85</a>).</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $p = 13$: $\operatorname{ind}(5 \cdot 9) = \operatorname{ind} 6 = 5$, va $\operatorname{ind} 5 + \operatorname{ind} 9 = 9 + 8 = 17 \equiv 5 \pmod{12}$. $\operatorname{ind} 3^4 = \operatorname{ind} 3 = 4$ ($81 \equiv 3$), va $4 \cdot \operatorname{ind} 3 = 16 \equiv 4$.</li>
+          <li><strong>Hayotdan.</strong> Logarifmik lineyka: ikki sonni ko‘paytirish — uzunliklari $\log x$ va $\log y$ bo‘lgan kesmalarni qo‘shish. Bu yerda ham o‘sha lineyka, faqat uzunligi $p - 1$ bo‘lgan halqa qilib o‘ralgan.</li>
+          <li><strong>Dasturlashdan.</strong> Diffi — Xellmanda $(g^a)^b = g^{ab}$ — ikkinchi xossa: $\operatorname{ind}(g^a)^b \equiv ab$. «Kichik qism gruppalar» hujumi va diskret logarifm uchun Polig — Xellman algoritmi shuning o‘zidan foydalanadi: indeks $p - 1$ modul bo‘yicha olinadi va $p - 1$ ning tub bo‘luvchilari bo‘yicha yoyiladi.</li>
+        </ol>
+        <p>Kontrmisol: indekslarni $p$ modul bo‘yicha qo‘shish mumkin emas. $\operatorname{ind} 7 + \operatorname{ind} 11 = 18$; $13$ modul bo‘yicha bu $5$, va $2^5 \equiv 6 \neq 12 = 7 \cdot 11 \bmod 13$; to‘g‘risi $18 \bmod 12 = 6$, $2^6 \equiv 12$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Kitobda «5.12» raqami ikki xil teoremada bor: shu teoremada (417-bet) va indekslar izomorfizmi haqidagi teoremada (418-bet, <a href="#s101">№&nbsp;101</a>). Keyingi teorema — 5.13, shuning uchun to‘g‘ri bo‘sh raqam yo‘q; batafsil — <a href="#s101">№&nbsp;101</a> tahlilida. Darsda ikkalasi ham bosilgan raqami bilan keltiriladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417" data-role="5.12-teoremaning isboti"><span class="sp">Isbot.</span> $a$ va $b$ sonlar indekslarining ta’rifiga ko‘ra: $$a \equiv g^{\operatorname{ind} a} \pmod{p},\ b \equiv g^{\operatorname{ind} b} \pmod{p},$$ bundan ko‘paytmani topamiz: $$ab \equiv g^{\operatorname{ind} a + \operatorname{ind} b} \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>Bir xil modulli ikki taqqoslamani ko‘paytiramiz (<a data-lesson="7.58"></a>): $ab \equiv g^{\operatorname{ind} a} g^{\operatorname{ind} b} = g^{\operatorname{ind} a + \operatorname{ind} b}$. Misol: $5 \equiv 2^9$, $9 \equiv 2^8$, $45 \equiv 2^{17} \pmod{13}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="417" data-role="5.12-teoremaning isboti">Demak, $\operatorname{ind} a + \operatorname{ind} b$ — $ab$ ko‘paytmaning indekslaridan biri, ya’ni $$\operatorname{ind} ab \equiv \operatorname{ind} a + \operatorname{ind} b \pmod{p - 1}.$$</summary>
+      <div class="sent-body">
+        <p>Indeksning ta’rifiga ko‘ra $\operatorname{ind} a + \operatorname{ind} b$ ko‘rsatkich — $ab$ ning indeksi; bitta sonning istalgan ikki indeksi esa $p - 1$ modul bo‘yicha taqqoslanadi (<a href="#s84">№&nbsp;84</a>). Misol: $17$ — $45 \equiv 6$ ning indeksi, va $17 \equiv 5 = \operatorname{ind} 6 \pmod{12}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="5.12-teoremaning isboti">$a \equiv g^{\operatorname{ind} a} \pmod{p}$ taqqoslamadan $$a^n \equiv g^{n \operatorname{ind} a} \pmod{p};$$ kelib chiqadi; shuning uchun $n \operatorname{ind} a$ — $a^n$ darajaning indekslaridan biri, ya’ni $$\operatorname{ind} a^n \equiv n \operatorname{ind} a \pmod{p - 1}.$$ □</summary>
+      <div class="sent-body">
+        <p>Taqqoslamani $n$ darajaga ko‘taramiz: $a^n \equiv (g^{\operatorname{ind} a})^n = g^{n \operatorname{ind} a}$, keyin — <a href="#s95">№&nbsp;95</a> dagi kabi. Birinchi formuladan $n$ bo‘yicha induksiya bilan ham bo‘ladi: $\operatorname{ind} a^{n+1} \equiv \operatorname{ind} a^n + \operatorname{ind} a$. Misol: $\operatorname{ind} 2^{10} \equiv 10 \cdot 1 = 10$, va $2^{10} = 1024 \equiv 10 \pmod{13}$, $\operatorname{ind} 10 = 10$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="1-misol"><span class="sp">Misollar.</span> 1. $p = 13$, $a = 8$, $b = 6$ bo‘lsin; u holda $\operatorname{ind} 8 = 9$, $\operatorname{ind} 6 = 8$, $\operatorname{ind} 8 \cdot 6 \equiv 9 + 8 \equiv 5 \pmod{12}$.</summary>
+      <div class="sent-body">
+        <p>Birinchi (1) formulaga misol: ko‘paytmaning indeksi indekslar yig‘indisi orqali.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Misolning sonlari kitob jadvaliga (417-bet) mos kelmaydi: u yerda $\operatorname{ind} 8 = 3$ ($2^3 = 8$) va $\operatorname{ind} 6 = 5$ ($2^5 = 32 \equiv 6$), $9$ va $8$ esa — $5$ va $9$ sonlarning indekslari. To‘g‘ri hisob: $\operatorname{ind} 8 \cdot 6 \equiv 3 + 5 = 8 \pmod{12}$; tekshirish: $8 \cdot 6 = 48 = 3 \cdot 13 + 9$, va jadvalga ko‘ra $\operatorname{ind} 9 = 8$ ✓. Bosilgan $9 + 8 \equiv 5$ hisob $a = 5$, $b = 9$ sonlar uchun to‘g‘ri: $5 \cdot 9 = 45 \equiv 6$, $\operatorname{ind} 6 = 5$ ✓ — aftidan, kitobda $a$, $b$ sonlarning o‘zi adashtirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="2-misol">2. $6x \equiv 7 \pmod{13}$ taqqoslamani yeching.</summary>
+      <div class="sent-body">
+        <p>Birinchi darajali taqqoslama (4-§, <a data-lesson="7.61"></a>); $(6, 13) = 1$, shuning uchun yechim bitta. Indekslar orqali yechamiz: ko‘paytirish qo‘shishga, bo‘lish — ayirishga aylanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="2-misol">Berilgan taqqoslama quyidagiga teng kuchli: $$\operatorname{ind} 6 + \operatorname{ind} x = \operatorname{ind} 7 \pmod{12},\ \text{yoki}\ \operatorname{ind} x \equiv \operatorname{ind} 7 - \operatorname{ind} 6 = 11 - 5 = 6 \pmod{12}.$$</summary>
+      <div class="sent-body">
+        <p>Teng kuchlilik: $6x \equiv 7 \pmod{13}$ $\iff$ $\operatorname{ind}(6x) \equiv \operatorname{ind} 7 \pmod{12}$ (indeks — sinflar biyeksiyasi, <a href="#s86">№&nbsp;86</a>) $\iff$ $\operatorname{ind} 6 + \operatorname{ind} x \equiv \operatorname{ind} 7$ (5.12-teorema). Jadvalga ko‘ra $\operatorname{ind} 7 = 11$, $\operatorname{ind} 6 = 5$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Birinchi «$\operatorname{ind} 6 + \operatorname{ind} x = \operatorname{ind} 7 \pmod{12}$» munosabatda $=$ belgisi bosilgan; $\equiv$ bo‘lishi kerak — bu $12$ modul bo‘yicha taqqoslama (ikkinchi munosabatdagi kabi). Iqtibosda — kitobdagidek. «$\operatorname{ind} 7 - \operatorname{ind} 6 = 11 - 5 = 6$» dagi $=$ belgilari o‘rinli: bular butun sonlarning tengliklari.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\operatorname{ind} x$» dan keyingi $\equiv$ belgisi keyingi satrga takrorlab ko‘chirilgan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="2-misol">Bundan $x \equiv 12 \pmod{13}$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi jadvalga ko‘ra $6$ indeksga $12$ mos keladi. Tekshirish: $6 \cdot 12 = 72 = 5 \cdot 13 + 7$ ✓. Boshqa yo‘l (4-§): $6^{-1} \equiv 11 \pmod{13}$ ($66 = 5 \cdot 13 + 1$), $x \equiv 11 \cdot 7 = 77 \equiv 12$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="5.12-teorema">5.12-TEOREMA. <em>$\mathscr{G}_p$ — $p$ bilan o‘zaro tub chegirmalar sinflarining multiplikativ gruppasi va $C$ — $p - 1$ modul bo‘yicha chegirmalar sinflarining additiv gruppasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: tartiblari bir xil, $p - 1$ ga teng ikki gruppa. $\mathscr{G}_p = \mathbf{Z}_p^{*}$ — $p$ modul bo‘yicha ko‘paytirish amalli $1, \ldots, p - 1$ sinflar; $C = \mathfrak{Z}_{p-1}$ — $p - 1$ modul bo‘yicha qo‘shish amalli $0, \ldots, p - 2$ sinflar (<a data-lesson="7.51"></a>). $p = 13$ uchun: $(\{1, \ldots, 12\}, \cdot)$ va $(\{0, \ldots, 11\}, +)$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«5.12» raqami takrorlangan: 417-betdagi teorema (indekslarning xossalari, <a href="#s93">№&nbsp;93</a>) ham shunday raqamlangan. Kitobdagi keyingi teorema — 5.13 (419-bet), shuning uchun kitobda 5.12 raqamli ikki xil teorema bor, keyingi raqamlash esa siljimaydi. Bu — bitta noto‘g‘ri terilgan harf emas, raqamlashdagi xato: raqamni to‘g‘risiga almashtirib bo‘lmaydi — «5.13» allaqachon keyingi teorema bilan band. Darsda ikkalasi ham bosilgan raqami bilan keltiriladi; ko‘rsatkichda ularni bet farqlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="5.12-teorema">$\mathscr{G}_p$ <em>gruppaning har bir $a$ elementiga $C$ gruppaning</em> $\operatorname{ind} a$ <em>elementini mos qo‘yadigan</em> $a \bmod p \longmapsto \operatorname{ind} a \pmod{p - 1}$ <em>akslantirish $\mathscr{G}_p$ gruppaning $C$ gruppa ustiga izomorfizmidir.</em></summary>
+      <div class="sent-body">
+        <p>Indeks — sinflar multiplikativ gruppasining additiv gruppa ustiga izomorfizmi. Mayda detallarigacha:</p>
+        <ul>
+          <li>akslantirish to‘g‘ri aniqlangan: $a \bmod p$ sinf indekslar sinfiga o‘tadi (<a href="#s85">№&nbsp;85</a>–<a href="#s86">86</a>), natija vakillarga bog‘liq emas;</li>
+          <li>«… gruppa ustiga izomorfizmi» — ko‘paytirishni qo‘shishga o‘tkazadigan biyeksiya: $C$ da $\operatorname{ind}(ab) = \operatorname{ind} a + \operatorname{ind} b$ (<a data-lesson="7.15"></a>); teskari akslantirish — $k \bmod (p - 1) \mapsto g^k \bmod p$;</li>
+          <li>natijada: $\mathscr{G}_p$ siklik (uning $C$ obrazini $1$ yasaydi, proobrazi — $g$), va $\mathbf{Z}_{p-1}$ da to‘g‘ri bo‘lgan hamma narsa $p$ modul bo‘yicha ko‘paytirishga ko‘chadi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $p = 13$: $12 \mapsto 6$, va $12 \cdot 12 = 144 \equiv 1 \mapsto 0 = 6 + 6 \bmod 12$. $\mathscr{G}_{13}$ dagi $d$ tartibli elementlar $\mathbf{Z}_{12}$ dagi $d$ tartibli elementlarga o‘tadi: $3 \mapsto 4$ (tartibi $3$: $4 + 4 + 4 = 12 \equiv 0$).</li>
+          <li><strong>Hayotdan.</strong> Logarifm — $(\mathbf{R}_{&gt;0}, \cdot) \to (\mathbf{R}, +)$ izomorfizm (kitobning keyingi jumlalari shu haqda): detsibellar va Rixter shkalasi «natural» birliklarda ko‘paytiriladigan narsani qo‘shadi.</li>
+          <li><strong>Dasturlashdan.</strong> Chekli maydonlardagi arifmetika: $\mathrm{GF}(256)$ da <code>log</code>/<code>exp</code> jadvallar juftligi saqlanadi — bu izomorfizm va unga teskarisi; ikki baytni ko‘paytirish xotiraga uch marta murojaat qilishga tushadi.</li>
+        </ol>
+        <p>Kontrmisol: boshlang‘ich ildizi yo‘q murakkab modul bo‘yicha shunga o‘xshash akslantirish bo‘lishi mumkin emas: $\mathbf{Z}_8^{*}$ (barcha elementlarining tartibi $\leqslant 2$) siklik $\mathbf{Z}_4$ ga izomorf emas (unda $4$ tartibli $1$ element bor).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha matnda «izoformizm» — bosma xato, «izomorfizm» bo‘lishi kerak (isbotning oxirida shunday, <a href="#s105">№&nbsp;105</a>). Tarjimada to‘g‘ri so‘z berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="5.12-teoremaning isboti"><span class="sp">Isbot.</span> Indeksning ta’rifiga ko‘ra, $a \bmod p \underset{\varphi}{\longmapsto} \operatorname{ind} a \pmod{p - 1}$ moslik biyektivdir.</summary>
+      <div class="sent-body">
+        <p>Strelka ostida — akslantirishning nomi $\varphi$ (bu yerda u Eyler funksiyasi emas!). Biyektivlik: inyektivlik — turli $a \not\equiv b$ sinflarning indekslari turli ($\operatorname{ind} a \equiv \operatorname{ind} b$ dan $a \equiv g^{\operatorname{ind} a} \equiv b$ kelib chiqadi, <a href="#s86">№&nbsp;86</a>); syuryektivlik — $k \bmod (p - 1)$ sinf $g^k$ sonining indeksi. Yoki: ikkala gruppa ham $p - 1$ ta elementdan iborat, chekli to‘plamning teng quvvatli to‘plamga inyeksiyasi esa — biyeksiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="5.12-teoremaning isboti">Bundan tashqari, $\mathscr{G}_p$ gruppadagi ko‘paytirish amali saqlanadi, chunki $$\operatorname{ind} ab = \operatorname{ind} a + \operatorname{ind} b \pmod{p - 1}$$ taqqoslamadan $$[\operatorname{ind} ab] = [\operatorname{ind} a] + [\operatorname{ind} p].$$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$[k]$ — $k$ sonining $p - 1$ modul bo‘yicha sinfi, $C$ gruppaning elementi. $p - 1$ modul bo‘yicha taqqoslama — sinflar tengligining o‘zi, shuning uchun 417-betdagi 5.12-teoremaning birinchi (1) formulasi $\varphi(ab \bmod p) = \varphi(a \bmod p) + \varphi(b \bmod p)$ ni beradi: ko‘paytma yig‘indiga o‘tadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Oxirgi formulada $[\operatorname{ind} p]$ bosilgan; $[\operatorname{ind} b]$ bo‘lishi kerak. $p$ sonining indeksi umuman yo‘q ($p \equiv 0$). Bundan tashqari, birinchi formulada $\equiv$ o‘rniga $=$ turibdi ($p - 1$ modul bo‘yicha taqqoslama).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="5.12-teoremaning isboti">Demak, $\varphi$ — $\mathscr{G}_p$ gruppaning $C$ gruppa ustiga izomorfizmi. □</summary>
+      <div class="sent-body">
+        <p>Amalni saqlaydigan biyeksiya — izomorfizm. (Gruppalarda birlik va teskari elementlarning saqlanishi o‘z-o‘zidan kelib chiqadi: $\varphi(1) = 0$, $\varphi(a^{-1}) = -\varphi(a)$.) Misol: $\varphi(7^{-1}) = \varphi(2) = 1 \equiv -11 = -\varphi(7) \pmod{12}$, va haqiqatan ham $7 \cdot 2 = 14 \equiv 1 \pmod{13}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418">Oddiy arifmetikada logarifmlar nazariyasining asosi — musbat haqiqiy sonlar multiplikativ gruppasi bilan barcha haqiqiy sonlar additiv gruppasining izomorfizmidir.</summary>
+      <div class="sent-body">
+        <p>$x \mapsto \log_b x$ akslantirish ($b &gt; 0$, $b \neq 1$) — $(\mathbf{R}_{&gt;0}, \cdot) \to (\mathbf{R}, +)$ izomorfizm, teskarisi — $y \mapsto b^y$ (<a data-lesson="7.23"></a>). $g$ boshlang‘ich ildiz rolini $b$ asos o‘ynaydi; farqi faqat shundaki, $\mathbf{R}$ gruppa cheksiz, $C = \mathbf{Z}_{p-1}$ esa aylana qilib «o‘ralgan». Mashinaviy o‘qitishda log-ehtimolliklar bilan ishlashning sababi ham shu izomorfizm: aniqlikni yo‘qotmaslik uchun ko‘p ehtimolliklarning ko‘paytmasi logarifmlar yig‘indisi bilan almashtiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418">Indekslar nazariyasida asosiy bo‘lgan isbotlangan teorema logarifmlar nazariyasi (oddiy arifmetikada) bilan indekslar nazariyasi (tub modul bo‘yicha) o‘xshashligining sababini tushuntiradi.</summary>
+      <div class="sent-body">
+        <p>Xulosa: indekslarning xossalari — tasodifiy o‘xshashlik emas, izomorfizmning natijasi. $\mathbf{Z}_{p-1}$ additiv gruppada keltirib chiqariladigan hamma narsa $p$ modul bo‘yicha ko‘paytirishga ko‘chadi; keyingi kichik paragrafda ikki hadli taqqoslamalar shunday yechiladi: $x^n \equiv c$ chiziqli $n\xi \equiv \operatorname{ind} c \pmod{p - 1}$ ga aylanadi.</p>
+      </div>
+    </details>
+
+    <div data-widget="index-table" data-config='{"fig": 2, "p": 13}'>
+      <p class="figcaption">2-rasm. $p$ tub modul bo‘yicha $g$ asosga ko‘ra indekslar jadvali — Kulikovdagi kabi: yuqori satr — $a$ sonlar, pastkisi — $\operatorname{ind} a$. Modul almashtirgich bilan tanlanadi: $p = 13$, $g = 2$ (kitob misoli), $p = 19$, $g = 2$ va $p = 29$, $g = 10$ (1- va 2-mashqlar). Slayderlar $a$ va $b$ ko‘paytuvchilarni beradi; ularning ustunlari ko‘k, $ab \bmod p$ ko‘paytmaning ustuni — to‘q sariq rang bilan ajratilgan. Jadval ostida — $0, 1, \ldots, p - 2$ indekslar halqasi (aylana ichida — $k$ indeks, tashqarisida — $g^k \bmod p$ son): $0$ dan boshlab ketma-ket qo‘yilgan, uzunliklari $\operatorname{ind} a$ va $\operatorname{ind} b$ bo‘lgan ko‘k yoylar to‘q sariq nuqtaga — ko‘paytmaning indeksiga olib keladi; $0$ orqali o‘tish — aynan $p - 1$ modul bo‘yicha qo‘shishdir. Tablo ko‘paytirishni qo‘shish orqali ko‘rsatadi: $p - 1$ modul bo‘yicha $\operatorname{ind} a + \operatorname{ind} b$ va shu indeksli son — u $ab \bmod p$ bilan bir xil (5.12-teorema). Tor ekranda jadval rasm ichida aylantiriladi.</p>
+    </div>
+  </div>
+</section>
+<section id="binomial">
+  <h2>Ikki hadli taqqoslamalar</h2>
+  <div class="reader">
+    <p class="reader-h">Ikki hadli taqqoslamalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418" data-role="Ta’rif (ikki hadli taqqoslama)"><em>Ikki hadli taqqoslama</em> deb $$\text{(1)}\quad ax^n \equiv b \pmod{p},$$ ko‘rinishidagi taqqoslamaga aytiladi, bunda $n$ daraja musbat.</summary>
+      <div class="sent-body">
+        <p><strong>Ikki hadli taqqoslama</strong> — $x$ ning bitta birhadi va ozod hadi bo‘lgan taqqoslama: «ikki had», $ax^n$ va $b$. Mayda detallarigacha:</p>
+        <ul>
+          <li>$x$ — noma’lum, $a$, $b$ — berilgan butun sonlar, $n \geqslant 1$ — natural ko‘rsatkich;</li>
+          <li>modul $p$ bilan belgilangan: keyinchalik u tub, va indekslar nazariyasi bunday taqqoslamalarni aynan tub modul uchun to‘liq yechadi. $p \nmid a$ deb oshkormas faraz qilinadi (aks holda taqqoslamaning darajasi $n$ dan kichik, <a data-lesson="7.61"></a>);</li>
+          <li>$n = 1$ bo‘lganda bu birinchi darajali $ax \equiv b$ taqqoslama (4-§), $n = 2$ bo‘lganda — «modul bo‘yicha kvadrat ildiz chiqarish».</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $x^2 \equiv 10 \pmod{13}$ (yechimlari $6$ va $7$: $36 = 2 \cdot 13 + 10$, $49 = 3 \cdot 13 + 10$); $6x^8 \equiv 5 \pmod{13}$ — kitob misoli; $x^3 \equiv 2 \pmod{13}$ — yechimlar yo‘q ($13$ modul bo‘yicha kublar — faqat $1, 5, 8, 12$).</li>
+          <li><strong>Hayotdan.</strong> «Qaysi son kvadratga ko‘tarilganda $13$ bo‘linmali soatda $10$ belgisini beradi?» — «ildiz chiqarish» masalasining o‘zi, faqat qoldiqlar olamida.</li>
+          <li><strong>Dasturlashdan.</strong> Rabin kriptosistemasi $x^2 \equiv c \pmod{n}$ ni yechib shifrni ochadi; RSA da shifrni ochish — $x^e \equiv c \pmod{n}$ ning yechimi ($e$-darajali ildiz), $n$ ning yoyilmasi ma’lum bo‘lsa, bu oson; $p$ modul bo‘yicha kvadrat ildizlar (<code>sympy.sqrt_mod(10, 13, all_roots=True)</code>) elliptik egri chiziqlardagi kriptografiyada nuqtani $x$ koordinatasiga ko‘ra tiklash uchun ishlatiladi.</li>
+        </ol>
+        <p>Kontrmisol: $x^2 + x \equiv 1 \pmod{13}$ — ikki hadli emas ($x$ qatnashgan ikki had bor); $x^0 \equiv b$ qaralmaydi — daraja musbat bo‘lishi kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="418">Agar $p$ tub son bo‘lsa, u holda (1) taqqoslama quyidagi taqqoslamaga teng kuchli: $$\text{(2)}\quad n\xi \equiv \operatorname{ind} b - \operatorname{ind} a \pmod{p - 1},\ \text{bunda}\ \xi = \operatorname{ind} x.$$</summary>
+      <div class="sent-body">
+        <p>(1) ni 5.12-teorema bo‘yicha logarifmlaymiz: $\operatorname{ind} a + n \operatorname{ind} x \equiv \operatorname{ind} b \pmod{p - 1}$, va yangi noma’lum $\xi$ (ksi) $= \operatorname{ind} x$ ni kiritamiz. $p$ modul bo‘yicha chiziqli bo‘lmagan taqqoslama $p - 1$ modul bo‘yicha <em>chiziqli</em> taqqoslamaga aylandi. Teng kuchlilikning sababi — indeksning biyektivligi (ikkinchi 5.12-teorema): har bir $\xi$ yechimga roppa-rosa bitta $x \equiv g^{\xi}$ sinf mos keladi va aksincha.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Yana $p \nmid a$ va $p \nmid b$ kerak: $0$ ning indeksi yo‘q. Agar $p \mid b$ va $p \nmid a$ bo‘lsa, u holda (1) yagona $x \equiv 0$ yechimga ega, (2) esa ma’noga ega emas; $p \mid a$ bo‘lganda taqqoslama aynigan bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419">(2) taqqoslama yechiluvchan bo‘lishi uchun $d = (n,\ p - 1)$ soni $\operatorname{ind} b - \operatorname{ind} a$ ayirmani bo‘lishi zarur va yetarli.</summary>
+      <div class="sent-body">
+        <p>4.2-teorema (4-§, <a data-lesson="7.61"></a>): $n\xi \equiv c \pmod{M}$ taqqoslama shunda va faqat shunda yechiluvchan bo‘ladi, qachonki $(n, M) \mid c$ bo‘lsa; bu yerda $M = p - 1$, $c = \operatorname{ind} b - \operatorname{ind} a$. $d$ harfi bu yerda tartib emas, EKUB.</p>
+        <p>Misol: $x^3 \equiv 2 \pmod{13}$: $3\xi \equiv \operatorname{ind} 2 = 1 \pmod{12}$, $d = (3, 12) = 3 \nmid 1$ — yechimlar yo‘q (<a href="#s108">№&nbsp;108</a> dagi birma-bir sinash bilan mos tushadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419">Agar bu shart bajarilsa, u holda (2) taqqoslama $p - 1$ modul bo‘yicha $d$ ta yechimga ega; demak, (1) taqqoslama $p$ modul bo‘yicha roppa-rosa $d$ ta yechimga ega.</summary>
+      <div class="sent-body">
+        <p>Yana 4.2-teorema: $d \mid c$ bo‘lganda $p - 1$ modul bo‘yicha yechimlar roppa-rosa $d$ ta; $\xi \mapsto g^{\xi}$ biyeksiya ularni $p$ modul bo‘yicha $d$ ta turli yechimga o‘tkazadi. Ikki hadli taqqoslama yechimlarining soni — yo $0$, yo $(n, p - 1)$.</p>
+        <p>Misol: $x^2 \equiv 10 \pmod{13}$: $2\xi \equiv 10 \pmod{12}$, $d = 2 \mid 10$, $\xi \equiv 5, 11$, $x \equiv 2^5 = 32 \equiv 6$, $2^{11} \equiv 7$ — ikkita yechim. $x^3 \equiv 5$: $3\xi \equiv 9 \pmod{12}$, $\xi \equiv 3, 7, 11$, $x \equiv 8, 11, 7$ — uchta yechim (birma-bir sinab tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419" data-role="Misol"><span class="sp">Misol.</span> Quyidagi taqqoslamani yechamiz: $$\text{(3)}\quad 6x^8 \equiv 5 \pmod{13}.$$</summary>
+      <div class="sent-body">
+        <p>Bu yerda $a = 6$, $n = 8$, $b = 5$, $p = 13$, $g = 2$ — 417-betdagi indekslar jadvalidan foydalanamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419" data-role="Misol">Bu holda (2) taqqoslama quyidagi ko‘rinishga ega: $$8\xi \equiv \operatorname{ind} 5 - \operatorname{ind} 6 \pmod{12},\ \text{yoki}\ 8\xi \equiv 4 \pmod{12}.$$</summary>
+      <div class="sent-body">
+        <p>Jadvalga ko‘ra $\operatorname{ind} 5 = 9$, $\operatorname{ind} 6 = 5$, ayirma $4$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419" data-role="Misol">Oxirgi taqqoslama birgalikda, chunki $(8,12)$ soni $4$ ni bo‘ladi, va u quyidagi to‘rtta yechimga ega: $$\xi \equiv 2,\ 5,\ 8,\ 11 \pmod{12};\ \operatorname{ind} x \equiv 2,\ 5,\ 8,\ 11 \pmod{12}.$$</summary>
+      <div class="sent-body">
+        <p>$(8, 12) = 4 \mid 4$. Yechamiz: $4$ ga bo‘lamiz — $2\xi \equiv 1 \pmod{3}$, $\xi \equiv 2 \pmod{3}$, ya’ni $12$ modul bo‘yicha $\xi \in \{2, 5, 8, 11\}$. Tekshirish: $8 \cdot 2 = 16 \equiv 4$, $8 \cdot 5 = 40 \equiv 4$, $8 \cdot 8 = 64 \equiv 4$, $8 \cdot 11 = 88 \equiv 4 \pmod{12}$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419" data-role="Misol">Shuning uchun (3) taqqoslama to‘rtta yechimga ega: $$x \equiv 4,\ 6,\ 9,\ 7 \pmod{13}.$$</summary>
+      <div class="sent-body">
+        <p>Ikkinchi jadvalga ko‘ra: indeks $2 \to 4$, $5 \to 6$, $8 \to 9$, $11 \to 7$ (yozilish tartibi indekslar tartibiga mos). $0$ dan $12$ gacha barcha $x$ larni birma-bir sinash roppa-rosa $\{4, 6, 7, 9\}$ ni beradi. $x = 4$ uchun tekshirish: $4^2 = 16 \equiv 3$, $4^4 \equiv 9$, $4^8 \equiv 81 \equiv 3$, $6 \cdot 3 = 18 \equiv 5$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419">Ikki hadli (1) taqqoslamaning ikkala tomonini $p$ modul bo‘yicha $a$ ga teskari bo‘lgan $a'$ songa, $a'a \equiv 1 \pmod{p}$, ko‘paytirib, uni soddarog‘iga keltirish mumkin.</summary>
+      <div class="sent-body">
+        <p>Teskari element $p \nmid a$ bo‘lganda mavjud (4-§, <a data-lesson="7.61"></a>; $\mathbf{Z}_p$ — maydon, <a data-lesson="7.22"></a>). Misol: $13$ modul bo‘yicha $6' = 11$: $66 = 5 \cdot 13 + 1$. Uni Yevklidning kengaytirilgan algoritmi bilan (<a data-lesson="7.55"></a>) yoki Ferma teoremasiga ko‘ra $a^{p-2}$ kabi topish mumkin; Python da — <code>pow(6, -1, 13) == 11</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419">Ko‘paytirib, $x^n \equiv a'b \pmod{p}$ ni olamiz.</summary>
+      <div class="sent-body">
+        <p>$a'ax^n \equiv x^n$. $a'$ ga ko‘paytirish teskarilanuvchi ($a$ ga ko‘paytirish dastlabkisini qaytaradi), shuning uchun taqqoslamalar teng kuchli. Misol: $6x^8 \equiv 5 \iff x^8 \equiv 11 \cdot 5 = 55 \equiv 3 \pmod{13}$; yechimlar o‘sha $4, 6, 7, 9$ (birma-bir sinab tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419">Shunday qilib, istalgan ikki hadli taqqoslamani eng sodda ko‘rinishga keltirish mumkin: $$x^m \equiv c \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>Bu yerda $m$ — ko‘rsatkich ($m$ harfi endi modul emas!), $c = a'b$. Shuning uchun qaysi $c$ lar $p$ modul bo‘yicha «$m$-darajalar» bo‘lishini o‘rganish yetarli — keyingi ta’rif aynan shu haqda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419" data-role="Ta’rif (k-darajali chegirma)">TA’RIF. Agar $x^k \equiv a \pmod{m}$ taqqoslama kamida bitta yechimga ega bo‘lsa, $a$ son <em>$m$ modul bo‘yicha $k$-darajali chegirma</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>$k$-darajali chegirma</strong> — biror butun sonning $k$-darajasi bilan taqqoslanadigan son. $k = 2$ da — kvadratik chegirma (quadratic residue), $k = 3$ da — kubik chegirma. Mayda detallarigacha:</p>
+        <ul>
+          <li>«kamida bitta yechim» — $x$ ning mavjudligi, yechimlar soni muhim emas;</li>
+          <li>bu yerda modul $m$ (istalgan), lekin 5.13-teorema ularni faqat tub modul uchun tavsiflaydi; odatda $m$ bilan o‘zaro tub $a$ lar qaraladi ($a \equiv 0$ — istalgan darajali trivial chegirma).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $7$ modul bo‘yicha kvadratik chegirmalar: $1, 2, 4$ ($1^2, 3^2 = 9 \equiv 2, 2^2$); $7$ modul bo‘yicha kubik chegirmalar: $1, 6$; $13$ modul bo‘yicha kvadratik chegirmalar: $1, 3, 4, 9, 10, 12$; $13$ modul bo‘yicha har bir son — $5$-darajali chegirma ($(5, 12) = 1$) (birma-bir sinab tekshirilgan).</li>
+          <li><strong>Hayotdan.</strong> Kvadratning oxirgi raqami — faqat $0, 1, 4, 5, 6, 9$: bular $10$ modul bo‘yicha kvadratik chegirmalar. Shuning uchun $7$ bilan tugaydigan son to‘la kvadrat bo‘la olmaydi — «ko‘z bilan» tez tekshirish.</li>
+          <li><strong>Dasturlashdan.</strong> Kvadrat bo‘lmagan sonlarni tez chiqarib tashlash: <code>math.isqrt</code> faqat <code>n % 64</code>, <code>n % 63</code> va hokazolar kvadratik chegirma bo‘lgandagina chaqiriladi (GMP dagi <code>mpz_perfect_square_p</code> shunday qiladi). Lejandr simvoli $c$ kvadratik chegirma ekan-emasligini hal qiladi — bu kvadrat ildizni izlash (Tonelli — Shenks algoritmi) va tublik testlari uchun kerak.</li>
+        </ol>
+        <p>Kontrmisol: $3$ — $7$ modul bo‘yicha kvadratik chegirma emas: kvadratlar $1, 4, 2, 2, 4, 1$; $x^2 \equiv 3 \pmod{7}$ taqqoslama yechimga ega emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419">$p$ — tub son va $\bar{k} = (k,\ p - 1)$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Teorema uchun belgilash: $\bar{k}$ (ustidagi chiziq — chegirmalar sinfi emas, shunchaki nom) — $k$ ko‘rsatkich va $p - 1$ ning EKUBi. Misol: $p = 13$, $k = 8$: $\bar{k} = 4$; $k = 2$: $\bar{k} = 2$ (toq $p$ uchun); $k = 5$: $\bar{k} = 1$. Ma’nosi: $p$ modul bo‘yicha $k$-darajalar — $\bar{k}$-darajalarning o‘zi (teorema shart faqat $\bar{k}$ ga bog‘liqligini ko‘rsatadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419" data-role="5.13-teorema">5.13-TEOREMA. <em>$p$ tub modul bo‘yicha istalgan $a$ chegirma uchun quyidagi tasdiqlar teng kuchli</em>:<br>$(\alpha)$ <em>$a$ — $p$ modul bo‘yicha $k$-darajali chegirma</em>;<br>$(\beta)$ $a^{\frac{p-1}{\bar{k}}} \equiv 1 \pmod{p}$,<br>$(\gamma)$ $a \bmod p$ <em>chegirmalar sinfining tartibi</em> $\frac{p-1}{\bar{k}}$ <em>sonining bo‘luvchisi</em>, ya’ni $\mathscr{O}(a \bmod p) \mid ((p - 1)/\bar{k})$;<br>$(\delta)$ $\operatorname{ind} a$ soni $\bar{k}$ <em>ga karrali</em>.</summary>
+      <div class="sent-body">
+        <p>$k$-darajali chegirmalarning to‘rtta teng kuchli tavsifi. Mayda detallarigacha:</p>
+        <ul>
+          <li>«$a$ chegirma» — bu yerda $p \nmid a$ (aks holda $(\beta)$–$(\delta)$ ma’noga ega emas);</li>
+          <li>$(\beta)$ — bir marta darajaga ko‘tarib tekshirish (umumlashgan Eyler mezoni; $k = 2$ bo‘lganda: $a$ — kvadratik chegirma $\iff a^{(p-1)/2} \equiv 1$);</li>
+          <li>$(\gamma)$ — xuddi shuning o‘zi, tartib orqali (5.2-tasdiq);</li>
+          <li>$(\delta)$ — xuddi shuning o‘zi, indeks orqali: $k$-darajali chegirmalar — bular $g^{0}, g^{\bar{k}}, g^{2\bar{k}}, \ldots$, ular roppa-rosa $(p - 1)/\bar{k}$ ta.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $p = 13$, $k = 4$, $\bar{k} = 4$, $(p - 1)/\bar{k} = 3$. $(\alpha)$: to‘rtinchi darajalar — $1, 3, 9$; $(\beta)$: $a^3 \equiv 1$ — roppa-rosa $1, 3, 9$ da; $(\gamma)$: $1, 3, 3$ tartiblar $3$ ni bo‘ladi; $(\delta)$: $\operatorname{ind} 1 = 0$, $\operatorname{ind} 3 = 4$, $\operatorname{ind} 9 = 8$ — $4$ ga karrali (birma-bir sinab tekshirilgan).</li>
+          <li><strong>Hayotdan.</strong> $12$ ta pozitsiyali aylanada $4$ ga karrali sakrashlar bilan faqat $0, 4, 8$ pozitsiyalarga tushiladi; «$4$-darajalar» — aynan indekslari shu pozitsiyalarda bo‘lgan sonlar.</li>
+          <li><strong>Dasturlashdan.</strong> «$c$ soni $p$ modul bo‘yicha kvadratmi» degan tekshirish — bitta satr <code>pow(c, (p - 1) // 2, p) == 1</code> (Eyler mezoni, $k = 2$). Berilgan $x$ koordinatali nuqta elliptik egri chiziqda yotish-yotmasligi shunday tekshiriladi.</li>
+        </ol>
+        <p>$\bar{k}$ o‘rniga $k$ yozilgan «soddalashtirilgan» $(\beta)$ ga kontrmisol: $p = 13$, $k = 8$ bo‘lganda «$a^{12/8}$» sharti ma’noga ega emas, «$a^{12/\bar{k}} = a^3 \equiv 1$» esa to‘g‘ri; va $13$ modul bo‘yicha $8$-darajalar — $4$-darajalardagi $1, 3, 9$ ning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="419–420" data-role="5.13-teoremaning isboti"><span class="sp">Isbot.</span> $(\alpha) \to (\beta)$. $a$ — $k$-darajali chegirma bo‘lsin; u holda $p$ bilan o‘zaro tub, $x_0^k \equiv a \pmod{p}$ taqqoslamani qanoatlantiradigan $x_0$ chegirma mavjud.</summary>
+      <div class="sent-body">
+        <p>$(\alpha) \to (\beta) \to (\gamma) \to (\delta) \to (\alpha)$ aylanasi bo‘ylab isbot — o‘n ikkita o‘rniga to‘rtta implikatsiya. Qadam: $k$-darajali chegirmaning ta’rifiga ko‘ra $x_0$ yechim bor; u $p$ bilan o‘zaro tub, chunki $p \nmid a$ (agar $p \mid x_0$ bo‘lsa, $p \mid x_0^k \equiv a$ bo‘lar edi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">Demak, $$a^{\frac{p-1}{\bar{k}}} \equiv (x_0^k)^{\frac{p-1}{\bar{k}}} \equiv (x_0^{k/\bar{k}})^{p-1} \equiv 1 \pmod{p},\quad \text{ya’ni bajariladi:}\ (\beta);$$</summary>
+      <div class="sent-body">
+        <p>Bo‘g‘inma-bo‘g‘in: $a$ ni $x_0^k$ bilan almashtiramiz; ko‘rsatkichning ko‘paytuvchilari o‘rnini almashtiramiz: $k \cdot \frac{p-1}{\bar{k}} = \frac{k}{\bar{k}} (p - 1)$, bunda $k/\bar{k}$ — butun ($\bar{k} \mid k$); nihoyat, Ferma teoremasi: $p$ ga bo‘linmaydigan $y = x_0^{k/\bar{k}}$ uchun $y^{p-1} \equiv 1$. Misol ($p = 13$, $k = 4$, $x_0 = 2$, $a = 16 \equiv 3$): $3^3 = 27 \equiv 1$ va $(2^{1})^{12} \equiv 1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Zanjirning o‘rta qismida $x_0^k$ dagi indeks aniq bosilmagan (ruscha «b» harfiga o‘xshaydi); ma’nosiga va yonidagi $x_0^{k/\bar{k}}$ ga ko‘ra bu $0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">$(\beta) \to (\gamma)$. 5.2-tasdiqqa ko‘ra, $(\beta)$ taqqoslamadan $(\gamma)$ kelib chiqadi;</summary>
+      <div class="sent-body">
+        <p>$n = (p - 1)/\bar{k}$ bo‘lgandagi 5.2-tasdiq: $a^n \equiv 1$ $\Rightarrow$ $\mathscr{O}(a \bmod p) \mid n$. Misol: $3^3 \equiv 1 \pmod{13}$ $\Rightarrow$ $\mathscr{O}(3) = 3$ soni $3$ ni bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">$(\gamma) \to (\delta)$. $(\gamma)$ shartdan quyidagi kelib chiqadi: $$\text{(1)}\quad a^{\frac{p-1}{\bar{k}}} \equiv 1 \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>5.2-tasdiqning teskari yo‘nalishi: agar tartib $n$ ni bo‘lsa, u holda $a^n \equiv 1$. Aslida $(\gamma) \iff (\beta)$; bu yerda (1) — yana o‘sha $(\beta)$, ammo unga ishora qilish uchun raqamlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">$g$ — $p$ modul bo‘yicha boshlang‘ich ildiz bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Boshlang‘ich ildiz 5.10-teoremaga ko‘ra mavjud, indekslar unga nisbatan olinadi. $(\delta)$ tasdiq $g$ ning tanlanishiga bog‘liq emas: asos almashtirilganda indekslar $p - 1$ bilan o‘zaro tub songa ko‘paytiriladi, bu esa $\bar{k}$ ga ($p - 1$ ning bo‘luvchisiga) bo‘linishni o‘zgartirmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">U holda $a = g^{\operatorname{ind} a}$ va (1) ga ko‘ra $$(g^{\operatorname{ind} a})^{\frac{p-1}{\bar{k}}} \equiv g^{\operatorname{ind} a \cdot \frac{p-1}{\bar{k}}} \equiv 1 \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>(1) ga $a \equiv g^{\operatorname{ind} a}$ ni qo‘yamiz. «$a = g^{\operatorname{ind} a}$» dagi «$=$» belgisi «$\pmod{p}$» siz turibdi va chegirmalarning ($p$ modul bo‘yicha sinflarning) tengligi deb o‘qiladi — teoremada so‘z aynan $a$ chegirma haqida boradi. Bu — «$=$» oshkora «$(\mathrm{mod}\ \ldots)$» li yozuvda turgan <a href="#s99">№&nbsp;99</a> va <a href="#s104">№&nbsp;104</a> dan farqli o‘laroq, bosma xato emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">Shuning uchun 5.2-tasdiqqa ko‘ra $$\operatorname{ind} a \cdot \frac{p-1}{\bar{k}} \equiv 0 \pmod{p - 1};$$ demak, $\bar{k} \mid \operatorname{ind} a$, ya’ni $(\delta)$ bajariladi.</summary>
+      <div class="sent-body">
+        <p>$g$ uchun 5.2-tasdiq (tartibi $p - 1$): $\operatorname{ind} a \cdot \frac{p-1}{\bar{k}}$ ko‘rsatkich $p - 1$ ga bo‘linadi. $p - 1 = \bar{k} \cdot \frac{p-1}{\bar{k}}$ deb yozamiz va $\frac{p-1}{\bar{k}}$ ga qisqartiramiz: $\bar{k} \mid \operatorname{ind} a$. Misol: $\operatorname{ind} 9 \cdot 3 = 24 \equiv 0 \pmod{12}$, va $4 \mid 8$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">$(\delta) \to (\alpha)$. Quyidagi taqqoslamani qaraymiz: $$k\xi \equiv \operatorname{ind} a \pmod{p - 1}.$$</summary>
+      <div class="sent-body">
+        <p>Bu — ikki hadli taqqoslamalar nazariyasidagi (2) taqqoslama, $x^k \equiv a$ uchun ($b$ o‘rniga $a$ va $1$ koeffitsiyent bilan): $\xi = \operatorname{ind} x$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">$\bar{k} = (k,\ p - 1) \mid \operatorname{ind} a$ bo‘lgani uchun bu taqqoslama yechimga ega.</summary>
+      <div class="sent-body">
+        <p>4.2-teorema (<a data-lesson="7.61"></a>): $k\xi \equiv c \pmod{p - 1}$ taqqoslama $(k, p - 1) \mid c$ bo‘lganda yechiluvchan. Misol: $p = 13$, $k = 8$, $a = 3$: $8\xi \equiv 4 \pmod{12}$, $(8, 12) = 4 \mid 4$ — yechiluvchan ($\xi = 2$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">$\xi_0$ — bu taqqoslamaning yechimi bo‘lsin, $k\xi_0 \equiv \operatorname{ind} a \pmod{p - 1}$.</summary>
+      <div class="sent-body">
+        <p>Bitta yechimni tayinlaymiz; misolda $\xi_0 = 2$: $16 \equiv 4 \pmod{12}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">U holda $g^{k\xi_0} \equiv g^{\operatorname{ind} a} \pmod{p}$, demak, $(g^{\xi_0})^k \equiv a \pmod{p}$, ya’ni $a$ — $p$ modul bo‘yicha $k$-darajali chegirma.</summary>
+      <div class="sent-body">
+        <p>5.4-tasdiq (teskari qismi): ko‘rsatkichlar $p - 1 = \mathscr{O}(g)$ modul bo‘yicha taqqoslanadi, demak, darajalar ham taqqoslanadi. Va $g^{\operatorname{ind} a} \equiv a$. Yechim — $x_0 = g^{\xi_0}$. Misol: $x_0 = 2^2 = 4$, $4^8 = 65\,536 \equiv 3 \pmod{13}$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5.13-teoremaning isboti">Shunday qilib, $(\delta) \to (\alpha)$. □</summary>
+      <div class="sent-body">
+        <p>Aylana yopildi: $(\alpha) \to (\beta) \to (\gamma) \to (\delta) \to (\alpha)$, to‘rttala tasdiq teng kuchli. Natija: $1, \ldots, p - 1$ orasida $k$-darajali chegirmalar roppa-rosa $(p - 1)/\bar{k}$ ta — $0, \ldots, p - 2$ sonlardan shunchasi $\bar{k}$ ga karrali. Kvadratlar uchun ($k = 2$, $p$ toq) — roppa-rosa yarmi: $13$ modul bo‘yicha oltita kvadratik chegirma $1, 3, 4, 9, 10, 12$ bor.</p>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="1-mashq"><strong>1.</strong> $2$ asosga ko‘ra $19$ modul bo‘yicha indekslar jadvalini tuzing.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Avval $2$ soni $19$ modul bo‘yicha boshlang‘ich ildiz ekanini tekshiramiz: $p - 1 = 18 = 2 \cdot 3^2$, $2^{18/2} = 2^9 \not\equiv 1$ va $2^{18/3} = 2^6 \not\equiv 1$ ekanini ko‘rsatish yetarli. $2^6 = 64 = 3 \cdot 19 + 7 \equiv 7$, $2^9 = 512 = 26 \cdot 19 + 18 \equiv -1$ — tartib $18$.</p>
+        <p>$2^k \bmod 19$ darajalar, $k = 0, \ldots, 17$ (har bir keyingisi ikki marta katta, $19$ dan o‘tilganda $19$ ni ayiramiz): $1$, $2$, $4$, $8$, $16$, $13$, $7$, $14$, $9$, $18$, $17$, $15$, $11$, $3$, $6$, $12$, $5$, $10$. Teskarisini tuzib, Kulikovdagi ko‘rinishdagi jadvallarni olamiz (skript bilan tekshirilgan):</p>
+        <div class="table-wrap">
+          <table class="optable">
+            <tr><th>$a$</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td></tr>
+            <tr><th>$\operatorname{ind} a$</th><td>0</td><td>1</td><td>13</td><td>2</td><td>16</td><td>14</td><td>6</td><td>3</td><td>8</td><td>17</td><td>12</td><td>15</td><td>5</td><td>7</td><td>11</td><td>4</td><td>10</td><td>9</td></tr>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table class="optable">
+            <tr><th>$\operatorname{ind} a$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td></tr>
+            <tr><th>$a$</th><td>1</td><td>2</td><td>4</td><td>8</td><td>16</td><td>13</td><td>7</td><td>14</td><td>9</td><td>18</td><td>17</td><td>15</td><td>11</td><td>3</td><td>6</td><td>12</td><td>5</td><td>10</td></tr>
+          </table>
+        </div>
+        <p>Nazorat: $\operatorname{ind}(-1) = \operatorname{ind} 18 = 9 = \frac{19 - 1}{2}$ (7-mashq); $\operatorname{ind} 3 + \operatorname{ind} 6 = 13 + 14 = 27 \equiv 9 = \operatorname{ind} 18$, va $3 \cdot 6 = 18$ ✓. Bu jadvalni 2-rasm ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="2-mashq"><strong>2.</strong> $10$ asosga ko‘ra $29$ modul bo‘yicha indekslar jadvalini tuzing.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $p - 1 = 28 = 2^2 \cdot 7$; agar $10^{14} \not\equiv 1$ va $10^{4} \not\equiv 1$ bo‘lsa, $10$ — boshlang‘ich ildiz. $10^2 = 100 \equiv 13$, $10^4 \equiv 169 \equiv 24$, $10^7 = 10^4 \cdot 10^2 \cdot 10 \equiv 24 \cdot 13 \cdot 10 = 3120 \equiv 17$, $10^{14} \equiv 289 \equiv -1$ — ikkalasi ham $1$ emas, tartib $28$.</p>
+        <p>$10^k \bmod 29$ darajalar, $k = 0, \ldots, 27$ ($10$ ga ko‘paytiramiz va qoldiqni olamiz): $1$, $10$, $13$, $14$, $24$, $8$, $22$, $17$, $25$, $18$, $6$, $2$, $20$, $26$, $28$, $19$, $16$, $15$, $5$, $21$, $7$, $12$, $4$, $11$, $23$, $27$, $9$, $3$. Jadvallar (skript bilan tekshirilgan):</p>
+        <div class="table-wrap">
+          <table class="optable">
+            <tr><th>$a$</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td></tr>
+            <tr><th>$\operatorname{ind} a$</th><td>0</td><td>11</td><td>27</td><td>22</td><td>18</td><td>10</td><td>20</td><td>5</td><td>26</td><td>1</td><td>23</td><td>21</td><td>2</td><td>3</td></tr>
+            <tr><th>$a$</th><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td></tr>
+            <tr><th>$\operatorname{ind} a$</th><td>17</td><td>16</td><td>7</td><td>9</td><td>15</td><td>12</td><td>19</td><td>6</td><td>24</td><td>4</td><td>8</td><td>13</td><td>25</td><td>14</td></tr>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table class="optable">
+            <tr><th>$\operatorname{ind} a$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td></tr>
+            <tr><th>$a$</th><td>1</td><td>10</td><td>13</td><td>14</td><td>24</td><td>8</td><td>22</td><td>17</td><td>25</td><td>18</td><td>6</td><td>2</td><td>20</td><td>26</td></tr>
+            <tr><th>$\operatorname{ind} a$</th><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td></tr>
+            <tr><th>$a$</th><td>28</td><td>19</td><td>16</td><td>15</td><td>5</td><td>21</td><td>7</td><td>12</td><td>4</td><td>11</td><td>23</td><td>27</td><td>9</td><td>3</td></tr>
+          </table>
+        </div>
+        <p>Nazorat: $\operatorname{ind} 28 = \operatorname{ind}(-1) = 14$; $\operatorname{ind} 2 + \operatorname{ind} 5 = 11 + 18 = 29 \equiv 1 = \operatorname{ind} 10$ ✓. $10$ asos tasodifan tanlanmagan: $10$ soni $29$ modul bo‘yicha boshlang‘ich ildiz bo‘lgani uchun $1/29$ o‘nli kasrining davri eng katta $28$ uzunlikka ega (6-§, <a data-lesson="7.63"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="3-mashq"><strong>3.</strong> $41$ va $49$ sonlarning boshlang‘ich ildizlarini toping.</summary>
+      <div class="sent-body">
+        <p><strong>$41$ uchun yechim.</strong> $\varphi(41) = 40 = 2^3 \cdot 5$; $g$ — boshlang‘ich ildiz $\iff$ $g^{20} \not\equiv 1$ va $g^{8} \not\equiv 1 \pmod{41}$. Tartib bilan tekshiramiz: $\mathscr{O}(2) = 20$ ($2^{10} = 1024 \equiv -1$, $2^{20} \equiv 1$), $\mathscr{O}(3) = 8$ ($3^4 = 81 \equiv -1$), $\mathscr{O}(4) = 10$, $\mathscr{O}(5) = 20$, $\mathscr{O}(6) = 40$ ($6^{20} \equiv 40 \equiv -1$, $6^{8} \equiv 10$). Eng kichik boshlang‘ich ildiz — $6$. Qolganlari — $(k, 40) = 1$ bo‘lgan $6^k$ lar (5.8-tasdiq), ular $\varphi(40) = 16$ ta:</p>
+        <div class="eq nonum plain">$$6,\ 7,\ 11,\ 12,\ 13,\ 15,\ 17,\ 19,\ 22,\ 24,\ 26,\ 28,\ 29,\ 30,\ 34,\ 35.$$</div>
+        <p><strong>$49 = 7^2$ uchun yechim.</strong> $\varphi(49) = 42$, boshlang‘ich ildizlar $\varphi(42) = 12$ ta. $7$ modul bo‘yicha boshlang‘ich ildizlar — $3$ va $5$. $g$ soni shunda va faqat shunda $49$ modul bo‘yicha boshlang‘ich ildiz bo‘ladi, qachonki $g$ — $7$ modul bo‘yicha boshlang‘ich ildiz va $g^{6} \not\equiv 1 \pmod{49}$ bo‘lsa (4-mashqqa qarang). $1, \ldots, 48$ orasidagi $g \equiv 3, 5 \pmod{7}$ nomzodlar: $3, 10, 17, 24, 31, 38, 45$ va $5, 12, 19, 26, 33, 40, 47$; ulardan $g^6 \equiv 1 \pmod{49}$ faqat $19$ va $31$ da bajariladi ($19^2 = 361 \equiv 18$, $18^3 = 5832 = 119 \cdot 49 + 1$). Javob (tartiblarni birma-bir sinab tekshirilgan):</p>
+        <div class="eq nonum plain">$$3,\ 5,\ 10,\ 12,\ 17,\ 24,\ 26,\ 33,\ 38,\ 40,\ 45,\ 47.$$</div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="4-mashq"><strong>4.</strong> $p$ — toq tub son va $n &gt; 1$ bo‘lsin. $p^n$ sonining $p^2$ modul bo‘yicha taqqoslanmaydigan roppa-rosa $(p - 1) \cdot \varphi(p - 1)$ ta turli boshlang‘ich ildizi mavjudligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Asosiy faktni isbotlaymiz: <em>$n \geqslant 2$ bo‘lganda $a$ soni shunda va faqat shunda $p^n$ modul bo‘yicha boshlang‘ich ildiz bo‘ladi, qachonki $a$ — $p$ modul bo‘yicha boshlang‘ich ildiz va $a^{p-1} \not\equiv 1 \pmod{p^2}$ bo‘lsa.</em> U holda «$p^n$ modul bo‘yicha boshlang‘ich ildiz bo‘lish» xossasi faqat $a \bmod p^2$ sinfga bog‘liq bo‘ladi va mos sinflarni sanash qoladi.</p>
+        <p><strong>Lemma (ko‘tarish).</strong> Agar $x \equiv 1 \pmod{p^k}$, $k \geqslant 1$ bo‘lsa, u holda $x^p \equiv 1 \pmod{p^{k+1}}$; agar bunda $x \not\equiv 1 \pmod{p^{k+1}}$ bo‘lsa, u holda $x^p \not\equiv 1 \pmod{p^{k+2}}$. Haqiqatan ham, $x = 1 + p^k t$ va $x^p = 1 + p^{k+1}t + \binom{p}{2}p^{2k}t^2 + \ldots$; ikkinchisidan keyingi barcha qo‘shiluvchilar $p^{k+2}$ ga bo‘linadi ($2 \leqslant j \leqslant p - 1$ bo‘lgandagi $\binom{p}{j}p^{jk}$ uchun — chunki $p \mid \binom{p}{j}$ va $1 + jk \geqslant k + 2$; oxirgisi $p^{kp}$ — chunki $p \geqslant 3$ bo‘lganda $kp \geqslant k + 2$). Shuning uchun $x^p \equiv 1 + p^{k+1}t \pmod{p^{k+2}}$.</p>
+        <ul>
+          <li><strong>Yetarlilik.</strong> $g$ — $p$ modul bo‘yicha boshlang‘ich ildiz va $g^{p-1} = 1 + pt$, $p \nmid t$ bo‘lsin. Lemmaga ko‘ra induksiya bilan $g^{p^{s}(p-1)} = 1 + p^{s+1}t_s$, $p \nmid t_s$. $g$ sonining $p^n$ modul bo‘yicha $D$ tartibi $\varphi(p^n) = p^{n-1}(p - 1)$ ni bo‘ladi (5.3-tasdiq) va $p - 1$ ga bo‘linadi ($p$ modul bo‘yicha tartib; $g^D \equiv 1 \pmod{p^n}$ dan $g^D \equiv 1 \pmod{p}$ kelib chiqadi va 5.2-tasdiq). Demak, $D = p^s(p - 1)$, $s \leqslant n - 1$. $s \leqslant n - 2$ bo‘lganida $g^{p^{n-2}(p-1)} \equiv 1 \pmod{p^n}$ bo‘lar edi, bu esa $p \nmid t_{n-2}$ bo‘lgan $1 + p^{n-1}t_{n-2}$ — ziddiyat. Shunday qilib, $D = \varphi(p^n)$.</li>
+          <li><strong>Zarurlik.</strong> Agar $a$ ning $p$ modul bo‘yicha tartibi $d &lt; p - 1$ ga teng bo‘lsa, u holda $a^d \equiv 1 \pmod{p}$, va lemmaga ko‘ra $a^{dp^{n-1}} \equiv 1 \pmod{p^n}$ — tartib $\varphi(p^n)$ dan kichik. Agar $a^{p-1} \equiv 1 \pmod{p^2}$ bo‘lsa, u holda lemmaga ko‘ra $a^{p^{n-2}(p-1)} \equiv 1 \pmod{p^n}$ — yana $\varphi(p^n)$ dan kichik.</li>
+        </ul>
+        <p><strong>Sanash.</strong> $p$ modul bo‘yicha boshlang‘ich ildiz bo‘lgan sinflar $\varphi(p - 1)$ ta (5.10-teorema). Har bir $g \bmod p$ sinf $p^2$ modul bo‘yicha $p$ ta sinfga ajraladi: $g + jp$, $j = 0, \ldots, p - 1$. $g^{p-1} = 1 + pt$ bo‘lsin. Binom bo‘yicha $(g + jp)^{p-1} \equiv g^{p-1} + (p - 1)g^{p-2}jp \equiv 1 + p(t - jg^{p-2}) \pmod{p^2}$, va bu $p$ modul bo‘yicha roppa-rosa bitta $j$ da $\equiv 1$ bo‘ladi ($j \equiv t\,(g^{p-2})^{-1}$). Demak, «yaxshi» ko‘tarishlar $p - 1$ ta, va $p^2$ modul bo‘yicha jami sinflar — $(p - 1)\varphi(p - 1)$ ta. □</p>
+        <p>Birma-bir sinab tekshirish ($n = 3$): $p = 3$ — $2$ ta sinf, $p = 5$ — $8$, $p = 7$ — $12$, $p = 11$ — $40$, $p = 13$ — $48$; barcha hollarda $(p - 1)\varphi(p - 1)$. Misol: 3-mashqdagi $49$ modul bo‘yicha boshlang‘ich ildizlar — bu $14 - 2 = 12 = 6 \cdot \varphi(6)$ ta sinf.</p>
+        <div class="env note" data-label="Izoh">
+          <p>Mashqning sharti to‘g‘ri (yuqorida birma-bir sinab tekshirilgan). U $p^n$ modul bo‘yicha boshlang‘ich ildizlarning mavjudligiga tayanadi, bu paragraf matnida (<a href="#s74">№&nbsp;74</a>) faqat isbotsiz aytilgan; keltirilgan yechim buni ham yo‘l-yo‘lakay isbotlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="5-mashq"><strong>5.</strong> Agar $p$ — toq tub son, $n &gt; 1$ bo‘lsa, u holda $p^n$ sonining roppa-rosa $\varphi(\varphi(p^n))$ ta turli boshlang‘ich ildizi mavjud.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «Turli» — $p^n$ modul bo‘yicha taqqoslanmaydigan. 4-mashqqa ko‘ra $p^n$ modul bo‘yicha $g$ boshlang‘ich ildiz mavjud, ya’ni $N = \varphi(p^n)$ ta elementli $\mathbf{Z}_{p^n}^{*}$ gruppa siklik: $\{g, g^2, \ldots, g^N\}$ — keltirilgan sistema (5.11-tasdiqdagi kabi). 5.7–5.8-tasdiqlarga ko‘ra $\mathscr{O}(g^k) = N/(k, N)$, bu aynan $(k, N) = 1$ bo‘lganda $N$ ga teng; $1, \ldots, N$ dan bunday $k$ lar — $\varphi(N) = \varphi(\varphi(p^n))$ ta. □</p>
+        <p>4-mashq bilan muvofiqlik: $p^2$ modul bo‘yicha har bir «yaxshi» sinf $p^n$ modul bo‘yicha $p^{n-2}$ ta sinfni o‘z ichiga oladi, va $(p - 1)\varphi(p - 1)\,p^{n-2} = \varphi\bigl(p^{n-1}(p - 1)\bigr) = \varphi(\varphi(p^n))$ (chunki $(p^{n-1}, p - 1) = 1$). Misol: $p^n = 27$: $\varphi(\varphi(27)) = \varphi(18) = 6$ — bular $2, 5, 11, 14, 20, 23$; $p^n = 25$: $\varphi(20) = 8$ (birma-bir sinab tekshirilgan).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Shart «Ko‘rsating» so‘zisiz, tasdiq shaklida ifodalangan; ma’nosiga ko‘ra bu — uni isbotlash topshirig‘i.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="6-mashq"><strong>6.</strong> Agar $p$ — toq tub son va $n &gt; 1$ bo‘lsa, u holda $2p^n$ sonining roppa-rosa $\varphi(\varphi(p^n))$ ta turli boshlang‘ich ildizi mavjudligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\varphi(2p^n) = \varphi(2)\varphi(p^n) = \varphi(p^n)$. $p$ bilan o‘zaro tub toq $a$ uchun $a^k \equiv 1 \pmod{2p^n}$ taqqoslama $a^k \equiv 1 \pmod{p^n}$ ga teng kuchli ($2$ modul bo‘yicha u hamisha bajariladi: $a^k$ toq). Shuning uchun $a$ ning $2p^n$ modul bo‘yicha tartibi $p^n$ modul bo‘yicha tartibiga teng, va $a$ — $2p^n$ modul bo‘yicha boshlang‘ich ildiz $\iff$ $a$ — $p^n$ modul bo‘yicha boshlang‘ich ildiz.</p>
+        <p>$2p^n$ modul bo‘yicha $2p$ bilan o‘zaro tub sinflar $p^n$ modul bo‘yicha $p$ bilan o‘zaro tub sinflarga o‘zaro bir qiymatli mos keladi ($a$ va $a + p^n$ dan roppa-rosa bittasi toq — qoldiqlar haqidagi xitoy teoremasi). Demak, $2p^n$ modul bo‘yicha boshlang‘ich ildizlar $p^n$ modul bo‘yicha qancha bo‘lsa, shuncha: $\varphi(\varphi(p^n))$ (5-mashq). □ Birma-bir sinab tekshirish ($n = 3$): $2p^3$ modul bo‘yicha $p = 3$ da $6$, $p = 5$ da $40$, $p = 7$ da $84$ ta boshlang‘ich ildiz; $p^3$ modul bo‘yicha ham shuncha. Misol: $9$ modul bo‘yicha boshlang‘ich ildizlar $2$ va $5$; ularning $18$ modul bo‘yicha sinflari — $\{2, 11\}$ va $\{5, 14\}$, ulardan toqlari $11$ va $5$ — aynan shular $18$ modul bo‘yicha boshlang‘ich ildizlardir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="420" data-role="7-mashq"><strong>7.</strong> Ixtiyoriy asosga ko‘ra $(-1)$ sonining toq tub $p$ modul bo‘yicha indeksini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> istalgan $g$ boshlang‘ich ildiz uchun $\operatorname{ind}_g(-1) \equiv \frac{p - 1}{2} \pmod{p - 1}$.</p>
+        <p><strong>Yechim.</strong> $h = g^{(p-1)/2}$ bo‘lsin. U holda $h^2 = g^{p-1} \equiv 1$, ya’ni $p \mid (h - 1)(h + 1)$, va $p$ tub bo‘lgani uchun $h \equiv 1$ yoki $h \equiv -1$. Lekin $h \not\equiv 1$: $\frac{p-1}{2}$ ko‘rsatkich $g$ sonining $p - 1$ tartibidan kichik. Demak, $g^{(p-1)/2} \equiv -1$ va $\operatorname{ind}(-1) = \frac{p-1}{2}$ ($p - 1$ modul bo‘yicha; $-1 \not\equiv 1$, chunki $p &gt; 2$). Tekshirish: $p = 13$ — $\operatorname{ind}_2 12 = 6$; $p = 19$ — $9$; $p = 29$, $g = 10$ — $14$; $p = 3, 5, 7, 11, 13, 17$ uchun birma-bir sinab — $1, 2, 3, 5, 6, 8$.</p>
+        <p>Natija: $-1$ — $p$ modul bo‘yicha kvadratik chegirma $\iff$ $\frac{p-1}{2}$ juft (5.13-teorema, $(\delta)$, $\bar{k} = 2$) $\iff$ $p \equiv 1 \pmod{4}$; bu 8- va 9-mashqlarda kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421" data-role="8-mashq"><strong>8.</strong> $n &gt; 3$ bo‘lganda $2^n + 1$ ko‘rinishidagi tub son uchun $3$ soni boshlang‘ich ildiz bo‘lishini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $p = 2^n + 1$ — tub, $n &gt; 3$ bo‘lsin. U holda $p - 1 = 2^n$, va $3$ ning tartibi — ikkining $2^s$ darajasi. U shunda va faqat shunda $2^n$ ga teng bo‘ladi, qachonki $3^{2^{n-1}} = 3^{(p-1)/2} \not\equiv 1$ bo‘lsa, ya’ni ($k = 2$ da 5.13-teorema) $3$ — kvadratik chegirma <em>bo‘lmasa</em>. Buni uch qadamda isbotlaymiz.</p>
+        <ol>
+          <li><strong>$-1$ — kvadratik chegirma.</strong> $p \equiv 1 \pmod{4}$ ($n \geqslant 2$), demak, $\operatorname{ind}(-1) = \frac{p-1}{2}$ juft (7-mashq).</li>
+          <li><strong>$-3$ — kvadratik chegirma emas.</strong> $y^2 \equiv -3$ bo‘lsin. $\omega \equiv (y - 1) \cdot 2^{-1}$ deb olamiz. U holda $\omega^2 + \omega + 1 \equiv \frac{(y - 1)^2 + 2(y - 1) + 4}{4} = \frac{y^2 + 3}{4} \equiv 0$, bundan $\omega^3 - 1 = (\omega - 1)(\omega^2 + \omega + 1) \equiv 0$, $\omega \not\equiv 1$ esa (aks holda $3 \equiv 0$, lekin $p \neq 3$). Demak, $\mathscr{O}(\omega) = 3$ va $3 \mid p - 1 = 2^n$ (5.3-tasdiq) — ziddiyat.</li>
+          <li><strong>$3 = (-1)(-3)$ — kvadratik chegirma emas.</strong> 5.12-teoremaga ko‘ra $\operatorname{ind} 3 \equiv \operatorname{ind}(-1) + \operatorname{ind}(-3)$ — juft va toq sonlarning yig‘indisi (2-qadam va $\bar{k} = 2$ bo‘lgandagi $(\delta)$) toq; indeksning juftligi to‘g‘ri aniqlangan, chunki $p - 1$ modul juft. $(\delta)$ ga ko‘ra $3$ — kvadratik chegirma emas.</li>
+        </ol>
+        <p>Demak, $3^{(p-1)/2} \not\equiv 1$, $3$ ning tartibi $2^n = p - 1$ ga teng. □ Tekshirish: $p = 17$: $3^8 \equiv 16 \equiv -1$; $p = 257$: $3^{128} \equiv 256 \equiv -1$; $p = 65\,537$ — $3$ ning tartibi $65\,536$ ga teng (hisoblab tekshirilgan).</p>
+        <div class="env note" data-label="Izoh">
+          <p>Mashqning tasdig‘i to‘g‘ri. $n &gt; 3$ shart keragidan kuchliroq, lekin bunda xato yo‘q: isbot $n \geqslant 2$ bo‘lganda ishlaydi ($p = 5$: $3$ — boshlang‘ich ildiz). $n = 1$ bo‘lganda ($p = 3$) tasdiq noto‘g‘ri: $3 \equiv 0$. Bundan tashqari, $2^n + 1$ faqat $n = 2^s$ bo‘lganda tub bo‘lishi mumkin (Ferma tub sonlari), shuning uchun $n &gt; 3$ bo‘lganda gap $p = 17, 257, 65\,537$ haqida boradi (bulardan katta Ferma tub sonlari ma’lum emas).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421" data-role="9-mashq"><strong>9.</strong> Agar $p$ — $4k + 1$ ko‘rinishidagi tub son va $g$ — $p$ modul bo‘yicha boshlang‘ich ildiz bo‘lsa, u holda $p - g$ ham $p$ modul bo‘yicha boshlang‘ich ildiz ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $p - g \equiv -g = (-1) \cdot g$, va 7-mashqqa ko‘ra $-1 \equiv g^{(p-1)/2} = g^{2k}$. Demak, $p - g \equiv g^{2k + 1}$. 5.8-tasdiqqa ko‘ra, agar $(2k + 1, p - 1) = (2k + 1, 4k) = 1$ bo‘lsa, bu boshlang‘ich ildiz. $(2k + 1, 4k) = (2k + 1, 4k - 2(2k + 1)) = (2k + 1, -2) = 1$ esa o‘rinli, chunki $2k + 1$ toq. □</p>
+        <p>Tekshirish: $p = 13$ ($k = 3$): boshlang‘ich ildizlar $2, 6, 7, 11$, va $13 - 2 = 11$, $13 - 6 = 7$ — majmua $g \mapsto p - g$ ga nisbatan yopiq; $p = 5, 17, 29, 37, 41$ uchun ham birma-bir sinash shuni beradi.</p>
+        <p>$p \equiv 1 \pmod 4$ shart kerak: $p = 4k + 3$ bo‘lganda $p - g \equiv g^{2k + 2}$, ko‘rsatkich juft, $p - 1$ ham juft, shuning uchun $p - g$ hech qachon boshlang‘ich ildiz bo‘lmaydi. Misol: $p = 7$, $g = 3$: $7 - 3 = 4$ ning tartibi $3$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Tartib — $a^d \equiv 1$ bo‘ladigan istalgan ko‘rsatkich">
+    <p>Yo‘q: eng kichik musbati. $2^6 \equiv 1 \pmod{7}$, lekin $\mathscr{O}(2 \bmod 7) = 3$. $1$ ni beradigan ko‘rsatkichlar — tartibga karralilarning barchasi (5.2-tasdiq).</p>
+  </div>
+  <div class="env warn" data-label="Tartib $\varphi(m)$ ga teng">
+    <p>Faqat boshlang‘ich ildizlarda. Umumiy holda tartib $\varphi(m)$ ni faqat bo‘ladi, xolos (5.3-tasdiq): $\mathscr{O}(3 \bmod 13) = 3$, $\varphi(13) = 12$.</p>
+  </div>
+  <div class="env warn" data-label="Boshlang‘ich ildizlar istalgan modul bo‘yicha bor">
+    <p>Faqat $2, 4, p^k, 2p^k$ modullar bo‘yicha (<a href="#s74">№&nbsp;74</a>). $8$ modul bo‘yicha barcha tartiblar $\leqslant 2$, vaholanki $\varphi(8) = 4$.</p>
+  </div>
+  <div class="env warn" data-label="Indekslar $p$ modul bo‘yicha qo‘shiladi">
+    <p>$p - 1$ modul — boshlang‘ich ildizning tartibi — bo‘yicha (<a href="#s84">№&nbsp;84</a>, 5.12-teorema). $5 \pmod{13}$ emas, $\operatorname{ind} 7 + \operatorname{ind} 11 = 18 \equiv 6 \pmod{12}$.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘paytmaning tartibi — tartiblarning ko‘paytmasi">
+    <p>Faqat tartiblar o‘zaro tub bo‘lganda (5.5-tasdiq): $15$ modul bo‘yicha $\mathscr{O}(2) = \mathscr{O}(7) = 4$, ammo $\mathscr{O}(14) = 2$.</p>
+  </div>
+  <div class="env warn" data-label="$\mathscr{O}(a^k) = \mathscr{O}(a)/k$">
+    <p>To‘g‘risi $\mathscr{O}(a)/(k, \mathscr{O}(a))$ (5.7-tasdiq): $\mathscr{O}(2^8 \bmod 13) = 12/(8, 12) = 3$.</p>
+  </div>
+  <div class="env warn" data-label="Ikki hadli taqqoslamaning $n$ ta yechimi bor">
+    <p>Yo $0$, yo $d = (n, p - 1)$ ta (<a href="#s110">№&nbsp;110</a>–<a href="#s111">111</a>): $x^3 \equiv 2 \pmod{13}$ yechimga ega emas, $6x^8 \equiv 5 \pmod{13}$ esa $8$ ta emas, $4$ ta yechimga ega.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: $d$ o‘rniga «tartibi $p$ bo‘lgan» (<a href="#s58">№&nbsp;58</a>); ruscha «mnojestvo … obrazuyut» («to‘plam … tashkil etadilar») (<a href="#s85">№&nbsp;85</a>); 1-misolda $3$ va $5$ o‘rniga $\operatorname{ind} 8 = 9$, $\operatorname{ind} 6 = 8$ (<a href="#s97">№&nbsp;97</a>); «izomorfizm» o‘rniga «izoformizm» (<a href="#s102">№&nbsp;102</a>); $[\operatorname{ind} b]$ o‘rniga $[\operatorname{ind} p]$ (<a href="#s104">№&nbsp;104</a>); oshkora «$(\mathrm{mod}\ \ldots)$» li taqqoslamalarda $\equiv$ o‘rniga $=$ belgisi (<a href="#s99">№&nbsp;99</a>, <a href="#s104">№&nbsp;104</a>; <a href="#s127">№&nbsp;127</a> dagi «$a = g^{\operatorname{ind} a}$» — chegirmalarning o‘rinli tengligi). Noaniqliklar: $13$ modul bo‘yicha tartiblar ro‘yxatida $3$ tartibli $9$ soni tushib qolgan (<a href="#s79">№&nbsp;79</a>); 5.12 raqami ostida ikki xil teorema bor (<a href="#s93">№&nbsp;93</a> va <a href="#s101">№&nbsp;101</a>); ikki hadli taqqoslamaning (2) taqqoslamaga teng kuchliligi $p \nmid a$, $p \nmid b$ ni talab qiladi (<a href="#s109">№&nbsp;109</a>). 4- va 8-mashqlarning shartlari to‘g‘ri (8-mashqda $n &gt; 3$ cheklovi faqat keragidan kuchliroq). Bosma nuqsonlari: 5.8-tasdiq ifodasidagi dog‘lar (<a href="#s50">№&nbsp;50</a>), $x_0$ ning noaniq indeksi (<a href="#s123">№&nbsp;123</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$a$ sonining, $(a, m) = 1$, $m$ modul bo‘yicha <strong>tartibi</strong> — $a^d \equiv 1 \pmod{m}$ bo‘ladigan eng kichik $d \geqslant 1$; u faqat $a \bmod m$ sinfga bog‘liq va $\mathscr{O}(a \bmod m)$ bilan belgilanadi.</li>
+      <li><strong>Tartibning xossalari</strong> (5.1–5.8-tasdiqlar): $a, \ldots, a^d$ juft-jufti bilan taqqoslanmaydi; $a^n \equiv 1 \iff d \mid n$; $d \mid \varphi(m)$; $a^s \equiv a^k \iff s \equiv k \pmod{d}$; tartiblar o‘zaro tub bo‘lganda $\mathscr{O}(ab) = \mathscr{O}(a)\mathscr{O}(b)$; $\mathscr{O}(a^k) = \mathscr{O}(a)/(k, \mathscr{O}(a))$.</li>
+      <li><strong>5.9-teorema:</strong> $p$ tub modul bo‘yicha har bir $d \mid p - 1$ uchun $d$ tartibli sinflar roppa-rosa $\varphi(d)$ ta. <strong>5.10-teorema:</strong> $\mathbf{Z}_p^{*}$ gruppa siklik, boshlang‘ich ildizlar ($p - 1$ tartibli sinflar) — $\varphi(p - 1)$ ta; $13$ modul bo‘yicha bular $2, 6, 7, 11$. Umuman, boshlang‘ich ildizlar faqat $2, 4, p^k, 2p^k$ modullar bo‘yicha bor.</li>
+      <li>$\operatorname{ind}_g a$ <strong>indeks</strong> — $a \equiv g^k \pmod{p}$ bo‘ladigan $k$ ko‘rsatkich, $p - 1$ modul bo‘yicha aniqlangan; $\operatorname{ind} ab \equiv \operatorname{ind} a + \operatorname{ind} b$, $\operatorname{ind} a^n \equiv n \operatorname{ind} a \pmod{p - 1}$; indeks — logarifm kabi $(\mathbf{Z}_p^{*}, \cdot) \to (\mathbf{Z}_{p-1}, +)$ izomorfizm. $\operatorname{ind}(-1) = \frac{p-1}{2}$.</li>
+      <li><strong>Ikki hadli taqqoslama</strong> $ax^n \equiv b \pmod{p}$ chiziqli $n\xi \equiv \operatorname{ind} b - \operatorname{ind} a \pmod{p - 1}$ ga teng kuchli; yechiluvchan $\iff$ $(n, p - 1) \mid \operatorname{ind} b - \operatorname{ind} a$, va u holda yechimlar roppa-rosa $(n, p - 1)$ ta: $6x^8 \equiv 5 \pmod{13}$ $\Rightarrow$ $x \equiv 4, 6, 7, 9$.</li>
+      <li><strong>5.13-teorema:</strong> $a$ — $p$ modul bo‘yicha $k$-darajali chegirma $\iff$ $a^{(p-1)/\bar{k}} \equiv 1$ $\iff$ $\mathscr{O}(a) \mid \frac{p-1}{\bar{k}}$ $\iff$ $\bar{k} \mid \operatorname{ind} a$, bunda $\bar{k} = (k, p - 1)$; $k = 2$ bo‘lganda — kvadratik chegirmalar uchun Eyler mezoni.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$2$ sonining $7$ modul bo‘yicha tartibi nechaga teng?", "options": ["$6$", "$3$", "$2$", "$7$"], "answer": 1, "explain": "$2^1 = 2$, $2^2 = 4$, $2^3 = 8 \\equiv 1 \\pmod{7}$ — eng kichik ko‘rsatkich $3$. $6 = \\varphi(7)$ soni ham $1$ ni beradi, lekin u eng kichigi emas."},
+      {"q": "$\\mathscr{O}(a \\bmod m) = 12$ bo‘lsin. Qaysi $n$ da albatta $a^n \\equiv 1 \\pmod{m}$ bo‘ladi?", "options": ["$n = 6$", "$n = 18$", "$n = 36$", "$n = 4$"], "answer": 2, "explain": "5.2-tasdiqqa ko‘ra $a^n \\equiv 1$ shunda va faqat shunda o‘rinli bo‘ladi, qachonki $12 \\mid n$ bo‘lsa; variantlardan bu faqat $36$."},
+      {"q": "Qaysi son $13$ modul bo‘yicha biror sinfning tartibi bo‘lishi mumkin?", "options": ["$5$", "$8$", "$6$", "$13$"], "answer": 2, "explain": "Tartib $\\varphi(13) = 12$ ni bo‘ladi (5.3-tasdiq), 5.9-teoremaga ko‘ra esa $12$ ning har bir bo‘luvchisi uchraydi. Variantlardan $12$ ning bo‘luvchisi faqat $6$ (masalan, $4$ va $10$ ning tartibi)."},
+      {"q": "$17$ modul bo‘yicha nechta boshlang‘ich ildiz bor?", "options": ["$16$", "$8$", "$4$", "$1$"], "answer": 1, "explain": "5.10-teoremaga ko‘ra ular $\\varphi(16) = 8$ ta: bular $3, 5, 6, 7, 10, 11, 12, 14$."},
+      {"q": "Qaysi modul bo‘yicha boshlang‘ich ildizlar YO‘Q?", "options": ["$9$", "$18$", "$8$", "$11$"], "answer": 2, "explain": "Boshlang‘ich ildizlar faqat $2, 4, p^k, 2p^k$ modullar bo‘yicha bor. $8$ modul bo‘yicha barcha $3, 5, 7$ sinflarning tartibi $2 &lt; \\varphi(8) = 4$."},
+      {"q": "$\\mathscr{O}(a \\bmod m) = 12$. $\\mathscr{O}(a^{8} \\bmod m)$ nechaga teng?", "options": ["$12$", "$4$", "$3$", "$\\frac{3}{2}$"], "answer": 2, "explain": "5.7-tasdiq: $\\mathscr{O}(a^k) = 12/(k, 12) = 12/(8, 12) = 12/4 = 3$."},
+      {"q": "$13$ modul bo‘yicha $g = 2$ asosga ko‘ra: $\\operatorname{ind} 7 = 11$, $\\operatorname{ind} 11 = 7$. $\\operatorname{ind}(7 \\cdot 11)$ nechaga teng?", "options": ["$18$", "$5$", "$6$", "$77$"], "answer": 2, "explain": "Indekslar $p - 1 = 12$ modul bo‘yicha qo‘shiladi: $11 + 7 = 18 \\equiv 6$. Tekshirish: $77 \\equiv 12 \\pmod{13}$, $2^6 = 64 \\equiv 12$."},
+      {"q": "Istalgan asosga ko‘ra toq tub $p$ modul bo‘yicha $\\operatorname{ind}(-1)$ nechaga teng?", "options": ["$0$", "$p - 2$", "$\\frac{p - 1}{2}$", "asosga bog‘liq"], "answer": 2, "explain": "$h = g^{(p-1)/2}$ soni $h^2 \\equiv 1$ va $h \\not\\equiv 1$ ni qanoatlantiradi, demak, $h \\equiv -1$ (7-mashq)."},
+      {"q": "$x^{3} \\equiv 5 \\pmod{13}$ taqqoslama nechta yechimga ega?", "options": ["$0$", "$1$", "$3$", "$12$"], "answer": 2, "explain": "$3\\xi \\equiv \\operatorname{ind} 5 = 9 \\pmod{12}$, $d = (3, 12) = 3 \\mid 9$ — yechimlar roppa-rosa $3$ ta: $x \\equiv 7, 8, 11$."},
+      {"q": "5.13-teoremaga ko‘ra $a$ son, $13 \\nmid a$, $13$ modul bo‘yicha shunda va faqat shunda kvadratik chegirma bo‘ladi, qachonki…", "options": ["$a^{12} \\equiv 1$", "$a^{6} \\equiv 1$", "$\\operatorname{ind} a$ toq bo‘lsa", "$\\mathscr{O}(a) = 12$"], "answer": 1, "explain": "$k = 2$, $\\bar{k} = (2, 12) = 2$, $(\\beta)$ shart: $a^{12/2} = a^6 \\equiv 1$ (Eyler mezoni). Bunda indeks juft, $a^{12} \\equiv 1$ esa barcha $a$ lar uchun to‘g‘ri."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

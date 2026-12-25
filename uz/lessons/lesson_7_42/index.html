@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.42">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.42 Chiziqli operatorlarni matritsalar bilan ifodalash — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi sakkizinchi bobining «Chiziqli operatorlarni matritsalar bilan ifodalash» nomli 2-§ i jumlama-jumla: operatorning bazisdagi matritsasi, chiziqli akslantirishlar fazosi, M(φ(x)) = M(φ)M(x), operatorning rangi, o‘tish matritsasi, o‘xshash matritsalar va barcha o‘nta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_42/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Chiziqli operator — $\boldsymbol{x} \mapsto \varphi(\boldsymbol{x})$ mavhum qoida. U bilan hisob-kitob qilish uchun uni sonlar bilan yozish kerak. Bu paragraf buni qanday qilishni ko‘rsatadi: $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisni tanlash kifoya — va operator kvadrat jadvalga, $k$-ustuni $\varphi(\boldsymbol{e}_k)$ vektorning koordinatalari bo‘lgan $M(\varphi)$ <span class="term">operator matritsasiga</span> (matrix of a linear operator) aylanadi. Shundan keyin hammasi matritsalar tiliga o‘tadi: operatorni qo‘llash — matritsani koordinatalar ustuniga ko‘paytirish demakdir, $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$; operatorlarni qo‘shish — matritsalarni qo‘shish; operatorning rangi — matritsaning rangi. Bazis almashtirilsa, matritsa $M'(\varphi) = T^{-1}M(\varphi)T$ qoida bo‘yicha o‘zgaradi, bu yerda $T$ — <span class="term">o‘tish matritsasi</span> (change-of-basis matrix); bunday matritsalar <span class="term">o‘xshash</span> (similar) deb ataladi.</p>
+  <p>Sakkizinchi bobning 1-§ iga tayanamiz — chiziqli akslantirishlar va operatorlar, yadro va obraz, rang va defekt, akslantirishlar yig‘indisi va skalyarga ko‘paytirish, 1.2- va 1.6-natijalar — <a data-lesson="7.41"></a>. Yettinchi bobdan quyidagilar kerak: vektor fazo va uning aksiomalari — <a data-lesson="7.35"></a>; chiziqli qobiq va qism fazolar yig‘indisi — <a data-lesson="7.36"></a>; bazis, koordinatalar, o‘lcham — <a data-lesson="7.37"></a>; «vektor ↦ uning koordinatalar satri (ustuni)» izomorfizmi va 4.4-, 4.5-natijalar — <a data-lesson="7.38"></a>. Oltinchi bobdan: matritsalarni ko‘paytirish va transponirlash — <a data-lesson="7.29"></a>; teskarilanuvchi matritsalar va 2.8-teorema — <a data-lesson="7.30"></a>; matritsaning rangi — <a data-lesson="7.28"></a>. Ekvivalentlik munosabati — <a data-lesson="7.10"></a>. Davomi — operatorlar ko‘paytmasi va operatorlar algebrasi <a data-lesson="7.43" data-case="prep"></a> da, teskarilanuvchi operatorlar <a data-lesson="7.44" data-case="prep"></a> da.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishning qayerida uchraydi:</p>
+  <ul>
+    <li><strong>neyron tarmoqning chiziqli qatlami</strong> $\boldsymbol{y} = W\boldsymbol{x}$ — aynan 2.3-teoremaning o‘zi: operator <code>W</code> vaznlar matritsasi ko‘rinishida saqlanadi, operatorni qo‘llash esa — <code>W @ x</code> ko‘paytirish; <code>W[:, j]</code> — $j$-ustun — $j$-bazis vektorining (one-hot) obrazi;</li>
+    <li><strong>bazisni almashtirish</strong> $M'(\boldsymbol{x}) = T^{-1}M(\boldsymbol{x})$: PCA da bosh komponentalarga o‘tish, xos bazisga o‘tish, ranglarni RGB → YCbCr ga o‘tkazish, piksellardan Furye koeffitsiyentlariga o‘tish — bularning hammasi «o‘sha vektorlarning o‘zi, faqat boshqa koordinatalarda»;</li>
+    <li><strong>o‘xshash matritsalar</strong> $T^{-1}AT$ bitta almashtirishni turli bazislarda tasvirlaydi: ularning determinanti, izi va xos qiymatlari bir xil. <code>numpy.linalg.eig</code> bajaradigan diagonallashtirish operator matritsasi eng sodda — diagonal — bo‘ladigan bazisni izlaydi;</li>
+    <li><strong>operatorning rangi = matritsaning rangi</strong> (2.6-teorema): <code>numpy.linalg.matrix_rank(W)</code> — qatlam ma’lumotlarni amalda o‘tkazadigan fazoning o‘lchami; kichik rangli yaqinlashtirishlar (LoRA, SVD bilan siqish) operatorni rangi 1 bo‘lgan operatorlar yig‘indisiga yoyadi — xuddi 3-mashqdagidek.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) sakkizinchi bobi «Chiziqli operatorlar»ning «Chiziqli operatorlarni matritsalar bilan ifodalash» nomli 2-§ i bo‘yicha boradi, 289–298-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’rif va teoremalarga esa — kontrmisollar. Kitobdagi bosma xatolar tahlilda qayd etilgan: formulalardagi bosma xatolar kitobda qanday bo‘lsa, shunday qoldirilgan (bosilmay qolgan harflar tiklangan). Ikkita interaktiv rasm operator matritsasi tekislikka qanday ta’sir qilishini va bitta akslantirish turli bazislarda qanday turli matritsalarga ega bo‘lishini ko‘rsatadi. Oxirida — barcha o‘nta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{V}$, $\mathscr{U}$ — $\mathscr{F}$ maydon ustidagi vektor fazolar; $V$, $U$ — ularning <em>asosiy to‘plamlari</em> (vektorlar to‘plamlari), $F$ — maydonning asosiy to‘plami. Vektorlar yarim qalin terilgan: $\boldsymbol{x}$, $\boldsymbol{e}_1$; nol vektor — $\mathbf{0}$. $\varphi$, $\psi$, $\chi$ — chiziqli operatorlar (fazoning o‘ziga chiziqli akslantirishlari). $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ — $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi barcha chiziqli akslantirishlar to‘plami (1-§), $\mathrm{Im}\,\varphi$ — obraz, $\mathrm{Ker}\,\varphi$ — yadro; operatorning <em>rangi</em> — obrazning o‘lchami, <em>defekti</em> — yadroning o‘lchami.</p>
+    <p>$M(\boldsymbol{x})$ — $\boldsymbol{x}$ vektorning bazisga nisbatan <em>koordinatalar ustuni</em>; ${}^tA$ — transponirlangan matritsa, demak, ${}^tM(\boldsymbol{x})$ — koordinatalar satri; $A^k$ — $A$ matritsaning $k$-ustuni (yuqori indeks — ustun raqami, daraja emas!); $F^{n \times n}$ — $\mathscr{F}$ ustidagi $n$-tartibli kvadrat matritsalar to‘plami; $E$ — birlik matritsa. $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ — chiziqli qobiq. $\square$ — isbotning oxiri.</p>
+    <p><strong>1-§ ga havolalar</strong>: 1.2-natija — bazis vektorlarida ustma-ust tushadigan ikki chiziqli akslantirish teng; 1.5-tasdiq va 1.6-natija — chiziqli akslantirishlarning yig‘indisi va skalyarga ko‘paytmasi yana chiziqli, $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ bu amallarga nisbatan yopiq. 2.2-, 2.6-teoremalar va 2.7-tasdiqning isbotlaridagi «7.3-natija», «7.4-natija», «5.1-teorema» va «1.2-natija» raqamlari noto‘g‘ri joyni ko‘rsatadi — <a href="#s16">№&nbsp;16</a>, <a href="#s52">№&nbsp;52</a>, <a href="#s57">№&nbsp;57</a>, <a href="#s64">№&nbsp;64</a>, <a href="#s65">№&nbsp;65</a> tahlillaridagi izohlarga qarang.</p>
+  </div>
+</section>
+
+<section id="matrix">
+  <h2>Chiziqli operatorning matritsasi</h2>
+  <div class="reader">
+    <p class="reader-h">2-§. CHIZIQLI OPERATORLARNI MATRITSALAR BILAN IFODALASH</p>
+    <p class="reader-h">Chiziqli operatorning matritsasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289">$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi chekli o‘lchamli vektor fazo, $$(1)\quad \boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$$ — uning bazisi va $\varphi$ — $\mathscr{V}$ fazoning chiziqli operatori bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragrafning boshlang‘ich ma’lumotlari. Uchta narsa:</p>
+        <ul>
+          <li>$\mathscr{V}$ — <em>chekli o‘lchamli</em> fazo: uning chekli bazisi bor (<a data-lesson="7.37"></a>). Busiz matritsa bo‘lmaydi — jadval chekli bo‘lishi kerak;</li>
+          <li>(1) — <em>bazis</em>, bunda u tartiblangan: vektorning raqami muhim, matritsaning qaysi ustuni qaysiligi tartibga bog‘liq (1-mashq). Unga (1) raqami berilgan, chunki kitob bundan keyin «(1) bazisga nisbatan» deb yozadi;</li>
+          <li>$\varphi$ — <em>chiziqli operator</em> (<a data-lesson="7.41"></a>): yig‘indini va skalyarga ko‘paytirishni saqlaydigan $V \to V$ akslantirish, $\varphi(\boldsymbol{a} + \boldsymbol{b}) = \varphi(\boldsymbol{a}) + \varphi(\boldsymbol{b})$, $\varphi(\lambda\boldsymbol{a}) = \lambda\varphi(\boldsymbol{a})$.</li>
+        </ul>
+        <p>Paragrafning bosh g‘oyasi 1.2-natijadanoq ko‘rinadi: chiziqli operator bazis vektorlarini qayerga o‘tkazishi bilan to‘liq aniqlanadi. Demak, operatorni «yozib olish» uchun $n$ ta $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ vektorni yozib olish yetarli — ularning har biri esa $n$ ta koordinata bilan yoziladi. Natijada $n^2$ ta son hosil bo‘ladi.</p>
+        <p>Kelgusi uchun misol (unga qaytib turamiz): $\mathscr{V} = \mathscr{R}^2$, bazis $\boldsymbol{e}_1 = (1, 0)$, $\boldsymbol{e}_2 = (0, 1)$, operator $\varphi(x_1, x_2) = (x_1 + 2x_2,\ 3x_2)$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\mathscr{V}$ fazo shunchaki «chekli o‘lchamli» deb atalgan; nol fazoning bazisi yo‘q va bundan keyingi hamma gap $n \geqslant 1$ ni nazarda tutadi. 2.6-teoremada va oxirgi kichik paragraflarda kitob buni ochiq aytadi: «nolmas».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290">$\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ vektorlarni (1) bazis vektorlarining chiziqli kombinatsiyalari ko‘rinishida ifodalaymiz: $$(2)\quad \begin{array}{l}\varphi(\boldsymbol{e}_1) = \alpha_{11}\boldsymbol{e}_1 + \ldots + \alpha_{n1}\boldsymbol{e}_n,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \varphi(\boldsymbol{e}_n) = \alpha_{1n}\boldsymbol{e}_1 + \ldots + \alpha_{nn}\boldsymbol{e}_n.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Har bir $\varphi(\boldsymbol{e}_k)$ obraz — $\mathscr{V}$ fazoning vektori, istalgan vektor esa bazis bo‘yicha yagona usulda yoyiladi (<a data-lesson="7.37"></a>). $\varphi(\boldsymbol{e}_k)$ yoyilmasining koeffitsiyentlari — $\alpha_{1k}, \ldots, \alpha_{nk}$ sonlar.</p>
+        <p><strong>Indekslarga e’tibor bering.</strong> $\alpha_{ik}$ da birinchi $i$ indeks — koeffitsiyent oldida turgan $\boldsymbol{e}_i$ bazis vektorining raqami; ikkinchi $k$ indeks — obrazi yoyilayotgan $\boldsymbol{e}_k$ vektorning raqami. Shuning uchun «$\varphi(\boldsymbol{e}_1) = \ldots$» satrida birinchi indeks o‘zgaradi: $\alpha_{11}, \alpha_{21}, \ldots, \alpha_{n1}$. Bu ataylab shunday qilingan — keyingi jumlada bu sonlar <em>ustun</em> bo‘lib tursin uchun.</p>
+        <p>Bizning $\varphi(x_1, x_2) = (x_1 + 2x_2, 3x_2)$ misolimizda: $\varphi(\boldsymbol{e}_1) = (1, 0) = 1\boldsymbol{e}_1 + 0\boldsymbol{e}_2$, $\varphi(\boldsymbol{e}_2) = (2, 3) = 2\boldsymbol{e}_1 + 3\boldsymbol{e}_2$. Demak, $\alpha_{11} = 1$, $\alpha_{21} = 0$, $\alpha_{12} = 2$, $\alpha_{22} = 3$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(2) sistemaning o‘rtadagi satri — o‘n beshta nuqta: «$\varphi(\boldsymbol{e}_2), \ldots, \varphi(\boldsymbol{e}_{n-1})$ uchun ham xuddi shunday».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="Ta’rif (chiziqli operatorning bazisga nisbatan matritsasi)">TA’RIF. $k$-ustuni $\varphi(\boldsymbol{e}_k)$ vektorning (1) bazisga nisbatan koordinatalar ustuni bo‘lgan $M(\varphi)$ matritsa, $$M(\varphi) = \begin{bmatrix}\alpha_{11} \ldots \alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{n1} \ldots \alpha_{nn}\end{bmatrix},$$ $\varphi$ <em>chiziqli operatorning</em> (1) <em>bazisga nisbatan matritsasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$M(\varphi)$ matritsa» — (2) sistemadagi $\alpha_{ik}$ sonlardan tuzilgan $n \times n$ kvadrat jadval; $M$ harfi — «matritsa» so‘zidan, qavs ichida — operator;</li>
+          <li>«$k$-ustuni $\varphi(\boldsymbol{e}_k)$ vektorning koordinatalar ustuni bo‘lgan» — bosh qoida: <em>bazis vektorlarining obrazlari ustunlar qilib yoziladi</em>. $k$-ustun — bu $\alpha_{1k}, \ldots, \alpha_{nk}$, ya’ni $\varphi(\boldsymbol{e}_k)$ ning (2) dagi yoyilmasi koeffitsiyentlari. Diqqat: (2) sistemaning bitta satridagi koeffitsiyentlar matritsaning <em>ustuniga</em> aylanadi — (2) sistema $M(\varphi)$ ga nisbatan «transponirlab» yozilgan;</li>
+          <li>«(1) bazisga nisbatan» — matritsa faqat $\varphi$ ga emas, balki bazisga ham bog‘liq. Boshqa bazis — umumiy holda boshqa matritsa (2.10-teorema). Shuning uchun $M_{\boldsymbol{e}}(\varphi)$ deb yozish aniqroq bo‘lardi, ammo bazis tayinlangan bo‘lsa, kitob uni tushirib qoldiradi.</li>
+        </ul>
+        <div class="env example" data-name="operator matritsasi">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ ning standart bazisida $\varphi(x_1, x_2) = (x_1 + 2x_2, 3x_2)$: ustunlar — $\varphi(\boldsymbol{e}_1) = (1, 0)$ va $\varphi(\boldsymbol{e}_2) = (2, 3)$, demak, $M(\varphi) = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$. $\varepsilon$ ayniy operatorning matritsasi istalgan bazisda $E$, nol operatorniki — nol matritsa.</p>
+          <p><b>(b) Hayotdan.</b> Tekislikni soat miliga qarshi $90^\circ$ ga burish: $\boldsymbol{e}_1 = (1, 0) \mapsto (0, 1) = \boldsymbol{e}_2$, $\boldsymbol{e}_2 \mapsto (-1, 0) = -\boldsymbol{e}_1$. $\begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$ matritsaning birinchi ustunida — «sharq» qayerga ketgani, ikkinchisida — «shimol» qayerga ketgani.</p>
+          <p><b>(c) Dasturlashda.</b> Darajasi $\leqslant 2$ bo‘lgan ko‘phadlarning $1, t, t^2$ bazisli fazosida $D$ differensiallash: $D(1) = 0$, $D(t) = 1$, $D(t^2) = 2t$. Ustunlar — shu obrazlarning koordinatalari: $M(D) = \begin{bmatrix}0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 2\\ 0 &amp; 0 &amp; 0\end{bmatrix}$. Neyron tarmoqda <code>torch.nn.Linear(n, n, bias=False)</code> chiziqli qatlami aynan shunday matritsani saqlaydi: <code>W[:, k]</code> — qatlamning $k$-one-hot vektordagi chiqishi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bazis vektorlarining obrazlari <em>satrlar</em> qilib yozilsa, $\begin{bmatrix}1 &amp; 0\\ 2 &amp; 3\end{bmatrix}$ hosil bo‘ladi — bu $M(\varphi)$ emas, balki ${}^tM(\varphi)$ va $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$ formula (2.3-teorema) u bilan ishlamaydi: $\boldsymbol{x} = (0, 1)$ uchun u $(0, 3)$ ni bergan bo‘lardi, aslida esa $\varphi(0, 1) = (2, 3)$. Boshqa ayrim darsliklarda shunday yoziladi (ustunlar o‘rniga satrlar) — u holda barcha formulalar transponirlanadi. Chiziqli bo‘lmagan akslantirishning, masalan $\mathscr{R}^1$ dagi $x \mapsto x^2$ ning, matritsasi umuman yo‘q: bazisning $1 \mapsto 1$ obrazini bilish yetarli emas, $2 \mapsto 4 \ne 2 \cdot 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290">Eslatib o‘tamiz: $\mathscr{F}$ maydon ustidagi barcha $n \times n$-matritsalar to‘plami $F^{n \times n}$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Oltinchi bobdagi belgilash (<a data-lesson="7.29"></a>): $F^{m \times n}$ — elementlari $F$ da yotadigan, $m$ ta satr va $n$ ta ustunli barcha matritsalar. $n$ o‘lchamli fazo operatorining matritsasi doimo kvadrat, $M(\varphi) \in F^{n \times n}$. Masalan, $\mathbf{Z}_2$ ustidagi $F^{2 \times 2}$ to‘plam $2^4 = 16$ ta matritsadan iborat. Eslatma keyingi teorema uchun kerak: u ikki to‘plamni — operatorlarni va matritsalarni — solishtiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="2.1-teorema">2.1-TEOREMA. <em>$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi, tayinlangan</em> (1) bazisli vektor fazo bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: fazo va bir marta va butunlay tanlangan («tayinlangan») <em>bitta</em> bazis. Bundan keyin matritsalar haqida aytiladigan hamma gap — shu bazisga nisbatan. Fazoning $n$ ta vektordan iborat (1) bazisi bor ekan, u chekli o‘lchamli va $\dim\mathscr{V} = n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="2.1-teorema"><em>$\mathscr{V}$ fazoning har bir $\varphi$ chiziqli operatoriga uning</em> (1) <em>bazisga nisbatan $M(\varphi)$ matritsasini mos qo‘yuvchi</em> $\mathbf{\Phi}$ <em>akslantirish</em> $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ <em>to‘plamning $F^{n \times n}$ to‘plam ustiga biyektiv akslantirishidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$\mathbf{\Phi}\colon \mathrm{Hom}(\mathscr{V}, \mathscr{V}) \to F^{n \times n}$, $\mathbf{\Phi}(\varphi) = M(\varphi)$ — «operatorning matritsasini olish»;</li>
+          <li>«... to‘plamning ... to‘plam ustiga biyektiv akslantirishi» (<a data-lesson="7.9"></a>): <em>ustiga</em> — har bir matritsa qandaydir operatorning matritsasi (syuryektivlik); <em>inyektiv</em> — turli operatorlarning matritsalari turlicha;</li>
+          <li>xulosa: operatorlar va matritsalar o‘zaro bir qiymatli moslikda. Operatorni matritsa ko‘rinishida axborot yo‘qotmasdan saqlash mumkin, istalgan matritsani esa operator sifatida «o‘qish» mumkin.</li>
+        </ul>
+        <div class="env example" data-name="2.1-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ ning standart bazisida $\begin{bmatrix}2 &amp; 0\\ 0 &amp; 5\end{bmatrix}$ matritsaga yagona $(x_1, x_2) \mapsto (2x_1, 5x_2)$ operator mos keladi. $n = 2$ bo‘lganda $\mathbf{Z}_2$ ustida chiziqli operatorlar soni matritsalar soniga roppa-rosa teng: $16$.</p>
+          <p><b>(b) Hayotdan.</b> $(R, G, B)$ rangni «chiziqli qayta bo‘yaydigan» fotofiltr $3 \times 3$ jadval bilan to‘liq beriladi: $k$-ustunda — filtr sof $k$-kanalni nimaga aylantirishi. Ikki xil jadval — ikki xil filtr.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli qatlamni o‘qitish — operatorni izlash, optimallashtiruvchi algoritm esa <code>W</code> dagi sonlarni o‘zgartiradi; 2.1-teorema «operatorlar fazosi» va «vaznlar fazosi» bitta narsa ekanini kafolatlaydi: vaznlarning istalgan majmuasi joiz va turli vaznlar turli akslantirishlarni beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bazissiz tasdiq ma’nosini yo‘qotadi: $\mathbf{\Phi}$ faqat tayinlangan bazisga nisbatan aniqlangan va <em>bitta</em> operatorga turli bazislarda turli matritsalar mos keladi (2.10-teorema). Agar bazis o‘rniga yasovchi, ammo bog‘liq sistema, masalan $\mathscr{R}^2$ da $\boldsymbol{e}_1, \boldsymbol{e}_2, \boldsymbol{e}_1 + \boldsymbol{e}_2$ olinsa, obrazlarning $3 \times 3$ «matritsasi» bir qiymatli bo‘lmay qoladi: vektorning bunday sistema bo‘yicha koordinatalari bir qiymatli aniqlanmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="2.1-teoremaning isboti"><span class="sp">Isbot</span>. $\mathbf{\Phi}$ — $F^{n \times n}$ to‘plam ustiga akslantirish ekani ravshan.</summary>
+      <div class="sent-body">
+        <p>«Ravshan» so‘zi ortida ikki qadam yashiringan.</p>
+        <ol>
+          <li><strong>$\mathbf{\Phi}$ — akslantirish</strong>: har bir operatorga bitta matritsa mos qo‘yilgan — vektorlarning bazis bo‘yicha koordinatalari bir qiymatli aniqlangan.</li>
+          <li><strong>«Ustiga»</strong>: istalgan $A = \|\alpha_{ik}\| \in F^{n \times n}$ matritsa berilgan bo‘lsin. $\boldsymbol{b}_k = \alpha_{1k}\boldsymbol{e}_1 + \ldots + \alpha_{nk}\boldsymbol{e}_n$ deb olamiz ($k$-ustun — koordinatalar) va $\varphi(\xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n) = \xi_1\boldsymbol{b}_1 + \ldots + \xi_n\boldsymbol{b}_n$ ni aniqlaymiz. Bu akslantirish to‘g‘ri aniqlangan (koordinatalar yagona) va chiziqli (yig‘indining koordinatalari — koordinatalar yig‘indisi), hamda $\varphi(\boldsymbol{e}_k) = \boldsymbol{b}_k$. Demak, $M(\varphi) = A$. Bu 1-§ dagi yasashning o‘zi: chiziqli akslantirishni bazisda ixtiyoriy berish mumkin.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="2.1-teoremaning isboti">$\mathbf{\Phi}$ akslantirish inyektiv ekanini, ya’ni istalgan $\varphi$ va $\psi$ uchun $M(\varphi) = M(\psi)$ tenglikdan $\varphi = \psi$ tenglik kelib chiqishini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Inyektivlik ta’rifi (<a data-lesson="7.9"></a>): $\mathbf{\Phi}(\varphi) = \mathbf{\Phi}(\psi) \Rightarrow \varphi = \psi$ — obrazlar faqat proobrazlar teng bo‘lgandagina teng bo‘ladi. Bu yerda obrazlar — matritsalar, proobrazlar — operatorlar.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $M(\varphi) = M(\psi)$ dagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="2.1-teoremaning isboti">$M(\varphi) = M(\psi)$ dan $$k = 1, \ldots, n \text{ uchun } M(\varphi(\boldsymbol{e}_k)) = M(\psi(\boldsymbol{e}_k)),$$ tengliklar, bulardan esa quyidagi tengliklar kelib chiqadi: $$k = 1, \ldots, n \text{ uchun } \varphi(\boldsymbol{e}_k) = \psi(\boldsymbol{e}_k).$$</summary>
+      <div class="sent-body">
+        <p>Ikki qadam:</p>
+        <ul>
+          <li>teng matritsalarning ustunlari teng, $M(\varphi)$ ning $k$-ustuni esa ta’rifga ko‘ra $M(\varphi(\boldsymbol{e}_k))$ — $\varphi(\boldsymbol{e}_k)$ vektorning koordinatalar ustuni;</li>
+          <li>bitta bazisda koordinatalari bir xil bo‘lgan vektorlar teng: vektor koordinatalari bo‘yicha bir qiymatli tiklanadi, $\boldsymbol{a} = \xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n$. (Bu — koordinatalar izomorfizmining inyektivligi, yettinchi bobning 4.3-teoremasi, <a data-lesson="7.38"></a>.)</li>
+        </ul>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ikkinchi «$M(\psi)$» dagi $M$ harfi to‘liq bosilmagan va «$\Lambda1$» ga o‘xshab ko‘rinadi. Ma’nosi va birinchi uchrashiga ko‘ra bu — $M$; iqtibosda tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="2.1-teoremaning isboti">1.2-natijaga ko‘ra, bundan $\varphi = \psi$ tenglik kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>1.2-natija (<a data-lesson="7.41"></a>): agar chiziqli akslantirishlar bazis vektorlarida ustma-ust tushsa, ular hamma joyda ustma-ust tushadi. Sababi — chiziqlilik: $\varphi(\xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n) = \xi_1\varphi(\boldsymbol{e}_1) + \ldots + \xi_n\varphi(\boldsymbol{e}_n) = \xi_1\psi(\boldsymbol{e}_1) + \ldots + \xi_n\psi(\boldsymbol{e}_n) = \psi(\boldsymbol{x})$. Inyektivlik isbotlandi; <a href="#s7">№&nbsp;7</a> dagi «ustiga» bilan birga bu — biyektivlik. 2.1-teorema isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="Ta’rif (skalyarga ko‘paytirish amali)">$\lambda$ — skalyar, $\lambda \in F$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi ta’rifning sharti: maydondan $\lambda$ son tayinlanadi. Har bir $\lambda$ uchun o‘z amali bo‘ladi — shuning uchun <a data-lesson="7.35" data-case="prep"></a> dagi vektor fazoniki kabi ($\omega_\lambda(\boldsymbol{a}) = \lambda\boldsymbol{a}$) amallarning butun bir $\{\omega'_\lambda \mid \lambda \in F\}$ oilasi hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="Ta’rif (skalyarga ko‘paytirish amali)">$\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ to‘plamda har bir $\varphi \in \mathrm{Hom}(\mathscr{U}, \mathscr{V})$ chiziqli akslantirishga $\lambda\varphi$ chiziqli akslantirishni mos qo‘yuvchi unar amalni $\omega'_\lambda$ bilan belgilaymiz: $$\omega'_\lambda(\varphi) = \lambda\varphi.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Bu yerda kitob operatorlardan ($\mathscr{V} \to \mathscr{V}$) ixtiyoriy $\mathscr{U} \to \mathscr{V}$ chiziqli akslantirishlarga o‘tadi — keyingi teorema umumiy holda to‘g‘ri.</p>
+        <ul>
+          <li>«$\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ to‘plamdagi unar amal» — to‘plamning har bir elementiga shu to‘plamning elementini mos qo‘yadigan qoida (<a data-lesson="7.14"></a>);</li>
+          <li>$\lambda\varphi$ 1-§ da aniqlangan: $(\lambda\varphi)(\boldsymbol{x}) = \lambda\varphi(\boldsymbol{x})$; 1.5-tasdiqqa ko‘ra u yana chiziqli — shuning uchun amal $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ dan tashqariga chiqarmaydi;</li>
+          <li>$\omega'_\lambda$ dagi shtrix uni $\mathscr{U}$, $\mathscr{V}$ fazolarning o‘zidagi <em>vektorlarni</em> skalyarga ko‘paytirish amali $\omega_\lambda$ dan farqlaydi.</li>
+        </ul>
+        <p>Misol: $\varphi(x_1, x_2) = (x_1 + 2x_2, 3x_2)$, $\lambda = -2$: $\omega'_{-2}(\varphi) = -2\varphi$, $(x_1, x_2) \mapsto (-2x_1 - 4x_2, -6x_2)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="290" data-role="Ta’rif (skalyarga ko‘paytirish amali)">Bu amalni $\lambda$ <em>skalyarga ko‘paytirish amali</em> deb ataymiz.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\omega'_\lambda$ ning nomi — «(chiziqli akslantirishni) $\lambda$ skalyarga ko‘paytirish»: akslantirishning har bir qiymati $\lambda$ ga ko‘paytiriladi.</p>
+        <div class="env example" data-name="akslantirishni skalyarga ko‘paytirish">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^1$ da $\varphi(x) = 3x$, $\lambda = 2$: $(2\varphi)(x) = 6x$. $90^\circ$ ga $\rho$ burish uchun $2\rho$ akslantirish — ikki marta cho‘zib burish.</p>
+          <p><b>(b) Hayotdan.</b> Narxlarni boshqa valyutaga o‘tkazish: agar $\varphi$ — savatning so‘mdagi narxi bo‘lsa, $\lambda$ kurs bo‘lganda $\lambda\varphi$ — o‘sha narxning boshqa valyutadagi ifodasi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Qatlamni masshtablash: <code>0.5 * W</code> — $0{,}5\varphi$ operator; masalan, gradiyentni o‘rganish tezligiga (learning rate) ko‘paytirish ham shunday ishlaydi: $\eta\nabla$ — chiziqli akslantirishning skalyar karralisi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Skalyarga ko‘paytirish» — bu <em>argumentni</em> ko‘paytirish emas: chiziqli $\varphi$ uchun $\varphi(\lambda\boldsymbol{x})$ va $(\lambda\varphi)(\boldsymbol{x})$ ustma-ust tushadi, ammo (chiziqli bo‘lmagan) $x \mapsto x + 1$ akslantirish uchun $2 \cdot (x + 1) = 2x + 2 \ne 2x + 1$. Bu daraja ham emas: $\lambda\varphi \ne \varphi^\lambda$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291" data-role="2.2-teorema">2.2-TEOREMA. <em>$\mathscr{U}$, $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazolar bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: <em>aynan bitta</em> maydon ustidagi ikki fazo (aks holda ular orasidagi chiziqli akslantirishlar haqida gapirib bo‘lmaydi). Chekli o‘lchamlilik talab qilinmaydi — teorema istalgan fazolar uchun to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291" data-role="2.2-teorema"><em>Ushbu</em> $$\langle \mathrm{Hom}(\mathscr{U}, \mathscr{V}), +, -, \{\omega'_\lambda \mid \lambda \in F\}\rangle$$ <em>algebra $\mathscr{F}$ maydon ustidagi vektor fazodir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>asosiy to‘plam — $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi <em>barcha</em> chiziqli akslantirishlar; uning elementlari — $\mathscr{U}$ yoki $\mathscr{V}$ ning vektorlari emas, akslantirishlarning o‘zi;</li>
+          <li>$+$ — akslantirishlarni qo‘shish: $(\varphi + \psi)(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + \psi(\boldsymbol{x})$; $-$ — qarama-qarshi akslantirish (<a href="#s17">№&nbsp;17</a> da tushuntirilgan); $\omega'_\lambda$ — skalyarlarga ko‘paytirishlar;</li>
+          <li>«vektor fazodir» — <a data-lesson="7.35" data-case="gen"></a> dagi vektor fazoning barcha aksiomalari bajarilgan: qo‘shish bo‘yicha abel gruppasi va skalyarlarga ko‘paytirish uchun to‘rtta qonun.</li>
+        </ul>
+        <div class="env example" data-name="chiziqli akslantirishlar fazosi">
+          <p><b>(a) Sonlarda.</b> $\mathrm{Hom}(\mathscr{R}^1, \mathscr{R}^1)$ — $x \mapsto ax$ akslantirishlar; ular $a$ sonlarning o‘zi kabi qo‘shiladi va sonlarga ko‘paytiriladi, ya’ni bu $\mathscr{R}^1$ ning «nusxasi».</p>
+          <p><b>(b) Hayotdan.</b> Chiziqli «narxnomalar» — $(q_1, \ldots, q_n)$ tovarlar savatini narxga aylantiradigan qoidalar: ikki narxnomaning yig‘indisi (tovar + yetkazib berish) va koeffitsiyentga ko‘paytirilgan narxnoma ($10\%$ chegirma — $0{,}9$ ko‘paytuvchi) yana narxnomadir.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli qatlam vaznlarining fazosi: <code>W1 + W2</code>, <code>0.9 * W</code> — yana vaznlar. Gradiyent tushishning $W - \eta G$ qadami aynan operatorlar vektor fazo tashkil qilgani uchun mumkin.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^2$ ning <em>teskarilanuvchi</em> operatorlari to‘plami vektor fazo emas: $\varepsilon + (-\varepsilon) = \bar{0}$ — nol operator, u esa teskarilanuvchi emas. <em>Barcha</em> (chiziqli bo‘lishi shart bo‘lmagan) $\mathscr{R} \to \mathscr{R}$ akslantirishlar to‘plami fazo, ammo $\mathrm{Hom}$ emas: $x \mapsto x + 1$ akslantirish unga kiradi, chiziqli esa emas.</p>
+        </div>
+        <details class="deeper">
+          <summary>Chuqurroq: operatorlar fazosining o‘lchami</summary>
+          <div class="deeper-body">
+            <p>Agar $\dim\mathscr{U} = \dim\mathscr{V} = n$ bo‘lsa, 2.1-teorema va 2.5-tasdiqqa ko‘ra $\varphi \mapsto M(\varphi)$ akslantirish — qo‘shishni va skalyarga ko‘paytirishni saqlaydigan biyeksiya, ya’ni $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ fazoning $F^{n \times n}$ matritsalar arifmetik fazosi ustiga izomorfizmi. Shuning uchun $\dim\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V}) = n^2$; bazis — matritsalari bitta birdan va nollardan iborat operatorlar.</p>
+          </div>
+        </details>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Algebra signaturasidagi unar amalning «$-$» belgisi kitobda uzun chiziq bilan terilgan («$+$, —, …»); <a href="#s18">№&nbsp;18</a>, <a href="#s19">№&nbsp;19</a> va <a href="#s22">№&nbsp;22</a> da ham shunday. Bu — minus belgisi (qarama-qarshi akslantirish), iqtibos formulasida — oddiy minus.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291" data-role="2.2-teoremaning isboti"><span class="sp">Isbot</span>. 1.2-natijaga ko‘ra, $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ to‘plam qo‘shishga va $\mathscr{F}$ maydonning skalyarlariga ko‘paytirish unar amallari $\omega'_\lambda$ ga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p>Birinchi qadam: amallar haqiqatan ham <em>$\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ dagi amallar</em> — chiziqli akslantirishlar yig‘indisi chiziqli, chiziqli akslantirishning skalyarga ko‘paytmasi chiziqli. Bu 1.5-tasdiqda isbotlangan (<a data-lesson="7.41"></a>).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«1.2-natijaga ko‘ra» havolasi noto‘g‘ri: 1.2-natija bazisda ustma-ust tushadigan akslantirishlarning tengligi haqida. $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ ning qo‘shishga va skalyarlarga ko‘paytirishga nisbatan yopiqligi — bu <strong>1.6-natija</strong> (1.5-tasdiqdan). «1.6-natijaga ko‘ra» bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291" data-role="2.2-teoremaning isboti">Qayd etamizki, «—» bilan $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ to‘plamda har bir $\varphi \in \mathrm{Hom}(\mathscr{U}, \mathscr{V})$ operatorga $-\varphi = (-1)\varphi$ operatorni mos qo‘yuvchi unar amal, $\bar{0}$ bilan esa $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi nol akslantirish belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Aksiomalar uchun zarur belgilashlarning izohi:</p>
+        <ul>
+          <li>$-\varphi$ — qarama-qarshi akslantirish, $(-\varphi)(\boldsymbol{x}) = -\varphi(\boldsymbol{x})$; u $-1$ skalyarga ko‘paytirish orqali aniqlangan, shuning uchun o‘z-o‘zidan chiziqli;</li>
+          <li>$\bar{0}$ — nol akslantirish: barcha $\boldsymbol{x} \in U$ uchun $\bar{0}(\boldsymbol{x}) = \mathbf{0}$. Nol ustidagi chiziqcha uni $0$ sonidan va $\mathbf{0}$ nol vektordan farqlaydi. U chiziqli: $\bar{0}(\boldsymbol{a} + \boldsymbol{b}) = \mathbf{0} = \mathbf{0} + \mathbf{0}$.</li>
+        </ul>
+        <p>Bu yerda kitob $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ ning elementlarini «operatorlar» deb ataydi, vaholanki $\mathscr{U}$ va $\mathscr{V}$ turlicha bo‘lishi mumkin; aniqrog‘i — «akslantirishlar».</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Minus belgisi kitobda uzun chiziq bilan terilgan: «$—\varphi = (—1)\varphi$»; iqtibosda — oddiy minus. Bu tenglikdagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291" data-role="2.2-teoremaning isboti">$\langle \mathrm{Hom}(\mathscr{U}, \mathscr{V}), +, -\rangle$ algebra abel gruppasidir.</summary>
+      <div class="sent-body">
+        <p>Vektor fazo aksiomalarining birinchi qismi: qo‘shishga nisbatan — abel gruppasi (<a data-lesson="7.15"></a>): assotsiativlik, kommutativlik, $\bar{0}$ neytral element, $-\varphi$ qarama-qarshi element. Tekshirish — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291" data-role="2.2-teoremaning isboti">Haqiqatan ham, istalgan $\varphi$, $\psi$, $\chi \in \mathrm{Hom}(\mathscr{U}, \mathscr{V})$ uchun quyidagi tengliklar bajarilishini tekshirish oson: $$\begin{array}{ll}\varphi + \psi = \psi + \varphi, &amp; \varphi + \bar{0} = \varphi,\\ \varphi + (\psi + \chi) = (\varphi + \psi) + \chi, &amp; \varphi + (-\varphi) = \bar{0}.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>«Tekshirish oson» — mana bunday: ikki akslantirish har bir $\boldsymbol{x} \in U$ dagi qiymatlari teng bo‘lsa, tengdir. Har bir $\boldsymbol{x}$ uchun tengliklar $\mathscr{V}$ fazoning aksiomalariga keltiriladi:</p>
+        <ul>
+          <li>$(\varphi + \psi)(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + \psi(\boldsymbol{x}) = \psi(\boldsymbol{x}) + \varphi(\boldsymbol{x}) = (\psi + \varphi)(\boldsymbol{x})$ — $\mathscr{V}$ da qo‘shishning kommutativligi;</li>
+          <li>$(\varphi + \bar{0})(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + \mathbf{0} = \varphi(\boldsymbol{x})$;</li>
+          <li>$(\varphi + (\psi + \chi))(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + (\psi(\boldsymbol{x}) + \chi(\boldsymbol{x})) = (\varphi(\boldsymbol{x}) + \psi(\boldsymbol{x})) + \chi(\boldsymbol{x})$ — $\mathscr{V}$ da assotsiativlik;</li>
+          <li>$(\varphi + (-\varphi))(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + (-1)\varphi(\boldsymbol{x}) = \mathbf{0} = \bar{0}(\boldsymbol{x})$.</li>
+        </ul>
+        <p>Xulosa: akslantirishlar ustidagi amallar «nuqtama-nuqta» aniqlangan, shuning uchun ular $\mathscr{V}$ dagi amallarning xossalarini meros qilib oladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291" data-role="2.2-teoremaning isboti">Bundan tashqari, istalgan $\lambda, \mu \in F$ uchun quyidagilarni tekshirish oson: $$\begin{array}{ll}\lambda(\varphi + \psi) = \lambda\varphi + \lambda\psi, &amp; (\lambda\mu)\varphi = \lambda(\mu\varphi),\\ (\lambda + \mu)\varphi = \lambda\varphi + \mu\varphi, &amp; 1 \cdot \varphi = \varphi.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Vektor fazo aksiomalarining ikkinchi guruhi — yana nuqtama-nuqta, $\mathscr{V}$ ning aksiomalariga tayanib:</p>
+        <ul>
+          <li>$(\lambda(\varphi + \psi))(\boldsymbol{x}) = \lambda(\varphi(\boldsymbol{x}) + \psi(\boldsymbol{x})) = \lambda\varphi(\boldsymbol{x}) + \lambda\psi(\boldsymbol{x})$;</li>
+          <li>$((\lambda + \mu)\varphi)(\boldsymbol{x}) = (\lambda + \mu)\varphi(\boldsymbol{x}) = \lambda\varphi(\boldsymbol{x}) + \mu\varphi(\boldsymbol{x})$;</li>
+          <li>$((\lambda\mu)\varphi)(\boldsymbol{x}) = (\lambda\mu)\varphi(\boldsymbol{x}) = \lambda(\mu\varphi(\boldsymbol{x})) = (\lambda(\mu\varphi))(\boldsymbol{x})$;</li>
+          <li>$(1 \cdot \varphi)(\boldsymbol{x}) = 1 \cdot \varphi(\boldsymbol{x}) = \varphi(\boldsymbol{x})$.</li>
+        </ul>
+        <p>Sonlarda tekshirish: $\mathscr{R}^1$ da $\varphi(x) = 3x$, $\psi(x) = -x$, $\lambda = 2$: $2(\varphi + \psi) = 2 \cdot 2x = 4x$ va $2\varphi + 2\psi = 6x - 2x = 4x$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291" data-role="2.2-teoremaning isboti">Shunday qilib, vektor fazoning barcha aksiomalari bajariladi. $\square$</summary>
+      <div class="sent-body">
+        <p>Uch qism birlashtirildi: amallar to‘plamdan tashqariga chiqarmaydi (<a href="#s16">№&nbsp;16</a>), qo‘shishga nisbatan — abel gruppasi (<a href="#s19">№&nbsp;19</a>), skalyarlarga ko‘paytirishning to‘rt qonuni (<a href="#s20">№&nbsp;20</a>). Bu — <a data-lesson="7.35" data-case="gen"></a> dagi vektor fazo ta’rifining aynan o‘zi. 2.2-teorema isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291" data-role="Ta’rif (chiziqli akslantirishlarning vektor fazosi)">Ushbu $$\langle \mathrm{Hom}(\mathscr{U}, \mathscr{V}), +, -, \{\omega'_\lambda \mid \lambda \in F\}\rangle$$ vektor fazoni $\mathscr{U}$ ni $\mathscr{V}$ <strong>ga</strong> o‘tkazuvchi <em>chiziqli akslantirishlarning vektor fazosi</em> deb ataymiz va $\mathscr{H}\mathit{om}(\mathscr{U}, \mathscr{V})$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ikki xil belgilash: $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ — shunchaki chiziqli akslantirishlar <em>to‘plami</em>, $\mathscr{H}\mathit{om}(\mathscr{U}, \mathscr{V})$ (yozma $\mathscr{H}$) — o‘sha to‘plam <em>amallari bilan birga</em>, ya’ni vektor fazo. Kitobda $V$ va $\mathscr{V}$ ham xuddi shunday farqlanadi. Inglizcha nomi — space of linear maps, $\mathrm{Hom}(U, V)$ yoki $\mathcal{L}(U, V)$.</p>
+        <div class="env example" data-name="chiziqli akslantirishlar fazolari">
+          <p><b>(a) Sonlarda.</b> $\mathscr{H}\mathit{om}(\mathscr{R}^2, \mathscr{R}^2)$ — $4$ o‘lchamli fazo: har bir akslantirish — o‘z matritsasining to‘rtta soni.</p>
+          <p><b>(b) Hayotdan.</b> $\mathscr{H}\mathit{om}(\mathscr{R}^n, \mathscr{R}^1)$ — «chiziqli baholar»: savatning narxi, vaznli o‘rtacha baho. Ularni qo‘shish va masshtablash mumkin.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> To‘liq bog‘langan $\mathbf{R}^{d_{\text{in}}} \to \mathbf{R}^{d_{\text{out}}}$ qatlamning parametrlari — $\mathscr{H}\mathit{om}(\mathscr{R}^{d_{\text{in}}}, \mathscr{R}^{d_{\text{out}}})$ ning elementi; modellar vaznlarini o‘rtachalash (model soup) — shu fazodagi chiziqli kombinatsiya.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Chiziqli akslantirishlar to‘plami qo‘shish o‘rniga <em>kompozitsiya</em> (ko‘paytma) bilan olinsa — vektor fazo emas: kompozitsiya kommutativ emas va akslantirishlarning aksariyati teskarilanuvchi emas. Kompozitsiyani kitob 3-§ da qo‘shib, operatorlarning <em>chiziqli algebrasini</em> hosil qiladi (<a data-lesson="7.43"></a>).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha matnda «$\mathscr{U}$ v $\mathscr{V}$» birikmasidagi «v» («ga») predlogi tik yarim qalin shrift harfi bilan bosilgan (harfning shakli boshqacha — bu atama kursivi ham, bosmaning quyuqligi ham emas; skanning kattalashtirilgan parchasida aniq ko‘rinadi). Bu yerda ma’no jihatidan ajratish yo‘q: oddiy «v» bo‘lishi kerak. Iqtibosda — bosilganidek (tarjimada yarim qalin qilib «ga» qo‘shimchasi ajratilgan).</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="coords">
+  <h2>x va φ(x) vektorlarning koordinatalar ustunlari orasidagi bog‘lanish</h2>
+  <div class="reader">
+    <p class="reader-h">x va φ(x) vektorlarning koordinatalar ustunlari orasidagi bog‘lanish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291">$$(1)\quad \boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$$ — $\mathscr{V}$ vektor fazoning tayinlangan bazisi va $\varphi$ — shu fazoning chiziqli operatori bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Paragraf boshidagi (<a href="#s1">№&nbsp;1</a>) boshlang‘ich ma’lumotlarning o‘zi — kichik paragrafni alohida o‘qish mumkin bo‘lsin uchun u qaytadan boshlanadi. (1) raqami yana bazisda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291">So‘ngra, quyidagilar berilgan bo‘lsin: $$\boldsymbol{x} = \xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n \quad\text{va}\quad \varphi(\boldsymbol{x}) = \eta_1\boldsymbol{e}_1 + \ldots + \eta_n\boldsymbol{e}_n.$$</summary>
+      <div class="sent-body">
+        <p>Koordinatalar kiritiladi: $\xi_1, \ldots, \xi_n$ («ksi») — $\boldsymbol{x}$ vektorning koordinatalari, $\eta_1, \ldots, \eta_n$ («eta») — uning $\varphi(\boldsymbol{x})$ obrazining koordinatalari, ikkala safar ham aynan bitta (1) bazisda. Kichik paragrafning savoli: $\xi_i$ sonlar va operator matritsasi bo‘yicha $\eta_i$ sonlarni qanday hisoblash mumkin?</p>
+        <p>Misol: $\varphi(x_1, x_2) = (x_1 + 2x_2, 3x_2)$, $\boldsymbol{x} = (1, 1)$: $\xi_1 = \xi_2 = 1$; $\varphi(\boldsymbol{x}) = (3, 3)$, $\eta_1 = \eta_2 = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="291–292">$\boldsymbol{x}$ va $\varphi(\boldsymbol{x})$ vektorlarning tayinlangan (1) bazisga nisbatan koordinatalar ustunlarini mos ravishda $M(\boldsymbol{x})$ va $M(\varphi(\boldsymbol{x}))$ bilan belgilaymiz: $$M(\boldsymbol{x}) = \begin{bmatrix}\xi_1\\ \vdots\\ \xi_n\end{bmatrix},\quad M(\varphi(\boldsymbol{x})) = \begin{bmatrix}\eta_1\\ \vdots\\ \eta_n\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$M$ harfi endi vektorlarga ham qo‘llanadi: $M(\boldsymbol{x})$ — koordinatalardan tuzilgan bir ustunli ($n \times 1$) matritsa. Bu operator matritsasining ta’rifiga mos: $M(\varphi)$ ning $k$-ustuni — bu $M(\varphi(\boldsymbol{e}_k))$. Koordinatalar ustuni — «vektorning kompyuter ko‘radigan shakli»: <code>x = np.array([[1], [1]])</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="292">Bu koordinatalar ustunlari orasidagi bog‘lanishni topamiz.</summary>
+      <div class="sent-body">
+        <p>Masalaning qo‘yilishi. Javob — 2.3-teorema: $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$. Operatorni vektorga qo‘llash — matritsani ustunga ko‘paytirishning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="292" data-role="2.3-teorema">2.3-TEOREMA. <em>$\varphi$ — $\mathscr{V}$ vektor fazoning chiziqli operatori va $M(\varphi)$ — $\varphi$ operatorning</em> (1) bazisga nisbatan matritsasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart: operator va uning tayinlangan (1) bazisdagi matritsasi. Hammasi — bitta bazisga nisbatan: $M(\varphi)$ ham, vektorlarning koordinatalar ustunlari ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="292" data-role="2.3-teorema"><em>U holda istalgan $\boldsymbol{x} \in V$ vektor uchun quyidagi tenglik bajariladi:</em> $$M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>chapda — $\varphi(\boldsymbol{x})$ obrazning koordinatalar ustuni, $n \times 1$;</li>
+          <li>o‘ngda — matritsalar ko‘paytmasi (<a data-lesson="7.29"></a>): $n \times n$ ni $n \times 1$ ga, natija $n \times 1$. Satrlar bo‘yicha: $\eta_i = \alpha_{i1}\xi_1 + \ldots + \alpha_{in}\xi_n$;</li>
+          <li>ma’nosi: koordinatalarda yozilgan operator — bu matritsaga ko‘paytirish. Mavhum $\varphi$ hisoblashga aylanadi.</li>
+        </ul>
+        <div class="env example" data-name="2.3-teorema">
+          <p><b>(a) Sonlarda.</b> $M(\varphi) = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$, $\boldsymbol{x} = (1, 1)$: $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}\begin{bmatrix}1\\ 1\end{bmatrix} = \begin{bmatrix}3\\ 3\end{bmatrix}$, va haqiqatan ham $\varphi(1, 1) = (1 + 2, 3) = (3, 3)$.</p>
+          <p><b>(b) Hayotdan.</b> $p = 5 + 4t + 3t^2$ ko‘phadni differensiallash: $1, t, t^2$ bazisdagi koordinatalari $(5, 4, 3)$, $M(D)\begin{bmatrix}5\\ 4\\ 3\end{bmatrix} = \begin{bmatrix}4\\ 6\\ 0\end{bmatrix}$ — bu $4 + 6t = p'$. Hosila jadvalni ustunga ko‘paytirish bilan hisoblandi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli qatlamning to‘g‘ri o‘tishi <code>y = W @ x</code> — aynan shu formula; $X$ matritsaga ustunlar qilib yig‘ilgan $m$ ta vektorli paket birdaniga ishlanadi: <code>W @ X</code>, ustunma-ustun.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $\boldsymbol{x}$ ning koordinatalari bir bazisda, matritsa esa boshqa bazisda olinsa, formula buziladi. Misoldagi $\varphi$ operatorning $\boldsymbol{e}'_1 = (1, 0)$, $\boldsymbol{e}'_2 = (1, 1)$ bazisdagi matritsasi $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ (2.10-teoremada tekshiramiz); uni $(1, 1)$ standart koordinatalar ustuniga ko‘paytirsak, $(1, 3)$ hosil bo‘ladi — haqiqiysi esa $\varphi(1, 1) = (3, 3)$. Ko‘paytuvchilar tartibi ham muhim: $n &gt; 1$ bo‘lganda $M(\boldsymbol{x})M(\varphi)$ hatto aniqlanmagan ($n \times 1$ ni $n \times n$ ga).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="292" data-role="2.3-teoremaning isboti"><span class="sp">Isbot</span>. $$M(\varphi) = \begin{bmatrix}\alpha_{11} \ldots \alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{n1} \ldots \alpha_{nn}\end{bmatrix},$$ bo‘lsin, u holda (2) tengliklar bajariladi.</summary>
+      <div class="sent-body">
+        <p>Operator matritsasini elementma-element yozamiz. Matritsa ta’rifiga ko‘ra (<a href="#s3">№&nbsp;3</a>) uning ustunlari — $\varphi(\boldsymbol{e}_k)$ ning koordinatalari, ya’ni <a href="#s2">№&nbsp;2</a> dagi (2) yoyilmalar bajariladi: $\varphi(\boldsymbol{e}_k) = \alpha_{1k}\boldsymbol{e}_1 + \ldots + \alpha_{nk}\boldsymbol{e}_n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="292" data-role="2.3-teoremaning isboti">Agar $\boldsymbol{x} = \xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n \in V$ bo‘lsa, u holda $$\varphi(\boldsymbol{x}) = \xi_1\varphi(\boldsymbol{e}_1) + \ldots + \xi_n\varphi(\boldsymbol{e}_n).$$</summary>
+      <div class="sent-body">
+        <p>$\varphi$ ning $n$ marta qo‘llangan chiziqliligi: yig‘indining obrazi — obrazlar yig‘indisi, skalyar tashqariga chiqariladi. Bazis vektorlarining obrazlari yetarli bo‘lishining sababi ham shu: istalgan $\boldsymbol{x}$ ning obrazi shulardan yig‘iladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n$» dagi ko‘p nuqta satr ko‘chirilgan joyda takrorlangan («$+ \ldots$» / «$\ldots +$»); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="292" data-role="2.3-teoremaning isboti">Bu tenglikda $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ vektorlarni (2) asosida almashtirib, $$\varphi(\boldsymbol{x}) = \xi_1(\alpha_{11}\boldsymbol{e}_1 + \ldots + \alpha_{n1}\boldsymbol{e}_n) + \ldots + \xi_n(\alpha_{1n}\boldsymbol{e}_1 + \ldots + \alpha_{nn}\boldsymbol{e}_n),$$ ni hosil qilamiz, bundan esa $$\varphi(\boldsymbol{x}) = (\alpha_{11}\xi_1 + \ldots + \alpha_{1n}\xi_n)\boldsymbol{e}_1 + \ldots + (\alpha_{n1}\xi_1 + \ldots + \alpha_{nn}\xi_n)\boldsymbol{e}_n.$$</summary>
+      <div class="sent-body">
+        <p>Ikki amal: (2) yoyilmalarni o‘rniga qo‘yish va qayta guruhlash. Qavslarni ochamiz (vektor fazo aksiomalari — skalyarga ko‘paytirishning distributivligi va assotsiativligi) va har bir $\boldsymbol{e}_i$ oldidagi koeffitsiyentlarni yig‘amiz: $\boldsymbol{e}_1$ oldida birinchi qavsdan $\xi_1\alpha_{11}$, ikkinchisidan $\xi_2\alpha_{12}$, … , oxirgisidan $\xi_n\alpha_{1n}$ turadi. Maydonda ko‘paytirish kommutativ, shuning uchun $\xi_k\alpha_{1k} = \alpha_{1k}\xi_k$.</p>
+        <p>Misolda: $\varphi(\boldsymbol{x}) = \xi_1(1\boldsymbol{e}_1 + 0\boldsymbol{e}_2) + \xi_2(2\boldsymbol{e}_1 + 3\boldsymbol{e}_2) = (\xi_1 + 2\xi_2)\boldsymbol{e}_1 + 3\xi_2\boldsymbol{e}_2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="292" data-role="2.3-teoremaning isboti">Demak, $$M(\varphi(\boldsymbol{x})) = \begin{bmatrix}\alpha_{11}\xi_1 + \ldots + \alpha_{1n}\xi_n\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{n1}\xi_1 + \ldots + \alpha_{nn}\xi_n\end{bmatrix} = \begin{bmatrix}\alpha_{11} \ldots \alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{n1} \ldots \alpha_{nn}\end{bmatrix} \cdot \begin{bmatrix}\xi_1\\ \vdots\\ \xi_n\end{bmatrix},$$ ya’ni $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$. $\square$</summary>
+      <div class="sent-body">
+        <p>Birinchi tenglik — koordinatalar ustunining ta’rifi: oldingi tenglikdagi $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ oldidagi koeffitsiyentlar ustun qilib yozilgan. Ikkinchisi — matritsalar ko‘paytmasining ta’rifi (<a data-lesson="7.29"></a>): ko‘paytmaning $i$-elementi — chap matritsa $i$-satrining o‘ng tomondagi ustunga ko‘paytmalari yig‘indisi, $\alpha_{i1}\xi_1 + \ldots + \alpha_{in}\xi_n$. Ko‘paytuvchilarda $M(\varphi)$ va $M(\boldsymbol{x})$ ni tanib olish qoladi. 2.3-teorema isbotlandi.</p>
+        <p>Misolda tekshirish: $\begin{bmatrix}\xi_1 + 2\xi_2\\ 3\xi_2\end{bmatrix} = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}\begin{bmatrix}\xi_1\\ \xi_2\end{bmatrix}$.</p>
+      </div>
+    </details>
+
+    <div data-widget="op-grid" data-config='{"fig": 1}'>
+      <p class="figcaption">Operator matritsasi va uning tekislikka ta’siri (matritsa ta’rifi, 2.3- va 2.6-teoremalar). «operator» almashlab ulagichi misolni tanlaydi: «siljitish» — tahlillardagi $\varphi(x_1, x_2) = (x_1 + 2x_2, 3x_2)$, $90^\circ$ ga «burish», «cho‘zish», «aynigan» — 2.6-teorema tahlilidagi $\varphi(x_1, x_2) = (x_1 + 2x_2, 2x_1 + 4x_2)$. «$\alpha_{11}$», «$\alpha_{21}$», «$\alpha_{12}$», «$\alpha_{22}$» slayderlari matritsa elementlarini o‘zgartiradi. Ko‘k strelka — $\varphi(\boldsymbol{e}_1)$, matritsaning birinchi ustuni; to‘q sariq strelka — $\varphi(\boldsymbol{e}_2)$, ikkinchi ustuni; bo‘yalgan parallelogramm — birlik kvadratning obrazi, ingichka chiziqlar — koordinata to‘rining obrazi. $\boldsymbol{x}$ vektorning (matn rangidagi strelka) uchi sichqoncha yoki barmoq bilan sudraladi, firuza rangli strelka — uning $\varphi(\boldsymbol{x})$ obrazi. Tablo ostida — $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$ hisobi; tablo koordinatalar ustunlarini, determinant va rangni ko‘rsatadi. Matritsa aynigan bo‘lsa, tekislik to‘g‘ri chiziqqa (rang $1$) yoki nuqtaga (rang $0$) siqiladi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="292" data-role="2.4-teorema">2.4-TEOREMA. <em>$\varphi$ — $\mathscr{V}$ vektor fazoning chiziqli operatori va $M(\varphi)$ — $\varphi$ operatorning tayinlangan</em> (1) bazisga nisbatan matritsasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart 2.3-teoremadagidek. 2.4-teorema — teskari tasdiq: agar biror $B$ matritsa barcha vektorlarda «operator matritsasi bo‘lib ishlasa», u operatorning matritsasidir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="292" data-role="2.4-teorema"><em>Agar istalgan $\boldsymbol{x} \in V$ vektor uchun</em> $$(3)\quad M(\varphi(\boldsymbol{x})) = BM(\boldsymbol{x}),$$ bo‘lsa, u holda $B = M(\varphi)$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$B$ — biror $n \times n$ matritsa (o‘lchami majburiy: $BM(\boldsymbol{x})$ balandligi $n$ bo‘lgan ustun bo‘lishi kerak);</li>
+          <li>(3) shart — «$B$ istalgan $\boldsymbol{x}$ ning koordinatalarini uning obrazi koordinatalariga o‘tkazadi»;</li>
+          <li>xulosa: bunday matritsa yagona va u — $M(\varphi)$. Demak, operatorning matritsasini topish uchun (3) bajariladigan <em>qandaydir</em> matritsani topish yetarli. Kitob bundan 2.5-tasdiqda va 2.10-teoremada foydalanadi.</li>
+        </ul>
+        <div class="env example" data-name="2.4-teorema">
+          <p><b>(a) Sonlarda.</b> $\varphi(x_1, x_2) = (x_1 + 2x_2, 3x_2)$ uchun barcha $\xi_1, \xi_2$ da $\begin{bmatrix}\eta_1\\ \eta_2\end{bmatrix} = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}\begin{bmatrix}\xi_1\\ \xi_2\end{bmatrix}$ ekani ko‘rinib turibdi; 2.4-teoremaga ko‘ra bu $M(\varphi)$ ning o‘zi — ustunlarni alohida hisoblamasa ham bo‘ladi.</p>
+          <p><b>(b) Hayotdan.</b> Agar «qora quti» barcha kirishlarda o‘zini $B$ jadvalga ko‘paytirishdek tutsa, uning jadvali — aynan $B$: xulqi bir xil bo‘lgan ikki xil jadval bo‘lmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Qatlam matritsasini javoblari bo‘yicha tiklash: kirishga $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ one-hot vektorlarni berib, $W$ ning ustunlarini olamiz — bu 2.4-teorema isbotining o‘zi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Shart <em>barcha</em> $\boldsymbol{x}$ lar uchun kerak. Agar (3) faqat bitta vektor uchun tekshirilgan bo‘lsa, $B$ boshqacha bo‘lishi mumkin: $\boldsymbol{x} = (1, 1)$ va misoldagi $\varphi$ uchun $B = \begin{bmatrix}3 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ matritsa $B\begin{bmatrix}1\\ 1\end{bmatrix} = \begin{bmatrix}3\\ 3\end{bmatrix} = M(\varphi(\boldsymbol{x}))$ ni beradi, ammo $B \ne M(\varphi)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="293" data-role="2.4-teoremaning isboti"><span class="sp">Isbot</span>. $M(\varphi)$ matritsaning ta’rifiga ko‘ra, $$(4)\quad M(\varphi) = (M(\varphi(\boldsymbol{e}_1)), M(\varphi(\boldsymbol{e}_2)), \ldots, M(\varphi(\boldsymbol{e}_n))).$$</summary>
+      <div class="sent-body">
+        <p>Matritsaning ustunlari orqali yozuvi: $(A^1, \ldots, A^n)$ — ustunlari $A^1, \ldots, A^n$ bo‘lgan matritsa. Bu shunchaki boshqacha aytilgan ta’rif (<a href="#s3">№&nbsp;3</a>): $k$-ustun — $\varphi(\boldsymbol{e}_k)$ ning koordinatalari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="293" data-role="2.4-teoremaning isboti">(3) da $\boldsymbol{x}$ o‘rniga ketma-ket $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazis vektorlarini qo‘yib, quyidagini hosil qilamiz: $$\begin{array}{l}M(\varphi(\boldsymbol{e}_1)) = BM(\boldsymbol{e}_1) = B\begin{bmatrix}1\\ 0\\ \vdots\\ 0\end{bmatrix} = B^1;\\ (5)\quad M(\varphi(\boldsymbol{e}_2)) = BM(\boldsymbol{e}_2) = B\begin{bmatrix}0\\ 1\\ \vdots\\ 0\end{bmatrix} = B^2;\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ M(\varphi(\boldsymbol{e}_n)) = BM(\boldsymbol{e}_n) = B\begin{bmatrix}0\\ 0\\ \vdots\\ 1\end{bmatrix} = B^n.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Asosiy kuzatishlar:</p>
+        <ul>
+          <li>$\boldsymbol{e}_k$ bazis vektorining koordinatalar ustuni — $k$-o‘rnida bir, qolgan o‘rinlarida nol turgan ustun: $\boldsymbol{e}_k = 0\boldsymbol{e}_1 + \ldots + 1\boldsymbol{e}_k + \ldots + 0\boldsymbol{e}_n$;</li>
+          <li>matritsani bunday ustunga ko‘paytirish uning $k$-ustunini «qirqib oladi»: ko‘paytmaning $i$-elementi $\beta_{i1}\cdot 0 + \ldots + \beta_{ik}\cdot 1 + \ldots + \beta_{in}\cdot 0 = \beta_{ik}$ ga teng. $B^k$ bilan $B$ ning $k$-ustuni belgilangan (yuqori indeks — ustun raqami, beshinchi bobdagidek).</li>
+        </ul>
+        <p>Misol: $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}\begin{bmatrix}0\\ 1\end{bmatrix} = \begin{bmatrix}2\\ 3\end{bmatrix}$ — ikkinchi ustun.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(5) raqami ikkinchi satr yoniga qo‘yilgan, u butun tengliklar guruhiga tegishli. Nuqtalar qatori — yigirmata nuqta, «$\boldsymbol{e}_n$ gacha xuddi shunday».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="293" data-role="2.4-teoremaning isboti">(4) va (5) asosida $M(\varphi)$ va $B$ matritsalarning mos ustunlari ustma-ust tushadi degan xulosaga kelamiz.</summary>
+      <div class="sent-body">
+        <p>(4) ga ko‘ra $M(\varphi)$ ning $k$-ustuni $M(\varphi(\boldsymbol{e}_k))$ ga teng, (5) ga ko‘ra esa xuddi shuning o‘zi $B^k$ ga teng. Demak, har bir $k$ uchun ikki matritsaning $k$ raqamli ustunlari bir xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="293" data-role="2.4-teoremaning isboti">Demak, $M(\varphi) = B$. $\square$</summary>
+      <div class="sent-body">
+        <p>O‘lchamlari va ustunlari bir xil bo‘lgan matritsalar teng (matritsalar tengligi — elementma-element). 2.4-teorema isbotlandi. E’tibor bering: faqat $n$ ta $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ vektordan foydalanildi — (3) shartdagi «istalgan $\boldsymbol{x}$ uchun» ni «bazis vektorlari uchun» gacha bo‘shashtirish mumkin edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="293" data-role="2.5-tasdiq">2.5-TASDIQ. <em>$\varphi$ va $\psi$ — tayinlangan $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisli $\mathscr{V}$ vektor fazoning chiziqli operatorlari va $\lambda \in F$ bo‘lsin; u holda</em> $$(1)\quad M(\varphi + \psi) = M(\varphi) + M(\psi);$$ $$2)\quad M(\lambda\varphi) = \lambda M(\varphi).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\mathbf{\Phi}\colon \varphi \mapsto M(\varphi)$ akslantirish amallarni «hurmat qiladi»: operatorlar yig‘indisining matritsasi — matritsalar yig‘indisi, skalyar karralining matritsasi — matritsaning skalyar karralisi. 2.1-teorema (biyektivlik) bilan birga bu quyidagini bildiradi: $\mathbf{\Phi}$ — $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ vektor fazoning $F^{n \times n}$ matritsalar fazosi ustiga <em>izomorfizmi</em> (<a data-lesson="7.38"></a>).</p>
+        <div class="env example" data-name="2.5-tasdiq">
+          <p><b>(a) Sonlarda.</b> $\varphi(x_1, x_2) = (x_1 + 2x_2, 3x_2)$, $\psi(x_1, x_2) = (x_2, x_1)$: $(\varphi + \psi)(x_1, x_2) = (x_1 + 3x_2, x_1 + 3x_2)$, matritsasi $\begin{bmatrix}1 &amp; 3\\ 1 &amp; 3\end{bmatrix} = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix} + \begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$. Hamda $M(2\varphi) = \begin{bmatrix}2 &amp; 4\\ 0 &amp; 6\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> «Parallel» qo‘llanib, natijalari qo‘shilgan ikki rang filtri jadvallar yig‘indisi bilan beriladi; ikki marta kuchsizlantirilgan filtr — $0{,}5$ ga ko‘paytirilgan jadval bilan.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Qoldiq bog‘lanish (residual connection) $\boldsymbol{y} = \boldsymbol{x} + W\boldsymbol{x}$ — matritsasi $E + W$ bo‘lgan $\varepsilon + \varphi$ operator; optimallashtirish algoritmining $W \leftarrow W - \eta G$ qadami — operatorlarning chiziqli kombinatsiyasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Boshqa «amallar» uchun bunday qoida noto‘g‘ri: operatorlar <em>ko‘paytmasining</em> matritsasi — matritsalarning elementma-element emas, matritsaviy ko‘paytmasi (3.3-teorema, <a data-lesson="7.43"></a>); $M(\varphi + \psi)$ ning $\boldsymbol{e}$ bazisga nisbatan matritsasi esa $M(\varphi)$ ning $\boldsymbol{e}$ bazisdagi va $M(\psi)$ ning boshqa bazisdagi matritsalari yig‘indisiga teng emas — barcha matritsalar bitta bazisda bo‘lishi kerak.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ikkinchi tenglik «2)» deb — ochuvchi qavssiz raqamlangan, birinchisi esa — «(1)». «(2)» bo‘lishi kerak; quyida kitob unga (2) deb havola qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="293" data-role="2.5-tasdiqning isboti"><span class="sp">Isbot</span>. $\boldsymbol{x} \in V$ va $$(3)\quad \begin{array}{l}\varphi(\boldsymbol{x}) = \xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n;\\ \psi(\boldsymbol{x}) = \eta_1\boldsymbol{e}_1 + \ldots + \eta_n\boldsymbol{e}_n,\end{array}$$ bo‘lsin, u holda $$(\varphi + \psi)(\boldsymbol{x}) = (\xi_1 + \eta_1)\boldsymbol{e}_1 + \ldots + (\xi_n + \eta_n)\boldsymbol{e}_n.$$</summary>
+      <div class="sent-body">
+        <p>Bu yerda $\xi_i$ va $\eta_i$ — endi (kichik paragraf boshidagidek $\boldsymbol{x}$ va $\varphi(\boldsymbol{x})$ ning emas) $\varphi(\boldsymbol{x})$ va $\psi(\boldsymbol{x})$ obrazlarning koordinatalari. Yig‘indi ta’rifiga ko‘ra $(\varphi + \psi)(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + \psi(\boldsymbol{x})$; yoyilmalarni qo‘shamiz va har bir $\boldsymbol{e}_i$ oldida guruhlaymiz — $(\alpha + \beta)\boldsymbol{a} = \alpha\boldsymbol{a} + \beta\boldsymbol{a}$ aksioma.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.5-tasdiqning isboti">Demak, $$M((\varphi + \psi)(\boldsymbol{x})) = \begin{bmatrix}\xi_1 + \eta_1\\ \cdot\ \cdot\ \cdot\ \cdot\\ \xi_n + \eta_n\end{bmatrix} = \begin{bmatrix}\xi_1\\ \vdots\\ \xi_n\end{bmatrix} + \begin{bmatrix}\eta_1\\ \vdots\\ \eta_n\end{bmatrix} = M(\varphi(\boldsymbol{x})) + M(\psi(\boldsymbol{x}))$$ va 2.3-teoremaga ko‘ra $$(4)\quad M((\varphi + \psi)(\boldsymbol{x})) = (M(\varphi) + M(\psi))M(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p>Qadamlar zanjiri:</p>
+        <ol>
+          <li>yig‘indining koordinatalar ustuni — koordinatalar ustunlari yig‘indisi (matritsalarni qo‘shish elementma-element);</li>
+          <li>2.3-teoremaga ko‘ra $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$ va $M(\psi(\boldsymbol{x})) = M(\psi)M(\boldsymbol{x})$;</li>
+          <li>matritsalarni ko‘paytirishning distributivligi (<a data-lesson="7.29"></a>): $M(\varphi)M(\boldsymbol{x}) + M(\psi)M(\boldsymbol{x}) = (M(\varphi) + M(\psi))M(\boldsymbol{x})$.</li>
+        </ol>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «$M(\varphi(\boldsymbol{x})) + M(\psi(\boldsymbol{x}))$» oldidagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan. Birinchi ustunning o‘rtadagi satrida — to‘rtta nuqta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.5-tasdiqning isboti">(4) tenglik istalgan $\boldsymbol{x} \in V$ uchun to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{x}$ vektor ixtiyoriy edi — bu muhim, chunki 2.4-teorema «istalgan vektor uchun» shartini talab qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.5-tasdiqning isboti">2.4-teoremaga ko‘ra, (4) dan (1) tenglik kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>2.4-teoremani $\varphi + \psi$ operatorga va $B = M(\varphi) + M(\psi)$ matritsaga qo‘llaymiz: 2.4-teoremaning (3) sharti — aynan (4) ning o‘zi. Demak, $M(\varphi + \psi) = M(\varphi) + M(\psi)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.5-tasdiqning isboti">(3) ga ko‘ra $(\lambda\varphi)(\boldsymbol{x}) = \lambda\xi_1\boldsymbol{e}_1 + \ldots + \lambda\xi_n\boldsymbol{e}_n$; demak, $$M((\lambda\varphi)(\boldsymbol{x})) = \lambda M(\varphi(\boldsymbol{x}))$$ va 2.3-teoremaga ko‘ra, istalgan $\boldsymbol{x}$ uchun $$(5)\quad M((\lambda\varphi)(\boldsymbol{x})) = (\lambda M(\varphi))M(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p>Skalyarga ko‘paytirish uchun ham xuddi shunday: $(\lambda\varphi)(\boldsymbol{x}) = \lambda\varphi(\boldsymbol{x}) = \lambda(\xi_1\boldsymbol{e}_1 + \ldots) = \lambda\xi_1\boldsymbol{e}_1 + \ldots$; koordinatalar $\lambda$ ga ko‘paytiriladi, ya’ni ustun $\lambda$ ga ko‘paytiriladi. So‘ngra $\lambda M(\varphi(\boldsymbol{x})) = \lambda(M(\varphi)M(\boldsymbol{x})) = (\lambda M(\varphi))M(\boldsymbol{x})$ — skalyar matritsalar ko‘paytmasidan tashqariga chiqariladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.5-tasdiqning isboti">2.4-teoremaga ko‘ra, (5) dan (2) kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>$\lambda\varphi$ operator va $B = \lambda M(\varphi)$ matritsa uchun 2.4-teorema $M(\lambda\varphi) = \lambda M(\varphi)$ ni beradi. 2.5-tasdiq isbotlandi. Isbot usulini eslab qolish arziydi: «barcha vektorlarda ishlaydigan matritsani top — 2.4-teoremaga ko‘ra u operatorning matritsasidir».</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="rank">
+  <h2>Chiziqli operatorning rangi</h2>
+  <div class="reader">
+    <p class="reader-h">Chiziqli operatorning rangi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294">Chiziqli operatorning rangi bilan uning matritsasining rangi orasidagi bog‘lanishni aniqlaymiz.</summary>
+      <div class="sent-body">
+        <p>Bitta «rang» so‘zi bilan ataladigan ikki xil tushuncha: operatorning rangi — uning $\mathrm{Im}\,\varphi$ obrazining o‘lchami (1-§, <a data-lesson="7.41"></a>), matritsaning rangi — chiziqli erkli satrlarning (ustunlarning) eng katta soni (<a data-lesson="7.28"></a>, satr va ustun ranglarining tengligi haqidagi beshinchi bobning 2.9-teoremasi). Kichik paragraf ularning ustma-ust tushishini isbotlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.6-teorema">2.6-TEOREMA. <em>Chekli o‘lchamli nolmas vektor fazo chiziqli operatorining rangi shu operator matritsasining rangiga teng.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«chekli o‘lchamli nolmas» — bazis va matritsa mavjud bo‘lishi uchun;</li>
+          <li>«shu operator matritsasining» — <em>istalgan</em> bazisga nisbatan: isbot ularning har biri uchun yaraydi. Bundan natija: bitta operatorning turli bazislardagi matritsalarining ranglari bir xil (bu 2.10-teoremaga mos: $T^{-1}AT$ ning rangi $A$ ning rangi bilan bir xil);</li>
+          <li>amaliy ma’nosi: obrazning o‘lchami matritsa bo‘yicha — pog‘onali ko‘rinishga keltirib hisoblanadi.</li>
+        </ul>
+        <div class="env example" data-name="2.6-teorema">
+          <p><b>(a) Sonlarda.</b> $\varphi(x_1, x_2) = (x_1 + 2x_2, 2x_1 + 4x_2)$, $M(\varphi) = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$, rang $1$ (ikkinchi ustun birinchisidan ikki marta katta). Obraz — $(1, 2)$ ga tortilgan to‘g‘ri chiziq: $\dim\mathrm{Im}\,\varphi = 1$. $\varphi(x_1, x_2) = (x_1 + 2x_2, 3x_2)$ uchun matritsaning rangi $2$ — obraz butun tekislik.</p>
+          <p><b>(b) Hayotdan.</b> Devordagi soya — fazoning tekislikka proyeksiyasi: rangi $2$ bo‘lgan operator, uning $3 \times 3$ matritsasining (mos bazisda $\mathrm{diag}(1, 1, 0)$) rangi ham $2$ — bitta o‘lcham yo‘qoladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> <code>np.linalg.matrix_rank(W)</code> — qatlam amalda nechta erkli yo‘nalishni keyingisiga uzatishi. Rangi $8$ bo‘lgan $\mathbf{R}^{512} \to \mathbf{R}^{512}$ qatlam ma’lumotlarni $8$ o‘lchamli qism fazoga siqadi; kichik rangli adapterlar (LoRA) shunga asoslangan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Operatorning rangi u bilan bog‘liq qandaydir <em>boshqa</em> jadvalning, masalan, yaxlitlangandan keyingi <code>W</code> matritsaning yoki $\varphi$ ning to‘liq bo‘lmagan vektorlar sistemasidagi qiymatlari jadvalining rangiga teng emas: bitta vektordagi $\varphi(1, 0) = (1, 2)$ qiymat «rang 1» ni beradi, vaholanki $\varphi(x_1, x_2) = (x_1, 2x_1 + x_2)$ operatorning rangi $2$. Cheksiz o‘lchamli fazo uchun (istalgan darajali ko‘phadlar, differensiallash operatori) $n \times n$ matritsa yo‘q va teoremani qo‘llab bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.6-teoremaning isboti"><span class="sp">Isbot</span>. $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\mathscr{V}$ vektor fazoning tayinlangan bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Istalgan bazisni — va u bilan birga $M(\varphi)$ matritsani — tanlaymiz. Fazo nolmas, shuning uchun bazis bor (yettinchi bobning 3.1-teoremasi, <a data-lesson="7.37"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.6-teoremaning isboti">$M(\varphi(\boldsymbol{e}_1)), \ldots, M(\varphi(\boldsymbol{e}_n))$ — $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ vektorlarning tayinlangan bazisga nisbatan koordinatalar ustunlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar: bazis vektorlari obrazlarining koordinatalar ustunlari.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ikkala sanoqdagi «$\ldots$» ko‘p nuqta satr ko‘chirilgan joyda takrorlangan («$M(\varphi(\boldsymbol{e}_1)), \ldots$» / «$\ldots, M(\varphi(\boldsymbol{e}_n))$»); iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.6-teoremaning isboti">Ular $\varphi$ operatorning tayinlangan bazisga nisbatan $M(\varphi)$ matritsasining ustunlaridir, ya’ni $$M(\varphi) = (M(\varphi(\boldsymbol{e}_1)), \ldots, M(\varphi(\boldsymbol{e}_n))).$$</summary>
+      <div class="sent-body">
+        <p>Operator matritsasining ta’rifi (<a href="#s3">№&nbsp;3</a>) — 2.4-teorema isbotidagi (4) tenglikning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.6-teoremaning isboti">Demak, $$(1)\quad \text{rang}\,M(\varphi) = \text{rang}\,(M(\varphi(\boldsymbol{e}_1)), \ldots, M(\varphi(\boldsymbol{e}_n))).$$</summary>
+      <div class="sent-body">
+        <p>Matritsaning rangi uning ustunlari sistemasining rangiga teng (ustun rangi; beshinchi bobning 2.9-teoremasiga ko‘ra u satr rangiga teng, <a data-lesson="7.27"></a>). O‘ngda — $F^n$ arifmetik fazoning vektorlari sifatidagi $n$ ta ustundan iborat sistemaning rangi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.6-teoremaning isboti">7.3-natijaga ko‘ra, $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ vektorlar sistemasining rangi shu vektorlar ustunlari sistemasining rangiga teng.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{V}$ fazoning vektorlaridan ularning koordinatalar ustunlariga o‘tish: $\boldsymbol{a} \mapsto M(\boldsymbol{a})$ koordinatalar akslantirishi — $\mathscr{V}$ ning $\mathscr{F}^n$ ustiga izomorfizmi, izomorfizm esa chiziqli bog‘liqlikni va, demak, sistemalarning rangini saqlaydi. Misol: $\varphi(\boldsymbol{e}_1) = (1, 2)$, $\varphi(\boldsymbol{e}_2) = (2, 4)$ — bog‘liq ($\varphi(\boldsymbol{e}_2) = 2\varphi(\boldsymbol{e}_1)$), ularning ustunlari ham.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«7.3-natija» havolasi noto‘g‘ri: sakkizinchi bobda ham, yettinchi bobda ham 7-§ yo‘q. Kerakli fakt — <strong>yettinchi bobning 4.5-natijasi</strong> (7.4.5): «$\mathscr{V}$ fazo $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlari sistemasining rangi shu vektorlarning tayinlangan bazisga nisbatan koordinatalar satrlaridan (ustunlaridan) tuzilgan matritsaning rangiga teng» (<a data-lesson="7.38"></a>).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$» dagi ko‘p nuqta satr ko‘chirilgan joyda takrorlangan; iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.6-teoremaning isboti">Bundan va (1) dan quyidagi kelib chiqadi: $$(2)\quad \text{rang}\,M(\varphi) = \text{rang}\,(\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)).$$</summary>
+      <div class="sent-body">
+        <p>Zanjir: $\text{rang}\,M(\varphi) \overset{(1)}{=} \text{ustunlar rangi} = \text{rang}\,(\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n))$. Isbotning yarmi: matritsaning rangi vektorlar sistemasi orqali ifodalandi. Bu sistemani operatorning obrazi bilan bog‘lash qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.6-teoremaning isboti">$\boldsymbol{x}$ — $\mathscr{V}$ fazoning ixtiyoriy vektori va $\boldsymbol{x} = \xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Obrazning barcha vektorlarini tavsiflash uchun — ixtiyoriy vektorning bazis bo‘yicha yoyilmasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294" data-role="2.6-teoremaning isboti">$\varphi$ operatorning chiziqliligiga ko‘ra $\varphi(\boldsymbol{x}) = \xi_1\varphi(\boldsymbol{e}_1) + \ldots + \xi_n\varphi(\boldsymbol{e}_n)$ tenglik bajariladi.</summary>
+      <div class="sent-body">
+        <p>2.3-teorema isbotidagi (<a href="#s30">№&nbsp;30</a>) qadamning o‘zi: obrazning istalgan vektori — $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ ning chiziqli kombinatsiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="294–295" data-role="2.6-teoremaning isboti">Shuning uchun $$\mathrm{Im}(\varphi) = L(\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)),$$ ya’ni $\varphi$ operatorning obrazini $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ vektorlar yasaydi.</summary>
+      <div class="sent-body">
+        <p>To‘plamlarning tengligi — ikki tomonlama kirish:</p>
+        <ul>
+          <li>$\subset$: har bir $\varphi(\boldsymbol{x})$ — $\varphi(\boldsymbol{e}_k)$ larning chiziqli kombinatsiyasi (oldingi jumla);</li>
+          <li>$\supset$: istalgan $\xi_1\varphi(\boldsymbol{e}_1) + \ldots + \xi_n\varphi(\boldsymbol{e}_n)$ kombinatsiya $\varphi(\xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n)$ ga teng, ya’ni obrazda yotadi.</li>
+        </ul>
+        <p>Aynan shu tenglik 1.4-teoremaning isbotida uchragan edi (<a data-lesson="7.41"></a>). Misol: $M(\varphi) = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ uchun obraz $= L((1, 2), (2, 4)) = L((1, 2))$ — to‘g‘ri chiziq.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Jumla oxiridagi «$\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$» da ko‘p nuqta 294-betdan 295-betga ko‘chirilgan joyda takrorlangan; iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295" data-role="2.6-teoremaning isboti">7.3-natijaga ko‘ra, bundan quyidagi kelib chiqadi: $$(3)\quad \text{rang}\,\varphi = \text{rang}\,(\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)).$$</summary>
+      <div class="sent-body">
+        <p>Operatorning rangi — bu $\dim\mathrm{Im}\,\varphi = \dim L(\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n))$. Vektorlar sistemasi chiziqli qobig‘ining o‘lchami shu sistemaning rangiga teng: sistemaning bazisi (maksimal chiziqli erkli qism sistema) — uning qobig‘ining bazisi (yettinchi bobning 3.1-teoremasi, <a data-lesson="7.37"></a>), uning vektorlari soni esa — ham sistemaning rangi, ham qobiqning o‘lchami.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bu yerda ham «7.3-natijaga» havolasi noto‘g‘ri: bunday raqamli tasdiq yo‘q. Bu yerda $\dim L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m) = \text{rang}\,(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ tenglik kerak, u yettinchi bobning 3.1-teoremasidan (fazoni yasaydigan sistemaning bazisi — fazoning bazisi) va sistema rangining ta’rifidan kelib chiqadi; mashq ko‘rinishida u yettinchi bobning 3-§ ida turadi (10-mashq, <a data-lesson="7.37"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295" data-role="2.6-teoremaning isboti">(2) va (3) asosida $\varphi$ ning rangi $M(\varphi)$ matritsaning rangiga teng degan xulosaga kelamiz. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikkala kattalik ham aynan bitta $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ sistemaning rangiga teng: $\text{rang}\,M(\varphi) \overset{(2)}{=} \text{rang}\,(\varphi(\boldsymbol{e}_k)) \overset{(3)}{=} \text{rang}\,\varphi$. 2.6-teorema isbotlandi. 1.4-teorema bilan birga quyidagini olamiz: operatorning defekti $= n - \text{rang}\,M(\varphi)$ — yadroning o‘lchami ham matritsa bo‘yicha hisoblanadi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="basis-change">
+  <h2>Vektorning turli bazislarga nisbatan koordinatalar ustunlari orasidagi bog‘lanish</h2>
+  <div class="reader">
+    <p class="reader-h">Vektorning turli bazislarga nisbatan koordinatalar ustunlari orasidagi bog‘lanish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295">$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi nolmas $n$ o‘lchamli vektor fazo bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Yangi savol: bitta fazoning bazislari ko‘p va bitta vektorning turli bazislardagi koordinatalari turlicha. Ular qanday bog‘langan? Fazo nolmas, aks holda bazislar yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295">Bu fazoning ikkita bazisi berilgan bo‘lsin: $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — birinchi bazis, $\boldsymbol{e}'_1, \ldots, \boldsymbol{e}'_n$ — ikkinchi bazis.</summary>
+      <div class="sent-body">
+        <p>Shtrix ikkinchi bazisga tegishli hamma narsani belgilaydi: $\boldsymbol{e}'_k$, keyinroq $M'(\boldsymbol{x})$, $M'(\varphi)$. Ikkala bazis ham $n$ ta vektordan iborat (yettinchi bobning 3.2-teoremasi). Butun bo‘lim uchun misol: $\mathscr{R}^2$ da birinchi bazis standart, ikkinchisi $\boldsymbol{e}'_1 = (1, 0)$, $\boldsymbol{e}'_2 = (1, 1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295">Ikkinchi bazisning vektorlarini birinchi bazisning chiziqli kombinatsiyalari ko‘rinishida ifodalaymiz: $$(1)\quad \begin{array}{l}\boldsymbol{e}'_1 = t_{11}\boldsymbol{e}_1 + \ldots + t_{n1}\boldsymbol{e}_n\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \boldsymbol{e}'_n = t_{1n}\boldsymbol{e}_1 + \ldots + t_{nn}\boldsymbol{e}_n\end{array}\quad (t_{ik} \in F).$$</summary>
+      <div class="sent-body">
+        <p>Indekslar — paragraf boshidagi (2) dagidek: $t_{ik}$ da birinchi indeks — «eski» bazis vektorining raqami, ikkinchisi — «yangi»siniki. Misolda $\boldsymbol{e}'_1 = 1\boldsymbol{e}_1 + 0\boldsymbol{e}_2$, $\boldsymbol{e}'_2 = 1\boldsymbol{e}_1 + 1\boldsymbol{e}_2$: $t_{11} = 1$, $t_{21} = 0$, $t_{12} = 1$, $t_{22} = 1$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>O‘n uchta nuqtadan iborat qator — $\boldsymbol{e}'_2, \ldots, \boldsymbol{e}'_{n-1}$ uchun tushirib qoldirilgan satrlar. Kitobda $\boldsymbol{e}'_1 = \ldots$ dan keyin vergul yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295" data-role="Ta’rif (birinchi bazisdan ikkinchisiga o‘tish matritsasi)">$k$-ustuni $\boldsymbol{e}'_k$ vektorning birinchi bazisga nisbatan koordinatalar ustuni bo‘lgan $T$ matritsa, $$T = \begin{bmatrix}t_{11}\ \ t_{12} \ldots t_{1n}\\ t_{21}\ \ t_{22} \ldots t_{2n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ t_{n1}\ \ t_{n2} \ldots t_{nn}\end{bmatrix},$$ <em>birinchi bazisdan ikkinchisiga o‘tish matritsasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«birinchi bazisdan ikkinchisiga» — yo‘nalish muhim: ustunlarda <em>eski</em> vektorlar orqali ifodalangan <em>yangi</em> vektorlar turadi. Ikkinchisidan birinchisiga o‘tish matritsasi — boshqa (u $T^{-1}$);</li>
+          <li>«$k$-ustuni — $\boldsymbol{e}'_k$ ning koordinatalar ustuni» — operator matritsasidagidek «obrazlar — ustunlar» qoidasi. Aslida $T$ — $\boldsymbol{e}_k$ ni $\boldsymbol{e}'_k$ ga o‘tkazadigan operatorning birinchi bazisga nisbatan matritsasi;</li>
+          <li>$T$ kvadrat, $n \times n$, chunki ikkala bazisda ham $n$ tadan vektor bor.</li>
+        </ul>
+        <div class="env example" data-name="o‘tish matritsasi">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ ning standart bazisida $\boldsymbol{e}'_1 = (1, 0)$, $\boldsymbol{e}'_2 = (1, 1)$: $T = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$. $\boldsymbol{e}_2, \boldsymbol{e}_1$ bazisga o‘tish (o‘rin almashtirish): $T = \begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Metrdan santimetrga o‘tish — $\boldsymbol{e}' = 0{,}01\boldsymbol{e}$ bazis, $T = (0{,}01)$: yangi «birlik» eskisi orqali ifodalangan. $30^\circ$ ga burilgan xarita: $T$ ning ustunlari — yangi «sharq» va «shimol»ning eski o‘qlardagi koordinatalari.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> PCA da yangi bazis vektorlari — bosh komponentalar; <code>U, S, Vt = np.linalg.svd(X)</code> dagi $V$ matritsa (ya’ni <code>Vt.T</code>) — dastlabki belgilardan komponentalarga o‘tish matritsasi: uning ustunlari — komponentalarning dastlabki belgilar koordinatalaridagi ifodasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $\boldsymbol{e}'_k$ ning koordinatalari satr qilib yozilsa, ${}^tT$ hosil bo‘ladi — misol uchun $\begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$ — va 2.8- hamda 2.10-teoremalarning formulalari u bilan noto‘g‘ri bo‘ladi. Agar «ikkinchi bazis» aslida bazis bo‘lmasa, masalan $\boldsymbol{e}'_1 = (1, 1)$, $\boldsymbol{e}'_2 = (2, 2)$, u holda $\begin{bmatrix}1 &amp; 2\\ 1 &amp; 2\end{bmatrix}$ jadval o‘tish matritsasi emas: u teskarilanmaydi (2.7-tasdiq o‘tish matritsasi doimo teskarilanuvchi ekanini aytadi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295" data-role="2.7-tasdiq">2.7-TASDIQ. <em>$T$ matritsa teskarilanuvchi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $TT^{-1} = T^{-1}T = E$ bo‘ladigan $T^{-1}$ mavjud (<a data-lesson="7.30"></a>). Ma’nosi: ikkinchi bazisdan birinchisiga qaytish mumkin va $T^{-1}$ — ikkinchi bazisdan birinchisiga o‘tish matritsasi.</p>
+        <div class="env example" data-name="2.7-tasdiq">
+          <p><b>(a) Sonlarda.</b> $T = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$, $T^{-1} = \begin{bmatrix}1 &amp; -1\\ 0 &amp; 1\end{bmatrix}$; haqiqatan ham, $\boldsymbol{e}_1 = \boldsymbol{e}'_1$, $\boldsymbol{e}_2 = -\boldsymbol{e}'_1 + \boldsymbol{e}'_2$ — $T^{-1}$ ning ustunlari.</p>
+          <p><b>(b) Hayotdan.</b> Santimetrdan metrga qaytish mumkin — qayta hisoblash teskarilanuvchi: $T = (0{,}01)$, $T^{-1} = (100)$.</p>
+          <p><b>(c) Dasturlashda.</b> Agar $T$ ning ustunlari haqiqatan ham bazis bo‘lsa, <code>np.linalg.inv(T)</code> hech qachon «Singular matrix» xatosi bilan to‘xtamaydi; agar to‘xtasa — demak, «yangi o‘qlar» chiziqli bog‘liq.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bog‘liq $(1, 1), (2, 2)$ sistema uchun $\begin{bmatrix}1 &amp; 2\\ 1 &amp; 2\end{bmatrix}$ jadval teskarilanmaydi (determinanti $0$) — ammo bu o‘tish matritsasi ham emas. Tasdiq aynan ikkinchi bazisning chiziqli erkliligiga tayanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295" data-role="2.7-tasdiqning isboti"><span class="sp">Isbot</span>. $\boldsymbol{e}'_1, \ldots, \boldsymbol{e}'_n$ vektorlarning chiziqli erkliligidan shu vektorlar koordinatalar ustunlarining chiziqli erkliligi, ya’ni $T$ matritsa ustunlarining chiziqli erkliligi kelib chiqadi (qarang: 7.4-natija).</summary>
+      <div class="sent-body">
+        <p>Ikkinchi bazis chiziqli erkli (u — bazis). Koordinatalar akslantirishi — izomorfizm, izomorfizm esa erkli sistemalarni erkli sistemalarga o‘tkazadi. $T$ ning ustunlari — $\boldsymbol{e}'_k$ larning koordinatalar ustunlarining o‘zi ($T$ ning ta’rifi).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«7.4-natija» havolasi noto‘g‘ri: sakkizinchi bobda ham, yettinchi bobda ham 7-§ yo‘q. Keraklisi — <strong>yettinchi bobning 4.4-natijasi</strong> (7.4.4): «$\mathscr{V}$ fazo vektorlarining sistemasi shunda va faqat shunda chiziqli bog‘liq bo‘ladi, qachonki shu vektorlarning tayinlangan bazisga nisbatan koordinatalar satrlari (ustunlari) sistemasi chiziqli bog‘liq bo‘lsa» (<a data-lesson="7.38"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295" data-role="2.7-tasdiqning isboti">5.1-teoremaga ko‘ra, bundan $T$ matritsa teskarilanuvchi ekani kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Ustunlari chiziqli erkli bo‘lgan kvadrat matritsa teskarilanuvchi — bu oltinchi bob 2.8-teoremasining (b) ⇔ (a) teng kuchliligi (<a data-lesson="7.30"></a>): «$A$ matritsa teskarilanuvchi» ⇔ «$A$ matritsaning satrlari (ustunlari) chiziqli erkli». Determinant orqali ham mumkin: ustunlar erkli ⇒ $|T| \ne 0$ ⇒ $T$ teskarilanuvchi (oltinchi bobning 5.10-teoremasi). 2.7-tasdiq isbotlandi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«5.1-teoremaga» havolasi noto‘g‘ri: sakkizinchi bobda 5.1-teorema yo‘q, oltinchi bobning 5-§ ida esa 5.1 raqami determinantni yoyish haqidagi lemmaniki. Kerakli teorema — <strong>6.2.8</strong> (oltinchi bobning 2.8-teoremasi); 6.5.10-teorema ham yaraydi. Xuddi shunday xato havola 4-§ da ham bor (<a data-lesson="7.44"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295">$\boldsymbol{x} \in V$ vektorning birinchi bazisga nisbatan koordinatalar ustunini $M(\boldsymbol{x})$ bilan, ikkinchisiga nisbatan koordinatalar ustunini esa $M'(\boldsymbol{x})$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Bitta vektorning ikkita koordinatalar ustuni. Misolda: $\boldsymbol{x} = (3, 2)$; $M(\boldsymbol{x}) = \begin{bmatrix}3\\ 2\end{bmatrix}$, $\boldsymbol{x} = 1 \cdot (1, 0) + 2 \cdot (1, 1)$ bo‘lgani uchun esa $M'(\boldsymbol{x}) = \begin{bmatrix}1\\ 2\end{bmatrix}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295">$M(\boldsymbol{x})$ bilan $M'(\boldsymbol{x})$ orasidagi bog‘lanishni topamiz.</summary>
+      <div class="sent-body">
+        <p>Masalaning qo‘yilishi. Javob — 2.8-teorema: eski koordinatalar $= T \cdot$ yangi koordinatalar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295" data-role="2.8-teorema">2.8-TEOREMA. <em>$M(x)$ va $M'(x)$ — $\boldsymbol{x}$ vektorning mos ravishda birinchi va ikkinchi bazislarga nisbatan koordinatalar ustunlari va $T$ — fazoning birinchi bazisidan ikkinchisiga o‘tish matritsasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: bitta vektor, ikkita bazis, uning ikkita koordinatalar ustuni va o‘tish matritsasi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$M(x)$ va $M'(x)$» da $x$ harfi hamma joydagidek (va shu jumlaning o‘zidagi «$\boldsymbol{x}$ vektor»dagidek) yarim qalin emas, oddiy kursivda terilgan; skanning kattalashtirilgan parchasida chiziq qalinligidagi farq yaqqol ko‘rinadi. Belgilanayotgan narsa bitta — $\boldsymbol{x}$ vektor. Iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="295" data-role="2.8-teorema"><em>U holda quyidagi tengliklar bajariladi:</em> $$(2)\quad M(\boldsymbol{x}) = TM'(\boldsymbol{x});$$ $$(3)\quad M'(\boldsymbol{x}) = T^{-1}M(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>(2): <em>eski</em> koordinatalarni olish uchun $T$ ni <em>yangilariga</em> ko‘paytiring. Yo‘nalish «intuitsiyaga zid»: $T$ — eski bazisdan yangisiga o‘tish, koordinatalarni esa u yangilaridan eskilariga o‘tkazadi. Shuning uchun koordinatalar <em>kontravariant</em> deyiladi;</li>
+          <li>(3): teskarisi, yangi koordinatalar $= T^{-1} \cdot$ eski koordinatalar; $T^{-1}$ 2.7-tasdiqqa ko‘ra mavjud.</li>
+        </ul>
+        <div class="env example" data-name="2.8-teorema">
+          <p><b>(a) Sonlarda.</b> $T = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$, $M'(\boldsymbol{x}) = \begin{bmatrix}1\\ 2\end{bmatrix}$: $TM'(\boldsymbol{x}) = \begin{bmatrix}3\\ 2\end{bmatrix} = M(\boldsymbol{x})$. Teskarisi, $T^{-1}M(\boldsymbol{x}) = \begin{bmatrix}1 &amp; -1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}3\\ 2\end{bmatrix} = \begin{bmatrix}1\\ 2\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> $2{,}5$ m uzunlikning «santimetr» bazisidagi ($\boldsymbol{e}' = 0{,}01\boldsymbol{e}$, $T = (0{,}01)$) yangi koordinatalari $T^{-1} \cdot 2{,}5 = 250$. Birlik $100$ marta kichraydi — son $100$ marta kattalashdi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Ma’lumotlarni bosh komponentalarga proyeksiyalash: agar ortogonal $V$ ning ustunlari — komponentalar bo‘lsa, obyektning yangi bazisdagi koordinatalari $V^{-1}\boldsymbol{x} = {}^tV\boldsymbol{x}$ — o‘sha <code>X @ V</code> satrining o‘zi (ma’lumotlar satrlari uchun — 2.9-natija).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ko‘p uchraydigan xato — «yangi koordinatalar $= T \cdot$ eski koordinatalar»: $T\begin{bmatrix}3\\ 2\end{bmatrix} = \begin{bmatrix}5\\ 2\end{bmatrix}$, ammo $5\boldsymbol{e}'_1 + 2\boldsymbol{e}'_2 = (7, 2) \ne (3, 2)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="296" data-role="2.8-teoremaning isboti"><span class="sp">Isbot</span>. $\boldsymbol{x} \in V$ va $$(4)\quad \boldsymbol{x} = \xi_1\boldsymbol{e}_1 + \ldots + \xi_n\boldsymbol{e}_n,$$ $$(5)\quad \boldsymbol{x} = \xi'_1\boldsymbol{e}'_1 + \ldots + \xi'_n\boldsymbol{e}'_n;$$ bo‘lsin; demak, $$M(\boldsymbol{x}) = \begin{bmatrix}\xi_1\\ \vdots\\ \xi_n\end{bmatrix},\quad M'(\boldsymbol{x}) = \begin{bmatrix}\xi'_1\\ \vdots\\ \xi'_n\end{bmatrix}$$</summary>
+      <div class="sent-body">
+        <p>Bitta vektorning ikkala yoyilmasini va ularning koordinatalar ustunlarini yozamiz — koordinatalar ustunining ta’rifiga ko‘ra.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="296" data-role="2.8-teoremaning isboti">(5) ga (1) tengliklardan $\boldsymbol{e}'_1, \ldots, \boldsymbol{e}'_n$ uchun <strong>i</strong>fodalarni qo‘yib, $$\boldsymbol{x} = \xi'_1(t_{11}\boldsymbol{e}_1 + \ldots + t_{n1}\boldsymbol{e}_n) + \ldots + \xi'_n(t_{1n}\boldsymbol{e}_1 + \ldots + t_{nn}\boldsymbol{e}_n),$$ ni hosil qilamiz, bundan esa $$(6)\quad \boldsymbol{x} = (t_{11}\xi'_1 + \ldots + t_{1n}\xi'_n)\boldsymbol{e}_1 + \ldots + (t_{n1}\xi'_1 + \ldots + t_{nn}\xi'_n)\boldsymbol{e}_n.$$</summary>
+      <div class="sent-body">
+        <p>2.3-teorema isbotidagi (<a href="#s31">№&nbsp;31</a>) usulning o‘zi: o‘rniga qo‘yish va $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ oldidagi koeffitsiyentlarni qayta guruhlash. Misolda: $\boldsymbol{x} = \xi'_1\boldsymbol{e}_1 + \xi'_2(\boldsymbol{e}_1 + \boldsymbol{e}_2) = (\xi'_1 + \xi'_2)\boldsymbol{e}_1 + \xi'_2\boldsymbol{e}_2$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha «virajeniya» («ifodalar») so‘zining birinchi harfi yarim qalin shrift harfi bilan bosilgan (skanning kattalashtirilgan parchasida chizig‘i qo‘shni harflarnikidan sezilarli qalinroq); ma’no jihatidan ajratish yo‘q. Iqtibosda — bosilganidek (tarjimada ham birinchi harf ajratilgan).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="296" data-role="2.8-teoremaning isboti">(4) va (6) dan quyidagi tengliklar kelib chiqadi: $$\begin{array}{l}\xi_1 = t_{11}\xi'_1 + \ldots + t_{1n}\xi'_n;\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \xi_n = t_{n1}\xi'_1 + \ldots + t_{nn}\xi'_n.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>(4) va (6) — bitta $\boldsymbol{x}$ vektorning bitta $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazis bo‘yicha ikkita yoyilmasi. Bazis bo‘yicha yoyilma yagona, shuning uchun koeffitsiyentlar ustma-ust tushadi. Misolda: $\xi_1 = \xi'_1 + \xi'_2$, $\xi_2 = \xi'_2$; $\boldsymbol{x} = (3, 2)$ uchun: $3 = 1 + 2$, $2 = 2$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>O‘rtadagi satr — o‘n ikkita nuqta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="296" data-role="2.8-teoremaning isboti">Bundan $$\begin{bmatrix}\xi_1\\ \vdots\\ \xi_n\end{bmatrix} = T\begin{bmatrix}\xi'_1\\ \vdots\\ \xi'_n\end{bmatrix},$$ tenglikni, ya’ni $M(\boldsymbol{x}) = TM'(\boldsymbol{x})$ ni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Tengliklar sistemasi — $T = \|t_{ik}\|$ matritsaning $(\xi'_1, \ldots, \xi'_n)$ ustunga ko‘paytmasining komponentalar bo‘yicha yozuvi: ko‘paytmaning $i$-satri $= t_{i1}\xi'_1 + \ldots + t_{in}\xi'_n$. (2) tenglik isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="296" data-role="2.8-teoremaning isboti">Bu tenglikning ikkala tomonini chapdan $T^{-1}$ ga ko‘paytirib, (3) ni hosil qilamiz. $\square$</summary>
+      <div class="sent-body">
+        <p>$T^{-1}M(\boldsymbol{x}) = T^{-1}(TM'(\boldsymbol{x})) = (T^{-1}T)M'(\boldsymbol{x}) = EM'(\boldsymbol{x}) = M'(\boldsymbol{x})$ — matritsalarni ko‘paytirishning assotsiativligi va 2.7-tasdiq. «Chapdan» so‘zi muhim: matritsalarni ko‘paytirish kommutativ emas va $T$ turgan tomondan ko‘paytirish kerak. 2.8-teorema isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="296" data-role="2.9-natija">2.9-NATIJA. <em>Agar</em> ${}^tM(\boldsymbol{x})$ va ${}^tM'(\boldsymbol{x})$ — <em>$\boldsymbol{x}$ vektorning mos ravishda birinchi va ikkinchi bazislarga nisbatan koordinatalar satrlari bo‘lsa, u holda</em> $${}^tM(\boldsymbol{x}) = {}^tM'(\boldsymbol{x})\,{}^tT,\ {}^tM'(\boldsymbol{x}) = {}^tM(\boldsymbol{x})\,{}^t(T^{-1}).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 2.8-teoremaning o‘zi, faqat satr qilib yozilgan koordinatalar uchun. (2) va (3) ni ${}^t(AB) = {}^tB\,{}^tA$ qoida bo‘yicha (<a data-lesson="7.29"></a>) transponirlab hosil qilinadi: ${}^t(TM'(\boldsymbol{x})) = {}^tM'(\boldsymbol{x})\,{}^tT$. Ko‘paytuvchilarning o‘rni almashadi — matritsa endi o‘ngda.</p>
+        <div class="env example" data-name="2.9-natija">
+          <p><b>(a) Sonlarda.</b> $(1, 2)\begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix} = (3, 2)$ — $\boldsymbol{x} = (3, 2)$ vektorning eski koordinatalar satri.</p>
+          <p><b>(b) Hayotdan.</b> Jadvalda (Excel) obyektlar — satrlar; barcha satrlarni yangi birliklarga o‘tkazish — jadvalni o‘ngdan bitta matritsaga ko‘paytirish.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $X$ ma’lumotlar matritsasi obyektlarni satrlar qilib saqlaydi, shuning uchun belgilar bazisini almashtirish <code>X_new = X @ inv(T).T</code> deb yoziladi — bu natijaning aynan ikkinchi formulasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ko‘paytuvchilar tartibi muhim: ${}^tT\,{}^tM'(\boldsymbol{x})$ — $n \times n$ ni $1 \times n$ ga ko‘paytirish — $n &gt; 1$ bo‘lganda aniqlanmagan; «${}^tM(\boldsymbol{x}) = {}^tM'(\boldsymbol{x})T$» esa $(1, 2)\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix} = (1, 3) \ne (3, 2)$ ni beradi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="similar">
+  <h2>Chiziqli operatorning turli bazislarga nisbatan matritsalari orasidagi bog‘lanish</h2>
+  <div class="reader">
+    <p class="reader-h">Chiziqli operatorning turli bazislarga nisbatan matritsalari orasidagi bog‘lanish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="296">$\mathscr{V}$ — nolmas chekli o‘lchamli vektor fazo, $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\mathscr{V}$ fazoning birinchi bazisi, $\boldsymbol{e}'_1, \ldots, \boldsymbol{e}'_n$ — $\mathscr{V}$ fazoning ikkinchi bazisi va $T$ — birinchi bazisdan ikkinchisiga o‘tish matritsasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Oldingi kichik paragrafdagi vaziyat. Endi savol vektor haqida emas, operator haqida: uning ikkita matritsasi bor — birinchi bazisda $M(\varphi)$ va ikkinchisida $M'(\varphi)$. Ular qanday bog‘langan?</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="296" data-role="2.10-teorema">2.10-TEOREMA. <em>$\varphi$ — $\mathscr{V}$ vektor fazoning chiziqli operatori,</em> $M(\varphi)$ va $M'(\varphi)$ — <em>shu operatorning mos ravishda birinchi va ikkinchi bazislarga nisbatan matritsalari va $T$ — birinchi bazisdan ikkinchisiga o‘tish matritsasi bo‘lsin, u holda</em> $M'(\varphi) = T^{-1}M(\varphi)T$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Formulani o‘ngdan chapga, vektorning yo‘li sifatida o‘qish qulay: $T$ $\boldsymbol{x}$ ning yangi koordinatalarini eskilariga o‘tkazadi; $M(\varphi)$ operatorni eski koordinatalarda qo‘llaydi; $T^{-1}$ natijani yangi koordinatalarga qaytaradi. Yakunda — yangi koordinatalardagi operator.</p>
+        <div class="env example" data-name="2.10-teorema">
+          <p><b>(a) Sonlarda.</b> $M(\varphi) = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$, $T = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$: $M(\varphi)T = \begin{bmatrix}1 &amp; 3\\ 0 &amp; 3\end{bmatrix}$, $T^{-1}M(\varphi)T = \begin{bmatrix}1 &amp; -1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 3\\ 0 &amp; 3\end{bmatrix} = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix}$. Bevosita tekshirish: $\varphi(\boldsymbol{e}'_1) = \varphi(1, 0) = (1, 0) = 1\boldsymbol{e}'_1$, $\varphi(\boldsymbol{e}'_2) = \varphi(1, 1) = (3, 3) = 3\boldsymbol{e}'_2$. Yangi bazisda operator — shunchaki o‘qlar bo‘ylab cho‘zishlar.</p>
+          <p><b>(b) Hayotdan.</b> Bitta harakat (xonani burish) turli devorlarga bog‘langan turli koordinatalar sistemalarida turli jadvallar bilan tasvirlanadi; $T^{-1}AT$ formula jadvalni bir sistemadan boshqasiga qayta hisoblaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Diagonallashtirish: agar $T$ ning ustunlari — xos vektorlar bo‘lsa, $T^{-1}AT$ diagonal bo‘ladi. <code>w, T = np.linalg.eig(A)</code> va <code>np.linalg.inv(T) @ A @ T</code> ≈ <code>np.diag(w)</code>. $A^k$ darajalar shu yo‘l bilan tez hisoblanadi — masalan, Markov zanjirlarida.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ko‘paytuvchilar tartibini o‘zgartirib bo‘lmaydi: $TM(\varphi)T^{-1} = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}\begin{bmatrix}1 &amp; -1\\ 0 &amp; 1\end{bmatrix} = \begin{bmatrix}1 &amp; 4\\ 0 &amp; 3\end{bmatrix} \ne \begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ — bu o‘tish matritsasi $T^{-1}$ bo‘lgan bazisdagi matritsa. Bu $T^{-1}T\,M(\varphi) = M(\varphi)$ ham emas: matritsalar kommutativ emas, $T^{-1}$ va $T$ $M(\varphi)$ orqali «qisqarib» ketmaydi.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «matritsa perexoda ot pervogo bazisa» («birinchi bazisdan o‘tish matritsasi») birikmasida kursiv «t» harfi to‘liq bosilmagan: ikkinchi yoyning tutash joyi iz qoldirmagan va «ot» so‘zi «op» ga o‘xshab ko‘rinadi. Ma’nosi va boshqa harflarning shakliga ko‘ra bu — «ot» («…dan»); iqtibosda tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.10-teoremaning isboti"><span class="sp">Isbot</span>. 2.8-teoremaga ko‘ra, har qanday $\boldsymbol{x} \in V$ uchun $$(2)\quad M(\boldsymbol{x}) = TM'(\boldsymbol{x});$$ $$(3)\quad M'(\boldsymbol{x}) = T^{-1}M(\boldsymbol{x}),$$ bu yerda $M(\boldsymbol{x})$ va $M'(\boldsymbol{x})$ — $\boldsymbol{x}$ vektorning mos ravishda birinchi va ikkinchi bazislarga nisbatan koordinatalar ustunlari.</summary>
+      <div class="sent-body">
+        <p>2.8-teoremaning (2), (3) formulalari takrorlangan — ular ikkita vektorga qo‘llanadi: $\boldsymbol{x}$ ga va $\varphi(\boldsymbol{x})$ ga.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.10-teoremaning isboti">(3) da $\boldsymbol{x}$ ni $\varphi(\boldsymbol{x})$ bilan almashtirib, quyidagini hosil qilamiz: $$M'(\varphi(\boldsymbol{x})) = T^{-1}M(\varphi(\boldsymbol{x})).$$</summary>
+      <div class="sent-body">
+        <p>(3) fazoning <em>istalgan</em> vektori uchun, jumladan $\varphi(\boldsymbol{x}) \in V$ uchun ham to‘g‘ri. Obrazning yangi koordinatalari $= T^{-1} \cdot$ obrazning eski koordinatalari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.10-teoremaning isboti">2.3-teoremaga ko‘ra $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$, demak, $$M'(\varphi(\boldsymbol{x})) = T^{-1}M(\varphi)M(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p>Birinchi bazisda 2.3-teorema: obrazning eski koordinatalari $=$ eski matritsa $\cdot$ $\boldsymbol{x}$ ning eski koordinatalari. O‘rniga qo‘yamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.10-teoremaning isboti">(2) ga ko‘ra bundan quyidagini hosil qilamiz: $$M'(\varphi(\boldsymbol{x})) = [T^{-1}M(\varphi)T]\,M'(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p>(2) bo‘yicha $M(\boldsymbol{x})$ ni $TM'(\boldsymbol{x})$ bilan almashtiramiz va matritsalarni ko‘paytirishning assotsiativligidan foydalanamiz: $T^{-1}M(\varphi)(TM'(\boldsymbol{x})) = (T^{-1}M(\varphi)T)M'(\boldsymbol{x})$. Endi hammasi <em>ikkinchi</em> bazisdagi koordinatalar orqali ifodalangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.10-teoremaning isboti">Bu tenglik $V$ dagi istalgan $\boldsymbol{x}$ uchun to‘g‘ri bo‘lgani sababli, 2.4-teoremaga ko‘ra, $M'(\varphi) = T^{-1}M(\varphi)T$. $\square$</summary>
+      <div class="sent-body">
+        <p>2.4-teorema <em>ikkinchi</em> bazisga (u istalgan tayinlangan bazis uchun to‘g‘ri) va $B = T^{-1}M(\varphi)T$ matritsaga qo‘llandi: barcha $\boldsymbol{x}$ uchun $M'(\varphi(\boldsymbol{x})) = BM'(\boldsymbol{x})$ ekan, demak, $B = M'(\varphi)$. 2.10-teorema isbotlandi.</p>
+      </div>
+    </details>
+
+    <div data-widget="change-basis" data-config='{"fig": 2}'>
+      <p class="figcaption">Bitta akslantirish — turli matritsalar (2.8- va 2.10-teoremalar). «operator» almashlab ulagichi tekislikning $\varphi$ akslantirishini tanlaydi: «siljitish» — tahlillardagi $M(\varphi) = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$, $90^\circ$ ga «burish», $x_1 = x_2$ to‘g‘ri chiziqqa nisbatan «aks ettirish». Ikkinchi bazisning $\boldsymbol{e}'_1$ (ko‘k) va $\boldsymbol{e}'_2$ (to‘q sariq) vektorlarining hamda $\boldsymbol{x}$ vektorning (matn rangidagi strelka) uchlari sudraladi; ingichka chiziqlar — ikkinchi bazisning to‘ri, firuza rangli strelka — $\varphi(\boldsymbol{x})$ obraz. Tablo ostida — $T$ o‘tish matritsasi (uning ustunlari — $\boldsymbol{e}'_1$, $\boldsymbol{e}'_2$ ning koordinatalari), standart bazisdagi $M(\varphi)$ matritsa va $M'(\varphi) = T^{-1}M(\varphi)T$; tablo $M(\boldsymbol{x})$ bilan $M'(\boldsymbol{x}) = T^{-1}M(\boldsymbol{x})$ ni, shuningdek, ikkala matritsaning izi va determinantini solishtiradi — ular bir xil. «xos bazis» tugmasi operator faqat cho‘zadigan vektorlardan iborat bazisni qo‘yadi: siljitish uchun $(1, 0)$, $(1, 1)$, aks ettirish uchun $(1, 1)$, $(-1, 1)$ — $M'(\varphi)$ matritsa diagonal bo‘lib qoladi; burishda bunday bazis yo‘q. Agar $\boldsymbol{e}'_1$ va $\boldsymbol{e}'_2$ bir to‘g‘ri chiziqda yotsa, bu bazis emas va $T$ teskarilanmaydi (2.7-tasdiq).</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="Ta’rif (o‘xshash matritsalar)">TA’RIF. Agar $A = T^{-1}BT$ bo‘ladigan $T \in F^{n \times n}$ teskarilanuvchi matritsa mavjud bo‘lsa, $F^{n \times n}$ to‘plamdagi $A$ va $B$ matritsalar $\mathscr{F}$ <em>maydon ustida o‘xshash</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>ikkala matritsa bir xil tartibli kvadrat matritsalar;</li>
+          <li>«teskarilanuvchi $T$ mavjud» — bittasi yetarli; uning elementlari o‘sha $\mathscr{F}$ maydonda yotishi kerak — «$\mathscr{F}$ maydon ustida» degani shundan: mos keladigan $T$ faqat kompleks bo‘lsa, $\mathscr{C}$ ustida o‘xshash matritsalar $\mathscr{R}$ ustida o‘xshash bo‘lmasligi mumkin;</li>
+          <li>ma’nosi (2.10-teorema): $A$ va $B$ — <em>bitta</em> operatorning ikki bazisdagi matritsalari.</li>
+        </ul>
+        <div class="env example" data-name="o‘xshash matritsalar">
+          <p><b>(a) Sonlarda.</b> $T = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ bo‘lganda $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix} = T^{-1}\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}T$ — o‘xshash. O‘xshash matritsalarning determinantlari ($|T^{-1}BT| = |T|^{-1}|B||T| = |B|$, bu yerda $3$), izlari (bu yerda $4$) va ranglari teng.</p>
+          <p><b>(b) Hayotdan.</b> Bitta kuyning turli tonalliklardagi yozuvlari — «o‘xshash» yozuvlar: notalar turlicha, musiqa bitta. O‘xshash matritsalar — bitta almashtirishning turli «yozuvlari».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $A$ matritsa va uning diagonal shakli $\Lambda = T^{-1}AT$ o‘xshash; xos qiymatlar, iz ($=$ xos qiymatlar yig‘indisi), determinant — <em>o‘xshashlik invariantlari</em>, almashtirishlar koordinatalar sistemasidan qat’i nazar ular bo‘yicha solishtiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$E$ va $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ o‘xshash emas, garchi ularning determinanti ($1$), izi ($2$) va rangi ($2$) teng bo‘lsa ham: istalgan $T$ uchun $T^{-1}ET = E$, shuning uchun birlik matritsaga faqat uning o‘zi o‘xshash. $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 2\end{bmatrix}$ va $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ o‘xshash emas — determinantlari turlicha. Teskarilanuvchi $T$ bilan «$A = BT$» ham o‘xshashlik emas (masalan, $E$ va istalgan teskarilanuvchi matritsa shunday bog‘langan).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$A = T^{-1}BT$» dagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297">2.10-teoremadan quyidagi natija kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: 2.10-teorema yangi atama tilida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.11-natija">2.11-NATIJA. <em>Agar $\varphi$ — chekli o‘lchamli nolmas $\mathscr{V}$ vektor fazoning chiziqli operatori bo‘lsa, bu operatorning shu fazoning istalgan ikki bazisiga nisbatan matritsalari o‘xshashdir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 2.10-teoremaga ko‘ra $M'(\varphi) = T^{-1}M(\varphi)T$, $T$ esa 2.7-tasdiqqa ko‘ra teskarilanuvchi; bu $A = M'(\varphi)$, $B = M(\varphi)$ bo‘lgandagi o‘xshashlik ta’rifining o‘zi. Teskarisi ham to‘g‘ri (kitob buni ta’riflamaydi): $M(\varphi)$ ga o‘xshash istalgan matritsa $\varphi$ ning biror bazisdagi matritsasidir — bu bazisni $T$ ning ustunlari beradi.</p>
+        <div class="env example" data-name="2.11-natija">
+          <p><b>(a) Sonlarda.</b> Misollardagi siljitish: standart bazisda $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$, $(1, 0), (1, 1)$ bazisda — $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix}$; ular o‘xshash.</p>
+          <p><b>(b) Hayotdan.</b> $90^\circ$ ga burishning «sharq — shimol» o‘qlaridagi va «shimol — sharq» o‘qlaridagi ($T$ — o‘rin almashtirish) tavsifi: $\begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$ va $\begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}$ — bitta burishning o‘xshash matritsalari.</p>
+          <p><b>(c) Dasturlashda.</b> Test: agar ikki matritsa bitta operatorni tasvirlasa, ularning <code>np.trace</code>, <code>np.linalg.det</code> va <code>np.linalg.eigvals</code> spektri (yaxlitlash aniqligida) ustma-ust tushadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p><em>Turli</em> operatorlarning matritsalari o‘xshash bo‘lishi shart emas: $\varepsilon$ va $2\varepsilon$ istalgan bazisda $E$ va $2E$ matritsalarga ega — determinantlari turlicha, o‘xshash emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.12-tasdiq">2.12-TASDIQ. <em>$F^{n \times n}$ to‘plamdagi matritsalarning o‘xshashlik munosabati ekvivalentlik munosabatidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ekvivalentlik munosabati (<a data-lesson="7.10"></a>) — refleksiv ($A \sim A$), simmetrik ($A \sim B \Rightarrow B \sim A$) va tranzitiv ($A \sim B$, $B \sim C \Rightarrow A \sim C$). Natija: $F^{n \times n}$ o‘xshash matritsalarning kesishmaydigan sinflariga bo‘laklanadi.</p>
+        <div class="env example" data-name="2.12-tasdiq">
+          <p><b>(a) Sonlarda.</b> $E$ matritsaning sinfi — bitta $E$; nol matritsaning sinfi — bitta nol matritsa; $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ ning sinfida $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$ va $\begin{bmatrix}3 &amp; 0\\ 0 &amp; 1\end{bmatrix}$ bor.</p>
+          <p><b>(b) Hayotdan.</b> «Turli koordinatalarda yozilgan bitta almashtirish bo‘lish» — «turli shriftlardagi bitta matn bo‘lish» kabi: refleksiv, simmetrik, tranzitiv.</p>
+          <p><b>(c) Dasturlashda.</b> Normal shakllar (diagonal, Jordan) — o‘xshashlik sinflarining kanonik vakillari; sinflarni solishtirish vakillarni solishtirishga keltiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Shunga o‘xshagan «biror teskarilanuvchi $T$ uchun $A = BT$» munosabati ham ekvivalentlik, ammo boshqasi (uning sinflari ustunlar fazosi bilan aniqlanadi); «teskarilanuvchi bo‘lishi shart bo‘lmagan biror $T$ uchun $A = T^{-1}BT$» munosabati esa umuman ma’nosiz — $T^{-1}$ mavjud bo‘lmasligi mumkin.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.12-tasdiqning isboti"><span class="sp">Isbot</span>. O‘xshashlik munosabati refleksiv, chunki $A = E^{-1}AE$, bu yerda $E$ — birlik matritsa.</summary>
+      <div class="sent-body">
+        <p>$T = E$ teskarilanuvchi, $E^{-1} = E$ va $EAE = A$. Demak, $A$ o‘ziga o‘xshash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.12-tasdiqning isboti">O‘xshashlik munosabati simmetrik, chunki $A = T^{-1}BT$ tenglikdan $B = (T^{-1})^{-1}AT^{-1}$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$A = T^{-1}BT$ ni chapdan $T$ ga va o‘ngdan $T^{-1}$ ga ko‘paytiramiz: $TAT^{-1} = B$. Aynan ta’rifdagidek (teskarilanuvchi $S$ bilan $B = S^{-1}AS$) bo‘lishi uchun $S = T^{-1}$ ni olamiz: u teskarilanuvchi va $S^{-1} = (T^{-1})^{-1} = T$. Misol: $B = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$, $A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix}$: $TAT^{-1} = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix}\begin{bmatrix}1 &amp; -1\\ 0 &amp; 1\end{bmatrix} = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2.12-tasdiqning isboti">O‘xshashlik munosabati tranzitiv, chunki $A = T^{-1}BT$ va $B = T_1^{-1}CT_1$ dan quyidagi kelib chiqadi: $$A = (T_1T)^{-1}C(T_1T).$$</summary>
+      <div class="sent-body">
+        <p>O‘rniga qo‘yish: $A = T^{-1}(T_1^{-1}CT_1)T = (T^{-1}T_1^{-1})C(T_1T)$, $T^{-1}T_1^{-1} = (T_1T)^{-1}$ esa — ko‘paytmaning teskarisi teskarilarning teskari tartibdagi ko‘paytmasiga teng (<a data-lesson="7.30"></a>). Teskarilanuvchi matritsalarning $T_1T$ ko‘paytmasi teskarilanuvchi. Ma’nosi: bazislar orasidagi ketma-ket ikki o‘tish — matritsasi $T_1T$ bo‘lgan bitta o‘tish. 2.12-tasdiq isbotlandi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda bu formuladan keyin isbot oxirining $\square$ belgisi qo‘yilmagan; isbot shu formula bilan tugaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="Ta’rif (o‘xshash matritsalar sinflari)">$\mathscr{F}$ maydon ustidagi matritsalarning o‘xshashlik munosabati $F^{n \times n}$ to‘plamning <em>o‘xshash matritsalar sinflari</em> deb ataladigan ekvivalentlik sinflariga bo‘laklanishini aniqlaydi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Istalgan ekvivalentlik munosabati to‘plamni sinflarga bo‘laklaydi (<a data-lesson="7.10"></a>): $A$ matritsaning sinfi — $A$ ga o‘xshash barcha matritsalar. Har bir matritsa roppa-rosa bitta sinfda yotadi.</p>
+        <div class="env example" data-name="o‘xshash matritsalar sinflari">
+          <p><b>(a) Sonlarda.</b> Istalgan maydon ustida $\lambda E$ ning sinfi bitta $\lambda E$ matritsadan iborat. $1 \times 1$ matritsalar: $T^{-1}(a)T = (a)$, shuning uchun har bir sinf bir elementli.</p>
+          <p><b>(b) Hayotdan.</b> Sinf — «bitta almashtirishni yozishning barcha usullari»: bitta buyumning turli rakurslardan olingan barcha suratlari kabi.</p>
+          <p><b>(c) Dasturlashda.</b> Agar matritsaning o‘zini emas, uning sinfini saqlaganimizda, bu operatorning «bazissiz» tavsifi bo‘lardi. Amalda sinf kanonik shakl bilan ifodalanadi ($\mathscr{C}$ ustida — Jordan shakli bilan; diagonallashtiriladigan sinflar — xos qiymatlar majmuasi bilan).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Sinflar faqat determinant yoki iz bilan aniqlanmaydi: $E$ va $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ turli sinflarda yotadi, garchi determinantlari va izlari teng bo‘lsa ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297">$\mathscr{V}$ vektor fazoning har bir chiziqli operatoriga o‘xshash matritsalarning yagona sinfi mos keladi.</summary>
+      <div class="sent-body">
+        <p>Paragraf yakuni: bitta operatorning barcha bazislardagi matritsalari <em>roppa-rosa bitta</em> o‘xshashlik sinfini tashkil qiladi. Ularning hammasi o‘zaro o‘xshash (2.11-natija) va aksincha, $M(\varphi)$ ga o‘xshash har bir matritsa — $\varphi$ ning qandaydir bazisdagi matritsasi ($T$ ning ustunlari — shu bazis). Shuning uchun sinf uchun umumiy bo‘lgan xossalar (rang, determinant, iz, xos qiymatlar) — operatorning o‘z xossalari, ular bazisga bog‘liq emas. Masalan, «operatorning determinanti» uning istalgan matritsasining determinanti sifatida to‘g‘ri aniqlangan.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="1-mashq"><strong>1.</strong> $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisda biror ikki vektorning, masalan $\boldsymbol{e}_1$ va $\boldsymbol{e}_2$ ning o‘rni almashtirilsa, chiziqli operatorning matritsasi qanday o‘zgaradi?</summary>
+      <div class="sent-body">
+        <p><strong>Javob.</strong> Birinchi va ikkinchi satrlarning <em>ham</em>, birinchi va ikkinchi ustunlarning ham o‘rni almashadi.</p>
+        <p><strong>Yechim.</strong> Yangi bazis: $\boldsymbol{e}'_1 = \boldsymbol{e}_2$, $\boldsymbol{e}'_2 = \boldsymbol{e}_1$, $k \geqslant 3$ bo‘lganda $\boldsymbol{e}'_k = \boldsymbol{e}_k$. $P$ o‘tish matritsasi — dastlabki ikki ustunining o‘rni almashtirilgan birlik matritsa; $P^2 = E$, ya’ni $P^{-1} = P$. 2.10-teoremaga ko‘ra $M'(\varphi) = PM(\varphi)P$. $P$ ga o‘ngdan ko‘paytirish dastlabki ikki ustunning, chapdan ko‘paytirish esa dastlabki ikki satrning o‘rnini almashtiradi.</p>
+        <p>Bevosita tekshirish: $\varphi(\boldsymbol{e}'_1) = \varphi(\boldsymbol{e}_2) = \alpha_{12}\boldsymbol{e}_1 + \alpha_{22}\boldsymbol{e}_2 + \ldots = \alpha_{22}\boldsymbol{e}'_1 + \alpha_{12}\boldsymbol{e}'_2 + \ldots$ — yangi matritsaning birinchi ustuni — eskisining dastlabki ikki elementi o‘rni almashtirilgan ikkinchi ustuni.</p>
+        <p><strong>Misol.</strong> $M(\varphi) = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$ ⟶ $M'(\varphi) = \begin{bmatrix}3 &amp; 0\\ 2 &amp; 1\end{bmatrix}$: $\varphi(\boldsymbol{e}_2) = 2\boldsymbol{e}_1 + 3\boldsymbol{e}_2 = 3\boldsymbol{e}'_1 + 2\boldsymbol{e}'_2$, $\varphi(\boldsymbol{e}_1) = \boldsymbol{e}_1 = 0\boldsymbol{e}'_1 + 1\boldsymbol{e}'_2$. Umumiy holda $\boldsymbol{e}_i$ va $\boldsymbol{e}_j$ ning o‘rnini almashtirish — $i$-, $j$-satrlarning va $i$-, $j$-ustunlarning o‘rnini almashtirish demakdir; $\alpha_{ii}$, $\alpha_{jj}$ diagonal elementlarning o‘rni almashadi, ammo ular diagonalda qoladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="297" data-role="2-mashq"><strong>2.</strong> Chekli o‘lchamli vektor fazo chiziqli operatorining rangi shu operator matritsasining rangiga tengligini isbotlang.</summary>
+      <div class="sent-body">
+        <p>Bu — yuqorida isbotlangan 2.6-teoremaning ifodasi (<a href="#s47">№&nbsp;47</a>); mashq uni mustaqil isbotlashni taklif qiladi. Izomorfizm orqali qisqa isbot:</p>
+        <p><strong>Yechim.</strong> $f\colon \boldsymbol{a} \mapsto M(\boldsymbol{a})$ koordinatalar akslantirishi — $\mathscr{V}$ ning $\mathscr{F}^n$ ustiga izomorfizmi (yettinchi bobning 4.3-teoremasi). 2.3-teoremaga ko‘ra $f(\varphi(\boldsymbol{x})) = M(\varphi)f(\boldsymbol{x})$, shuning uchun $f(\mathrm{Im}\,\varphi) = \{M(\varphi)\boldsymbol{c} \mid \boldsymbol{c} \in F^n\}$ — $M(\varphi)$ ustunlarining chiziqli kombinatsiyalari to‘plami. Izomorfizm qism fazolarning o‘lchamini saqlaydi, demak, $\text{rang}\,\varphi = \dim\mathrm{Im}\,\varphi = \dim L(\text{ustunlar}) = \text{rang}\,M(\varphi)$.</p>
+        <p>Nol fazo uchun (kitob bu yerda «nolmas» deb yozmaydi) tasdiq trivial: operatorning rangi $0$, $0$-tartibli matritsalar esa odatda qaralmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="3-mashq"><strong>3.</strong> Chekli o‘lchamli vektor fazoning rangi $r$ bo‘lgan har qanday chiziqli operatorini rangi 1 bo‘lgan $r$ ta chiziqli operatorning yig‘indisi ko‘rinishida ifodalash mumkinligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\text{rang}\,\varphi = r \geqslant 1$ va $\boldsymbol{f}_1, \ldots, \boldsymbol{f}_r$ — $\mathrm{Im}\,\varphi$ ning bazisi bo‘lsin. Har bir $\boldsymbol{x}$ uchun $\varphi(\boldsymbol{x}) \in \mathrm{Im}\,\varphi$ vektor yagona usulda yoyiladi: $\varphi(\boldsymbol{x}) = \lambda_1(\boldsymbol{x})\boldsymbol{f}_1 + \ldots + \lambda_r(\boldsymbol{x})\boldsymbol{f}_r$. $\lambda_i\colon V \to F$ funksiyalar chiziqli: yig‘indi yoyilmasining koeffitsiyentlari — koeffitsiyentlar yig‘indisi (yoyilmaning yagonaligi), $\varphi$ esa chiziqli. $\varphi_i(\boldsymbol{x}) = \lambda_i(\boldsymbol{x})\boldsymbol{f}_i$ deb olamiz. U holda:</p>
+        <ul>
+          <li>$\varphi_i$ — chiziqli operator (chiziqli funksiyaning tayinlangan vektorga ko‘paytmasi);</li>
+          <li>$\mathrm{Im}\,\varphi_i \subset L(\boldsymbol{f}_i)$ va $\varphi_i \ne \bar{0}$: $\boldsymbol{f}_i \in \mathrm{Im}\,\varphi$ bo‘lgani uchun $\varphi(\boldsymbol{y}) = \boldsymbol{f}_i$ bo‘ladigan $\boldsymbol{y}$ bor va $\lambda_i(\boldsymbol{y}) = 1$. Demak, $\text{rang}\,\varphi_i = 1$;</li>
+          <li>yasalishiga ko‘ra $\varphi = \varphi_1 + \ldots + \varphi_r$.</li>
+        </ul>
+        <p>Matritsalar tilida: agar $M(\varphi)$ ning ustunlari orasida $r$ ta erkli $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_r$ ustun bo‘lsa, u holda $M(\varphi) = \boldsymbol{c}_1\,{}^t\boldsymbol{u}_1 + \ldots + \boldsymbol{c}_r\,{}^t\boldsymbol{u}_r$ — rangi $1$ bo‘lgan $r$ ta matritsaning (ustun × satr) yig‘indisi. Misol: $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix} = \begin{bmatrix}1 &amp; 2\\ 0 &amp; 0\end{bmatrix} + \begin{bmatrix}0 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ — rang $2$ rangi $1$ bo‘lgan ikki matritsaning yig‘indisi sifatida. $r = 0$ bo‘lganda operator nol — «bo‘sh yig‘indi». Bu kichik rangli yoyilmalarning algebraik asosidir (SVD: $A = \sum \sigma_i\boldsymbol{u}_i\,{}^t\boldsymbol{v}_i$).</p>
+        <p>Rangi $1$ bo‘lgan qo‘shiluvchilarning bundan kam soni bilan ifodalab bo‘lmaydi: 7 (a) mashqqa ko‘ra rangi $1$ bo‘lgan $s$ ta operator yig‘indisining rangi $s$ dan katta emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="4-mashq"><strong>4.</strong> $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi barcha ikkinchi tartibli kvadrat matritsalarning vektor fazosi bo‘lsin. $\mathscr{V}$ dagi matritsalarni chapdan $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ matritsaga ko‘paytirishdan iborat $\varphi$ almashtirish chiziqli operator ekanini ko‘rsating. $\varphi$ operatorning quyidagi bazisdagi matritsasini toping: $$\begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}, \begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}, \begin{bmatrix}0 &amp; 0\\ 1 &amp; 0\end{bmatrix}, \begin{bmatrix}0 &amp; 0\\ 0 &amp; 1\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Chiziqlilik.</strong> $C = \begin{bmatrix}1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$, $\varphi(X) = CX$ bo‘lsin. Distributivlikka va matritsalarni skalyarga ko‘paytirish xossalariga ko‘ra: $C(X + Y) = CX + CY$, $C(\lambda X) = \lambda(CX)$; $CX$ — yana $2 \times 2$ matritsa. Demak, $\varphi$ — to‘rt o‘lchamli $\mathscr{V}$ fazoning chiziqli operatori.</p>
+        <p><strong>Matritsa.</strong> Bazisni $E_{11}, E_{12}, E_{21}, E_{22}$ bilan belgilaymiz. Obrazlar: $CE_{11} = \begin{bmatrix}1 &amp; 0\\ 1 &amp; 0\end{bmatrix} = E_{11} + E_{21}$, $CE_{12} = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 1\end{bmatrix} = E_{12} + E_{22}$, $CE_{21} = \begin{bmatrix}1 &amp; 0\\ 1 &amp; 0\end{bmatrix} = E_{11} + E_{21}$, $CE_{22} = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 1\end{bmatrix} = E_{12} + E_{22}$. Obrazlarning koordinatalarini <em>ustunlar</em> qilib yozamiz:</p>
+        <div class="eq nonum plain">$$M(\varphi) = \begin{bmatrix}1 &amp; 0 &amp; 1 &amp; 0\\ 0 &amp; 1 &amp; 0 &amp; 1\\ 1 &amp; 0 &amp; 1 &amp; 0\\ 0 &amp; 1 &amp; 0 &amp; 1\end{bmatrix}.$$</div>
+        <p>Bu matritsaning rangi $2$ (3-, 4-ustunlar 1-, 2-ustunlarni takrorlaydi), shuning uchun $\text{rang}\,\varphi = 2$ (2.6-teorema): obraz — ikki satri bir xil bo‘lgan matritsalar. Yadro ikki o‘lchamli: $CX = 0$ ⇔ $X$ ning satrlari qarama-qarshi. Hisoblab tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="5-mashq"><strong>5.</strong> Agar chekli o‘lchamli $\mathscr{V}$ vektor fazoning $\varphi$ chiziqli operatori $\mathscr{V}$ fazoning har bir chiziqli operatori bilan o‘rin almashinuvchi bo‘lsa, u skalyar ekanini, ya’ni $\mathscr{V}$ dagi istalgan $\boldsymbol{x}$ vektor uchun $\varphi(x) = \lambda x$ bo‘ladigan $\lambda$ skalyar mavjudligini isbotlang.</summary>
+      <div class="sent-body">
+        <p>«O‘rin almashinuvchi» — $\varphi\psi = \psi\varphi$, bu yerda ko‘paytma — $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$ kompozitsiya (3-§, <a data-lesson="7.43"></a>).</p>
+        <p><strong>Yechim.</strong> Agar $\mathscr{V}$ nol fazo bo‘lsa, isbotlaydigan narsa yo‘q. $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — bazis, $A = M(\varphi) = \|\alpha_{ik}\|$ bo‘lsin. Har bir $(j, k)$ juft uchun matritsasi $E_{jk}$ ($(j, k)$ o‘rinda bir) bo‘lgan $\psi_{jk}$ operatorni olamiz, ya’ni $\psi_{jk}(\boldsymbol{e}_k) = \boldsymbol{e}_j$, $m \ne k$ bo‘lganda $\psi_{jk}(\boldsymbol{e}_m) = \mathbf{0}$. $\boldsymbol{e}_k$ ning obrazlarini solishtiramiz:</p>
+        <ul>
+          <li>$\varphi(\psi_{jk}(\boldsymbol{e}_k)) = \varphi(\boldsymbol{e}_j) = \sum_i \alpha_{ij}\boldsymbol{e}_i$;</li>
+          <li>$\psi_{jk}(\varphi(\boldsymbol{e}_k)) = \psi_{jk}(\sum_m \alpha_{mk}\boldsymbol{e}_m) = \alpha_{kk}\boldsymbol{e}_j$.</li>
+        </ul>
+        <p>Tenglikdan: $i \ne j$ bo‘lganda $\alpha_{ij} = 0$ (matritsa diagonal) va barcha $j, k$ uchun $\alpha_{jj} = \alpha_{kk}$. Shunday qilib, $A = \lambda E$ va $\varphi(\boldsymbol{x}) = \lambda\boldsymbol{x}$ (2.3-teorema). Aksincha, $\lambda\varepsilon$ barcha operatorlar bilan o‘rin almashinuvchi — demak, bu operatorlar algebrasi «markazi»ning aynan tavsifidir.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\varphi(x) = \lambda x$» da $x$ harfi (ikki marta) oddiy kursivda, «$\boldsymbol{x}$ vektor» da esa yarim qalin terilgan; belgilanayotgan narsa bitta — $\boldsymbol{x}$ vektor. Iqtibosda — bosilganidek. Bundan tashqari, «$\mathscr{V}$ dagi» — erkin ifoda: vektorlar $V$ asosiy to‘plamda yotadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="6-mashq"><strong>6.</strong> $\varphi$ — chekli o‘lchamli vektor fazoning ixtiyoriy chiziqli operatori, $\psi$ — uning teskarilanuvchi chiziqli operatori bo‘lsin. $\text{rang}\,(\varphi\psi) = \text{rang}\,(\psi\varphi) = \text{rang}\,\varphi$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p>Teskarilanuvchi operator (4-§, <a data-lesson="7.44"></a>) — $V \to V$ biyeksiya; ko‘paytma — kompozitsiya.</p>
+        <p><strong>Yechim.</strong></p>
+        <ul>
+          <li>$\mathrm{Im}(\varphi\psi) = \varphi(\psi(V)) = \varphi(V)$, chunki $\psi(V) = V$ ($\psi$ ning syuryektivligi). Demak, $\text{rang}\,(\varphi\psi) = \text{rang}\,\varphi$.</li>
+          <li>$\mathrm{Im}(\psi\varphi) = \psi(\varphi(V))$ — $\varphi(V)$ qism fazoning inyektiv chiziqli $\psi$ dagi obrazi; $\psi$ ning $\varphi(V)$ ga toraymasi — $\psi(\varphi(V))$ ustiga izomorfizm, izomorf fazolarning o‘lchamlari esa teng (yettinchi bobning 4.6-teoremasi). Demak, $\text{rang}\,(\psi\varphi) = \text{rang}\,\varphi$.</li>
+        </ul>
+        <p>Matritsalar tilida: teskarilanuvchi matritsaga chapdan yoki o‘ngdan ko‘paytirish rangni o‘zgartirmaydi. Misol: $M(\varphi) = \begin{bmatrix}1 &amp; 2\\ 2 &amp; 4\end{bmatrix}$ (rangi $1$), $M(\psi) = \begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$: $M(\varphi)M(\psi) = \begin{bmatrix}2 &amp; 1\\ 4 &amp; 2\end{bmatrix}$, $M(\psi)M(\varphi) = \begin{bmatrix}2 &amp; 4\\ 1 &amp; 2\end{bmatrix}$ — ikkalasining ham rangi $1$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\text{rang}\,(\varphi\psi)$» dan keyingi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda bir marta berilgan. Teskarilanuvchi operatorlarni kitob faqat 4-§ da ta’riflaydi — mashq kelgusi paragrafga tayanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="7-mashq"><strong>7.</strong> $\varphi$, $\psi$ — chekli o‘lchamli vektor fazoning ixtiyoriy chiziqli operatorlari bo‘lsin. Quyidagilarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>Ranglar va defektlarning uchta bahosi; $n = \dim\mathscr{V}$, «def» — defekt, $\text{def} = n - \text{rang}$ (1.4-teorema). Uchala tengsizlik ham barcha rangdagi tasodifiy butun sonli $4 \times 4$ matritsalarda tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="7-mashq (a)">(a) $\text{rang}\,(\varphi + \psi) \leqslant \text{rang}\,\varphi + \text{rang}\,\psi$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $(\varphi + \psi)(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + \psi(\boldsymbol{x}) \in \mathrm{Im}\,\varphi + \mathrm{Im}\,\psi$, shuning uchun $\mathrm{Im}(\varphi + \psi) \subset \mathrm{Im}\,\varphi + \mathrm{Im}\,\psi$. Yettinchi bobning 3.2-xossasi va 3.10-teoremasiga ko‘ra (<a data-lesson="7.37"></a>) $\dim(\mathscr{U} + \mathscr{L}) = \dim\mathscr{U} + \dim\mathscr{L} - \dim(\mathscr{U} \cap \mathscr{L}) \leqslant \dim\mathscr{U} + \dim\mathscr{L}$. Tenglikka misol: $\varphi$, $\psi$ — $\mathscr{R}^2$ ning ikki xil o‘qiga proyeksiyalar, $\varphi + \psi = \varepsilon$, $2 = 1 + 1$. Qat’iy tengsizlikka misol: $\psi = -\varphi$, $\text{rang}\,\bar{0} = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="7-mashq (b)">(b) $\text{rang}\,(\varphi\psi) \leqslant \text{rang}\,\varphi,\quad \text{rang}\,(\varphi\psi) \leqslant \text{rang}\,\psi$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\mathrm{Im}(\varphi\psi) = \varphi(\mathrm{Im}\,\psi) \subset \varphi(V) = \mathrm{Im}\,\varphi$ — birinchi tengsizlik (yettinchi bobning 3.2-xossasi). Ikkinchisi: $\varphi(\mathrm{Im}\,\psi)$ — o‘lchami $\text{rang}\,\psi$ bo‘lgan fazoning chiziqli akslantirishdagi obrazi; agar $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_s$ — $\mathrm{Im}\,\psi$ ning bazisi bo‘lsa, $\varphi(\boldsymbol{b}_1), \ldots, \varphi(\boldsymbol{b}_s)$ vektorlar $\varphi(\mathrm{Im}\,\psi)$ ni yasaydi va uning o‘lchami $\leqslant s$. Matritsalar tilida: ko‘paytmaning rangi har bir ko‘paytuvchining rangidan katta emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="7-mashq (c)">(c) $\text{def}\,\varphi \leqslant \text{def}\,(\varphi\psi) \leqslant \text{def}\,\varphi + \text{def}\,\psi$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Chapdagisi: (b) ga ko‘ra $\text{rang}\,(\varphi\psi) \leqslant \text{rang}\,\varphi$ va 1.4-teoremaga ko‘ra $\text{def}\,(\varphi\psi) = n - \text{rang}\,(\varphi\psi) \geqslant n - \text{rang}\,\varphi = \text{def}\,\varphi$. (Xuddi shunday, (b) ning ikkinchi tengsizligidan $\text{def}\,\psi \leqslant \text{def}\,(\varphi\psi)$ — bu bevosita ham ko‘rinadi: $\mathrm{Ker}\,\psi \subset \mathrm{Ker}(\varphi\psi)$.)</p>
+        <p>O‘ngdagisi: $K = \mathrm{Ker}(\varphi\psi)$ bo‘lsin. $\psi$ ning $K$ ga toraymasi $K$ ni $\mathrm{Ker}\,\varphi$ ga o‘tkazadi (axir $\varphi(\psi(\boldsymbol{x})) = \mathbf{0}$), uning yadrosi esa — $\mathrm{Ker}\,\psi$ (u butunlay $K$ da yotadi). 1.4-teoremaga ko‘ra bu akslantirish uchun $\dim K = \dim\mathrm{Ker}\,\psi + \dim\psi(K) \leqslant \text{def}\,\psi + \text{def}\,\varphi$. O‘ngdagi tenglikka misol: $\varphi = \psi$, $\varphi(x_1, x_2) = (x_2, 0)$ — u holda $\varphi\psi = \bar{0}$ va $2 = 1 + 1$. Qat’iy tengsizlikka misol: $\varphi = \psi$ — $(x_1, x_2) \mapsto (x_1, 0)$ proyeksiya, u holda $\varphi\psi = \varphi$ va $1 &lt; 1 + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="8-mashq"><strong>8.</strong> Ikki o‘lchamli vektor fazoning $\text{rang}\,(\varphi, \psi) \ne \text{rang}\,(\psi\varphi)$ bo‘ladigan $\varphi$, $\psi$ chiziqli operatorlariga misol keltiring.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\text{rang}\,(\varphi, \psi)$» deb — vergul bilan bosilgan; $\text{rang}\,(\varphi\psi)$ bo‘lishi kerak: ikki ko‘paytmaning, $\varphi\psi$ va $\psi\varphi$ ning ranglari solishtirilmoqda. Vergul skanning kattalashtirilgan parchasida aniq ko‘rinadi. Iqtibosda — bosilganidek.</p>
+        </div>
+        <p><strong>Yechim.</strong> $\mathscr{R}^2$ da $\varphi(x_1, x_2) = (x_2, 0)$ va $\psi(x_1, x_2) = (x_1, 0)$ ni olamiz, matritsalari $M(\varphi) = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$, $M(\psi) = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$. U holda $(\varphi\psi)(x_1, x_2) = \varphi(x_1, 0) = (0, 0)$ — rang $0$; $(\psi\varphi)(x_1, x_2) = \psi(x_2, 0) = (x_2, 0)$ — rang $1$. Matritsalar tilida: $M(\varphi)M(\psi) = 0$, $M(\psi)M(\varphi) = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$. Hisoblab tekshirilgan. 6-mashqqa ko‘ra bunday misolda operatorlarning kamida bittasi teskarilanmaydigan bo‘lishi shart.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="9-mashq"><strong>9.</strong> $n$ o‘lchamli vektor fazoning istalgan $\varphi$, $\psi$ chiziqli operatorlari uchun quyidagi tengsizlik bajarilishini isbotlang: $$\text{rang}\,(\varphi\psi) \geqslant \text{rang}\,\varphi + \text{rang}\,\psi - n.$$</summary>
+      <div class="sent-body">
+        <p>Bu — <em>Silvestr tengsizligi</em> (Sylvester’s rank inequality).</p>
+        <p><strong>Yechim.</strong> 1.4-teoremani $\varphi$ ning $\mathrm{Im}\,\psi$ qism fazoga toraymasiga qo‘llaymiz: $\dim\varphi(\mathrm{Im}\,\psi) = \dim\mathrm{Im}\,\psi - \dim(\mathrm{Ker}\,\varphi \cap \mathrm{Im}\,\psi)$. Chapda $\text{rang}\,(\varphi\psi)$. Shu bilan birga, $\dim(\mathrm{Ker}\,\varphi \cap \mathrm{Im}\,\psi) \leqslant \dim\mathrm{Ker}\,\varphi = n - \text{rang}\,\varphi$. Natijada $\text{rang}\,(\varphi\psi) \geqslant \text{rang}\,\psi - n + \text{rang}\,\varphi$ ni hosil qilamiz. Teng kuchli yozuv — 7 (c) mashqdagi o‘ng tengsizlik. Tenglikka misol: 8-mashqdan $\varphi\psi = \bar{0}$, $0 \geqslant 1 + 1 - 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="10-mashq"><strong>10.</strong> $\varphi$ — $\mathscr{V}$ vektor fazoning chiziqli operatori bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Mashqning boshi: invariant qism fazo ta’rifi va masala uchun shart.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="Ta’rif (operatorga nisbatan invariant qism fazo)">Agar $\varphi(L) \subset L$ bo‘lsa, $\mathscr{V}$ fazoning $\mathscr{L}$ qism fazosi $\varphi$ <em>ga nisbatan invariant</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\varphi(L) = \{\varphi(\boldsymbol{x}) \mid \boldsymbol{x} \in L\}$; shart — operator vektorlarni $L$ dan tashqariga chiqarmaydi (invariant subspace). U holda $\varphi$ ning $\mathscr{L}$ ga toraymasi — $\mathscr{L}$ fazoning operatori.</p>
+        <div class="env example" data-name="invariant qism fazolar">
+          <p><b>(a) Sonlarda.</b> $\varphi(x_1, x_2) = (x_1 + 2x_2, 3x_2)$ uchun $L((1, 0))$ o‘q va $L((1, 1))$ to‘g‘ri chiziq invariant; $\{\mathbf{0}\}$, $\mathscr{V}$, $\mathrm{Ker}\,\varphi$, $\mathrm{Im}\,\varphi$ doimo invariant.</p>
+          <p><b>(b) Hayotdan.</b> Yerning aylanish o‘qi sutkalik burilishga nisbatan invariant: o‘qning nuqtalari o‘qda qoladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Kovariatsiya matritsasining xos qism fazolari (bosh komponentalar) invariant; vaznlar matritsasining blok-diagonal bo‘lishi belgilarning har bir bloki invariant qism fazo ekanini bildiradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Tekislikni $90^\circ$ ga burishning invariant to‘g‘ri chiziqlari yo‘q: har bir to‘g‘ri chiziq o‘ziga perpendikulyar to‘g‘ri chiziqqa o‘tadi. Misoldagi $\varphi$ uchun $L((0, 1))$ to‘g‘ri chiziq invariant emas: $\varphi(0, 1) = (2, 3) \notin L((0, 1))$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="10-mashq">$\varphi$ operator $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisga nisbatan diagonal elementlari turlicha bo‘lgan diagonal matritsaga ega bo‘lsin. $\mathscr{V}$ fazoning $\varphi$ ga nisbatan invariant barcha qism fazolarini toping va ularning soni $2^n$ ga tengligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Javob.</strong> Bazisning qism to‘plamlariga tortilgan $L(\boldsymbol{e}_{i_1}, \ldots, \boldsymbol{e}_{i_k})$ qism fazolar va faqat ular invariant (bo‘sh qism to‘plamga $\{\mathbf{0}\}$ mos keladi); ularning soni $2^n$.</p>
+        <p><strong>Yechim.</strong> $\varphi(\boldsymbol{e}_i) = \lambda_i\boldsymbol{e}_i$ va barcha $\lambda_i$ turlicha bo‘lsin.</p>
+        <ol>
+          <li>$L(\boldsymbol{e}_i \mid i \in S)$ invariant: $\varphi(\sum_{i \in S}\xi_i\boldsymbol{e}_i) = \sum_{i \in S}\lambda_i\xi_i\boldsymbol{e}_i$.</li>
+          <li>Aksincha, $\mathscr{L}$ invariant va $\boldsymbol{x} = \sum\xi_i\boldsymbol{e}_i \in L$ bo‘lsin. Tayinlangan $k$ uchun $\pi_k = \prod_{j \ne k}(\varphi - \lambda_j\varepsilon)$ operatorni (kompozitsiyani) qaraymiz. Har bir ko‘paytuvchi $L$ ni saqlaydi, shuning uchun $\pi_k(\boldsymbol{x}) \in L$. Ammo $(\varphi - \lambda_j\varepsilon)\boldsymbol{e}_i = (\lambda_i - \lambda_j)\boldsymbol{e}_i$, demak, $\pi_k(\boldsymbol{x}) = \xi_k\prod_{j \ne k}(\lambda_k - \lambda_j)\,\boldsymbol{e}_k$ va $\lambda$ lar turlicha bo‘lgani uchun ko‘paytma nol emas. Demak, agar $\xi_k \ne 0$ bo‘lsa, u holda $\boldsymbol{e}_k \in L$. $S = \{k \mid \boldsymbol{e}_k \in L\}$ deb olamiz: har bir $\boldsymbol{x} \in L$ $L(\boldsymbol{e}_k \mid k \in S)$ da yotadi va aksincha. Shunday qilib, $L = L(\boldsymbol{e}_k \mid k \in S)$.</li>
+          <li>Turli $S$ lar turli qism fazolarni beradi ($S$ dan tashqaridagi bazis vektorlari $L$ da yotmaydi), $n$ elementli to‘plamning qism to‘plamlari esa $2^n$ ta.</li>
+        </ol>
+        <p>$\mathbf{Z}_3$ ustida $n = 3$ va $\varphi = \mathrm{diag}(0, 1, 2)$ uchun barcha hollarni sanab tekshirilgan: $28$ ta qism fazodan roppa-rosa $8 = 2^3$ tasi invariant. «Turlicha» sharti muhim: $\varphi = \varepsilon$ ($\lambda_1 = \lambda_2 = 1$) uchun $\mathscr{R}^2$ da cheksiz ko‘p to‘g‘ri chiziqlarning <em>har biri</em> invariant.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Bazis vektorlarining obrazlari — satrlar qilib">
+    <p>Kulikovda $M(\varphi)$ ning $k$-<em>ustuni</em> — $\varphi(\boldsymbol{e}_k)$ ning koordinatalari. Ularni satrlar qilib yozsangiz, ${}^tM(\varphi)$ ni olasiz va $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$ formula ishlamay qoladi.</p>
+  </div>
+  <div class="env warn" data-label="Operator matritsasi bazisga bog‘liq emas">
+    <p>Bog‘liq: bitta operatorga turli bazislarda turli (o‘xshash) matritsalar mos keladi, $M'(\varphi) = T^{-1}M(\varphi)T$. Bazisga rang, determinant, iz bog‘liq emas.</p>
+  </div>
+  <div class="env warn" data-label="Yangi koordinatalar $= T \cdot$ eski koordinatalar">
+    <p>Aksincha: $M(\boldsymbol{x}) = TM'(\boldsymbol{x})$ — eskilari $= T \cdot$ yangilari, yangilari esa $= T^{-1} \cdot$ eskilari. O‘tish matritsasi bazisni «oldinga», koordinatalarni esa «orqaga» o‘tkazadi.</p>
+  </div>
+  <div class="env warn" data-label="$T^{-1}AT = A$, «$T$ qisqaradi»">
+    <p>Matritsalar kommutativ emas: $T^{-1}AT$ umumiy holda $A$ ga ham, $TAT^{-1}$ ga ham teng emas. $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$ siljitish va $T = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ uchun $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ hosil bo‘ladi, vaholanki $TAT^{-1} = \begin{bmatrix}1 &amp; 4\\ 0 &amp; 3\end{bmatrix}$.</p>
+  </div>
+  <div class="env warn" data-label="Determinant va izi teng — demak, o‘xshash">
+    <p>Yo‘q: $E$ va $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ o‘xshash emas. Invariantlarning tengligi zarur, ammo yetarli emas.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning bu paragrafdagi havolalari va bosma xatolari">
+    <p>2.2-teorema isbotidagi «1.2-natija» — 1.6-natija bo‘lishi kerak; «7.3-natija» (ikki marta) va «7.4-natija» yettinchi bobning 4.5-, 4.4-natijalarini va 3.1-teoremasini ko‘rsatadi; «5.1-teorema» — oltinchi bobning 2.8-teoremasini; 2.5-tasdiqda «(2)» o‘rniga «2)»; 2.8-teoremada va 5-mashqda $\boldsymbol{x}$ o‘rniga oddiy $x$; 8-mashqda «rang $(\varphi\psi)$» o‘rniga «rang $(\varphi, \psi)$»; $\mathscr{H}\mathit{om}(\mathscr{U}, \mathscr{V})$ fazoning ta’rifidagi va «virajeniya» («ifodalar») so‘zidagi (2.8-teorema isboti) yarim qalin «v» harfi.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Operator matritsasi</strong> $M(\varphi)$ ($\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisga nisbatan): uning $k$-ustuni — $\varphi(\boldsymbol{e}_k)$ ning koordinatalar ustuni. <strong>2.1-teorema:</strong> $\varphi \mapsto M(\varphi)$ — $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ ning $F^{n \times n}$ ustiga biyeksiyasi.</li>
+      <li><strong>2.2-teorema:</strong> $\mathscr{U} \to \mathscr{V}$ chiziqli akslantirishlar nuqtama-nuqta qo‘shish va skalyarga ko‘paytirish bilan $\mathscr{H}\mathit{om}(\mathscr{U}, \mathscr{V})$ vektor fazoni tashkil qiladi.</li>
+      <li><strong>2.3-, 2.4-teoremalar:</strong> $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$ va $M(\varphi)$ — shu xossaga ega yagona matritsa. <strong>2.5-tasdiq:</strong> $M(\varphi + \psi) = M(\varphi) + M(\psi)$, $M(\lambda\varphi) = \lambda M(\varphi)$ — demak, $\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V}) \cong F^{n \times n}$.</li>
+      <li><strong>2.6-teorema:</strong> operatorning rangi $= \dim\mathrm{Im}\,\varphi =$ uning (istalgan bazisdagi) matritsasining rangi.</li>
+      <li><strong>O‘tish matritsasi</strong> $T$: $k$-ustuni — yangi $\boldsymbol{e}'_k$ bazis vektorining eski bazisdagi koordinatalari; u teskarilanuvchi (2.7-tasdiq). <strong>2.8-teorema:</strong> $M(\boldsymbol{x}) = TM'(\boldsymbol{x})$, $M'(\boldsymbol{x}) = T^{-1}M(\boldsymbol{x})$; satrlar uchun — 2.9-natija.</li>
+      <li><strong>2.10-teorema:</strong> $M'(\varphi) = T^{-1}M(\varphi)T$. <strong>O‘xshash matritsalar</strong>: teskarilanuvchi $T$ bilan $A = T^{-1}BT$; o‘xshashlik — ekvivalentlik (2.12-tasdiq), bitta operatorning matritsalari o‘xshash matritsalarning bitta sinfini tashkil qiladi (2.11-natija).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\mathscr{R}^2$ ning operatori: $\\varphi(\\boldsymbol{e}_1) = 2\\boldsymbol{e}_1 + 5\\boldsymbol{e}_2$, $\\varphi(\\boldsymbol{e}_2) = -\\boldsymbol{e}_1$. Kulikov bo‘yicha $M(\\varphi)$ qanday?", "options": ["$\\begin{bmatrix}2 & 5\\\\ -1 & 0\\end{bmatrix}$", "$\\begin{bmatrix}2 & -1\\\\ 5 & 0\\end{bmatrix}$", "$\\begin{bmatrix}5 & 2\\\\ 0 & -1\\end{bmatrix}$", "$\\begin{bmatrix}-1 & 0\\\\ 2 & 5\\end{bmatrix}$"], "answer": 1, "explain": "$\\varphi(\\boldsymbol{e}_k)$ ning koordinatalari $k$-ustun qilib yoziladi: $(2, 5)$ va $(-1, 0)$."},
+      {"q": "$M(\\varphi) = \\begin{bmatrix}1 & 2\\\\ 0 & 3\\end{bmatrix}$, $M(\\boldsymbol{x}) = \\begin{bmatrix}2\\\\ -1\\end{bmatrix}$. $M(\\varphi(\\boldsymbol{x}))$ nimaga teng?", "options": ["$\\begin{bmatrix}0\\\\ -3\\end{bmatrix}$", "$\\begin{bmatrix}2\\\\ 1\\end{bmatrix}$", "$\\begin{bmatrix}4\\\\ -3\\end{bmatrix}$", "$\\begin{bmatrix}2\\\\ -3\\end{bmatrix}$"], "answer": 0, "explain": "2.3-teorema: $(1 \\cdot 2 + 2 \\cdot (-1),\\ 0 \\cdot 2 + 3 \\cdot (-1)) = (0, -3)$."},
+      {"q": "Agar $\\dim\\mathscr{V} = 3$ bo‘lsa, $\\mathscr{H}\\mathit{om}(\\mathscr{V}, \\mathscr{V})$ fazoning o‘lchami qancha?", "options": ["$3$", "$6$", "$9$", "$27$"], "answer": 2, "explain": "2.1-teorema va 2.5-tasdiqqa ko‘ra u $F^{3 \\times 3}$ ga izomorf, o‘lchami $3^2 = 9$."},
+      {"q": "Matritsasi $\\begin{bmatrix}1 & 2 & 3\\\\ 2 & 4 & 6\\\\ 0 & 0 & 1\\end{bmatrix}$ bo‘lgan operatorning rangi nimaga teng?", "options": ["$1$", "$2$", "$3$", "$0$"], "answer": 1, "explain": "Ikkinchi satr birinchisidan ikki marta katta, uchinchisi birinchisiga proporsional emas: rang $2$; 2.6-teoremaga ko‘ra bu operatorning ham rangi, $\\dim\\mathrm{Im}\\,\\varphi = 2$."},
+      {"q": "$\\mathscr{R}^2$ ning ikkinchi bazisi: $\\boldsymbol{e}'_1 = (1, 0)$, $\\boldsymbol{e}'_2 = (1, 1)$. $T$ o‘tish matritsasi qanday?", "options": ["$\\begin{bmatrix}1 & 0\\\\ 1 & 1\\end{bmatrix}$", "$\\begin{bmatrix}1 & 1\\\\ 0 & 1\\end{bmatrix}$", "$\\begin{bmatrix}1 & -1\\\\ 0 & 1\\end{bmatrix}$", "$\\begin{bmatrix}0 & 1\\\\ 1 & 1\\end{bmatrix}$"], "answer": 1, "explain": "$T$ ning ustunlari — $\\boldsymbol{e}'_1$, $\\boldsymbol{e}'_2$ ning birinchi bazisdagi koordinatalari: $(1, 0)$ va $(1, 1)$."},
+      {"q": "O‘sha $T$ bilan: $\\boldsymbol{x} = (5, 3)$ ning ikkinchi bazisdagi koordinatalari qanday?", "options": ["$(8, 3)$", "$(2, 3)$", "$(5, 3)$", "$(3, 2)$"], "answer": 1, "explain": "2.8-teorema: $M'(\\boldsymbol{x}) = T^{-1}M(\\boldsymbol{x}) = (5 - 3, 3) = (2, 3)$; tekshirish: $2(1, 0) + 3(1, 1) = (5, 3)$."},
+      {"q": "Standart bazisda $M(\\varphi) = \\begin{bmatrix}1 & 2\\\\ 0 & 3\\end{bmatrix}$. $\\varphi$ ning $(1, 0)$, $(1, 1)$ bazisdagi matritsasi qanday?", "options": ["$\\begin{bmatrix}1 & 4\\\\ 0 & 3\\end{bmatrix}$", "$\\begin{bmatrix}1 & 2\\\\ 0 & 3\\end{bmatrix}$", "$\\begin{bmatrix}1 & 0\\\\ 0 & 3\\end{bmatrix}$", "$\\begin{bmatrix}3 & 0\\\\ 0 & 1\\end{bmatrix}$"], "answer": 2, "explain": "2.10-teorema: $T^{-1}M(\\varphi)T = \\mathrm{diag}(1, 3)$; haqiqatan ham, $\\varphi(1, 0) = (1, 0)$, $\\varphi(1, 1) = (3, 3)$."},
+      {"q": "Qaysi matritsalar o‘xshash?", "options": ["$E$ va $\\begin{bmatrix}1 & 1\\\\ 0 & 1\\end{bmatrix}$", "$\\begin{bmatrix}1 & 0\\\\ 0 & 2\\end{bmatrix}$ va $\\begin{bmatrix}2 & 0\\\\ 0 & 1\\end{bmatrix}$", "$\\begin{bmatrix}1 & 0\\\\ 0 & 2\\end{bmatrix}$ va $\\begin{bmatrix}1 & 0\\\\ 0 & 3\\end{bmatrix}$", "$E$ va $2E$"], "answer": 1, "explain": "Bazisning o‘rin almashtirilishi ($T = \\begin{bmatrix}0 & 1\\\\ 1 & 0\\end{bmatrix}$) diagonal elementlarning o‘rnini almashtiradi (1-mashq). $E$ faqat o‘ziga o‘xshash; qolganlarining determinantlari turlicha."},
+      {"q": "$\\boldsymbol{e}_1$ va $\\boldsymbol{e}_2$ ning o‘rni almashtirilsa, operatorning matritsasi qanday o‘zgaradi?", "options": ["dastlabki ikki ustunning o‘rni almashadi", "dastlabki ikki satrning o‘rni almashadi", "dastlabki ikki satrning ham, dastlabki ikki ustunning ham o‘rni almashadi", "o‘zgarmaydi"], "answer": 2, "explain": "1-mashq: $P = P^{-1}$ o‘rin almashtirish matritsasi bilan $M' = PMP$."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

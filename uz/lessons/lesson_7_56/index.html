@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.56">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.56 Pozitsion sanoq sistemasidagi butun sonlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n birinchi bobining 4-§ i «Pozitsion sanoq sistemasidagi butun sonlar» jumlama-jumla: sonning g asosli pozitsion yozuvi, raqamlar, yozuvning mavjudligi va yagonaligi haqidagi teorema, g asosli sistemada «ustun» usulida qo‘shish, ayirish va ko‘paytirish, sonlarni bir sistemadan boshqasiga o‘tkazish va oltita mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_56/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">«2315» yozuvi — sonning o‘zi emas, balki uning <span class="term">pozitsion yozuvi</span> (positional notation): raqam turgan o‘rniga qarab turlicha ma’noni bildiradi — $2315 = 2 \cdot 10^3 + 3 \cdot 10^2 + 1 \cdot 10 + 5$. O‘n o‘rniga istalgan natural <span class="term">asosni</span> (base, radix) $g &gt; 1$ olish mumkin: ikkilik sistemada $41 = (101001)_2$, oltilikda $5378 = (40522)_6$. Paragraf eng muhimini — <span class="term">4.1-teoremani</span> isbotlaydi: har bir natural son $g$ asosli sistemada yoziladi, shu bilan birga, yagona usulda. So‘ng u «ustun» usulida qo‘shish, ayirish va ko‘paytirish istalgan asosda ishlashini ko‘rsatadi (faqat o‘tkazish chegarasi o‘zgaradi — $10$ o‘rniga $g$) va o‘tkazish algoritmini beradi: bo‘linma nolga aylanguncha $g$ ga qoldiqli bo‘lish; qoldiqlar — pastdan yuqoriga o‘qiladigan raqamlar.</p>
+  <p>To‘rtinchi bobga tayanamiz: natural sonlar va to‘la induksiya prinsipi (to‘rtinchi bobning 3.12-teoremasi) — <a data-lesson="7.20"></a>; qoldiqli bo‘lish va uning bir qiymatliligi (to‘rtinchi bobning 4.4-teoremasi), bo‘linish xossalari (to‘rtinchi bobning 4.5-teoremasi) — <a data-lesson="7.21"></a>. Qoldiqli bo‘lish Yevklid algoritmida ham asosiy vosita — <a data-lesson="7.55"></a>; 5-mashqda foydalaniladigan tub ko‘paytuvchilarga ajratish — <a data-lesson="7.53"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>ikkilik va o‘n oltilik yozuv</strong>: protsessor butun sonlarni ikkilik sistemada saqlaydi, bayt — ikkita o‘n oltilik raqam (<code>0xFF</code> $= 255$), Unix da ruxsatlar sakkizlik sistemada yoziladi (<code>chmod 755</code>); Python da — <code>bin(41)</code>, <code>hex(255)</code>, <code>int('101001', 2)</code>;</li>
+    <li><strong>uzun arifmetika</strong>: Python ning katta butun sonlari va GMP kabi kutubxonalar sonni $2^{30}$ yoki $2^{64}$ asosli raqamlar bilan saqlaydi va ularni «ustun» usulida o‘tkazish bilan qo‘shadi — aynan shu paragraf qoidalari bo‘yicha;</li>
+    <li><strong>belgilarni kodlash</strong>: $N$ ta qiymatli kategorial belgini ikkilik kodlash (binary encoding) one-hot dagi $N$ ta ustun o‘rniga $\lceil \log_2 N \rceil$ ta ustun egallaydi; qiymat raqami paragrafdagi algoritm bilan ikkilik sistemaga o‘tkaziladi;</li>
+    <li><strong>kvantlash va xeshlash</strong>: neyron tarmoqning 4 yoki 8 bitli vaznlari, xesh-funksiyalar, nazorat raqamlari (3-mashqdagi $g - 1$ modul bo‘yicha raqamlar yig‘indisi — «to‘qqiz bilan tekshirish») pozitsion yozuvga tayanadi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n birinchi bobi «Butun sonlar halqasida bo‘linish nazariyasi»ning 4-§ i «Pozitsion sanoq sistemasidagi butun sonlar» bo‘yicha boradi, 385–389-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. «Ustun» yozuvlari va ko‘paytirish jadvali kitobdagidek terilgan. Kitob formulalaridagi bosma xatolar va bosma nuqsonlari bosilganidek qoldirilgan (bosilmay qolgan harflar tiklangan) va tahlilda qayd etilgan. Ikkita interaktiv rasm istalgan asosda «ustun» usulida qo‘shish va ayirishni hamda sonni $g$ asosli sistemaga qadam-baqadam o‘tkazishni ko‘rsatadi. Oxirida — barcha oltita mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$g$ — sistemaning asosi (natural, $g &gt; 1$); $M = \{0, 1, \ldots, g - 1\}$ — mumkin bo‘lgan raqamlar to‘plami; $a_0, a_1, \ldots, a_s$ — $a$ sonning raqamlari, bunda $a_0$ — kichik xona raqami (birlar), $a_s$ — katta xona raqami, $s + 1$ — raqamlar soni. $(a_sa_{s-1} \ldots a_1a_0)_g$ yozuvi — ko‘paytma emas, raqamlar satri; quyi indeks $g$ asosni ko‘rsatadi. «$g$ asosli sistema» asosiga qarab nomlanadi: ikkilik, beshlik, oltilik, o‘nlik (ruscha matnda kitob «shestirichnaya», «pyatirichnaya», «semirichnaya» deb yozadi; zamonaviy lug‘atlarda — «shesterichnaya» va hokazo). $\leqslant$, $\geqslant$ belgilar — $\le$, $\ge$ ning o‘zi. 4-§ da formulalar raqamlanishi har bir kichik paragrafda qaytadan boshlanadi: o‘tkazish haqidagi kichik paragrafning (1) va (2) formulalari — 4.1-teoremadagilar emas.</p>
+  </div>
+</section>
+
+<section id="systematic">
+  <h2>Pozitsion sanoq sistemasidagi butun sonlar</h2>
+  <div class="reader">
+    <p class="reader-h">4-§. POZITSION SANOQ SISTEMASIDAGI BUTUN SONLAR</p>
+    <p class="reader-h">Pozitsion sanoq sistemasidagi butun sonlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385">$g$ — 1 dan katta natural son va $M = \{0, 1, \ldots, g - 1\}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning umumiy sharti: unda keyingi ikkala ta’rif (pozitsion yozuv va raqamlar) tayanadigan ikki obyekt kiritiladi.</p>
+        <ul>
+          <li>$g$ — bo‘lajak sanoq sistemasining <strong>asosi</strong>; $g &gt; 1$ shart muhim: $g = 1$ da barcha $g^k$ darajalar $1$ ga teng, $M = \{0\}$ bo‘ladi — birorta natural sonni yozib bo‘lmaydi (batafsil — <a href="#s2">№&nbsp;2</a> dagi kontrmisolda);</li>
+          <li>$M$ — $g$ dan kichik barcha nomanfiy butun sonlar to‘plami; unda roppa-rosa $g$ ta element bor. Bu aynan $g$ ga bo‘lishda chiqishi mumkin bo‘lgan <em>qoldiqlar</em> to‘plami (to‘rtinchi bobning 4.4-teoremasi, <a data-lesson="7.21"></a>) va aynan shuning uchun u «raqamlar zaxirasi» roliga mos keladi.</li>
+        </ul>
+        <p>Masalan, $g = 2$ da: $M = \{0, 1\}$; $g = 6$ da: $M = \{0, 1, 2, 3, 4, 5\}$; $g = 10$ da: $M = \{0, 1, \ldots, 9\}$; $g = 16$ da: $M = \{0, 1, \ldots, 15\}$ — o‘n oltita element.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Rus tilidagi «1 dan katta» iborasida kitob sifatdosh oborot oldidan vergul qo‘ymaydi (quyidagi 4.1-teorema ta’kidida esa «birdan katta» oldidan vergul bor); o‘zbekcha tarjimada bu farq ko‘rinmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="Ta’rif (g asosli pozitsion sistema)">$a$ natural son asosi $g$ bo‘lgan pozitsion sistemada yozilgan deyiladi, agar $$(1)\quad a = a_sg^s + a_{s-1}g^{s-1} + \ldots + a_1g + a_0,$$ bo‘lsa, bu yerda $s$ — nomanfiy butun son, $a_0, \ldots, a_s \in M$ va $a_s \ne 0$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$a$ natural son» — gap faqat musbat butun sonlar haqida (paragraf $0$ ni va manfiy sonlarni yozmaydi; ular uchun «$0$» yozuvini va «$-$» belgisini qo‘shish yetarli);</li>
+          <li>$g^s, g^{s-1}, \ldots, g, 1$ — <strong>xonalar</strong> (places): asosning kamayish tartibidagi darajalari; oxirgi qo‘shiluvchi $a_0 = a_0 \cdot g^0$;</li>
+          <li>$a_k$ — $g^k$ oldidagi koeffitsiyent, «asosning $k$-darajasi necha marta olingani»; $a_k \in M$ shart, ya’ni $0 \leqslant a_k \leqslant g - 1$, darajani $g$ marta va undan ko‘p olishni taqiqlaydi — aks holda $g$ ta $g^k$ ni bitta $g^{k+1}$ bilan almashtirish mumkin bo‘lardi;</li>
+          <li>$s$ — eng katta darajaning ko‘rsatkichi; $s \geqslant 0$, ya’ni yozuvda $s + 1$ ta koeffitsiyent bor;</li>
+          <li>$a_s \ne 0$ — bosh koeffitsiyent nol emas: $0 \cdot g^3 + 2g^2 + \ldots$ kabi «boshdagi nollar» taqiqlangan. Bu shartsiz bitta sonning turli uzunlikdagi cheksiz ko‘p yozuvi bo‘lardi.</li>
+        </ul>
+        <p>(1) formula — koeffitsiyentlari $M$ dan olingan $a_sx^s + \ldots + a_1x + a_0$ ko‘phadning $x = g$ nuqtadagi qiymati. Shuning uchun uni <em>Gorner sxemasi</em> bilan hisoblash qulay: $a = (\ldots((a_sg + a_{s-1})g + a_{s-2})g + \ldots)g + a_0$ — <code>int(s, g)</code> aynan shunday hisoblaydi.</p>
+        <div class="env example" data-name="pozitsion yozuvlar">
+          <p><b>(a) Sonlarda.</b> $41 = 1 \cdot 2^5 + 0 \cdot 2^4 + 1 \cdot 2^3 + 0 \cdot 2^2 + 0 \cdot 2 + 1$ — asosi $2$ bo‘lgan sistemadagi yozuv: $s = 5$, koeffitsiyentlari $1, 0, 1, 0, 0, 1 \in \{0, 1\}$, bosh koeffitsiyenti $a_5 = 1 \ne 0$. Xuddi shu son $g = 6$ da: $41 = 1 \cdot 6^2 + 0 \cdot 6 + 5$ ($s = 2$; $36 + 5 = 41$).</p>
+          <p><b>(b) Hayotdan.</b> Vaqt: $2$ soat $5$ daqiqa $7$ soniya $= 2 \cdot 60^2 + 5 \cdot 60 + 7 = 7507$ soniya — bizga bobilliklardan qolgan, asosi $60$ bo‘lgan sistemadagi yozuv; «raqamlari» — $0$ dan $59$ gacha. $1, 10, 100, 1000$ so‘mlik kupyuralar: qaytimsiz to‘lanadigan summaning eng kam kupyurali ko‘rinishi — uning o‘nlik yozuvi.</p>
+          <p><b>(c) Dasturlashdan.</b> <code>0b00101001</code> bayti — bu $41$: xotirada $a_7, \ldots, a_0 \in \{0, 1\}$ koeffitsiyentlar majmuasi saqlanadi. <code>#FF8000</code> rangi — $16$ asosli uchta son: $\mathrm{FF} = 15 \cdot 16 + 15 = 255$, $80 = 8 \cdot 16 = 128$, $00 = 0$. «Oy» belgisi ($1$–$12$) ikkilik kodlashda (binary encoding) $4$ ta ustun egallaydi — oy raqamining $a_3, a_2, a_1, a_0$ koeffitsiyentlari.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar: bular $g$ asosli pozitsion yozuv emas">
+          <ul>
+            <li>$41 = 4 \cdot 10 + 1 = 3 \cdot 10 + 11$ — ikkinchi tenglik $g = 10$ dagi yozuv emas: koeffitsiyent $11 \notin M = \{0, \ldots, 9\}$;</li>
+            <li>$5 = 0 \cdot 2^3 + 1 \cdot 2^2 + 0 \cdot 2 + 1$ — yozuv emas: bosh koeffitsiyent $a_3 = 0$ (to‘g‘ri yozuv $5 = (101)_2$, $s = 2$);</li>
+            <li>$g = 1$ asos: $M = \{0\}$, (1) yig‘indi har doim $0$ ga teng va $a_s \ne 0$ shartni bajarib bo‘lmaydi — shuning uchun $g &gt; 1$ (tayoqchalar bilan $||||| = 5$ «birlik yozuv» — pozitsion sistema emas: tayoqchaning o‘rni uning qiymatiga ta’sir qilmaydi);</li>
+            <li>rimcha $\mathrm{XIV}$ yozuvi — (1) ma’nosida pozitsion emas: $\mathrm{I}$ belgisining qiymati xona raqamiga emas, qo‘shnilariga bog‘liq ($\mathrm{V}$ oldida ayiriladi).</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385" data-role="Ta’rif (g asosli pozitsion sistemaning raqamlari)">Agar $M = \{0, 1, \ldots, g - 1\}$ to‘plamning har bir soni maxsus belgi bilan belgilangan bo‘lsa, bu belgilar <em>$g$ asosli pozitsion sistemaning raqamlari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Raqam — $M$ dagi <em>son</em> uchun <em>belgi</em> (simvol); son va uning belgisi — har xil narsalar. «Maxsus» — bitta belgi bilan deganidir: $g = 12$ da $11 \in M$ sonini ikkita «1» va «1» belgisi bilan belgilab bo‘lmaydi, aks holda $(11)_{12}$ yozuvi bir qiymatli bo‘lmay qolardi ($11$ mi yoki $1 \cdot 12 + 1 = 13$ mi?). Raqamlar roppa-rosa $g$ ta — $M$ ning har bir elementiga bittadan.</p>
+        <p>«$g$ asosli» sistema asosiga qarab nomlanadi: $g = 2$ da — ikkilik, $g = 5$ da — beshlik, $g = 6$ da — oltilik, $g = 10$ da — o‘nlik, $g = 16$ da — o‘n oltilik.</p>
+        <div class="env example" data-name="turli sistemalarning raqamlari">
+          <p><b>(a) Sonlarda.</b> Ikkilik sistema: raqamlar $0$, $1$. Oltilik: $0, 1, 2, 3, 4, 5$ — belgilar odatdagi, lekin unda «6»–«9» raqamlari yo‘q: «$(4253)_6$» satri joiz, «$(4263)_6$» esa — yo‘q. O‘n ikkilik (2-mashq): $10$ va $11$ uchun yana ikkita belgi kerak, masalan $\mathrm{A}$ va $\mathrm{B}$.</p>
+          <p><b>(b) Hayotdan.</b> O‘n oltilik sistemada $10, \ldots, 15$ sonlar uchun lotincha $\mathrm{A}, \ldots, \mathrm{F}$ harflarini ishlatishga kelishilgan; rim siferblatli soatdagi $\mathrm{I}, \ldots, \mathrm{XII}$ «raqamlar» — ta’rif ma’nosidagi raqamlar emas: $\mathrm{XII}$ da uchta belgi bor, nol esa yo‘q.</p>
+          <p><b>(c) Dasturlashdan.</b> <code>int('ff', 16) == 255</code>, <code>format(255, 'x') == 'ff'</code>; asos $36$ bo‘lganda Python $10$ ta raqam va $26$ ta harfdan foydalanadi: <code>int('z', 36) == 35</code>. Base64 — asosi $64$ bo‘lgan sistema, uning «raqamlari» — $64$ ta bosma belgi <code>A–Z a–z 0–9 + /</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: raqamlar majmuasi bo‘lmaydigan belgilar majmuasi">
+          <p>$g = 12$ da $10$ va $11$ ni, o‘nlik sistemadagidek, «10» va «11» satrlari bilan belgilaylik. U holda «$111$» satri $(1, 11)$, ya’ni $1 \cdot 12 + 11 = 23$ deb ham, $(11, 1)$, ya’ni $11 \cdot 12 + 1 = 133$ deb ham, $(1, 1, 1)$, ya’ni $157$ deb ham o‘qiladi: belgilar «maxsus» (yakka) emas va yozuv bir qiymatliligini yo‘qotadi. Shuning uchun ta’rifda $M$ dagi har bir songa — o‘zining alohida belgisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="385–386" data-role="Ta’rif (g asosli pozitsion sistemadagi yozuv)">U holda (1) ifoda qisqacha $$a = (a_sa_{s-1} \ldots a_1)_g$$ ko‘rinishida yoziladi va <em>$g$ asosli pozitsion sistemadagi yozuv</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Yozuv — koeffitsiyentlar raqamlarining katta $a_s$ dan kichik $a_0$ gacha «$+$» belgilari va darajalarsiz satri: raqamning satrdagi o‘rni uning $g$ ning qaysi darajasi oldida turganini o‘zi aytadi («pozitsion» nomi shundan). Qavslar va quyi indeks $g$ sistemalarni adashtirmaslik uchun kerak: $(101)_2 = 5$, $(101)_{10} = 101$, $(101)_6 = 37$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Qisqa yozuv $a_1$ da uzilib qolgan: $(a_sa_{s-1} \ldots a_1)_g$ bosilgan, aslida $(a_sa_{s-1} \ldots a_1a_0)_g$ bo‘lishi kerak — kichik xona raqami $a_0$ tushib qolgan (skanning kattalashtirilgan qirqimiga ko‘ra oxirgi indeks — aniq «1»). 2- va 3-mashqlarda kitob to‘g‘ri yozadi: $(a_na_{n-1} \ldots a_1a_0)_g$. Iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env example" data-name="yozuvlar va ularning qiymatlari">
+          <p><b>(a) Sonlarda.</b> $(2315)_{10} = 2315$; $(101001)_2 = 41$; $(40522)_6 = 4 \cdot 1296 + 0 \cdot 216 + 5 \cdot 36 + 2 \cdot 6 + 2 = 5378$; $(13403)_5 = 625 + 375 + 100 + 0 + 3 = 1103$.</p>
+          <p><b>(b) Hayotdan.</b> Avtomobil odometri — bosib o‘tilgan yo‘lning g‘ildirakchalari soni o‘zgarmas bo‘lgan o‘nlik yozuvi; birlar g‘ildirakchasi $9 \to 0$ dan o‘tganda qo‘shnisi bir bo‘linmaga buriladi — bu o‘tkazish (qarang: <a href="#s24">№&nbsp;24</a>).</p>
+          <p><b>(c) Dasturlashdan.</b> Python dagi <code>0b101001</code>, <code>0o51</code>, <code>0x29</code> va <code>41</code> literallari — bitta sonning $2, 8, 16, 10$ asosli sistemalardagi to‘rtta yozuvi: <code>0b101001 == 0o51 == 0x29 == 41</code> ifodasi <code>True</code> beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«$(0101)_2$» satri — ta’rif ma’nosidagi yozuv emas: uning katta xona raqami $0$, (1) esa $a_s \ne 0$ ni talab qiladi. Dasturlashda bunday boshdagi nollarga ruxsat beriladi (<code>00101001</code> bayti), lekin unda bitta sonning ko‘p «yozuvi» bo‘ladi; 4.1-teorema yagonalikni aynan boshdagi nollarsiz yozuvlar uchun tasdiqlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386">Masalan, $$a = (2315)_{10} \text{ yozuvi } a = 2 \cdot 10^3 + 3 \cdot 10^2 + 1 \cdot 10 + 5 \text{ ekanini},$$ $$b = (101001)_2 \text{ yozuvi esa } b = 1 \cdot 2^5 + 0 \cdot 2^4 + 1 \cdot 2^3 + 0 \cdot 2^2 + 0 \cdot 2^1 + 1 \text{ ekanini bildiradi}.$$</summary>
+      <div class="sent-body">
+        <p>Yozuvni (1) formula bo‘yicha «ochish»ning ikki misoli. Birinchisi — odatiy o‘nlik yozuv: $2000 + 300 + 10 + 5 = 2315$; bu yerda $s = 3$, $a_3 = 2$, $a_2 = 3$, $a_1 = 1$, $a_0 = 5$. Ikkinchisi — ikkilik: $32 + 0 + 8 + 0 + 0 + 1 = 41$, ya’ni $b = 41$; bu yerda $s = 5$. E’tibor bering: yozuvdagi nollar majburiy — ular qatnashmagan darajalarning ($2^4$, $2^2$, $2^1$) «o‘rnini egallab turadi»; ularsiz $41$ emas, $(111)_2 = 7$ chiqadi.</p>
+        <p>$b$ uchun Gorner sxemasi: $((((1 \cdot 2 + 0) \cdot 2 + 1) \cdot 2 + 0) \cdot 2 + 0) \cdot 2 + 1 = (((2 \cdot 2 + 1) \cdot 2) \cdot 2) \cdot 2 + 1 = 41$ — darajalarni hisoblash o‘rniga asosga besh marta ko‘paytirish.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda ikkinchi formula «$0 \cdot 2^4 +$» dan keyin yangi satrga ko‘chirilgan va «$+$» belgisi yangi satr boshida takrorlangan; iqtibosda formula bir satrda, belgi bir marta berilgan. Oxirgi qo‘shiluvchi $1$ — bu $1 \cdot 2^0$; $2^1$ darajani esa kitob, aksincha, oshkor yozadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teorema">4.1-TEOREMA. <em>$g$ — berilgan, birdan katta natural son va $M = \{0, 1, \ldots, g - 1\}$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Ta’kidning birinchi jumlasi — teorema sharti; u <a href="#s1">№&nbsp;1</a> dagi shartni takrorlaydi (teorema oldingi matndan mustaqil o‘qilishi kerak). «Berilgan» so‘zi $g$ oldindan tayinlanganini, tasdiq esa har bir shunday $g$ uchun — $2$ uchun ham, $10$ uchun ham, $60$ uchun ham — to‘g‘ri bo‘lishini ta’kidlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teorema"><em>Har qanday $a$ natural son</em> $$(1)\quad a = a_sg^s + a_{s-1}g^{s-1} + \ldots + a_1g + a_0,$$ <em>ko‘rinishida bir qiymatli ifodalanadi, bu yerda $a_i \in M$ va $a_s \ne 0$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Tasdiqda ikki qism bor:</p>
+        <ul>
+          <li><strong>mavjudlik</strong> — «har qanday natural son ifodalanadi»: istalgan $a \geqslant 1$ uchun (1) tenglik bajariladigan $s \geqslant 0$ va $a_0, \ldots, a_s \in M$, $a_s \ne 0$ raqamlar topiladi;</li>
+          <li><strong>yagonalik</strong> — «bir qiymatli»: agar $a = a_sg^s + \ldots + a_0 = a'_{s'}g^{s'} + \ldots + a'_0$ — ikkita shunday yozuv bo‘lsa, u holda $s = s'$ va barcha $i$ uchun $a_i = a'_i$. Boshqacha aytganda, «boshda noli bo‘lmagan raqamlar satri $\mapsto$ son» akslantirishi — bunday satrlar bilan $\mathbf{N}$ orasidagi biyeksiya (biyeksiyalar — <a data-lesson="7.9"></a>).</li>
+        </ul>
+        <p>Teoremasiz <a href="#s2">№&nbsp;2</a>–4 dagi ta’riflar «havoda osilib qolgan» bo‘lardi: har qanday sonning yozuvi bormi va bitta son uchun ikki raqamlar satri «raqobatlashmaydimi» — noma’lum qolardi. 4.1-teorema «$a$ sonning $g$ asosli yozuvi» iborasini to‘g‘ri aniqlangan qiladi — gap aynan bitta, muayyan yozuv haqida ketadi.</p>
+        <div class="env example" data-name="4.1-teorema amalda">
+          <p><b>(a) Sonlarda.</b> $100 = (1100100)_2 = (10201)_3 = (400)_5 = (244)_6 = (202)_7 = (144)_8 = (100)_{10}$ — $100$ sonining har bir asosda o‘z yozuvi bor va u faqat bitta. $g = 3$ uchun tekshirish: $81 + 0 + 18 + 0 + 1 = 100$.</p>
+          <p><b>(b) Hayotdan.</b> Har biridan <em>ikkitadan</em> bo‘lgan $1, 3, 9, 27$ g li toshlar to‘plami pallali tarozida $1$ dan $80$ g gacha bo‘lgan istalgan yukni tortish imkonini beradi, «har bir og‘irlikdagi toshlar ko‘pi bilan ikkita» qoidasida esa — yagona usulda: bu massaning uchlik yozuvi.</p>
+          <p><b>(c) Dasturlashdan.</b> Boshda noli bo‘lmagan <code>s</code> satrlar uchun <code>int(bin(n), 2) == n</code> va <code>bin(int(s, 2)) == '0b' + s</code> bo‘lishi yagonalikka tayanadi: u yoqqa va bu yoqqa o‘tkazish — o‘zaro teskari akslantirishlar. Kategorial belgini kolliziyalarsiz ikkilik kodlash ham yagonalikning natijasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: $a_i \in M$ shartsiz yagonalik yo‘q">
+          <p>Agar $g - 1$ dan katta koeffitsiyentlarga ruxsat berilsa, $12 = 1 \cdot 10 + 2 = 0 \cdot 10 + 12$; agar $a_s = 0$ ga ruxsat berilsa, $12 = 0 \cdot 100 + 1 \cdot 10 + 2$. Agar $g = 2$ da manfiy raqamlarga ($\{-1, 0, 1\}$) ruxsat berilsa, $1 = (1)_2$ va $1 = 1 \cdot 2 + (-1)$. Teoremaning uchala sharti ($g &gt; 1$, $a_i \in M$, $a_s \ne 0$) ham kerak.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Formula <a href="#s2">№&nbsp;2</a> dagi ta’rifda turgan (1) raqamining o‘zini oladi: kitob gap o‘sha yozuv haqida ekanini ta’kidlaydi. Kitobda «va» bog‘lovchisi hamda «bu yerda» ma’nosidagi so‘z ham, teoremaning butun ta’kidi kabi, kursivda terilgan. $a_i$ dagi quyi $i$ nuqtasiz bosilgan (bu shrift butun paragrafda quyi $i$ ni shunday teradi; <a href="#s13">№&nbsp;13</a> va <a href="#s20">№&nbsp;20</a> da ham shunday); ma’nosi bo‘yicha bu $i$ — raqamning tartib nomeri. Kattalashtirilgan skan bo‘yicha solishtirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti"><span class="sp">Isbot</span>. (1) ifodaning mavjudligi $a$ bo‘yicha induksiya bilan isbotlanadi.</summary>
+      <div class="sent-body">
+        <p>Isbot rejasi: avval mavjudlik, keyin yagonalik — ikkala qism ham $a$ bo‘yicha induksiya bilan. Bu yerda induksiya «to‘la» (kuchli): $a$ ga o‘tishda faraz faqat $a - 1$ uchun emas, <em>barcha</em> kichik sonlar uchun ishlatiladi. Uning qonuniyligi — to‘rtinchi bobning 3.12-teoremasi: agar har bir $n$ uchun «barcha $m &lt; n$ sonlar xossaga ega» ekanidan «$n$ xossaga ega» ekani kelib chiqsa, barcha natural sonlar shu xossaga ega (<a data-lesson="7.20"></a>). Aynan to‘la induksiya kerak: $a$ keltiriladigan $b$ son $a - 1$ ga emas, taxminan $a/g$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">Agar $a = 1$ yoki $a &lt; g$ bo‘lsa, $a = a$ tenglik izlanayotgan ifodadir.</summary>
+      <div class="sent-body">
+        <p>$a &lt; g$ sonlarning o‘zi raqam: $a \in M$ va $a \ne 0$. Demak, $a = a$ — $s = 0$ va $a_0 = a$ bo‘lgan (1) ifoda (bitta qo‘shiluvchili yig‘indi; $a \geqslant 1$ bo‘lgani uchun $a_s = a_0 \ne 0$ shart bajarilgan). Masalan, $g = 6$ da: $5 = (5)_6$.</p>
+        <div class="env note" data-label="Bayonning o‘ziga xosligi">
+          <p>«$a = 1$» holi «$a &lt; g$» holida allaqachon bor: shartga ko‘ra $g &gt; 1$, ya’ni $1 &lt; g$. Kitob uni, aftidan, $a$ bo‘yicha induksiyaning formal bazasi sifatida ajratadi; to‘la induksiyada alohida baza kerak emas — barcha $a &lt; g$ larni ko‘rib chiqish yetarli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">$a \geqslant g$ bo‘lsin; (1) ko‘rinishida ifodalash mumkinligi $a$ dan kichik barcha natural sonlar uchun allaqachon aniqlangan deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Qolgan $a \geqslant g$ hol va to‘la induksiyaning <strong>induksiya farazii</strong>: har bir $m &lt; a$ natural son (1) ko‘rinishida ifodalanadi. Bundan $a$ ning ifodasini keltirib chiqarishimiz kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">$a \geqslant g$ bo‘lgani uchun $a$ ni $g$ ga qoldiqli bo‘lib, quyidagini hosil qilamiz: $$(2)\quad a = bg + a_0, \text{ bu yerda } a_0 \in M \text{ va } 1 \leqslant b &lt; a.$$</summary>
+      <div class="sent-body">
+        <p>Qoldiqli bo‘lish (to‘rtinchi bobning 4.4-teoremasi, <a data-lesson="7.21"></a>): $a$ va $g &gt; 0$ uchun $a = bg + a_0$, $0 \leqslant a_0 &lt; g$, ya’ni $a_0 \in M$ bo‘ladigan butun $b$ (bo‘linma) va $a_0$ (qoldiq) mavjud. $b$ uchun baholarni asoslash qoldi:</p>
+        <ul>
+          <li>$b \geqslant 1$: agar $b \leqslant 0$ bo‘lganida, $a = bg + a_0 \leqslant a_0 &lt; g$ bo‘lardi — bu $a \geqslant g$ ga zid. $a \geqslant g$ hol mana nima uchun kerak;</li>
+          <li>$b &lt; a$: $g \geqslant 2$ va $b \geqslant 1$ bo‘lgani uchun $a = bg + a_0 \geqslant 2b &gt; b$. $g &gt; 1$ shart mana qayerda ishlaydi.</li>
+        </ul>
+        <p>Misol: $a = 5378$, $g = 6$: $5378 = 896 \cdot 6 + 2$, $b = 896$, $a_0 = 2$ — <a href="#s42">№&nbsp;42</a> dagi o‘tkazishning birinchi amalining o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">$b &lt; a$ bo‘lgani uchun, induksiya faraziga ko‘ra $b$ son quyidagi ko‘rinishda ifodalanadi: $$(3)\quad b = a_sg^{s-1} + \ldots + a_2g + a_1, \text{ bu yerda } a_1, \ldots, a_s \in M \text{ va } a_s \ne 0.$$</summary>
+      <div class="sent-body">
+        <p>Induksiya farazini $b$ ga qo‘llash mumkin, chunki $b$ natural ($b \geqslant 1$) va $b &lt; a$ — (2) dagi ikkala bahodan foydalanildi. Kitob $b$ ning raqamlarini darhol $a_1, \ldots, a_s$ deb (eng katta daraja ko‘rsatkichini esa $s - 1$ deb) nomlaydi: bular shunchaki qulay nomlar — (2) ga qo‘yilgandan keyin raqamlarning nomerlari $g$ ning daraja ko‘rsatkichlari bilan bir xil chiqishi uchun. Agar $b$ da roppa-rosa $t + 1$ ta raqam bo‘lsa, $s = t + 1 \geqslant 1$.</p>
+        <p>Misol: $b = 896 = (4052)_6$, ya’ni $a_4 = 4$, $a_3 = 0$, $a_2 = 5$, $a_1 = 2$; tekshirish: $4 \cdot 216 + 0 + 5 \cdot 6 + 2 = 896$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">$b$ uchun (3) ifodani (2) ning o‘ng tomoniga qo‘yib, $a$ sonning quyidagi ifodasini hosil qilamiz: $$a = a_sg^s + \ldots + a_1g + a_0, \text{ bu yerda } a_i \in M \text{ va } a_s \ne 0,$$ u <em>$a$ sonning $g$ son darajalari bo‘yicha yoyilmasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>O‘rniga qo‘yish va qavslarni ochish ($\mathbf{Z}$ halqada distributivlik): $a = (a_sg^{s-1} + \ldots + a_2g + a_1)g + a_0 = a_sg^s + \ldots + a_2g^2 + a_1g + a_0$. Barcha koeffitsiyentlar $M$ dan: $a_1, \ldots, a_s$ — (3) ga ko‘ra, $a_0$ — (2) ga ko‘ra; bosh koeffitsiyent $a_s \ne 0$ — (3) ga ko‘ra. Bu — $a$ ning (1) ifodasi; mavjudlik isbotlandi. Misol: $5378 = 896 \cdot 6 + 2 = (4 \cdot 6^3 + 0 \cdot 6^2 + 5 \cdot 6 + 2) \cdot 6 + 2 = 4 \cdot 6^4 + 0 \cdot 6^3 + 5 \cdot 6^2 + 2 \cdot 6 + 2$.</p>
+        <p>Yo‘l-yo‘lakay termin kiritiladi: <strong>$a$ sonning $g$ son darajalari bo‘yicha yoyilmasi</strong> — (1) ifodaning o‘zi. Termin kursivda «deb ataladi» orqali berilgan bo‘lsa-da, jumla isbot ichida turibdi, shuning uchun uning roli — isbot (kursning rollar lug‘ati shuni talab qiladi).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$a_i \in M$» dagi $i$ indeks, teorema ta’kididagidek (<a href="#s7">№&nbsp;7</a>), nuqtasiz bosilgan; iqtibosda — $a_i$.</p>
+        </div>
+        <p>Mavjudlik isboti — tayyor <strong>algoritm</strong>: kichik xona raqami $a_0$ — $a$ ni $g$ ga bo‘lishdagi qoldiq, qolgan raqamlar — $b$ bo‘linmaning raqamlari; takrorlab, barcha raqamlarni olamiz. Kitob aynan shu algoritmni «Sonlarni … o‘tkazish» kichik paragrafida bayon qiladi (<a href="#s37">№&nbsp;37</a>–40).</p>
+        <div class="env example" data-name="isbotdan rekursiya">
+          <p>Python da mavjudlik isboti so‘zma-so‘z ko‘chiriladi:</p>
+          <pre><code>def digits(a, g):          # a ≥ 1, g ≥ 2
+if a &lt; g:
+return [a]             # a &lt; g hol: a = a
+b, a0 = divmod(a, g)       # (2): a = b·g + a0
+return digits(b, g) + [a0] # (3) va o‘rniga qo‘yish</code></pre>
+          <p><code>digits(5378, 6)</code> chaqiruvi <code>[4, 0, 5, 2, 2]</code> ni qaytaradi. Rekursiya chuqurligi — raqamlar sonidan bitta kam, ya’ni taxminan $\log_g a$: har qadamda $b \leqslant a/g$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">Ifodaning bir qiymatliligini $a$ bo‘yicha induksiya bilan isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism — yagonalik. Yana $a$ bo‘yicha to‘la induksiya: «$a$ ning (1) ifodasi ko‘pi bilan bitta» xossasi barcha kichik sonlarning shu xossasidan keltirib chiqariladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">Agar $1 \leqslant a &lt; g$ bo‘lsa, yagonalik o‘rinli ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Nega «ko‘rish oson»: $a = a_sg^s + \ldots + a_0$ — qandaydir ifoda va $s \geqslant 1$ bo‘lsin. U holda $a_s \geqslant 1$ bo‘lgani uchun $a \geqslant a_sg^s \geqslant 1 \cdot g = g$ — bu $a &lt; g$ ga zid. Demak, $s = 0$ va $a = a_0$: yagona ifoda — bir raqamli «$a = a$».</p>
+        <p>Bu yerda ishlaydigan umumiy foydali fakt: agar yozuvda $s + 1$ ta raqam bo‘lsa, $g^s \leqslant a &lt; g^{s+1}$. Quyi baho — $a_s \geqslant 1$ dan, yuqorisi — $a_i \leqslant g - 1$ dan: $a \leqslant (g - 1)(g^s + \ldots + g + 1) = g^{s+1} - 1$. Bundan yozuv uzunligi son bilan bir qiymatli aniqlanishi darhol ko‘rinadi: $s = \lfloor \log_g a \rfloor$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">Yagonalik $a$ dan kichik barcha natural sonlar uchun isbotlangan deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism uchun induksiya farazi. $a \geqslant g$ hol nazarda tutiladi ($a &lt; g$ hol <a href="#s15">№&nbsp;15</a> da ko‘rib chiqilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">$a$ uchun (1) dan tashqari boshqa ifoda ham mavjud deb faraz qilamiz: $$(4)\quad a = a'_{s'}g^{s'} + \ldots + a'_1g + a'_0.$$</summary>
+      <div class="sent-body">
+        <p>Shtrixlar ikkinchi ifodaning raqamlarini belgilaydi; uning uzunligi $s' + 1$ oldindan $s + 1$ dan farq qilishi mumkin. (4) ham (1) ko‘rinishidagi ifoda ekani nazarda tutiladi: $a'_i \in M$, $a'_{s'} \ne 0$. Maqsad — «boshqa» ifoda aslida o‘sha ekanini ko‘rsatish: $s' = s$ va $a'_i = a_i$.</p>
+        <p>E’tibor bering: $a \geqslant g$ bo‘lgani uchun ikkala ifodada ham $s \geqslant 1$ va $s' \geqslant 1$ ($s' = 0$ da $a = a'_0 &lt; g$ bo‘lardi). Bu (5) dagi qavs natural sonning yozuvi bo‘lishi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="386" data-role="4.1-teoremaning isboti">(1) va (4) ga ko‘ra quyidagiga egamiz: $$(5)\quad a = g(a_sg^{s-1} + \ldots + a_2g + a_1) + a_0 = g(a'_{s'}g^{s'-1} + \ldots + a'_2g + a'_1) + a'_0.$$</summary>
+      <div class="sent-body">
+        <p>Har bir ifodada oxirgisidan boshqa barcha qo‘shiluvchilardan $g$ ko‘paytuvchi qavsdan tashqariga chiqarilgan. $a$ ni «$g \cdot$ bo‘linma $+$ qoldiq» ko‘rinishida yozishning ikki usuli hosil bo‘ldi: bo‘linmalar — qavslar, qoldiqlar — $a_0$ va $a'_0$, ikkalasi ham $M$ dan, ya’ni $0 \leqslant a_0, a'_0 &lt; g$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda (5) formula birinchi «$=$» dan keyin ikkinchi satrga ko‘chirilgan va «$=$» belgisi ikkinchi satr boshida takrorlangan; iqtibosda formula bir satrda, belgi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387" data-role="4.1-teoremaning isboti">(5) dan, qoldiqli bo‘lishning bir qiymatliligiga ko‘ra, quyidagilar kelib chiqadi: $$a_0 = a'_0,$$ $$b = a_sg^{s-1} + \ldots + a_2g + a_1 = a'_{s'}g^{s'-1} + \ldots + a'_2g + a'_1.$$</summary>
+      <div class="sent-body">
+        <p>Qoldiqli bo‘lishning bir qiymatliligi — to‘rtinchi bobdagi 4.4-teoremaning ikkinchi yarmi (<a data-lesson="7.21"></a>): agar $a = qg + r = q'g + r'$ va $0 \leqslant r, r' &lt; g$ bo‘lsa, $q = q'$ va $r = r'$. (Isbotini eslatamiz: $g(q - q') = r' - r$, lekin $|r' - r| &lt; g$, shuning uchun $q - q' = 0$.) Demak, qoldiqlar teng, $a_0 = a'_0$, va bo‘linmalar ham teng — ikkala qavs bitta songa teng, kitob uni yana $b$ bilan belgilaydi ((2) dagidek, $a$ ni $g$ ga bo‘lishdagi bo‘linma).</p>
+        <p>Misol: agar $5378$ ning ikkita oltilik yozuvi bo‘lganida, ularning ikkalasida ham oxirgi raqam $5378 \bmod 6 = 2$ qoldiqqa teng, qolgan raqamlar esa $896$ bo‘linmaning yozuvlari bo‘lardi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda ikki formula ikki satrda, biri ostida biri terilgan; iqtibosda — ketma-ket ikkita alohida formula.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387" data-role="4.1-teoremaning isboti">$b &lt; a$ bo‘lgani uchun, induksiya faraziga ko‘ra $s = s'$ va $i = 1, \ldots, s$ uchun $a_i = a'_i$. $\square$</summary>
+      <div class="sent-body">
+        <p>$b$ — $a$ dan kichik natural son ((2) dagidek: $1 \leqslant b &lt; a$) va uning (1) ko‘rinishidagi ikkita yozuvi bor: $(a_s \ldots a_1)_g$ va $(a'_{s'} \ldots a'_1)_g$ (katta xona raqamlari $a_s, a'_{s'} \ne 0$, raqamlar $M$ dan). Induksiya faraziga ko‘ra yozuvlar bir xil: uzunliklari teng, $s - 1 = s' - 1$, ya’ni $s = s'$, raqamlari ham bir xil. <a href="#s19">№&nbsp;19</a> dagi $a_0 = a'_0$ bilan birga (1) va (4) ifodalarning ustma-ust tushishini olamiz. Yagonalik isbotlandi, 4.1-teorema — to‘liq. $\square$ — isbot oxiri belgisi.</p>
+        <div class="env note" data-label="Isbotning borishi bir satrda">
+          <p>Kichik xona raqami — $g$ ga bo‘lishdagi qoldiq (bir qiymatli), qolgan raqamlar — bo‘linmaning yozuvi (induksiyaga ko‘ra bir qiymatli).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$a_i = a'_i$ dagi indekslar nuqtasiz kursiv $i$ bilan bosilgan (<a href="#s7">№&nbsp;7</a> dagidek); «$i = 1, \ldots, s$ uchun»da $i$ harfi — nuqtali. Iqtibosda — $a_i$, $a'_i$.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="arithmetic">
+  <h2>Pozitsion sanoq sistemasidagi butun sonlar ustida arifmetik amallar</h2>
+  <div class="reader">
+    <p class="reader-h">Pozitsion sanoq sistemasidagi butun sonlar ustida arifmetik amallar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">Agar natural sonlar o‘nlik sanoq sistemasida yozilgan bo‘lsa, biz sonlarni «ustun» usulida qo‘shish va ayirish qoidalaridan foydalanamiz.</summary>
+      <div class="sent-body">
+        <p>Boshlang‘ich nuqta — maktab qoidalari: sonlar bir-birining ostiga yoziladi, xonalar o‘ng chetdan tekislanadi, amal o‘ngdan chapga, xonama-xona, (qo‘shishda) o‘tkazish yoki (ayirishda) qarz olish bilan bajariladi. Bu qoidalar nega to‘g‘ri ekanini maktab odatda tushuntirmaydi; javob — pozitsion yozuvda: $\sum a_k10^k + \sum b_k10^k = \sum (a_k + b_k)10^k$ (distributivlik), o‘tkazish esa — $10 \cdot 10^k$ ni $1 \cdot 10^{k+1}$ bilan almashtirish, u «raqamlar $M$ dan» shartini tiklaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">$g$ asosli sanoq sistemasida ko‘p xonali butun sonlarni qo‘shish va ayirish amallari o‘nlik sistemadagi qoidalarning o‘zi bo‘yicha bajariladi.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning bosh g‘oyasi: «ustun» qoidalarida $10$ soni hech qayerda alohida rol o‘ynamaydi — faqat asos sifatida qatnashadi. Hamma joyda $10$ ni $g$ bilan almashtiring — qoidalar to‘g‘riligicha qoladi, chunki ularning asoslanishi (distributivlik va $g \cdot g^k = g^{k+1}$ almashtirish) muayyan asosga bog‘liq emas.</p>
+        <p>«Ko‘p xonali» — bir nechta raqam bilan yozilgan ($s \geqslant 1$); bir xonali sonlar uchun «ustun» kerak emas — bir xonali sonlarni qo‘shish jadvali kifoya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">$g$ asosli sistemada, xuddi o‘nlik sistemadagidek, ko‘p xonali sonlarni qo‘shishda avval birlarni qo‘shamiz, so‘ng keyingi xonaga o‘tamiz va hokazo, toki mavjud xonalarning eng kattasiga yetib borguncha.</summary>
+      <div class="sent-body">
+        <p>«Kichik xonadan kattasiga» tartibi tasodifiy emas: $k$-xonadagi yig‘indi $k + 1$-xonaga o‘tkazish berishi mumkin (<a href="#s24">№&nbsp;24</a>), lekin hech qachon $k - 1$-xonaga emas. Shuning uchun xonalarni o‘ngdan chapga ishlab, biror marta ham orqaga qaytmaymiz. «Birlar» — $g^0$ xonasi, ya’ni $a_0$ va $b_0$ raqamlar.</p>
+        <p>Agar qo‘shiluvchilar $s + 1$ va $t + 1$ ta raqamli bo‘lsa, «mavjud xonalarning eng kattasi» — $\max(s, t)$-xona; qisqaroq sonning yetishmayotgan raqamlari nol deb hisoblanadi. Yig‘indi bitta raqamga uzunroq chiqishi mumkin (eng katta xonadan o‘tkazish): $(4253)_6 + (2542)_6 = (11235)_6$ — besh raqam.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">Bunda, har safar oldingi xonada qo‘shishda sanoq sistemasining asosi $g$ dan katta yoki unga teng yig‘indi chiqqanda, keyingi xonaga o‘tkazishni bajarish kerak.</summary>
+      <div class="sent-body">
+        <p><strong>O‘tkazish qoidasi.</strong> $k$-xonada ikki raqamni va oldingi xonadan o‘tgan $c_k \in \{0, 1\}$ ni qo‘shamiz: $t = a_k + b_k + c_k$. $a_k, b_k \leqslant g - 1$ bo‘lgani uchun $t \leqslant 2g - 1$. Agar $t &lt; g$ bo‘lsa — $t$ raqamini yozamiz, o‘tkazish $c_{k+1} = 0$. Agar $t \geqslant g$ bo‘lsa — $t - g$ ni yozamiz (bu raqam: $0 \leqslant t - g \leqslant g - 1$) va $c_{k+1} = 1$ ni o‘tkazamiz: axir $t \cdot g^k = (t - g)g^k + 1 \cdot g^{k+1}$. Bu — $t$ ni $g$ ga qoldiqli bo‘lish: raqam — qoldiq, o‘tkazish — bo‘linma.</p>
+        <p>$g = 6$ da: $5 + 4 = 9 \geqslant 6$ — $3$ ni yozamiz, $1$ ni o‘tkazamiz. $g = 2$ da: $1 + 1 = 2 \geqslant 2$ — $0$ ni yozamiz, $1$ ni o‘tkazamiz. $g = 10$ da: $7 + 8 = 15$ — $5$ ni yozamiz, $1$ ni o‘tkazamiz.</p>
+        <p>Hayotdan: odometr yoki elektron soat — daqiqalar $59 \to 00$ ga o‘tganda soatlarga bir birlik «o‘tkaziladi» (asos $60$). Dasturlashda: protsessorning summatori ikkilik sonlarni aynan shunday qo‘shadi, o‘tkazish bayrog‘i (carry flag) esa — eng katta xonaning $c_{k+1}$ i.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitob ruscha «bólshaya» («kattaroq») so‘ziga urg‘u belgisi qo‘yadi («bolsháya» — «katta» deb o‘qib yubormaslik uchun); o‘zbekcha tarjimada bunga ehtiyoj yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">Quyidagi misollar oltilik va ikkilik sanoq sistemalarida qo‘shish amalini namoyish etadi: $$\begin{array}{r}+\begin{array}{r}(4253)_6\\ (2542)_6\end{array}\kern-5pt\\ \hline (11235)_6\end{array} \qquad\qquad \begin{array}{r}+\begin{array}{r}(10011)_2\\ \underline{(11001)_2}\end{array}\kern-5pt\\ (101100)_2\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Oltilik misol</strong> xonama-xona, o‘ngdan chapga (o‘tkazish — qavs ichida):</p>
+        <ul>
+          <li>birlar: $3 + 2 = 5 &lt; 6$ — $5$ ni yozamiz, o‘tkazish yo‘q;</li>
+          <li>oltilar: $5 + 4 = 9 = 6 + 3$ — $3$ ni yozamiz, o‘tkazish $1$;</li>
+          <li>$6^2$ xonasi: $2 + 5 + (1) = 8 = 6 + 2$ — $2$ ni yozamiz, o‘tkazish $1$;</li>
+          <li>$6^3$ xonasi: $4 + 2 + (1) = 7 = 6 + 1$ — $1$ ni yozamiz, o‘tkazish $1$;</li>
+          <li>$6^4$ xonasi: faqat o‘tkazish — $1$ ni yozamiz.</li>
+        </ul>
+        <p>O‘nlik sistemada tekshirish: $(4253)_6 = 969$, $(2542)_6 = 638$, $969 + 638 = 1607$ va $(11235)_6 = 1296 + 216 + 72 + 18 + 5 = 1607$. To‘g‘ri.</p>
+        <p><strong>Ikkilik misol</strong>: birlar $1 + 1 = 2$ — $0$ ni yozamiz, o‘tkazish $1$; ikkilar $1 + 0 + (1) = 2$ — $0$ ni yozamiz, o‘tkazish $1$; to‘rtlar $0 + 0 + (1) = 1$; sakkizlar $0 + 1 = 1$; o‘n oltilar $1 + 1 = 2$ — $0$ ni yozamiz, o‘tkazilgan $1$ eng katta xona raqamiga aylanadi. Natija $(101100)_2$. Tekshirish: $19 + 25 = 44 = 32 + 8 + 4$. To‘g‘ri.</p>
+        <p>Ikkilik sistemada bir xonali sonlarni qo‘shish jadvali bor-yo‘g‘i to‘rt satr: $0 + 0 = 0$, $0 + 1 = 1 + 0 = 1$, $1 + 1 = (10)_2$; shuning uchun uni mantiqiy elementlar bilan amalga oshirish oson: yig‘indi raqami — $a \oplus b$ (istisnoli «yoki»), o‘tkazish — $a \wedge b$ («yarim summator»).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$+$» belgisi chapda, qo‘shiluvchilar satrlari orasida, chiziq ular ostida turibdi. Oltilik misolda chiziq «$+$» belgisi ostidan boshlanadi, ikkilikda — faqat ikkinchi qo‘shiluvchi ostida; iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">Beshlik sistemada ayirish quyidagi misol bilan namoyish etiladi: $$\begin{array}{r}-\begin{array}{r}(42044)_5\\ (23141)_5\end{array}\kern-5pt\\ \hline (13403)_5\end{array}$$</summary>
+      <div class="sent-body">
+        <p><strong>Qarz olish qoidasi.</strong> Agar $k$-xonada kamayuvchining raqami (oldingi qarz hisobga olinganda) ayiriluvchinikidan kichik bo‘lsa, keyingi xonadan bir birlik «qarz olamiz»: u joriy xonaning $g$ ta birligiga teng, axir $1 \cdot g^{k+1} = g \cdot g^k$. Xonalar bo‘yicha ($g = 5$):</p>
+        <ul>
+          <li>birlar: $4 - 1 = 3$;</li>
+          <li>beshlar: $4 - 4 = 0$;</li>
+          <li>$5^2$ xonasi: $0 - 1 &lt; 0$ — qarz olamiz: $0 + 5 - 1 = 4$;</li>
+          <li>$5^3$ xonasi: $2 - 1$ (qarz) $= 1 &lt; 3$ — yana qarz olamiz: $1 + 5 - 3 = 3$;</li>
+          <li>$5^4$ xonasi: $4 - 1$ (qarz) $- 2 = 1$.</li>
+        </ul>
+        <p>Natija $(13403)_5$. Tekshirish: $(42044)_5 = 2500 + 250 + 0 + 20 + 4 = 2774$, $(23141)_5 = 1250 + 375 + 25 + 20 + 1 = 1671$, $2774 - 1671 = 1103 = 625 + 375 + 100 + 0 + 3 = (13403)_5$. To‘g‘ri. Ayirishni o‘sha sistemada qo‘shish bilan ham tekshirish mumkin: $(13403)_5 + (23141)_5 = (42044)_5$.</p>
+        <p>Kitob nega faqat kattasidan kichigini ayirish haqida gapiradi: $\mathbf{N}$ da $a - b$ ayirma faqat $a &gt; b$ da aniqlangan (aks holda nol yoki manfiy son chiqadi, u $-(b - a)$ ko‘rinishida yoziladi).</p>
+      </div>
+    </details>
+
+    <div data-widget="column-add" data-config='{"fig": 1, "example": "a6"}'>
+      <p class="figcaption">1-rasm. $g$ asosli sistemada «ustun» usulida qo‘shish va ayirish. Misolni tanlang (kitobning uchta misoli va ikkita o‘zimizniki) va «Qadam»ni bosib boring: navbatdagi xona ajratib ko‘rsatiladi, pastda ko‘k rangda uning raqami, keyingi xona ustida to‘q sariq rangda «+1» o‘tkazish yoki «−1» qarz paydo bo‘ladi. «Qaytadan» boshlang‘ich yozuvni qaytaradi. Tablo asosni, bajarilgan xonalar sonini va natijani o‘nlik sistemada ko‘rsatadi; rasm ostida — qadam izohi va tekshirish.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">$g$ asosli sanoq sistemasida ko‘p xonali butun sonlarni ko‘paytirish amali o‘nlik sistemadagi qoidalarning o‘zi bo‘yicha («ustun» usulida) bajariladi.</summary>
+      <div class="sent-body">
+        <p>«Ustun» usulida ko‘paytirish distributivlikka tayanadi: $a \cdot (b_tg^t + \ldots + b_1g + b_0) = (a \cdot b_0) + (a \cdot b_1)g + \ldots + (a \cdot b_t)g^t$. Bir raqamga ko‘paytirishning har bir $a \cdot b_k$ natijasi — «qisman ko‘paytma» — $k$ xona chapga surib yoziladi ($g$ asosli sistemada $g^k$ ga ko‘paytirish — o‘ngdan $k$ ta nol yozib qo‘yish), so‘ng qisman ko‘paytmalar ustun qilib qo‘shiladi. Bir raqamga ko‘paytirish ham xonama-xona, o‘tkazish bilan bajariladi, lekin o‘tkazish $1$ dan katta bo‘lishi mumkin: $a_i \cdot b_k + c \leqslant (g - 1)^2 + (g - 2) = g^2 - g - 1 &lt; g \cdot (g - 1)$, demak, o‘tkazish $g - 2$ dan oshmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">Ko‘paytirish amalini bajarishda ko‘paytirish jadvallaridan foydalanish qulay.</summary>
+      <div class="sent-body">
+        <p>Har bir xonada ikki <em>raqamning</em> o‘sha sistemada yozilgan ko‘paytmasi kerak: masalan, $g = 6$ da «$4 \cdot 5 = 20 = 3 \cdot 6 + 2$», ya’ni $2$ ni yozamiz, $3$ ni o‘tkazamiz. Bir xonali sonlarni ko‘paytirish jadvali — $g \times g$ ta tayyor javob; o‘nlik sistemada biz uni yodlab olganmiz, boshqa sistemada uning ko‘z oldida bo‘lishi qulay.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">Quyida oltilik sistemadagi ko‘paytirish jadvali keltirilgan.</summary>
+      <div class="sent-body">
+        <p>Jadvalning o‘zi keyingi betda, ko‘paytirish misolining chap tomonida bosilgan (<a href="#s31">№&nbsp;31</a>); darsda u misol bilan bitta iqtibosda — kitobda turgan joyida — keltirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="387">Bu jadvalning har bir katagida shu katak kesishmasida joylashgan satr va ustun nomerlarini ifodalovchi sonlarning ko‘paytmasi turadi, bunda barcha sonlar oltilik sanoq sistemasida yozilgan.</summary>
+      <div class="sent-body">
+        <p>Jadval qanday o‘qiladi: $i$-satr, $j$-ustun — oltilik yozuvga o‘tkazilgan $i \cdot j$ ko‘paytma. Masalan, $4$-satr, $5$-ustun: $4 \cdot 5 = 20 = 3 \cdot 6 + 2$, katakda «$32$» — bu o‘ttiz ikki emas, $(32)_6$. $5$-satr, $5$-ustun: $25 = 4 \cdot 6 + 1$, katakda «$41$». Satr va ustunlarning nomerlari ($0, \ldots, 5$) — bir xonali, ularning yozuvi $g &gt; 5$ bo‘lgan istalgan sistemada bir xil.</p>
+        <p>Jadval diagonalga nisbatan simmetrik (ko‘paytirish kommutativ), $0$ satri va ustuni — nollar, $1$ satri va ustuni nomerni takrorlaydi. Shuning uchun aslida faqat $2 \leqslant i \leqslant j \leqslant 5$ bo‘lgan $10$ ta katakni eslab qolish kerak.</p>
+        <p>Bu — amalning Keli jadvali (<a data-lesson="7.12"></a>) bilan bir xil g‘oya, faqat kataklarda $M$ to‘plam elementlari emas, balki ularning $\mathbf{N}$ dagi, ikki raqam bilan yozilgan ko‘paytmalari turadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Quyidagi misol oltilik sistemada («ustun» usulida) ko‘paytirish amalini namoyish etadi: $$\begin{array}{|c|c|c|c|c|c|c|}\hline &amp; 0 &amp; 1 &amp; 2 &amp; 3 &amp; 4 &amp; 5\\ \hline 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0\\ \hline 1 &amp; 0 &amp; 1 &amp; 2 &amp; 3 &amp; 4 &amp; 5\\ \hline 2 &amp; 0 &amp; 2 &amp; 4 &amp; 10 &amp; 12 &amp; 14\\ \hline 3 &amp; 0 &amp; 3 &amp; 10 &amp; 13 &amp; 20 &amp; 23\\ \hline 4 &amp; 0 &amp; 4 &amp; 12 &amp; 20 &amp; 24 &amp; 32\\ \hline 5 &amp; 0 &amp; 5 &amp; 14 &amp; 23 &amp; 32 &amp; 41\\ \hline\end{array} \qquad\qquad \begin{array}{r}\underline{\times\begin{array}{r}235\\ 343\end{array}\kern-5pt}\\ 1153\\ 1432\phantom{0}\\ \underline{1153\phantom{00}}\\ 135213\end{array}$$</summary>
+      <div class="sent-body">
+        <p>Chapda — <a href="#s29">№&nbsp;29</a> da e’lon qilingan ko‘paytirish jadvali; o‘ngda — misol: $(235)_6 \cdot (343)_6$ (ustunda kitob sistema indekslarini tushirib qoldiradi — barcha sonlar oltilik).</p>
+        <p><strong>Qisman ko‘paytmalar</strong> (jadval bo‘yicha):</p>
+        <ul>
+          <li>$235 \cdot 3$ (ko‘paytuvchining kichik xona raqami): $5 \cdot 3 = 23$ — $3$ ni yozamiz, $2$ ni o‘tkazamiz; $3 \cdot 3 = 13$, $13 + 2 = 15$ — $5$ ni yozamiz, $1$ ni o‘tkazamiz; $2 \cdot 3 = 10$, $10 + 1 = 11$ — $11$ ni yozamiz. Natija $1153$;</li>
+          <li>$235 \cdot 4$: $5 \cdot 4 = 32$ — $2$ ni yozamiz, $3$ ni o‘tkazamiz; $3 \cdot 4 = 20$, $20 + 3 = 23$ — $3$ ni yozamiz, $2$ ni o‘tkazamiz; $2 \cdot 4 = 12$, $12 + 2 = 14$. Natija $1432$, bir xona surilgan;</li>
+          <li>$235 \cdot 3$ (katta xona raqami) — yana $1153$, ikki xona surilgan.</li>
+        </ul>
+        <p>(Bu yerdagi barcha qo‘shishlar oltilik: $13 + 2 = 15$ yozuvi $9 + 2 = 11 = 6 + 5$ ni bildiradi.) Ustundagi <strong>yig‘indi</strong>: birlar $3$; oltilar $5 + 2 = 7 = 6 + 1$ — $1$ ni yozamiz, o‘tkazish $1$; so‘ngra $1 + 3 + 3 + 1 = 8$ — $2$ ni yozamiz, o‘tkazish $1$; $1 + 4 + 5 + 1 = 11$ — $5$ ni yozamiz, o‘tkazish $1$; $1 + 1 + 1 = 3$; $1$. Natija $(135213)_6$.</p>
+        <p>O‘nlik sistemada tekshirish: $(235)_6 = 95$, $(343)_6 = 135$, $95 \cdot 135 = 12825$ va $(135213)_6 = 7776 + 3 \cdot 1296 + 5 \cdot 216 + 2 \cdot 36 + 1 \cdot 6 + 3 = 7776 + 3888 + 1080 + 72 + 6 + 3 = 12825$. Qisman ko‘paytmalar: $95 \cdot 3 = 285 = (1153)_6$, $95 \cdot 4 = 380 = (1432)_6$. Jadvaldagi barcha sonlar ham hisoblab tekshirilgan (barcha $0 \leqslant i, j \leqslant 5$ uchun $i \cdot j$ oltilik sistemaga o‘tkazilgan).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda jadval ramka ichida: vertikal chiziqlar barcha ustunlar orasida va chetlarda, gorizontal chiziqlar jadval ustida, ostida va barcha satrlar orasida (satrlar orasida ular kataklar bo‘yicha kesmalar bilan bosilgan); chap yuqori katak bo‘sh. Jadval va ustun yonma-yon turibdi; ustundagi birinchi chiziq «$\times 343$» ostida, ikkinchisi oxirgi qisman ko‘paytma ostida, butun kenglik bo‘ylab. Iqtibosda ham shunday.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="conversion">
+  <h2>Sonlarni bir sanoq sistemasidan boshqasiga o‘tkazish</h2>
+  <div class="reader">
+    <p class="reader-h">Sonlarni bir sanoq sistemasidan boshqasiga o‘tkazish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">$a$ son $m$ asosli sistemada yozilgan bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Masalaning qo‘yilishi: son bitta asosdagi yozuvi bilan berilgan ($m$ — «dastlabki» asos, masalan, $10$), kerakligi esa boshqa asosdagi ($g$) yozuvi. Bu yerda $m$ harfi — nomer emas, asos.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Bu u quyidagi yig‘indi ko‘rinishida ifodalangan demakdir: $$(1)\quad a = b_km^k + b_{k-1}m^{k-1} + \ldots + b_1m + b_0.$$</summary>
+      <div class="sent-body">
+        <p><a href="#s2">№&nbsp;2</a> dagi ta’rifning $m$ asos uchun ochilishi: $b_0, \ldots, b_k$ — dastlabki raqamlar, $0 \leqslant b_i \leqslant m - 1$, $b_k \ne 0$. Kichik paragrafda formulalar raqamlanishi qaytadan boshlanadi: bu — o‘tkazish haqidagi kichik paragrafning (1) formulasi. Masalan, $a = (5378)_{10}$: $k = 3$, $b_3 = 5$, $b_2 = 3$, $b_1 = 7$, $b_0 = 8$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Bu sonni boshqa biror sistemada, aytaylik, $g$ asosli sistemada qanday yozish mumkin?</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning savoli. 4.1-teoremaga ko‘ra javob mavjud va yagona — demak, masala to‘g‘ri qo‘yilgan: $a$ sonning <em>aynan o‘sha</em> $g$ asosli yozuvini topish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Bu $a$ sonni quyidagi ko‘rinishda ifodalash kerak demakdir: $$(2)\quad a = a_sg^s + a_{s-1}g^{s-1} + \ldots + a_1g + a_0.$$</summary>
+      <div class="sent-body">
+        <p>Maqsad — $s$ ni va $a_0, \ldots, a_s \in \{0, \ldots, g - 1\}$, $a_s \ne 0$ raqamlarni, ya’ni 4.1-teoremaning bu yerda (2) raqami bilan turgan (1) ifodasini topish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Buning uchun $a_0, a_1, \ldots, a_s$ koeffitsiyentlarni topish zarur; ularning har biri 0 dan $g - 1$ gacha (chegaralar ham kiradi) bo‘lgan biror raqamdir.</summary>
+      <div class="sent-body">
+        <p>Masalani aniqlashtirish: raqamlarning o‘zi ham, ularning soni $s + 1$ ham noma’lum. «Chegaralar ham kiradi» — ikkala chegara joiz: $0$ raqami ham, $g - 1$ raqami ham (oxirgisi — eng kattasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">$m$ asosli sistemada berilgan $a$ sonni $g$ ga bo‘lamiz, $a_0$ qoldiq va $q_1$ bo‘linmani hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Nega qoldiq — aynan kichik xona raqami: (2) dan $a = (a_sg^{s-1} + \ldots + a_1)g + a_0$ va $0 \leqslant a_0 &lt; g$; qoldiqli bo‘lishning bir qiymatliligiga (to‘rtinchi bobning 4.4-teoremasi, <a data-lesson="7.21"></a>) ko‘ra $a_0$ — qoldiq, $q_1 = a_sg^{s-1} + \ldots + a_2g + a_1 = (a_s \ldots a_1)_g$ esa — bo‘linma. Bu aynan 4.1-teorema isbotining qadami (<a href="#s11">№&nbsp;11</a> va <a href="#s19">№&nbsp;19</a>).</p>
+        <p>«$m$ asosli sistemada berilgan» — bo‘lish dastlabki sistema arifmetikasida bajariladi: $m = 10$ da — odatdagi burchak usulida bo‘lish, $m = 2$ da — ikkilik bo‘lish. Odam uchun eng osoni — o‘nlik sistema<em>dan</em> ($g$ ga bo‘lib) va o‘nlik sistema<em>ga</em> ((1) yig‘indini Gorner sxemasi bo‘yicha hisoblab) o‘tkazish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">So‘ng $q_1$ bo‘linmani $g$ ga bo‘lamiz, $a_1$ qoldiq va $q_2$ bo‘linmani hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>$q_1 = (a_sg^{s-2} + \ldots + a_2)g + a_1$ uchun o‘sha mulohaza: qoldiq — $a_1$, bo‘linma $q_2 = (a_s \ldots a_2)_g$. Har bir bo‘lish $g$ asosli yozuvdan bitta kichik xona raqamini «kesib oladi» — xuddi $10$ ga qoldiqli bo‘lish o‘nlik sonning oxirgi raqamini kesib olgani kabi ($5378 = 537 \cdot 10 + 8$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Bu jarayonni nolga teng qoldiq hosil qilgunimizcha davom ettiramiz.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Nol qoldiq bo‘yicha» to‘xtash noto‘g‘ri: $0$ qoldiq — odatdagi $0$ raqami, u yozuvning istalgan joyida uchrashi mumkin. Masalan, $12 = (1100)_2$: birinchi bo‘lishning o‘ziyoq ($12 = 6 \cdot 2 + 0$) $0$ qoldiq beradi, lekin shu yerda to‘xtash — raqamlarni yo‘qotish demakdir. To‘g‘risi: <strong>bo‘linma nolga teng bo‘lguncha davom ettirish</strong>, ya’ni $q_{s+1} = 0$ gacha; u holda oxirgi qoldiq $a_s = q_s \ne 0$ — katta xona raqami. Teng kuchli yo‘li: bo‘linma $g$ dan kichik bo‘lganda to‘xtash va shu bo‘linmani katta xona raqami sifatida olish — kitob quyidagi misolda shunday qiladi (<a href="#s49">№&nbsp;49</a>–50: $4 &lt; 6$ bo‘linma katta xona raqamiga aylanadi).</p>
+        </div>
+        <p>Jarayon nega chekli: bo‘linmalar qat’iy kamayadi, $q_{j+1} \leqslant q_j/g &lt; q_j$, natural sonlarning kamayuvchi ketma-ketligi esa chekli. Bo‘lishlar soni raqamlar soni $s + 1 = \lfloor \log_g a \rfloor + 1$ ga teng.</p>
+        <div class="env example" data-name="o‘tkazish algoritmi kodda">
+          <pre><code>def to_base(a, g):
+digits = []
+while a &gt; 0:              # nol BO‘LINMADA to‘xtash
+a, r = divmod(a, g)
+digits.append(r)       # a0, a1, a2, …
+return digits[::-1]        # pastdan yuqoriga o‘qiymiz</code></pre>
+          <p><code>to_base(12, 2)</code> chaqiruvi <code>[1, 1, 0, 0]</code> ni, <code>to_base(5378, 6)</code> esa <code>[4, 0, 5, 2, 2]</code> ni qaytaradi. «Qoldiq nol bo‘lguncha» sharti bilan birinchi chaqiruv bo‘sh ro‘yxat qaytargan bo‘lardi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Natijada $a$ sonning $g$ asosli ifodasi (2) ga kiradigan barcha $a_0, a_1, \ldots, a_s$ raqamlarni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Raqamlar kichigidan kattasiga qarab hosil bo‘ladi; ularni teskari tartibda — bo‘lishlar ustuni bo‘yicha «pastdan yuqoriga» — yozish kerak. Nega hosil bo‘lgan majmua haqiqatan ham (2) ifoda: $a = q_1g + a_0$, $q_1 = q_2g + a_1$, …, $q_s = 0 \cdot g + a_s$ dan pastdan yuqoriga o‘rniga qo‘yib, $a = a_sg^s + \ldots + a_1g + a_0$ ni olamiz; barcha $a_j$ — qoldiqlar, ya’ni raqamlar va $a_s = q_s \ne 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Misol sifatida $a = (5\ 3\ 7\ 8)_{10}$ sonni oltilik sanoq sistemasiga o‘tkazishni qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Misol: $m = 10$, $g = 6$. Javob keyingi jumlalardan oldindan ma’lum: $(40522)_6$. Quyida har bir bo‘lish tekshirilgan.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «$=$» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan; iqtibosda — bir marta. Kitob $(5\ 3\ 7\ 8)_{10}$ yozuvining raqamlarini bo‘sh joylar bilan ajratadi (bu raqamlar satri ekanini ta’kidlab); iqtibosda ham shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Uni 6 ga bo‘lib, 896 bo‘linma va 2 qoldiqni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>$5378 = 896 \cdot 6 + 2$: $896 \cdot 6 = 5376$, $5378 - 5376 = 2 &lt; 6$. Bu — $q_1 = 896$, $a_0 = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Demak, $a$ sonning oltilik yozuvida oxirgi raqam 2 ga teng.</summary>
+      <div class="sent-body">
+        <p>Oxirgi (kichik) raqam — asosga bo‘lishdagi qoldiq; o‘nlik sistemada ham sonning oxirgi raqami — uning $10$ ga bo‘lishdagi qoldig‘i. Alomat ham shundan: $a$ son $g$ ga shunda va faqat shunda bo‘linadi, qachonki uning $g$ asosli yozuvi nol bilan tugasa ($5378$ soni $6$ ga bo‘linmaydi — oxirgi raqam $2$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Ikkinchi raqamni topish uchun 896 bo‘linmani 6 ga bo‘lamiz.</summary>
+      <div class="sent-body">
+        <p>«Ikkinchi» — oxiridan sanaganda ($6^1$ xonasi). Dastlabki sonni emas, bo‘linmani bo‘lamiz: $896 = (a_s \ldots a_1)_6$ — $a$ ning oxirgi raqamsiz yozuvi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">149 bo‘linma va 2 qoldiqni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>$896 = 149 \cdot 6 + 2$: $149 \cdot 6 = 894$. Bu — $q_2 = 149$, $a_1 = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388">Demak, $a$ sonning oltilik yozuvidagi ikkinchi raqam 2 dir.</summary>
+      <div class="sent-body">
+        <p>$a_1 = 2$ — $6^1$ oldidagi raqam. Hozircha yozuvning «dumi» ma’lum: $(\ldots 22)_6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="388–389">So‘ng 149 ni 6 ga bo‘lib, 24 bo‘linma va 5 qoldiqni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>$149 = 24 \cdot 6 + 5$: $24 \cdot 6 = 144$. Bu — $q_3 = 24$, $a_2 = 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389">Bu 5 qoldiq $a$ sonning oltilik yozuvidagi uchinchi raqamdir.</summary>
+      <div class="sent-body">
+        <p>$a_2 = 5$ — $6^2 = 36$ oldidagi raqam; yozuvning «dumi»: $(\ldots 522)_6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389">Nihoyat, 24 bo‘linmani 6 ga bo‘lamiz, 4 bo‘linma va 0 qoldiqni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>$24 = 4 \cdot 6 + 0$: $0$ qoldiq — to‘xtash ishorasi emas, balki ($6^3$ oldidagi) to‘rtinchi raqam $a_3 = 0$. $4 &lt; 6$ bo‘linmaning o‘zi raqam; uni bo‘lish ($4 = 0 \cdot 6 + 4$) $a_4 = 4$ ni va nol bo‘linmani bergan bo‘lardi — to‘g‘ri qoidaga ko‘ra (<a href="#s39">№&nbsp;39</a> tahliliga qarang) jarayon aynan shu yerda tugaydi. Kitob bu oxirgi qadamni yozmaydi, $4$ bo‘linmani darhol katta xona raqami qilib oladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389">Shunday qilib, $$(5\ 3\ 7\ 8)_{10} = (4\ 0\ 5\ 2\ 2)_6.$$</summary>
+      <div class="sent-body">
+        <p>Pastdan yuqoriga o‘qilgan raqamlar: $4$ (oxirgi bo‘linma), $0, 5, 2, 2$ (qoldiqlar teskari tartibda). Gorner sxemasi bo‘yicha <strong>tekshirish</strong>: $(((4 \cdot 6 + 0) \cdot 6 + 5) \cdot 6 + 2) \cdot 6 + 2 = ((24 \cdot 6 + 5) \cdot 6 + 2) \cdot 6 + 2 = (149 \cdot 6 + 2) \cdot 6 + 2 = 896 \cdot 6 + 2 = 5378$ — Gorner sxemasining oraliq sonlari aynan $24, 149, 896$ bo‘linmalardir: «u yoqqa» va «bu yoqqa» o‘tkazish — turli tomonga bosib o‘tilgan bitta jarayon.</p>
+        <div class="env example" data-name="yana o‘tkazishlar">
+          <p>$2024 = (11111101000)_2 = (3750)_8 = (7\mathrm{E}8)_{16}$; $5378 = (1010100000010)_2 = (1502)_{16}$; $255 = (\mathrm{FF})_{16}$. Sakkizlik va o‘n oltilik yozuvlarni ikkilik yozuvdan raqamlarni o‘ngdan $3$ tadan va $4$ tadan guruhlab olish qulay: $(11\,111\,101\,000)_2 = (3750)_8$, $(111\,1110\,1000)_2 = (7\mathrm{E}8)_{16}$ — chunki $8 = 2^3$ va $16 = 2^4$.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="base-convert" data-config='{"fig": 2, "a": 5378, "g": 6}'>
+      <p class="figcaption">2-rasm. $a$ sonni qoldiqli bo‘lish yordamida $g$ asosli sistemaga o‘tkazish. Sonni slayder, asosni almashtirgich bilan bering va «Qadam»ni bosib boring: har bir satr — navbatdagi bo‘linmani $g$ ga bo‘lish, (to‘q sariq) qoldiq — navbatdagi $a_0, a_1, \ldots$ raqam; strelka keyingi bo‘lishga olib boradi, kvadrat nol bo‘linmani — jarayon oxirini belgilaydi. «Qaytadan» dastlabki sonni qaytaradi. Tablo joriy bo‘linmani va topilgan raqamlarni ko‘rsatadi; $g = 2$ va juft $a$ da nol qoldiq jarayon oxirini bildirmasligi ko‘rinadi.</p>
+    </div>
+  </div>
+</section>
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389" data-role="1-mashq"><strong>1.</strong> Yettilik sanoq sistemasida ko‘paytirish jadvalini tuzing.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $(i, j)$ katakda — yettilik sistemada yozilgan $i \cdot j$ ko‘paytma ($0 \leqslant i, j \leqslant 6$): agar $ij = 7q + r$, $0 \leqslant r &lt; 7$ bo‘lsa, «$qr$» deb yozamiz ($q = 0$ da — shunchaki $r$). Masalan, $4 \cdot 5 = 20 = 2 \cdot 7 + 6 = (26)_7$; $6 \cdot 6 = 36 = 5 \cdot 7 + 1 = (51)_7$.</p>
+        <div class="eq nonum plain">$$\begin{array}{|c|c|c|c|c|c|c|c|}\hline &amp; 0 &amp; 1 &amp; 2 &amp; 3 &amp; 4 &amp; 5 &amp; 6\\ \hline 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0\\ \hline 1 &amp; 0 &amp; 1 &amp; 2 &amp; 3 &amp; 4 &amp; 5 &amp; 6\\ \hline 2 &amp; 0 &amp; 2 &amp; 4 &amp; 6 &amp; 11 &amp; 13 &amp; 15\\ \hline 3 &amp; 0 &amp; 3 &amp; 6 &amp; 12 &amp; 15 &amp; 21 &amp; 24\\ \hline 4 &amp; 0 &amp; 4 &amp; 11 &amp; 15 &amp; 22 &amp; 26 &amp; 33\\ \hline 5 &amp; 0 &amp; 5 &amp; 13 &amp; 21 &amp; 26 &amp; 34 &amp; 42\\ \hline 6 &amp; 0 &amp; 6 &amp; 15 &amp; 24 &amp; 33 &amp; 42 &amp; 51\\ \hline\end{array}$$</div>
+        <p>Barcha $49$ ta katak hisoblab tekshirilgan (skript bilan: <code>i*j</code> yettilik sistemaga o‘tkazilgan). O‘z-o‘zini tekshirish: oxirgi satr — «$6 = 7 - 1$ ga ko‘paytirish jadvali»; uning noldan farqli sonlarining raqamlari yig‘indisi $6$ ga teng ($1 + 5$, $2 + 4$, $3 + 3$, …) — 3-mashqning xususiy holi: son $g - 1 = 6$ ga shunda va faqat shunda bo‘linadi, qachonki uning yettilik raqamlari yig‘indisi $6$ ga bo‘linsa. O‘nlik sistemada $9$ ga ko‘paytirish jadvali ham o‘zini shunday tutadi.</p>
+        <p>Qo‘llanish misoli: $(46)_7 \cdot (5)_7$: $6 \cdot 5 = 42$ — $2$ ni yozamiz, $4$ ni o‘tkazamiz; $4 \cdot 5 = 26$, $26 + 4 = 33$; natija $(332)_7$. Tekshirish: $34 \cdot 5 = 170 = 3 \cdot 49 + 3 \cdot 7 + 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389" data-role="2-mashq"><strong>2.</strong> Agar $A = (a_na_{n-1} \ldots a_1a_0)_{12}$ ning oxirgi ikki raqamidan tuzilgan $(a_1a_0)_{12}$ soni 8 ga (9 ga) bo‘linsa, uning o‘zi ham 8 ga (9 ga) bo‘linishini isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$A$ ning yozuvida oxirgi raqamning $0$ indeksi to‘liq bosilmagan (ovalning faqat o‘ng yarmi ko‘rinadi, harf teskari «c» ga yoki «3» ga o‘xshaydi); ikkinchi yozuvda, $(a_1a_0)_{12}$ da, $0$ indeks aniq. Iqtibosda — $a_0$.</p>
+        </div>
+        <p><strong>Yechim.</strong> $A$ ning yozuvini «bosh qism»ga va oxirgi ikki raqamga ajratamiz:</p>
+        <div class="eq nonum plain">$$A = (a_n12^{n-2} + \ldots + a_2) \cdot 12^2 + (a_1 \cdot 12 + a_0) = B \cdot 144 + (a_1a_0)_{12},$$</div>
+        <p>bu yerda $B = (a_n \ldots a_2)_{12}$ — butun son ($n \leqslant 1$ da — nol). $144 = 8 \cdot 18 = 9 \cdot 16$ bo‘lgani uchun $144B$ qo‘shiluvchi $8$ ga ham, $9$ ga ham bo‘linadi. Agar $8 \mid (a_1a_0)_{12}$ bo‘lsa, $8$ soni $8$ ga bo‘linadigan ikki sonning yig‘indisi bo‘ladi (to‘rtinchi bobning 4.5-teoremasi, (7) xossa: $c \mid a$ va $c \mid b$ dan $c \mid a + b$ kelib chiqadi, <a data-lesson="7.21"></a>), ya’ni $8 \mid A$. $9$ uchun — so‘zma-so‘z shuning o‘zi. $\square$</p>
+        <p>Teskarisi ham to‘g‘ri: $(a_1a_0)_{12} = A - 144B$, shuning uchun $8 \mid A$ dan $8 \mid (a_1a_0)_{12}$ kelib chiqadi. Demak, bu — bo‘linish <em>alomati</em>, o‘nlik sistemadagi «agar sonning oxirgi ikki raqami $4$ ga ($25$ ga) bo‘linsa, sonning o‘zi ham $4$ ga ($25$ ga) bo‘linadi» alomatining o‘xshashi: ikkala holda ham bo‘luvchi asosning kvadratini bo‘lishi ishlaydi ($4 \mid 100$, $9 \mid 144$). Umumiy qoida: agar $d \mid g^k$ bo‘lsa, $d$ ga bo‘linish oxirgi $k$ ta raqam bilan aniqlanadi.</p>
+        <p><strong>Misol.</strong> $A = (514)_{12} = 5 \cdot 144 + 1 \cdot 12 + 4 = 736$; oxirgi ikki raqam: $(14)_{12} = 16$ soni $8$ ga bo‘linadi va $736 = 8 \cdot 92$. $10$ va $11$ raqamlarni $\mathrm{A}$ va $\mathrm{B}$ belgilari bilan belgilaymiz; u holda $(\mathrm{B}0)_{12} = 132$ soni $8$ ga bo‘linmaydi — va, masalan, $(1\mathrm{B}0)_{12} = 276$ ham $8$ ga bo‘linmaydi ($276 = 8 \cdot 34 + 4$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389" data-role="3-mashq"><strong>3.</strong> Agar $A = (a_na_{n-1} \ldots a_1a_0)_g$ sonning, ya’ni $a_ng^n + a_{n-1}g^{n-1} + \cdots + a_1g + a_0$ sonning raqamlari yig‘indisi, ya’ni $a_n + a_{n-1} + \ldots + a_1 + a_0$ yig‘indi $g - 1$ ga bo‘linsa, bu sonning o‘zi ham $g - 1$ ga bo‘linishini ko‘rsating.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$(a_na_{n-1} \ldots a_1a_0)_g$ yozuvida $0$ indeks to‘liq bosilmagan (ovalning yuqori qismi ko‘rinmaydi, harf «$\upsilon$» ga o‘xshaydi); iqtibosda — $a_0$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Sonning formulasi «$a_ng^n +$» dan keyin yangi satrga ko‘chirilgan, «$+$» belgisi satr boshida takrorlangan; iqtibosda — bir marta. Birinchi yig‘indida pluslar orasidagi ko‘p nuqta satr markazi bo‘ylab terilgan ($\cdots$), ikkinchisida — pastda ($\ldots$); iqtibosda — kitobdagidek.</p>
+        </div>
+        <p><strong>Yechim.</strong> $A$ dan raqamlar yig‘indisi $S = a_n + \ldots + a_1 + a_0$ ni ayiramiz:</p>
+        <div class="eq nonum plain">$$A - S = a_n(g^n - 1) + a_{n-1}(g^{n-1} - 1) + \ldots + a_1(g - 1).$$</div>
+        <p>Har bir $g^k - 1$ soni $g - 1$ ga bo‘linadi: $g^k - 1 = (g - 1)(g^{k-1} + g^{k-2} + \ldots + g + 1)$ (qavslarni ochib tekshiriladi; $k = 0$ da $a_0(g^0 - 1) = 0$ qo‘shiluvchi qatnashmaydi). Demak, $(g - 1) \mid A - S$. Agar $(g - 1) \mid S$ bo‘lsa, $(g - 1) \mid (A - S) + S = A$. $\square$</p>
+        <p>Bundan ham ko‘proq: $A$ va $S$ sonlar $g - 1$ ga bo‘lishda bir xil qoldiq beradi (chunki ularning ayirmasi $g - 1$ ga bo‘linadi), shuning uchun teskarisi ham to‘g‘ri va bu — $g - 1$ ga hamda $g - 1$ sonning istalgan $d$ bo‘luvchisiga bo‘linish alomati. $g = 10$ da: $9$ ga va $3$ ga bo‘linish alomatlari va «to‘qqiz bilan tekshirish» (natijaning raqamlari yig‘indisi komponentlarning raqamlari yig‘indisi bilan solishtiriladi). $g = 7$ da: $(6543)_7 = 2334$, raqamlar yig‘indisi $6 + 5 + 4 + 3 = 18$ soni $6$ ga bo‘linadi — va $2334 = 6 \cdot 389$.</p>
+        <p>Dasturlashda oddiy nazorat yig‘indilari shunday hisoblanadi: sonni $2^{8k} - 1$ ga bo‘lishdagi qoldiq uning $k$ baytli «raqamlari»ni ko‘paytirish va bo‘lishlarsiz qo‘shish bilan topiladi (asos $g = 2^{8k}$; masalan, Fletcher nazorat yig‘indisining bir varianti shunga asoslangan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389" data-role="4-mashq"><strong>4.</strong> O‘nlik yozuvi $3^n$ ta birdan iborat natural son $3^n$ ga bo‘linishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $k$ ta birdan iborat sonni $R_k = (\underbrace{11\ldots1}_{k})_{10} = \dfrac{10^k - 1}{9}$ bilan belgilaymiz (repyunit, repunit). $n \geqslant 0$ bo‘yicha induksiya bilan $3^n \mid R_{3^n}$ ekanini isbotlaymiz.</p>
+        <ul>
+          <li><strong>Baza</strong> $n = 0$: $R_1 = 1$ soni $3^0 = 1$ ga bo‘linadi. (Va $n = 1$: $R_3 = 111 = 3 \cdot 37$.)</li>
+          <li><strong>Qadam.</strong> $3m$ ta birdan iborat son — ketma-ket yozilgan, har birida $m$ tadan bir bo‘lgan uchta blok: $R_{3m} = R_m \cdot 10^{2m} + R_m \cdot 10^m + R_m = R_m \cdot (10^{2m} + 10^m + 1)$. Ikkinchi ko‘paytuvchi — uchta biri bor $(10\ldots010\ldots01)_{10}$ son: uning raqamlari yig‘indisi $3$, shuning uchun ($g = 10$, $d = 3 \mid 9$ da 3-mashq) u $3$ ga bo‘linadi. $m = 3^n$ da: agar $3^n \mid R_{3^n}$ bo‘lsa, $3^{n+1} = 3^n \cdot 3$ soni $R_{3^{n+1}} = R_{3^n} \cdot (10^{2 \cdot 3^n} + 10^{3^n} + 1)$ ni bo‘ladi (to‘rtinchi bobning 4.5-teoremasi, (10) xossa: $a \mid c$ va $b \mid d$ dan $ab \mid cd$ kelib chiqadi). $\square$</li>
+        </ul>
+        <p>Hisoblab tekshirish: $R_9 = 111\,111\,111 = 9 \cdot 12\,345\,679$, $R_{27}$ soni $27$ ga, $R_{81}$ soni $81$ ga bo‘linadi ($n = 3$ gacha aniq butun arifmetika bilan tekshirilgan). Qizig‘i shundaki, daraja aniq: $R_{3^n}$ soni $3^{n+1}$ ga bo‘linmaydi ($n \leqslant 3$ uchun tekshirilgan; umumiy holda bu ikkinchi ko‘paytuvchi uchun $10^{2m} + 10^m + 1 \equiv 3 \pmod 9$ ekanidan kelib chiqadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389" data-role="5-mashq"><strong>5.</strong> Biror natural sonning o‘nlik yozuvida 30 ta bir bor, qolgan raqamlari esa nolga teng. Bu son to‘liq kvadrat bo‘lishi mumkinmi?</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «Mojet li eto chislo…» («Bu son … mumkinmi») iborasidagi «li» yuklamasida «l» harfi to‘liq bosilmagan (harfning yuqori qismi ko‘rinmaydi, so‘z «.li» ga o‘xshaydi); bu tarjimaga ta’sir qilmaydi.</p>
+        </div>
+        <p><strong>Javob: bo‘lishi mumkin emas.</strong> Bunday $N$ sonning raqamlari yig‘indisi $30$ ga teng. 3-mashqqa ko‘ra ($g = 10$) $N$ va $30$ sonlar $9$ ga va $3$ ga bo‘lishda bir xil qoldiq beradi: $30 = 3 \cdot 10$, shuning uchun $3 \mid N$; $30 = 9 \cdot 3 + 3$, shuning uchun $9 \nmid N$. Lekin tub $3$ soniga bo‘linadigan kvadrat $9$ ga ham bo‘linadi: agar $3 \mid k^2$ bo‘lsa, $3 \mid k$ (tub son ko‘paytmani bo‘lsa, ko‘paytuvchilardan birini bo‘ladi, <a data-lesson="7.53"></a>), $k = 3l$, $k^2 = 9l^2$. Demak, $N$ — kvadrat emas. $\square$</p>
+        <p>Shuning o‘zi boshqacha: kvadratlarni $9$ ga bo‘lishdagi qoldiqlar — faqat $0, 1, 4, 7$ ($k = 0, \ldots, 8$ ni birma-bir ko‘rib chiqish: $0, 1, 4, 0, 7, 7, 0, 4, 1$), $N$ esa $3$ qoldiq beradi. Nollar soni va ularning joylashishi muhim emas — faqat raqamlar yig‘indisi muhim.</p>
+        <p>Xuddi shu mulohaza bilan umumlashtirish: agar birlar soni $k$ ni $9$ ga bo‘lishda $2, 3, 5, 6$ yoki $8$ qoldiq chiqsa, bunday son kvadrat bo‘la olmaydi (uning $9$ modul bo‘yicha qoldig‘i $k$ ning qoldig‘iga teng va $\{0, 1, 4, 7\}$ ga kirmaydi). Qolgan $k$ larda bu mulohaza hech narsani taqiqlamaydi: masalan, $k = 1$ va $100 = 10^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="389" data-role="6-mashq"><strong>6.</strong> Siz mening telefon raqamimni bilmoqchisiz va menga savollar berasiz, men ularga faqat «ha» yoki «yo‘q» deb javob beraman. Eng kam sondagi savollar bilan muvaffaqiyatni kafolatlaydigan usulni toping (telefon raqami ixtiyoriy beshta raqamdan iborat deb hisoblab).</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «voprosi» («savollar») so‘zida (mashqning birinchi satri) birinchi «v» harfi to‘liq bosilmagan (harf «ye» harfining ukraincha shakliga o‘xshaydi); bu tarjimaga ta’sir qilmaydi.</p>
+        </div>
+        <p><strong>Javob: 17 ta savol.</strong> Beshta ixtiyoriy raqamdan iborat nomerlar soni $10^5 = 100\,000$ ($00000$ dan $99999$ gacha).</p>
+        <ul>
+          <li><strong>Bundan kam bo‘lishi mumkin emas.</strong> $k$ ta savoldan keyin ko‘pi bilan $2^k$ ta turli «ha/yo‘q» javoblar zanjiri bo‘lishi mumkin va har bir zanjir bitta nomerni ko‘rsatishi kerak. Demak, $2^k \geqslant 100\,000$ bo‘lishi kerak; lekin $2^{16} = 65\,536 &lt; 100\,000$, shuning uchun $16$ ta savol yetmaydi (har qanday usulda javoblari bir xil ikkita nomer topiladi).</li>
+          <li><strong>17 ta yetarli.</strong> $2^{17} = 131\,072 \geqslant 100\,000$. Nomerni $0$ dan $99\,999$ gacha bo‘lgan $N$ son deb hisoblab, uni ikkilik sistemada yozamiz: 4.1-teoremaga ko‘ra unda ko‘pi bilan $17$ ta ikkilik raqam bor, $N = a_{16}2^{16} + \ldots + a_1 \cdot 2 + a_0$. Quyidagilarni so‘raymiz: «$a_{16} = 1$ ekani to‘g‘rimi?», …, «$a_0 = 1$ ekani to‘g‘rimi?» — $17$ ta javob barcha ikkilik raqamlarni beradi, ular bo‘yicha esa $N$ bir qiymatli tiklanadi. Teng kuchli usul — ikkilik qidiruv: «nomer $50\,000$ dan kichikmi?», so‘ng qolgan oraliqni teng ikkiga bo‘lamiz va hokazo; $j$ ta savoldan keyin ko‘pi bilan $\lceil 100\,000/2^j \rceil$ ta nomer, $17$ tasidan keyin — bitta nomer qoladi.</li>
+        </ul>
+        <p>Taqqoslash uchun: agar har bir o‘nlik raqam alohida so‘ralsa, bitta raqamga $4$ ta savol kerak ($2^3 = 8 &lt; 10 \leqslant 16 = 2^4$), jami $20$ ta — $3$ ta ko‘p: butun sonning ikkilik yozuvi raqamlarning alohida ikkilik yozuvlaridan tejamliroq. Axborot nazariyasida bu — yuqoriga qarab $17$ gacha yaxlitlangan $\log_2 100\,000 \approx 16{,}61$ bit; mashinaviy o‘qitishda — $100\,000$ ta obyektni farqlash uchun kerak bo‘lgan ikkilik belgilar sonining xuddi shu bahosi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Oltilik sistemada 32 — bu o‘ttiz ikki»">
+    <p>Yo‘q: $(32)_6 = 3 \cdot 6 + 2 = 20$. Asosi ko‘rsatilmagan raqamlar satri hech narsani anglatmaydi; kitob jadvalida barcha sonlar — oltilik.</p>
+  </div>
+  <div class="env warn" data-label="Raqamlar teskari tartibda">
+    <p>O‘tkazishda qoldiqlar kichik xona raqamidan kattasiga qarab hosil bo‘ladi: $5378$ soni $2, 2, 5, 0$ qoldiqlarni va $4$ bo‘linmani beradi, yozuv esa — $(40522)_6$, $(22504)_6$ emas.</p>
+  </div>
+  <div class="env warn" data-label="Nol qoldiqda to‘xtash">
+    <p>Kitobda shunday yozilgan (<a href="#s39">№&nbsp;39</a>), lekin bu noto‘g‘ri: $12 = (1100)_2$, birinchi qoldiqning o‘zi esa — $0$. <em>Bo‘linma</em> nolga aylanganda to‘xtash kerak.</p>
+  </div>
+  <div class="env warn" data-label="Faqat yig‘indi $g$ dan katta bo‘lganda o‘tkazish">
+    <p>Yig‘indi $g$ ga <em>teng</em> bo‘lganda ham o‘tkazish kerak: ikkilik sistemada $1 + 1 = (10)_2$, oltilikda $3 + 3 = (10)_6$. Kitob «$g$ asosdan katta … yoki unga teng» deydi.</p>
+  </div>
+  <div class="env warn" data-label="Asosga teng raqam">
+    <p>$g$ asosli sistemada $g$ raqami yo‘q: «$(4263)_6$» satri — yozuv emas ($6 \notin M$ raqami). Raqamlar — $0$ dan $g - 1$ gacha.</p>
+  </div>
+  <div class="env warn" data-label="Boshdagi nollar yagonalikka xalaqit bermaydi">
+    <p>Xalaqit beradi: $(0101)_2$ va $(101)_2$ — bitta son. 4.1-teorema katta xona raqami $a_s \ne 0$ bo‘lgan yozuvning yagonaligini tasdiqlaydi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xato: $(a_sa_{s-1} \ldots a_1a_0)_g$ o‘rniga $(a_sa_{s-1} \ldots a_1)_g$ (<a href="#s4">№&nbsp;4</a>). Noaniqlik: «nolga teng qoldiq hosil qilgunimizcha» to‘xtash qoidasi (<a href="#s39">№&nbsp;39</a>) — «bo‘linma» bo‘lishi kerak. Bosma nuqsonlari: 2- va 3-mashqlarda chala bosilgan $0$ indeks, 5- va 6-mashqlarda chala bosilgan harflar. Bayonning o‘ziga xosligi: induksiya bazasidagi «$a = 1$» holi (<a href="#s9">№&nbsp;9</a>) $a &lt; g$ holida bor.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Asosi $g &gt; 1$ bo‘lgan <strong>pozitsion yozuv</strong>: $a = a_sg^s + \ldots + a_1g + a_0$, raqamlar $a_i \in M = \{0, \ldots, g - 1\}$, $a_s \ne 0$; qisqacha $a = (a_s \ldots a_1a_0)_g$. Raqamlar — $M$ dagi sonlar uchun alohida belgilar.</li>
+      <li><strong>4.1-teorema:</strong> har bir natural sonning roppa-rosa bitta $g$ asosli yozuvi bor. Mavjudlik va yagonalik — $a$ bo‘yicha to‘la induksiya bilan; qadam — qoldiqli bo‘lish $a = bg + a_0$: kichik xona raqami — qoldiq, qolganlari — bo‘linmaning yozuvi.</li>
+      <li><strong>«Ustun» usulida qo‘shish va ayirish</strong> — o‘nlik sistemadagidek, o‘ngdan chapga; xonadagi yig‘indi $\geqslant g$ bo‘lganda o‘tkazish (yig‘indidan $g$ ni ayirib yozamiz), katta xonadan bir birlik qarz olish — bu joriy xonaning $g$ ta birligi.</li>
+      <li><strong>«Ustun» usulida ko‘paytirish</strong> — ko‘paytuvchi raqamlariga surib yozilgan qisman ko‘paytmalar va ularning yig‘indisi; bir xonali sonlarni ko‘paytirish jadvali o‘sha sistemada yozilgan ($4 \cdot 5 = (32)_6$, $6 \cdot 6 = (51)_7$).</li>
+      <li><strong>$g$ asosli sistemaga o‘tkazish</strong>: $g$ ga qoldiqli bo‘lish, so‘ng bo‘linmani yana bo‘lish va hokazo, bo‘linma nolga aylanguncha; pastdan yuqoriga o‘qilgan qoldiqlar — raqamlar: $5378 = (40522)_6$. Teskari o‘tkazish — Gorner sxemasi.</li>
+      <li><strong>Mashqlar:</strong> yozuv orqali bo‘linish alomatlari — $g^k$ ning bo‘luvchilariga (oxirgi $k$ ta raqam bo‘yicha; $8, 9 \mid 12^2$) va $g - 1$ ning bo‘luvchilariga (raqamlar yig‘indisi bo‘yicha); $3^n \mid \underbrace{1\ldots1}_{3^n}$; $30$ ta bir va nollardan iborat son — kvadrat emas ($3$ ga bo‘linadi, lekin $9$ ga bo‘linmaydi); besh xonali nomer $\lceil \log_2 10^5 \rceil = 17$ ta savolda topiladi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$(101001)_2$ nimaga teng?", "options": ["$101001$", "$41$", "$37$", "$65$"], "answer": 1, "explain": "$32 + 8 + 1 = 41$ — kitob misoli."},
+      {"q": "Tengliklarning qaysi biri — $5$ sonining Kulikov ta’rifi ma’nosida ikkilik sistemadagi yozuvi?", "options": ["$5 = (0101)_2$", "$5 = (101)_2$", "$5 = (21)_2$", "$5 = (11)_2$"], "answer": 1, "explain": "$(0101)_2$ da katta xona raqami $0$; ikkilik sistemada $2$ raqami yo‘q; $(11)_2 = 3$."},
+      {"q": "Oltilik ko‘paytirish jadvalining (4-satr, 5-ustun) katagidagi «$32$» soni nimani bildiradi?", "options": ["o‘ttiz ikkini", "$3 \\cdot 6 + 2 = 20$", "$3 \\cdot 5 + 2$", "bosma xatoni"], "answer": 1, "explain": "$4 \\cdot 5 = 20 = 3 \\cdot 6 + 2$, jadvaldagi barcha sonlar oltilik."},
+      {"q": "4.1-teorema isbotida $g &gt; 1$ shart nima uchun kerak?", "options": ["$M$ bo‘sh bo‘lmasligi uchun", "$b$ bo‘linma $a$ dan kichik bo‘lishi uchun", "qoldiq nomanfiy bo‘lishi uchun", "hech narsa uchun"], "answer": 1, "explain": "$g \\geqslant 2$ da $a = bg + a_0 \\geqslant 2b &gt; b$ — busiz induksiya farazini $b$ ga qo‘llab bo‘lmaydi."},
+      {"q": "$(4253)_6 + (2542)_6 = ?$", "options": ["$(6795)_6$", "$(11235)_6$", "$(10235)_6$", "$(11234)_6$"], "answer": 1, "explain": "$6^1$, $6^2$, $6^3$ xonalaridan o‘tkazishlar; tekshirish: $969 + 638 = 1607 = (11235)_6$."},
+      {"q": "Sonni qoldiqli bo‘lish bilan $g$ asosli sistemaga o‘tkazish qachon tugaydi?", "options": ["qoldiq nolga teng bo‘lganda", "bo‘linma nolga teng bo‘lganda", "$g$ marta bo‘lgandan keyin", "qoldiq $g - 1$ ga teng bo‘lganda"], "answer": 1, "explain": "Kitobning «qoldiq nol bo‘lguncha» qoidasi noto‘g‘ri: $12 = (1100)_2$, birinchi qoldiqning o‘ziyoq $0$."},
+      {"q": "$5378$ sonini oltilik sistemada yozing.", "options": ["$(22504)_6$", "$(40522)_6$", "$(4522)_6$", "$(40520)_6$"], "answer": 1, "explain": "$2, 2, 5, 0$ qoldiqlar va oxirgi $4$ bo‘linma pastdan yuqoriga o‘qiladi."},
+      {"q": "$g$ asosli sistemada son bilan uning raqamlari yig‘indisi orasidagi ayirma har doim qaysi songa bo‘linadi?", "options": ["$g$", "$g - 1$", "$g + 1$", "$g^2$"], "answer": 1, "explain": "$A - S = \\sum a_k(g^k - 1)$, bunda $g^k - 1 = (g - 1)(g^{k-1} + \\ldots + 1)$ — 3-mashq."},
+      {"q": "$30$ ta bir va bir nechta noldan iborat son. U kvadratmi?", "options": ["bo‘lishi mumkin", "yo‘q: $3$ ga bo‘linadi, lekin $9$ ga bo‘linmaydi", "yo‘q: u toq", "ha, har doim"], "answer": 1, "explain": "Raqamlar yig‘indisi $30$: $3$ ga bo‘lishda qoldiq $0$, $9$ ga bo‘lishda esa $3$; $3$ ga karrali kvadrat $9$ ga ham karrali."},
+      {"q": "Ixtiyoriy raqamlardan iborat besh xonali nomerni bilish uchun eng yomon holda nechta «ha/yo‘q» savoli kerak?", "options": ["$5$", "$16$", "$17$", "$20$"], "answer": 2, "explain": "$2^{16} = 65\\,536 &lt; 10^5 \\leqslant 2^{17}$; savollar — nomerning ikkilik raqamlari."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

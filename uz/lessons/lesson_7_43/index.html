@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.43">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.43 Chiziqli algebralar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi sakkizinchi bobining 3-§ «Chiziqli algebralar» paragrafi jumlama-jumla: chiziqli algebra va uning rangi, to‘la matritsalar algebrasi, kvaternionlar algebrasi, End 𝒱 chiziqli operatorlar algebrasi, End 𝒱 bilan to‘la matritsalar algebrasining izomorfizmi va barcha o‘n uchta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_43/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Vektor fazoda vektorlarni qo‘shish va sonlarga ko‘paytirish mumkin, lekin ularni bir-biriga ko‘paytirib bo‘lmaydi. Ko‘pgina muhim fazolarda uchinchi amal — vektorlarni ko‘paytirish ham bor: kompleks sonlar ko‘paytiriladi, kvadrat matritsalar ko‘paytiriladi, chiziqli operatorlar esa kompozitsiya sifatida ko‘paytiriladi. Agar bu ko‘paytirish qo‘shish va skalyarga ko‘paytirish bilan moslashgan bo‘lsa (<span class="term">bichiziqlilik</span> shartlari), <span class="term">chiziqli algebra</span> (linear algebra, algebra over a field) hosil bo‘ladi. Paragraf bu tushunchani kiritadi, uchta bosh misolni — kompleks sonlar, $\mathfrak{M}(n, \mathscr{F})$ to‘la matritsalar algebrasi va kvaternionlarni — ko‘rsatadi hamda markaziy faktni isbotlaydi: $n$ o‘lchamli fazoning chiziqli operatorlari algebrasi $n \times n$-matritsalar algebrasi bilan «bir xil tuzilgan» — har bir operatorga uning matritsasi, operatorlar ko‘paytmasiga esa matritsalar ko‘paytmasi mos keladi (3.3-teorema).</p>
+  <p>O‘tgan darslarga tayanamiz: algebra, uning asosiy to‘plami va bosh amallari — <a data-lesson="7.14"></a>; halqa — <a data-lesson="7.16"></a>; maydon — <a data-lesson="7.22"></a>; kompleks sonlar — <a data-lesson="7.24"></a>; matritsalarni ko‘paytirish va uning xossalari — <a data-lesson="7.29"></a>; vektor fazo — <a data-lesson="7.35"></a>; bazis va o‘lcham — <a data-lesson="7.37"></a>; vektor fazolarning izomorfizmi — <a data-lesson="7.38"></a>. Sakkizinchi bobdan: chiziqli operator, $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ to‘plam, operatorlar yig‘indisi va operatorni skalyarga ko‘paytirish, 1.6-natija — <a data-lesson="7.41"></a>; $M(\varphi)$ operator matritsasi hamda 2.1–2.4-teoremalar, 2.5-tasdiq — <a data-lesson="7.42"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>matritsalar ko‘paytmasi — qatlamlar kompozitsiyasi</strong>: neyron tarmoqning chiziqli qatlami — $\boldsymbol{x} \mapsto W\boldsymbol{x}$ operator; orasida nochiziqlilik bo‘lmagan ketma-ket ikki chiziqli qatlam — $W_2W_1$ matritsali bitta qatlam (3.3-teorema). Shuning uchun chiziqli qatlamlar orasiga albatta nochiziqlilik qo‘yiladi;</li>
+    <li><strong>tartib muhim</strong>: umumiy holda $W_2W_1 \ne W_1W_2$ — matritsalar algebrasi kommutativ emas; kodda <code>A @ B</code> va <code>B @ A</code> — turli massivlar;</li>
+    <li><strong>kvaternionlar</strong> uch o‘lchamli grafika, robototexnika va navigatsiyada burishlarni saqlaydi (<code>scipy.spatial.transform</code> dagi <code>Rotation</code> sinfining <code>as_quat()</code> metodi, Unity, ROS): kvaternionlar ko‘paytmasi — burishlar kompozitsiyasi, burish kvaternionining normasi esa $N(\boldsymbol{q}) = 1$;</li>
+    <li><strong>dual sonlar</strong> $a + b\varepsilon$, $\varepsilon^2 = 0$, — $\mathscr{R}$ ustidagi $2$ rangli chiziqli algebra; to‘g‘ri yo‘nalishdagi avtomatik differensiallash (forward-mode autodiff) shularga qurilgan: $f(a + \varepsilon) = f(a) + f'(a)\varepsilon$.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) sakkizinchi bobi «Chiziqli operatorlar»ning 3-§ «Chiziqli algebralar» paragrafi bo‘yicha boradi, 298–303-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikkita interaktiv rasm tekislik operatorlarining ko‘paytmasini matritsalar ko‘paytmasi sifatida hamda kvaternionlarning ko‘paytirish jadvalini ko‘rsatadi. Oxirida — barcha o‘n uchta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{F}$ — skalyarlar maydoni, $F$ — uning asosiy to‘plami; $\mathscr{R}$ — haqiqiy sonlar maydoni, $\mathbf{R}$ — haqiqiy sonlar to‘plami, $\mathbf{C}$ — kompleks sonlar to‘plami. $\mathscr{V}$, $\mathscr{U}$ — vektor fazolar, $V$, $U$ — ularning asosiy to‘plamlari. Vektorlar va kvaternionlar yarim qalin kursiv bilan terilgan: $\boldsymbol{a}$, $\boldsymbol{x}$, $\boldsymbol{e}$, $\boldsymbol{i}$; $\mathbf{0}$ — nol vektor.</p>
+    <p>$\omega_\lambda$ — $\lambda$ <strong>skalyarga ko‘paytirish unar amali</strong>: $\omega_\lambda\boldsymbol{a} = \lambda\boldsymbol{a}$. Shuning uchun vektor fazo $\langle V, +, \{\omega_\lambda \,|\, \lambda \in F\}\rangle$ algebra — to‘plam, qo‘shish va har bir skalyarga bittadan unar amal — ko‘rinishida yoziladi (<a data-lesson="7.35" data-case="prep"></a> da shunday). Chiziqli algebra — xuddi shu yozuv, faqat yana bitta binar amal bilan: $\langle V, +, \{\omega_\lambda \,|\, \lambda \in F\}, \cdot\rangle$.</p>
+    <p>$\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ — $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi barcha chiziqli akslantirishlar to‘plami; $\omega'_\lambda$ — chiziqli akslantirishni skalyarga ko‘paytirish: $\omega'_\lambda(\varphi) = \lambda\varphi$; $\mathscr{H}\mathit{om}(\mathscr{U}, \mathscr{V})$ — chiziqli akslantirishlarning vektor fazosi (2.2-teorema). $\mathscr{V}$ fazoning <strong>chiziqli operatori</strong> — $\mathscr{V}$ ning o‘ziga chiziqli akslantirilishi. $M(\varphi)$ — $\varphi$ operatorning tayinlangan bazisdagi matritsasi: uning $k$-ustuni — $\varphi(\boldsymbol{e}_k)$ vektorning koordinatalar ustuni; $M(\boldsymbol{x})$ — $\boldsymbol{x}$ vektorning koordinatalar ustuni. $F^{n\times n}$ — $\mathscr{F}$ ustidagi $n\times n$-matritsalar to‘plami.</p>
+    <p>Paragraf havola qiladigan <strong>1–2-§ lardagi faktlar</strong>: 1.6-natija — $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ qo‘shishga va skalyarlarga ko‘paytirishga nisbatan yopiq; 2.1-teorema — $\varphi \mapsto M(\varphi)$ — $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ ning $F^{n\times n}$ ustiga biyeksiyasi; 2.2-teorema — $\langle\mathrm{Hom}(\mathscr{U}, \mathscr{V}), +, -, \{\omega'_\lambda \,|\, \lambda \in F\}\rangle$ — vektor fazo; 2.3-teorema — $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$; 2.4-teorema — agar istalgan $\boldsymbol{x}$ uchun $M(\varphi(\boldsymbol{x})) = BM(\boldsymbol{x})$ bo‘lsa, u holda $B = M(\varphi)$; 2.5-tasdiq — $M(\varphi + \psi) = M(\varphi) + M(\psi)$, $M(\lambda\varphi) = \lambda M(\varphi)$.</p>
+    <p>Paragrafdagi yangilik: $\varphi\psi$ — operatorlarning <strong>ko‘paytmasi (kompozitsiyasi)</strong>: avval $\psi$, keyin $\varphi$; $\mathrm{End}\,\mathscr{V}$ — chiziqli operatorlar algebrasi; $\mathfrak{A}$, $\mathfrak{A}'$ (gotik «A») — chiziqli algebralar; $\mathfrak{M}(n, \mathscr{F})$ (gotik «M») — to‘la matritsalar algebrasi. $\square$ — isbotning oxiri.</p>
+  </div>
+</section>
+
+<section id="linear-algebra">
+  <h2>Chiziqli algebra</h2>
+  <div class="reader">
+    <p class="reader-h">3-§. CHIZIQLI ALGEBRALAR</p>
+    <p class="reader-h">Chiziqli algebra.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298">$\mathscr{F}$ — skalyarlar maydoni bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun paragrafning umumiy sharti: bundan keyin «skalyar» — $\mathscr{F}$ maydonning elementi, $F$ esa — shu skalyarlar to‘plami. Maydon ixtiyoriy bo‘lishi mumkin: $\mathscr{R}$, $\mathscr{C}$, $\mathscr{Q}$, $\mathbf{Z}_p$ (<a data-lesson="7.22"></a>). Uning aynan <em>maydon</em> ekani muhim: unda nolmas elementlarga bo‘lish mumkin, shuning uchun uning ustida vektor fazolar, bazislar va o‘lcham aniqlangan, ularsiz esa rangni ta’riflab bo‘lmaydi (<a href="#s3">№&nbsp;3</a>).</p>
+        <p>Bu shart ta’rifga kirmaydi (keyingi jumla ochiq «TA’RIF.» so‘zi bilan boshlanadi), u faqat belgilashni tayinlaydi — shuning uchun iqtibosning roli ko‘rsatilmagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="298" data-role="Ta’rif (chiziqli algebra)">TA’RIF. $\langle V, +, \{\omega_\lambda \,|\, \lambda \in F\}, \cdot\rangle$ algebra <em>chiziqli algebra</em> deb ataladi, agar $+$, $\cdot$ binar amallar va $\omega_\lambda$ unar amallar quyidagi talablarni qanoatlantirsa:<br>1) $\langle V, +, \{\omega_\lambda \,|\, \lambda \in F\}\rangle$ algebra $\mathscr{F}$ maydon ustidagi vektor fazodir;<br>2) bichiziqlilik shartlari bajariladi, ya’ni istalgan $\boldsymbol{a}$, $\boldsymbol{b}$, $\boldsymbol{c} \in V$ va istalgan $\lambda \in F$ uchun $$(\boldsymbol{a} + \boldsymbol{b})\boldsymbol{c} = \boldsymbol{ac} + \boldsymbol{bc}, \quad \boldsymbol{c}(\boldsymbol{a} + \boldsymbol{b}) = \boldsymbol{ca} + \boldsymbol{cb}, \quad \omega_\lambda(\boldsymbol{ab}) = (\omega_\lambda\boldsymbol{a})\boldsymbol{b} = \boldsymbol{a}(\omega_\lambda\boldsymbol{b})$$ tengliklar o‘rinli.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li><strong>«$\langle V, +, \{\omega_\lambda \,|\, \lambda \in F\}, \cdot\rangle$ algebra»</strong> — <a data-lesson="7.14" data-case="gen"></a> dagi ma’noda: $V$ asosiy to‘plam va undagi bosh amallar majmuasi. Ular uch xil: $+$ binar qo‘shish, $\omega_\lambda$ unar amallar oilasi (har bir $\lambda$ skalyarga bittadan; $\omega_\lambda\boldsymbol{a} = \lambda\boldsymbol{a}$) va binar <em>vektorlarni ko‘paytirish</em> amali $\cdot$. Nuqta odatda tushirib qoldiriladi: $\boldsymbol{ab} = \boldsymbol{a}\cdot\boldsymbol{b}$.</li>
+          <li><strong>1) talab</strong> — vektorlarni ko‘paytirishni «unutsak», <a data-lesson="7.35" data-case="gen"></a> dagi barcha aksiomalarga ega bo‘lgan $\mathscr{F}$ ustidagi vektor fazo qoladi.</li>
+          <li><strong>2) talab, dastlabki ikki tenglik</strong> — ko‘paytirishning qo‘shishga nisbatan distributivligi, o‘ngdan va chapdan. Ikkalasi ham kerak: ko‘paytirish kommutativ bo‘lishi shart emas va qonunlarning biridan ikkinchisi kelib chiqmaydi.</li>
+          <li><strong>Uchinchi tenglik</strong> $\omega_\lambda(\boldsymbol{ab}) = (\omega_\lambda\boldsymbol{a})\boldsymbol{b} = \boldsymbol{a}(\omega_\lambda\boldsymbol{b})$, ya’ni $\lambda(\boldsymbol{ab}) = (\lambda\boldsymbol{a})\boldsymbol{b} = \boldsymbol{a}(\lambda\boldsymbol{b})$, — skalyarni istalgan ko‘paytuvchidan «tashqariga chiqarish» mumkin.</li>
+          <li><strong>«Bichiziqlilik»</strong> (bilinearity): bu shartlar birgalikda quyidagini anglatadi: $\boldsymbol{b}$ tayinlanganda $\boldsymbol{a} \mapsto \boldsymbol{ab}$ akslantirish chiziqli va $\boldsymbol{a}$ tayinlanganda $\boldsymbol{b} \mapsto \boldsymbol{ab}$ akslantirish chiziqli — ko‘paytirish har bir argumenti bo‘yicha chiziqli.</li>
+          <li><strong>Ta’rifda nima yo‘q</strong>: assotsiativlik $(\boldsymbol{ab})\boldsymbol{c} = \boldsymbol{a}(\boldsymbol{bc})$ ham, kommutativlik ham, birlik element ham yo‘q. Shuning uchun Kulikov bo‘yicha $\times$ vektor ko‘paytmali $\mathscr{R}^3$ ham chiziqli algebra bo‘ladi — bu ko‘paytma bichiziqli, lekin assotsiativ emas: $(\boldsymbol{i}\times\boldsymbol{i})\times\boldsymbol{j} = \mathbf{0}$, holbuki $\boldsymbol{i}\times(\boldsymbol{i}\times\boldsymbol{j}) = \boldsymbol{i}\times\boldsymbol{k} = -\boldsymbol{j}$. Paragrafning barcha bosh misollari (kompleks sonlar, matritsalar, kvaternionlar, operatorlar) assotsiativ.</li>
+        </ul>
+        <div class="env example" data-name="chiziqli algebralar">
+          <p><b>(a) Sonlarda.</b> Kompleks sonlarni odatdagicha ko‘paytirish bilan olingan $\mathscr{R}$ ustidagi $\mathbf{C}$ (<a href="#s5">№&nbsp;5</a>): $(z_1 + z_2)w = z_1w + z_2w$ va haqiqiy $\lambda$ uchun $\lambda(zw) = (\lambda z)w = z(\lambda w)$ — sonlarning odatdagi xossalari. Yana bir misol — $(a + b\varepsilon)(c + d\varepsilon) = ac + (ad + bc)\varepsilon$ ko‘paytirishli, ya’ni $\varepsilon^2 = 0$ bo‘lgan $\{a + b\varepsilon \,|\, a, b \in \mathbf{R}\}$ dual sonlar.</p>
+          <p><b>(b) Hayotdan.</b> Tekislikni burish va cho‘zishlar (chiziqli operatorlar, <a href="#s21">№&nbsp;21</a>–<a href="#s40">40</a>): ularni qo‘shish, songa ko‘paytirish va birin-ketin bajarish mumkin; «avval $\psi$ ni, keyin $\varphi$ ni bajarish» — bu $\varphi\psi$ ko‘paytma.</p>
+          <p><b>(c) Dasturlashda.</b> <code>A + B</code>, <code>lam * A</code> va <code>A @ B</code> amallari bilan olingan $(n, n)$ shaklidagi kvadrat <code>numpy</code> massivlari — to‘la matritsalar algebrasi (<a href="#s8">№&nbsp;8</a>): <code>(A + B) @ C == A @ C + B @ C</code> va <code>(lam * A) @ B == lam * (A @ B)</code> istalgan massivlar uchun bajariladi (suzuvchi nuqtali sonlarni yaxlitlash aniqligida).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>O‘zining ustidagi vektor fazo sifatida qaralgan $\mathscr{R}$ da $x \circ y = x + y$ «ko‘paytirish»ni olaylik: 1) talab bajarilgan, distributivlik esa yo‘q — $a = b = c = 1$ bo‘lganda chapda $(1 + 1)\circ 1 = 3$, o‘ngda $1\circ 1 + 1\circ 1 = 2 + 2 = 4$. Boshqa kontrmisol — $(a_1, a_2)\cdot(b_1, b_2) = (a_1b_1, |a_2b_2|)$ ko‘paytirishli $\mathscr{R}^2$: distributivlik va skalyarni tashqariga chiqarish ishora tufayli buziladi, masalan, $\lambda = -1$, $\boldsymbol{a} = \boldsymbol{b} = (0, 1)$ bo‘lganda $(\lambda\boldsymbol{a})\boldsymbol{b} \ne \lambda(\boldsymbol{ab})$: chapda $(0, 1)$, o‘ngda $(0, -1)$. Odatdagi ko‘paytirishli $\mathbf{Z}$ halqa ham $\mathscr{Q}$ yoki $\mathscr{R}$ ustidagi chiziqli algebra emas: $\tfrac12$ skalyarga ko‘paytirish $\mathbf{Z}$ dan tashqariga olib chiqadi, 1) talab buzilgan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda 2) shartning uchinchi tengligi keyingi satrga ko‘chirilgan va o‘ng chetga surilgan; bu yerda uchala tenglik bitta satrda terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="Ta’rif (chiziqli algebraning rangi)">$\langle V, +, \{\omega_\lambda \,|\, \lambda \in F\}\rangle$ vektor fazoning o‘lchami <em>chiziqli algebraning rangi</em> deb ataladi</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Algebraning rangi (rank) — bu shunchaki uning «vektor qismi»ning o‘lchami (<a data-lesson="7.37"></a>): vektorlarni ko‘paytirish rangga ta’sir qilmaydi. Agar $V$ da $n$ ta vektordan iborat bazis bo‘lsa, rang $n$ ga teng; agar chekli bazis bo‘lmasa, algebra cheksiz rangli. Bu yerda «rang» so‘zi matritsa yoki operator rangi bilan bog‘liq emas — bu algebra o‘lchamining (dimension of an algebra) eski nomi, xolos.</p>
+        <p>Rangning qulayligi shundaki, $n$ rangli algebrada ko‘paytirish chekli jadval bilan beriladi: bichiziqlilikka ko‘ra $\boldsymbol{ab}$ bazis vektorlarining $\boldsymbol{e}_s\boldsymbol{e}_t$ ko‘paytmalari bilan aniqlanadi, ular esa $n^2$ ta (<a href="#s13">№&nbsp;13</a> da kvaternionlarni ko‘paytirish shunday berilgan).</p>
+        <div class="env example" data-name="ranglar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}$ ustidagi $\mathbf{C}$ — rangi $2$ (bazis $1$, $i$); $\mathscr{R}$ ustidagi $2\times2$-matritsalar — rangi $4$; kvaternionlar — rangi $4$; dual sonlar — rangi $2$.</p>
+          <p><b>(b) Hayotdan.</b> RGB dagi rang tusi — uchta son, «rangi» uch; bunday algebraning ko‘paytirish jadvali $3\times3$ jadval bo‘lar edi.</p>
+          <p><b>(c) Dasturlashda.</b> Ko‘phadlarni ko‘paytirish amali bilan olingan <code>numpy.polynomial</code> ko‘phadlar algebrasi cheksiz rangga ega: $1, x, x^2, \ldots$ chiziqli erkli. $x^3$ modul bo‘yicha ko‘phadlar (kesilgan Teylor qatorlari $a_0 + a_1x + a_2x^2$, $\geqslant 3$ darajalarni tashlab yuborib ko‘paytirish) — $3$ rangli algebra.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Rang — elementlar soni emas: $\mathbf{C}$ cheksiz, uning $\mathscr{R}$ ustidagi rangi esa $2$ ga teng. Rang maydonga ham bog‘liq: xuddi shu $\mathbf{C}$ ning $\mathscr{C}$ ning o‘zi ustidagi algebra sifatidagi rangi $1$, $\mathscr{Q}$ ustida esa rangi cheksiz.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Jumla oxirida nuqta yo‘q: $\rangle$ dan keyin darhol yangi «Misollar» xatboshisi boshlanadi. Iqtibos bosilganicha keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="1-misol"><span class="sp">Misollar.</span> 1. $\mathbf{C}$ — barcha kompleks sonlar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Birinchi misol. $\mathbf{C} = \{a + bi \,|\, a, b \in \mathbf{R}\}$, $i^2 = -1$ (<a data-lesson="7.24"></a>). Yarim qalin $\mathbf{C}$, xuddi $\mathbf{R}$ kabi, — maydon emas, to‘plam: kompleks sonlar maydoni Kulikovda — qo‘lyozma $\mathscr{C}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="1-misol">$$\langle\mathbf{C}, +, \{\omega_\lambda \,|\, \lambda \in \mathbf{R}\}, \cdot\rangle$$ algebra $\mathscr{R}$ haqiqiy sonlar maydoni ustidagi chiziqli algebradir.</summary>
+      <div class="sent-body">
+        <p>Ta’rifni (<a href="#s2">№&nbsp;2</a>) tekshiramiz. Qo‘shish — kompleks sonlarni qo‘shish, $\omega_\lambda$ — <em>haqiqiy</em> $\lambda$ ga ko‘paytirish, «$\cdot$» — kompleks sonlarni ko‘paytirish.</p>
+        <ul>
+          <li>1) talab: $\langle\mathbf{C}, +, \{\omega_\lambda\}\rangle$ — $\mathscr{R}$ ustidagi vektor fazo; fazo sifatida bu — $\mathscr{R}^2$ tekislik: $a + bi \leftrightarrow (a, b)$.</li>
+          <li>2) talab: $(z_1 + z_2)w = z_1w + z_2w$, $w(z_1 + z_2) = wz_1 + wz_2$ distributivlik $\mathscr{C}$ maydonda o‘rinli; $\lambda(zw) = (\lambda z)w = z(\lambda w)$ — $\mathscr{C}$ dagi ko‘paytirishning assotsiativligi va kommutativligi, chunki $\lambda \in \mathbf{R} \subset \mathbf{C}$.</li>
+        </ul>
+        <p>Sonli misol: $\lambda = 2$, $z = 1 + i$, $w = 3 - i$: $zw = 3 - i + 3i - i^2 = 4 + 2i$, $2(zw) = 8 + 4i$ va $(2z)w = (2 + 2i)(3 - i) = 6 - 2i + 6i + 2 = 8 + 4i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="1-misol">Uning rangi ikkiga teng.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{R}$ ustidagi $\mathbf{C}$ fazoning bazisi — $1$ va $i$ sonlari: har bir $z = a\cdot1 + b\cdot i$ yagona usulda yoziladi. Demak, o‘lcham va u bilan birga algebraning rangi (<a href="#s3">№&nbsp;3</a>) $2$ ga teng. Bazisning ko‘paytirish jadvali: $1\cdot1 = 1$, $1\cdot i = i\cdot1 = i$, $i\cdot i = -1$ — bichiziqlilikka ko‘ra kompleks sonlarni ko‘paytirish to‘laligicha undan hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="2-misol">2. $F^{n\times n}$ — maydon ustidagi barcha $n\times n$-matritsalar to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi misol. $F^{n\times n}$ — elementlari $F$ dan olingan $n$-tartibli kvadrat matritsalar. «Maydon ustidagi» — <a href="#s1">№&nbsp;1</a> jumladagi shartda kiritilgan $\mathscr{F}$ maydon ustidagi: kitobning bu joyida maydon harfi takrorlanmagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="2-misol">$$\langle F^{n\times n}, +, \{\omega_\lambda \,|\, \lambda \in F\}, \cdot\rangle,$$ algebra, bunda $\omega_\lambda$ — $\lambda$ skalyarga ko‘paytirish unar amali, $\mathscr{F}$ maydon ustidagi $n^2$ rangli chiziqli algebradir.</summary>
+      <div class="sent-body">
+        <p>Matritsalarni qo‘shish, matritsani skalyarga ko‘paytirish va matritsalar ko‘paytmasi — <a data-lesson="7.29" data-case="gen"></a> dan. Tekshirish:</p>
+        <ul>
+          <li>1) talab: elementlar bo‘yicha qo‘shish va skalyarga ko‘paytirish bilan $F^{n\times n}$ — vektor fazo (bu — $\mathscr{F}^{n^2}$ arifmetik fazo, faqat sonlar kvadrat shaklida yozilgan);</li>
+          <li>2) talab: $(A + B)C = AC + BC$, $C(A + B) = CA + CB$, $\lambda(AB) = (\lambda A)B = A(\lambda B)$ — matritsalarni ko‘paytirishning <a data-lesson="7.29" data-case="prep"></a> da isbotlangan xossalari;</li>
+          <li>rang: bazis — $E_{st}$ matritsaviy birliklar ($(s, t)$ o‘rinda bir, qolganlari nol), ular $n\cdot n = n^2$ ta.</li>
+        </ul>
+        <p>$n = 2$ bo‘lganda: bazis $E_{11} = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 0\end{bmatrix}$, $E_{12} = \begin{bmatrix}0 &amp; 1\\ 0 &amp; 0\end{bmatrix}$, $E_{21}$, $E_{22}$, rang $4$; bazisning ko‘paytirish jadvali: $t = u$ bo‘lganda $E_{st}E_{uv} = E_{sv}$ va $t \ne u$ bo‘lganda $0$. Masalan, $E_{12}E_{21} = E_{11}$, lekin $E_{21}E_{12} = E_{22}$ — ko‘paytirish kommutativ emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="Ta’rif (to‘la matritsalar algebrasi)">U $\mathscr{F}$ <em>maydon ustidagi to‘la matritsalar algebrasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «U» — <a href="#s8">№&nbsp;8</a> dagi $\langle F^{n\times n}, +, \{\omega_\lambda\}, \cdot\rangle$ algebra. «To‘la» deyilishiga sabab — unda <em>barcha</em> $n\times n$-matritsalar bor, bir qismi emas (<a href="#s45">№&nbsp;45</a> dagi «$\begin{bmatrix}a &amp; -b\\ b &amp; a\end{bmatrix}$ ko‘rinishidagi matritsalar algebrasi» esa — qism algebra). $\mathfrak{M}(n, \mathscr{F})$ belgilash <a href="#s47">№&nbsp;47</a> jumlada paydo bo‘ladi (full matrix algebra, $M_n(F)$).</p>
+        <div class="env example" data-name="to‘la matritsalar algebralari">
+          <p><b>(a) Sonlarda.</b> $\mathfrak{M}(2, \mathscr{R})$ — haqiqiy elementli barcha $2\times2$-matritsalar; $\mathfrak{M}(1, \mathscr{F})$ — bu $\mathscr{F}$ maydonning o‘zi ($1\times1$ matritsa — bitta son).</p>
+          <p><b>(b) Hayotdan.</b> $n$ ta ombor orasidagi «qayerdan — qayerga» o‘tish matritsalari: bunday jadvallarni ko‘paytirish ketma-ket ikki tashish qadamini tavsiflaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Rekurrent tarmoqning $d\times d$ o‘lchamli $W_{hh}$ kvadrat vazn matritsalari $\mathfrak{M}(d, \mathscr{R})$ da yashaydi; $W_{hh}^t$ — shu algebradagi daraja.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Barcha yuqori uchburchakli $2\times2$-matritsalar to‘plami — chiziqli algebra (yuqori uchburchakli matritsalar ko‘paytmasi — yuqori uchburchakli), lekin to‘la emas: rangi $3 &lt; 4$. Barcha $2\times3$-matritsalar to‘plami esa matritsalarni ko‘paytirish bilan umuman algebra emas: $2\times3$ ni $2\times3$ ga ko‘paytirib bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="2-misol">Uning rangi $n^2$ ga teng.</summary>
+      <div class="sent-body">
+        <p><a href="#s8">№&nbsp;8</a> da aytilganning («$n^2$ rangli») takrori — endi nomlangan algebra uchun. Isboti — $n^2$ ta $E_{st}$ matritsaviy birlikdan iborat bazis: har bir matritsa $A = \sum_{s,t} a_{st}E_{st}$ va bunday yozuv yagona.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="3-misol">3. $\mathscr{R}$ maydon ustidagi kvaternionlar algebrasi.</summary>
+      <div class="sent-body">
+        <p>Uchinchi misolning sarlavhasi. Kvaternionlarni (quaternions) 1843-yilda U. Gamilton kashf etgan: u «uch o‘lchamli kompleks sonlar»ni izlab, to‘rtta o‘lcham kerakligini va ko‘paytirishning kommutativligidan voz kechishga to‘g‘ri kelishini tushungan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="3-misol">$\mathscr{V}$ — $\mathscr{R}$ maydon ustidagi to‘rt o‘lchamli vektor fazo va $\boldsymbol{e}$, $\boldsymbol{i}$, $\boldsymbol{j}$, $\boldsymbol{k}$ — uning bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Tayyor vektor fazodan boshlaymiz — masalan, $\boldsymbol{e} = (1, 0, 0, 0)$, $\boldsymbol{i} = (0, 1, 0, 0)$, $\boldsymbol{j} = (0, 0, 1, 0)$, $\boldsymbol{k} = (0, 0, 0, 1)$ bazisli $\mathscr{R}^4$ dan. Har bir vektor $\alpha\boldsymbol{e} + \beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$, $\alpha, \beta, \gamma, \delta \in \mathbf{R}$, ko‘rinishida yagona usulda yoziladi. Qo‘shish va songa ko‘paytirish bizda allaqachon bor; vektorlarni ko‘paytirishni aniqlash qoldi — keyingi ikki jumla shuni bajaradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="3-misol">Bazis vektorlarini ko‘paytirishni quyidagi tengliklar bilan aniqlaymiz: $$\boldsymbol{i}^2 = \boldsymbol{j}^2 = \boldsymbol{k}^2 = -\,\boldsymbol{e}, \ \ \boldsymbol{ij} = -\,\boldsymbol{ji} = \boldsymbol{k}, \ \ \boldsymbol{jk} = -\,\boldsymbol{kj} = \boldsymbol{i}, \ \ \boldsymbol{ki} = -\,\boldsymbol{ik} = \boldsymbol{j};$$ $$\text{istalgan }\boldsymbol{a} \in \{\boldsymbol{e}, \boldsymbol{i}, \boldsymbol{j}, \boldsymbol{k}\} \ \text{vektor uchun}\ \boldsymbol{ae} = \boldsymbol{ea}.$$</summary>
+      <div class="sent-body">
+        <p>Bu bazisning ko‘paytirish jadvali: $4\cdot4 = 16$ ta ko‘paytma. Birinchi satr $\boldsymbol{i}$, $\boldsymbol{j}$, $\boldsymbol{k}$ larning o‘zaro ko‘paytmalarini beradi: kvadratlari $-\boldsymbol{e}$ ga teng, turli harflarning ko‘paytmalari esa antikommutativ ($\boldsymbol{ji} = -\boldsymbol{ij}$). Ikkinchi satr $\boldsymbol{e}$ vektor haqida: u har bir bazis vektori bilan o‘rin almashinuvchi. $\boldsymbol{e}$ ning bundan tashqari birlik element ekanini ($\boldsymbol{ae} = \boldsymbol{ea} = \boldsymbol{a}$) kitob yozmagan, lekin undan foydalanadi: <a href="#s14">№&nbsp;14</a> dagi formula faqat $\boldsymbol{ee} = \boldsymbol{e}$, $\boldsymbol{ei} = \boldsymbol{ie} = \boldsymbol{i}$, $\boldsymbol{ej} = \boldsymbol{je} = \boldsymbol{j}$, $\boldsymbol{ek} = \boldsymbol{ke} = \boldsymbol{k}$ bo‘lgandagina hosil bo‘ladi, <a href="#s20">№&nbsp;20</a> da esa $\boldsymbol{e}$ — halqaning birligi. Mana to‘liq jadval:</p>
+        <div class="table-wrap"><table class="data">
+          <thead><tr><th>$\cdot$</th><th>$\boldsymbol{e}$</th><th>$\boldsymbol{i}$</th><th>$\boldsymbol{j}$</th><th>$\boldsymbol{k}$</th></tr></thead>
+          <tbody>
+            <tr><th>$\boldsymbol{e}$</th><td>$\boldsymbol{e}$</td><td>$\boldsymbol{i}$</td><td>$\boldsymbol{j}$</td><td>$\boldsymbol{k}$</td></tr>
+            <tr><th>$\boldsymbol{i}$</th><td>$\boldsymbol{i}$</td><td>$-\boldsymbol{e}$</td><td>$\boldsymbol{k}$</td><td>$-\boldsymbol{j}$</td></tr>
+            <tr><th>$\boldsymbol{j}$</th><td>$\boldsymbol{j}$</td><td>$-\boldsymbol{k}$</td><td>$-\boldsymbol{e}$</td><td>$\boldsymbol{i}$</td></tr>
+            <tr><th>$\boldsymbol{k}$</th><td>$\boldsymbol{k}$</td><td>$\boldsymbol{j}$</td><td>$-\boldsymbol{i}$</td><td>$-\boldsymbol{e}$</td></tr>
+          </tbody>
+        </table></div>
+        <p>Satr — chap ko‘paytuvchi, ustun — o‘ng ko‘paytuvchi. Eslab qolish usuli: $\boldsymbol{i} \to \boldsymbol{j} \to \boldsymbol{k} \to \boldsymbol{i}$ aylana bo‘ylab strelka yo‘nalishida qo‘shni turgan ikkitasining ko‘paytmasi — uchinchisi ($\boldsymbol{ij} = \boldsymbol{k}$, $\boldsymbol{jk} = \boldsymbol{i}$, $\boldsymbol{ki} = \boldsymbol{j}$), yo‘nalishga qarshi — minus ishorali uchinchisi. Bu — $\mathscr{R}^3$ dagi ortlarning vektor ko‘paytmasi qoidasining o‘zi, faqat $\mathbf{0}$ o‘rniga $\boldsymbol{i}^2 = -\boldsymbol{e}$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$\boldsymbol{ae} = \boldsymbol{ea}$ tenglikdan $\boldsymbol{e}$ ning birlik element ekani kelib chiqmaydi (masalan, uni $\boldsymbol{ae} = \boldsymbol{ea} = \mathbf{0}$ ham qanoatlantiradi). Istalgan $\boldsymbol{a} \in \{\boldsymbol{e}, \boldsymbol{i}, \boldsymbol{j}, \boldsymbol{k}\}$ uchun $\boldsymbol{ae} = \boldsymbol{ea} = \boldsymbol{a}$ bo‘lishi kerak — bundan keyin tenglik aynan shu ko‘rinishda ishlatiladi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\boldsymbol{ki} = -\,\boldsymbol{ik} = \boldsymbol{j}$ tenglik alohida satrga ko‘chirilgan; bu yerda formulalarning birinchi satri to‘liq terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="3-misol">Istalgan ikki kvaternionning ko‘paytmasi quyidagi tenglik bilan aniqlanadi: $$(\alpha\boldsymbol{e} + \beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k})(\alpha_1\boldsymbol{e} + \beta_1\boldsymbol{i} + \gamma_1\boldsymbol{j} + \delta_1\,\boldsymbol{k}) = (\alpha\alpha_1 - \beta\beta_1 - \gamma\gamma_1 - \delta\delta_1)\,\boldsymbol{e} + (\alpha\beta_1 + \beta\alpha_1 + \gamma\delta_1 - \delta\gamma_1)\,\boldsymbol{i} + (\alpha\gamma_1 + \alpha_1\gamma + \delta\beta_1 - \beta\delta_1)\,\boldsymbol{j} + (\alpha\delta_1 + \alpha_1\delta + \beta\gamma_1 - \gamma\beta_1)\,\boldsymbol{k}.$$</summary>
+      <div class="sent-body">
+        <p>«Kvaternion» — $\mathscr{V}$ fazoning elementi, ya’ni $\alpha\boldsymbol{e} + \beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$. Formula — yangi kelishuv emas, balki <a href="#s13">№&nbsp;13</a> dagi jadval va bichiziqlilikning natijasi: qavslarni ochamiz (16 ta qo‘shiluvchi), skalyarlarni tashqariga chiqaramiz, bazis vektorlarining ko‘paytmalarini jadval bo‘yicha almashtiramiz va o‘xshash hadlarni ixchamlaymiz. Masalan, $\boldsymbol{i}$ oldida: $\alpha\beta_1\boldsymbol{ei} + \beta\alpha_1\boldsymbol{ie} + \gamma\delta_1\boldsymbol{jk} + \delta\gamma_1\boldsymbol{kj} = (\alpha\beta_1 + \beta\alpha_1 + \gamma\delta_1 - \delta\gamma_1)\boldsymbol{i}$. To‘rtala koeffitsiyent ham simvolli hisoblash (sympy) bilan tekshirilgan.</p>
+        <p>Misol: $(\boldsymbol{e} + 2\boldsymbol{i})(3\boldsymbol{e} + \boldsymbol{j})$: $\alpha = 1$, $\beta = 2$, $\gamma = \delta = 0$; $\alpha_1 = 3$, $\gamma_1 = 1$, $\beta_1 = \delta_1 = 0$. $3\boldsymbol{e} + 6\boldsymbol{i} + \boldsymbol{j} + 2\boldsymbol{k}$ hosil bo‘ladi. Teskari tartibda: $(3\boldsymbol{e} + \boldsymbol{j})(\boldsymbol{e} + 2\boldsymbol{i}) = 3\boldsymbol{e} + 6\boldsymbol{i} + \boldsymbol{j} - 2\boldsymbol{k}$ — boshqa kvaternion.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda o‘ng tomon to‘rt satrni egallaydi, satr ko‘chirilgan joylarda $=$ va $+$ belgilari takrorlangan; bu yerda formula bitta satrda terilgan (tor ekranda uni yon tomonga surish mumkin), har bir belgi — bir martadan. $\delta_1\,\boldsymbol{k}$ da $\boldsymbol{k}$ oldidagi bo‘sh joy — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="quaternions" data-config='{"fig": 1}'>
+      <p class="figcaption">$\boldsymbol{e}$, $\boldsymbol{i}$, $\boldsymbol{j}$, $\boldsymbol{k}$ bazisning ko‘paytirish jadvali (satr — chap ko‘paytuvchi, ustun — o‘ng ko‘paytuvchi; manfiy ko‘paytmalar to‘q sariq rangda ajratilgan). Katakni bosing yoki $\boldsymbol{a}$ va $\boldsymbol{b}$ kvaternionlarni tugmalar bilan tanlang: tablo $\boldsymbol{ab}$ va $\boldsymbol{ba}$ ni kitob formulasi bo‘yicha hamda $N(\boldsymbol{a})$, $N(\boldsymbol{b})$, $N(\boldsymbol{ab})$ normalarni ko‘rsatadi. $\boldsymbol{ba}$ katagi yoritib qo‘yilgan: uni tanlangan katak bilan solishtiring — $\boldsymbol{i}$ va $\boldsymbol{j}$ uchun ishoralar qarama-qarshi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="Ta’rif (qo‘shma kvaternionlar)">$\boldsymbol{q} = \alpha\boldsymbol{e} + \beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$ va $\overline{\boldsymbol{q}} = \alpha\boldsymbol{e} - \beta\boldsymbol{i} - \gamma\boldsymbol{j} - \delta\boldsymbol{k}$ kvaternionlar <em>qo‘shma kvaternionlar</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Kvaternion $\alpha\boldsymbol{e}$ <em>skalyar qismga</em> va $\beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$ <em>vektor qismga</em> bo‘linadi. $\overline{\boldsymbol{q}}$ qo‘shma (conjugate) kvaternion skalyar qismni saqlaydi, vektor qismning ishorasini esa o‘zgartiradi — kompleks sonlardagi $\overline{a + bi} = a - bi$ kabi. Munosabat simmetrik: $\overline{\overline{\boldsymbol{q}}} = \boldsymbol{q}$, shuning uchun kitob «kvaternionlar … qo‘shma kvaternionlar deb ataladi» deb juftlik haqida gapiradi.</p>
+        <div class="env example" data-name="qo‘shma kvaternionlar">
+          <p><b>(a) Sonlarda.</b> $\overline{2\boldsymbol{e} - \boldsymbol{j} + \boldsymbol{k}} = 2\boldsymbol{e} + \boldsymbol{j} - \boldsymbol{k}$; $\overline{\boldsymbol{i}} = -\boldsymbol{i}$; $\overline{5\boldsymbol{e}} = 5\boldsymbol{e}$ — «haqiqiy» kvaternionlar o‘ziga o‘zi qo‘shma.</p>
+          <p><b>(b) Hayotdan.</b> $\boldsymbol{u}$ o‘q atrofida $\theta$ burchakka burish kvaternioni — $\cos\frac\theta2\,\boldsymbol{e} + \sin\frac\theta2\,\boldsymbol{u}$; qo‘shmasi — xuddi shu burchakka teskari yo‘nalishda burish.</p>
+          <p><b>(c) Dasturlashda.</b> <code>scipy</code> da <code>Rotation.from_quat(q).inv()</code> — bu birlik kvaternionning qo‘shmasiga o‘tish; Unity da — <code>Quaternion.Inverse(q)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\alpha\boldsymbol{e} - \beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$ (faqat bitta koordinataning ishorasi almashtirilgan) — $\boldsymbol{q}$ ga qo‘shma emas; $-\boldsymbol{q}$ ham qo‘shma emas: qo‘shmaning skalyar qismi o‘zgarmaydi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\delta\boldsymbol{k}$ oldidagi $-$ belgisi satr ko‘chirilganda takrorlangan; bu yerda — bir marta. $\boldsymbol{q}$ ustidagi chiziq kitobda ham, bu yerda ham yarim qalin harf ustida. Mashqlarda (<a href="#s62">№&nbsp;62</a>–<a href="#s69">69</a>) qo‘shma boshqacha belgilangan: $\boldsymbol{a}^*$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="Ta’rif (kvaternion normasi)">$$N(\boldsymbol{q}) = \boldsymbol{q}\cdot\overline{\boldsymbol{q}} = \alpha^2 + \beta^2 + \gamma^2 + \delta^2$$ haqiqiy son <em>kvaternionning normasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\alpha_1 = \alpha$, $\beta_1 = -\beta$, $\gamma_1 = -\gamma$, $\delta_1 = -\delta$ bo‘lganda <a href="#s14">№&nbsp;14</a> dagi formulaga ko‘ra: $\boldsymbol{e}$ oldidagi koeffitsiyent $\alpha^2 + \beta^2 + \gamma^2 + \delta^2$ ga, $\boldsymbol{i}$ oldidagisi — $-\alpha\beta + \beta\alpha - \gamma\delta + \delta\gamma = 0$ ga teng, $\boldsymbol{j}$, $\boldsymbol{k}$ oldida ham xuddi shunday nollar. Demak, $\boldsymbol{q}\overline{\boldsymbol{q}} = (\alpha^2 + \beta^2 + \gamma^2 + \delta^2)\boldsymbol{e}$ — «haqiqiy» kvaternion.</p>
+        <div class="env note" data-label="Kitobdagi kelishuv">
+          <p>Qat’iy aytganda, $\boldsymbol{q}\cdot\overline{\boldsymbol{q}}$ — son emas, $(\alpha^2 + \ldots + \delta^2)\boldsymbol{e}$ kvaternion. Kitob $\lambda$ haqiqiy sonni $\lambda\boldsymbol{e}$ kvaternion bilan aynanlashtiradi ($a \in \mathbf{R}$ ni $a + 0i \in \mathbf{C}$ bilan aynanlashtirishdagidek): $\lambda\boldsymbol{e}$ lar sonlar kabi qo‘shiladi va ko‘paytiriladi, bundan tashqari $(\lambda\boldsymbol{e})\boldsymbol{q} = \lambda\boldsymbol{q}$. 3-mashqdagi «$N(\boldsymbol{q})$ haqiqiy son», «$\boldsymbol{aa}^* = \alpha^2 + \ldots$» va 6-mashqdagi «kvaternion haqiqiy son emas» degan iboralar shundan.</p>
+        </div>
+        <p>Kvaternionning normasi — uning $\mathscr{R}^4$ dagi vektor sifatidagi uzunligining kvadrati (<a data-lesson="7.40" data-case="prep"></a> dagi normadan farqli, uzunlikning o‘zi emas): $N(\boldsymbol{q}) = \|\boldsymbol{q}\|^2$. Uning bosh xossasi — multiplikativlik $N(\boldsymbol{ab}) = N(\boldsymbol{a})N(\boldsymbol{b})$ (3 (b) mashq).</p>
+        <div class="env example" data-name="normalar">
+          <p><b>(a) Sonlarda.</b> $N(2\boldsymbol{e} - \boldsymbol{j} + \boldsymbol{k}) = 4 + 1 + 1 = 6$; $N(\boldsymbol{i}) = 1$; $N(\boldsymbol{e} + \boldsymbol{i} + \boldsymbol{j} + \boldsymbol{k}) = 4$.</p>
+          <p><b>(b) Hayotdan.</b> Burish kvaternionlari — aynan normasi $1$ bo‘lgan kvaternionlar ($\mathscr{R}^4$ dagi uch o‘lchamli sferaning nuqtalari).</p>
+          <p><b>(c) Dasturlashda.</b> Ko‘p marta ko‘paytirilgandan keyin burish kvaternioni yaxlitlashlar tufayli «siljib ketadi» va uni normallashtiradilar: <code>q / np.sqrt((q**2).sum())</code> — $\sqrt{N(\boldsymbol{q})}$ ga bo‘linadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\boldsymbol{q}\boldsymbol{q}$ — norma emas: $\boldsymbol{ii} = -\boldsymbol{e}$, holbuki $N(\boldsymbol{i}) = 1$. $\alpha + \beta + \gamma + \delta$ ham norma emas: $\boldsymbol{i} - \boldsymbol{j}$ uchun bu yig‘indi $0$, norma esa $2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="3-misol">Bevosita tekshirish bichiziqlilik shartlari bajarilishini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>Tekshirish qisqa: ko‘paytma uchun <a href="#s14">№&nbsp;14</a> dagi formulaning har bir koordinatasi — (birinchi ko‘paytuvchining koeffitsiyenti)·(ikkinchisining koeffitsiyenti) ko‘rinishidagi qo‘shiluvchilar yig‘indisi, ya’ni $\boldsymbol{ab}$ ning har bir koordinatasi $\boldsymbol{b}$ tayinlanganda $\boldsymbol{a}$ ning koordinatalari bo‘yicha chiziqli va $\boldsymbol{a}$ tayinlanganda $\boldsymbol{b}$ ning koordinatalari bo‘yicha chiziqli. Bu — <a href="#s2">№&nbsp;2</a> dagi 2) shartning uchala tengligining o‘zi. Masalan, $(\boldsymbol{a} + \boldsymbol{b})\boldsymbol{c}$ ning har bir koordinatasi — $\sum (a_s + b_s)c_t\cdot(\pm1)$ ko‘rinishidagi ifoda, u $\boldsymbol{ac}$ va $\boldsymbol{bc}$ ga tegishli yig‘indilarga ajraladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="3-misol">Shunday qilib, $$\langle V, +, \{\omega_\lambda \,|\, \lambda \in \mathbf{R}\}, \cdot\rangle$$ algebra chiziqlidir.</summary>
+      <div class="sent-body">
+        <p><a href="#s2">№&nbsp;2</a> dagi ta’rifni tekshirish yakuni: 1) talab — $\mathscr{V}$ shartga ko‘ra to‘rt o‘lchamli vektor fazo (<a href="#s12">№&nbsp;12</a>), 2) talab — <a href="#s17">№&nbsp;17</a>. Bu algebraning rangi $4$ ga teng (bazis $\boldsymbol{e}$, $\boldsymbol{i}$, $\boldsymbol{j}$, $\boldsymbol{k}$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299" data-role="Ta’rif (kvaternionlar algebrasi)">U haqiqiy sonlar maydoni ustidagi <em>kvaternionlar algebrasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Bu nom <a href="#s13">№&nbsp;13</a> dagi jadval bo‘yicha ko‘paytirishli <a href="#s18">№&nbsp;18</a> dagi algebraga biriktiriladi. Uni ko‘pincha $\mathbb{H}$ bilan belgilaydilar (Gamilton sharafiga). Bu — $\mathscr{R}$ ustidagi $4$ rangli algebra; kompleks sonlar uning ichida $\{\alpha\boldsymbol{e} + \beta\boldsymbol{i}\}$ ko‘rinishida yotadi ($\boldsymbol{i}^2 = -\boldsymbol{e}$).</p>
+        <div class="env example" data-name="kvaternionlar">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{ij} = \boldsymbol{k}$, $\boldsymbol{ji} = -\boldsymbol{k}$; $(\boldsymbol{e} + \boldsymbol{i} + \boldsymbol{j} + \boldsymbol{k})(2\boldsymbol{e} - \boldsymbol{j} + \boldsymbol{k}) = 2\boldsymbol{e} + 4\boldsymbol{i} + 2\boldsymbol{k}$ (1-rasmda tekshiring).</p>
+          <p><b>(b) Hayotdan.</b> Samolyot, telefon, o‘yindagi kameraning yo‘nalganligi — birlik kvaternion; ketma-ket ikki burilish — kvaternionlar ko‘paytmasi (to‘g‘ri tartibda!).</p>
+          <p><b>(c) Dasturlashda.</b> <code>scipy</code> da <code>Rotation</code> obyektlarining <code>r1 * r2</code> ko‘paytmasi ularning kvaternionlarini ko‘paytiradi; mashinaviy o‘qitishda kvaternion neyron tarmoqlari (quaternion neural networks) vaznlarni to‘rttaliklar qilib saqlaydi va ularni shu jadval bo‘yicha ko‘paytiradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Koordinatalar bo‘yicha $(a_1, \ldots, a_4)(b_1, \ldots, b_4) = (a_1b_1, \ldots, a_4b_4)$ ko‘paytirishli $\mathscr{R}^4$ ham $4$ rangli chiziqli algebra, lekin kvaternionlar algebrasi emas: unda $\boldsymbol{ij} = \mathbf{0}$ va ko‘paytirish kommutativ. Algebrani fazo emas, balki ko‘paytirish jadvali belgilaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="299–300" data-role="3-misol">$\langle V, +, -, \cdot, \boldsymbol{e}\rangle$ algebra kommutativ bo‘lmagan halqa ekanini va unda istalgan $\boldsymbol{a}$, $\boldsymbol{b} \in V$ uchun $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{ax} = \boldsymbol{b}$ tenglama yechiluvchi ekanini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p>Bu yerda kvaternionlar <em>halqa</em> (<a data-lesson="7.16"></a>) sifatida qaralgan: qo‘shish, qarama-qarshi element $-$, ko‘paytirish va ajratilgan birlik $\boldsymbol{e}$. Nimani tekshirish kerak va bu nega to‘g‘ri:</p>
+        <ul>
+          <li>$\langle V, +, -\rangle$ — abel gruppasi: bu — vektor fazoning additiv gruppasi;</li>
+          <li>distributivlik — bichiziqlilik shartlari (<a href="#s17">№&nbsp;17</a>);</li>
+          <li>ko‘paytirishning assotsiativligi — bu 1-mashq (<a href="#s60">№&nbsp;60</a>): bichiziqlilikka ko‘ra $(\boldsymbol{xy})\boldsymbol{z} = \boldsymbol{x}(\boldsymbol{yz})$ ni bazis vektorlarining $4^3 = 64$ ta uchligi uchun tekshirish yetarli;</li>
+          <li>$\boldsymbol{e}$ — birlik element: $\boldsymbol{ea} = \boldsymbol{ae} = \boldsymbol{a}$;</li>
+          <li>kommutativ emaslik: $\boldsymbol{ij} = \boldsymbol{k} \ne -\boldsymbol{k} = \boldsymbol{ji}$;</li>
+          <li>$\boldsymbol{ax} = \boldsymbol{b}$ ning yechiluvchanligi: $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda norma $N(\boldsymbol{a}) &gt; 0$ va $\boldsymbol{x} = \dfrac{1}{N(\boldsymbol{a})}\overline{\boldsymbol{a}}\boldsymbol{b}$ mos keladi: $\boldsymbol{ax} = \dfrac{1}{N(\boldsymbol{a})}(\boldsymbol{a}\overline{\boldsymbol{a}})\boldsymbol{b} = \boldsymbol{b}$.</li>
+        </ul>
+        <p>Misol: $\boldsymbol{a} = \boldsymbol{e} + \boldsymbol{i}$, $\boldsymbol{b} = \boldsymbol{j}$: $N(\boldsymbol{a}) = 2$, $\boldsymbol{x} = \tfrac12(\boldsymbol{e} - \boldsymbol{i})\boldsymbol{j} = \tfrac12(\boldsymbol{j} - \boldsymbol{k})$; tekshirish: $(\boldsymbol{e} + \boldsymbol{i})\cdot\tfrac12(\boldsymbol{j} - \boldsymbol{k}) = \tfrac12(\boldsymbol{j} - \boldsymbol{k} + \boldsymbol{k} + \boldsymbol{j}) = \boldsymbol{j}$.</p>
+        <p>Har bir nolmas elementi teskarilanuvchi bo‘lgan ($\boldsymbol{ax} = \boldsymbol{b}$ ning yechiluvchanligi aynan shuni anglatadi) birlik elementli halqa <span class="term">jism</span> (division ring, skew field) deb ataladi. Kvaternionlar — jism, lekin maydon emas: kommutativlik yo‘q.</p>
+        <details class="deeper"><summary>Frobenius teoremasi</summary><div class="deeper-body">
+          <p>G. Frobenius (1877) isbotlagan: $\mathscr{R}$ ustidagi, bo‘lish mumkin bo‘lgan har qanday chekli o‘lchamli assotsiativ algebra $\mathscr{R}$ ga, $\mathscr{C}$ ga yoki kvaternionlar algebrasiga izomorf. Shuning uchun Gamilton izlagan «uch o‘lchamli kompleks sonlar» mavjud emas, kvaternionlar esa — bunday algebralarning oxirgisi. Agar assotsiativlikdan ham voz kechilsa, $8$ rangli oktavalar (oktonionlar) paydo bo‘ladi.</p>
+        </div></details>
+        <div class="env note" data-label="Skanni o‘qish">
+          <p>300-betning birinchi satri («$\langle V, +, -, \cdot, \boldsymbol{e}\rangle$ algebra kommutativ bo‘lmagan …») suv belgisi bilan qisman yopilgan; belgilar kattalashtirilgan parcha bo‘yicha o‘qilgan: «$\cdot$» amal nuqtasi qisman ko‘rinadi, $\boldsymbol{e}$ harfi — misolning hamma joyidagidek yarim qalin.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="operators-algebra">
+  <h2>Vektor fazoning chiziqli operatorlari algebrasi</h2>
+  <div class="reader">
+    <p class="reader-h">Vektor fazoning chiziqli operatorlari algebrasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="Ta’rif (chiziqli operatorlar ko‘paytmasi)">$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazo va $\varphi$, $\psi$ — shu fazoning chiziqli operatorlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning sharti: keyingi jumla «$\varphi\psi$ ko‘paytma» deganda bu yerda kiritilgan $\mathscr{V}$, $\varphi$, $\psi$ ga tayanadi — shuning uchun uning roli ta’rif. $\mathscr{V}$ fazoning chiziqli operatori (<a data-lesson="7.41"></a>) — $\varphi(\boldsymbol{x} + \boldsymbol{y}) = \varphi(\boldsymbol{x}) + \varphi(\boldsymbol{y})$ va $\varphi(\lambda\boldsymbol{x}) = \lambda\varphi(\boldsymbol{x})$ bo‘lgan $\varphi\colon V \to V$ akslantirish. Ikkala operator ham <em>ayni bir</em> fazoda ta’sir qilishi muhim: faqat shundagina ularni istalgan tartibda birin-ketin bajarish mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="Ta’rif (chiziqli operatorlar ko‘paytmasi)">$\varphi\psi$ ko‘paytma $\varphi$ va $\psi$ ning kompozitsiyasi sifatida, ya’ni $V$ dan olingan $\boldsymbol{x}$ elementga $\varphi(\psi(\boldsymbol{x}))$ elementni mos qo‘yadigan va $\mathscr{V}$ fazoni o‘ziga o‘tkazadigan akslantirish sifatida aniqlanadi: $$(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x})).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Kompozitsiya» — <a data-lesson="7.9" data-case="prep"></a> dagi funksiyalar kompozitsiyasining o‘zi: bir akslantirishning natijasi ikkinchisining kirishiga beriladi.</li>
+          <li><strong>Tartib — o‘ngdan chapga</strong>: $\varphi\psi$ da avval <em>o‘ng</em> ko‘paytuvchi $\psi$, keyin chap ko‘paytuvchi $\varphi$ ta’sir qiladi — $\varphi(\psi(\boldsymbol{x}))$ yozuvidagi kabi.</li>
+          <li>«$\mathscr{V}$ fazoning o‘ziga akslantirilishi» — $\psi(\boldsymbol{x}) \in V$, demak, $\varphi$ ni qo‘llash mumkin va natija yana $V$ da.</li>
+        </ul>
+        <div class="env example" data-name="operatorlar ko‘paytmalari">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ da: $\varphi$ — $90^\circ$ ga burish, $\varphi(x_1, x_2) = (-x_2, x_1)$; $\psi$ — abssissalar o‘qiga proyeksiya, $\psi(x_1, x_2) = (x_1, 0)$. U holda $(\varphi\psi)(x_1, x_2) = \varphi(x_1, 0) = (0, x_1)$, lekin $(\psi\varphi)(x_1, x_2) = \psi(-x_2, x_1) = (-x_2, 0)$. Masalan, $(\varphi\psi)(3, 5) = (0, 3)$, $(\psi\varphi)(3, 5) = (-5, 0)$: $\varphi\psi \ne \psi\varphi$.</p>
+          <p><b>(b) Hayotdan.</b> «Avval fotosuratni burish, keyin aks ettirish» va «avval aks ettirish, keyin burish» — fotomuharrirda turli amallar.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Siljishsiz va aktivatsiyasiz ketma-ket ikkita <code>nn.Linear</code> chiziqli qatlami: <code>layer2(layer1(x))</code> — bu operatorlarning $\varphi_2\varphi_1$ ko‘paytmasi; $\varphi_2\varphi_1$ yozuvida <code>layer1</code> o‘ngda tursa ham, birinchi bo‘lib u ta’sir qiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $\psi\colon \mathscr{R}^3 \to \mathscr{R}^2$, $\varphi$ esa $\mathscr{R}^3$ ning operatori bo‘lsa, $\varphi\psi$ aniqlanmagan: $\psi(\boldsymbol{x}) \in \mathbf{R}^2$, $\varphi$ esa faqat $\mathbf{R}^3$ vektorlarini qabul qiladi. Ko‘paytma aynan shuning uchun bitta fazoning operatorlari uchun aniqlangan. Bu yerda $\boldsymbol{x} \mapsto \varphi(\boldsymbol{x})\cdot\psi(\boldsymbol{x})$ (nuqtama-nuqta) «ko‘paytma» ham nazarda tutilmaydi — $\mathscr{V}$ dagi vektorlarni bir-biriga ko‘paytirib bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="3.1-tasdiq">3.1-TASDIQ. <em>$\mathscr{V}$ vektor fazoning istalgan ikki chiziqli operatorining ko‘paytmasi shu fazoning chiziqli operatoridir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ikki chiziqli $V \to V$ akslantirishning kompozitsiyasi yana chiziqli. Bu tasdiqsiz ko‘paytirish $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ to‘plamdagi amal bo‘lmas edi: natija undan tashqariga chiqib ketishi mumkin edi. 3.1-tasdiq — bu $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ ning ko‘paytirishga nisbatan <em>yopiqligi</em>, xuddi 1.6-natija qo‘shishga va skalyarlarga ko‘paytirishga nisbatan yopiqlik bo‘lgani kabi.</p>
+        <div class="env example" data-name="3.1-tasdiq amalda">
+          <p><b>(a) Sonlarda.</b> <a href="#s22">№&nbsp;22</a> dagi $\varphi\psi$, $(x_1, x_2) \mapsto (0, x_1)$, — $\begin{bmatrix}0 &amp; 0\\ 1 &amp; 0\end{bmatrix}$ matritsali chiziqli operator.</p>
+          <p><b>(b) Hayotdan.</b> O‘lchov birliklarini almashtirish (metrlar → santimetrlar), so‘ngra boshqa koordinatalar sistemasiga o‘tkazish — yana chiziqli almashtirish.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli qatlamlar kompozitsiyasi — chiziqli qatlam: nochiziqliliklarsiz chuqur tarmoqning ifodalash kuchi bitta qatlamnikidan ortiq emas.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Maktabdagi ma’noda chiziqli», $b \ne 0$ bo‘lgan $x \mapsto ax + b$ (affin) funksiyalar uchun tasdiq ma’nosini yo‘qotadi: ular chiziqli operatorlar emas va ularning kompozitsiyasi ham chiziqli emas. $\mathscr{R}^1$ da $\psi(x) = x + 1$, $\varphi(x) = 2x$ bo‘lsin: $\varphi$ chiziqli, lekin $(\varphi\psi)(x) = 2x + 2$, $(\varphi\psi)(0) = 2 \ne 0$ — chiziqli operator emas. <em>Ikkala</em> ko‘paytuvchining chiziqliligi muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="3.1-tasdiqning isboti"><span class="sp">Isbot.</span> $\varphi$ va $\psi$ — $\mathscr{V}$ fazoning chiziqli operatorlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ixtiyoriy chiziqli operatorlarni olamiz — shunda isbotlangan narsa istalgan ikkitasi uchun to‘g‘ri bo‘ladi («<em>istalgan</em> ikki operatorning ko‘paytmasi»). $\varphi\psi$ nima ekani <a href="#s22">№&nbsp;22</a> dan ma’lum.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="3.1-tasdiqning isboti">$\varphi\psi$ ko‘paytma chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Isbot rejasi: $\varphi\psi$ ning $V$ ni $V$ ga akslantirishi ta’rifda aytilgan; chiziqlilikning ikki shartini — yig‘indining saqlanishi va skalyarga ko‘paytirishning saqlanishini tekshirish qoldi. Bu keyingi jumlada bajarilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="3.1-tasdiqning isboti">Haqiqatan ham, agar $\boldsymbol{x}$, $\boldsymbol{y} \in V$ va $\lambda \in F$ bo‘lsa, u holda $$(\varphi\psi)(\boldsymbol{x} + \boldsymbol{y}) = \varphi(\psi(\boldsymbol{x} + \boldsymbol{y})) = \varphi(\psi(\boldsymbol{x}) + \psi(\boldsymbol{y})) = \varphi(\psi(\boldsymbol{x})) + \varphi(\psi(\boldsymbol{y})) = (\varphi\psi)(\boldsymbol{x}) + (\varphi\psi)(\boldsymbol{y});$$ $$(\varphi\psi)(\lambda\boldsymbol{x}) = \varphi(\psi(\lambda\boldsymbol{x})) = \varphi(\lambda\psi(\boldsymbol{x})) = \lambda(\varphi(\psi(\boldsymbol{x}))) = \lambda((\varphi\psi)(\boldsymbol{x})).$$</summary>
+      <div class="sent-body">
+        <p>Har bir tenglik belgisini asoslaymiz:</p>
+        <ul>
+          <li>birinchi zanjir: ko‘paytma ta’rifi (<a href="#s22">№&nbsp;22</a>) → $\psi$ ning chiziqliligi (yig‘indi) → $\psi(\boldsymbol{x})$, $\psi(\boldsymbol{y})$ vektorlarga qo‘llangan $\varphi$ ning chiziqliligi → yana ko‘paytma ta’rifi, o‘ngdan chapga o‘qilgan;</li>
+          <li>ikkinchi zanjir: ko‘paytma ta’rifi → $\psi$ ning chiziqliligi (skalyar) → $\psi(\boldsymbol{x})$ vektorga va $\lambda$ skalyarga qo‘llangan $\varphi$ ning chiziqliligi → ko‘paytma ta’rifi.</li>
+        </ul>
+        <p><a href="#s22">№&nbsp;22</a> dagi misolda tekshirish, $(\varphi\psi)(x_1, x_2) = (0, x_1)$: $(\varphi\psi)((1, 2) + (3, 4)) = (\varphi\psi)(4, 6) = (0, 4) = (0, 1) + (0, 3)$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda har bir zanjir $=$ belgisi takrorlangan holda ikkinchi satrga ko‘chirilgan; bu yerda har bir zanjir — bitta satrda, belgi — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="3.1-tasdiqning isboti">Shunday qilib, $\varphi\psi$ ko‘paytma $\mathscr{V}$ fazoning chiziqli operatoridir. $\square$</summary>
+      <div class="sent-body">
+        <p>Chiziqlilikning ikkala sharti ham bajarilgan va $\varphi\psi$ $V$ ni $V$ ga akslantiradi — demak, bu chiziqli operator. $\square$ belgisi 3.1-tasdiqning isbotini yakunlaydi.</p>
+      </div>
+    </details>
+
+    <div data-widget="op-product" data-config='{"fig": 2}'>
+      <p class="figcaption">Tekislikning $\varphi$ va $\psi$ operatorlarini «burish», «aks ettirish», «siljitish», «proyeksiya», «cho‘zish» tugmalari bilan tanlang. Punktir kvadrat — birlik kvadrat, to‘q sariq punktir — uning $\psi$ dagi obrazi, ko‘k shakl — $\varphi\psi$ dagi obrazi (avval $\psi$, keyin $\varphi$); strelkalar — $\boldsymbol{e}_1$ (ko‘k) va $\boldsymbol{e}_2$ (matn rangida) ning obrazlari, ularning koordinatalari — tablo ostida yozilgan $M(\varphi\psi) = M(\varphi)M(\psi)$ matritsaning ustunlari. «$\psi\varphi$ ni ko‘rsatish» bayroqchasi kvadratning teskari tartibdagi obrazini firuza rangda chizadi; «burish, siljitish» kabi juftlar turli shakllar beradi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300">$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazo bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi jumlalar (<a href="#s29">№&nbsp;29</a> va <a href="#s30">30</a>; <a href="#s31">№&nbsp;31</a> dagi 3.2-teorema uni o‘zi takrorlaydi) uchun yangi umumiy shart: fazo o‘sha, lekin endi gap ikki operator haqida emas, balki birdaniga barcha operatorlar to‘plami haqida boradi. Shart bir necha jumla uchun umumiy — shuning uchun roli ko‘rsatilmagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300">1.6-natijaga ko‘ra $\mathscr{H}\mathit{om}\,(\mathscr{V}, \mathscr{V})$ — $\mathscr{F}$ maydon ustidagi vektor fazodir: $$\mathscr{H}\mathit{om}\,(\mathscr{V}, \mathscr{V}) = \langle\mathrm{Ho}\mathit{m}\,(\mathscr{V}, \mathscr{V}), +, \{\omega'_\lambda \,|\, \lambda \in F\}\rangle,$$ bunda $\omega'_\lambda$ — $\mathscr{V}$ fazoning chiziqli operatorlarini $\lambda$ skalyarga ko‘paytirish unar amali.</summary>
+      <div class="sent-body">
+        <p>1–2-§ lardan eslatma (<a data-lesson="7.41"></a>, <a data-lesson="7.42"></a>): chiziqli operatorlarni qo‘shish mumkin, $(\varphi + \psi)(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + \psi(\boldsymbol{x})$, va skalyarga ko‘paytirish mumkin, $(\lambda\varphi)(\boldsymbol{x}) = \lambda\varphi(\boldsymbol{x})$; natija yana chiziqli (1.6-natija) va vektor fazoning barcha aksiomalari bajariladi (2.2-teorema). Bu vektor fazo qo‘lyozma harfli $\mathscr{H}\mathit{om}$ bilan, uning asosiy to‘plami esa tik harfli $\mathrm{Hom}$ bilan belgilangan. $\omega'_\lambda$ dagi shtrix <em>operatorlarni</em> skalyarga ko‘paytirishni <em>vektorlarni</em> skalyarga ko‘paytirishdan ($\omega_\lambda$) farqlaydi.</p>
+        <p>Misol: $\mathscr{R}^2$ da $\varphi(x_1, x_2) = (-x_2, x_1)$ va $\psi(x_1, x_2) = (x_1, 0)$ uchun: $(\varphi + \psi)(x_1, x_2) = (x_1 - x_2, x_1)$, $(3\varphi)(x_1, x_2) = (-3x_2, 3x_1)$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>1.6-natija faqat $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ ning qo‘shishga va skalyarlarga ko‘paytirishga nisbatan yopiqligini beradi. Uning vektor fazo ekani (barcha aksiomalar) va $\mathscr{H}\mathit{om}$ bilan belgilanishi — 2.2-teorema va undan keyingi ta’rif (<a data-lesson="7.42"></a>); 3.2-teoremaning isbotida kitobning o‘zi ham 2.2-teoremaga havola qiladi (<a href="#s33">№&nbsp;33</a>).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Alohida satrdagi formulada «$\mathrm{Ho}\mathit{m}\,(\mathscr{V}, \mathscr{V})$» dagi «Ho» harflari tik, «m» esa — kursiv (tenglik belgisidan chapdagi «$\mathscr{H}\mathit{om}$» dagi kabi); paragrafning qolgan joylarida «$\mathrm{Hom}$» to‘liq tik terilgan. Shrift kitobdagidek berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="Ta’rif (chiziqli operatorlar algebrasi)">$$\langle\mathrm{Hom}\,(\mathscr{V}, \mathscr{V}), +, \{\omega'_\lambda \,|\, \lambda \in F\}, \cdot\rangle,$$ algebrani qaraymiz, bunda «$\cdot$» binar amal — $\mathscr{V}$ fazoning chiziqli operatorlarini ko‘paytirish amali; bu algebra $\mathscr{V}$ <em>fazoning chiziqli operatorlari algebrasi</em> deb ataladi va $\mathit{End}\,\mathscr{V}$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$\mathscr{H}\mathit{om}(\mathscr{V}, \mathscr{V})$ vektor fazoga binar amal — <a href="#s22">№&nbsp;22</a> dagi operatorlar ko‘paytmasi qo‘shilgan; 3.1-tasdiqqa ko‘ra bu haqiqatan ham $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ dagi amal.</li>
+          <li>$\mathrm{End}$ — «endomorfizm» (endomorphism) so‘zidan: fazoning o‘ziga chiziqli akslantirilishi. $\mathrm{End}\,\mathscr{V}$, $\mathrm{End}(V)$ belgilashlari hamma joyda qabul qilingan.</li>
+          <li>Bu algebraning <em>chiziqli</em> ekanini hali isbotlash kerak — bu 3.2-teorema.</li>
+        </ul>
+        <div class="env example" data-name="operatorlar algebralari">
+          <p><b>(a) Sonlarda.</b> $\mathrm{End}\,\mathscr{R}^1$: to‘g‘ri chiziqning operatorlari — songa ko‘paytirishlar, $\boldsymbol{x} \mapsto a\boldsymbol{x}$; ularning ko‘paytmasi — $ab$ ga ko‘paytirish. Bu algebra $\mathscr{R}$ «kabi tuzilgan».</p>
+          <p><b>(b) Hayotdan.</b> $h\times w$ o‘lchamli tasvirning barcha chiziqli «filtrlari» (xiralashtirish, siljitish, aks ettirish) — $\mathrm{End}\,\mathscr{R}^{hw}$ ning elementlari; ikki filtrni ketma-ket qo‘llash — ularni ko‘paytirish.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Vaqt bo‘yicha siljitish operatori $S(x_1, \ldots, x_n) = (0, x_1, \ldots, x_{n-1})$ va uning $S^t$ darajalari — svyortkalar va rekurrent modellarning asosi; $S$ dan olingan ko‘phad — bu bir o‘lchamli svyortka va bularning hammasi $\mathrm{End}\,\mathscr{R}^n$ da yashaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\langle\mathrm{Hom}(\mathscr{R}^3, \mathscr{R}^2), +, \{\omega'_\lambda\}\rangle$ — vektor fazo, lekin operatorlar algebrasi emas: ikkita $\mathscr{R}^3 \to \mathscr{R}^2$ akslantirishning kompozitsiyasi aniqlanmagan. «Algebra» fazoning o‘ziga akslantirishlarni talab qiladi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda «$\mathit{End}$» kursiv bilan terilgan, 3.3-teoremaning isbotida (<a href="#s50">№&nbsp;50</a>) esa bir marta tik «$\mathrm{End}$» uchraydi; «$\mathrm{Hom}$» kitobda tik (<a href="#s29">№&nbsp;29</a> dagi alohida satrdagi formuladagi «m» bundan mustasno). Shrift kitobdagidek berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="3.2-teorema">3.2-TEOREMA. <em>$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazo bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teorema sharti: $\mathscr{V}$ — <em>istalgan</em> vektor fazo, chekli o‘lchamli bo‘lishi shart emas. 3.2-teorema chekli bazis kerak bo‘ladigan 3.3-teoremadan farqli ravishda cheksiz o‘lchamli fazolar (masalan, ko‘phadlar fazosi) uchun ham to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300" data-role="3.2-teorema"><em>$\mathit{End}\,\mathscr{V}$ algebra $\mathscr{F}$ maydon ustidagi chiziqli algebradir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> <a href="#s2">№&nbsp;2</a> dagi ta’rifning ikkala talabini tekshirish kerak: 1) $\langle\mathrm{Hom}(\mathscr{V}, \mathscr{V}), +, \{\omega'_\lambda\}\rangle$ — vektor fazo; 2) operatorlarni ko‘paytirish o‘ngdan va chapdan distributiv hamda skalyarni tashqariga chiqarishga imkon beradi.</p>
+        <div class="env example" data-name="3.2-teorema misolda">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$, $\chi(x_1, x_2) = (2x_1, x_2)$ (cho‘zish), <a href="#s22">№&nbsp;22</a> dagi $\varphi$, $\psi$. U holda $((\varphi + \psi)\chi)(1, 1) = (\varphi + \psi)(2, 1) = (2 - 1, 2) = (1, 2)$ va $(\varphi\chi + \psi\chi)(1, 1) = \varphi(2, 1) + \psi(2, 1) = (-1, 2) + (2, 0) = (1, 2)$.</p>
+          <p><b>(b) Hayotdan.</b> «Avval fotosuratni ikki baravar siqish, keyin ikki filtrning yig‘indisini qo‘llash» — «siqish, keyin 1-filtr» va «siqish, keyin 2-filtr» natijalarini qo‘shish bilan bir xil.</p>
+          <p><b>(c) Dasturlashda.</b> <code>scipy</code> da <code>LinearOperator</code> obyektlari matritsalarni saqlamasdan qo‘shiladi (<code>A + B</code>), songa ko‘paytiriladi (<code>2 * A</code>) va o‘zaro ko‘paytiriladi (<code>A @ B</code>, «avval B, keyin A») — bu $\mathrm{End}$ algebraning o‘zi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Nuqtama-nuqta qo‘shish va kompozitsiya bilan olingan <em>barcha</em> (chiziqli bo‘lishi shart bo‘lmagan) $\mathbf{R}^2 \to \mathbf{R}^2$ akslantirishlar to‘plami — chiziqli algebra emas: $\chi(\varphi + \psi) = \chi\varphi + \chi\psi$ chap distributivlik nochiziqli $\chi$ uchun buziladi, masalan, $\chi(\boldsymbol{x}) = \boldsymbol{x} + (1, 0)$, $\varphi = \psi = \varepsilon$ (ayniy operator, $\varepsilon(\boldsymbol{x}) = \boldsymbol{x}$): chapda $\chi(2\boldsymbol{x}) = 2\boldsymbol{x} + (1, 0)$, o‘ngda $2\boldsymbol{x} + (2, 0)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="300–301" data-role="3.2-teoremaning isboti"><span class="sp">Isbot.</span> 2.2-teoremaga ko‘ra $$\langle\mathrm{Hom}\,(\mathscr{V}, \mathscr{V}), +, \{\omega'_\lambda \,|\, \lambda \in F\}\rangle$$ algebra $\mathscr{F}$ maydon ustidagi vektor fazodir.</summary>
+      <div class="sent-body">
+        <p>Chiziqli algebra ta’rifining 1) talabi. 2.2-teorema (<a data-lesson="7.42"></a>) istalgan $\mathscr{U}$, $\mathscr{V}$ li $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ uchun isbotlangan; bu yerda $\mathscr{U} = \mathscr{V}$. 2.2-teoremadagi algebra yozuvida yana $-$ unar amal ham bor; bu yerda kitob uni tushirib qoldiradi — qarama-qarshi operator baribir $\omega'_{-1}\varphi = (-1)\varphi$ ko‘rinishida ifodalanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="3.2-teoremaning isboti">Bundan tashqari, bichiziqlilik shartlari bajarilgan:<br>(1) $(\varphi + \psi)\chi = \varphi\chi + \psi\chi$;<br>(2) $\chi(\varphi + \psi) = \chi\varphi + \chi\psi$;<br>(3) $\lambda(\varphi\psi) = (\lambda\varphi)\psi = \varphi(\lambda\psi)$,<br>bunda $\varphi$, $\psi$, $\chi \subset \mathrm{Hom}\,(\mathscr{V}, \mathscr{V})$ va $\lambda \in F$.</summary>
+      <div class="sent-body">
+        <p>2) talab — uchta tenglik, <a href="#s2">№&nbsp;2</a> dagilarning o‘zi, faqat operatorlar uchun: (1) — o‘ng distributivlik, (2) — chap distributivlik, (3) — skalyarni tashqariga chiqarish. Ularning isboti <a href="#s35">№&nbsp;35</a>–<a href="#s40">40</a> jumlalarni egallaydi. Operatorlar tengligi nuqtama-nuqta tushuniladi: ikki operator har bir $\boldsymbol{x}$ vektorda bir xil natija bersa, ular teng — tekshirish ham shunday olib boriladi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\varphi$, $\psi$, $\chi \subset \mathrm{Hom}\,(\mathscr{V}, \mathscr{V})$» deb bosilgan — bu qism to‘plamlar uchun kirish belgisi. Operatorlar — $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ to‘plamning elementlari, to‘g‘risi $\varphi, \psi, \chi \in \mathrm{Hom}(\mathscr{V}, \mathscr{V})$, <a href="#s52">№&nbsp;52</a> dagi kabi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="3.2-teoremaning isboti">(1) tenglikni isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Qadam e’lon qilinmoqda: o‘ng distributivlikni isbotlaymiz. Usul — ikkala tomonning ixtiyoriy vektordagi qiymatlarini solishtirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="3.2-teoremaning isboti">Agar $\boldsymbol{x} \in V$ bo‘lsa, u holda $$((\varphi + \psi)\chi)(\boldsymbol{x}) = (\varphi + \psi)(\chi(\boldsymbol{x})) = \varphi(\chi(\boldsymbol{x})) + \psi(\chi(\boldsymbol{x})) = (\varphi\chi)(\boldsymbol{x}) + (\psi\chi)(\boldsymbol{x}) = (\varphi\chi + \psi\chi)(\boldsymbol{x}),$$ ya’ni (1) o‘rinli.</summary>
+      <div class="sent-body">
+        <p>Qadamlar: ko‘paytma ta’rifi (avval $\chi$, keyin $\varphi + \psi$) → $\chi(\boldsymbol{x})$ vektorga qo‘llangan operatorlar yig‘indisi ta’rifi → ikki marta ko‘paytma ta’rifi → operatorlar yig‘indisi ta’rifi. E’tibor bering: <em>bu yerda chiziqlilik kerak bo‘lmadi</em> — o‘ng distributivlik qiymatlari vektor fazoda bo‘lgan istalgan akslantirishlar uchun to‘g‘ri.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda zanjir $=$ belgisi takrorlangan holda ikkinchi satrga ko‘chirilgan; bu yerda — bitta satrda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="3.2-teoremaning isboti">(2) ham shunga o‘xshash isbotlanadi.</summary>
+      <div class="sent-body">
+        <p>Unchalik ham «o‘xshash» emas — bu yerda aynan $\chi$ ning chiziqliligi kerak: $(\chi(\varphi + \psi))(\boldsymbol{x}) = \chi(\varphi(\boldsymbol{x}) + \psi(\boldsymbol{x})) = \chi(\varphi(\boldsymbol{x})) + \chi(\psi(\boldsymbol{x})) = (\chi\varphi)(\boldsymbol{x}) + (\chi\psi)(\boldsymbol{x}) = (\chi\varphi + \chi\psi)(\boldsymbol{x})$. Ikkinchi tenglik — $\chi$ ning chiziqliligi (yig‘indining saqlanishi). <a href="#s32">№&nbsp;32</a> dagi kontrmisol $\chi$ chiziqli bo‘lmasa, chap distributivlik noto‘g‘ri ekanini ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="3.2-teoremaning isboti">(3) tengliklarning birinchisini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>(3) tenglik qo‘shaloq: $\lambda(\varphi\psi) = (\lambda\varphi)\psi$ va $(\lambda\varphi)\psi = \varphi(\lambda\psi)$. Avval birinchisi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="3.2-teoremaning isboti">Agar $\boldsymbol{x} \in V$ bo‘lsa, u holda $$(\lambda(\varphi\psi))(\boldsymbol{x}) = \lambda((\varphi\psi)(\boldsymbol{x})) = \lambda(\varphi(\psi(\boldsymbol{x}))) = (\lambda\varphi)(\psi(\boldsymbol{x})) = ((\lambda\varphi)\psi)(\boldsymbol{x}),$$ ya’ni $\lambda(\varphi\psi) = (\lambda\varphi)\psi$.</summary>
+      <div class="sent-body">
+        <p>Qadamlar: operatorni skalyarga ko‘paytirish ta’rifi → ko‘paytma ta’rifi → $\varphi$ operatorni skalyarga ko‘paytirishning o‘ngdan chapga o‘qilgan ta’rifi ($\psi(\boldsymbol{x})$ vektorda) → ko‘paytma ta’rifi. Chiziqlilik yana kerak emas. Har bir $\boldsymbol{x}$ da qiymatlarning bir xilligi operatorlarning tengligini anglatadi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda zanjir $=$ belgisi takrorlangan holda ikkinchi satrga ko‘chirilgan; bu yerda — bitta satrda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="3.2-teoremaning isboti">$(\lambda\varphi)\psi = \varphi(\lambda\psi)$ tenglik ham shunga o‘xshash isbotlanadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Bu yerda $\varphi$ ning chiziqliligi kerak: $(\varphi(\lambda\psi))(\boldsymbol{x}) = \varphi(\lambda\psi(\boldsymbol{x})) = \lambda\varphi(\psi(\boldsymbol{x})) = (\lambda\varphi)(\psi(\boldsymbol{x})) = ((\lambda\varphi)\psi)(\boldsymbol{x})$; ikkinchi tenglik belgisi — $\varphi$ ning bir jinsliligi. Chiziqli algebra ta’rifining barcha talablari tekshirildi: $\mathrm{End}\,\mathscr{V}$ — chiziqli algebra. $\square$ 3.2-teoremaning isbotini yakunlaydi.</p>
+        <p>Yo‘l-yo‘lakay: $\mathrm{End}\,\mathscr{V}$ dagi ko‘paytirish assotsiativ ($(\varphi\psi)\chi = \varphi(\psi\chi)$ — bu kompozitsiyaning assotsiativligi, <a data-lesson="7.9"></a>) va birlik elementga — $\varepsilon$ ayniy operatorga — ega; $\dim\mathscr{V} \geqslant 2$ bo‘lganda u kommutativ emas (<a href="#s22">№&nbsp;22</a> dagi misol).</p>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="isomorphism">
+  <h2>Chiziqli operatorlar algebrasi bilan to‘la matritsalar algebrasining izomorfizmi</h2>
+  <div class="reader">
+    <p class="reader-h">Chiziqli operatorlar algebrasi bilan to‘la matritsalar algebrasining izomorfizmi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301">$\mathfrak{A}$ va $\mathfrak{A}'$ — $\mathscr{F}$ maydon ustidagi chiziqli algebralar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi ikki ta’rifning — izomorfizm (<a href="#s42">№&nbsp;42</a>) va izomorf algebralar (<a href="#s43">№&nbsp;43</a>) ta’riflarining — umumiy sharti: ikkalasi ham bu yerda kiritilgan $\mathfrak{A}$, $\mathfrak{A}'$ ga tayanadi. Ikkala algebra — <em>ayni bir</em> maydon ustida: aks holda ularning birida va ikkinchisida $\lambda$ skalyarga ko‘paytirishni solishtirib bo‘lmaydi. Gotik $\mathfrak{A}$, $\mathfrak{A}'$ harflari — algebralarning o‘zi (amallari bilan birga olingan to‘plam).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="Ta’rif (chiziqli algebralar izomorfizmi)">$\mathfrak{A}$ algebraning $\mathfrak{A}'$ algebra ustiga $\Phi$ akslantirishi <em>izomorfizm</em> deb ataladi, agar u inyektiv bo‘lsa va $\mathfrak{A}$ algebraning bosh amallarini saqlasa, ya’ni istalgan $\boldsymbol{a}$, $\boldsymbol{b} \in V$ va istalgan $\lambda \in F$ uchun $$\Phi(\boldsymbol{a} + \boldsymbol{b}) = \Phi(\boldsymbol{a}) + \Phi(\boldsymbol{b}), \ \ \Phi(\lambda\boldsymbol{a}) = \lambda\Phi(\boldsymbol{a}), \ \ \Phi(\boldsymbol{ab}) = \Phi(\boldsymbol{a})\Phi(\boldsymbol{b})$$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li><strong>«Ustiga»</strong> — syuryektiv: $\mathfrak{A}'$ ning har bir elementi — $\mathfrak{A}$ dagi qandaydir elementning obrazi. «Inyektiv» bilan birga — biyeksiya (<a data-lesson="7.9"></a>).</li>
+          <li>Chiziqli algebraning <strong>bosh amallari</strong> (<a data-lesson="7.14"></a>) — qo‘shish, $\omega_\lambda$ skalyarlarga ko‘paytirishlar va vektorlarni ko‘paytirish. Dastlabki ikki tenglik — $\Phi$ ning chiziqliligi, ya’ni $\Phi$ — vektor fazolar izomorfizmi (<a data-lesson="7.38"></a>); uchinchisi — ko‘paytirishning saqlanishi.</li>
+          <li>Ma’nosi: $\mathfrak{A}'$ — «xuddi shu algebra, faqat elementlarining nomi o‘zgartirilgan»: $\mathfrak{A}$ dagi istalgan hisoblashni $\Phi$ orqali $\mathfrak{A}'$ ga ko‘chirish va $\Phi^{-1}$ orqali qaytarish mumkin.</li>
+        </ul>
+        <div class="env example" data-name="algebralar izomorfizmlari">
+          <p><b>(a) Sonlarda.</b> $\Phi(a + bi) = \begin{bmatrix}a &amp; -b\\ b &amp; a\end{bmatrix}$ — $\mathbf{C}$ ning shunday matritsalar algebrasi ustiga izomorfizmi (<a href="#s45">№&nbsp;45</a>–<a href="#s46">46</a> dagi misol).</p>
+          <p><b>(b) Hayotdan.</b> e2–e4 notatsiyasida va «shoh qanotidagi piyoda ikki katak oldinga» deb yozilgan shaxmat partiyasi — ayni bir partiya: kataklarni qayta nomlash barcha qoidalarni saqlaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Operatorni <code>f(x)</code> funksiya sifatida yoki <code>A</code> matritsa sifatida saqlash — 3.3-teoremaga ko‘ra teng kuchli: <code>f(g(x))</code> ga <code>A @ B</code> mos keladi. Sonli hisoblash kutubxonalari aynan algebralar izomorf bo‘lgani uchun matritsalar bilan ishlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathfrak{M}(2, \mathscr{R})$ dagi transponirlash $A \mapsto A^{\mathrm{T}}$ — biyeksiya, qo‘shish va skalyarga ko‘paytirishni saqlaydi, lekin ko‘paytirishni saqlamaydi: $A^{\mathrm{T}}B^{\mathrm{T}}$ emas, balki $(AB)^{\mathrm{T}} = B^{\mathrm{T}}A^{\mathrm{T}}$ (bu «antiizomorfizm»). Masalan, $A = E_{12}$, $B = E_{21}$: $(AB)^{\mathrm{T}} = E_{11}$, lekin $A^{\mathrm{T}}B^{\mathrm{T}} = E_{21}E_{12} = E_{22}$. Kompleks sonlarning qo‘shmasiga o‘tish $z \mapsto \bar z$ esa, aksincha, — $\mathbf{C}$ ning o‘z ustiga izomorfizmi ($\mathscr{R}$ ustida).</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Istalgan $\boldsymbol{a}$, $\boldsymbol{b} \in V$ uchun» — $V$ harfi bu yerda kiritilmagan: $\mathfrak{A}$ algebraning asosiy to‘plami nazarda tutilgan. Kitob <a href="#s2">№&nbsp;2</a> dagi ta’rifdagi kabi $\mathfrak{A} = \langle V, +, \{\omega_\lambda\}, \cdot\rangle$ deb jimgina hisoblaydi. Kitobda uchinchi tenglik alohida satrga ko‘chirilgan; bu yerda uchala tenglik bitta satrda terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="Ta’rif (izomorf chiziqli algebralar)">$\mathfrak{A}$ va $\mathfrak{A}'$ algebralar <em>izomorf</em> deyiladi, agar $\mathfrak{A}$ algebraning $\mathfrak{A}'$ algebra ustiga izomorfizmi mavjud bo‘lsa</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Izomorflik — algebralar juftining xossasi: ular orasida kamida bitta izomorfizm mavjud. $\mathfrak{A} \cong \mathfrak{A}'$ deb belgilanadi. Izomorf algebralarning ranglari teng (izomorfizm — xususan, vektor fazolar izomorfizmi), lekin ranglarning tengligi izomorflikni kafolatlamaydi.</p>
+        <div class="env example" data-name="izomorf algebralar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{C} \cong \{\begin{bmatrix}a &amp; -b\\ b &amp; a\end{bmatrix}\}$ (<a href="#s45">№&nbsp;45</a>); $\dim\mathscr{V} = n$ bo‘lganda $\mathrm{End}\,\mathscr{V} \cong \mathfrak{M}(n, \mathscr{F})$ (3.3-teorema); $\mathfrak{M}(1, \mathscr{F}) \cong \mathscr{F}$.</p>
+          <p><b>(b) Hayotdan.</b> Tekislikni koordinatalar boshi atrofida burishlar (ko‘paytirish — kompozitsiya) va moduli $1$ bo‘lgan kompleks sonlar (odatdagi ko‘paytirish bilan) — bir narsa: $\theta$ ga burish ↔ $\cos\theta + i\sin\theta$.</p>
+          <p><b>(c) Dasturlashda.</b> Python dagi <code>complex</code> turi va <code>[[a, -b], [b, a]]</code> ko‘rinishidagi $2\times2$ massivlar: <code>z1 * z2</code> va <code>M1 @ M2</code> bir-biriga mos natijalar beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{C}$ ($\mathscr{R}$ ustida) va dual sonlar $\{a + b\varepsilon\}$, $\varepsilon^2 = 0$, — ikkalasi ham $2$ rangli algebra, lekin izomorf emas: dual sonlarda $\varepsilon \ne 0$ va $\varepsilon^2 = 0$, $\mathbf{C}$ da esa $z^2 = 0$ dan $z = 0$ kelib chiqadi; izomorfizm $\varepsilon$ ni $z^2 = \Phi(\varepsilon^2) = 0$ bo‘lgan nolmas $z$ ga o‘tkazgan bo‘lar edi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Jumla oxirida nuqta yo‘q: «$\mathfrak{A}'$» dan keyin darhol yangi xatboshi boshlanadi. Iqtibos bosilganicha keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301">$\mathscr{F}$ maydon ustidagi algebralarning biror majmuasidagi izomorfizm munosabati ekvivalentlik munosabati ekanini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p>Ekvivalentlik munosabati (<a data-lesson="7.10"></a>) — refleksiv, simmetrik, tranzitiv. Tekshirish:</p>
+        <ul>
+          <li><strong>refleksivlik</strong>: $\mathfrak{A} \to \mathfrak{A}$ ayniy akslantirish — izomorfizm;</li>
+          <li><strong>simmetriklik</strong>: agar $\Phi$ — $\mathfrak{A}$ ning $\mathfrak{A}'$ ustiga izomorfizmi bo‘lsa, u holda $\Phi^{-1}$ — $\mathfrak{A}'$ ning $\mathfrak{A}$ ustiga izomorfizmi: $\boldsymbol{a}' = \Phi(\boldsymbol{a})$, $\boldsymbol{b}' = \Phi(\boldsymbol{b})$ uchun $\Phi(\boldsymbol{ab}) = \boldsymbol{a}'\boldsymbol{b}'$, ya’ni $\Phi^{-1}(\boldsymbol{a}'\boldsymbol{b}') = \Phi^{-1}(\boldsymbol{a}')\Phi^{-1}(\boldsymbol{b}')$ ga egamiz; qo‘shish va skalyarlar — xuddi shunday;</li>
+          <li><strong>tranzitivlik</strong>: izomorfizmlarning $\Psi\Phi$ kompozitsiyasi — biyeksiya va $\Psi(\Phi(\boldsymbol{ab})) = \Psi(\Phi(\boldsymbol{a})\Phi(\boldsymbol{b})) = \Psi(\Phi(\boldsymbol{a}))\Psi(\Phi(\boldsymbol{b}))$.</li>
+        </ul>
+        <p>«Biror majmuasidagi» — algebralarning istalgan to‘plamida: kitob «barcha algebralar to‘plami» deyishdan qochadi (bu to‘plam emas, <a data-lesson="7.7" data-case="prep"></a> dagi paradokslar bilan solishtiring).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301" data-role="Misol"><span class="sp">Misol.</span> Kompleks sonlar algebrasi $$\langle\mathbf{C}, +, \{\omega_\lambda \,|\, \lambda \in \mathbf{R}\}, \ \cdot\rangle$$ $\mathscr{R}$ ustidagi $\begin{bmatrix}a &amp; -\,b\\ b &amp; a\end{bmatrix}$ ko‘rinishidagi barcha matritsalar algebrasiga izomorf: $$\left\langle\left\{\begin{bmatrix}a &amp; -\,b\\ b &amp; a\end{bmatrix} \,\middle|\, a,\ b \in \mathbf{R}\right\}, +, \{\omega_\lambda \,|\, \lambda \in \mathbf{R}\}, \ \cdot\right\rangle\ .$$</summary>
+      <div class="sent-body">
+        <p>Avval shuni qayd etamizki, bunday matritsalar chiziqli algebra — $\mathfrak{M}(2, \mathscr{R})$ ning qism algebrasini — tashkil qiladi: shu ko‘rinishdagi matritsalarning yig‘indisi va skalyarga karralisi — yana shu ko‘rinishda, ko‘paytmasi ham shunday:</p>
+        <div class="eq nonum plain">$$\begin{bmatrix}a &amp; -b\\ b &amp; a\end{bmatrix}\begin{bmatrix}c &amp; -d\\ d &amp; c\end{bmatrix} = \begin{bmatrix}ac - bd &amp; -(ad + bc)\\ ad + bc &amp; ac - bd\end{bmatrix}.$$</div>
+        <p>O‘ngda yana $p = ac - bd$, $q = ad + bc$ bo‘lgan $\begin{bmatrix}p &amp; -q\\ q &amp; p\end{bmatrix}$ ko‘rinishidagi matritsa — bular aynan $(a + bi)(c + di)$ ning haqiqiy va mavhum qismlari. Bichiziqlilik $\mathfrak{M}(2, \mathscr{R})$ dan meros bo‘lib o‘tadi, rangi — $2$ (bazis $\begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix}$, $\begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$).</p>
+        <p>Geometrik jihatdan: $a + bi$ ga ko‘paytirish — $\mathscr{R}^2$ tekislikning «cho‘zish bilan burish» operatori, uning $1$, $i$ bazisdagi matritsasi esa — aynan $\begin{bmatrix}a &amp; -b\\ b &amp; a\end{bmatrix}$ (ustunlari — $(a + bi)\cdot1 = a + bi$ va $(a + bi)\cdot i = -b + ai$ ning koordinatalari). Bu — 3.3-teoremaning xususiy holi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda yakunlovchi nuqtadan oldin bo‘sh joy bor: «$\cdot\rangle\ .$»; qavslar ichidagi «$\cdot$» dan oldin ham shunday bo‘sh joy. Kitobdagidek berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="301–302" data-role="Misol">Bunda $$a + bi \longmapsto \begin{bmatrix}a &amp; -\,b\\ b &amp; a\end{bmatrix}$$ moslik qaralayotgan chiziqli algebralar izomorfizmini o‘rnatadi.</summary>
+      <div class="sent-body">
+        <p><a href="#s42">№&nbsp;42</a> dagi ta’rifni $\Phi(a + bi) = \begin{bmatrix}a &amp; -b\\ b &amp; a\end{bmatrix}$ uchun tekshiramiz:</p>
+        <ul>
+          <li><strong>ustiga</strong> va <strong>inyektiv</strong>: $\begin{bmatrix}a &amp; -b\\ b &amp; a\end{bmatrix}$ ko‘rinishidagi matritsa $a$, $b$ ni, demak, $a + bi$ ni ham bir qiymatli aniqlaydi;</li>
+          <li><strong>qo‘shish va skalyarlar</strong>: $\Phi$ $(a, b)$ bo‘yicha chiziqli — bu ravshan;</li>
+          <li><strong>ko‘paytirish</strong>: <a href="#s45">№&nbsp;45</a> dagi ko‘paytma formulasi $\Phi(z)\Phi(w) = \Phi(zw)$ ekanini ko‘rsatadi.</li>
+        </ul>
+        <p>Sonli tekshirish: $(1 + 2i)(3 - i) = 3 - i + 6i - 2i^2 = 5 + 5i$ va $\begin{bmatrix}1 &amp; -2\\ 2 &amp; 1\end{bmatrix}\begin{bmatrix}3 &amp; 1\\ -1 &amp; 3\end{bmatrix} = \begin{bmatrix}5 &amp; -5\\ 5 &amp; 5\end{bmatrix} = \Phi(5 + 5i)$. Mavhum birlik $90^\circ$ ga burish matritsasiga o‘tadi va $\begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}^2 = -\begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix}$ — «$i^2 = -1$».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302">$\mathscr{F}$ ustidagi to‘la matritsalar algebrasini $\mathfrak{M}\,(n, \mathscr{F})$ bilan belgilaymiz: $$\mathfrak{M}\,(n, \mathscr{F}) = \langle F^{n\times n}, +, \{\omega_\lambda \,|\, \lambda \in F\}, \ \cdot\rangle.$$</summary>
+      <div class="sent-body">
+        <p>Bu — faqat <a href="#s8">№&nbsp;8</a>–<a href="#s9">9</a> dagi algebra uchun belgilash (yangi tushuncha yo‘q, shuning uchun roli ko‘rsatilmagan). Formulada barcha bosh amallar bor: matritsalarni qo‘shish, skalyarlarga ko‘paytirishlar, matritsalar ko‘paytmasi. $M_n(F)$, $\mathrm{Mat}_n(F)$ belgilashlari ham uchraydi; kodda — <code>(n, n)</code> shaklidagi massivlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teorema">3.3-TEOREMA. <em>$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi, tayinlangan $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisli chekli o‘lchamli vektor fazo bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teorema sharti. Chekli $n$ o‘lcham (aks holda operatorning kvadrat matritsasi yo‘q) va <em>tayinlangan</em> bazis kerak: operator matritsasi bazisga bog‘liq (<a data-lesson="7.42"></a>), shuning uchun teoremada qurilgan izomorfizm har bir bazis uchun o‘ziniki.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teorema"><em>$\mathscr{V}$ fazoning har bir $\varphi$ chiziqli operatoriga uning tayinlangan bazisga nisbatan $M(\varphi)$ matritsasini mos qo‘yadigan akslantirish $\mathit{End}\,\mathscr{V}$ chiziqli operatorlar algebrasining $\mathfrak{M}\,(n, \mathscr{F})$ to‘la matritsalar algebrasi ustiga izomorfizmidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\Phi(\varphi) = M(\varphi)$ — matritsaning $k$-ustuni $\varphi(\boldsymbol{e}_k)$ ning koordinatalar ustuni. Tasdiq to‘rt qismdan iborat: $\Phi$ — $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ ning $F^{n\times n}$ ustiga biyeksiyasi; $M(\varphi + \psi) = M(\varphi) + M(\psi)$; $M(\lambda\varphi) = \lambda M(\varphi)$; $M(\varphi\psi) = M(\varphi)M(\psi)$. Eng muhimi — oxirgisi: <em>operatorlar kompozitsiyasiga matritsalar ko‘paytmasi mos keladi</em>. Matritsalarni ko‘paytirish aynan shuning uchun shunday g‘alati — «satrni ustunga» — ta’riflangan.</p>
+        <p>Natijalar: $\mathrm{End}\,\mathscr{V}$ algebraning rangi $n^2$ ga teng; matritsalar uchun isbotlangan xossalar (ko‘paytirishning assotsiativligi, $n \geqslant 2$ bo‘lganda kommutativ emasligi) darhol operatorlarga ko‘chadi — va aksincha.</p>
+        <div class="env example" data-name="3.3-teorema">
+          <p><b>(a) Sonlarda.</b> Standart bazisli $\mathscr{R}^2$ da $\varphi(x_1, x_2) = (x_1 + x_2, x_2)$ (siljitish), $M(\varphi) = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$; $\psi(x_1, x_2) = (-x_2, x_1)$ (burish), $M(\psi) = \begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$. Bevosita: $(\varphi\psi)(x_1, x_2) = \varphi(-x_2, x_1) = (x_1 - x_2, x_1)$, matritsasi $\begin{bmatrix}1 &amp; -1\\ 1 &amp; 0\end{bmatrix}$; va $M(\varphi)M(\psi) = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix} = \begin{bmatrix}1 &amp; -1\\ 1 &amp; 0\end{bmatrix}$ — mos keldi (2-rasm, «siljitish» va «burish»).</p>
+          <p><b>(b) Hayotdan.</b> Kompyuter grafikasida «masshtablash, burish, siljitish» zanjiri bitta matritsa — qadamlar matritsalarining ko‘paytmasi — bilan almashtiriladi va u millionlab uchlarga qo‘llanadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $\boldsymbol{x} \mapsto W_3W_2W_1\boldsymbol{x}$ chiziqli tarmoq — $W_3W_2W_1$ matritsali bitta operator; PyTorch da <code>torch.linalg.multi_dot([W3, W2, W1])</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Operator $\mapsto$ satrlar bo‘yicha yozilgan matritsa» mosligi ($\varphi(\boldsymbol{e}_k)$ ning koordinatalari $k$-<em>satrda</em>, ya’ni $M(\varphi)^{\mathrm{T}}$) — biyeksiya va qo‘shishni saqlaydi, lekin tartibni teskarisiga aylantiradi: $M(\varphi\psi)^{\mathrm{T}} = M(\psi)^{\mathrm{T}}M(\varphi)^{\mathrm{T}}$. Bu izomorfizm emas (<a href="#s42">№&nbsp;42</a> dagi transponirlashga qarang). Shuning uchun Kulikovda obrazlarning koordinatalari <em>ustunlarga</em> yozilgani muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti"><span class="sp">Isbot.</span> $\varphi \longmapsto M(\varphi)$ moslik $\mathrm{End}\,\mathscr{V} = \mathrm{Hom}\,(\mathscr{V}, \mathscr{V})$ to‘plamning $n\times n$-matritsalarning $\mathscr{F}^{n\times n}$ to‘plami ustiga akslantirishidir.</summary>
+      <div class="sent-body">
+        <p>Har bir operatorga roppa-rosa bitta matritsa mos qo‘yilgan ($\varphi(\boldsymbol{e}_k)$ vektorlarning bazisdagi koordinatalari yagona) — demak, bu akslantirish. «Ustiga»: har bir matritsa — qandaydir operatorning matritsasi (2.1-teorema). $\mathrm{End}\,\mathscr{V} = \mathrm{Hom}(\mathscr{V}, \mathscr{V})$ — bu yerda $\mathrm{End}\,\mathscr{V}$ algebraning asosiy to‘plamini bildiradi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bu yerda matritsalar to‘plami qo‘lyozma harf bilan terilgan — $\mathscr{F}^{n\times n}$ (qo‘lyozma harf to‘plamni emas, maydonni bildiradi), holbuki <a href="#s7">№&nbsp;7</a>, <a href="#s8">8</a>, <a href="#s47">47</a> da va 2-§ da — $F^{n\times n}$. To‘g‘risi: «$n\times n$-matritsalarning $F^{n\times n}$ to‘plami ustiga». Iqtibos bosilganicha keltirilgan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\mathrm{End}$» bu yerda tik, <a href="#s30">№&nbsp;30</a>, <a href="#s32">32</a>, <a href="#s49">49</a>, <a href="#s52">52</a>, <a href="#s59">59</a> da — kursiv.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti">2.1-teoremaga ko‘ra bu akslantirish biyektivdir.</summary>
+      <div class="sent-body">
+        <p>2.1-teorema (<a data-lesson="7.42"></a>): turli operatorlarning matritsalari turlicha (inyektivlik — operator bazis vektorlarining obrazlari bilan aniqlanadi) va istalgan matritsa uchun shu matritsali operator bor (syuryektivlik — chiziqli operatorni bazisning ixtiyoriy obrazlari bilan berish mumkin). Bu — <a href="#s42">№&nbsp;42</a> dagi izomorfizm ta’rifining birinchi qismi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti">Bundan tashqari, u $\mathit{End}\,\mathscr{V}$ algebraning barcha bosh amallarini saqlaydi, ya’ni<br>(1) $M(\varphi + \psi) = M(\varphi) + M(\psi)$,<br>(2) $M(\lambda\varphi) = \lambda M(\varphi)$,<br>(3) $M(\varphi\psi) = M(\varphi)M(\psi)$<br>tengliklar istalgan $\varphi$, $\psi \in \mathrm{Hom}\,(\mathscr{V}, \mathscr{V})$ va istalgan $\lambda \in F$ uchun bajariladi.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning ikkinchi qismi: uchta tenglik — aynan $\Phi = M$ uchun <a href="#s42">№&nbsp;42</a> dagi uchta shart. (1)–(3) raqamlash bu yerda o‘ziniki, uni 3.2-teorema isbotidagi (1)–(3) bilan adashtirmang.</p>
+        <p>Sonlar: $M(\varphi) = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$, $M(\psi) = \begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$ (<a href="#s49">№&nbsp;49</a>) bo‘lganda: $M(\varphi + \psi) = \begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$ — $(x_1, x_2) \mapsto (x_1 + x_2 - x_2, x_2 + x_1) = (x_1, x_1 + x_2)$ operator, uning matritsasi haqiqatan ham $\begin{bmatrix}1 &amp; 0\\ 1 &amp; 1\end{bmatrix}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti">(1) va (2) tengliklar oldingi paragrafda isbotlangan edi.</summary>
+      <div class="sent-body">
+        <p>Bu — 2-§ ning 2.5-tasdig‘i (<a data-lesson="7.42"></a>): operatorlar yig‘indisining matritsasi — matritsalar yig‘indisi, skalyarga karralining matritsasi — matritsaning skalyarga karralisi. Havola to‘g‘ri. (3) qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti">(3) tenglikni isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Reja: $B = M(\varphi)M(\psi)$ matritsa istalgan $\boldsymbol{x}$ ning koordinatalar ustunini $(\varphi\psi)(\boldsymbol{x})$ ning koordinatalar ustuniga o‘tkazishini ko‘rsatish va 2.4-teoremaga havola qilish: bunday matritsa yagona va $M(\varphi\psi)$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti">$\boldsymbol{x} \in V$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ixtiyoriy vektor: u uchun isbotlangan narsa barcha vektorlar uchun to‘g‘ri bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti">U holda $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$ va 2.3-teoremaga ko‘ra $$M((\varphi\psi)(\boldsymbol{x})) = M(\varphi(\psi(\boldsymbol{x}))) = M(\varphi)M(\psi(\boldsymbol{x})) = [M(\varphi)M(\psi)]M(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p>Qadamlar: ko‘paytma ta’rifi (<a href="#s22">№&nbsp;22</a>) → $\boldsymbol{y} = \psi(\boldsymbol{x})$ vektor uchun 2.3-teorema ($M(\varphi(\boldsymbol{y})) = M(\varphi)M(\boldsymbol{y})$) → yana 2.3-teorema, endi $\psi$ uchun: $M(\psi(\boldsymbol{x})) = M(\psi)M(\boldsymbol{x})$, hamda matritsalarni ko‘paytirishning assotsiativligi (<a data-lesson="7.29"></a>): $M(\varphi)(M(\psi)M(\boldsymbol{x})) = [M(\varphi)M(\psi)]M(\boldsymbol{x})$. Kvadrat qavslar faqat ikki matritsaning ko‘paytmasini ajratib ko‘rsatadi.</p>
+        <p>Sonlarda tekshirish (<a href="#s49">№&nbsp;49</a> dagi operatorlar, $\boldsymbol{x} = (2, 3)$): $\psi(\boldsymbol{x}) = (-3, 2)$, $\varphi(-3, 2) = (-1, 2)$; va $\begin{bmatrix}1 &amp; -1\\ 1 &amp; 0\end{bmatrix}\begin{bmatrix}2\\ 3\end{bmatrix} = \begin{bmatrix}-1\\ 2\end{bmatrix}$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $=$ belgisi ikkita ko‘chirishda takrorlangan: «va 2.3-teoremaga ko‘ra» so‘zlaridan oldingi «$(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$» satrida va alohida satrdagi zanjirda; bu yerda har bir belgi — bir marta, zanjir — bitta satrda.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti">Shunday qilib, istalgan $\boldsymbol{x} \in V$ vektor uchun $$M((\varphi\psi)(\boldsymbol{x})) = [M(\varphi)\,M\psi]\,M(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p>Oldingi qadamning ixtiyoriy $\boldsymbol{x}$ uchun yakuni: $B = M(\varphi)M(\psi)$ matritsa $\varphi\psi$ operator uchun 2.4-teoremaning (3) shartini qanoatlantiradi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Qavslarsiz «$M\psi$» deb bosilgan; oldingi formuladagi kabi $[M(\varphi)M(\psi)]M(\boldsymbol{x})$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti">2.4-teoremaga ko‘ra bundan (3) tenglik kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>2.4-teorema (<a data-lesson="7.42"></a>): agar istalgan $\boldsymbol{x}$ uchun $M(\varphi(\boldsymbol{x})) = BM(\boldsymbol{x})$ bo‘lsa, u holda $B = M(\varphi)$. Uni $\varphi\psi$ operatorga va $B = M(\varphi)M(\psi)$ matritsaga qo‘llaymiz: $M(\varphi\psi) = M(\varphi)M(\psi)$ hosil bo‘ladi. 2.4-teorema nega to‘g‘ri: $\boldsymbol{x} = \boldsymbol{e}_k$ ni qo‘yib, $B$ ning $k$-ustuni $M(\varphi)$ ning $k$-ustuni bilan bir xil ekanini hosil qilamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="3.3-teoremaning isboti">Demak, qaralayotgan akslantirish $\mathit{End}\,\mathscr{V}$ algebraning $\mathfrak{M}\,(n, \mathscr{F})$ algebra ustiga izomorfizmidir.</summary>
+      <div class="sent-body">
+        <p><a href="#s42">№&nbsp;42</a> dagi ta’rifning barcha shartlari bajarilgan: biyeksiya (<a href="#s51">№&nbsp;51</a>) va uchta bosh amalning saqlanishi (<a href="#s52">№&nbsp;52</a>–<a href="#s58">58</a>). 3.3-teorema isbotlandi; $\mathrm{End}\,\mathscr{V} \cong \mathfrak{M}(n, \mathscr{F})$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda bu jumladan keyin isbot oxiri belgisi $\square$ yo‘q (darhol mashqlar boshlanadi). Iqtibos bosilganicha keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="1-mashq"><strong>1.</strong> Kvaternionlarni ko‘paytirish assotsiativ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Istalgan kvaternionlar uchun $(\boldsymbol{ab})\boldsymbol{c} = \boldsymbol{a}(\boldsymbol{bc})$ ni isbotlash kerak. Ikkala tomon ham $\boldsymbol{a}$, $\boldsymbol{b}$, $\boldsymbol{c}$ larning har biri bo‘yicha chiziqli (bichiziqlilik shartlari, <a href="#s17">№&nbsp;17</a>). Shuning uchun tenglikni bazis vektorlari uchun tekshirish yetarli: agar $\boldsymbol{a} = \sum\alpha_s\boldsymbol{u}_s$ va hokazo bo‘lsa, ikkala tomon mos ravishda $\sum\alpha_s\beta_t\gamma_r\,(\boldsymbol{u}_s\boldsymbol{u}_t)\boldsymbol{u}_r$ va $\sum\alpha_s\beta_t\gamma_r\,\boldsymbol{u}_s(\boldsymbol{u}_t\boldsymbol{u}_r)$ ga teng.</p>
+        <p>Bazisda tekshirish: agar uch ko‘paytuvchi orasida $\boldsymbol{e}$ bo‘lsa, tenglik ravshan ($\boldsymbol{e}$ — birlik element). $\boldsymbol{i}, \boldsymbol{j}, \boldsymbol{k}$ dan tuzilgan $3^3 = 27$ ta uchlik qoladi. Masalan, $(\boldsymbol{ij})\boldsymbol{k} = \boldsymbol{kk} = -\boldsymbol{e}$ va $\boldsymbol{i}(\boldsymbol{jk}) = \boldsymbol{ii} = -\boldsymbol{e}$; $(\boldsymbol{ii})\boldsymbol{j} = -\boldsymbol{j}$ va $\boldsymbol{i}(\boldsymbol{ij}) = \boldsymbol{ik} = -\boldsymbol{j}$; $(\boldsymbol{ij})\boldsymbol{i} = \boldsymbol{ki} = \boldsymbol{j}$ va $\boldsymbol{i}(\boldsymbol{ji}) = \boldsymbol{i}(-\boldsymbol{k}) = \boldsymbol{j}$. Bazis vektorlarining barcha 64 ta uchligi dastur bilan tekshirilgan — tenglik bajariladi.</p>
+        <p><strong>Ikkinchi usul</strong> (birma-bir ko‘rib chiqishsiz): 13-mashqqa ko‘ra kvaternionlar kompleks $2\times2$-matritsalar algebrasiga izomorf, matritsalarni ko‘paytirish esa assotsiativ (<a data-lesson="7.29"></a>). Izomorfizm assotsiativlikni ko‘chiradi: $\Phi((\boldsymbol{ab})\boldsymbol{c}) = (\Phi\boldsymbol{a}\,\Phi\boldsymbol{b})\Phi\boldsymbol{c} = \Phi\boldsymbol{a}(\Phi\boldsymbol{b}\,\Phi\boldsymbol{c}) = \Phi(\boldsymbol{a}(\boldsymbol{bc}))$ va inyektivlikka ko‘ra $(\boldsymbol{ab})\boldsymbol{c} = \boldsymbol{a}(\boldsymbol{bc})$. 13-mashqning isboti kvaternionlarning assotsiativligidan foydalanmaydi, shuning uchun mantiqiy aylana yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="302" data-role="2-mashq"><strong>2.</strong> Kvaternionlar algebrasida $$\boldsymbol{i}x + \boldsymbol{j}y = \boldsymbol{e}, \ \ \boldsymbol{k}x - \boldsymbol{e}y = \boldsymbol{i}$$ tenglamalar sistemasi yagona yechimga ega, $$x\boldsymbol{i} + y\boldsymbol{j} = \boldsymbol{e}, \ \ x\boldsymbol{k} - \boldsymbol{e}y = \boldsymbol{i}$$ tenglamalar sistemasi esa yechimga ega emasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p>$x$, $y$ noma’lumlar — kvaternionlar (kitobda ular oddiy qalinlikdagi kursiv bilan terilgan). Assotsiativlikdan (1-mashq) va $\boldsymbol{e}$ ning birlik element ekanidan foydalanamiz.</p>
+        <p><strong>Birinchi sistema.</strong> Ikkinchi tenglamadan $y = \boldsymbol{k}x - \boldsymbol{i}$. Birinchisiga qo‘yamiz: $\boldsymbol{i}x + \boldsymbol{j}(\boldsymbol{k}x - \boldsymbol{i}) = \boldsymbol{i}x + (\boldsymbol{jk})x - \boldsymbol{ji} = \boldsymbol{i}x + \boldsymbol{i}x + \boldsymbol{k} = \boldsymbol{e}$, ya’ni $2\boldsymbol{i}x = \boldsymbol{e} - \boldsymbol{k}$. Chapdan $\boldsymbol{i}^{-1} = -\boldsymbol{i}$ ga ko‘paytiramiz: $2x = -\boldsymbol{i}(\boldsymbol{e} - \boldsymbol{k}) = -\boldsymbol{i} + \boldsymbol{ik} = -\boldsymbol{i} - \boldsymbol{j}$. Shunday qilib,</p>
+        <div class="eq nonum plain">$$x = -\tfrac12(\boldsymbol{i} + \boldsymbol{j}),$$</div>
+        <div class="eq nonum plain">$$y = \boldsymbol{k}x - \boldsymbol{i} = -\tfrac12(\boldsymbol{ki} + \boldsymbol{kj}) - \boldsymbol{i} = -\tfrac12(\boldsymbol{j} - \boldsymbol{i}) - \boldsymbol{i} = -\tfrac12(\boldsymbol{i} + \boldsymbol{j}).$$</div>
+        <p>Har bir qadam teng kuchli almashtirish edi ($y$ ni ifodalash, teskarilanuvchi $\boldsymbol{i}$ ga ko‘paytirish), shuning uchun yechim yagona. Tekshirish: $\boldsymbol{i}x = \tfrac12(\boldsymbol{e} - \boldsymbol{k})$, $\boldsymbol{j}y = \tfrac12(\boldsymbol{k} + \boldsymbol{e})$, yig‘indisi $\boldsymbol{e}$; $\boldsymbol{k}x - y = \tfrac12(\boldsymbol{i} - \boldsymbol{j}) + \tfrac12(\boldsymbol{i} + \boldsymbol{j}) = \boldsymbol{i}$. (Yechim dastur bilan ham solishtirilgan: 8 ta koordinataga nisbatan 8 ta chiziqli tenglamadan iborat sistema yagona yechimga ega.)</p>
+        <p><strong>Ikkinchi sistema</strong> — xuddi shu tenglamalar, lekin noma’lumlar bazis vektorlariga <em>o‘ngdan</em> ko‘paytiriladi. Ikkinchisidan $y = x\boldsymbol{k} - \boldsymbol{i}$; birinchisiga qo‘ysak: $x\boldsymbol{i} + (x\boldsymbol{k} - \boldsymbol{i})\boldsymbol{j} = x\boldsymbol{i} + x(\boldsymbol{kj}) - \boldsymbol{ij} = x\boldsymbol{i} - x\boldsymbol{i} - \boldsymbol{k} = -\boldsymbol{k}$. $-\boldsymbol{k} = \boldsymbol{e}$ hosil bo‘ladi — ziddiyat, yechimlar yo‘q.</p>
+        <p>Xulosa: kommutativ bo‘lmagan algebrada $\boldsymbol{i}x$ va $x\boldsymbol{i}$ — turli narsalar, shuning uchun «ayni bir» sistema bitta yechimga ega bo‘lishi ham, bitta ham yechimga ega bo‘lmasligi ham mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="3-mashq"><strong>3.</strong> $\boldsymbol{a} = \alpha\boldsymbol{e} + \beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$ — kvaternion va $\boldsymbol{a}^* = \alpha\boldsymbol{e} - \beta\boldsymbol{i} - \gamma\boldsymbol{j} - \delta\boldsymbol{k}$ bo‘lsin. Istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ kvaternionlar uchun quyidagilarni ko‘rsating</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{a}^*$ — <a href="#s15">№&nbsp;15</a> dagi $\overline{\boldsymbol{a}}$ ning o‘zi, faqat boshqa belgilashda. Bu — shartning umumiy qismi; (a)–(c) bandlar quyida. Ularni (a), (c), (b) tartibida yechamiz: (b) ning isboti (c) ga tayanadi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\gamma\boldsymbol{j}$ oldidagi $-$ belgisi satr ko‘chirilganda takrorlangan; bu yerda — bir marta. 303-betning birinchi satri suv belgisi bilan qisman yopilgan va kattalashtirilgan parcha bo‘yicha o‘qilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="3-mashq (a)">(a) $N(\boldsymbol{a}) = \boldsymbol{aa}^* = \alpha^2 + \beta^2 + \gamma^2 + \delta^2$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bu — <a href="#s16">№&nbsp;16</a> dagi hisoblash: $\alpha_1 = \alpha$, $\beta_1 = -\beta$, $\gamma_1 = -\gamma$, $\delta_1 = -\delta$ bo‘lganda <a href="#s14">№&nbsp;14</a> dagi formulaga ko‘ra $\boldsymbol{e}$ oldidagi koeffitsiyent $\alpha^2 + \beta^2 + \gamma^2 + \delta^2$ ga teng, $\boldsymbol{i}$ oldida: $-\alpha\beta + \beta\alpha - \gamma\delta + \delta\gamma = 0$, $\boldsymbol{j}$ oldida: $-\alpha\gamma + \alpha\gamma - \delta\beta + \beta\delta = 0$, $\boldsymbol{k}$ oldida: $-\alpha\delta + \alpha\delta - \beta\gamma + \gamma\beta = 0$. Xuddi shunday $\boldsymbol{a}^*\boldsymbol{a} = N(\boldsymbol{a})$ ($\boldsymbol{a} \leftrightarrow \boldsymbol{a}^*$ almashtirish bilan o‘sha hisoblash). $N(\boldsymbol{a})$ son $N(\boldsymbol{a})\boldsymbol{e}$ bilan aynanlashtirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="3-mashq (b)">(b) $N(\boldsymbol{ab}) = N(\boldsymbol{a})\,N(\boldsymbol{b})$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> (a), (c) va assotsiativlik (1-mashq) yordamida:</p>
+        <div class="eq nonum plain">$$N(\boldsymbol{ab}) = (\boldsymbol{ab})(\boldsymbol{ab})^* = (\boldsymbol{ab})(\boldsymbol{b}^*\boldsymbol{a}^*) = \boldsymbol{a}(\boldsymbol{bb}^*)\boldsymbol{a}^* =$$</div>
+        <div class="eq nonum plain">$$= \boldsymbol{a}\,N(\boldsymbol{b})\,\boldsymbol{a}^* = N(\boldsymbol{b})\,\boldsymbol{aa}^* = N(\boldsymbol{a})N(\boldsymbol{b}).$$</div>
+        <p>Oxirgidan oldingi qadam: $N(\boldsymbol{b})\boldsymbol{e}$ — «haqiqiy» kvaternion, u istalgan kvaternion bilan o‘rin almashinuvchi (bichiziqlilikka ko‘ra $\lambda\boldsymbol{e}\cdot\boldsymbol{q} = \boldsymbol{q}\cdot\lambda\boldsymbol{e} = \lambda\boldsymbol{q}$). Sonlar: $N(\boldsymbol{e} + \boldsymbol{i} + \boldsymbol{j} + \boldsymbol{k}) = 4$, $N(2\boldsymbol{e} - \boldsymbol{j} + \boldsymbol{k}) = 6$, ularning ko‘paytmasi $2\boldsymbol{e} + 4\boldsymbol{i} + 2\boldsymbol{k}$ ning normasi $4 + 16 + 4 = 24 = 4\cdot6$ (1-rasm). Ayniyat simvolli hisoblash bilan ham tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="3-mashq (c)">(c) $(\boldsymbol{ab})^* = \boldsymbol{b}^*\boldsymbol{a}^*$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Ikkala tomon ham $\boldsymbol{a}$ bo‘yicha va $\boldsymbol{b}$ bo‘yicha chiziqli (qo‘shmasiga o‘tish chiziqli, ko‘paytirish bichiziqli), shuning uchun tenglikni bazis vektorlari uchun tekshirish yetarli. Agar ulardan biri $\boldsymbol{e}$ bo‘lsa, ravshan: $(\boldsymbol{eb})^* = \boldsymbol{b}^* = \boldsymbol{b}^*\boldsymbol{e}^*$. $\boldsymbol{a} = \boldsymbol{b} = \boldsymbol{i}$ uchun: $(\boldsymbol{ii})^* = (-\boldsymbol{e})^* = -\boldsymbol{e}$ va $\boldsymbol{i}^*\boldsymbol{i}^* = (-\boldsymbol{i})(-\boldsymbol{i}) = \boldsymbol{ii} = -\boldsymbol{e}$. Turlilari uchun, masalan $\boldsymbol{i}$, $\boldsymbol{j}$: $(\boldsymbol{ij})^* = \boldsymbol{k}^* = -\boldsymbol{k}$ va $\boldsymbol{j}^*\boldsymbol{i}^* = (-\boldsymbol{j})(-\boldsymbol{i}) = \boldsymbol{ji} = -\boldsymbol{k}$; qolgan juftlar — xuddi shunday ($\boldsymbol{i}, \boldsymbol{j}, \boldsymbol{k}$ dan ikki turlisining ko‘paytmasi — sof vektor kvaternion, qo‘shmasiga o‘tish uning ishorasini o‘zgartiradi, ko‘paytuvchilar o‘rnini almashtirish ham ishorani o‘zgartiradi). Tartib o‘zgaradi — matritsalarni transponirlash va teskarilashdagi kabi: $(AB)^{\mathrm{T}} = B^{\mathrm{T}}A^{\mathrm{T}}$.</p>
+        <p>Sonlar: $\boldsymbol{a} = \boldsymbol{e} + 2\boldsymbol{i}$, $\boldsymbol{b} = 3\boldsymbol{e} + \boldsymbol{j}$: $\boldsymbol{ab} = 3\boldsymbol{e} + 6\boldsymbol{i} + \boldsymbol{j} + 2\boldsymbol{k}$ (<a href="#s14">№&nbsp;14</a>), $(\boldsymbol{ab})^* = 3\boldsymbol{e} - 6\boldsymbol{i} - \boldsymbol{j} - 2\boldsymbol{k}$; $\boldsymbol{b}^*\boldsymbol{a}^* = (3\boldsymbol{e} - \boldsymbol{j})(\boldsymbol{e} - 2\boldsymbol{i}) = 3\boldsymbol{e} - 6\boldsymbol{i} - \boldsymbol{j} + 2\boldsymbol{ji} = 3\boldsymbol{e} - 6\boldsymbol{i} - \boldsymbol{j} - 2\boldsymbol{k}$ — mos keldi, $\boldsymbol{a}^*\boldsymbol{b}^* = 3\boldsymbol{e} - 6\boldsymbol{i} - \boldsymbol{j} + 2\boldsymbol{k}$ esa — mos kelmadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="4-mashq"><strong>4.</strong> $\boldsymbol{x}^2 + \boldsymbol{e} = \mathbf{0}$ tenglamani qanoatlantiradigan cheksiz ko‘p kvaternion mavjud ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\boldsymbol{x} = \xi\boldsymbol{e} + \boldsymbol{v}$ deb yozamiz, bu yerda $\boldsymbol{v} = \beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$ — vektor qism. <a href="#s13">№&nbsp;13</a> dagi jadvalga ko‘ra: $\boldsymbol{v}^2 = -(\beta^2 + \gamma^2 + \delta^2)\boldsymbol{e}$ (aralash qo‘shiluvchilar o‘zaro yo‘qoladi: $\beta\gamma(\boldsymbol{ij} + \boldsymbol{ji}) = \mathbf{0}$ va hokazo). Shuning uchun</p>
+        <div class="eq nonum plain">$$\boldsymbol{x}^2 = (\xi^2 - \beta^2 - \gamma^2 - \delta^2)\boldsymbol{e} + 2\xi\boldsymbol{v}.$$</div>
+        <p>$\boldsymbol{x}^2 = -\boldsymbol{e}$ tenglama $2\xi\boldsymbol{v} = \mathbf{0}$ va $\xi^2 - (\beta^2 + \gamma^2 + \delta^2) = -1$ ni beradi. Agar $\boldsymbol{v} = \mathbf{0}$ bo‘lsa, u holda $\xi^2 = -1$ — haqiqiy $\xi$ uchun bu mumkin emas; demak, $\xi = 0$ va $\beta^2 + \gamma^2 + \delta^2 = 1$. Yechimlar — $\beta^2 + \gamma^2 + \delta^2 = 1$ bo‘lgan barcha $\beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$ kvaternionlar: birlik sferaning nuqtalari, ular cheksiz ko‘p. Masalan, $\boldsymbol{i}$, $\boldsymbol{j}$, $\boldsymbol{k}$, $\tfrac35\boldsymbol{i} + \tfrac45\boldsymbol{j}$, $\tfrac{1}{\sqrt3}(\boldsymbol{i} + \boldsymbol{j} + \boldsymbol{k})$.</p>
+        <p>Taqqoslash uchun: $\mathscr{C}$ maydonda $z^2 + 1$ ko‘phadning roppa-rosa ikkita $\pm i$ ildizi bor. Kvaternionlar jismida esa ikkinchi darajali ko‘phad cheksiz ko‘p ildizga ega bo‘lishi mumkin — odatdagi «ildizlar ko‘pi bilan $n$ ta» teoremasi kommutativlikka tayanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="5-mashq"><strong>5.</strong> $\boldsymbol{a} = \alpha\boldsymbol{e} + \beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$ — istalgan kvaternion bo‘lsin. $\boldsymbol{a}$ va $\boldsymbol{a}^*$ kvaternionlar $\boldsymbol{x}^2 - 2\alpha\boldsymbol{x} + N\,(\boldsymbol{a})\boldsymbol{e} = 0$ tenglamaning ildizlari ekanini tekshiring.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\boldsymbol{a} = \alpha\boldsymbol{e} + \boldsymbol{v}$ bo‘lsin. 4-mashqdagi formulaga ko‘ra: $\boldsymbol{a}^2 = (\alpha^2 - \beta^2 - \gamma^2 - \delta^2)\boldsymbol{e} + 2\alpha\boldsymbol{v}$. $\boldsymbol{a}^2 - 2\alpha\boldsymbol{a} + N(\boldsymbol{a})\boldsymbol{e}$ yig‘indida $\boldsymbol{e}$ oldidagi koeffitsiyent $(\alpha^2 - \beta^2 - \gamma^2 - \delta^2) - 2\alpha^2 + (\alpha^2 + \beta^2 + \gamma^2 + \delta^2) = 0$, vektor qism esa $2\alpha\boldsymbol{v} - 2\alpha\boldsymbol{v} = \mathbf{0}$. Demak,</p>
+        <div class="eq nonum plain">$$\boldsymbol{a}^2 - 2\alpha\boldsymbol{a} + N(\boldsymbol{a})\boldsymbol{e} = \mathbf{0}.$$</div>
+        <p>$\boldsymbol{a}^* = \alpha\boldsymbol{e} - \boldsymbol{v}$ uchun: skalyar qism o‘sha, $N(\boldsymbol{a}^*) = N(\boldsymbol{a})$ va hisoblash $\boldsymbol{v}$ ni $-\boldsymbol{v}$ ga almashtirgan holda o‘shaning o‘zi. Kompleks sonlardagi kabi: $z$ va $\bar z$ — $x^2 - 2\,\mathrm{Re}\,z\cdot x + |z|^2$ ning ildizlari. Misol: $\boldsymbol{a} = \boldsymbol{e} + \boldsymbol{i}$: $\boldsymbol{a}^2 = 2\boldsymbol{i}$, $2\boldsymbol{a} = 2\boldsymbol{e} + 2\boldsymbol{i}$, $N = 2$: $2\boldsymbol{i} - 2\boldsymbol{e} - 2\boldsymbol{i} + 2\boldsymbol{e} = \mathbf{0}$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Tenglamaning o‘ng tomonida oddiy $0$ nol bosilgan, qo‘shni 4-mashqda esa — yarim qalin $\mathbf{0}$. Chap tomon — kvaternion, shuning uchun o‘ngda $\mathbf{0}$ nol kvaternion turishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="6-mashq"><strong>6.</strong> Agar $\boldsymbol{a}$ kvaternion haqiqiy son bo‘lmasa, $\boldsymbol{x}^2 = \boldsymbol{a}$ tenglamani qanoatlantiradigan faqat ikkita kvaternion mavjudligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «Haqiqiy son emas» — vektor qismi $\boldsymbol{v} \ne \mathbf{0}$ bo‘lgan $\boldsymbol{a} = \alpha\boldsymbol{e} + \boldsymbol{v}$. $\boldsymbol{x} = \xi\boldsymbol{e} + \boldsymbol{w}$ ni izlaymiz. 4-mashqdagi formulaga ko‘ra $\boldsymbol{x}^2 = \boldsymbol{a}$ tenglama quyidagi sistemaga teng kuchli:</p>
+        <div class="eq nonum plain">$$\xi^2 - |\boldsymbol{w}|^2 = \alpha, \qquad 2\xi\boldsymbol{w} = \boldsymbol{v},$$</div>
+        <p>bu yerda $|\boldsymbol{w}|^2$ — $\boldsymbol{w}$ koordinatalari kvadratlarining yig‘indisi. $\boldsymbol{v} \ne \mathbf{0}$ bo‘lgani uchun $\xi \ne 0$ va $\boldsymbol{w} = \boldsymbol{v}/(2\xi)$. O‘rniga qo‘yamiz: $\xi^2 - \dfrac{|\boldsymbol{v}|^2}{4\xi^2} = \alpha$, ya’ni $4\xi^4 - 4\alpha\xi^2 - |\boldsymbol{v}|^2 = 0$. Bu — $t = \xi^2$ ga nisbatan kvadrat tenglama; ildizlarining ko‘paytmasi $-|\boldsymbol{v}|^2/4 &lt; 0$, demak, musbat ildiz roppa-rosa bitta: $t = \tfrac12(\alpha + \sqrt{\alpha^2 + |\boldsymbol{v}|^2})$. Bundan $\xi = \pm\sqrt t$ — ikkita qiymat, ularning har biriga yagona $\boldsymbol{w} = \boldsymbol{v}/(2\xi)$ mos keladi. Yechimlar roppa-rosa ikkita: $\boldsymbol{x}$ va $-\boldsymbol{x}$.</p>
+        <p>Misol: $\boldsymbol{a} = \boldsymbol{i}$: $\alpha = 0$, $|\boldsymbol{v}| = 1$, $t = \tfrac12$, $\boldsymbol{x} = \pm\tfrac{1}{\sqrt2}(\boldsymbol{e} + \boldsymbol{i})$; tekshirish: $\tfrac12(\boldsymbol{e} + \boldsymbol{i})^2 = \tfrac12(\boldsymbol{e} + 2\boldsymbol{i} - \boldsymbol{e}) = \boldsymbol{i}$.</p>
+        <p>Shart muhim: $\boldsymbol{a} = -\boldsymbol{e}$ bo‘lganda (haqiqiy son) yechimlar cheksiz ko‘p — 4-mashq. (Haqiqiy $\boldsymbol{a} = \alpha\boldsymbol{e}$, $\alpha &gt; 0$ bo‘lganda ham yechimlar ikkita, $\pm\sqrt\alpha\,\boldsymbol{e}$, $\alpha = 0$ bo‘lganda esa — bitta, $\mathbf{0}$; kitob bu hollarni ko‘rib chiqmaydi.) Tenglamaning yechimi $\boldsymbol{a} = \boldsymbol{e} + \boldsymbol{i}$ uchun simvolli hisoblash bilan ham tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="7-mashq"><strong>7.</strong> Istalgan ikki $\boldsymbol{a}$ va $\boldsymbol{b}$ kvaternion uchun quyidagini isbotlang: $$(\boldsymbol{aa}^*)(\boldsymbol{bb}^*) = (\boldsymbol{ab})(\boldsymbol{ab})^*,$$ Bundan, agar $m$, $n$ sonlarning har biri to‘rtta butun son kvadratlarining yig‘indisi bo‘lsa, $mn$ ko‘paytma ham to‘rtta butun son kvadratlarining yig‘indisi bo‘lishini keltirib chiqaring.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 3-mashqqa ko‘ra: chapda $N(\boldsymbol{a})N(\boldsymbol{b})$, o‘ngda $N(\boldsymbol{ab})$ — tenglik 3 (b) ning o‘zi.</p>
+        <p>Natija. Butun $a_s$, $b_s$ lar bilan $m = a_1^2 + a_2^2 + a_3^2 + a_4^2$, $n = b_1^2 + b_2^2 + b_3^2 + b_4^2$ bo‘lsin. $\boldsymbol{a} = a_1\boldsymbol{e} + a_2\boldsymbol{i} + a_3\boldsymbol{j} + a_4\boldsymbol{k}$ ni, $\boldsymbol{b}$ ni ham shunga o‘xshash olamiz; $N(\boldsymbol{a}) = m$, $N(\boldsymbol{b}) = n$. <a href="#s14">№&nbsp;14</a> dagi formulaga ko‘ra $\boldsymbol{ab} = c_1\boldsymbol{e} + c_2\boldsymbol{i} + c_3\boldsymbol{j} + c_4\boldsymbol{k}$ ning koordinatalari — butun sonlar ko‘paytmalarining yig‘indilari, ya’ni butun sonlar va $mn = N(\boldsymbol{ab}) = c_1^2 + c_2^2 + c_3^2 + c_4^2$. Bu — <span class="term">Eylerning to‘rt kvadrat haqidagi ayniyati</span>.</p>
+        <p>Misol: $7 = 2^2 + 1^2 + 1^2 + 1^2$, $15 = 3^2 + 2^2 + 1^2 + 1^2$. $(2\boldsymbol{e} + \boldsymbol{i} + \boldsymbol{j} + \boldsymbol{k})(3\boldsymbol{e} + 2\boldsymbol{i} + \boldsymbol{j} + \boldsymbol{k}) = 2\boldsymbol{e} + 7\boldsymbol{i} + 6\boldsymbol{j} + 4\boldsymbol{k}$ va $105 = 4 + 49 + 36 + 16$ (hisoblab tekshirilgan). Bu ayniyat har bir tub son to‘rtta kvadrat yig‘indisi ekani bilan birga Lagranj teoremasini beradi: <em>har bir</em> natural son — to‘rtta kvadrat yig‘indisi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Alohida satrdagi formuladan keyin vergul turibdi, keyingi jumla esa bosh harf bilan (ruscha «Vivedite» — «Keltirib chiqaring») boshlanadi; nuqta bo‘lishi kerak. Iqtibos bosilganicha keltirilgan; bitta mashq shartining ikki jumlasi bitta iqtibosda berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="8-mashq"><strong>8.</strong> Kvaternionlar algebrasida $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{ax} = \boldsymbol{b}$, $\boldsymbol{ya} = \boldsymbol{b}$ tenglamalarning har biri yagona yechimga ega ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $N(\boldsymbol{a}) &gt; 0$ va $\boldsymbol{a}^{-1} = \dfrac{1}{N(\boldsymbol{a})}\boldsymbol{a}^*$ kvaternion — ikki tomonlama teskari: $\boldsymbol{aa}^{-1} = \boldsymbol{a}^{-1}\boldsymbol{a} = \boldsymbol{e}$ (3 (a) mashq). <em>Mavjudlik</em>: $\boldsymbol{x} = \boldsymbol{a}^{-1}\boldsymbol{b}$ va $\boldsymbol{y} = \boldsymbol{ba}^{-1}$ mos keladi: $\boldsymbol{a}(\boldsymbol{a}^{-1}\boldsymbol{b}) = (\boldsymbol{aa}^{-1})\boldsymbol{b} = \boldsymbol{b}$ (assotsiativlik, 1-mashq). <em>Yagonalik</em>: agar $\boldsymbol{ax} = \boldsymbol{b}$ bo‘lsa, chapdan $\boldsymbol{a}^{-1}$ ga ko‘paytirib, $\boldsymbol{x} = \boldsymbol{a}^{-1}\boldsymbol{b}$ ni hosil qilamiz; $\boldsymbol{y}$ uchun — o‘ngdan ko‘paytirib.</p>
+        <p>Misol: $\boldsymbol{a} = \boldsymbol{e} + \boldsymbol{i}$, $\boldsymbol{b} = \boldsymbol{j}$: $\boldsymbol{a}^{-1} = \tfrac12(\boldsymbol{e} - \boldsymbol{i})$, $\boldsymbol{x} = \tfrac12(\boldsymbol{j} - \boldsymbol{k})$, $\boldsymbol{y} = \boldsymbol{j}\cdot\tfrac12(\boldsymbol{e} - \boldsymbol{i}) = \tfrac12(\boldsymbol{j} + \boldsymbol{k})$ — yechimlar turlicha: $\boldsymbol{x} \ne \boldsymbol{y}$, chunki ko‘paytirish kommutativ emas. Tekshirish: $(\tfrac12(\boldsymbol{j} + \boldsymbol{k}))(\boldsymbol{e} + \boldsymbol{i}) = \tfrac12(\boldsymbol{j} - \boldsymbol{k} + \boldsymbol{k} + \boldsymbol{j}) = \boldsymbol{j}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="9-mashq"><strong>9.</strong> Noldan farqli barcha kvaternionlar to‘plami ko‘paytirishga nisbatan gruppa tashkil qilishini ko‘rsating,</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Gruppa ta’rifini (<a data-lesson="7.15"></a>) tekshiramiz:</p>
+        <ul>
+          <li><strong>yopiqlik</strong>: agar $\boldsymbol{a}, \boldsymbol{b} \ne \mathbf{0}$ bo‘lsa, u holda $N(\boldsymbol{ab}) = N(\boldsymbol{a})N(\boldsymbol{b}) &gt; 0$ (3 (b) mashq), demak, $\boldsymbol{ab} \ne \mathbf{0}$ — nolning bo‘luvchilari yo‘q;</li>
+          <li><strong>assotsiativlik</strong> — 1-mashq;</li>
+          <li><strong>neytral element</strong> — $\boldsymbol{e}$;</li>
+          <li><strong>teskari element</strong> — $\boldsymbol{a}^{-1} = \boldsymbol{a}^*/N(\boldsymbol{a})$, u ham nolmas.</li>
+        </ul>
+        <p>Gruppa kommutativ emas ($\boldsymbol{ij} \ne \boldsymbol{ji}$). Uning qism gruppasi — normasi $1$ bo‘lgan kvaternionlar (3 (b) ga ko‘ra yopiq) — uch o‘lchamli fazoning burishlarini tavsiflaydi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bundan keyin yangi 10-mashq boshlansa ham, shart oxirida vergul bosilgan (ruscha «umnojeniya,»); nuqta bo‘lishi kerak. Iqtibos bosilganicha keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="10-mashq"><strong>10.</strong> Sakkizta $\pm\,\boldsymbol{e}$, $\pm\,\boldsymbol{i}$, $\pm\,\boldsymbol{j}$, $\pm\,\boldsymbol{k}$ kvaternion multiplikativ gruppa tashkil qilishini ko‘rsating (u <em>kvaternionlar gruppasi</em> deb ataladi).</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bu — 9-mashqdagi gruppaning qism gruppasi. <em>Yopiqlik</em>: <a href="#s13">№&nbsp;13</a> dagi jadvalga ko‘ra ikki bazis vektorining ko‘paytmasi — ishorali bazis vektori, ishoralar esa ko‘paytiriladi: $(\pm\boldsymbol{u})(\pm\boldsymbol{w}) = \pm\boldsymbol{uw}$. <em>Assotsiativlik</em> meros bo‘lib o‘tadi, $\boldsymbol{e}$ birlik element to‘plamda bor. <em>Teskarilar</em>: $\boldsymbol{e}^{-1} = \boldsymbol{e}$, $(-\boldsymbol{e})^{-1} = -\boldsymbol{e}$, $\boldsymbol{i}^{-1} = -\boldsymbol{i}$ (chunki $\boldsymbol{i}(-\boldsymbol{i}) = -\boldsymbol{i}^2 = \boldsymbol{e}$), $\pm\boldsymbol{j}$, $\pm\boldsymbol{k}$ uchun ham xuddi shunday.</p>
+        <p>$Q_8$ kvaternionlar gruppasi — barcha qism gruppalari normal bo‘lgan eng kichik kommutativ bo‘lmagan gruppa; elementlarining tartiblari: $\boldsymbol{e}$ — $1$, $-\boldsymbol{e}$ — $2$, qolgan oltitasi — $4$ ($\boldsymbol{i}^2 = -\boldsymbol{e}$, $\boldsymbol{i}^4 = \boldsymbol{e}$). Bazisning ko‘paytirish jadvalini 1-rasm ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="11-mashq"><strong>11.</strong> $\mathfrak{A}$ — $\mathscr{F}$ maydon ustidagi $n$ rangli algebra bo‘lsin. $k &gt; n$ bo‘lganda $\mathfrak{A}$ algebraning istalgan $k$ ta elementi $\mathscr{F}$ maydon ustida chiziqli bog‘liq ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $n$ rang — bu algebra vektor fazosining o‘lchami (<a href="#s3">№&nbsp;3</a>). $n$ o‘lchamli fazoda $k &gt; n$ ta vektordan iborat istalgan sistema chiziqli bog‘liq (<a data-lesson="7.37"></a>): aks holda uni $\geqslant k &gt; n$ ta vektorli bazisgacha to‘ldirish mumkin bo‘lar edi, holbuki barcha bazislarda $n$ ta vektor bor. Vektorlarni ko‘paytirish bu yerda rol o‘ynamaydi.</p>
+        <p>Misol: $\mathscr{R}$ ustidagi $\mathbf{C}$ da ($n = 2$) uchta son $1$, $i$, $1 + i$ bog‘liq: $1 + i - 1\cdot1 - 1\cdot i = 0$. Kvaternionlar algebrasida istalgan beshta kvaternion bog‘liq. Natija: $n$ rangli algebradagi $\boldsymbol{a}$ uchun $\boldsymbol{e}, \boldsymbol{a}, \boldsymbol{a}^2, \ldots, \boldsymbol{a}^n$ elementlar ($n + 1$ ta) bog‘liq — birlik elementli chekli o‘lchamli algebraning har bir elementi $\leqslant n$-darajali ko‘phadning ildizi (kvaternionlar uchun — $2$-darajali, 5-mashq).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="12-mashq"><strong>12.</strong> $\textbf{\textit{1}}$, $I$, $J$, $K$ — mos ravishda $$\begin{bmatrix}1 &amp; 0\\ 0 &amp; 1\end{bmatrix}, \ \begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}, \ \begin{bmatrix}0 &amp; i\\ i &amp; 0\end{bmatrix}, \ \begin{bmatrix}i &amp; 0\\ 0 &amp; -i\end{bmatrix},$$ kompleks matritsalar bo‘lsin, bunda $i = \sqrt{-1}$. $I^2 = J^2 = K^2 = -\,\textbf{\textit{1}}$, $IJ = -\,JI = K$, $JK = -\,KJ = I$, $KI = -\,IK = J$ ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim</strong> — $2\times2$-matritsalarni bevosita ko‘paytirish (barcha tengliklar dastur bilan ham tekshirilgan):</p>
+        <div class="eq nonum plain">$$I^2 = \begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}^2 = \begin{bmatrix}-1 &amp; 0\\ 0 &amp; -1\end{bmatrix},$$</div>
+        <div class="eq nonum plain">$$J^2 = \begin{bmatrix}i^2 &amp; 0\\ 0 &amp; i^2\end{bmatrix} = \begin{bmatrix}-1 &amp; 0\\ 0 &amp; -1\end{bmatrix},$$</div>
+        <div class="eq nonum plain">$$K^2 = \begin{bmatrix}i^2 &amp; 0\\ 0 &amp; (-i)^2\end{bmatrix} = \begin{bmatrix}-1 &amp; 0\\ 0 &amp; -1\end{bmatrix};$$</div>
+        <div class="eq nonum plain">$$IJ = \begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}\begin{bmatrix}0 &amp; i\\ i &amp; 0\end{bmatrix} = \begin{bmatrix}i &amp; 0\\ 0 &amp; -i\end{bmatrix} = K,$$</div>
+        <div class="eq nonum plain">$$JI = \begin{bmatrix}0 &amp; i\\ i &amp; 0\end{bmatrix}\begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix} = \begin{bmatrix}-i &amp; 0\\ 0 &amp; i\end{bmatrix} = -K;$$</div>
+        <div class="eq nonum plain">$$JK = \begin{bmatrix}0 &amp; i\\ i &amp; 0\end{bmatrix}\begin{bmatrix}i &amp; 0\\ 0 &amp; -i\end{bmatrix} = \begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix} = I,$$</div>
+        <div class="eq nonum plain">$$KJ = \begin{bmatrix}i &amp; 0\\ 0 &amp; -i\end{bmatrix}\begin{bmatrix}0 &amp; i\\ i &amp; 0\end{bmatrix} = \begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix} = -I;$$</div>
+        <div class="eq nonum plain">$$KI = \begin{bmatrix}i &amp; 0\\ 0 &amp; -i\end{bmatrix}\begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix} = \begin{bmatrix}0 &amp; i\\ i &amp; 0\end{bmatrix} = J,$$</div>
+        <div class="eq nonum plain">$$IK = \begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}\begin{bmatrix}i &amp; 0\\ 0 &amp; -i\end{bmatrix} = \begin{bmatrix}0 &amp; -i\\ -i &amp; 0\end{bmatrix} = -J.$$</div>
+        <p>Shunday qilib, $\textbf{\textit{1}}, I, J, K$ aynan $\boldsymbol{e}, \boldsymbol{i}, \boldsymbol{j}, \boldsymbol{k}$ kabi ko‘paytiriladi (<a href="#s13">№&nbsp;13</a> dagi jadval). Bu — 13-mashqning kaliti.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Birlik matritsa kitobda yarim qalin kursiv «$\textbf{\textit{1}}$» raqami bilan belgilangan (matritsalar ichidagi oddiy birlardan farqli); xuddi shu shaklda berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="303" data-role="13-mashq"><strong>13.</strong> Haqiqiy $\alpha$, $\beta$, $\gamma$, $\delta$ va $i = \sqrt{-1}$ bo‘lgan $$\begin{bmatrix}\alpha + \beta i &amp; \gamma + \delta i\\ -\gamma + \delta i &amp; \alpha - \beta i\end{bmatrix}$$ ko‘rinishidagi matritsalar algebrasi haqiqiy sonlar maydoni ustidagi kvaternionlar algebrasiga izomorf ekanini isbotlang,</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Matritsani 12-mashqdagi matritsalar bo‘yicha yoyamiz:</p>
+        <div class="eq nonum plain">$$\begin{bmatrix}\alpha + \beta i &amp; \gamma + \delta i\\ -\gamma + \delta i &amp; \alpha - \beta i\end{bmatrix} = \alpha\,\textbf{\textit{1}} + \gamma I + \delta J + \beta K.$$</div>
+        <p>(Elementlar bo‘yicha tekshirish: $(1,1)$: $\alpha + \beta i$; $(1,2)$: $\gamma + \delta i$; $(2,1)$: $-\gamma + \delta i$; $(2,2)$: $\alpha - \beta i$.) Demak, bunday matritsalarning $\mathfrak{H}$ to‘plami — bu $\{x\textbf{\textit{1}} + yI + zJ + tK \,|\, x, y, z, t \in \mathbf{R}\}$, ya’ni $\textbf{\textit{1}}, I, J, K$ matritsalarning $\mathscr{R}$ ustidagi chiziqli qobig‘i. Quyidagicha aniqlaymiz:</p>
+        <div class="eq nonum plain">$$\Phi(x\boldsymbol{e} + y\boldsymbol{i} + z\boldsymbol{j} + t\boldsymbol{k}) = x\,\textbf{\textit{1}} + yI + zJ + tK =$$</div>
+        <div class="eq nonum plain">$$= \begin{bmatrix}x + ti &amp; y + zi\\ -y + zi &amp; x - ti\end{bmatrix}.$$</div>
+        <ul>
+          <li>$\Phi$ ning <strong>chiziqliligi</strong> ravshan.</li>
+          <li>$\mathfrak{H}$ <strong>ustiga</strong> — yuqoridagi yoyilmaga ko‘ra ($x = \alpha$, $y = \gamma$, $z = \delta$, $t = \beta$).</li>
+          <li><strong>Inyektivlik</strong>: agar matritsa nol bo‘lsa, $x + ti = 0$, $y + zi = 0$, bundan $x = y = z = t = 0$.</li>
+          <li><strong>Ko‘paytirish</strong>: $\Phi(\boldsymbol{ab}) = \Phi(\boldsymbol{a})\Phi(\boldsymbol{b})$ ning ikkala tomoni bichiziqli, shuning uchun bazis vektorlari yetarli, ular uchun esa bu aynan 12-mashqning tengliklari ($\Phi(\boldsymbol{ij}) = \Phi(\boldsymbol{k}) = K = IJ$ va hokazo) va $\textbf{\textit{1}}$ ning birlik element ekani.</li>
+        </ul>
+        <p>Yo‘l-yo‘lakay $\mathfrak{H}$ ning matritsalarni ko‘paytirishga nisbatan yopiqligi isbotlandi ($\Phi(\boldsymbol{a})\Phi(\boldsymbol{b}) = \Phi(\boldsymbol{ab}) \in \mathfrak{H}$), ya’ni bu $\mathscr{R}$ ustidagi chiziqli algebra — $\mathscr{R}$ ustida qaralgan kompleks $2\times2$-matritsalarning qism algebrasi. $\Phi$ izomorfizm simvolli hisoblash bilan ham tekshirilgan: ixtiyoriy $\boldsymbol{a}$, $\boldsymbol{b}$ uchun $\Phi(\boldsymbol{ab}) - \Phi(\boldsymbol{a})\Phi(\boldsymbol{b}) = 0$. Norma determinantga o‘tadi: $\det\Phi(\boldsymbol{a}) = x^2 + t^2 + y^2 + z^2 = N(\boldsymbol{a})$ — bundan $N(\boldsymbol{ab}) = N(\boldsymbol{a})N(\boldsymbol{b})$ ning yana bir isboti (ko‘paytmaning determinanti, <a data-lesson="7.34"></a>).</p>
+        <div class="env note" data-label="Harflar mosligi">
+          <p>Kitobdagi matritsada $\beta$ $K$ oldida, $\gamma$, $\delta$ esa $I$, $J$ oldida turadi, shuning uchun izomorfizm harflar o‘rnini almashtiradi: kitobdagi matritsa $\alpha\boldsymbol{e} + \gamma\boldsymbol{i} + \delta\boldsymbol{j} + \beta\boldsymbol{k}$ kvaternionga mos keladi. Bu tasdiqqa ta’sir qilmaydi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bu paragraf oxiri bo‘lsa ham (undan keyin — 4-§ sarlavhasi), shart oxirida vergul bosilgan (ruscha «chisel,»); nuqta bo‘lishi kerak. Iqtibos bosilganicha keltirilgan.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Chiziqli algebra albatta assotsiativ va birlik elementli»">
+    <p>Kulikov ta’rifi faqat vektor fazo va bichiziqlilikni talab qiladi. Vektor ko‘paytmali $\mathscr{R}^3$ — assotsiativligi ham, birlik elementi ham yo‘q chiziqli algebra. Assotsiativlik va birlik element — ta’rifda emas, paragraf misollarida bor.</p>
+  </div>
+  <div class="env warn" data-label="$\varphi\psi$ dagi tartib">
+    <p>$\varphi\psi$ — avval $\psi$, keyin $\varphi$: $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$. $M(\varphi\psi) = M(\varphi)M(\psi)$ matritsa ham — xuddi shu tartibda. Umumiy holda $\varphi\psi \ne \psi\varphi$ (<a href="#s22">№&nbsp;22</a> dagi burish va proyeksiya, 2-rasm).</p>
+  </div>
+  <div class="env warn" data-label="Algebraning rangi — matritsa rangi">
+    <p>Chiziqli algebraning rangi — uning fazosining o‘lchami: $\mathfrak{M}(n, \mathscr{F})$ da u $n^2$, $\mathscr{R}$ ustidagi $\mathbf{C}$ da — $2$, kvaternionlarda — $4$. Bu tushuncha matritsa rangi va operator rangi bilan bog‘liq emas.</p>
+  </div>
+  <div class="env warn" data-label="$\boldsymbol{ij} = \boldsymbol{ji}$, $\boldsymbol{ax}$ va $\boldsymbol{xa}$ — bir narsa">
+    <p>Kvaternionlarda $\boldsymbol{ij} = \boldsymbol{k}$, $\boldsymbol{ji} = -\boldsymbol{k}$. $\boldsymbol{ax} = \boldsymbol{b}$ va $\boldsymbol{xa} = \boldsymbol{b}$ tenglamalarning yechimlari turlicha: $\boldsymbol{a}^{-1}\boldsymbol{b}$ va $\boldsymbol{ba}^{-1}$; «ayni bir» sistema yechimga ega bo‘lishi ham, bo‘lmasligi ham mumkin (2-mashq). $(\boldsymbol{ab})^* = \boldsymbol{a}^*\boldsymbol{b}^*$ formulasi yo‘q — to‘g‘risi $\boldsymbol{b}^*\boldsymbol{a}^*$.</p>
+  </div>
+  <div class="env warn" data-label="«Kvadrat tenglamaning ildizlari ikkitadan ko‘p emas»">
+    <p>Kvaternionlarda $\boldsymbol{x}^2 = -\boldsymbol{e}$ cheksiz ko‘p yechimga ega (4-mashq). Ko‘phad ildizlarining soni haqidagi teorema kommutativlikka tayanadi.</p>
+  </div>
+  <div class="env warn" data-label="Izomorfizm = qo‘shishni saqlaydigan biyeksiya">
+    <p>Algebralar uchun yana ko‘paytirishning saqlanishi ham kerak. Matritsalarni transponirlash — biyeksiya, chiziqli, lekin $(AB)^{\mathrm{T}} = B^{\mathrm{T}}A^{\mathrm{T}}$: bu izomorfizm emas. Xuddi shu sababli operator matritsasi bazis vektorlari obrazlarining koordinatalaridan <em>ustunlar</em> bo‘yicha tuziladi.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar">
+    <p>Rang ta’rifi (<a href="#s3">№&nbsp;3</a>) va izomorf algebralar ta’rifi (<a href="#s43">№&nbsp;43</a>) oxirida nuqta yo‘q; «$\in$» o‘rniga «$\varphi, \psi, \chi \subset \mathrm{Hom}$» (<a href="#s34">№&nbsp;34</a>); «$M(\psi)$» o‘rniga «$M\psi$» (<a href="#s57">№&nbsp;57</a>); 5-mashqda $\mathbf{0}$ o‘rniga oddiy $0$; 7-, 9- va 13-mashqlarda nuqta o‘rniga vergul; $F^{n\times n}$ o‘rniga qo‘lyozma $\mathscr{F}^{n\times n}$ (<a href="#s50">№&nbsp;50</a>). Noaniqliklar: «$\boldsymbol{ae} = \boldsymbol{ea} = \boldsymbol{a}$» o‘rniga «$\boldsymbol{ae} = \boldsymbol{ea}$» (<a href="#s13">№&nbsp;13</a>), 2.2-teorema o‘rniga 1.6-natijaga havola (<a href="#s29">№&nbsp;29</a>), izomorfizm ta’rifidagi $V$ harfi (<a href="#s42">№&nbsp;42</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\mathscr{F}$ ustidagi <strong>chiziqli algebra</strong> — vektorlarni ko‘paytirish amaliga ega vektor fazo, bu ko‘paytirish bichiziqli: $(\boldsymbol{a} + \boldsymbol{b})\boldsymbol{c} = \boldsymbol{ac} + \boldsymbol{bc}$, $\boldsymbol{c}(\boldsymbol{a} + \boldsymbol{b}) = \boldsymbol{ca} + \boldsymbol{cb}$, $\lambda(\boldsymbol{ab}) = (\lambda\boldsymbol{a})\boldsymbol{b} = \boldsymbol{a}(\lambda\boldsymbol{b})$. <strong>Rang</strong> — fazoning o‘lchami.</li>
+      <li><strong>Misollar:</strong> $\mathscr{R}$ ustidagi $\mathbf{C}$ (rangi $2$); $\mathfrak{M}(n, \mathscr{F}) = \langle F^{n\times n}, +, \{\omega_\lambda\}, \cdot\rangle$ to‘la matritsalar algebrasi (rangi $n^2$); $\boldsymbol{i}^2 = \boldsymbol{j}^2 = \boldsymbol{k}^2 = -\boldsymbol{e}$, $\boldsymbol{ij} = -\boldsymbol{ji} = \boldsymbol{k}$, … bo‘lgan $\alpha\boldsymbol{e} + \beta\boldsymbol{i} + \gamma\boldsymbol{j} + \delta\boldsymbol{k}$ kvaternionlar (rangi $4$) — kommutativ bo‘lmagan jism; $\overline{\boldsymbol{q}}$ qo‘shma, $N(\boldsymbol{q}) = \boldsymbol{q}\overline{\boldsymbol{q}} = \alpha^2 + \beta^2 + \gamma^2 + \delta^2$ norma, $N(\boldsymbol{ab}) = N(\boldsymbol{a})N(\boldsymbol{b})$.</li>
+      <li><strong>Operatorlar ko‘paytmasi</strong> — kompozitsiya: $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$; u chiziqli (3.1-tasdiq). <strong>$\mathrm{End}\,\mathscr{V}$</strong> — qo‘shish, skalyarga ko‘paytirish va kompozitsiya bilan olingan $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$; bu — chiziqli algebra (3.2-teorema), assotsiativ, $\varepsilon$ birlik elementli, $\dim\mathscr{V} \geqslant 2$ bo‘lganda kommutativ emas.</li>
+      <li><strong>Chiziqli algebralar izomorfizmi</strong> — qo‘shishni, skalyarlarga ko‘paytirishni va ko‘paytirishni saqlaydigan biyeksiya; izomorflik — ekvivalentlik munosabati. $\mathbf{C} \cong \{\begin{bmatrix}a &amp; -b\\ b &amp; a\end{bmatrix}\}$.</li>
+      <li><strong>3.3-teorema:</strong> $n$ o‘lchamli $\mathscr{V}$ ning bazisi tayinlanganda $\varphi \mapsto M(\varphi)$ akslantirish — $\mathrm{End}\,\mathscr{V}$ ning $\mathfrak{M}(n, \mathscr{F})$ ustiga izomorfizmi; eng muhimi — $M(\varphi\psi) = M(\varphi)M(\psi)$ (2.3-, 2.4-teoremalar).</li>
+      <li><strong>Mashqlar:</strong> kvaternionlarning assotsiativligi, $(\boldsymbol{ab})^* = \boldsymbol{b}^*\boldsymbol{a}^*$, Eylerning to‘rt kvadrat haqidagi ayniyati, $\boldsymbol{x}^2 = -\boldsymbol{e}$ ning cheksiz ko‘p ildizi, $Q_8$ gruppa, kvaternionlarning $\alpha\textbf{\textit{1}} + \gamma I + \delta J + \beta K$ matritsaviy modeli.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Quyidagilardan qaysi biri Kulikovning chiziqli algebra ta’rifiga kiradi?", "options": ["ko‘paytirishning assotsiativligi", "birlik elementning mavjudligi", "ko‘paytirishning bichiziqliligi", "ko‘paytirishning kommutativligi"], "answer": 2, "explain": "Ta’rif vektor fazo va bichiziqlilikni talab qiladi: ikki tomonlama distributivlik va $\\lambda(\\boldsymbol{ab}) = (\\lambda\\boldsymbol{a})\\boldsymbol{b} = \\boldsymbol{a}(\\lambda\\boldsymbol{b})$."},
+      {"q": "$\\mathfrak{M}(3, \\mathscr{R})$ to‘la matritsalar algebrasining rangi nimaga teng?", "options": ["$3$", "$6$", "$9$", "$27$"], "answer": 2, "explain": "Bazis — $3^2 = 9$ ta matritsaviy birlik $E_{st}$."},
+      {"q": "Kvaternionlar algebrasida $\\boldsymbol{kj}$ nimaga teng?", "options": ["$\\boldsymbol{i}$", "$-\\boldsymbol{i}$", "$-\\boldsymbol{e}$", "$\\boldsymbol{j}$"], "answer": 1, "explain": "$\\boldsymbol{jk} = -\\boldsymbol{kj} = \\boldsymbol{i}$, demak, $\\boldsymbol{kj} = -\\boldsymbol{i}$."},
+      {"q": "$\\boldsymbol{e} - 2\\boldsymbol{i} + 2\\boldsymbol{k}$ kvaternionning normasi nimaga teng?", "options": ["$1$", "$3$", "$9$", "$-3$"], "answer": 2, "explain": "$N = 1 + 4 + 0 + 4 = 9$ — koeffitsiyentlar kvadratlarining yig‘indisi (uning ildizi emas)."},
+      {"q": "$\\mathscr{R}^2$ da: $\\varphi(x_1, x_2) = (-x_2, x_1)$, $\\psi(x_1, x_2) = (x_1, 0)$. $(\\varphi\\psi)(3, 5)$ nimaga teng?", "options": ["$(0, 3)$", "$(-5, 0)$", "$(-5, 3)$", "$(3, 0)$"], "answer": 0, "explain": "Avval $\\psi$: $(3, 0)$, keyin $\\varphi$: $(0, 3)$. $(-5, 0)$ — bu $(\\psi\\varphi)(3, 5)$."},
+      {"q": "$M(\\varphi) = \\begin{bmatrix}1 & 1\\\\ 0 & 1\\end{bmatrix}$, $M(\\psi) = \\begin{bmatrix}0 & -1\\\\ 1 & 0\\end{bmatrix}$. $M(\\varphi\\psi)$ qanday?", "options": ["$\\begin{bmatrix}1 & -1\\\\ 1 & 0\\end{bmatrix}$", "$\\begin{bmatrix}0 & -1\\\\ 1 & 1\\end{bmatrix}$", "$\\begin{bmatrix}1 & 0\\\\ 1 & 1\\end{bmatrix}$", "$\\begin{bmatrix}0 & 1\\\\ 1 & 0\\end{bmatrix}$"], "answer": 0, "explain": "3.3-teorema: $M(\\varphi\\psi) = M(\\varphi)M(\\psi) = \\begin{bmatrix}1 & -1\\\\ 1 & 0\\end{bmatrix}$. Ikkinchi variant — $M(\\psi)M(\\varphi)$."},
+      {"q": "Qaysi $\\mathfrak{M}(2, \\mathscr{R}) \\to \\mathfrak{M}(2, \\mathscr{R})$ akslantirish — chiziqli algebralar izomorfizmi?", "options": ["$A \\mapsto A^{\\mathrm{T}}$", "$A \\mapsto 2A$", "teskarilanuvchi $T$ bilan $A \\mapsto T^{-1}AT$", "$A \\mapsto \\det A$"], "answer": 2, "explain": "$T^{-1}(AB)T = (T^{-1}AT)(T^{-1}BT)$, akslantirish chiziqli va teskarilanuvchi. Transponirlash ko‘paytuvchilar tartibini o‘zgartiradi, $2A$ ko‘paytirishni saqlamaydi ($2AB \\ne 4AB$), $\\det$ esa matritsalarga akslantirmaydi va inyektiv emas."},
+      {"q": "$\\boldsymbol{x}^2 = -\\boldsymbol{e}$ tenglamani nechta kvaternion qanoatlantiradi?", "options": ["bitta ham emas", "ikkita: $\\pm\\boldsymbol{i}$", "oltita: $\\pm\\boldsymbol{i}, \\pm\\boldsymbol{j}, \\pm\\boldsymbol{k}$", "cheksiz ko‘p"], "answer": 3, "explain": "4-mashq: $\\beta^2 + \\gamma^2 + \\delta^2 = 1$ bo‘lgan barcha $\\beta\\boldsymbol{i} + \\gamma\\boldsymbol{j} + \\delta\\boldsymbol{k}$."},
+      {"q": "$(\\boldsymbol{ab})^*$ nimaga teng?", "options": ["$\\boldsymbol{a}^*\\boldsymbol{b}^*$", "$\\boldsymbol{b}^*\\boldsymbol{a}^*$", "$\\boldsymbol{ba}$", "$N(\\boldsymbol{ab})$"], "answer": 1, "explain": "3 (c) mashq: qo‘shmasiga o‘tish transponirlash kabi ko‘paytuvchilar tartibini o‘zgartiradi."},
+      {"q": "$105 = 7 \\cdot 15$, $7 = 2^2 + 1 + 1 + 1$, $15 = 3^2 + 2^2 + 1 + 1$. $(2\\boldsymbol{e} + \\boldsymbol{i} + \\boldsymbol{j} + \\boldsymbol{k})(3\\boldsymbol{e} + 2\\boldsymbol{i} + \\boldsymbol{j} + \\boldsymbol{k})$ kvaternionlar ko‘paytmasi qanday yoyilmani beradi?", "options": ["$2^2 + 7^2 + 6^2 + 4^2$", "$10^2 + 2^2 + 0 + 1$", "$6^2 + 6^2 + 4^2 + 4^2$", "$9^2 + 4^2 + 2^2 + 2^2$"], "answer": 0, "explain": "Ko‘paytma $2\\boldsymbol{e} + 7\\boldsymbol{i} + 6\\boldsymbol{j} + 4\\boldsymbol{k}$ ga teng; $4 + 49 + 36 + 16 = 105$ (7-mashq)."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>
