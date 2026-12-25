@@ -59,7 +59,7 @@
       num: '$r$ surat', den: '$n$ maxraj', base: '$m$ asos',
       step: 'Qadam', reset: 'Qaytadan',
       colStep: 'qadam', colRho: '$\\rho$ qoldiq', colMrho: '$m\\rho$', colDig: 'raqam', colNew: 'yangi qoldiq',
-      rec: 'yozuv', lens: 'davr oldi / davr', ord: "$\\mathscr{O}(m \\bmod n')$",
+      rec: 'yozuv', lens: 'davrdan oldingi qism / davr', ord: "$\\mathscr{O}(m \\bmod n')$",
       seq: 'qoldiqlar', tail: 'dum', cyc: 'sikl',
       start: (r, n, m, ip) => 'Boshlang‘ich ma’lumotlar: $\\frac{' + r + '}{' + n + '}$, asos $' + m + '$. Butun qismi $' + ip + '$, birinchi qoldiq $' + (r % n) + '$. «Qadam» tugmasini bosing.',
       did: (rho, m, mrho, d, nr) => 'Qoldiq $' + rho + '$: $' + m + ' \\cdot ' + rho + ' = ' + mrho + '$, raqam $' + d + '$, yangi qoldiq $' + nr + '$.',
@@ -68,7 +68,7 @@
       none: '—',
       coprime: (m, n, k) => '$(' + m + ', ' + n + ') = 1$: yo‘l darhol uzunligi $' + k + ' = \\mathscr{O}(' + m + ' \\bmod ' + n + ')$ bo‘lgan siklga yopiladi — bu kasr davrining uzunligi (6.6-teorema).',
       zero: (m, n) => 'Yo‘l $0$ ga keladi: kasr $' + m + '$ asosda chekli (maxrajning barcha tub bo‘luvchilari $' + m + '$ ni bo‘ladi).',
-      tailed: (t, k, np, ord) => 'Maxraj asos bilan o‘zaro tub emas: avval ' + t + ' qadamli dum — davr oldi, keyin uzunligi $' + k + '$ bo‘lgan sikl; $n\' = ' + np + '$, $\\mathscr{O}(m \\bmod n\') = ' + ord + '$.',
+      tailed: (t, k, np, ord) => 'Maxraj asos bilan o‘zaro tub emas: avval ' + t + ' qadamli dum — davrdan oldingi qism, keyin uzunligi $' + k + '$ bo‘lgan sikl; $n\' = ' + np + '$, $\\mathscr{O}(m \\bmod n\') = ' + ord + '$.',
     },
   });
 

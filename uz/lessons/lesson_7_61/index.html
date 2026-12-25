@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.61">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.61 Birinchi darajali taqqoslamalar. Tub modul bo‘yicha yuqori darajali taqqoslamalar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n ikkinchi bobining 4-§ «Birinchi darajali taqqoslamalar. Tub modul bo‘yicha yuqori darajali taqqoslamalar» paragrafi jumlama-jumla: taqqoslamaning darajasi va yechimlari soni, ax ≡ b (mod m) ni yechish va d | b shart, tub modul bo‘yicha ko‘pi bilan n ta ildiz haqidagi teorema, Vilson teoremasi, x^d ≡ 1 (mod p) taqqoslama va barcha beshta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_61/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">$3x = 5$ tenglama butun sonlarda yechilmaydi. $3x \equiv 5 \pmod 7$ taqqoslama esa yechiladi: $x = 4$, chunki $3 \cdot 4 = 12 = 7 + 5$. Noma’lum qatnashgan taqqoslama — bu $m$ ta bo‘linmali «siferblatdagi» tenglama, uni birma-bir sinab ham yechish mumkin: $x = 0, 1, \ldots, m - 1$ ni o‘rniga qo‘yib chiqiladi. Bu paragraf ikki savolga birma-bir sinamasdan javob beradi. <span class="term">Birinchi darajali taqqoslama</span> (linear congruence) $ax \equiv b \pmod m$ qachon yechimga ega va yechimlari nechta? Javob $d = \text{EKUB}(a, m)$ orqali beriladi: yechimlar shunda va faqat shunda mavjudki, qachonki $d \mid b$ bo‘lsa, va bunda ular roppa-rosa $d$ ta. $n$-darajali ko‘phadning $p$ <em>tub</em> modul bo‘yicha nechta ildizi bo‘lishi mumkin? Maydon ustidagi ko‘phadniki kabi, $n$ tadan ko‘p emas. Bundan go‘zal <span class="term">Vilson teoremasi</span> (Wilson’s theorem) keltirib chiqariladi: $(p - 1)! \equiv -1 \pmod p$.</p>
+  <p>Shu bobning 1–3-§§ iga tayanamiz: taqqoslamalar va ularning xossalari — <a data-lesson="7.58"></a>; chegirmalarning to‘la sistemasi, $a \bmod m$ chegirmalar sinflari va chegirmalar sinflarining additiv gruppasi — <a data-lesson="7.59"></a>; chegirmalarning keltirilgan sistemasi, modul bo‘yicha teskari element (3.5-teorema) va Ferma teoremasi — <a data-lesson="7.60"></a>. Oldingi boblardan: qoldiqli bo‘lish va bo‘linish — <a data-lesson="7.21"></a>; eng katta umumiy bo‘luvchi va o‘zaro tub sonlar — <a data-lesson="7.54"></a>; Yevklid algoritmi — <a data-lesson="7.55"></a>; qism gruppalar va qo‘shni sinflar — <a data-lesson="7.50"></a>; maydonlar — <a data-lesson="7.22"></a>; induksiya — <a data-lesson="7.18"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>modul bo‘yicha teskari element</strong>: Python dagi <code>pow(a, -1, m)</code> $ax \equiv 1 \pmod m$ taqqoslamani yechadi — 4.1-teoremaning xususiy holi; RSA kalitlari ($d \equiv e^{-1} \pmod{\varphi(n)}$) va chekli maydonlardagi bo‘lish shunga tayanadi;</li>
+    <li><strong>xeshlash va psevdotasodifiy sonlar generatorlari</strong>: $x \mapsto ax \bmod m$ akslantirish faqat $(a, m) = 1$ bo‘lgandagina chegirmalarning o‘rnini almashtiradi — aks holda xesh-jadval savatlarining bir qismi bo‘sh qoladi, chiziqli kongruent generator esa davrini yo‘qotadi (bu 4.2-teorema: $ax \equiv b$ yo $d$ ta yechimga ega, yo birorta ham yechimga ega emas);</li>
+    <li><strong>Rid — Solomon kodlari va Shamir bo‘yicha sirni bo‘lib berish</strong>: tub modul bo‘yicha chegirmalar maydoni ustidagi $n$-darajali ko‘phad ko‘pi bilan $n$ ta ildizga ega (4.3-teorema), shuning uchun u $n + 1$ ta qiymati bo‘yicha bir qiymatli tiklanadi — QR-kodlar va RAID-6 disklaridagi ma’lumotlar shunday tiklanadi;</li>
+    <li><strong>tublikni tekshirish</strong>: Vilson teoremasi «$m$ tub $\iff (m - 1)! \equiv -1 \pmod m$» mezonini beradi (1-mashq) — aniq, ammo sekin; tezkor Ferma va Miller — Rabin testlari ildizlar soni haqidagi o‘sha 4.3-teoremaga tayanadi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n ikkinchi bobi «Taqqoslamalar nazariyasi va uning arifmetik tatbiqlari»ning (bob matnida, 397-betda shunday; kitob mundarijasida «prilojeniyami» («tatbiqlari») o‘rniga «polojeniyami» («qoidalari») degan bosma xato bor) 4-§ «Birinchi darajali taqqoslamalar. Tub modul bo‘yicha yuqori darajali taqqoslamalar» paragrafi bo‘yicha boradi, 409–413-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan, bosma xatolar va bosma nuqsonlarining hammasi (bosilmay qolgan harflar tiklangan) tahlilda qayd etilgan. Ikkita interaktiv rasm $ax \equiv b \pmod m$ taqqoslamani chegirmalarning to‘la sistemasini birma-bir sinab yechishni va $x^d - 1 \equiv 0 \pmod p$ taqqoslamaning chegirmalar aylanasidagi ildizlarini ko‘rsatadi. Oxirida — barcha beshta mashqning yechimlari, har biri hisoblab tekshirilgan.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$a \equiv b \pmod m$ — «$a$ $m$ modul bo‘yicha $b$ bilan taqqoslanadi», ya’ni $m \mid a - b$ (1-§); $a \not\equiv b \pmod m$ — «taqqoslanmaydi». $a \bmod m$ — $a$ sonining chegirmalar sinfi, ya’ni $a + m\mathbf{Z}$ to‘plam (2-§). $(a, m)$ — $a$ va $m$ sonlarning musbat eng katta umumiy bo‘luvchisi (11-bobning 2-§ ida u $\text{EKUB}(a, m)$ ma’nosidagi ruscha qisqartma bilan belgilangan edi); $(a, m) = 1$ — $a$ va $m$ o‘zaro tub. $d \mid b$ — «$d$ soni $b$ ni bo‘ladi», $p \nmid a_0$ — «$p$ soni $a_0$ ni bo‘lmaydi». Bu paragrafda qo‘lyozma $\mathscr{G}$ — $m$ modul bo‘yicha chegirmalar sinflarining additiv gruppasi, 2-§ da u $\langle \mathbf{Z}/m\mathbf{Z}, +, - \rangle$ ko‘rinishida yozilgan. $\square$ belgisi — isbotning oxiri. (1), (2), … formula raqamlari har bir teoremada o‘ziniki: 4.1-teoremada «(1)» — $ax \equiv b$ taqqoslama, 4.3-teoremada — $n$-darajali taqqoslama, Vilson teoremasida — Vilson formulasining o‘zi.</p>
+  </div>
+</section>
+
+<section id="degree">
+  <h2>Taqqoslamaning darajasi va yechimlari soni</h2>
+  <div class="reader">
+    <p class="reader-h">4-§. BIRINCHI DARAJALI TAQQOSLAMALAR. TUB MODUL BO‘YICHA YUQORI DARAJALI TAQQOSLAMALAR</p>
+    <p class="reader-h">Taqqoslamaning darajasi va yechimlari soni.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="Ta’rif (algebraik taqqoslama)">$$\text{(1)}\quad a_nx^n + \ldots + a_1x + a_0 \equiv 0 \pmod{m},$$ ko‘rinishidagi taqqoslama, bunda $a_1,\ \ldots,\ a_n$ — butun sonlar, <em>algebraik taqqoslama</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Algebraik taqqoslama</strong> — $m$ modul bo‘yicha shunday taqqoslamaki, uning chap tomonida $x$ noma’lumning butun koeffitsiyentli ko‘phadi, o‘ng tomonida esa nol turadi. Mayda detallarigacha:</p>
+        <ul>
+          <li>$x$ — noma’lum: $x$ o‘rniga qo‘yilganda taqqoslamani to‘g‘ri qiladigan butun sonlar izlanadi;</li>
+          <li>$a_n, \ldots, a_1, a_0$ — koeffitsiyentlar, butun sonlar; $a_0$ — ozod had;</li>
+          <li>$\equiv 0 \pmod m$ — ko‘phadning qiymati $m$ ga bo‘linadi (1-§: $u \equiv v \pmod m \iff m \mid u - v$);</li>
+          <li>«ko‘rinishidagi» — ko‘phadli istalgan $f(x) \equiv g(x) \pmod m$ taqqoslama hadlarni o‘tkazish bilan shu ko‘rinishga keltiriladi: $f(x) - g(x) \equiv 0$ (1.4-xossaga ko‘ra taqqoslamalarni hadma-had ayirish mumkin).</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $3x^2 - 7 \equiv 0 \pmod 4$ (kitobning quyidagi misoli): $a_2 = 3$, $a_1 = 0$, $a_0 = -7$. $3x \equiv 5 \pmod 7$ taqqoslama ham algebraik: $5$ ni o‘tkazib, $3x - 5 \equiv 0 \pmod 7$ ni olamiz.</li>
+          <li><strong>Hayotdan:</strong> «kunora qilinadigan ukollar kursini haftaning qaysi kuni boshlasa, $x$-ukol dushanbaga to‘g‘ri keladi?» — bu $2x + c \equiv 0 \pmod 7$ taqqoslama, bunda $c$ — boshlash kunining raqami. Taqvim, soat, kodli qulflar — «aylana bo‘ylab yuradigan» hamma narsa taqqoslamalar bilan yoziladi.</li>
+          <li><strong>Dasturlashdan:</strong> <code>(a*x*x + b*x + c) % m == 0</code> shart — ikkinchi darajali algebraik taqqoslama; <code>[x for x in range(m) if (a*x*x + b*x + c) % m == 0]</code> sikli uning chegirmalarning to‘la sistemasidagi barcha yechimlarini topadi.</li>
+        </ol>
+        <p>Kontrmisol: $2^x \equiv 3 \pmod 5$ — taqqoslama, lekin algebraik emas: noma’lum daraja ko‘rsatkichida turibdi (bu «ko‘rsatkichli» taqqoslama, uni 5-§ da indekslar yordamida yechishadi, <a data-lesson="7.62"></a>). $\frac{1}{2}x \equiv 1 \pmod 3$ taqqoslama ham ta’rifga to‘g‘ri kelmaydi: koeffitsiyent butun emas.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Butun koeffitsiyentlar ro‘yxatida ozod had tushib qolgan: «$a_0, a_1, \ldots, a_n$ — butun sonlar» bo‘lishi kerak. $a_0$ butun bo‘lmasa, taqqoslama ma’noga ega emas: taqqoslanuvchanlik faqat butun sonlar uchun aniqlangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="Ta’rif (taqqoslamaning darajasi)">Agar $a_n$ soni $m$ ga bo‘linmasa, $n$ soni (1) <em>taqqoslamaning darajasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Taqqoslamaning darajasi</strong> — $a_n$ koeffitsiyenti $m$ modul bo‘yicha nol bilan taqqoslan<em>maydigan</em> eng katta $n$ ko‘rsatkich. Mayda detallarigacha:</p>
+        <ul>
+          <li>«$a_n$ soni $m$ ga bo‘linmaydi» — $a_n \not\equiv 0 \pmod m$ ning o‘zi. $m \mid a_n$ bo‘lgan $a_nx^n$ had istalgan $x$ da nol bilan taqqoslanadi va yechimlarga ta’sir qilmaydi — uni shunchaki o‘chirib tashlash mumkin;</li>
+          <li>shuning uchun taqqoslamaning darajasi ko‘phadning darajasidan kichik bo‘lishi mumkin: u koeffitsiyentlarni faqat $m$ modul bo‘yicha «ko‘radi»;</li>
+          <li>barcha koeffitsiyentlari $m$ ga bo‘linadigan taqqoslama (nol ko‘phad kabi) darajaga ega emas — uni istalgan $x$ qanoatlantiradi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $3x^2 - 7 \equiv 0 \pmod 4$ — $2$-darajali, chunki $4 \nmid 3$. $6x^3 + x - 1 \equiv 0 \pmod 3$ esa $1$-darajali: $3 \mid 6$, $6x^3$ had $3$ modul bo‘yicha «yo‘qoladi» va taqqoslama $x \equiv 1 \pmod 3$ ga teng kuchli.</li>
+          <li><strong>Hayotdan:</strong> $12$ ta bo‘linmali soatda milni $12x$ soatga burish hech narsani o‘zgartirmaydi, shuning uchun «$12$ modul bo‘yicha $12x^2 + 5x \equiv 3$» masalasida kvadrat qism soxta — masala birinchi darajali.</li>
+          <li><strong>Dasturlashdan:</strong> <code>uint8</code> turidagi hisoblashlarda ($256$ modul bo‘yicha) <code>256*x*x + 3*x</code> ifoda <code>3*x</code> ga teng: bosh had to‘lib ketib, nolga aylanadi. «Qog‘ozdagi formula»ning darajasi va «mashinadagi formula»ning darajasi ta’rifdagidek farq qiladi.</li>
+        </ol>
+        <p>Kontrmisol: $10x^2 + 3x + 1 \equiv 0 \pmod 5$ — $2$-darajali taqqoslama, deb bo‘lmaydi: $5 \mid 10$, uning darajasi $1$. Bu quyidagi 4.3-teorema uchun muhim: «ko‘pi bilan $n$ ta yechim» bahosi ko‘phadning ko‘rinishiga qarab emas, aynan taqqoslamaning darajasiga qarab beriladi — «ko‘rinishidan kvadrat» $5x^2 \equiv 0 \pmod 5$ taqqoslama $5$ ta yechimga ega.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409">Agar $a$ soni (1) taqqoslamani qanoatlantirsa, u holda $m$ modul bo‘yicha $a$ bilan taqqoslanadigan istalgan $b$ son ham (1) taqqoslamani qanoatlantiradi; bunday ikki yechim bir xil deb qaraladi.</summary>
+      <div class="sent-body">
+        <p>Nega $b$ ham yechim: agar $b \equiv a \pmod m$ bo‘lsa, u holda $b^k \equiv a^k$ (1.5-xossa — taqqoslamalarni hadma-had ko‘paytirish mumkin), $a_kb^k \equiv a_ka^k$, va yig‘indi $a_nb^n + \ldots + a_0 \equiv a_na^n + \ldots + a_0 \equiv 0 \pmod m$ (1.4-xossa). Demak, taqqoslamaning yechimlari — alohida sonlar emas, balki butun-butun $a \bmod m$ <em>chegirmalar sinflari</em> (<a data-lesson="7.59"></a>).</p>
+        <p>Misol: $x = 1$ $3x^2 - 7 \equiv 0 \pmod 4$ taqqoslamani qanoatlantiradi; u holda $5$, $-3$, $101$ ham qanoatlantiradi ($3 \cdot 25 - 7 = 68 = 4 \cdot 17$). Bu cheksiz ko‘p yechim emas, bitta $x \equiv 1 \pmod 4$ yechimdir. «Yechimlar soni» chekli bo‘lishi uchun shunday kelishilgan — keyingi ta’rif shunga olib keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="Ta’rif (taqqoslamaning modul bo‘yicha yechimlari soni)">TA’RIF. <em>Taqqoslamaning $m$ modul bo‘yicha yechimlari soni</em> deb bu taqqoslamaning $m$ modul bo‘yicha chegirmalarning biror to‘la sistemasidagi yechimlari soniga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Taqqoslamaning $m$ modul bo‘yicha yechimlari soni</strong> — chegirmalarning to‘la sistemasidagi (masalan, $0, 1, \ldots, m - 1$ dagi) nechta son taqqoslamani qanoatlantirishi; boshqacha aytganda, $m$ modul bo‘yicha nechta chegirmalar <em>sinfi</em> yechimlardan iborat ekani. Mayda detallarigacha:</p>
+        <ul>
+          <li>«chegirmalarning to‘la sistemasi» — har bir sinfdan bittadan olingan $m$ ta son (2-§, <a data-lesson="7.59"></a>);</li>
+          <li>«biror» — javob sistemaning tanlanishiga bog‘liq emas: oldingi jumlaga ko‘ra, son yechim bo‘lsa, uning butun sinfi ham yechim, istalgan to‘la sistemada esa har bir sinfdan roppa-rosa bitta vakil bor;</li>
+          <li>shuning uchun yechimlar soni — $0$ dan $m$ gacha bo‘lgan butun son; yechimlar $x \equiv c \pmod m$ ko‘rinishida yoziladi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $x^2 \equiv 1 \pmod 8$: $0, \ldots, 7$ sistemada yechimlar — $1, 3, 5, 7$; $-3, \ldots, 4$ sistemada — $-3, -1, 1, 3$. Sonlar boshqa, miqdori esa o‘sha: $4$ ta yechim.</li>
+          <li><strong>Hayotdan:</strong> «sutkaning qaysi soatlarida 12 soatlik siferblatdagi soat mili $3$ ni ko‘rsatadi?» «$3$ da va $15$ da» degan javob — sutkaning ikki payti, ammo $12$ modul bo‘yicha bitta yechim: $t \equiv 3 \pmod{12}$.</li>
+          <li><strong>Dasturlashdan:</strong> <code>sum(1 for x in range(m) if f(x) % m == 0)</code> — $0, \ldots, m - 1$ sistema uchun aynan shu ta’rif; <code>range(-m//2, m - m//2)</code> bilan ham javob o‘sha.</li>
+        </ol>
+        <p>Kontrmisol: yechimlarni «barcha butun sonlar» orasida sanab bo‘lmaydi — yechimga ega har qanday taqqoslamada ular cheksiz ko‘p. To‘la sistema tashkil etmaydigan $m$ ta sonni olish ham mumkin emas: $1, 3, 5, 7, 9, 11, 13, 15$ orasida (sakkizta son, lekin sinflar takrorlanadi: $9 \equiv 1$, $11 \equiv 3, \ldots$) $x^2 \equiv 1 \pmod 8$ taqqoslama $4$ ta o‘rniga $8$ ta yechimga «ega bo‘lar edi». $1, 2, \ldots, 8$ majmua esa — to‘la sistema ($8 \equiv 0$) va u to‘g‘ri javobni beradi: $4$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="1-misol"><span class="sp">Misollar.</span> 1. 4 modul bo‘yicha chegirmalarning to‘la sistemasidagi 0, 1, 2, 3 sonlari orasidan $3x^2 - 7 \equiv 0 \pmod{4}$ taqqoslamani ikkita son qanoatlantiradi: $x = 1$ va $x = 3$.</summary>
+      <div class="sent-body">
+        <p>O‘rniga qo‘yib tekshirish:</p>
+        <div class="table-wrap"><table class="data">
+          <tr><th>$x$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td></tr>
+          <tr><th>$3x^2 - 7$</th><td>$-7$</td><td>$-4$</td><td>$5$</td><td>$20$</td></tr>
+          <tr><th>$4$ modul bo‘yicha qoldiq</th><td>$1$</td><td>$0$</td><td>$1$</td><td>$0$</td></tr>
+        </table></div>
+        <p>Nol qoldiq $x = 1$ va $x = 3$ da chiqadi. Qisqaroq: toq $x$ lar uchun $x^2 \equiv 1 \pmod 4$, juftlari uchun esa $\equiv 0$; $3 \cdot 1 - 7 = -4 \equiv 0$, $3 \cdot 0 - 7 \equiv 1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «vichetov» («chegirmalar») so‘zining birinchi «v» harfi to‘liq bosilmagan va «ɛ» ga o‘xshaydi. Tarjimaga bu ta’sir qilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="1-misol">Shuning uchun taqqoslama ikkita yechimga ega: $x \equiv 1 \pmod{4}$ va $x \equiv 3 \pmod{4}$.</summary>
+      <div class="sent-body">
+        <p>Bu — yechimlar soni ta’rifining amaldagi ko‘rinishi: to‘la sistemadagi ikkita son — ikkita yechim, har biri esa butun sinf sifatida yoziladi. E’tibor bering: taqqoslama ikkinchi darajali, yechimlari ham ikkita — darajadan ko‘p emas. Lekin $4$ moduli murakkab, va keyingi misolda bunday bo‘lmaydi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matnda satrdan satrga ko‘chirilgan «sravne-niye» («taqqoslama») so‘zining ikkinchi satridagi «i» harfi uzilib bosilgan va «p» ga o‘xshaydi («npe»). Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="2-misol">2. 8 modul bo‘yicha chegirmalarning to‘la sistemasidagi 0, 1, 2, 3, 4, 5, 6, 7 sonlari orasidan $x^2 \equiv 1 \pmod{8}$ taqqoslamani to‘rtta son qanoatlantiradi: 1, 3, 5, 7.</summary>
+      <div class="sent-body">
+        <p>Kvadratlar: $0, 1, 4, 9, 16, 25, 36, 49$, ularning $8$ modul bo‘yicha qoldiqlari: $0, 1, 4, 1, 0, 1, 4, 1$. Bir — barcha toq sonlarda. Sababi: $(2k + 1)^2 = 4k(k + 1) + 1$, $k(k + 1)$ esa juft, shuning uchun $4k(k + 1)$ soni $8$ ga bo‘linadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="2-misol">Shuning uchun taqqoslama to‘rtta yechimga ega: $$x \equiv 1 \pmod{8},\ x \equiv 3 \pmod{8},\ x \equiv 5 \pmod{8},\ x \equiv 7 \pmod{8}.$$</summary>
+      <div class="sent-body">
+        <p>Bu misoldagi asosiy narsa: <em>ikkinchi</em> darajali taqqoslamaning <em>to‘rtta</em> yechimi bor — darajadan ko‘p. Maydon ustidagi ko‘phadda bunday bo‘lmaydi: $x^2 - 1 = (x - 1)(x + 1)$ ning ildizlari faqat $\pm 1$. $8$ modul bo‘yicha esa $(x - 1)(x + 1)$ ko‘paytma $8$ ga bo‘linishi mumkin, vaholanki ko‘paytuvchilarning birortasi ham $8$ ga bo‘linmaydi: $(3 - 1)(3 + 1) = 2 \cdot 4$. Gap $\mathbf{Z}/8\mathbf{Z}$ halqaning nol bo‘luvchilarida — shuning uchun 4.3-teoremada modul tub.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula satrga sig‘magan: oxirgi $x \equiv 7 \pmod 8$ yechim keyingi satrning o‘ng tomoniga ko‘chirilgan. Iqtibosda — bitta satr.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="first-degree">
+  <h2>Birinchi darajali taqqoslamalar</h2>
+  <div class="reader">
+    <p class="reader-h">Birinchi darajali taqqoslamalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409">Birinchi darajali taqqoslamaning yechiluvchanlik shartlarini topamiz.</summary>
+      <div class="sent-body">
+        <p>Birinchi darajali taqqoslama — bu $m \nmid a$ bo‘lgan $ax + c \equiv 0 \pmod m$; $c$ ni o‘tkazib, $ax \equiv b \pmod m$ deb yoziladi, bunda $b = -c$. «Yechiluvchanlik shartlari» — uning qachon kamida bitta yechimi bor. Keyin ikki teorema keladi: 4.1 — sodda hol $(a, m) = 1$ (yechim bitta), 4.2 — umumiy hol (yechimlar $d = (a, m)$ ta yoki birorta ham yo‘q).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="4.1-teorema">4.1-TEOREMA. <em>Agar</em> $(a,\ m) = 1$ <em>bo‘lsa, u holda</em> $$\text{(1)}\quad ax \equiv b \pmod{m}$$ <em>taqqoslama bitta va faqat bitta yechimga ega.</em></summary>
+      <div class="sent-body">
+        <p>Agar $x$ oldidagi koeffitsiyent modul bilan o‘zaro tub bo‘lsa, birinchi darajali taqqoslama hamisha yechiladi va yechim $m$ modul bo‘yicha yagona. Mayda detallarigacha:</p>
+        <ul>
+          <li>$(a, m) = 1$ — $a$ va $m$ o‘zaro tub ($\pm 1$ dan boshqa umumiy bo‘luvchilari yo‘q);</li>
+          <li>$b$ — istalgan butun son: $b$ ga shart kerak emas;</li>
+          <li>«bitta va faqat bitta yechim» — yuqoridagi ta’rif ma’nosida: $m$ modul bo‘yicha roppa-rosa bitta chegirmalar sinfi; $0, 1, \ldots, m - 1$ sistemada $ax \equiv b$ bo‘ladigan roppa-rosa bitta $x$ son.</li>
+        </ul>
+        <p>Gruppalar tilida: $a$ ga ko‘paytirish — $m$ modul bo‘yicha chegirmalar sinflarining o‘rin almashtirishi (2-§ ning 2.2-tasdig‘i: agar $x$ to‘la sistemaning barcha qiymatlarini qabul qilsa, $ax$ ham uning barcha qiymatlarini qabul qiladi). Demak, har bir $b$ sinf roppa-rosa bir marta hosil bo‘ladi.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $3x \equiv 5 \pmod 7$: $(3, 7) = 1$; birma-bir sinash: $3 \cdot 0, \ldots, 3 \cdot 6 \equiv 0, 3, 6, 2, 5, 1, 4$ — besh bitta, $x = 4$ da. Javob: $x \equiv 4 \pmod 7$.</li>
+          <li><strong>Hayotdan:</strong> $26$ harfli alifboda ko‘paytirishli shifr (affin shifr): $x$ harf $7x \bmod 26$ ga shifrlanadi. $3$ harfning shifrini ochish uchun $7x \equiv 3 \pmod{26}$ ni yechamiz: $(7, 26) = 1$, javob bitta, $x = 19$ ($7 \cdot 19 = 133 = 5 \cdot 26 + 3$). Ko‘paytuvchi juft bo‘lganida, shifrni bir qiymatli ochib bo‘lmas edi.</li>
+          <li><strong>Dasturlashdan:</strong> $e = 17$, $\varphi(n) = 3120$ bo‘lgan RSA da maxfiy ko‘rsatkich — $17x \equiv 1 \pmod{3120}$ taqqoslamaning yechimi: <code>pow(17, -1, 3120)</code> $2753$ ni beradi. Agar $(a, m) \neq 1$ bo‘lsa, Python <code>ValueError: base is not invertible</code> xatosini chiqaradi — bu aynan teoremaning sharti.</li>
+        </ol>
+        <p>$(a, m) = 1$ shartsiz kontrmisol: $2x \equiv 1 \pmod 4$ yechimga ega emas ($2x$ juft, $1$ esa yo‘q), $2x \equiv 2 \pmod 4$ esa ikkita yechimga ega: $x \equiv 1$ va $x \equiv 3 \pmod 4$. O‘zaro tublik bo‘lmasa, teoremaning ikkala xulosasi — «bor» va «bitta» — buziladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409" data-role="4.1-teoremaning isboti"><span class="sp">Isbot.</span> Shartga ko‘ra, $a$ — $m$ bilan o‘zaro tub son.</summary>
+      <div class="sent-body">
+        <p>Shartning takrori: $(a, m) = 1$. Bu $a \bmod m$ sinf modul bilan o‘zaro tub chegirmalar sinflarining multiplikativ gruppasida yotishini anglatadi (3-§, <a data-lesson="7.60"></a>) — hozir shunga havola qilinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="409–410" data-role="4.1-teoremaning isboti">3.5-teoremaga ko‘ra, $m$ modul bo‘yicha $a$ ga teskari $a'$ butun son mavjud, ya’ni $a'a \equiv 1 \pmod{m}$.</summary>
+      <div class="sent-body">
+        <p>3.5-teorema (3-§): modul bilan o‘zaro tub chegirmalar sinflari ko‘paytirishga nisbatan abel gruppasini tashkil etadi; demak, $a \bmod m$ sinfning teskari sinfi bor, $a'$ esa — uning istalgan vakili. «$m$ modul bo‘yicha $a$ ga teskari» — 3-§ dagi ta’rif: $a'a \equiv 1 \pmod m$.</p>
+        <p>$a'$ ni amalda qanday topish mumkin: kengaytirilgan Yevklid algoritmi (<a data-lesson="7.55"></a>) bilan $1 = au + mv$ deb yozish, bunda $a' = u$; yoki 3.8-tasdiqqa ko‘ra $m/a$ sonining oxirgisidan oldingi munosib kasri orqali. Misol: $a = 3$, $m = 7$: $7 = 3 \cdot 2 + 1$, $1 = 7 - 3 \cdot 2 = 3 \cdot (-2) + 7$, shuning uchun $a' = -2 \equiv 5$; tekshirish: $3 \cdot 5 = 15 \equiv 1 \pmod 7$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.1-teoremaning isboti">(1) ning ikkala tomonini $a'$ ga ko‘paytirib, quyidagini olamiz: $$\text{(2)}\quad x \equiv a'b \pmod{m}.$$</summary>
+      <div class="sent-body">
+        <p>Taqqoslamaning ikkala tomonini ayni bir butun songa ko‘paytirish mumkin (1.5-xossa, 1-§). Chapda $a'(ax) = (a'a)x \equiv 1 \cdot x = x$, o‘ngda $a'b$. Shunday qilib, (1) taqqoslamaning <em>istalgan</em> $x$ yechimi (2) ni qanoatlantiradi. Misol: $3x \equiv 5 \pmod 7$ ni $5$ ga ko‘paytiramiz: $15x \equiv 25$, ya’ni $x \equiv 4 \pmod 7$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.1-teoremaning isboti">Demak, (1) taqqoslama ko‘pi bilan bitta yechimga ega.</summary>
+      <div class="sent-body">
+        <p>(1) ning barcha yechimlari bitta $a'b \bmod m$ sinfda yotadi, bir sinfdagi sonlar esa bitta yechim hisoblanadi. Bu — «bitta va <em>faqat</em> bitta»ning yarmi. Bu sinf haqiqatan ham yechimlardan iborat ekanini tekshirish qoldi: (1) $\Rightarrow$ (2) o‘tish hozircha faqat bir tomonga isbotlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.1-teoremaning isboti">Ikkinchi tomondan, (2) — (1) taqqoslamaning yechimidir, chunki $$a(a'b) \equiv (aa')b \equiv b \pmod{m}.$$</summary>
+      <div class="sent-body">
+        <p>$x = a'b$ ni (1) ning chap tomoniga qo‘yamiz: butun sonlarni ko‘paytirishning assotsiativligi va $aa' \equiv 1$. Bu teskari o‘tish: (2) $\Rightarrow$ (1); demak, (1) va (2) teng kuchli. Misolda tekshirish: $3 \cdot 4 = 12 \equiv 5 \pmod 7$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.1-teoremaning isboti">Shunday qilib, $a'b \bmod m$ chegirmalar sinfi (1) taqqoslamaning yagona yechimidir. □</summary>
+      <div class="sent-body">
+        <p>Yakun: yechimlar bor (<a href="#s15">№&nbsp;15</a>) va ularning hammasi bitta sinfda (<a href="#s14">№&nbsp;14</a>). Javob formulasi: $x \equiv a^{-1}b \pmod m$ — oddiy tenglamadagi $x = b/a$ kabi, faqat «bo‘lish» — modul bo‘yicha teskarisiga ko‘paytirish. Kodda: <code>x = pow(a, -1, m) * b % m</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teorema">4.2-TEOREMA. $(a,\ m) = d$ <em>bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: $d$ — $a$ koeffitsiyent va $m$ modulning musbat eng katta umumiy bo‘luvchisi. U $m$ ning istalgan bo‘luvchisi bo‘lishi mumkin; $d = 1$ da 4.1-teorema hosil bo‘ladi. Yevklid algoritmi bilan hisoblanadi: masalan, $(6, 15) = 3$, $(12, 30) = 6$, $(3, 7) = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teorema">$$\text{(1)}\quad ax \equiv b \pmod{m}$$ <em>taqqoslama shunda va faqat shunda yechiluvchanki, qachonki</em> $d \mid b$ <em>bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p>Yechiluvchanlik mezoni: yechimlar aynan $(a, m)$ o‘ng tomonni bo‘lgandagina mavjud. Mayda detallarigacha:</p>
+        <ul>
+          <li>«yechiluvchan» — kamida bitta yechimga ega;</li>
+          <li>«shunda va faqat shunda» — ikki da’vo: agar yechim bo‘lsa, u holda $d \mid b$ (zarurlik), va agar $d \mid b$ bo‘lsa, u holda yechim bor (yetarlilik);</li>
+          <li>ma’nosi: $ax \bmod m$ hamisha $d$ ga karrali (chunki $d \mid a$ va $d \mid m$), shuning uchun $d$ ga karrali bo‘lmagan $b$ qoldiqqa erishib bo‘lmaydi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $6x \equiv 9 \pmod{15}$: $d = 3 \mid 9$ — yechiluvchan ($x = 4$: $24 = 15 + 9$). $6x \equiv 10 \pmod{15}$: $3 \nmid 10$ — yechimlar yo‘q; $6x \bmod 15$ qoldiqlar — faqat $0, 6, 12, 3, 9$.</li>
+          <li><strong>Hayotdan:</strong> avtomat faqat $6$ so‘mlik tangalarni qabul qiladi, qaytimni esa $15$ so‘mlik kupyuralarda beradi. Avtomat roppa-rosa $10$ so‘m «foyda»da qolishi, ya’ni $6x - 15y = 10$ bo‘lishi mumkinmi? Yo‘q: chap tomon $3$ ga bo‘linadi, o‘ng tomon esa yo‘q. $9$ so‘m esa mumkin: $6 \cdot 4 - 15 \cdot 1 = 9$.</li>
+          <li><strong>Dasturlashdan:</strong> <code>h(k) = 6*k % 15</code> xeshi faqat $0, 3, 6, 9, 12$ savatlarga — $d = 3$ ga karralilariga tushadi; $10$ savatga birorta ham kalit tushmaydi. Shuning uchun xesh ko‘paytuvchisi jadval o‘lchami bilan o‘zaro tub qilib tanlanadi.</li>
+        </ol>
+        <p>«Agar $a \mid b$ bo‘lsa, yechiluvchan» degan «soddalashtirilgan» mezonga kontrmisol: $4x \equiv 6 \pmod{10}$ — $4 \nmid 6$, ammo $(4, 10) = 2 \mid 6$, va yechimlar bor: $x = 4$ ($16 \equiv 6$) va $x = 9$ ($36 \equiv 6$). Ya’ni $a \mid b$ shart emas, $d \mid b$ esa shart.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teorema">$d \mid b$ <em>bo‘lsa,</em> (1) <em>taqqoslamaning yechimlari</em> $m$ <em>modul bo‘yicha roppa-rosa</em> $d$ <em>ta chegirmalar sinfi bo‘lib, ular</em> $m/d$ <em>modul bo‘yicha bitta chegirmalar sinfini tashkil etadi.</em></summary>
+      <div class="sent-body">
+        <p>Yechiluvchan birinchi darajali taqqoslamaning yechimlari soni — roppa-rosa $d$, ular sodda tuzilgan: bu $x_0, x_0 + \frac{m}{d}, x_0 + 2\frac{m}{d}, \ldots$ — $m/d$ modul bo‘yicha bitta yechimning $m$ modul bo‘yicha $d$ marta «ko‘paytirilgani». Mayda detallarigacha:</p>
+        <ul>
+          <li>«$m$ modul bo‘yicha roppa-rosa $d$ ta sinf» — $0, \ldots, m - 1$ sistemada roppa-rosa $d$ ta yechim;</li>
+          <li>«$m/d$ modul bo‘yicha bitta sinfni tashkil etadi» — ularning birlashmasi $x_0 + \frac{m}{d}\mathbf{Z}$ dir: qo‘shni yechimlar $m/d$ ga farq qiladi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $6x \equiv 9 \pmod{15}$: $d = 3$, yechimlar $4, 9, 14$ — qadam $15/3 = 5$; birgalikda bu $x \equiv 4 \pmod 5$ sinf. $12x \equiv 18 \pmod{30}$: $d = 6$, yechimlar $4, 9, 14, 19, 24, 29$ — yana $x \equiv 4 \pmod 5$.</li>
+          <li><strong>Hayotdan:</strong> 12 soatlik siferblatda mil har safar $8$ soatga suriladi. Nechta $x$ surilishdan keyin u $4$ da turadi? $8x \equiv 4 \pmod{12}$, $d = 4 \mid 4$: $12$ surilishdan iborat to‘liq siklda to‘rtta javob: $x = 2, 5, 8, 11$ — har $3$ surilishda.</li>
+          <li><strong>Dasturlashdan:</strong> $(a, m) = d &gt; 1$ bo‘lgan chiziqli kongruent generator yoki <code>a*k % m</code> xeshi erishiladigan har bir savatga $0, \ldots, m - 1$ dan roppa-rosa $d$ ta kalit yuboradi — kalitlarni $d$ tadan «yopishtiradi»; $d = 1$ da yopishish yo‘q.</li>
+        </ol>
+        <p>«Yechimlar qisqartirilgan taqqoslamaniki bilan bir xil sonda» degan fikrga kontrmisol: $6x \equiv 9 \pmod{15}$ qisqartirilgach, bitta yechimli $2x \equiv 3 \pmod 5$ ni beradi, lekin $15$ modul bo‘yicha yechimlar uchta. Yechimlar soni ular qaysi modul bo‘yicha sanalayotganiga bog‘liq.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha ta’rif oxiridagi «$m/d$ modul bo‘yicha» iborasida $m$ harfi uzilib bosilgan va «$ni$» ga o‘xshaydi. Iqtibosda — $m$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti"><span class="sp">Isbot.</span> $(a,\ m) = d &gt; 1$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$d = 1$ hol 4.1-teoremada ko‘rib chiqilgan (u yerda $d \mid b$ hamisha bajariladi va yechim bitta, $= d$). Shuning uchun $d &gt; 1$ yetarli.</p>
+        <div class="env note" data-label="Isbotga izoh">
+          <p>Quyidagi mulohazalar $d &gt; 1$ shartga hech qayerda bog‘liq emas: $d = 1$ da ular so‘zma-so‘z 4.1-teoremani beradi ($m_1 = m$, (3) da bitta sinf). Shart faqat allaqachon ko‘rib chiqilgan holga ishora qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">Agar (1) taqqoslama $x_1$ yechimga ega bo‘lsa, u holda $ax_1 - b = km$, bunda $k$ — butun son.</summary>
+      <div class="sent-body">
+        <p>Taqqoslanuvchanlik ta’rifi (1-§): $ax_1 \equiv b \pmod m$ $m \mid ax_1 - b$ ni, ya’ni biror butun $k$ da $ax_1 - b = km$ ekanini anglatadi. Misol: $6x \equiv 9 \pmod{15}$ uchun $x_1 = 4$: $24 - 9 = 15 = 1 \cdot 15$, $k = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">$(a,\ m) = d$ bo‘lgani uchun, bundan $d$ soni $b$ ni bo‘lishi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Qayta yozamiz: $b = ax_1 - km$. $d$ soni $a$ ni ham, $m$ ni ham bo‘ladi, demak, ularning istalgan butun kombinatsiyasini (<a data-lesson="7.21"></a>), xususan $b$ ni ham bo‘ladi. Bu — zarurlik: $d \mid b$ bo‘lmasa, yechimlar yo‘q. Misol: $6x \equiv 10 \pmod{15}$ da istalgan $6x_1 - 15k$ $3$ ga karrali va $10$ ga teng bo‘la olmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">Endi $b$ soni $d$ ga bo‘linadi deb faraz qilamiz va (1) taqqoslama $d$ ta yechimga ega ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism — yetarlilik va sanash: $d \mid b$ bo‘lganda yechimlar bor va ular roppa-rosa $d$ ta. Reja: taqqoslamani $d$ ga qisqartirish, koeffitsiyenti va moduli o‘zaro tub taqqoslamani hosil qilish, uni 4.1-teorema bilan yechish, so‘ng javobni $m$ modulga qaytarib «yoyish».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">$b = b_1d$, $a = a_1d$ va $m = m_1d$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bunday butun $a_1$, $b_1$, $m_1$ sonlar bor, chunki $d$ uchala sonni ham bo‘ladi. Muhimi: $(a_1, m_1) = 1$ — eng katta umumiy bo‘luvchiga bo‘lingandan keyin umumiy ko‘paytuvchilar qolmaydi (11-bobning 2-§ i, <a data-lesson="7.54"></a>; aks holda $d$ eng katta bo‘lmas edi). Misol: $6 = 2 \cdot 3$, $9 = 3 \cdot 3$, $15 = 5 \cdot 3$: $a_1 = 2$, $b_1 = 3$, $m_1 = 5$, $(2, 5) = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">(1) taqqoslama quyidagi taqqoslamaga teng kuchli: $$\text{(2)}\quad a_1x \equiv b_1 \pmod{m_1}.$$</summary>
+      <div class="sent-body">
+        <p>Taqqoslamaning ikkala tomonini va modulini ularning umumiy bo‘luvchisiga bo‘lish mumkin (1.7-xossa, 1-§). Batafsil: $m \mid ax - b$ $m_1d \mid d(a_1x - b_1)$ ni anglatadi, bu esa $m_1 \mid a_1x - b_1$ ga teng kuchli ($d \neq 0$ ga qisqartiramiz). Misol: $6x \equiv 9 \pmod{15} \iff 2x \equiv 3 \pmod 5$. «Teng kuchli» — butun yechimlari to‘plamlari bir xil; ammo (2) ning yechimlari $m_1$ modul bo‘yicha, (1) niki esa $m$ modul bo‘yicha sanaladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">4.1-teoremaga ko‘ra, (2) taqqoslama yagona $a_1'b_1 \bmod m_1$ yechimga ega, bunda $a_1'$ — $m_1$ modul bo‘yicha $a_1$ ga teskari son.</summary>
+      <div class="sent-body">
+        <p>4.1-teoremani qo‘llash mumkin, chunki $(a_1, m_1) = 1$ (<a href="#s24">№&nbsp;24</a>). Uning isboti formulani ham beradi: $x \equiv a_1'b_1 \pmod{m_1}$. Misol: $2x \equiv 3 \pmod 5$, $5$ modul bo‘yicha $2$ ga teskarisi — $3$ ($2 \cdot 3 = 6 \equiv 1$), yechim $3 \cdot 3 = 9 \equiv 4 \pmod 5$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">$x_0 = a_1'b_1$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Topilgan sinfning aniq bir vakili uchun belgilash. Misolda $x_0 = 3 \cdot 3 = 9$ ($4$ ni ham olish mumkin edi: qaysi vakil olinishi muhim emas).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">$x_0 \bmod m_1$ chegirmalar sinfi $m$ modul bo‘yicha quyidagi $d$ ta chegirmalar sinfiga ajraladi: $$\text{(3)}\quad x_0 \bmod m,\ (x_0 + m_1) \bmod m,\ (x_0 + 2m_1) \bmod m,\ \ldots,\ (x_0 + (d - 1)m_1) \bmod m.$$</summary>
+      <div class="sent-body">
+        <p>$x_0 \bmod m_1$ sinf — barcha $x_0 + m_1t$, $t \in \mathbf{Z}$ sonlar. $t$ ni $d$ ga qoldiqli bo‘lamiz: $t = dq + j$, $0 \leqslant j \leqslant d - 1$. U holda $x_0 + m_1t = (x_0 + jm_1) + qm$, ya’ni sinfning har bir soni $(x_0 + jm_1) \bmod m$ sinflardan birida yotadi; va aksincha, bu sinflarning hammasi $x_0 \bmod m_1$ da yotadi. «Ajraladi» — $m_1$ modul bo‘yicha sinf $m$ modul bo‘yicha shu $d$ ta sinfning birlashmasidir.</p>
+        <p>Misol: $x_0 = 9$, $m_1 = 5$, $m = 15$, $d = 3$: sinflar $9 \bmod 15$, $14 \bmod 15$, $19 \bmod 15 = 4 \bmod 15$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Formula oldidagi satr oxirida, «$m$ modul bo‘yicha» iborasida $m$ harfi uzilib bosilgan. Iqtibosda — $m$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda (3) formula «$+$» belgisida ko‘chirilgan: satr oxirida «$(x_0 +$» va keyingi satr boshida «$+ (d - 1)m_1) \bmod m$» — ko‘chirish qoidalariga ko‘ra belgi takrorlangan. Iqtibosda — bitta satr va bitta belgi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">(3) chegirmalar sinflari $m$ modul bo‘yicha turli ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Nega: agar $0 \leqslant i &lt; j \leqslant d - 1$ da $x_0 + im_1 \equiv x_0 + jm_1 \pmod m$ bo‘lsa, u holda $m_1d \mid (j - i)m_1$, ya’ni $d \mid j - i$. Lekin $0 &lt; j - i &lt; d$ — ziddiyat. Misoldagi $9, 14, 4$ — haqiqatan ham $15$ modul bo‘yicha turli qoldiqlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410" data-role="4.2-teoremaning isboti">Shunday qilib, (2) taqqoslamaning yechimlari (3) chegirmalar sinflaridir, ya’ni $m$ modul bo‘yicha roppa-rosa $d$ ta chegirmalar sinfi bo‘lib, ular $m/d$ modul bo‘yicha bitta chegirmalar sinfini tashkil etadi. □</summary>
+      <div class="sent-body">
+        <p>Jamlaymiz: (2) ning yechimlari — $x_0 \bmod m_1$ sinf (<a href="#s26">№&nbsp;26</a>), u $m$ modul bo‘yicha $d$ ta turli sinfdan iborat (<a href="#s28">№&nbsp;28</a>–<a href="#s29">29</a>), (1) va (2) esa teng kuchli (<a href="#s25">№&nbsp;25</a>) — demak, bu (1) taqqoslamaning roppa-rosa $d$ ta yechimidir; $m_1 = m/d$. Misol uchun javob: $6x \equiv 9 \pmod{15}$ uchta yechimga ega: $x \equiv 4, 9, 14 \pmod{15}$, ya’ni $x \equiv 4 \pmod 5$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Teorema (1) taqqoslamaning yechimlari haqida, bu yerda esa «(2) taqqoslama» deb yozilgan. Bu mohiyatan xato emas — (1) va (2) ayni bir xil butun yechimlarga ega, — lekin yechimlar $m$ modul bo‘yicha sinflar bilan (1) taqqoslama uchun sanaladi; (2) taqqoslamaning o‘z $m_1$ moduli bo‘yicha yechimi bitta. Aniqrog‘i: «(1) taqqoslamaning yechimlari (3) chegirmalar sinflaridir».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410">Ta’kidlaymizki, (1) taqqoslama yechimlarining (3) majmuasi $m$ modul bo‘yicha chegirmalar sinflari additiv gruppasi $\mathscr{G}$ ning $\frac{m}{d} \cdot \mathscr{G}$ qism gruppa bo‘yicha qo‘shni sinfidir.</summary>
+      <div class="sent-body">
+        <p>Gruppalar nazariyasi nuqtayi nazari (<a data-lesson="7.50"></a>, <a data-lesson="7.51"></a>). $\mathscr{G} = \langle \mathbf{Z}/m\mathbf{Z}, +, - \rangle$ — $m$ tartibli siklik gruppa. $\frac{m}{d} \cdot \mathscr{G}$ — $\frac{m}{d}$ sinfga karralilar to‘plami: $\{0, m_1, 2m_1, \ldots, (d - 1)m_1\} \bmod m$; bu $d$ tartibli qism gruppa. (3) sinflar — bu $x_0 + \frac{m}{d} \cdot \mathscr{G}$, ya’ni shu qism gruppa bo‘yicha qo‘shni sinf.</p>
+        <p>Nega shunday bo‘lishi kerak: $x \mapsto ax$ akslantirish — $\mathscr{G}$ additiv gruppaning o‘ziga gomomorfizmi, uning yadrosi — $ax \equiv 0$ ning yechimlari, ya’ni $\frac{m}{d} \cdot \mathscr{G}$; $ax \equiv b$ ning yechimlari to‘plami esa — nuqtaning proobrazi, u hamisha yo bo‘sh, yo yadro bo‘yicha qo‘shni sinf. Chiziqli tenglamalar sistemasidagi kabi: umumiy yechim = xususiy yechim + bir jinsli sistemaning yechimlari.</p>
+        <p>Misol: $m = 15$, $d = 3$: qism gruppa $5 \cdot \mathscr{G} = \{0, 5, 10\}$, $6x \equiv 9$ ning yechimlari — $4 + \{0, 5, 10\} = \{4, 9, 14\}$ qo‘shni sinf.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>2-§ da chegirmalar sinflarining additiv gruppasi $\mathscr{G}$ harfi bilan belgilanmagan edi (u yerda — $\langle \mathbf{Z}/m\mathbf{Z}, +, - \rangle$), 3-§ da esa o‘xshash $\mathscr{G}_m$ harfi bilan <em>multiplikativ</em> gruppa belgilangan. Bu yerda $\mathscr{G}$ — additiv gruppa, $\frac{m}{d} \cdot \mathscr{G}$ esa — multiplikativ gruppadagi ko‘paytma emas, uning karralilardan iborat qism gruppasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="410–411">Aksincha: $\mathscr{G}$ gruppaning $\frac{m}{d} \cdot \mathscr{G}$ qism gruppa bo‘yicha istalgan qo‘shni sinfini $m$ modul bo‘yicha biror chiziqli taqqoslamaning yechimlari to‘plami sifatida berish mumkin.</summary>
+      <div class="sent-body">
+        <p>Isbot (kitobda o‘quvchiga qoldirilgan): $d \mid m$ bo‘lgan $c + \frac{m}{d} \cdot \mathscr{G}$ qo‘shni sinf — $dx \equiv dc \pmod m$ taqqoslamaning yechimlari to‘plami. Haqiqatan, $(d, m) = d \mid dc$ va 4.2-teoremaga ko‘ra uning yechimlari — $m/d$ modul bo‘yicha bitta sinf, bunda $x = c$ — yechim. Misol: $15$ modul bo‘yicha $\{2, 7, 12\} = 2 + \{0, 5, 10\}$ — $3x \equiv 6 \pmod{15}$ ning yechimlari (tekshirish: $6$, $21$, $36$ — hammasi $\equiv 6$).</p>
+        <p><a href="#s31">№&nbsp;31</a> bilan birga: $m$ modul bo‘yicha yechiluvchan chiziqli taqqoslamalarning yechimlari to‘plamlari — aynan $\mathscr{G}$ ning qism gruppalari bo‘yicha qo‘shni sinflar ($\mathscr{G}$ siklik gruppaning barcha qism gruppalari $\frac{m}{d} \cdot \mathscr{G}$, $d \mid m$ ko‘rinishida, <a data-lesson="7.51"></a>). «Chiziqli taqqoslama» — birinchi darajali taqqoslamaning o‘zi.</p>
+      </div>
+    </details>
+
+    <div data-widget="linear-congruence" data-config='{"fig": 1, "a": 6, "b": 9, "m": 15}'>
+      <p class="figcaption">1-rasm. Almashtirgich bilan taqqoslamani tanlang: $3x \equiv 5 \pmod 7$ (4.1-teorema), $6x \equiv 9 \pmod{15}$ va $12x \equiv 18 \pmod{30}$ (4.2-teorema, $d \mid b$) yoki $6x \equiv 10 \pmod{15}$ (yechimlar yo‘q). Grafikda gorizontal bo‘yicha — chegirmalarning to‘la $0, 1, \ldots, m - 1$ sistemasidan olingan $x$ son, vertikal bo‘yicha — $ax \bmod m$ qoldiq; vertikaldagi bo‘linmalar $d = (a, m)$ oraliq bilan qo‘yilgan — barcha qoldiqlar $d$ ga karrali. To‘q sariq punktir — $b$ sathi: yechimlar — undagi (ko‘k) nuqtalar, tekshirilgan qolgan sonlar — bo‘sh doirachalar. Grafik ostida — o‘sha tekshirish jadvalda: yuqori satrda $x$, pastkisida — $ax \bmod m$. «Qadam» tugmasi navbatdagi $x$ sonni tekshiradi (uning tagiga to‘q sariq chiziq tortiladi), «Hammasi» — barchasini birdaniga, «Qaytadan» bo‘sh jadvalni qaytaradi. Topilgan yechimlar ko‘k rangda ajratilgan. Tablo: $d = (a, m)$, $d$ soni o‘ng tomondagi $b$ ni bo‘lish-bo‘lmasligi va topilgan yechimlar. Oxirida jadval ostidagi yozuv yechimlar sonini bildiradi: $0$, $1$ yoki $m/d$ qadam bilan keladigan $d$ ta yechim.</p>
+    </div>
+  </div>
+</section>
+
+<section id="higher-degree">
+  <h2>Tub modul bo‘yicha yuqori darajali taqqoslamalar</h2>
+  <div class="reader">
+    <p class="reader-h">Tub modul bo‘yicha yuqori darajali taqqoslamalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411">Tub modul bo‘yicha $n$-darajali taqqoslamaning yechimlari soni masalasini ko‘rib chiqishga o‘tamiz.</summary>
+      <div class="sent-body">
+        <p>Birinchi daraja uchun javob to‘liq (4.2-teorema). $n \geqslant 2$ daraja uchun umumiy formula yo‘q, lekin $p$ <em>tub</em> modul bo‘yicha yuqoridan baho bor — maydon ustidagi ko‘phadlarniki kabi: tub modul bo‘yicha chegirmalar sinflari halqasi — maydon (3.7-teorema, <a data-lesson="7.60"></a>), unda nolning bo‘luvchilari yo‘q. $x^2 \equiv 1 \pmod 8$ misoli (<a href="#s8">№&nbsp;8</a>) murakkab modul bo‘yicha «darajadan ko‘p emas» bahosi yo‘qligini ko‘rsatdi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teorema">4.3-TEOREMA. $p$ <em>tub modul bo‘yicha</em> $n$-<em>darajali</em> $$\text{(1)}\quad a_nx^n + \ldots + a_1x + a_0 \equiv 0 \pmod{p}$$ <em>taqqoslama</em> <em>ko‘pi bilan</em> $n$ <em>ta yechimga ega.</em></summary>
+      <div class="sent-body">
+        <p>Tub modul bo‘yicha $n$-darajali taqqoslama ko‘pi bilan $n$ ta yechimga ega (bu Lagranjning taqqoslamalar haqidagi teoremasi). Mayda detallarigacha:</p>
+        <ul>
+          <li>«$n$-darajali» — <a href="#s2">№&nbsp;2</a> dagi ta’rif ma’nosida: $p \nmid a_n$. Bu shart muhim: $p \mid a_n$ bo‘lsa, bosh had «yo‘qoladi»;</li>
+          <li>«$p$ tub modul bo‘yicha» — modul tub bo‘lmasa, teorema noto‘g‘ri;</li>
+          <li>«ko‘pi bilan $n$ ta yechim» — chegirmalarning to‘la $0, 1, \ldots, p - 1$ sistemasida taqqoslamani qanoatlantiradigan sonlar $n$ tadan ko‘p emas. Yechimlar kamroq bo‘lishi ham, umuman bo‘lmasligi ham mumkin.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $x^2 \equiv 1 \pmod 7$ — darajasi $2$, yechimlari faqat $x \equiv 1$ va $x \equiv 6 \pmod 7$; $x^2 \equiv 3 \pmod 7$ — yechimlar yo‘q ($0$, $1$, $4$, $2$, $2$, $4$, $1$ — $7$ modul bo‘yicha kvadratlar). Ikkalasida ham $2$ tadan ko‘p emas.</li>
+          <li><strong>Hayotdan:</strong> «uchta nuqtani ayting — men parabolani topaman»: $2$-darajali ko‘phad uchta nuqtadagi qiymatlari bilan bir qiymatli aniqlanadi, chunki bunday ikki ko‘phadning ayirmasi $\leqslant 2$ darajali va uchta ildizga ega — demak, nolga teng. Tub modul bo‘yicha ham bu xuddi shunday ishlaydi va Shamir bo‘yicha sirni bo‘lib berish aynan shundan foydalanadi: sir — $p$ tub modul bo‘yicha $t$-darajali ko‘phadning ozod hadi, ishtirokchilar esa uning turli nuqtalardagi qiymatlarini oladi; ulardan istalgan $t + 1$ tasi ko‘phadni tiklaydi, $t$ tasi esa — yo‘q.</li>
+          <li><strong>Dasturlashdan:</strong> Rid — Solomon kodlari (QR-kodlar, CD, RAID-6) ma’lumotlarni chekli maydon ustidagi ko‘phad sifatida saqlaydi va ortiqcha qiymatlar qo‘shadi; yo‘qotishlardan keyingi tiklash to‘g‘ri ishlaydi, chunki maydon ustidagi $n$-darajali ko‘phad ko‘pi bilan $n$ ta ildizga ega.</li>
+        </ol>
+        <p>Kontrmisollar. Murakkab modul: $x^2 \equiv 1 \pmod{15}$ — darajasi $2$, yechimlari esa to‘rtta: $1, 4, 11, 14$; $x^3 - x \equiv 0 \pmod 6$ — darajasi $3$, yechimlari esa oltita (barcha chegirmalar). $p \nmid a_n$ shartsiz: $7x^2 \equiv 0 \pmod 7$ «kvadrat» va $7$ ta yechimga ega — lekin ta’rifga ko‘ra uning darajasi $2$ emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti"><span class="sp">Isbot</span> $n$ bo‘yicha induksiya bilan olib boriladi.</summary>
+      <div class="sent-body">
+        <p>Matematik induksiya (<a data-lesson="7.18"></a>): baza $n = 0$, so‘ng o‘tish — $n - 1$ daraja uchun da’vodan uni $n$ daraja uchun keltirib chiqaramiz. Induksiya farazi: $p$ modul bo‘yicha <em>har qanday</em> $n - 1$-darajali taqqoslama ko‘pi bilan $n - 1$ ta yechimga ega.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">Agar $n = 0$ bo‘lsa, taqqoslama $a_0 \equiv 0 \pmod{p}$ ko‘rinishida bo‘ladi, bunda $p \nmid a_0$; bu holda taqqoslama nolta yechimga ega.</summary>
+      <div class="sent-body">
+        <p>$0$ daraja taqqoslamada $x$ yo‘qligini, «bosh» koeffitsiyent $a_0$ esa $p$ ga bo‘linmasligini anglatadi. U holda $a_0 \equiv 0$ istalgan $x$ da yolg‘on: yechimlar $0 \leqslant 0$. Misol: $5 \equiv 0 \pmod 7$ — hech qanday $x$ da to‘g‘ri emas.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «vid» («ko‘rinish») so‘zida «i» harfi uzilib bosilgan va «p» ga o‘xshaydi. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">(1) taqqoslama $n &gt; 0$ darajaga ega deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Induksiya qadami: $p \nmid a_n$, $n \geqslant 1$; $n$ dan kichik darajalar uchun teorema isbotlangan hisoblanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">Agar taqqoslama yechimlarga ega bo‘lsa, u holda biror $x_1$ butun son uchun $$\text{(2)}\quad a_nx_1^n + \ldots + a_1x_1 + a_0 \equiv 0 \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>Agar yechimlar bo‘lmasa, ularning soni $0 \leqslant n$ — isbotlaydigan narsa yo‘q (kitob bu holni aytmay o‘tadi). Aks holda bitta $x_1$ yechimni olamiz va u (1) ni qanoatlantirishini yozamiz. Misol: $f(x) = x^2 - 1$, $p = 7$, $x_1 = 1$: $1 - 1 = 0 \equiv 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">Bu taqqoslamani (1) dan ayiramiz.</summary>
+      <div class="sent-body">
+        <p>Bir xil modulli taqqoslamalarni hadma-had ayirish mumkin (1.4-xossa). $f(x) - f(x_1) \equiv 0 \pmod p$ ni olamiz, bunda $f(x) = a_nx^n + \ldots + a_0$. $f(x_1) \equiv 0$ bo‘lgani uchun bu taqqoslama (1) ga teng kuchli: yechimlari o‘sha-o‘sha. Ayirishda $a_0$ ozod had qisqarib ketadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">U holda $k$-darajali hadlar ayirmasi $k = 1,\ \ldots,\ n$ da $$a_k(x^k - x_1^k) = a_k(x - x_1)(x^{k-1} + x_1x^{k-2} + \ldots + x_1^{k-1})$$ ko‘rinishida bo‘ladi; har bir ayirma $(x - x_1)$ chiziqli ko‘paytuvchini o‘z ichiga oladi.</summary>
+      <div class="sent-body">
+        <p>Darajalar ayirmasi formulasi — istalgan sonlar uchun ayniyat: $x^k - y^k = (x - y)(x^{k-1} + x^{k-2}y + \ldots + y^{k-1})$; qavslarni ochib tekshiriladi — o‘rtadagi qo‘shiluvchilar o‘zaro yo‘qoladi. Misollar: $x^2 - x_1^2 = (x - x_1)(x + x_1)$, $x^3 - x_1^3 = (x - x_1)(x^2 + x_1x + x_1^2)$, $k = 1$ da ikkinchi qavs $1$ ga teng.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$x^{k-2}$ ko‘rsatkichida minus xira bosilgan va nuqtaga o‘xshaydi. Iqtibosda — minus.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">Shuning uchun ayirish natijasini shunday yozish mumkin: $$\text{(3)}\quad (x - x_1)(b_{n-1}x^{n-1} + \ldots + b_0) \equiv 0 \pmod{p},$$ bunda $b_0,\ \ldots,\ b_{n-1}$ — ba’zi butun sonlar, $b_{n-1} = a_n$.</summary>
+      <div class="sent-body">
+        <p>Ayirmalarni $k = 1, \ldots, n$ bo‘yicha qo‘shamiz va $(x - x_1)$ umumiy ko‘paytuvchini qavsdan chiqaramiz: ikkinchi qavsda — $n - 1$-darajali butun koeffitsiyentli ko‘phad (koeffitsiyentlar $a_k$ lar va $x_1$ ning darajalaridan tuzilgan). Bosh koeffitsiyentni faqat $k = n$ hadi beradi: $a_n \cdot x^{n-1}$, bundan $b_{n-1} = a_n$. Bu — ko‘phadni $x - x_1$ ga «burchak usulida» bo‘lish (Gorner sxemasi).</p>
+        <p>Misol: $f(x) = 2x^3 + x + 4$, $p = 7$, $x_1 = 1$ ($2 + 1 + 4 = 7 \equiv 0$). $f(x) - f(1) = 2(x^3 - 1) + (x - 1) = (x - 1)(2x^2 + 2x + 3)$: $b_2 = 2 = a_3$, $b_1 = 2$, $b_0 = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">(1) taqqoslamaning istalgan boshqa yechimi, aytaylik $x_2$, quyidagi taqqoslamaning yechimi bo‘ladi: $$\text{(4)}\quad b_{n-1}x^{n-1} + \ldots + b_0 \equiv 0 \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>«Boshqa» — $p$ modul bo‘yicha boshqa, ya’ni $x_2 \not\equiv x_1$. Da’vo: (1) ning $x_1$ sinfidan boshqa barcha yechimlari — (4) ning (ikkinchi qavsning) yechimlari. Isbot — keyingi jumlada. Misolda: $2x^3 + x + 4 \equiv 0 \pmod 7$ ning ikkinchi yechimi $2x^2 + 2x + 3 \equiv 0 \pmod 7$ ni qanoatlantirishi kerak; tanlab ko‘ramiz: $x = 4$: $2 \cdot 64 + 4 + 4 = 136 = 7 \cdot 19 + 3$ — yo‘q; $x = 5$: $250 + 5 + 4 = 259 = 7 \cdot 37$ — ha, $2 \cdot 25 + 10 + 3 = 63 = 7 \cdot 9$ ham — ha.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">Haqiqatan ham, $x_2 \not\equiv x_1 \pmod{p}$ va $p$ modul tub bo‘lgani uchun $$(x_2 - x_1)(b_{n-1}x_2^{n-1} + \ldots + b_0) \equiv 0 \pmod{p}$$ taqqoslamadan quyidagi kelib chiqadi: $$b_{n-1}x_2^{n-1} + \ldots + b_0 \equiv \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>$p$ ning tubligi kerak bo‘ladigan yagona joy — shu yer. (3) ga $x = x_2$ ni qo‘yamiz: $p$ soni $(x_2 - x_1) \cdot g(x_2)$ ko‘paytmani bo‘ladi. Ko‘paytmani bo‘ladigan tub son ko‘paytuvchilardan birini bo‘ladi (<a data-lesson="7.53"></a>); $p \nmid x_2 - x_1$ — demak, $p \mid g(x_2)$. Sinflar tilida: $\mathbf{Z}/p\mathbf{Z}$ maydonda nolning bo‘luvchilari yo‘q.</p>
+        <p>Murakkab modul uchun qadam buziladi: $8$ modul bo‘yicha $x_1 = 1$, $x_2 = 3$ da $(3 - 1)(3 + 1) = 8 \equiv 0$, vaholanki $2$ ham, $4$ ham $8$ ga bo‘linmaydi — $x^2 \equiv 1 \pmod 8$ ning «ortiqcha» yechimlari shunday paydo bo‘ladi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Oxirgi formulada o‘ng tomondagi nol tushib qolgan: «$\equiv (\mathrm{mod}\ p)$» deb bosilgan. $b_{n-1}x_2^{n-1} + \ldots + b_0 \equiv 0 \pmod p$ bo‘lishi kerak. Iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">(4) taqqoslamaning darajasi $n - 1$ ga teng bo‘lgani uchun, induksiya faraziga ko‘ra, (4) taqqoslama ko‘pi bilan $n - 1$ ta yechimga ega.</summary>
+      <div class="sent-body">
+        <p>(4) ning darajasi aynan $n - 1$, chunki $b_{n-1} = a_n$ va $p \nmid a_n$ — teoremadagi «$n$-darajali» sharti shu yerda ishlaydi. Induksiya farazini istalgan $n - 1$-darajali taqqoslamaga, jumladan (4) ga ham qo‘llash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="411" data-role="4.3-teoremaning isboti">Demak, dastlabki (1) taqqoslama ko‘pi bilan $n$ ta yechimga ega. □</summary>
+      <div class="sent-body">
+        <p>Sanaymiz: (1) ning yechimlari — $x_1$ sinfi va $x_1$ dan farqli yechimlar; keyingilarining hammasi (4) ning yechimlari orasida, ular esa ko‘pi bilan $n - 1$ ta. Jami ko‘pi bilan $1 + (n - 1) = n$ ta. $2x^3 + x + 4 \equiv 0 \pmod 7$ misolida: yechimlar $1$ va $2x^2 + 2x + 3$ ning ildizlari — bular $5$ va yana $1$ ($2 + 2 + 3 = 7$); natijada ikkita turli yechim, $x \equiv 1, 5 \pmod 7$, — uchtadan ko‘p emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.4-natija">4.4-NATIJA. $a_nx^n + \ldots + a_1x + a_0 \equiv 0 \pmod{p}$ <em>taqqoslama</em> $n$ <em>tadan ko‘p yechimga ega bo‘lsa, u holda uning barcha koeffitsiyentlari</em> $p$ <em>ga bo‘linadi.</em></summary>
+      <div class="sent-body">
+        <p>Agar ko‘rsatkichlari $n$ gacha bo‘lgan ko‘phad bilan yozilgan taqqoslama tub modul bo‘yicha $n$ tadan ko‘p yechimga ega bo‘lsa, u «ayniy»: barcha koeffitsiyentlar $p$ modul bo‘yicha nol va uni istalgan $x$ qanoatlantiradi. Mayda detallarigacha:</p>
+        <ul>
+          <li>bu yerda $n$ — taqqoslamaning darajasi emas, yozuvdagi ko‘rsatkich: $a_n$ soni $p$ ga bo‘linishi mumkin;</li>
+          <li>«barcha koeffitsiyentlar $p$ ga bo‘linadi» — ko‘phad $\mathbf{Z}/p\mathbf{Z}$ maydon ustidagi ko‘phadlar halqasida nol ko‘phadga teng.</li>
+        </ul>
+        <p>Isbot (kitobda yo‘q, u bir satrlik): agar $a_k$ larning hammasi ham $p$ ga bo‘linavermasa, $p \nmid a_k$ bo‘lgan eng katta $k$ ni olamiz. U holda taqqoslama $k \leqslant n$ darajaga ega va 4.3-teoremaga ko‘ra ko‘pi bilan $k \leqslant n$ ta yechimi bor ($k = 0$ da — birorta ham yo‘q) — ziddiyat.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $(x - 1)(x - 2)(x - 3)(x - 4) - (x^4 - 1) = -10x^3 + 35x^2 - 50x + 25$ $5$ modul bo‘yicha $4 &gt; 3$ ta yechimga ega ($1, 2, 3, 4$ — ikkala qo‘shiluvchining ham ildizlari) — va barcha $-10, 35, -50, 25$ koeffitsiyentlar $5$ ga bo‘linadi. Bu — quyidagi Vilson isbotining kichraytirilgan nusxasi.</li>
+          <li><strong>Hayotdan:</strong> agar $n + 1$ ta turli qiymatda tekshirilgan «formula» xuddi shu $n$-darajali boshqa formula bilan mos kelsa, formulalar aynan teng (ayirmaning $n$ tadan ko‘p ildizi bor). Ayniyatlar qavslarni ochish o‘rniga bir nechta nuqtada shunday tekshiriladi.</li>
+          <li><strong>Dasturlashdan:</strong> ko‘phadlar ayniyatlarini tasodifiy tekshirishdagi Shvars — Zippel lemmasi: $n$-darajali nol bo‘lmagan ko‘phad $p$ tub modul bo‘yicha $p$ ta nuqtadan ko‘pi bilan $n$ tasida nolga aylanadi, shuning uchun tasodifiy nuqta tengsizlikni $\geqslant 1 - n/p$ ehtimollik bilan «tutib oladi».</li>
+        </ol>
+        <p>Murakkab modul uchun kontrmisol: $x^2 - 1 \equiv 0 \pmod 8$ $4 &gt; 2$ ta yechimga ega, $1$ va $-1$ koeffitsiyentlar esa $8$ ga bo‘linmaydi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda formula «$+$» belgisida ko‘chirilgan: satr oxirida «$a_1x +$» va keyingi satr boshida «$+ a_0$». Iqtibosda — bitta belgi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.5-tasdiq">4.5-TASDIQ. <em>Agar</em> $p$ <em>tub son bo‘lsa, u holda</em> $x^{p-1} - 1 \equiv 0 \pmod{p}$ <em>taqqoslama roppa-rosa</em> $p - \mathit{1}$ <em>ta yechimga ega.</em></summary>
+      <div class="sent-body">
+        <p>$x^{p-1} \equiv 1 \pmod p$ taqqoslama 4.3-teorema bo‘yicha mumkin bo‘lgan eng ko‘p sondagi yechimga ega — darajasi qancha bo‘lsa, shuncha: barcha noldan farqli chegirmalar. Mayda detallarigacha: «roppa-rosa» — $p - 1$ tadan kam ham emas, ko‘p ham emas; yechimlar — $1, 2, \ldots, p - 1$ sinflar, $0$ sinfi esa yechim emas.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $p = 5$: $1^4 = 1$, $2^4 = 16$, $3^4 = 81$, $4^4 = 256$ — hammasi $\equiv 1 \pmod 5$, $0^4 = 0$ esa bunday emas. Yechimlar soni $4 = p - 1$.</li>
+          <li><strong>Hayotdan:</strong> $p = 7$ uchun «ketma-ket olti marta $a$ ga ko‘paytirish» ($a \not\equiv 0$) dastlabki $1$ qoldiqqa qaytaradi: $3, 2, 6, 4, 5, 1$ — uchning $7$ modul bo‘yicha darajalari. Haftaning olti kuni sikl bo‘lib aylangandek.</li>
+          <li><strong>Dasturlashdan:</strong> tublikka Ferma testi tasodifiy $a$ lar uchun <code>pow(a, n-1, n) == 1</code> ni tekshiradi: $n$ tub bo‘lsa, bu $1, \ldots, n - 1$ dagi barcha $a$ lar uchun to‘g‘ri — shu tasdiqqa ko‘ra.</li>
+        </ol>
+        <p>Murakkab modul uchun kontrmisol: $x^{8} \equiv 1 \pmod 9$ $8$ ta yechimga emas, faqat $1$ va $8$ yechimlarga ega — tekshirish: $2^8 = 256 = 9 \cdot 28 + 4$. Yechimlar darajadan kam, «roppa-rosa $m - 1$ ta» bajarilmaydi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ta’rifdagi «$p - 1$ ta yechim» iborasida bir raqami o‘sha satrdagi «$x^{p-1} - 1$» dagi kabi tik emas, kursiv (kursiv matn shriftida) terilgan. Iqtibosda — kitobdagidek; ma’nosi bo‘yicha bu oddiy $1$ soni.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.5-tasdiqning isboti">Bu tasdiq bevosita Ferma teoremasidan kelib chiqadi, taqqoslamani esa $p$ ga bo‘linmaydigan istalgan sonlar qanoatlantiradi; $1,\ 2,\ \ldots,\ p - 1$ sonlari yechimlardir.</summary>
+      <div class="sent-body">
+        <p>Ferma teoremasi (3-§, <a data-lesson="7.60"></a>): agar $p \nmid a$ bo‘lsa, u holda $a^{p-1} \equiv 1 \pmod p$. Demak, to‘la $0, 1, \ldots, p - 1$ sistemaning barcha $1, \ldots, p - 1$ sonlari — yechimlar; $0$ esa — yechim emas: $0 - 1 = -1 \not\equiv 0$. Roppa-rosa $p - 1$ ta yechim. Bu yerda «esa» bog‘lovchisi (ruscha «a») «ya’ni» ma’nosida: taqqoslamani $p$ ga bo‘linmaydigan istalgan sonlar qanoatlantiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="Teorema">VILSON TEOREMASI. <em>Agar</em> $p$ <em>tub son bo‘lsa, u holda</em> $$\text{(1)}\quad (p - 1)! + 1 \equiv 0 \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>Tub modul bo‘yicha barcha noldan farqli chegirmalar ko‘paytmasi $-1$ ga teng: $(p - 1)! \equiv -1 \pmod p$. Mayda detallarigacha: $(p - 1)! = 1 \cdot 2 \cdots (p - 1)$ — faktorial; «$+ 1 \equiv 0$» — «$\equiv -1$» ning o‘zi; $p$ — istalgan tub son, jumladan $2$ ham.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $p = 5$: $4! = 24 = 25 - 1$; $p = 7$: $6! = 720 = 7 \cdot 103 - 1$; $p = 11$: $10! = 3\,628\,800 = 11 \cdot 329\,891 - 1$.</li>
+          <li><strong>Hayotdan (nega shunday):</strong> tub modul bo‘yicha har bir noldan farqli chegirmaning «sherigi» — teskarisi bor. $7$ modul bo‘yicha $1 \cdot 2 \cdots 6$ da $2 \cdot 4 \equiv 1$, $3 \cdot 5 \equiv 1$ juftliklar birlarni beradi, «yolg‘iz» esa faqat $1$ va $6 \equiv -1$ qoladi (ular o‘ziga o‘zi teskari, $x^2 \equiv 1$). Ko‘paytma $\equiv 1 \cdot (-1) = -1$.</li>
+          <li><strong>Dasturlashdan:</strong> <code>is_prime = lambda n: n &gt; 1 and math.factorial(n-1) % n == n-1</code> — tublikning to‘g‘ri testi (1-mashq), lekin amalda foydasiz: faktorial juda tez o‘sadi. Teoremaning qimmati — nazariy: masalan, undan $p = 4n + 1$ da $x^2 \equiv -1 \pmod p$ ning yechiluvchanligi keltirib chiqariladi (4-mashq).</li>
+        </ol>
+        <p>Murakkab son uchun kontrmisol: $m = 6$: $5! = 120 \equiv 0 \pmod 6$; $m = 4$: $3! = 6 \equiv 2 \pmod 4$. Unisida ham, bunisida ham $-1$ emas — shuning uchun Vilson sharti tub sonlarni tavsiflaydi.</p>
+        <div class="env history" data-label="Tarixdan">
+          <p>Da’voni E. Varing e’lon qilgan (1770) va uni o‘z shogirdi J. Vilsonga nisbat bergan; birinchi isbotni 1771-yilda J. Lagranj bergan — teskari da’vo (1-mashq) bilan birga. Yechimlar soni haqidagi 4.3-teorema ham ko‘pincha Lagranj teoremasi deb ataladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="Teoremaning isboti"><span class="sp">Isbot.</span> Agar $p = 2$ bo‘lsa, teorema ravshanki to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$(2 - 1)! + 1 = 1 + 1 = 2 \equiv 0 \pmod 2$. Bu hol alohida ajratilgan, chunki quyida $p$ ning toqligidan foydalaniladi (oxirgi koeffitsiyentning ishorasi, <a href="#s55">№&nbsp;55</a>).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «ochevidno» («ravshanki») so‘zida «i» harfi diagonalining o‘rtasi bosilmagan va u «n» ga o‘xshaydi. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="Teoremaning isboti">$p &gt; 2$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Endi $p$ — toq tub son: $3, 5, 7, \ldots$, va $p - 1$ juft.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="Teoremaning isboti">Quyidagi taqqoslamani qaraymiz: $$\text{(2)}\quad (x - 1)(x - 2)\ldots(x - (p - 1)) - (x^{p-1} - 1) \equiv 0 \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>G‘oya: $(x - 1)\cdots(x - (p - 1))$ va $x^{p-1} - 1$ ko‘phadlarning $p$ modul bo‘yicha ayni bir xil $p - 1$ ta ildizi bor (birinchisida — ko‘rinishidan, ikkinchisida — 4.5-tasdiqqa ko‘ra). Ularning ayirmasi o‘z darajasi uchun «haddan tashqari ko‘p» ildizga ega va shuning uchun 4.4-natijaga ko‘ra aynan nol. $p = 5$ misolida: $(x - 1)(x - 2)(x - 3)(x - 4) - (x^4 - 1) = -10x^3 + 35x^2 - 50x + 25$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$x^{p-1}$ ko‘rsatkichida minus xira, ikki nuqta bo‘lib bosilgan. Iqtibosda — minus.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «sravneniye» («taqqoslama») so‘zida oxirgi «i» harfi diagonalining o‘rtasi bosilmagan va u «n» ga o‘xshaydi. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="Teoremaning isboti">Uning darajasi $p - 1$ dan kichik va shu bilan birga bu taqqoslama $p - 1$ ta yechimga ega: $1,\ 2,\ \ldots,\ p - 1$.</summary>
+      <div class="sent-body">
+        <p>Daraja: ikkala ko‘phadning bosh hadi — koeffitsiyenti $1$ bo‘lgan $x^{p-1}$, ayirishda u qisqarib ketadi — ko‘rsatkichlari $p - 2$ dan yuqori bo‘lmagan ko‘phad qoladi. Yechimlar: $x = k \in \{1, \ldots, p - 1\}$ da ko‘paytma $k - k = 0$ ko‘paytuvchini o‘z ichiga oladi, $k^{p-1} - 1 \equiv 0$ esa 4.5-tasdiqqa ko‘ra; ayirma $\equiv 0$.</p>
+        <p>«Darajasi $p - 1$ dan kichik» degani «ko‘rsatkichlari $p - 2$ dan yuqori emas» deb tushunilishi kerak: <a href="#s2">№&nbsp;2</a> dagi ma’nodagi daraja hozir umuman aniqlanmagan bo‘lib chiqadi — barcha koeffitsiyentlar $p$ ga bo‘linadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="Teoremaning isboti">Shuning uchun 4.4-natijaga ko‘ra (2) taqqoslamaning barcha koeffitsiyentlari $p$ ga bo‘linadi.</summary>
+      <div class="sent-body">
+        <p>$n = p - 2$ dagi 4.4-natija: yechimlar soni $p - 1 &gt; p - 2$. $p = 5$ misolida: $-10, 35, -50, 25$ — hammasi $5$ ga karrali. Yo‘l-yo‘lakay $(x - 1)(x - 2)\cdots(x - (p - 1)) \equiv x^{p-1} - 1$ ayniyat ham hosil bo‘ldi — ko‘phadlarning koeffitsiyentlar bo‘yicha taqqoslamasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="Teoremaning isboti">Xususan, $(p - 1)! + 1$ ga teng oxirgi koeffitsiyent $p$ ga bo‘linadi. □</summary>
+      <div class="sent-body">
+        <p>$(x - 1)\cdots(x - (p - 1))$ ko‘paytmaning ozod hadi $(-1)(-2)\cdots(-(p - 1)) = (-1)^{p-1}(p - 1)!$ ga, $-(x^{p-1} - 1)$ niki esa $+1$ ga teng. $p$ toq bo‘lganda $p - 1$ soni juft va $(-1)^{p-1} = 1$ — ozod had $(p - 1)! + 1$. U $p$ ga bo‘linadi — (1) aynan shu. $p = 5$ misolida: $24 + 1 = 25$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.6-teorema">4.6-TEOREMA. <em>Agar</em> $p$ <em>tub son,</em> $d$ <em>esa</em> $p - 1$ <em>sonning natural bo‘luvchisi bo‘lsa, u holda</em> $$\text{(1)}\quad x^d - 1 \equiv 0 \pmod{p}$$ <em>taqqoslama roppa-rosa</em> $d$ <em>ta yechimga ega.</em></summary>
+      <div class="sent-body">
+        <p>$p - 1$ sonining har bir $d$ bo‘luvchisi uchun tub modul bo‘yicha roppa-rosa $d$ ta «birning $d$-darajali ildizi» mavjud. Mayda detallarigacha:</p>
+        <ul>
+          <li>«natural bo‘luvchi» — $d \geqslant 1$ va $d \mid p - 1$;</li>
+          <li>«roppa-rosa $d$ ta» — 4.3-teorema «ko‘pi bilan $d$ ta»ni beradi, bu yerda esa tenglik ta’kidlanadi: maksimumga erishiladi;</li>
+          <li>yechimlar $1, \ldots, p - 1$ orasida yotadi (nol yechim emas) va multiplikativ gruppaning $d$ tartibli qism gruppasini tashkil etadi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda:</strong> $p = 13$, $p - 1 = 12$. $d = 4$: $x = 1, 5, 8, 12$ da $x^4 \equiv 1$ ($5^4 = 625 = 13 \cdot 48 + 1$). $d = 3$: $x = 1, 3, 9$ ($9^3 = 729 = 13 \cdot 56 + 1$). $d = 6$: $x = 1, 3, 4, 9, 10, 12$.</li>
+          <li><strong>Hayotdan:</strong> kompleks sonlarda birning $d$-darajali ildizlari roppa-rosa $d$ ta — muntazam $d$ burchakning uchlari. 4.6-teorema aytadiki, $p$ modul bo‘yicha «qoldiqlar olami»da ham, $d \mid p - 1$ bo‘lsa, ularning to‘liq to‘plami bor.</li>
+          <li><strong>Dasturlashdan:</strong> butun sonlardagi tez Furye almashtirishi (NTT, katta sonlar va ko‘phadlarni ko‘paytirish) $p$ modul bo‘yicha birning $2^k$-darajali ildizini talab qiladi. Shuning uchun $c \cdot 2^k + 1$ ko‘rinishidagi tub sonlar olinadi, masalan $p = 998\,244\,353 = 119 \cdot 2^{23} + 1$: $d = 2^{23} \mid p - 1$ bo‘lganda $d$-darajali ildizlar roppa-rosa $d$ ta.</li>
+        </ol>
+        <p>Kontrmisollar. $d \nmid p - 1$: $x^5 \equiv 1 \pmod{13}$ beshta emas, bitta $x = 1$ yechimga ega (umumiy holda yechimlar $(d, p - 1)$ ta). Murakkab modul: $2 \mid \varphi(15) = 8$ bo‘lgan $x^2 \equiv 1 \pmod{15}$ ikkita emas, to‘rtta yechimga ega ($1, 4, 11, 14$).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «prostoye» («tub») so‘zining oxirgi «e» harfi to‘liq bosilmagan va «g» ga o‘xshaydi. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.6-teoremaning isboti"><span class="sp">Isbot.</span> $d$ — $p - 1$ ning istalgan bo‘luvchisi, $p - 1 = kd$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$k = (p - 1)/d$ — natural son. Misol: $p = 13$, $d = 4$, $k = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.6-teoremaning isboti">U holda $$\text{(2)}\quad x^{p-1} - 1 \equiv 0 \pmod{p}$$ taqqoslamani quyidagi ko‘rinishda yozish mumkin: $$\text{(3)}\quad (x^d - 1)(x^{d(k-1)} + x^{d(k-2)} + \ldots + x^d + 1) \equiv 0 \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>$y = x^d$ dagi $y^k - 1 = (y - 1)(y^{k-1} + y^{k-2} + \ldots + y + 1)$ formula (<a href="#s40">№&nbsp;40</a> dagi darajalar ayirmasi, $x_1 = 1$ bilan): $x^{dk} = x^{p-1}$. Misol: $x^{12} - 1 = (x^4 - 1)(x^8 + x^4 + 1)$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(3) formulaning $d(k-2)$ va quyidagi (4) formulaning $d(k-1)$ ko‘rsatkichlarida minuslar xira bosilgan. Iqtibosda — minuslar.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.6-teoremaning isboti">4.5-tasdiqqa ko‘ra, (2) taqqoslama $p - 1$ ta yechimga ega: $1,\ 2,\ \ldots,\ p - 1$.</summary>
+      <div class="sent-body">
+        <p>Bevosita havola: barcha noldan farqli chegirmalar — (2) ning, ya’ni (3) ning ham yechimlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.6-teoremaning isboti">(2) taqqoslamaning har bir yechimi quyidagi taqqoslamalardan birini qanoatlantirishi kerak: $$\text{(1)}\quad x^d - 1 \equiv 0 \pmod{p},$$ $$\text{(4)}\quad x^{d(k-1)} + \ldots + x^d + 1 \equiv 0 \pmod{p}.$$</summary>
+      <div class="sent-body">
+        <p>Agar $p$ soni $(x^d - 1) \cdot g(x)$ ko‘paytmani bo‘lsa, u holda $p$ ko‘paytuvchilardan birini bo‘ladi — yana modulning tubligi, <a href="#s43">№&nbsp;43</a> dagi kabi. Sanash uchun «kamida bittasini» yetarli; aslida roppa-rosa bittasini: agar $x^d \equiv 1$ bo‘lsa, ikkinchi qavs $\equiv 1 + 1 + \ldots + 1 = k$, $1 \leqslant k \leqslant p - 1$ esa $p$ ga bo‘linmaydi. $p = 13$, $d = 4$ misolida: $1, 5, 8, 12$ (1) ni qanoatlantiradi, qolgan sakkizta chegirma — $x^8 + x^4 + 1 \equiv 0$ ni.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.6-teoremaning isboti">4.3-teoremaga ko‘ra (4) taqqoslama ko‘pi bilan $d(k - 1) = p - 1 - d$ ta yechimga ega.</summary>
+      <div class="sent-body">
+        <p>(4) ning darajasi — $d(k - 1)$: bosh koeffitsiyent $1$ soni $p$ ga bo‘linmaydi. Va $d(k - 1) = dk - d = p - 1 - d$. Misol: $4 \cdot 2 = 8 = 12 - 4$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda tenglik «$=$» belgisida ko‘chirilgan: satr oxirida «$d(k - 1) =$» va keyingi satr boshida «$= p - 1 - d$». Iqtibosda — bitta belgi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.6-teoremaning isboti">Shuning uchun (1) taqqoslama kamida $d$ ta yechimga ega bo‘lishi kerak.</summary>
+      <div class="sent-body">
+        <p>Sanaymiz: (2) ning $p - 1$ ta yechimi (1) va (4) orasida taqsimlangan; (4) ning ulushiga ko‘pi bilan $p - 1 - d$ tasi to‘g‘ri keladi, demak, (1) ning ulushiga — kamida $(p - 1) - (p - 1 - d) = d$ tasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="412" data-role="4.6-teoremaning isboti">Demak, 4.5-tasdiqqa asosan (3) taqqoslama roppa-rosa $d$ ta yechimga ega. □</summary>
+      <div class="sent-body">
+        <p>Yuqoridan baho: (1) taqqoslama $d$-darajali va 4.3-teoremaga ko‘ra uning ko‘pi bilan $d$ ta yechimi bor. «Kamida $d$ ta» bilan birga — roppa-rosa $d$ ta.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(3) taqqoslama» deb bosilgan; gap (1) taqqoslama — $x^d - 1 \equiv 0 \pmod p$ haqida: (3) taqqoslamaning yechimlari $p - 1$ ta. Iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Havola to‘liq emas: 4.5-tasdiq «kamida $d$ ta» bahosini berdi (<a href="#s59">№&nbsp;59</a>–<a href="#s62">62</a> orqali), «roppa-rosa $d$ ta» kelib chiqishi uchun zarur bo‘lgan «ko‘pi bilan $d$ ta» bahosini esa 4.3-teorema beradi — (1) taqqoslama $d$-darajali.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="roots-xd" data-config='{"fig": 2, "p": 13, "d": 4}'>
+      <p class="figcaption">2-rasm. Tub modul bo‘yicha noldan farqli $1, 2, \ldots, p - 1$ chegirmalar yuqoridan boshlab, soat mili yo‘nalishida aylana bo‘ylab joylashtirilgan. $p$ modulni almashtirgich bilan, $d$ darajani esa «$d$ daraja» surgichi bilan tanlang: $x^d - 1 \equiv 0 \pmod p$ taqqoslamaning ildizlari ko‘k rangda ajratilgan, qolgan chegirmalar — bo‘sh doirachalar. Agar $d$ soni $p - 1$ ni bo‘lsa, ildizlar roppa-rosa $d$ ta (4.6-teorema); agar bo‘lmasa — ular $x^{(d,\,p-1)} - 1$ niki qancha bo‘lsa, shuncha, ya’ni $d$ tadan kam (4.3-teorema buni taqiqlamaydi). $d = p - 1$ da barcha chegirmalar ajratilgan — bu 4.5-tasdiq. Tablo: ildizlar soni va ro‘yxati, $(d, p - 1)$ hamda $d$ soni $p - 1$ ni bo‘lish-bo‘lmasligi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="1-mashq"><strong>1.</strong> Isbotlang: agar natural son $m &gt; 1$ bo‘lsa, u holda $1 \cdot 2 \cdot 3\ \ldots\ (m - 1) \equiv -1 \pmod{m}$ taqqoslama shunda va faqat shunda bajariladiki, qachonki $m$ tub son bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Bu — Vilson teoremasi teskarisi bilan birga: $(m - 1)! \equiv -1 \pmod m \iff m$ tub.</p>
+        <p><strong>Yetarlilik</strong> ($m$ tub $\Rightarrow$ taqqoslama to‘g‘ri) — Vilson teoremasi (<a href="#s49">№&nbsp;49</a>).</p>
+        <p><strong>Zarurlik.</strong> $m &gt; 1$ murakkab bo‘lsin: $m = ab$, $1 &lt; a &lt; m$. U holda $a \leqslant m - 1$ — $(m - 1)!$ ning ko‘paytuvchilaridan biri, ya’ni $a \mid (m - 1)!$. Agar $(m - 1)! \equiv -1 \pmod m$ bo‘lganida edi, $a \mid m$ bo‘lgani uchun $(m - 1)! \equiv -1 \pmod a$ ham bo‘lar edi (1.8-xossa: $m$ modul bo‘yicha taqqoslama $m$ ning bo‘luvchisi moduli bo‘yicha ham to‘g‘ri). Lekin $(m - 1)! \equiv 0 \pmod a$, bundan $0 \equiv -1 \pmod a$, ya’ni $a \mid 1$ — $a &gt; 1$ ga zid. Demak, murakkab $m$ uchun taqqoslama bajarilmaydi. $\square$</p>
+        <p>Hisoblab tekshirish ($(m - 1)! \bmod m$): $m = 2$: $1$; $3$: $2$; $4$: $2$; $5$: $4$; $6$: $0$; $7$: $6$; $8$: $0$; $9$: $0$; $10$: $0$; $11$: $10$; $12$: $0$. $m - 1$ (ya’ni $-1$) qoldiq — aynan $2, 3, 5, 7, 11$ tub sonlarda. (Bundan ko‘prog‘i ham ma’lum: murakkab $m &gt; 4$ da qoldiq hamisha $0$, $m = 4$ da esa u $2$ ga teng.)</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «chislo» («son») so‘zida «i» va «l» harflari uzilib bosilgan («chgslo»). Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="2-mashq"><strong>2.</strong> $a = 2,\ 3,\ 4,\ 5,\ 6$ da $ax \equiv 1 \pmod{7}$ taqqoslamaning yechimlarini toping.</summary>
+      <div class="sent-body">
+        <p>$7$ moduli tub, barcha $a$ lar u bilan o‘zaro tub — 4.1-teoremaga ko‘ra har bir taqqoslamaning roppa-rosa bitta yechimi bor: $7$ modul bo‘yicha $a$ ga teskari son. Qulay usul — Ferma teoremasiga ko‘ra $a^6 \equiv 1$, demak, $a^{-1} \equiv a^5 \pmod 7$; yoki birma-bir sinash.</p>
+        <div class="table-wrap"><table class="data">
+          <tr><th>$a$</th><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr>
+          <tr><th>$x$ yechim</th><td>$4$</td><td>$5$</td><td>$2$</td><td>$3$</td><td>$6$</td></tr>
+          <tr><th>$ax$ ni tekshirish</th><td>$8 = 7 + 1$</td><td>$15 = 14 + 1$</td><td>$8 = 7 + 1$</td><td>$15 = 14 + 1$</td><td>$36 = 35 + 1$</td></tr>
+        </table></div>
+        <p><strong>Javob:</strong> $2x \equiv 1$: $x \equiv 4$; $3x \equiv 1$: $x \equiv 5$; $4x \equiv 1$: $x \equiv 2$; $5x \equiv 1$: $x \equiv 3$; $6x \equiv 1$: $x \equiv 6 \pmod 7$. $2 \leftrightarrow 4$ va $3 \leftrightarrow 5$ juftliklar o‘zaro teskari, $6 \equiv -1$ esa o‘ziga o‘zi teskari — Vilson isbotidagi o‘sha juftliklar: $6! \equiv (2 \cdot 4)(3 \cdot 5) \cdot 1 \cdot 6 \equiv -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="3-mashq"><strong>3.</strong> Yettiga karrali va 2, 3, 4, 5, 6 ga bo‘lganda 1 qoldiq beradigan sonni toping.</summary>
+      <div class="sent-body">
+        <p>$2, 3, 4, 5, 6$ ga bo‘lganda $1$ qoldiq chiqishi $x - 1$ shu sonlarning hammasiga, ya’ni ularning eng kichik umumiy karralisi $60$ ga bo‘linishini anglatadi: $x = 60t + 1$. «Yettiga karrali» sharti: $60t + 1 \equiv 0 \pmod 7$. $60 = 56 + 4$ bo‘lgani uchun bu birinchi darajali $4t \equiv -1 \equiv 6 \pmod 7$ taqqoslama; $(4, 7) = 1$, $4$ ga teskarisi — $2$, shuning uchun $t \equiv 12 \equiv 5 \pmod 7$.</p>
+        <p><strong>Javob:</strong> $x = 60 \cdot 5 + 1 = 301$; bunday sonlarning hammasi — $x = 301 + 420s$, $s \in \mathbf{Z}$ ($420 = 60 \cdot 7$), ya’ni $x \equiv 301 \pmod{420}$. Tekshirish: $301 = 7 \cdot 43$; $300$ soni $2, 3, 4, 5, 6$ ga bo‘linadi. Eng kichik natural yechim — $301$ ($420$ gacha birma-bir sinash faqat uni beradi).</p>
+        <div class="env history" data-label="Tarixdan">
+          <p>Bu — bir savat tuxum haqidagi qadimiy masala (Ibn al-Haysamda, XI asr; Yevropada — Leonardo Pizanskiyda): tuxumlar $2, 3, 4, 5, 6$ tadan terilsa, bittasi ortib qoladi, $7$ tadan terilsa — birortasi ham qolmaydi. Eng kichik javob — $301$ ta tuxum.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matndagi «dayushcheye» («beradigan») so‘zida «yu» harfi ovalining o‘ng yarmi bosilmagan va skanda so‘z «dakshcheye» kabi o‘qiladi. Bu boshqa harf emas: belgida gorizontal ko‘ndalang chiziqli tik asos («k» da — qiya shoxlar), ovalning chap, yuqori va pastki qismlari bor, kengligi esa bir satr pastdagi «sravneniyu» so‘zining butun «yu» harfi kengligi bilan bir xil. Tarjimada to‘g‘ri ma’no berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="4-mashq"><strong>4.</strong> $p = 4n + 1$ tub son bo‘lgan $x^2 + 1 \equiv 0 \pmod{p}$ taqqoslamani $(2n)!$ soni qanoatlantirishini isbotlang</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Vilson teoremasiga ko‘ra $(p - 1)! = (4n)! \equiv -1 \pmod p$. $1, 2, \ldots, 4n$ ko‘paytuvchilarni ikki yarmiga ajratamiz: $1, \ldots, 2n$ va $2n + 1, \ldots, 4n$. Ikkinchi yarmidagi sonlar — $k = 2n, \ldots, 1$ dagi $p - k$ lar, va $p - k \equiv -k \pmod p$. Shuning uchun</p>
+        <div class="eq nonum plain">$$(4n)! = \prod_{k=1}^{2n} k \cdot \prod_{k=1}^{2n} (p - k) \equiv \prod_{k=1}^{2n} k \cdot (-1)^{2n}\prod_{k=1}^{2n} k = \bigl((2n)!\bigr)^2 \pmod p.$$</div>
+        <p>Bu yerda ko‘paytuvchilar $2n$ ta — juft son ekani va $(-1)^{2n} = 1$ bo‘lishi muhim. Shunday qilib, $((2n)!)^2 \equiv -1$, ya’ni $x = (2n)!$ $x^2 + 1 \equiv 0 \pmod p$ ni qanoatlantiradi. $\square$</p>
+        <p>Hisoblab tekshirish: $p = 5$ ($n = 1$): $2! = 2$, $2^2 + 1 = 5$; $p = 13$ ($n = 3$): $6! = 720 \equiv 5$, $25 + 1 = 26 = 2 \cdot 13$; $p = 17$ ($n = 4$): $8! \equiv 13$, $169 + 1 = 170 = 10 \cdot 17$; $p = 29$ ($n = 7$): $14! \equiv 12$, $144 + 1 = 145 = 5 \cdot 29$. $p = 4n + 3$ uchun $x^2 \equiv -1$ taqqoslama yechimga ega emas — shuning uchun mashq shuni ko‘rsatadi: $-1$ $p &gt; 2$ tub modul bo‘yicha aynan $p \equiv 1 \pmod 4$ bo‘lgandagina kvadratdir (ikkinchi yarmi — Ferma teoremasining natijasi).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ruscha jumla «$(2n)!$» faktorial belgisi bilan tugaydi, undan keyin nuqta yo‘q. Iqtibosda ham, kitobdagidek, nuqta qo‘yilmagan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="413" data-role="5-mashq"><strong>5.</strong> Taqqoslamalarni yeching: $$x^2 \equiv -1 \pmod{65};\quad x^2 \equiv -2 \pmod{33}.$$</summary>
+      <div class="sent-body">
+        <p>Modullar murakkab: $65 = 5 \cdot 13$, $33 = 3 \cdot 11$. $m'$, $m''$ o‘zaro tub bo‘lgan $m = m'm''$ modul bo‘yicha taqqoslamani $x$ soni shunda va faqat shunda qanoatlantiradiki, qachonki uni $m'$ modul bo‘yicha ham, $m''$ modul bo‘yicha ham qanoatlantirsa ($m$ ga bo‘linish ikkala ko‘paytuvchiga bo‘linishga teng kuchli). Tub modullar bo‘yicha har bir $2$-darajali taqqoslamaning ko‘pi bilan ikkita yechimi bor (4.3-teorema) va biz ularni birma-bir sinab topamiz; so‘ng birinchi darajali taqqoslamalar bilan «yopishtiramiz».</p>
+        <p><strong>a) $x^2 \equiv -1 \pmod{65}$.</strong> $5$ modul bo‘yicha: $x^2 \equiv 4$, $x \equiv \pm 2$. $13$ modul bo‘yicha: $x^2 \equiv 12$, $x \equiv \pm 5$ ($25 = 26 - 1$; bu 4-mashqdagi $n = 3$ da $(2n)!$: $6! \equiv 5$). Masalan, $x \equiv 2 \pmod 5$, $x \equiv 5 \pmod{13}$ ni yopishtiramiz: $x = 5 + 13t$, $5 + 13t \equiv 2 \pmod 5$, ya’ni $3t \equiv 2 \pmod 5$, $t \equiv 4$, $x = 57$. Qolgan uch juftlik ham shu kabi:</p>
+        <div class="table-wrap"><table class="data">
+          <tr><th>$x \bmod 5$</th><th>$x \bmod 13$</th><th>$x \bmod 65$</th><th>$x^2 + 1$ ni tekshirish</th></tr>
+          <tr><td>$3$</td><td>$8$</td><td>$8$</td><td>$65 = 65 \cdot 1$</td></tr>
+          <tr><td>$3$</td><td>$5$</td><td>$18$</td><td>$325 = 65 \cdot 5$</td></tr>
+          <tr><td>$2$</td><td>$8$</td><td>$47$</td><td>$2210 = 65 \cdot 34$</td></tr>
+          <tr><td>$2$</td><td>$5$</td><td>$57$</td><td>$3250 = 65 \cdot 50$</td></tr>
+        </table></div>
+        <p><strong>Javob:</strong> $x \equiv 8, 18, 47, 57 \pmod{65}$ — to‘rtta yechim.</p>
+        <p><strong>b) $x^2 \equiv -2 \pmod{33}$.</strong> $3$ modul bo‘yicha: $x^2 \equiv 1$, $x \equiv \pm 1$. $11$ modul bo‘yicha: $x^2 \equiv 9$, $x \equiv \pm 3$. Yopishtirish: $x \equiv 1 \pmod 3$, $x \equiv 3 \pmod{11}$: $x = 3 + 11t$, $3 + 11t \equiv 1 \pmod 3$, $2t \equiv 1$, $t \equiv 2$, $x = 25$.</p>
+        <div class="table-wrap"><table class="data">
+          <tr><th>$x \bmod 3$</th><th>$x \bmod 11$</th><th>$x \bmod 33$</th><th>$x^2 + 2$ ni tekshirish</th></tr>
+          <tr><td>$2$</td><td>$8$</td><td>$8$</td><td>$66 = 33 \cdot 2$</td></tr>
+          <tr><td>$2$</td><td>$3$</td><td>$14$</td><td>$198 = 33 \cdot 6$</td></tr>
+          <tr><td>$1$</td><td>$8$</td><td>$19$</td><td>$363 = 33 \cdot 11$</td></tr>
+          <tr><td>$1$</td><td>$3$</td><td>$25$</td><td>$627 = 33 \cdot 19$</td></tr>
+        </table></div>
+        <p><strong>Javob:</strong> $x \equiv 8, 14, 19, 25 \pmod{33}$ — to‘rtta yechim. Ikkala javob ham barcha chegirmalarni birma-bir sinab tekshirilgan. Murakkab modul bo‘yicha ikkinchi darajali taqqoslama to‘rtta yechimga ega — darajadan ko‘p; 4.3-teorema buni taqiqlamaydi, u faqat tub modul uchun.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="$ax \equiv b$ taqqoslama hamisha bitta yechimga ega">
+    <p>Faqat $(a, m) = 1$ bo‘lganda. Umumiy holda yechimlar $d = (a, m)$ ta yoki birorta ham yo‘q: $6x \equiv 9 \pmod{15}$ — uchta yechim ($4, 9, 14$), $6x \equiv 10 \pmod{15}$ — birorta ham yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="Taqqoslamani qisqartirib, modulni unutib qo‘yish">
+    <p>$6x \equiv 9 \pmod{15}$ $2x \equiv 3 \pmod 5$ ga teng kuchli — modulni ham bo‘lish kerak. $2x \equiv 3 \pmod{15}$ («$3$ ga faqat chap qismi qisqartirilgan») esa — boshqa taqqoslama: uning bitta yechimi bor, $x \equiv 9$.</p>
+  </div>
+  <div class="env warn" data-label="Taqqoslamani modul bilan o‘zaro tub bo‘lmagan songa bo‘lish">
+    <p>$2 \cdot 1 \equiv 2 \cdot 3 \pmod 4$, lekin $1 \not\equiv 3 \pmod 4$. $c$ ga $(c, m) = 1$ bo‘lganda (1.6-xossa) yoki modul bilan birga (1.7-xossa) qisqartirish mumkin. $a$ ga «bo‘lish» — $a'$ teskarisiga ko‘paytirish, u esa faqat $(a, m) = 1$ bo‘lganda bor.</p>
+  </div>
+  <div class="env warn" data-label="Daraja $n$ — demak, istalgan modul bo‘yicha ko‘pi bilan $n$ ta yechim">
+    <p>Faqat tub modul bo‘yicha: $x^2 \equiv 1 \pmod 8$ $4$ ta yechimga ega, $x^2 \equiv 1 \pmod{15}$ ham — $4$ ta. Murakkab modulning nol bo‘luvchilari «ortiqcha» ildizlarni beradi.</p>
+  </div>
+  <div class="env warn" data-label="Taqqoslamaning darajasi — ko‘phadning ko‘rinishiga qarab">
+    <p>Daraja modul bo‘yicha aniqlanadi: $10x^2 + 3x + 1 \equiv 0 \pmod 5$ ning darajasi $1$, $5x^2 \equiv 0 \pmod 5$ esa darajaga ega emas va barcha $x$ larda bajariladi.</p>
+  </div>
+  <div class="env warn" data-label="Vilson teoremasi — istalgan $m$ uchun">
+    <p>$(m - 1)! \equiv -1 \pmod m$ faqat tub $m$ lar uchun; murakkab $m &gt; 4$ lar uchun hatto $(m - 1)! \equiv 0$: $5! = 120 \equiv 0 \pmod 6$.</p>
+  </div>
+  <div class="env warn" data-label="$x^d \equiv 1 \pmod p$ hamisha $d$ ta yechimga ega">
+    <p>Faqat $d \mid p - 1$ bo‘lganda; aks holda yechimlar $(d, p - 1)$ ta: $x^5 \equiv 1 \pmod{13}$ — bitta yechim. 2-rasmga qarang.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: «$\equiv (\mathrm{mod}\ p)$» da nol tushib qolgan (<a href="#s43">№&nbsp;43</a>); (1) o‘rniga «(3) taqqoslama» (<a href="#s63">№&nbsp;63</a>). Noaniqliklar: $a_0$ ozod had butun son ekani aytilmagan (<a href="#s1">№&nbsp;1</a>); 4.2-teorema yakunida (1) o‘rniga «(2) taqqoslama» (<a href="#s30">№&nbsp;30</a>); $\mathscr{G}$ belgilashi kiritilmagan (<a href="#s31">№&nbsp;31</a>); yuqoridan bahoni 4.3-teorema beradigan joyda faqat 4.5-tasdiqqa havola qilingan (<a href="#s63">№&nbsp;63</a>). Bosma nuqsonlari — bosilmay qolgan harflar va minuslar (<a href="#s5">№&nbsp;5</a>, <a href="#s6">6</a>, <a href="#s19">19</a>, <a href="#s28">28</a>, <a href="#s36">36</a>, <a href="#s40">40</a>, <a href="#s50">50</a>, <a href="#s52">52</a>, <a href="#s56">56</a>, <a href="#s58">58</a>, <a href="#s64">64</a>, <a href="#s66">66</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Algebraik taqqoslama</strong> $a_nx^n + \ldots + a_0 \equiv 0 \pmod m$; uning <strong>darajasi</strong> — $m \nmid a_n$ bo‘lgan eng katta $n$. $m$ modul bo‘yicha taqqoslanadigan yechimlar bitta yechim hisoblanadi; <strong>yechimlar soni</strong> — chegirmalarning to‘la sistemasida ularning nechtaligi.</li>
+      <li><strong>4.1-teorema:</strong> $(a, m) = 1$ bo‘lganda $ax \equiv b \pmod m$ taqqoslama roppa-rosa bitta $x \equiv a'b$ yechimga ega, bunda $a'a \equiv 1$ (teskarisi Yevklid algoritmi bilan topiladi).</li>
+      <li><strong>4.2-teorema:</strong> $(a, m) = d$ bo‘lganda $ax \equiv b \pmod m$ taqqoslama yechiluvchan $\iff d \mid b$; bunda yechimlar roppa-rosa $d$ ta: $x_0, x_0 + \frac{m}{d}, \ldots, x_0 + (d - 1)\frac{m}{d}$ — $m/d$ modul bo‘yicha bitta sinf, additiv gruppaning $\frac{m}{d} \cdot \mathscr{G}$ qism gruppa bo‘yicha qo‘shni sinfi.</li>
+      <li><strong>4.3-teorema:</strong> tub modul bo‘yicha $n$-darajali taqqoslama ko‘pi bilan $n$ ta yechimga ega; <strong>4.4-natija:</strong> agar yechimlar $n$ tadan ko‘p bo‘lsa, barcha koeffitsiyentlar $p$ ga bo‘linadi. Murakkab modul bo‘yicha bu noto‘g‘ri: $x^2 \equiv 1 \pmod 8$ — to‘rtta yechim.</li>
+      <li><strong>4.5-tasdiq:</strong> $x^{p-1} \equiv 1 \pmod p$ — roppa-rosa $p - 1$ ta yechim (Ferma teoremasi). <strong>Vilson teoremasi:</strong> $(p - 1)! \equiv -1 \pmod p$; murakkab $m$ uchun bu noto‘g‘ri (1-mashq).</li>
+      <li><strong>4.6-teorema:</strong> $d \mid p - 1$ bo‘lganda $x^d \equiv 1 \pmod p$ taqqoslama roppa-rosa $d$ ta yechimga ega. Mashqlar: $7$ modul bo‘yicha teskarilar, $301$ soni, $((2n)!)^2 \equiv -1 \pmod{4n + 1}$, $x^2 \equiv -1 \pmod{65}$ va $x^2 \equiv -2 \pmod{33}$ ning yechimlari.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$10x^2 + 3x + 1 \\equiv 0 \\pmod 5$ taqqoslamaning darajasi qanday?", "options": ["$2$", "$1$", "$0$", "darajasi yo‘q"], "answer": 1, "explain": "$5 \\mid 10$, $10x^2$ had $5$ modul bo‘yicha yo‘qoladi; $5$ ga bo‘linmaydigan bosh koeffitsiyent — $x^1$ oldidagi $3$."},
+      {"q": "$x^2 \\equiv 1 \\pmod 8$ nechta yechimga ega?", "options": ["$1$", "$2$", "$4$", "$8$"], "answer": 2, "explain": "Yechimlar $1, 3, 5, 7$: istalgan toq sonning kvadrati $\\equiv 1 \\pmod 8$. Modul murakkab, shuning uchun yechimlar darajadan ko‘p."},
+      {"q": "$3x \\equiv 5 \\pmod 7$ ni yeching.", "options": ["$x \\equiv 4$", "$x \\equiv 5$", "$x \\equiv 3$", "yechimlar yo‘q"], "answer": 0, "explain": "$7$ modul bo‘yicha $3$ ga teskarisi — $5$; $x \\equiv 5 \\cdot 5 = 25 \\equiv 4$. Tekshirish: $12 \\equiv 5$."},
+      {"q": "$6x \\equiv 9 \\pmod{15}$ nechta yechimga ega?", "options": ["$0$", "$1$", "$3$", "$6$"], "answer": 2, "explain": "$d = (6, 15) = 3 \\mid 9$, yechimlar $3$ ta: $x \\equiv 4, 9, 14 \\pmod{15}$."},
+      {"q": "Quyidagi taqqoslamalardan qaysi biri yechimga ega emas?", "options": ["$4x \\equiv 6 \\pmod{10}$", "$6x \\equiv 10 \\pmod{15}$", "$8x \\equiv 4 \\pmod{12}$", "$7x \\equiv 3 \\pmod{26}$"], "answer": 1, "explain": "$(6, 15) = 3$ soni $10$ ni bo‘lmaydi. Qolganlarida $d \\mid b$: $2 \\mid 6$, $4 \\mid 4$, $1 \\mid 3$."},
+      {"q": "4.3-teorema isbotining qayerida modulning tubligi kerak?", "options": ["induksiya bazasida", "taqqoslamalarni ayirishda", "$(x_2 - x_1)\\,g(x_2) \\equiv 0$ va $x_2 \\not\\equiv x_1$ dan $g(x_2) \\equiv 0$ ni keltirib chiqarish uchun", "$b_{n-1} = a_n$ bo‘lishi uchun"], "answer": 2, "explain": "Ko‘paytmani bo‘ladigan tub son ko‘paytuvchilardan birini bo‘ladi. $8$ modul bo‘yicha esa $(3 - 1)(3 + 1) \\equiv 0$, vaholanki ikkala ko‘paytuvchi ham $\\equiv 0$ emas."},
+      {"q": "$10! \\bmod 11$ nimaga teng?", "options": ["$0$", "$1$", "$10$", "$5$"], "answer": 2, "explain": "Vilson teoremasi: $(p - 1)! \\equiv -1 \\equiv 10 \\pmod{11}$; $10! = 3\\,628\\,800 = 11 \\cdot 329\\,891 - 1$."},
+      {"q": "$x^4 \\equiv 1 \\pmod{13}$ nechta yechimga ega?", "options": ["$1$", "$2$", "$4$", "$12$"], "answer": 2, "explain": "$4 \\mid 12$, 4.6-teoremaga ko‘ra yechimlar roppa-rosa $4$ ta: $1, 5, 8, 12$."},
+      {"q": "$x^5 \\equiv 1 \\pmod{13}$ nechta yechimga ega?", "options": ["$5$", "$1$", "$0$", "$12$"], "answer": 1, "explain": "$5 \\nmid 12$; yechimlar soni $(5, 12) = 1$, faqat $x \\equiv 1$. 4.3-teorema faqat «ko‘pi bilan $5$ ta» bahosini beradi."},
+      {"q": "Qaysi son $7$ ga karrali va $2, 3, 4, 5, 6$ ga bo‘lganda $1$ qoldiq beradi (3-mashq)?", "options": ["$61$", "$121$", "$301$", "$420$"], "answer": 2, "explain": "$x = 60t + 1$, $4t \\equiv 6 \\pmod 7$, $t \\equiv 5$, $x = 301 = 7 \\cdot 43$; barcha yechimlar $301 + 420s$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

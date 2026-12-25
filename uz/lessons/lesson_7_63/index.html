@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.63">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.63 Oddiy kasrni pozitsion kasrga aylantirish va davr uzunligi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘n ikkinchi bobining 6-§ «Oddiy kasrni pozitsion kasrga aylantirish va pozitsion kasr davrining uzunligini aniqlash» paragrafi jumlama-jumla: m asosli davriy kasrlar, davr va davrdan oldingi qism, sonning m-ko‘rinishi, normalangan yoyilma, davr uzunligi — m ning maxraj moduli bo‘yicha tartibi va barcha yettita mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_63/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Nega $\frac{1}{7} = 0{,}142857142857\ldots$ oltita raqamni, $\frac{1}{3} = 0{,}333\ldots$ bitta raqamni takrorlaydi, $\frac{1}{8} = 0{,}125$ esa umuman uzilib qoladi? Javobni taqqoslamalar nazariyasi beradi: $n$ ga «burchak» usulida bo‘lishda qoldiqlar $n$ modul bo‘yicha $10$ ga ko‘paytiriladi, qoldiq takrorlanishi bilan raqamlar ham takrorlanadi. Shuning uchun $\frac{r}{n}$ kasr davrining uzunligi ($\text{EKUB}(10, n) = 1$ bo‘lganda) <span class="term">$10$ sonining $n$ modul bo‘yicha tartibiga</span> (multiplicative order) — $10^k \equiv 1 \pmod n$ bo‘ladigan eng kichik $k$ ga teng, davrning o‘zi esa $(10^k - 1)\cdot\frac{r}{n}$ sonining raqamlaridir: $\frac{999\,999}{7} = 142\,857$. Agar maxraj $2$ ga yoki $5$ ga bo‘linsa, davrning oldida <span class="term">davrdan oldingi qism</span> (pre-period) paydo bo‘ladi: $\frac{1}{12} = 0{,}08333\ldots$ Paragraf bularning hammasini istalgan $m$ asos — ikkilik, o‘nlik, o‘n oltilik — uchun isbotlaydi.</p>
+  <p>Oldingi darslarga tayanamiz. Modul bo‘yicha taqqoslamalar va ularning xossalari — <a data-lesson="7.58"></a>; chegirmalar sinflari — <a data-lesson="7.59"></a>; chegirmalarning keltirilgan sistemasi, Eyler funksiyasi va Eylerning $m^{\varphi(n)} \equiv 1 \pmod n$ teoremasi — <a data-lesson="7.60"></a>; sonning modul bo‘yicha $\mathscr{O}(a \bmod m)$ tartibi va «$a^n \equiv 1 \pmod m$ shunda va faqat shunda o‘rinliki, qachonki $n$ soni $\mathscr{O}(a \bmod m)$ ga bo‘linsa» degan 5.2-tasdiq — <a data-lesson="7.62"></a>. Gruppa elementining tartibi va unga bo‘linish — <a data-lesson="7.51"></a>. Tub sonlar va arifmetikaning asosiy teoremasi — <a data-lesson="7.53"></a>; eng katta umumiy bo‘luvchi, o‘zaro tub sonlar va «agar $m \mid xy$ va $(m, x) = 1$ bo‘lsa, u holda $m \mid y$» degan lemma — <a data-lesson="7.54"></a>; natural sonni $m$ asosli sistemada yozish — <a data-lesson="7.56"></a>; qoldiqli bo‘lish — <a data-lesson="7.21"></a>; ratsional sonlar va qisqarmas kasrlar — <a data-lesson="7.22"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>suzuvchi nuqtali sonlar</strong>: $0{,}1$ ikkilik sistemada $0{,}0\overline{0011}_2$ davriy kasrdir (maxraji $10 = 2 \cdot 5$, $2$ ning $5$ modul bo‘yicha tartibi $4$ ga teng), shuning uchun IEEE 754 da u yaxlitlab saqlanadi va <code>0.1 + 0.2 != 0.3</code>;</li>
+    <li><strong>aniq arifmetika</strong>: Python dagi <code>fractions.Fraction</code> va <code>decimal</code>, <code>0.(142857)</code> kabi davriy yozuvni kasrga o‘tkazish — shu paragrafdagi $\frac{A}{m^k - 1}$ formula;</li>
+    <li><strong>psevdotasodifiy sonlar generatorlari</strong>: $x_{t+1} = m\,x_t \bmod n$ ketma-ketlik — «burchak» usulida bo‘lish qoldiqlaridir; uning davri — $m$ ning $n$ modul bo‘yicha tartibi; $142\,857$ kabi «siklik sonlar» — davri maksimal bo‘lgan bunday ketma-ketlikka misol;</li>
+    <li><strong>xeshlash va nazorat yig‘indilari</strong> (polinomial xesh, CRC): asos darajalarining modul bo‘yicha xossalari — o‘sha $\mathscr{O}(m \bmod n)$ tartibning o‘zi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘n ikkinchi bobi «Taqqoslamalar nazariyasi va uning arifmetik tatbiqlari»ning (bob matnida, 397-betda shunday; kitob mundarijasida «prilojeniyami» («tatbiqlari») o‘rniga «polojeniyami» («qoidalari») degan bosma xato bor) 6-§ «Oddiy kasrni pozitsion kasrga aylantirish va pozitsion kasr davrining uzunligini aniqlash» paragrafi bo‘yicha boradi, 421–429-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan, bosma xatolar va bosma nuqsonlarining hammasi (bosilmay qolgan harflar tiklangan) tahlilda qayd etilgan. Ikkita interaktiv rasm istalgan sanoq sistemasida «burchak» usulida bo‘lishni davrini izlash bilan birga hamda $r \cdot m^j \bmod n$ qoldiqlarning aylana bo‘ylab «sayr»ini ko‘rsatadi. Oxirida — barcha yettita mashqning yechimlari, har biri hisoblab tekshirilgan.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$m$ — sanoq sistemasining asosi (natural son, $m &gt; 1$); «$m$ asosli kasr» — asosi $m$ bo‘lgan sistemadagi kasr ($m = 10$ bo‘lganda o‘nli, $m = 2$ bo‘lganda ikkilik). $m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k})$ yozuvi $m^h \cdot \bigl(b_1m^{l-1} + \ldots + b_l + 0{,}a_1 \ldots a_ka_1 \ldots a_k \ldots\bigr)$ ni bildiradi: $b_1 \ldots b_l$ — butun qismning raqamlari, ustidagi chiziq verguldan keyin takrorlanadigan raqamlar blokini belgilaydi, $m^h$ ko‘paytuvchi esa vergulni $h$ o‘ringa suradi. Masalan, $\frac{1}{12} = 0{,}08333\ldots = 10^{-2}(8,\ \overline{3})$. Mashqlarda davr qavs ichida yoziladi: $0{,}35\,(62) = 0{,}35626262\ldots$ — maktab darsliklarida shunday qabul qilingan. $(a, b)$ — eng katta umumiy bo‘luvchi (11-bobning 2-§ ida — $\text{EKUB}$), $m \nmid c$ — «$m$ soni $c$ ni bo‘lmaydi», $n \mid x$ — «$n$ soni $x$ ni bo‘ladi». $\mathscr{O}(m \bmod n)$ — $m \bmod n$ chegirmalar sinfining tartibi (5-§): $m^d \equiv 1 \pmod n$ bo‘ladigan eng kichik $d \geqslant 1$; u faqat $(m, n) = 1$ bo‘lgandagina aniqlangan. «$A$ sonining $m$-adik ko‘rinishi» — natural $A$ sonini $m$ asosli sistemaning raqamlari bilan yozish (<a data-lesson="7.56"></a>). $\mathbf{N}$ — natural sonlar (Kulikovda nol bilan birga), $\mathbf{Z}$ — butun sonlar; $[x]$ — sonning butun qismi. $\leqslant$, $\geqslant$ belgilari — $\le$, $\ge$ ning o‘zi. Formulalarning (1), (2), … raqamlari har bir isbotda alohida; (I), (I′), (II) — ifodalardagi formulalar.</p>
+  </div>
+</section>
+
+<section id="body">
+  <h2>Oddiy kasrni pozitsion kasrga aylantirish va pozitsion kasr davrining uzunligini aniqlash</h2>
+  <div class="reader">
+    <p class="reader-h">6-§. ODDIY KASRNI POZITSION KASRGA AYLANTIRISH VA POZITSION KASR DAVRINING UZUNLIGINI ANIQLASH</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421">$m$ asosli davriy $$m^h\left(b_1m^{l-1} + \ldots + b_l + \frac{a_1}{m} + \ldots + \frac{a_k}{m^k} + \frac{a_1}{m^{k+1}} + \ldots + \frac{a_k}{m^{2k}} + \ldots\right)$$ kasr qisqacha quyidagi ko‘rinishda yoziladi: $$(\ast)\quad m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k}).$$</summary>
+      <div class="sent-body">
+        <p>Paragrafning birinchi jumlasi $m$ asosli sistemadagi davriy kasrning <em>yozuvini</em> kiritadi. Mayda detallarigacha:</p>
+        <ul>
+          <li>$b_1, \ldots, b_l$ va $a_1, \ldots, a_k$ — raqamlar, ya’ni $0$ dan $m - 1$ gacha bo‘lgan butun sonlar (bu shartni Kulikov keyinroq, 6.4-tasdiq isbotining (1), (2) formulalarida oshkora yozadi);</li>
+          <li>$b_1m^{l-1} + \ldots + b_l$ — $b_1 \ldots b_l$ raqamlari bilan yozilgan natural son (butun qism, <a data-lesson="7.56"></a>);</li>
+          <li>$\frac{a_1}{m} + \ldots + \frac{a_k}{m^k}$ — verguldan keyingi birinchi $k$ ta raqam; keyin o‘sha guruh takrorlanadi: $\frac{a_1}{m^{k+1}} + \ldots + \frac{a_k}{m^{2k}}$ va hokazo, cheksiz. Cheksiz qatorning yig‘indisi limit deb tushuniladi (qator geometrik, yaqinlashadi — bu isbotlarda $\frac{A}{m^k} + \frac{A}{m^{2k}} + \ldots = \frac{A}{m^k - 1}$ tenglik ko‘rinishida ishlatiladi);</li>
+          <li>$m^h$ ko‘paytuvchi ($h$ — istalgan butun son, manfiy ham bo‘lishi mumkin) vergulni suradi: $h = -2$ bo‘lganda ikki o‘rin chapga;</li>
+          <li>$(\ast)$ yozuvda vergul butun qismni kasr qismdan ajratadi, ustidagi chiziq esa takrorlanuvchi blokni ko‘rsatadi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $10^0(12,\ \overline{3}) = 12 + 0{,}333\ldots = 12\frac{1}{3} = \frac{37}{3}$. $10^{-2}(8,\ \overline{3}) = \frac{1}{100}\bigl(8 + \frac{1}{3}\bigr) = \frac{25}{300} = \frac{1}{12}$, ya’ni $\frac{1}{12} = 0{,}08333\ldots$ — verguldan keyingi nollarni $m^h$ ko‘paytuvchi «yeb qo‘ydi».</li>
+          <li><strong>Hayotdan.</strong> «$3$ donasi $1$ so‘m» degan narx: bir donasi $0{,}333\ldots$ so‘m $= 10^{-1}(3,\ \overline{3})$ yoki $10^{0}(0,\ \overline{3})$ turadi — bitta son $(\ast)$ ko‘rinishidagi bir nechta yozuvga ega bo‘lishi mumkin; shuning uchun keyinroq «normalangan» yozuv kiritiladi.</li>
+          <li><strong>Dasturlashdan.</strong> Ikkilik kasr $\frac{1}{3} = 0{,}010101\ldots_2 = 2^0(0,\ \overline{01})$; $0{,}1$ soni kompyuterda mantissaning 52 ta xonasigacha kesilgan $2^{-1}(0,\ \overline{0011}) = 0{,}0001100110011\ldots_2$ ikkilik kasr sifatida saqlanadi — yaxlitlash xatolari shundan.</li>
+        </ol>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $(\ast)$ formula chap tomonidan «$(\ast)$» belgisi bilan belgilangan — Kulikov keyin havola qiladigan formulalarni shunday raqamlaydi («$(\ast)$ kasr»).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421" data-role="Ta’rif (kasrning davri, kasrning davrdan oldingi qismi)">Bunda $a_1 \ldots a_k$ <em>kasrning davri</em>, $b_1 \ldots b_l$ esa <em>kasrning davrdan oldingi qismi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Ikki terminning ta’rifi. Mayda detallarigacha:</p>
+        <ul>
+          <li><strong>davr</strong> — takrorlanuvchi $a_1 \ldots a_k$ raqamlar bloki (son emas, raqamlar ketma-ketligi: $\overline{03}$ va $\overline{3}$ — har xil davrlar, garchi $03$ va $3$ «sonlari» teng bo‘lsa ham);</li>
+          <li><strong>davrdan oldingi qism</strong> — $(\ast)$ yozuvda verguldan oldingi $b_1 \ldots b_l$ raqamlar. Diqqat: Kulikovda bular $a/m^h$ sonining <em>butun qismi</em> raqamlari, maktab darsligidagidek verguldan keyingi birinchi raqamlar emas. $\frac{1}{12} = 0{,}08(3)$ yozuvda maktabcha davrdan oldingi qism — «$08$», Kulikovda esa $\frac{1}{12} = 10^{-2}(8,\ \overline{3})$, davrdan oldingi qism — «$8$»: vergulni surish $m^h$ ga chiqarilgan.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\frac{7}{12} = 10^{-2}(58,\ \overline{3})$: davr $3$, davrdan oldingi qism $58$. $\frac{1}{7} = 10^0(0,\ \overline{142857})$: davr $142857$, davrdan oldingi qism $0$.</li>
+          <li><strong>Hayotdan.</strong> «Ikki kun tayyorgarlik, keyin sikl: ish, ish, dam olish» jadvali — ikki belgidan iborat davrdan oldingi qism va uzunligi $3$ bo‘lgan davr.</li>
+          <li><strong>Dasturlashdan.</strong> $x_{t+1} = f(x_t)$ ketma-ketlik uchun siklni izlash algoritmi (Floyd algoritmi, «toshbaqa va quyon») aynan shu ikki kattalikni topadi: siklgacha bo‘lgan «dum» uzunligini (davrdan oldingi qism) va sikl uzunligini (davr).</li>
+        </ol>
+        <p>Kontrmisol: ustki chiziqsiz $0{,}1234\ldots$ yozuvda davr ko‘rsatilmagan va raqamlarning chekli bo‘lagi bo‘yicha uni aniqlab bo‘lmaydi: $0{,}123412341234\ldots$ va $0{,}123412345\ldots$ bir xil boshlanadi. Davr — $(\ast)$ <em>yozuvning</em> qismi, «ko‘rinib turgan narsa» emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421" data-role="Ta’rif (davr uzunligi, davrdan oldingi qism uzunligi)">$k$ soni <em>davr uzunligi</em>, $l$ soni <em>davrdan oldingi qism uzunligi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Uzunliklar — bloklardagi raqamlar soni: $k \geqslant 1$, $l \geqslant 1$ ($(\ast)$ yozuvda verguldan oldin har doim kamida bitta raqam bor — sof davriy kasrda bu $0$).</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $10^{-2}(58,\ \overline{3})$: $k = 1$, $l = 2$. $10^0(0,\ \overline{142857})$: $k = 6$, $l = 1$. Bitta $\frac{1}{3}$ sonining o‘zi $10^0(0,\ \overline{3})$ ($k = 1$) ko‘rinishda ham, $10^0(0,\ \overline{33})$ ($k = 2$) ko‘rinishda ham yoziladi — davr uzunligi yozuvga bog‘liq.</li>
+          <li><strong>Hayotdan.</strong> «Yashil, sariq, qizil» siklli svetofor — uzunligi $3$ bo‘lgan davr (fazalarda); ikki marta yozilgan «ya, s, q, ya, s, q» ham davr, lekin eng kichigi emas.</li>
+          <li><strong>Dasturlashdan.</strong> $x_0 = 1$ bo‘lgan $x_{t+1} = 10x_t \bmod 7$ generatorda $1, 3, 2, 6, 4, 5, 1, \ldots$ qoldiqlar $6$ qadamdan keyin takrorlanadi — bu $\frac{1}{7}$ kasr davrining uzunligi; paragrafning bosh natijasi ham shu (6.6-teorema).</li>
+        </ol>
+        <p>«Davr uzunligi — sonning xossasi» degan fikrga kontrmisol: minimallik talabisiz (keyingi ta’rifning (β) sharti) davr uzunligi bir qiymatli aniqlanmagan — eng kichik uzunlikning istalgan karralisi ham yaraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421" data-role="Ta’rif (normalangan kasr)">$m$ asosli davriy $(\ast)$ kasr quyidagi shartlar bajarilsa, <em>normalangan</em> deb ataladi: <br>(α) $a_k \neq b_l$; <br>(β) $a_1 \ldots a_k$ davrning uzunligi mumkin bo‘lgan eng kichik uzunlikdir.</summary>
+      <div class="sent-body">
+        <p>«To‘g‘ri» yozuvning ta’rifi — sonning yoyilmasi imkon qadar bitta bo‘lishi uchun. Mayda detallarigacha:</p>
+        <ul>
+          <li>(α) <strong>davrning oxirgi raqami davrdan oldingi qismning oxirgi raqamidan farq qiladi.</strong> Nima uchun: agar $a_k = b_l$ bo‘lsa, $b_l$ raqamini davrga «o‘tkazib», davrdan oldingi qismni qisqartirish mumkin (6.3-tasdiq): $16{,}666\ldots = 10^0(16,\ \overline{6}) = 10^1(1,\ \overline{6})$;</li>
+          <li>(β) <strong>davr eng kichik</strong>: o‘sha kasrni qisqaroq takrorlanuvchi blok bilan yozib bo‘lmaydi. Agar $\overline{3}$ yarasa, $\overline{33}$ yaramaydi.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $10^{-2}(58,\ \overline{3})$ normalangan: $3 \neq 8$, uzunligi $1$ dan kichik davr bo‘lmaydi. O‘sha $\frac{7}{12} = 0{,}58333\ldots$ sonining $10^{-3}(583,\ \overline{3})$ yozuvi normalanmagan: $a_k = b_l = 3$.</li>
+          <li><strong>Hayotdan.</strong> Normalangan yozuv «qisqarmas kasr»ga o‘xshaydi: bitta sonning barcha yozuvlaridan bitta kanonigi — qisqa va ortiqcha takrorlarsiz yozuvi tanlanadi.</li>
+          <li><strong>Dasturlashdan.</strong> Kasrni <code>"0.58(3)"</code> satriga o‘tkazadigan funksiya kanonik shaklni qaytarishi kerak, aks holda <code>"0.58(3)" == "0.583(3)"</code> satrlarini solishtirish teng sonlar uchun «teng emas» deb javob beradi.</li>
+        </ol>
+        <p>Kontrmisol: $10^0(1,\ \overline{0})$ va $10^0(0,\ \overline{9})$ — $1$ sonining ikki xil yozuvi, ikkalasi ham (α) va (β) ni qanoatlantiradi ($0 \neq 1$, $9 \neq 0$, uzunlik $1$). Demak, normalangan yozuv <em>har doim ham</em> yagona emas: $m$ asosli yozuvi chekli bo‘lgan sonlarda ular ikkita — $\overline{0}$ davrli va $\overline{m-1}$ davrli. 6.7-teorema ikkinchisini quradi (<a href="#s74">№&nbsp;74</a> tahliliga qarang).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421" data-role="Ta’rif (normalangan yoyilma)">Agar $m$ asosli normalangan davriy $(\ast)$ kasr $a$ sonini ifodalasa, ya’ni $a = m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k})$ bo‘lsa, u holda $m^h(b_1 \ldots b_l,\ a_1 \ldots a_k)$ kasr <em>$a$ sonining $m$ asosli davriy kasrga normalangan yoyilmasi</em> deyiladi.</summary>
+      <div class="sent-body">
+        <p>Kirish qismining oxirgi ta’rifi: «$a$ sonining normalangan yoyilmasi» — $a$ ga teng bo‘lgan normalangan yozuv. E’tibor bering: bu yerda $a$ soni oldindan berilgan, kasr esa — uning yoyilmasi; keyin paragraf «har bir musbat ratsional $a$ da bunday yoyilma mavjudmi?» (ha, 6.7-teorema) va «$h$, $k$ va raqamlar qanday topiladi?» ($m$-ko‘rinish va $m$ ning maxraj moduli bo‘yicha tartibi orqali) degan savollarga javob beradi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«Kasr» so‘zi yonidagi ikkinchi uchrashida — $m^h(b_1 \ldots b_l,\ a_1 \ldots a_k)$ da — $a_1 \ldots a_k$ davr ustidagi chiziq tushib qolgan; o‘sha jumladagi birinchi uchrashida bo‘lgani kabi $m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k})$ bo‘lishi kerak.</p>
+        </div>
+        <p>Misollar: $\frac{37}{3}$ ning normalangan yoyilmasi — $10^0(12,\ \overline{3})$; $\frac{1}{6}$ niki — $10^{-1}(1,\ \overline{6})$; $\frac{1}{2}$ niki ikkilik sistemada — $2^{-1}(0,\ \overline{1})$ ($0{,}0111\ldots_2 = 0{,}1_2$ soni). Dasturlashda bu — kasrni davri bilan satrga «aqlli» o‘tkazish chiqaradigan narsa: <code>1/6 → "0.1(6)"</code>.</p>
+      </div>
+    </details>
+
+    <div data-widget="long-division" data-config='{"fig": 1, "r": 7, "n": 12, "m": 10}'>
+      <p class="figcaption">1-rasm. $\frac{r}{n}$ kasrni $m$ asosli sistemada «burchak» usulida bo‘lish. Surgichlar $r$ surat va $n$ maxrajni, almashtirgich $m$ asosni beradi ($2$, $3$, $10$, $12$, $16$; $9$ dan katta raqamlar a, b, … harflari bilan yozilgan). «Qadam» tugmasi bitta bo‘lishni bajaradi: $\rho$ qoldiq $m$ ga ko‘paytiriladi, $m\rho$ ni $n$ ga bo‘lishdagi bo‘linma — navbatdagi raqam, yangi qoldiq — $m\rho \bmod n$; «Qaytadan» boshlang‘ich ma’lumotlarni tiklaydi. Grafikda — har bir qadam oldidagi $\rho$ qoldiq, jadvalda — qadam raqami, qoldiq, $m\rho$, raqam va yangi qoldiq; qoldiq takrorlanganda davrning nuqtalari va satrlari ko‘k rangda, davrdan oldingi qismniki (verguldan keyingi) — to‘q sariq rangda ajratiladi, takrorlangan qoldiq esa gorizontal chiziq bilan belgilanadi. Tablo: davri qavs ichida olingan yozuv, davrdan oldingi qism va davr uzunliklari hamda $\mathscr{O}(m \bmod n')$ tartib, bunda $n'$ — qisqarmas kasr maxrajining $m$ bilan o‘zaro tub bo‘lgan eng katta bo‘luvchisi; 6.6- va 6.7-teoremalarga ko‘ra u davr uzunligiga teng.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421" data-role="6.1-tasdiq">6.1-TASDIQ. <em>$m$ — birdan katta tayinlangan natural son bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Tasdiqning sharti: $m \geqslant 2$ asos bir marta va butunlay tanlangan ($m = 1$ yaramaydi — $1^h$ darajalar vergulni surmaydi va bu ma’noda $1$ asosli sanoq sistemasi yo‘q).</p>
+        <p>Asoslarga misollar: $m = 10$ (o‘nlik yozuv), $m = 2$ (ikkilik — kompyuterlar), $m = 16$ (o‘n oltilik — xotira manzillari, <code>#1e90ff</code> kabi ranglar), $m = 60$ (daqiqa va soniyalar — Bobil sistemasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421" data-role="6.1-tasdiq"><em>Istalgan berilgan musbat ratsional $a$ soni uchun shunday butun $h$ soni va shunday natural $c$, $n$ sonlari mavjudki,</em> $$\text{(I)}\quad a = m^h\frac{c}{n},\ (m,\ n) = 1,\ m \nmid c,\ (c,\ n) = 1.$$</summary>
+      <div class="sent-body">
+        <p>Mavjudlik haqidagi tasdiq: har qanday musbat ratsional $a$ uchta «ko‘paytuvchi»ga yoyiladi. Mayda detallarigacha:</p>
+        <ul>
+          <li>$m^h$ — asosning darajasi, $h \in \mathbf{Z}$; u vergulning o‘rni uchun javob beradi;</li>
+          <li>$\frac{c}{n}$ — maxraji $m$ bilan o‘zaro tub ($(m, n) = 1$) bo‘lgan qisqarmas kasr ($(c, n) = 1$): 6.6-teoremaga ko‘ra dumsiz «sof» davrni aynan shunday kasrlar beradi;</li>
+          <li>$m \nmid c$ — surat $m$ ga bo‘linmaydi: aks holda $m$ ko‘paytuvchini $m^h$ ga o‘tkazish mumkin bo‘lar va $h$ bir qiymatli aniqlanmagan bo‘lar edi.</li>
+        </ul>
+        <p>Uchta misol ($m = 10$).</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\frac{7}{12} = 10^{-2} \cdot \frac{175}{3}$: $(10, 3) = 1$, $10 \nmid 175$, $(175, 3) = 1$. $\frac{3}{40} = 10^{-3} \cdot \frac{75}{1}$ ($n = 1$ — maxraj «yo‘qoldi»: kasr chekli). $\frac{50}{3} = 10^1 \cdot \frac{5}{3}$.</li>
+          <li><strong>Hayotdan.</strong> Ilmiy yozuv $6{,}02 \cdot 10^{23}$ ham $10^{23}$ «tartib»ni «mantissa»dan ajratadi; bu yerda mantissa o‘rnida — ajratishni yagona qiladigan shartlarga bo‘ysunuvchi $\frac{c}{n}$ kasr.</li>
+          <li><strong>Dasturlashdan.</strong> Suzuvchi nuqtali son — bu $m = 2$ va $n = 1$ bo‘lgandagi $m^h \cdot c$; ikkilikda aniq ifodalanadigan istalgan son shu ko‘rinishga ega. Ratsional $\frac{1}{10} = 2^{-1} \cdot \frac{1}{5}$ da $n = 5 \neq 1$ — shuning uchun uning chekli ikkilik yozuvi yo‘q.</li>
+        </ol>
+        <p>Shartlarni tashlab yuborishga kontrmisol: $m \nmid c$ siz ko‘rinish yagona emas: $\frac{7}{12} = 10^{-2} \cdot \frac{175}{3} = 10^{-3} \cdot \frac{1750}{3}$. $(m, n) = 1$ siz: $\frac{7}{12} = 10^0 \cdot \frac{7}{12}$ — $12$ maxraj $10$ bilan o‘zaro tub emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="421" data-role="6.1-tasdiq"><em>Bunda agar butun $h_1$ soni va natural $c_1$, $n_1$ sonlari quyidagi shartlarni qanoatlantirsa:</em> $$(\mathrm{I}')\quad a = m^{h_1}\frac{c_1}{n_1},\quad (m,\ n_1) = 1,\quad m \nmid c_1,\quad (c_1,\ n_1) = 1,$$ <em>u holda</em> $h = h_1$, $c = c_1$ va $n = n_1$.</summary>
+      <div class="sent-body">
+        <p>Yagonalik haqidagi tasdiq: (I) dagi $(h, c, n)$ uchlik $a$ soni bilan bir qiymatli aniqlangan. Bu keyinchalik «$a$ sonining $m$-ko‘rinishi» va $h(a)$ soni haqida gapirishga imkon beradi.</p>
+        <p>Misol: $a = \frac{7}{12}$ va $m = 10$ uchun boshqa uchliklar yo‘q: $h = -1$ bo‘lsa, $\frac{7}{12} \cdot 10 = \frac{35}{6}$ chiqar edi — $6$ maxraj $10$ bilan o‘zaro tub emas; $h = -3$ bo‘lsa — $\frac{1750}{3}$, surat $10$ ga bo‘linadi. Hayotdan: sonning qisqarmas kasri bitta bo‘lgani kabi, uning $m$-ko‘rinishi ham bitta. Dasturlashda: kanonik shakl sonlarni $(h, c, n)$ uchlik bo‘yicha solishtirish va uni lug‘at kaliti sifatida ishlatishga imkon beradi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ifoda oxiridagi, «$n = n_1$» dan keyingi nuqta zo‘rg‘a ko‘rinadigan bo‘lib bosilgan; iqtibosda u tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti"><span class="sp">Isbot.</span> Ratsional $a$ sonini qisqarmas $a = u/v$ kasr ko‘rinishida ifodalaymiz, $(u,\ v) = 1$, $u$, $v \in \mathbf{N}$.</summary>
+      <div class="sent-body">
+        <p>Mavjudlik isbotining boshlanishi. Istalgan musbat ratsional son — surati va maxraji natural bo‘lgan qisqarmas kasr (<a data-lesson="7.22"></a>): $\text{EKUB}$ ga qisqartiramiz (<a data-lesson="7.54"></a>). $a &gt; 0$ bo‘lgani uchun $u \geqslant 1$, $v \geqslant 1$.</p>
+        <p>Misol: $a = \frac{7}{12}$, $u = 7$, $v = 12$; $a = \frac{3}{40}$, $u = 3$, $v = 40$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti">$v$ maxrajning $m$ bilan o‘zaro tub bo‘lgan eng katta natural bo‘luvchisini $n$ bilan belgilaymiz, $v = qn$.</summary>
+      <div class="sent-body">
+        <p>Maxraj ikki qismga ajraladi: $n$ — «$m$ bilan o‘zaro tub» qism, $q = v/n$ — qolgani. Bunday eng katta bo‘luvchi mavjud: $1$ bo‘luvchi $m$ bilan o‘zaro tub, bo‘luvchilar esa chekli sonda. Arifmetikaning asosiy teoremasiga ko‘ra (<a data-lesson="7.53"></a>) $n$ — $v$ yoyilmasidagi $p \nmid m$ bo‘lgan $p^{\alpha}$ darajalarning ko‘paytmasi, $q$ esa — $p \mid m$ tub sonlar darajalarining ko‘paytmasi.</p>
+        <p>Misollar ($m = 10$): $v = 12 = 4 \cdot 3$, $n = 3$, $q = 4$; $v = 40$, $n = 1$, $q = 40$; $v = 7$, $n = 7$, $q = 1$. $m = 6$ va $v = 40$ bo‘lganda: $n = 5$, $q = 8$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti">U holda $q$ sonining har bir tub bo‘luvchisi $m$ ni bo‘ladi; shuning uchun shunday butun $t$ sonlari mavjudki, $\dfrac{m^t}{q} \in \mathbf{N}$.</summary>
+      <div class="sent-body">
+        <p>Nega $q$ sonining tub bo‘luvchisi $p$ soni $m$ ni bo‘ladi: aks holda $p$ (tub son) $m$ bilan o‘zaro tub va $pn$ — $v$ ning bo‘luvchisi (chunki $p \mid q$ va $qn = v$), u ham $m$ bilan o‘zaro tub va $n$ dan katta, — bu $n$ ning tanlanishiga zid.</p>
+        <p>Nega $t$ mavjud: $q = p_1^{\beta_1}\cdots p_s^{\beta_s}$ bo‘lsin; har bir $p_i \mid m$, shuning uchun $p_i^{t} \mid m^t$, va $t \geqslant \max \beta_i$ bo‘lganda $q \mid m^t$ ga egamiz. Misol: $q = 40 = 2^3 \cdot 5$, $m = 10$: $10^3/40 = 25 \in \mathbf{N}$, $10^2/40$ esa — yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti">$\dfrac{m^{t_0}}{q}u \in \mathbf{N}$ bo‘ladigan eng kichik butun sonni $t_0$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Bunday eng kichik $t_0$ mavjud: yaraydigan $t$ lar to‘plami bo‘sh emas (oldingi jumladagi $t$ yaraydi, chunki $u \in \mathbf{N}$) va quyidan chegaralangan — $t$ juda katta modulli manfiy son bo‘lganda $\frac{m^t u}{q}$ soni $1$ dan kichik va natural (nolmas) bo‘la olmaydi. E’tibor bering: agar $u$ ning o‘zi $m$ ning darajasiga bo‘linsa, $t_0$ manfiy bo‘lishi mumkin.</p>
+        <p>Misollar ($m = 10$): $u = 7$, $q = 4$: $10^1 \cdot 7/4$ — butun emas, $10^2 \cdot 7/4 = 175$ — butun, $t_0 = 2$. $u = 3$, $q = 40$: $t_0 = 3$ ($\frac{3000}{40} = 75$). $u = 50$, $q = 1$ ($\frac{50}{3}$ soni): $10^{-1} \cdot 50 = 5 \in \mathbf{N}$, $10^{-2} \cdot 50 = \frac{1}{2}$ esa — yo‘q, $t_0 = -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti">$c = \dfrac{m^{t_0}}{q} \cdot u$ bo‘lsin, u holda $$a = m^{-t_0} \cdot \frac{c}{n},\quad m \nmid c,\quad (c,\ n) = 1.$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «$c = \frac{m^{t_0}}{q} \cdot u$» dagi «$=$» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+        <p>Uchta tasdiqni tekshirish.</p>
+        <ul>
+          <li>$a = m^{-t_0}\frac{c}{n}$: $c$ ni o‘rniga qo‘yamiz: $m^{-t_0} \cdot \frac{m^{t_0}u}{qn} = \frac{u}{v} = a$.</li>
+          <li>$m \nmid c$: agar $c = m c'$ bo‘lsa, u holda $\frac{m^{t_0 - 1}}{q}u = c' \in \mathbf{N}$ — bu $t_0$ ning minimalligiga zid.</li>
+          <li>$(c, n) = 1$: $n$ soni $m$ bilan (tanlanishiga ko‘ra) va $u$ bilan (chunki $n \mid v$ va $(u, v) = 1$) o‘zaro tub. Agar $t_0 \geqslant 0$ bo‘lsa, u holda $cq = m^{t_0}u$, va $c$ bilan $n$ ning istalgan umumiy tub bo‘luvchisi $m^{t_0}u$ ni bo‘lar edi — bu mumkin emas. Agar $t_0 &lt; 0$ bo‘lsa, u holda $u = c\,q\,m^{-t_0}$, ya’ni $c \mid u$, va yana $(c, n) = 1$.</li>
+        </ul>
+        <p>Misol: $\frac{7}{12}$: $c = \frac{100}{4} \cdot 7 = 175$, $a = 10^{-2}\cdot\frac{175}{3}$.</p>
+        <p>Yozilgan formulada $(m, n) = 1$ sharti yo‘q — u $n$ ning tanlanishiga ko‘ra to‘g‘ri va (I) ga kiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti">$h = -t_0$ deb olib, $h$, $c$, $n$ sonlari (I) shartlarni qanoatlantirishini ko‘ramiz.</summary>
+      <div class="sent-body">
+        <p>Mavjudlik isbotlandi: $h = -t_0$, $c$ va $n$ qurildi va (I) ning to‘rtala sharti bajarildi ($(m, n) = 1$ sharti — $n$ ning tanlanishiga ko‘ra). $\frac{7}{12}$ uchun: $h = -2$, $c = 175$, $n = 3$; $\frac{3}{40}$ uchun: $h = -3$, $c = 75$, $n = 1$; $\frac{50}{3}$ uchun: $h = 1$, $c = 5$, $n = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti">Faraz qilaylik, $h_1$, $c_1$, $n_1$ sonlari (I′) shartlarni qanoatlantirsin; u holda $a = m^h \cdot \dfrac{c}{n} = m^{h_1} \cdot \dfrac{c_1}{n_1}$.</summary>
+      <div class="sent-body">
+        <p>Yagonalik isbotining boshlanishi: ikkinchi uchlikni olamiz va bitta $a$ sonining ikki ifodasini tenglashtiramiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti">$h \geqslant h_1$ bo‘lsin, u holda $m^{h - h_1}cn_1 = c_1n$.</summary>
+      <div class="sent-body">
+        <p>«Umumiylikka ziyon yetkazmasdan»: $h &lt; h_1$ holi simmetrik (uchliklar rol almashadi). $m^h\frac{c}{n} = m^{h_1}\frac{c_1}{n_1}$ ni $m^{-h_1}nn_1$ ga ko‘paytiramiz: natural sonlarning $m^{h-h_1}cn_1 = c_1n$ tengligini olamiz (ko‘rsatkich $h - h_1 \geqslant 0$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti">Shartga ko‘ra $(m,\ n) = 1$ va $m \nmid c_1$ bo‘lgani uchun $m \nmid c_1n$; shuning uchun $h - h_1 = 0$ va $cn_1 = c_1n$, demak, $h = h_1$ va $\dfrac{c}{n} = \dfrac{c_1}{n_1}$.</summary>
+      <div class="sent-body">
+        <p>Asosiy qadam. Nega $m \nmid c_1n$: agar $m \mid c_1n$ va $(m, n) = 1$ bo‘lganida, o‘zaro tub sonlar haqidagi lemmaga ko‘ra (<a data-lesson="7.54"></a>) $m \mid c_1$ bo‘lar edi — ziddiyat. Bu murakkab $m$ uchun ham to‘g‘ri: masalan, $m = 10$, $n = 3$, $c_1 = 4$: $10 \nmid 12$.</p>
+        <p>Keyin: agar $h - h_1 \geqslant 1$ bo‘lsa, chap tomon $m^{h-h_1}cn_1$ soni $m$ ga bo‘linadi, o‘ng tomon $c_1n$ esa — yo‘q. Demak, $h = h_1$, va tenglik $cn_1 = c_1n$ ga, ya’ni $\frac{c}{n} = \frac{c_1}{n_1}$ ga aylanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.1-tasdiqning isboti">$\dfrac{c}{n} = \dfrac{c_1}{n_1}$ qisqarmas bo‘lgani uchun $c = c_1$ va $n = n_1$□</summary>
+      <div class="sent-body">
+        <p>Ratsional sonning maxraji natural bo‘lgan qisqarmas yozuvi bitta (<a data-lesson="7.22"></a>): $cn_1 = c_1n$ va $(c, n) = 1$ dan $n \mid n_1$ kelib chiqadi, simmetrik ravishda $n_1 \mid n$, demak, $n = n_1$, u holda $c = c_1$. Yagonalik isbotlandi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda isbot oxiri belgisi □ oldida nuqta yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.2-natija">6.2-NATIJA. <em>Tayinlangan $m$ va berilgan musbat ratsional $a$ soni uchun shunday yagona butun $h$ soni mavjudki, $a/m^h$ kasrning maxraji $m$ bilan o‘zaro tub, surati esa $m$ ga bo‘linmaydi.</em></summary>
+      <div class="sent-body">
+        <p>6.1-tasdiqning «bir jumlada» qayta bayoni: $a/m^h = c/n$ — maxraji $m$ bilan o‘zaro tub, surati esa $m$ ga bo‘linmaydigan qisqarmas kasr; bunday $h$ bitta. Kitob isbotini bermaydi — u bevosita 6.1 dan kelib chiqadi (mavjudlik — $(h, c, n)$ uchlik; yagonalik — «Bunda agar…» qismi).</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $a = \frac{3}{40}$, $m = 10$: $a/10^{-3} = 75$ — maxraj $1$, $10 \nmid 75$; $h = -3$. $h = -2$ uchun: $\frac{15}{2}$ — $2$ maxraj $10$ bilan o‘zaro tub emas; $h = -4$ uchun: $750$ soni $10$ ga bo‘linadi.</li>
+          <li><strong>Hayotdan.</strong> $0{,}075$ so‘mlik narx «butun ulushlar»ga o‘tkaziladi: mingdan $75$ — $-3$ ko‘rsatkich ortiqcha nollar ham, kasr qism ham qolmaydigan qilib tanlangan.</li>
+          <li><strong>Dasturlashdan.</strong> Suzuvchi nuqtali sonni normalash (<code>math.frexp</code>): mantissa va ikkining daraja ko‘rsatkichi bir qiymatli tanlanadi.</li>
+        </ol>
+        <p>«Kasr butun bo‘lib qoladi» degan fikrga kontrmisol: $m = 10$ va $a = \frac{1}{6}$ bo‘lganda birorta ham $h$ soni $a/10^h$ ni butun qilmaydi — bu talab ham qilinmaydi: $a/10^{-1} = \frac{10}{6} = \frac{5}{3}$, $3$ maxraj $10$ bilan o‘zaro tub, $5$ surat $10$ ga bo‘linmaydi; $h = -1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="Ta’rif (m-ko‘rinish)">TA’RIF. <em>Musbat ratsional $a$ sonining</em> $$\text{(I)}\quad a = m^h \cdot \frac{c}{n},$$ ko‘rinishdagi ifodasini, bunda $(m,\ n) = 1$, $m \nmid c$, $(c,\ n) = 1$, $(c,\ n) \in N$, <em>$a$ sonining $m$-ko‘rinishi</em> deb ataymiz.</summary>
+      <div class="sent-body">
+        <p>6.1-tasdiqqa tayangan ta’rif: to‘rtta shartli (I) ifoda mavjud va yagona, shuning uchun uni «aynan o‘sha» ko‘rinish deb atash mumkin. Mayda detallarigacha: $m^h$ — vergulni surish, $\frac{c}{n}$ — maxraji $m$ bilan o‘zaro tub, surati $m$ ga karrali bo‘lmagan qisqarmas kasr.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$(c,\ n) \in N$» oddiy (qalin bo‘lmagan) kursiv $N$ bilan va qavslar bilan bosilgan; $c, n \in \mathbf{N}$ nazarda tutiladi — surat va maxraj natural (o‘sha betdagi isbotda bo‘lgani kabi qalin $\mathbf{N}$). $(c, n)$ yozuvi shu satrning o‘zida EKUB ni bildiradi, shuning uchun «$(c, n) \in N$» so‘zma-so‘z «EKUB — natural son» deb o‘qilar edi.</p>
+        </div>
+        <p>Uchta misol ($m = 10$).</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\frac{7}{12} = 10^{-2}\cdot\frac{175}{3}$, $\frac{1}{7} = 10^0\cdot\frac{1}{7}$, $\frac{3}{40} = 10^{-3}\cdot\frac{75}{1}$, $\frac{50}{3} = 10^1\cdot\frac{5}{3}$.</li>
+          <li><strong>Hayotdan.</strong> «So‘mning yuzdan birining $175$ ta uchdan biri» g‘alati eshitiladi, lekin bir qiymatli: $10^{-2}$ — yuzdan birlar, $\frac{175}{3}$ — ulardan nechta ekani.</li>
+          <li><strong>Dasturlashdan.</strong> $m = 2$ bo‘lganda: $0{,}1 = 2^{-1}\cdot\frac{1}{5}$; $0{,}75 = 2^{-2}\cdot\frac{3}{1}$ — chekli ikkilik kasr ($n = 1$), shuning uchun <code>0.75</code> aniq saqlanadi.</li>
+        </ol>
+        <p>Kontrmisol: $\frac{7}{12} = 10^{-1}\cdot\frac{35}{6}$ — $10$-ko‘rinish emas ($(10, 6) = 2$); $\frac{7}{12} = 10^{-3}\cdot\frac{1750}{3}$ ham emas ($10 \mid 1750$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="Ta’rif (m-ko‘rinish)">$h$ sonini $h\,(a)$ bilan ham belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Belgilash: $h(a)$ — $m$-ko‘rinishdagi ko‘rsatkich (u $m$ ga ham bog‘liq, lekin $m$ tayinlangan). To‘g‘ri aniqlangan, chunki $h$ yagona (6.1-tasdiq). $m = 10$ bo‘lgandagi misollar: $h(\frac{7}{12}) = -2$, $h(\frac{1}{7}) = 0$, $h(\frac{50}{3}) = 1$, $h(5) = 0$, $h(500) = 2$. Mohiyatan $h(a)$ normalangan yoyilmada «vergul qayerda turishini» ko‘rsatadi — bu 6.7-teoremaning 1) tasdig‘i. <code>math.frexp</code> dagi daraja ko‘rsatkichiga o‘xshaydi, lekin u yerda mantissa — $\frac{1}{2}$ dan $1$ gacha bo‘lgan son, bu yerda esa — qisqarmas kasr.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="422" data-role="6.3-tasdiq">6.3-TASDIQ. <em>Agar $m$ asosli davriy</em> $$m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k})$$ <em>kasr $a_k \neq b_l$ shartni qanoatlantirsa, uning davrdan oldingi qismining uzunligi mumkin bo‘lgan eng kichik uzunlikdir.</em></summary>
+      <div class="sent-body">
+        <p>Ma’nosi: normalangan kasr ta’rifidagi (α) sharti davrdan oldingi qismning qisqaligi uchun «javob beradi». Mayda detallarigacha: «mumkin bo‘lgan eng kichik uzunlik» — o‘sha sonning $(\ast)$ ko‘rinishidagi barcha yozuvlari orasida (istalgan $h$ bilan) $l$ si kichikroq yozuvni topib bo‘lmaydi.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $10^1(1,\ \overline{6}) = 16{,}666\ldots$: $6 \neq 1$, davrdan oldingi qismning uzunligi $1$ — bundan qisqasi bo‘lmaydi. $10^0(16,\ \overline{6})$ da esa oxirgi raqamlar bir xil va davrdan oldingi qismni qisqartirish mumkin (isboti quyida).</li>
+          <li><strong>Hayotdan.</strong> «Du, se, chor, chor, chor, …» qatorini «du, se, keyin doim chor» deb tasvirlash mumkin — «kirish»ning oxirgi belgisi takror bilan bir xil bo‘lib chiqdi va siklga o‘tdi.</li>
+          <li><strong>Dasturlashdan.</strong> Siklni izlash algoritmi (Floyd, Brent) minimal «dum» $\mu$ ni beradi; agar dumning oxirgi elementi siklning oxirgi elementiga teng bo‘lsa, dumni bittaga qisqartirish mumkin — isbotdagi qadam aynan shu.</li>
+        </ol>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>1) Quyidagi isbot <em>teskarisini</em> asoslaydi: agar $a_k = b_l$ va $l &gt; 1$ bo‘lsa, davrdan oldingi qism eng kichik emas; ya’ni $a_k \neq b_l$ sharti minimallik uchun <em>zarur</em>. Ifodalangan tasdiqning o‘zi («yetarli») esa 6.4-tasdiqdan kelib chiqadi: $a_k \neq b_l$ bo‘lganda $h = h(a)$ ga egamiz, u holda $a/m^h = c/n$ sonining $b_1 \ldots b_l$ butun qismi $a$ soni bilan aniqlangan. 2) Qat’iy aytganda, yana birinchi $b_1$ raqami nol bo‘lmasligi ham kerak ($l &gt; 1$ bo‘lganda): $10^0(05,\ \overline{3})$ yozuv $3 \neq 5$ ni qanoatlantiradi, lekin uzunligi $2$ bo‘lgan davrdan oldingi $05$ qism $5$ gacha qisqaradi. Kulikov butun qism yozuvini 11-bobning 4-§ idagidek (<a data-lesson="7.56"></a>) boshida nollarsiz deb indamay hisoblaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="423" data-role="6.3-tasdiqning isboti"><span class="sp">Isbot.</span> Haqiqatan ham, agar $a_k = b_l$ va $l &gt; 1$ bo‘lsa, u holda $$m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k}) = m^{h+1}(b_1 \ldots b_{l-1},\ \overline{a_ka_1 \ldots a_{k-1}}),$$ ya’ni kasrning davrdan oldingi qismi uzunligini kamaytirish mumkin. □</summary>
+      <div class="sent-body">
+        <p>Tenglik nega to‘g‘ri. Kasrni raqamlar bilan yozamiz: $b_1 \ldots b_{l-1}b_l\,,\ a_1 \ldots a_k\,a_1 \ldots a_k \ldots$ Vergulni bir o‘rin chapga suramiz (bu $m$ ga bo‘lish, shuning uchun ko‘paytuvchi $m^{h+1}$ bo‘ladi): $b_1 \ldots b_{l-1}\,,\ b_l\,a_1 \ldots a_k\,a_1 \ldots$ $b_l = a_k$ bo‘lgani uchun verguldan keyingi raqamlar — $a_k a_1 \ldots a_{k-1}\ a_k a_1 \ldots a_{k-1} \ldots$, ya’ni $\overline{a_ka_1 \ldots a_{k-1}}$ davrli (eski davrning siklik surilishi) davriy ketma-ketlik. $l &gt; 1$ sharti davrdan oldingi qismda kamida bitta raqam qolishi uchun kerak.</p>
+        <p>Sonlarda tekshirish: $10^0(16,\ \overline{6}) = 16\frac{2}{3} = \frac{50}{3}$ va $10^1(1,\ \overline{6}) = 10 \cdot \frac{5}{3} = \frac{50}{3}$. Davr suriladigan misol: $10^0(123,\ \overline{453}) = 123{,}453453\ldots$ va $10^1(12,\ \overline{345}) = 10 \cdot 12{,}345345\ldots$ — ikkalasi ham $\frac{41\,110}{333}$ ga teng (hisoblab tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="423" data-role="6.4-tasdiq">6.4-TASDIQ. <em>Quyidagi</em> $$\text{(I)}\quad m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k})$$ <em>kasr musbat ratsional $a$ sonining $m$ asosli davriy kasrga yoyilmasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Birinchi shart: $a$ sonining $h$ ko‘rsatkichli qandaydir (normalangan bo‘lishi shart emas) yoyilmasi berilgan. Bu yerdagi (I) belgisi yangi — uni 6.1-tasdiqdagi (I) bilan adashtirmang. Misol: $a = \frac{50}{3}$ va uning ikki yoyilmasi — $10^0(16,\ \overline{6})$ ($h = 0$) va $10^1(1,\ \overline{6})$ ($h = 1$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="423" data-role="6.4-tasdiq"><em>Quyidagi</em> $$\text{(II)}\quad a = m^{h(a)} \cdot \frac{c}{n}$$ <em>ifoda $a$ sonining $m$-ko‘rinishi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Ikkinchi shart: yoyilma yoniga $m$-ko‘rinishni olamiz (ta’rifi yuqorida). $a = \frac{50}{3}$, $m = 10$ uchun: $\frac{50}{3} = 10^1 \cdot \frac{5}{3}$, ya’ni $h(a) = 1$, $c = 5$, $n = 3$ ($50$ surat $10$ ga bo‘linadi, shuning uchun $10^0 \cdot \frac{50}{3}$ — $m$-ko‘rinish emas).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="423" data-role="6.4-tasdiq"><em>U holda quyidagi tasdiqlar teng kuchli:</em><br>(α) $b_l \neq a_k$;<br>(β) $A \not\equiv B\ \ (\mathrm{mod}\, n)$,<br><em>bunda</em> $B = b_1m^{l-1} + \ldots + b_l$ va $A = a_1m^{k-1} + \ldots + a_k$;<br>(γ) $h = h\,(a)$;<br>(δ) $\dfrac{a}{m^h} = \dfrac{c}{n} = b_1 \ldots b_l,\ \ \overline{a_1 \ldots a_k}.$</summary>
+      <div class="sent-body">
+        <p>«To‘g‘ri» yoyilmaning to‘rtta teng kuchli tavsifi. Mayda detallarigacha:</p>
+        <ul>
+          <li>(α) — normalanganlikning (α) sharti: davrdan oldingi qism va davrning oxirgi raqamlari har xil;</li>
+          <li>(β) — shuning o‘zi taqqoslamalar tilida: $B$ — davrdan oldingi qism raqamlari bilan yozilgan son, $A$ — davr raqamlari bilan yozilgan son; $m$ modul bo‘yicha $A \equiv a_k$, $B \equiv b_l$ (oxirgi raqam — asosga bo‘lishdagi qoldiq);</li>
+          <li>(γ) — yozuvning ko‘rsatkichi $m$-ko‘rinishning ko‘rsatkichi bilan bir xil;</li>
+          <li>(δ) — vergul surilgandan keyin ($a/m^h$) $m$-ko‘rinishdagi o‘sha qisqarmas $\frac{c}{n}$ kasrning o‘zi chiqadi, $b_1 \ldots b_l,\ \overline{a_1 \ldots a_k}$ esa — uning ko‘paytuvchisiz yoyilmasi.</li>
+        </ul>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>(β) da «$\mathrm{mod}\, n$» deb bosilgan; $\mathrm{mod}\, m$ bo‘lishi kerak — isbotda shunday (<a href="#s29">№&nbsp;29</a>: «$A \not\equiv B\ (\mathrm{mod}\, m)$; ya’ni (β) o‘rinli»). $n$ modul bilan tasdiq noto‘g‘ri: $a = \frac{50}{3}$ va $10^0(16,\ \overline{6})$ yoyilma uchun $A = 6$, $B = 16$, $n = 3$ ga egamiz: $6 \not\equiv 16 \pmod 3$ — $n$ li (β) bajarilgan, (α) esa yo‘q ($6 = 6$). $m = 10$ modul bilan: $6 \equiv 16 \pmod{10}$ — (β) bajarilmagan, xuddi shunday bo‘lishi ham kerak.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(β) da $B$ harfiga siyoh yoyilib ketgan; $A = a_1m^{k-1} + \ldots$ formulada ko‘rsatkichdagi minus ikkita chiziqchaga bo‘linib ketgan («$k$--$1$»); (δ) da $m^h$ dagi $h$ ko‘rsatkich to‘liq bosilmagan. Iqtibosda belgilar tiklangan.</p>
+        </div>
+        <p>Misol ($m = 10$, $a = \frac{50}{3}$, $h(a) = 1$, $\frac{c}{n} = \frac{5}{3}$):</p>
+        <div class="table-wrap">
+          <table class="data">
+            <tr><th>yoyilma</th><th>(α) $b_l \neq a_k$</th><th>(β) $A \not\equiv B \pmod{10}$</th><th>(γ) $h = h(a)$</th><th>(δ) $a/m^h = \frac{c}{n}$</th></tr>
+            <tr><td>$10^1(1,\ \overline{6})$</td><td>$1 \neq 6$ — ha</td><td>$6 \not\equiv 1$ — ha</td><td>$1 = 1$ — ha</td><td>$\frac{5}{3} = 1{,}(6)$ — ha</td></tr>
+            <tr><td>$10^0(16,\ \overline{6})$</td><td>$6 = 6$ — yo‘q</td><td>$6 \equiv 16$ — yo‘q</td><td>$0 \neq 1$ — yo‘q</td><td>$\frac{50}{3} \neq \frac{5}{3}$ — yo‘q</td></tr>
+          </table>
+        </div>
+        <p>Hayotdan: bitta narsaning to‘rtta belgisi — «son juft», «oxirgi raqami juft», «$2$ ga bo‘linadi», «$n \bmod 2 = 0$» kabi. Dasturlashdan: (β) normalanganlikni satrlarni solishtirmasdan tez tekshirishga imkon beradi — <code>A % m != B % m</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="423" data-role="6.4-tasdiqning isboti"><span class="sp">Isbot.</span> (α)→(β). $A$ va $B$ sonlarini quyidagi tengliklar bilan aniqlaymiz: $$\text{(1)}\quad A = a_1m^{k-1} + \ldots + a_k,\ 0 \leqslant a_1,\ \ldots,\ a_k &lt; m,$$ $$\text{(2)}\quad B = b_1m^{l-1} + \ldots + b_l,\ 0 \leqslant b_1,\ \ldots,\ b_l &lt; m,$$</summary>
+      <div class="sent-body">
+        <p>Isbot (α)→(β)→(γ)→(δ)→(α) doirasi bo‘ylab boradi — shunda to‘rtta tasdiqning teng kuchliligi o‘n ikkita o‘rniga to‘rtta implikatsiya bilan isbotlanadi. Avval $A$ va $B$ aniqlashtiriladi: bular $m$ asosli sistemada raqamlari $a_1 \ldots a_k$ va $b_1 \ldots b_l$ bo‘lgan sonlar, va (birinchi marta oshkora) barcha raqamlar $\{0, 1, \ldots, m - 1\}$ da yotadi.</p>
+        <p>Misol: $10^{-2}(58,\ \overline{3})$: $A = 3$, $B = 58$; $10^0(0,\ \overline{142857})$: $A = 142\,857$, $B = 0$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda jumla (2) formuladan keyin vergul bilan tugaydi, keyingisi esa bosh harf bilan boshlanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="423" data-role="6.4-tasdiqning isboti">$0 \leqslant b_l$, $a_k &lt; m$ bo‘lgani uchun (α) dan quyidagi kelib chiqadi: $$\text{(3)}\quad a_k \not\equiv b_l\quad (\mathrm{mod}\, m).$$</summary>
+      <div class="sent-body">
+        <p>$\{0, \ldots, m - 1\}$ dagi ikki har xil son $m$ modul bo‘yicha taqqoslanmaydi: ularning ayirmasi moduli bo‘yicha $m$ dan kichik va nolga teng emas, shuning uchun $m$ ga bo‘linmaydi (<a data-lesson="7.59"></a>: bular to‘la sistemaning har xil chegirmalari). Misol: $3 \not\equiv 8 \pmod{10}$, $3$ va $13$ esa har xil, lekin taqqoslanadi — «$&lt; m$» sharti shuning uchun ham kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="423" data-role="6.4-tasdiqning isboti">(1), (2) va (3) asosida quyidagi xulosaga kelamiz: $$A \not\equiv B\ \ (\mathrm{mod}\, m);$$ ya’ni (β) o‘rinli.</summary>
+      <div class="sent-body">
+        <p>(1) dan: $A = m(a_1m^{k-2} + \ldots + a_{k-1}) + a_k \equiv a_k \pmod m$; (2) dan: $B \equiv b_l \pmod m$. Taqqoslamalarni bir-birining o‘rniga qo‘yish mumkin (<a data-lesson="7.58"></a>), shuning uchun (3) dan $A \not\equiv B \pmod m$. Misol: $A = 3 \not\equiv 58 = B \pmod{10}$. Bu yerda modul $m$ — bu (β) ning ifodasidagi «$\mathrm{mod}\, n$» bosma xato ekanini tasdiqlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="423–424" data-role="6.4-tasdiqning isboti">(β)→(γ). Shartga ko‘ra, $$a = m^h(b_1 \ldots b_l\ \ \overline{a_1 \ldots a_k}) = m^h\left(b_1m^{l-1} + \ldots + b_l + \frac{a_1m^{k-1} + \ldots + a_k}{m^k - 1}\right),$$ demak, $$\text{(4)}\quad a = m^h\left(B + \frac{A}{m^k - 1}\right) = m^h\frac{B\,(m^k - 1) + A}{m^k - 1}.$$</summary>
+      <div class="sent-body">
+        <p>Davriy kasrni oddiy kasrga o‘tkazish. Sof davriy $0{,}\overline{a_1 \ldots a_k}$ qism $\frac{A}{m^k} + \frac{A}{m^{2k}} + \ldots$ ga teng — bu maxraji $\frac{1}{m^k}$ bo‘lgan geometrik progressiya, uning yig‘indisi $\frac{A/m^k}{1 - 1/m^k} = \frac{A}{m^k - 1}$. Maktab qoidasi shundan: $0{,}(3) = \frac{3}{9}$, $0{,}(142857) = \frac{142857}{999999} = \frac{1}{7}$.</p>
+        <p>Misol: $10^{-2}(58,\ \overline{3}) = 10^{-2}\bigl(58 + \frac{3}{9}\bigr) = 10^{-2}\cdot\frac{58 \cdot 9 + 3}{9} = 10^{-2} \cdot \frac{525}{9} = \frac{7}{12}$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$m^h(b_1 \ldots b_l\ \ \overline{a_1 \ldots a_k})$» da $b_l$ dan keyin vergul tushib qolgan; $m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k})$ bo‘lishi kerak.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kasr suratidagi $a_1$ ning $1$ indeksi kertiksiz ingichka chiziqcha bo‘lib bosilgan; iqtibosda — $a_1$. Formulaning birinchi satri oxiridagi «$=$» belgisi ikkinchi satr boshida takrorlangan; iqtibosda u bir marta berilgan (terishning o‘ziga xosligi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">Osongina ko‘rish mumkinki, $$B\,(m^k - 1) + A \equiv -B + A \equiv -b_l + a_k\ \ (\mathrm{mod}\, m).$$</summary>
+      <div class="sent-body">
+        <p>$m^k \equiv 0 \pmod m$ ($k \geqslant 1$ bo‘lganda), shuning uchun $m^k - 1 \equiv -1$ va $B(m^k - 1) \equiv -B$. Keyin $B \equiv b_l$, $A \equiv a_k$ (oxirgi raqamlar). Misol: $58 \cdot 9 + 3 = 525 \equiv -58 + 3 = -55 \equiv -8 + 3 = -5 \equiv 5 \pmod{10}$ — haqiqatan ham, $525$ soni $5$ bilan tugaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">(β) shartga ko‘ra bundan $$\text{(5)}\quad B\,(m^k - 1) + A \not\equiv 0\ \ (\mathrm{mod}\, m),$$ ya’ni $m \nmid (B\,(m^k - 1) + A)$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(β) ($m$ modul bilan) — bu $-B + A \not\equiv 0 \pmod m$; oldingi taqqoslamaga ko‘ra $B(m^k - 1) + A \equiv -B + A$. Demak, (4) dagi kasrning surati $m$ ga bo‘linmaydi — bu $m$-ko‘rinish shartlaridan biri. Misolda $525$ soni $10$ ga bo‘linmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">Bundan tashqari, (II) va (4) ga ko‘ra $$\text{(6)}\quad a = m^{h\,(a)} \cdot \frac{c}{n} = m^h \cdot \frac{B\,(m^k - 1) + A}{m^k - 1}.$$</summary>
+      <div class="sent-body">
+        <p>Bitta $a$ sonining ikki ifodasi: $m$-ko‘rinishdan (II) va yoyilmadan (4). Misol: $10^{-2}\cdot\frac{175}{3} = 10^{-2}\cdot\frac{525}{9}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">6.1-tasdiqqa ko‘ra (5) va (6) dan $$\text{(7)}\quad h = h\,(a);$$ tenglik kelib chiqadi;</summary>
+      <div class="sent-body">
+        <p>6.1-tasdiqdagi yagonalik qo‘llanadi. (6) ning o‘ng tomoni — deyarli $m$-ko‘rinish: $m^k - 1$ maxraj $m$ bilan o‘zaro tub (umumiy bo‘luvchi $m^k$ ni ham, $m^k - 1$ ni ham, ya’ni $1$ ni bo‘lar edi), surat (5) ga ko‘ra $m$ ga bo‘linmaydi. Faqat qisqarmaslik yetishmaydi — unga kasrni $d = \text{EKUB}(B(m^k - 1) + A,\ m^k - 1)$ ga qisqartirib erishish mumkin: maxraj $m$ bilan o‘zaro tubligicha, surat esa $m$ ga karrali emasligicha qoladi (agar $m$ soni surat$/d$ ni bo‘lganida, suratning o‘zini ham bo‘lar edi). Unda yagonalikka ko‘ra ko‘rsatkichlar teng: $h = h(a)$.</p>
+        <p>Misol: $\frac{525}{9}$ kasr $3$ ga qisqarib, $\frac{175}{3}$ bo‘ladi, va $h = -2 = h(\frac{7}{12})$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>6.1-tasdiqni qo‘llashdan oldin $\frac{B(m^k-1)+A}{m^k-1}$ kasrni qisqartirish kitobda tushirib qoldirilgan; u yuqoridagi mulohazaga ko‘ra qonuniy. Jumla nuqtali vergul bilan tugaydi — keyin yangi xatboshi boshlanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">(γ)→(δ). Shartga ko‘ra, $$\text{(8)}\quad a = m^{h(a)} \cdot \frac{c}{n} = m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k}).$$</summary>
+      <div class="sent-body">
+        <p>Shart — bu tasdiqning ikki sharti (I) va (II) ning bitta zanjir qilib yozilgani: bitta $a$ sonining o‘zi ikki usulda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">(7) va (8) dan $$\text{(9)}\quad \frac{a}{m^h} = \frac{c}{n} = b_1 \ldots b_l,\ \overline{a_1 \ldots a_k},$$ kelib chiqadi, demak, (δ) bajariladi;</summary>
+      <div class="sent-body">
+        <p>Agar $h = h(a)$ bo‘lsa — bu (7) tenglik; bu implikatsiyada u (γ) farazi bilan berilgan, — (8) ning ikkala tomonini $m^h$ ga bo‘lamiz: $\frac{a}{m^h} = \frac{c}{n}$, va o‘sha kasr $b_1 \ldots b_l,\ \overline{a_1 \ldots a_k}$ ga teng (ko‘paytuvchisiz yoyilma). Misol: $\frac{7/12}{10^{-2}} = \frac{175}{3} = 58{,}333\ldots$</p>
+        <div class="env note" data-label="«(7)» havolasi haqida">
+          <p>Bu yerda xato yo‘q: (7) — $h = h(a)$ tenglikning raqami, (γ)→(δ) implikatsiyada esa bu tenglik (γ) sharti sifatida to‘g‘ri. Kitob shunchaki shartni o‘sha formulaning raqami bilan ataydi, oldingi implikatsiyaning xulosasiga tayanmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">(δ)→(α). (δ) shartdan $$\frac{c}{n} = \frac{B\,(m^k - 1) + A}{m^k - 1},$$ ya’ni $B\,(m^k - 1) + A = c \cdot \dfrac{m^k - 1}{n}$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$b_1 \ldots b_l,\ \overline{a_1 \ldots a_k}$ yoyilma (4) dagidek, lekin ko‘paytuvchisiz, oddiy kasrga o‘tkaziladi. $m^k - 1$ ga ko‘paytiramiz. $\frac{m^k - 1}{n}$ soni butun: kasrlar tengligidan va $\frac{c}{n}$ ning qisqarmasligidan $n \mid m^k - 1$ kelib chiqadi. Misol: $\frac{175}{3} = \frac{525}{9}$, $525 = 175 \cdot \frac{9}{3} = 175 \cdot 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">$(c,\ m) = 1$ va $\left(\dfrac{m^k - 1}{n},\ m\right) = 1$ bo‘lgani uchun $B\,(m^k - 1) + A \equiv -B + A \not\equiv 0\ \ (\mathrm{mod}\, m)$.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi shart to‘g‘ri: $\frac{m^k - 1}{n}$ soni $m^k - 1$ ni bo‘ladi, $(m^k - 1, m) = 1$ esa o‘rinli. Birinchi taqqoslama — <a href="#s31">№&nbsp;31</a> dagidek.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$m$-ko‘rinishda $(c, m) = 1$ emas, $m \nmid c$ berilgan: murakkab $m$ da bular har xil shartlar ($m = 10$, $c = 4$: $10 \nmid 4$, lekin $(4, 10) = 2$). Xulosa bundan zarar ko‘rmaydi: agar $m \mid c \cdot x$ va $(x, m) = 1$ bo‘lsa, u holda $m \mid c$ (<a data-lesson="7.54"></a>); demak, $m \nmid c$ va $\bigl(\frac{m^k-1}{n}, m\bigr) = 1$ dan $m \nmid c\cdot\frac{m^k - 1}{n}$ kelib chiqadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">Bundan tashqari, $-B + A \equiv -b_l + a_k\ \ (\mathrm{mod}\, m)$.</summary>
+      <div class="sent-body">
+        <p>Yana: son $m$ modul bo‘yicha o‘zining $m$ asosli yozuvidagi oxirgi raqami bilan taqqoslanadi, $B \equiv b_l$, $A \equiv a_k$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">Demak, $b_l \not\equiv a_k\ (\mathrm{mod}\, m)$.</summary>
+      <div class="sent-body">
+        <p>Oldingi ikkitasidan: $-b_l + a_k \equiv -B + A \not\equiv 0$, ya’ni $a_k - b_l$ soni $m$ ga bo‘linmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.4-tasdiqning isboti">(1), (2) ga ko‘ra bundan $b_l \neq a_k$ ekani kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>Taqqoslanmaydigan sonlar har xil bo‘lishi turgan gap (teng sonlar istalgan modul bo‘yicha taqqoslanadi); bu yerda (1), (2) ga havola shart ham emas. Implikatsiyalar doirasi yopildi va to‘rtta shart teng kuchli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.5-tasdiq">6.5-TASDIQ. <em>Quyidagi</em> $0,\ \overline{a_1 \ldots a_k}$ <em>musbat ratsional $r/n$ sonining $m$ asosli davriy kasrga yoyilmasi bo‘lsin,</em> $(r,\ n) = 1$, ya’ni $$\text{(1)}\quad r/n = 0,\ \overline{a_1 \ldots a_k}.$$</summary>
+      <div class="sent-body">
+        <p>Shart: sof davriy kasr (davrdan oldingi qism — bitta nol, $h = 0$) va qisqarmas $\frac{r}{n}$. Bu yerda davr <em>istalgan</em>, eng kichik bo‘lishi shart emas. Misollar: $\frac{1}{7} = 0,\ \overline{142857}$; $\frac{1}{3} = 0,\ \overline{3} = 0,\ \overline{33} = 0,\ \overline{333333}$; $\frac{1}{11} = 0,\ \overline{09}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="424" data-role="6.5-tasdiq"><em>U holda davrning $k$ uzunligi quyidagi chegirmalar sinfining tartibiga bo‘linadi:</em> $m \bmod n$, $\mathscr{O}(m \bmod n) \mid k$.</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh bog‘lanishi: davrlar uzunliklari va tartib. Mayda detallarigacha: $\mathscr{O}(m \bmod n)$ — $m^d \equiv 1 \pmod n$ bo‘ladigan eng kichik $d \geqslant 1$ (5-§, <a data-lesson="7.62"></a>); «$\mid$» — «bo‘ladi». Demak, har qanday davr tartibdan uzun yoki unga teng va uning istalgan uzunligi tartibga karrali.</p>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\mathscr{O}(10 \bmod 3) = 1$ ($10 \equiv 1$): $\frac{1}{3}$ ning davrlari — $1, 2, 3, \ldots$ uzunlikda — hammasi $1$ ga bo‘linadi. $\mathscr{O}(10 \bmod 7) = 6$: $\frac{1}{7}$ da $6, 12, \ldots$ uzunlikdagi davrlar bor — uzunligi $3$ bo‘lgan davr yo‘q. $\mathscr{O}(10 \bmod 11) = 2$: $\frac{1}{11} = 0{,}0909\ldots$</li>
+          <li><strong>Hayotdan.</strong> Agar soat mili har $k$ qadamdan keyin boshlang‘ich holatiga qaytsa, u holda $k$ uning «haqiqiy» davriga karrali — $14$ kundan keyin ham takrorlanadigan haftalik jadvaldagi kabi.</li>
+          <li><strong>Dasturlashdan.</strong> $x_{t+1} = m\,x_t \bmod n$ generator: barcha $t$ uchun $x_{t+T} = x_t$ bo‘ladigan istalgan $T$ minimal davrga karrali; shuning uchun testlarda «biror» davr emas, aynan tartib tekshiriladi.</li>
+        </ol>
+        <p>Teskarisi ham to‘g‘ri — tartibga har qanday karrali son davr uzunligi sifatida yaraydi ($\overline{142857142857}$), tartibga karrali bo‘lmagan uzunlik esa davr bo‘la olmaydi: $\frac{1}{7} \neq 0,\ \overline{142}$ ($0,\overline{142} = \frac{142}{999}$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.5-tasdiqning isboti"><span class="sp">Isbot.</span> Shartga ko‘ra, $$\text{(2)}\quad \frac{r}{n} = \frac{a_1}{m} + \ldots + \frac{a_k}{m^k} + \frac{a_1}{m^{k+1}} + \ldots + \frac{a_k}{m^{2k}} + \ldots$$</summary>
+      <div class="sent-body">
+        <p>(1) yozuv $(\ast)$ ta’rifga ko‘ra, $h = 0$ va davrdan oldingi qism $0$ bo‘lgan holda ochib yozilgan. Kitobda jumla nuqtasiz formula bilan tugaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.5-tasdiqning isboti">Quyidagicha olamiz: $$A = a_1m^{k-1} + \ldots + a_k.$$</summary>
+      <div class="sent-body">
+        <p>$A$ — davr raqamlari bilan yozilgan son; $0 \leqslant A \leqslant m^k - 1$. Misol: $\frac{1}{7}$ va $k = 6$ uchun: $A = 142\,857$; $\frac{1}{11}$ uchun: $A = 09 = 9$ (davr boshidagi nol $A$ sonida ko‘rinmaydi, lekin davrda qoladi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.5-tasdiqning isboti">U holda (2) ni quyidagi ko‘rinishda yozish mumkin: $$\frac{r}{n} = \frac{A}{m^k} + \frac{A}{m^{2k}} + \ldots$$</summary>
+      <div class="sent-body">
+        <p>Qo‘shiluvchilarni $k$ tadan guruhlaymiz: $\frac{a_1}{m} + \ldots + \frac{a_k}{m^k} = \frac{a_1m^{k-1} + \ldots + a_k}{m^k} = \frac{A}{m^k}$; keyingi guruh — shuning o‘zi, $m^k$ ga bo‘lingan. Qayta guruhlash qonuniy: nomanfiy hadli qator yaqinlashadi. Misol: $\frac{1}{7} = \frac{142857}{10^6} + \frac{142857}{10^{12}} + \ldots$</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.5-tasdiqning isboti">Demak, $$\text{(3)}\quad \frac{r}{n} = \frac{A}{m^k - 1}$$ va $r\,(m^k - 1) = nA$.</summary>
+      <div class="sent-body">
+        <p>Geometrik progressiya yig‘indisi: $\frac{A}{m^k}\cdot\frac{1}{1 - m^{-k}} = \frac{A}{m^k - 1}$. Tenglikni ikkala maxrajga ko‘paytirish $r(m^k - 1) = nA$ ni beradi. Tekshirish: $1 \cdot 999\,999 = 7 \cdot 142\,857$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.5-tasdiqning isboti">$(n,\ r) = 1$ bo‘lgani uchun esa $n \mid (m^k - 1)$, ya’ni $$\text{(4)}\quad m^k \equiv 1\ \ (\mathrm{mod}\ n).$$</summary>
+      <div class="sent-body">
+        <p>$n$ soni $r(m^k - 1)$ ni bo‘ladi va $r$ bilan o‘zaro tub, shuning uchun $m^k - 1$ ni bo‘ladi (<a data-lesson="7.54"></a>). «$n \mid m^k - 1$» esa $m^k \equiv 1 \pmod n$ taqqoslamaning ta’rifi o‘zidir (<a data-lesson="7.58"></a>). Yo‘l-yo‘lakay: bundan $(m, n) = 1$, va $m$ ning $n$ modul bo‘yicha tartibi aniqlangan. Misol: $7 \mid 999\,999$, $10^6 \equiv 1 \pmod 7$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Formulaning «(4)» raqami yomon bosilgan — raqam «1» ga o‘xshaydi; bu (4) ekani keyingi jumladagi havoladan ko‘rinadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.5-tasdiqning isboti">5.2-tasdiqqa ko‘ra (4) dan $k$ soni $m \bmod n$ chegirmalar sinfining tartibiga bo‘linishi kelib chiqadi. □</summary>
+      <div class="sent-body">
+        <p>5.2-tasdiq (5-§, 413-bet, <a data-lesson="7.62"></a>): agar $\mathscr{O}(a \bmod m) = d$ bo‘lsa, u holda $a^n \equiv 1 \pmod m$ shunda va faqat shunda o‘rinliki, qachonki $d \mid n$ bo‘lsa. Bu yerda $a$ rolini $m$, modul rolini — $n$, ko‘rsatkich rolini — $k$ o‘ynaydi. Gruppalar tilida (<a data-lesson="7.51"></a>): $\mathfrak{Z}_n^*$ gruppada $m^k = 1$ aynan $k$ element tartibiga karrali bo‘lganda o‘rinli. Misol: $10^6 \equiv 1 \pmod 7$, $\mathscr{O}(10 \bmod 7) = 6 \mid 6$; $10^{12} \equiv 1$, $6 \mid 12$.</p>
+      </div>
+    </details>
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.6-teorema">6.6-TEOREMA. <em>Ratsional</em> $\frac{r}{n} &gt; 0$, $(r,\ \ n) = 1$ <em>soni shunda va faqat shunda eng kichik davrli $m$ asosli sof davriy</em> $$\text{(1)}\quad 0,\ \overline{a_1 \ldots a_k},$$ <em>kasrga yoyiladiki, qachonki quyidagi shartlar bajarilsa:</em> $$\text{(2)}\quad 0 &lt; \frac{r}{n} \leqslant 1,\quad (m,\ n) = 1.$$</summary>
+      <div class="sent-body">
+        <p>Sof davriylik mezoni. Mayda detallarigacha:</p>
+        <ul>
+          <li>«sof davriy» — davr darhol verguldan keyin boshlanadi, butun qism esa $0$ ($0,\ \overline{a_1 \ldots a_k}$ yozuv);</li>
+          <li>$0 &lt; \frac{r}{n} \leqslant 1$ — son birdan katta emas: axir $0{,}\overline{a_1 \ldots a_k} \leqslant 0{,}\overline{(m-1)\ldots(m-1)} = 1$. $1$ qiymatga ruxsat beriladi: o‘nlik sistemada $1 = 0,\ \overline{9}$;</li>
+          <li>$(m, n) = 1$ — qisqarmas kasrning maxraji asos bilan o‘zaro tub: $m = 10$ bo‘lganda hech qanday ikkilar va beshlar yo‘q, $m = 2$ bo‘lganda hech qanday ikkilar yo‘q.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\frac{1}{7}$, $\frac{3}{7}$, $\frac{1}{13}$, $\frac{5}{27}$ — sof davriy ($7, 13, 27$ sonlari $10$ bilan o‘zaro tub). $\frac{1}{6} = 0{,}1666\ldots$ — yo‘q: $(10, 6) = 2$; $1$ «dum» paydo bo‘ldi. $\frac{8}{7}$ — yo‘q: son $1$ dan katta (uning $1{,}\overline{142857}$ yoyilmasining butun qismi $1$).</li>
+          <li><strong>Hayotdan.</strong> Pirogni $7$ ta teng bo‘lakka bo‘lish o‘nli kasrlarda hech qachon «tugamaydi», lekin takrorlanishdan oldin «dum» ham bo‘lmaydi — qoldiqlar birinchi qadamdanoq takrorlana boshlaydi.</li>
+          <li><strong>Dasturlashdan.</strong> $m = 2$ bo‘lganda $\frac{1}{3} = 0{,}\overline{01}_2$ kasr sof davriy ($3$ toq), $\frac{1}{10} = 0{,}0\overline{0011}_2$ esa — yo‘q ($10$ juft): shuning uchun <code>0.1</code> ning ikkilik kodi darhol takrorlanuvchi blok bilan boshlanmaydi.</li>
+        </ol>
+        <p>Shartlarni bo‘shashtirishga kontrmisol: $(r, n) = 1$ siz teorema noto‘g‘ri — $(10, 6) \neq 1$ bo‘lsa ham, $\frac{2}{6} = \frac{1}{3} = 0,\ \overline{3}$ sof davriy. Shart <em>qisqarmas</em> kasrning maxrajiga tegishli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.6-teorema"><em>Bunda eng kichik davrning $k$ uzunligi quyidagi chegirmalar sinfining tartibiga teng:</em> $m \bmod n$, <em>va</em> $a_1$, $\ldots$, $a_k$ <em>ketma-ketlik quyidagi sonning $m$-adik ko‘rinishidagi raqamlar ketma-ketligi bilan ustma-ust tushadi:</em> $(m^k - 1) \cdot r/n$.</summary>
+      <div class="sent-body">
+        <p>Davr uzunligining formulasi va davrning o‘zining formulasi. Mayda detallarigacha:</p>
+        <ul>
+          <li>$k = \mathscr{O}(m \bmod n)$ — $m^k \equiv 1 \pmod n$ bo‘ladigan eng kichik $k \geqslant 1$. Davr uzunligi faqat maxrajga (va asosga) bog‘liq, suratga bog‘liq emas: $\frac{1}{7}, \frac{2}{7}, \ldots, \frac{6}{7}$ da davrlarning uzunligi $6$;</li>
+          <li>$(m^k - 1)\cdot\frac{r}{n}$ — butun son (chunki $n \mid m^k - 1$); uning chapdan nollar bilan $k$ ta raqamgacha to‘ldirilgan $m$ asosli raqamlari davrning o‘zidir.</li>
+        </ul>
+        <p>Uchta misol.</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\frac{3}{7}$: $k = 6$, $(10^6 - 1) \cdot \frac{3}{7} = 428\,571$, va $\frac{3}{7} = 0{,}\overline{428571}$. $\frac{2}{13}$: $k = 6$, $999\,999 \cdot \frac{2}{13} = 153\,846$, $\frac{2}{13} = 0{,}\overline{153846}$. $\frac{1}{13}$: $999\,999/13 = 76\,923$ — besh raqam, davr esa $\overline{076923}$ (boshida nol bor!).</li>
+          <li><strong>Hayotdan.</strong> Tub $p$ sonlari uchun $\frac{1}{p}$ davrlarining uzunliklari: $3 \to 1$, $7 \to 6$, $11 \to 2$, $13 \to 6$, $17 \to 16$, $41 \to 5$, $101 \to 4$. Davri maksimal, $p - 1$ bo‘lgan tub sonlar ($7, 17, 19, 23, 29, \ldots$) «siklik sonlar»ni beradi: $142857 \cdot 2 = 285714$, $\cdot 3 = 428571$ — siklik surilishlar.</li>
+          <li><strong>Dasturlashdan.</strong> Ikkilik sistemada $\frac{1}{n}$ davrining uzunligi — <code>multiplicative_order(2, n)</code> (masalan, <code>sympy.ntheory</code> da): $n = 5$ uchun bu $4$, $n = 7$ uchun — $3$, $n = 17$ uchun — $8$.</li>
+        </ol>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$(m^k - 1)\cdot r/n$ sonining $m$-adik ko‘rinishi»ni boshidagi nollari bilan, roppa-rosa $k$ ta raqamgacha deb tushunish kerak: $\frac{1}{13}$ da $76\,923$ soni besh raqamli, davr esa olti raqamli ($076923$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.6-teoremaning isboti"><span class="sp">Isbot.</span> (2) shartlarni qanoatlantiruvchi qisqarmas $r/n$ kasr bilan ifodalangan musbat ratsional $a$ soni berilgan bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Birinchi qism — yetarlilik: (2) dan yoyilmani qurish. Son $a$ bilan belgilangan, keyinchalik shunday yozish uchun: $a = \frac{r}{n} = \ldots$</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.6-teoremaning isboti">$k = \mathscr{O}(m \bmod n)$ deb olamiz.</summary>
+      <div class="sent-body">
+        <p>Tartib aniqlangan, chunki (2) ga ko‘ra $(m, n) = 1$: Eyler teoremasiga ko‘ra $m^{\varphi(n)} \equiv 1 \pmod n$ (<a data-lesson="7.60"></a>), demak, $m^k \equiv 1$ bo‘ladigan ko‘rsatkichlar mavjud, ularning eng kichigi — tartib; bunda $k \mid \varphi(n)$. Misol: $n = 7$: $10^1 \equiv 3$, $10^2 \equiv 2$, $10^3 \equiv 6$, $10^4 \equiv 4$, $10^5 \equiv 5$, $10^6 \equiv 1 \pmod 7$, $k = 6$. $n = 1$ bo‘lganda tartib $1$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425" data-role="6.6-teoremaning isboti">$\frac{r}{n}$ kasrning surat va maxrajini $\frac{m^k - 1}{n}$ ga ko‘paytirib, quyidagini hosil qilamiz: $$\text{(3)}\quad a = \frac{r}{n} = \frac{\mathrm{A}}{m^k - 1}.$$</summary>
+      <div class="sent-body">
+        <p>$\frac{m^k - 1}{n}$ ko‘paytuvchi — natural son, chunki $m^k \equiv 1 \pmod n$. Ko‘paytirgandan keyin maxraj $m^k - 1$, surat esa $A = r\cdot\frac{m^k - 1}{n}$ bo‘ladi (kitobda u bu yerda alohida nomlanmagan — bu $A$ ning ta’rifi). Misol: $\frac{3}{7} = \frac{3 \cdot 142857}{999999} = \frac{428571}{999999}$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>(3) formulada surat keyingi hamma joydagidek kursiv $A$ bilan emas, tik $\mathrm{A}$ harfi bilan bosilgan; bu o‘sha $A$ sonining o‘zi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="425–426" data-role="6.6-teoremaning isboti">$$\text{(4)}\quad A = a_1m^{k-1} + \ldots + a_k$$ ifoda $a$ sonining $m$-adik ko‘rinishi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$A$ ni $m$ asosli sistemada raqamlar bilan, chapdan nollar bilan $k$ ta raqamgacha to‘ldirib yozamiz (<a data-lesson="7.56"></a>). Bu mumkin: $0 &lt; A = (m^k - 1)\frac{r}{n} \leqslant m^k - 1$ (chunki $\frac{r}{n} \leqslant 1$), $0$ dan $m^k - 1$ gacha bo‘lgan barcha sonlar esa ko‘pi bilan $k$ ta raqam bilan yoziladi. Misol: $A = 428\,571$, raqamlar $4, 2, 8, 5, 7, 1$; $\frac{1}{13}$ uchun: $A = 76\,923$, raqamlar $0, 7, 6, 9, 2, 3$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$a$ sonining» deb bosilgan; (4) ko‘rinish — bu $a = \frac{r}{n}$ ning emas, (bosh harfli) $A$ sonining yozuvi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="426" data-role="6.6-teoremaning isboti">(3) ga ko‘ra $$\text{(5)}\quad a = \frac{r}{n} = \frac{A}{m^k} + \frac{A}{m^{2k}} + \ldots$$</summary>
+      <div class="sent-body">
+        <p>Geometrik progressiyani teskari yig‘ish: $\frac{A}{m^k - 1} = \frac{A}{m^k}\cdot\frac{1}{1 - m^{-k}} = \frac{A}{m^k}\bigl(1 + \frac{1}{m^k} + \frac{1}{m^{2k}} + \ldots\bigr)$. Kitobda jumla nuqtasiz formula bilan tugaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="426" data-role="6.6-teoremaning isboti">(4) va (5) dan $$a = \frac{a_1}{m} + \ldots + \frac{a_k}{m^k} + \frac{a_1}{m^{k+1}} + \ldots + \frac{a_k}{m^{2k}} + \ldots,$$ ekani kelib chiqadi, ya’ni $a$ sonining davr uzunligi $k$ bo‘lgan sof davriy kasrga yoyilmasi hosil bo‘ldi: $$a = 0,\ \overline{a_1 \ldots a_k}.$$</summary>
+      <div class="sent-body">
+        <p>(4) ni (5) ning har bir qo‘shiluvchisiga qo‘yamiz: $\frac{A}{m^k} = \frac{a_1}{m} + \ldots + \frac{a_k}{m^k}$, $\frac{A}{m^{2k}} = \frac{a_1}{m^{k+1}} + \ldots + \frac{a_k}{m^{2k}}$ va hokazo. Misol: $\frac{3}{7} = 0{,}428571\,428571\ldots$ Yoyilma mavjud; davr eng kichik ekanini va raqamlar aytilgandek ekanini isbotlash qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="426" data-role="6.6-teoremaning isboti">Bunda 6.5-tasdiqqa ko‘ra davrning $k$ uzunligi minimal va $a_1$, $\ldots$, $a_k$ ketma-ketlik $(m^k - 1) \cdot r/n$ sonining $m$-adik ko‘rinishidagi raqamlar ketma-ketligi bilan ustma-ust tushadi.</summary>
+      <div class="sent-body">
+        <p>Minimallik: $\frac{r}{n}$ ning istalgan davri uzunligi $\mathscr{O}(m \bmod n) = k$ ga karrali (6.5-tasdiq), demak, $k$ dan kichik emas. Raqamlar: qurilishiga ko‘ra $A = (m^k - 1)\frac{r}{n}$ va (4). Misol: $\frac{1}{7}$ da $1, \ldots, 5$ uzunlikdagi davrlar mumkin emas, $6$ uzunlik — eng kichigi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="426" data-role="6.6-teoremaning isboti">Endi $\frac{r}{n}$, $(r,\ n) = 1$ sonining eng kichik davrli sof davriy kasrga yoyilmasi berilgan deb faraz qilaylik, $\frac{r}{n} = 0,\ \overline{a_1 \ldots a_k}$, ya’ni $$\text{(1)}\quad \frac{r}{n} = \frac{a_1}{m} + \ldots + \frac{a_k}{m^k} + \frac{a_1}{m^{k+1}} + \ldots + \frac{a_k}{m^{2k}} + \ldots$$</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qism — zaruriylik: yoyilmadan (2) shartlarni hamda $k$ va raqamlar uchun formulalarni keltirib chiqarish. Bu yerdagi (1) raqami — ifodadagi (1) emas, yangi formula (yoyilmaning qator ko‘rinishidagi yozuvi); keyin raqamlash (6) dan davom etadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="426" data-role="6.6-teoremaning isboti">Quyidagicha bo‘lsin: $$\text{(6)}\quad A = a_1m^{k-1} + \ldots + a_k.$$</summary>
+      <div class="sent-body">
+        <p>6.5-tasdiqdagi belgilashning o‘zi: davr raqamlari bilan yozilgan son. Raqamlar $0 \leqslant a_i \leqslant m - 1$ bo‘lgani uchun $A \leqslant (m - 1)(m^{k-1} + \ldots + 1) = m^k - 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="426" data-role="6.6-teoremaning isboti">U holda $$\text{(7)}\quad \frac{r}{n} = \frac{A}{m^k} + \frac{A}{m^{2k}} + \ldots$$ va shuning uchun $$\text{(8)}\quad \frac{r}{n} = \frac{A}{m^k - 1}.$$</summary>
+      <div class="sent-body">
+        <p>6.5-tasdiq isbotidagi o‘sha ikki qadam: $k$ tadan qo‘shiluvchilarni guruhlash va geometrik progressiya yig‘indisi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="426" data-role="6.6-teoremaning isboti">(7) va (8) ga ko‘ra $0 &lt; A \leqslant m^k - 1$.</summary>
+      <div class="sent-body">
+        <p>$A &gt; 0$, chunki $\frac{r}{n} &gt; 0$ va (8) ga ko‘ra $A = (m^k - 1)\frac{r}{n}$. Yuqori chegara $A \leqslant m^k - 1$ esa $A$ ning $k$ ta raqam bilan yozilganidan, ya’ni (6) dan kelib chiqadi (yuqoridagi (6) ning tahliliga qarang).</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$A \leqslant m^k - 1$ baho (7) va (8) dan emas, (6) dan (raqamlar $m$ dan kichik) kelib chiqadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="426" data-role="6.6-teoremaning isboti">Bundan va (8) dan quyidagi kelib chiqadi: $$0 &lt; \frac{r}{n} &lt; 1.$$</summary>
+      <div class="sent-body">
+        <p>$0 &lt; A \leqslant m^k - 1$ ni $m^k - 1$ ga bo‘lamiz: $0 &lt; \frac{r}{n} \leqslant 1$ ni olamiz — bu (2) ning birinchi sharti.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Qat’iy $\frac{r}{n} &lt; 1$ bosilgan, $A \leqslant m^k - 1$ dan esa faqat $\frac{r}{n} \leqslant 1$ kelib chiqadi; tenglik mumkin: $1 = 0,\ \overline{9}$ ($A = 9 = 10^1 - 1$). Teorema ifodasida (2) da aynan $\leqslant$ turibdi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="426–427" data-role="6.6-teoremaning isboti">(8) dan $r\,(m^k - 1) = An$ ga egamiz, $(n,\ r) = 1$ bo‘lgani uchun esa $n \mid (m^k - 1)$, ya’ni $$\text{(9)}\quad m^k \equiv 1\ \ (\mathrm{mod}\, n),$$ va, demak, $(m,\ n) = 1$.</summary>
+      <div class="sent-body">
+        <p>6.5-tasdiqdagidek: $n \mid r(m^k - 1)$ va $(n, r) = 1$ dan $n \mid m^k - 1$ chiqadi. Bundan $(m, n) = 1$: $m$ va $n$ ning umumiy $d$ bo‘luvchisi $m^k$ ni ham, $m^k - 1$ ni ham, demak, $1$ ni bo‘ladi. Bu (2) ning ikkinchi sharti — zaruriylik isbotlandi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(9) formuladan keyingi vergul zo‘rg‘a ko‘rinadigan nuqta bo‘lib bosilgan; keyingi betdagi «va, demak, …» davomi bu vergul ekanini ko‘rsatadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="427" data-role="6.6-teoremaning isboti">(9) dan 5.2-tasdiqqa ko‘ra $\mathscr{O}(m \bmod n) \mid k$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>6.5-tasdiqdagining o‘zi: $m^k \equiv 1$ bo‘ladigan $k$ ko‘rsatkich tartibga karrali.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="427" data-role="6.6-teoremaning isboti">Shartga ko‘ra, $k$ — eng kichik davr, demak, 6.5-tasdiqqa ko‘ra $k = \mathscr{O}(m \bmod n)$.</summary>
+      <div class="sent-body">
+        <p>$d = \mathscr{O}(m \bmod n)$ tartib $k$ ni bo‘ladi, shuning uchun $d \leqslant k$. Ikkinchi tomondan, isbotning birinchi qismiga ko‘ra $\frac{r}{n}$ da uzunligi $d$ bo‘lgan davr bor; $k$ eng kichik uzunlik bo‘lgani uchun $k \leqslant d$. Demak, $k = d$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$k = \mathscr{O}(m \bmod n)$» dagi «$=$» belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda — bir marta berilgan.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Faqat 6.5-tasdiqqa havola yetarli emas: u $d \mid k$ ni beradi, $k \leqslant d$ tengsizlik esa isbotning birinchi qismidan olinadi ($\frac{r}{n}$ da uzunligi $d$ bo‘lgan davr bor).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="427" data-role="6.6-teoremaning isboti">(8) ga ko‘ra $A = (m^k - 1) \cdot \frac{r}{n}$.</summary>
+      <div class="sent-body">
+        <p>(8) ni $m^k - 1$ ga ko‘paytiramiz. Misol: $\frac{2}{13} = 0,\ \overline{153846}$, va $999\,999 \cdot \frac{2}{13} = 153\,846 = A$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="427" data-role="6.6-teoremaning isboti">So‘ngra, (2) ga ko‘ra $$(m^k - 1) \cdot \frac{r}{n} = a_1m^{k-1} + \ldots + a_k.$$</summary>
+      <div class="sent-body">
+        <p>$A$ ning ta’rifini o‘rniga qo‘yamiz: $(m^k - 1)\frac{r}{n} = A = a_1m^{k-1} + \ldots + a_k$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(6) ga ko‘ra» bo‘lishi kerak: $A = a_1m^{k-1} + \ldots + a_k$ tenglik — isbotning ikkinchi qismidagi (6) formula; ikkinchi qismda (2) formula yo‘q, ifodadagi (2) esa — $0 &lt; \frac{r}{n} \leqslant 1$, $(m, n) = 1$ shartlari.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="427" data-role="6.6-teoremaning isboti">Shunday qilib, $0,\ \overline{a_1 \ldots a_k}$ kasr davri raqamlarining $a_1$, $\ldots$, $a_k$ ketma-ketligi $(m^k - 1) \cdot \frac{r}{n}$ sonining $m$-adik ko‘rinishidagi raqamlar ketma-ketligi bilan ustma-ust tushadi. □</summary>
+      <div class="sent-body">
+        <p>Sonning $m$ asosli yozuvi (uzunligi $k$, boshidagi nollari bilan) raqamlari bir qiymatli aniqlangan (<a data-lesson="7.56"></a>), shuning uchun davr — $(m^k - 1)\frac{r}{n}$ sonining raqamlari. Teorema ikkala tomonga isbotlandi.</p>
+        <p>Bitta misolda xulosa ($m = 2$, $\frac{r}{n} = \frac{1}{5}$): $(2, 5) = 1$, $k = \mathscr{O}(2 \bmod 5) = 4$ ($2, 4, 3, 1$), $A = 15 \cdot \frac{1}{5} = 3 = 0011_2$, va $\frac{1}{5} = 0{,}\overline{0011}_2$.</p>
+      </div>
+    </details>
+
+    <div data-widget="residue-circle" data-config='{"fig": 2, "n": 7, "m": 10, "r": 1}'>
+      <p class="figcaption">2-rasm. «Burchak» usulida bo‘lish qoldiqlari doirada. $0, 1, \ldots, n - 1$ nuqtalar — $n$ modul bo‘yicha chegirmalar. $r$ suratdan boshlab har bir qadamda qoldiq asosga ko‘paytiriladi: $x_{j+1} = m\,x_j \bmod n$; strelkalar ketma-ket qoldiqlarni tutashtiradi. $(m, n) = 1$ bo‘lganda yo‘l darhol uzunligi $\mathscr{O}(m \bmod n)$ bo‘lgan siklga yopiladi (qisqarmas $\frac{r}{n}$ uchun) — bu $\frac{r}{n}$ kasrning davri (6.6-teorema), sikl nuqtalari ko‘k. Agar $(m, n) \neq 1$ bo‘lsa, yo‘l avval «dum»ni (to‘q sariq nuqtalar) — davrdan oldingi qismni — bosib o‘tadi va shundan keyingina siklga kiradi. Surgichlar $n$ maxraj va $r$ suratni, almashtirgich — $m$ asosni beradi. Tablo: qoldiqlar ketma-ketligi, dum va sikl uzunliklari hamda qisqarmas $\frac{r}{n}$ kasr maxrajining $m$ bilan o‘zaro tub bo‘lgan eng katta $n'$ bo‘luvchisi uchun $\mathscr{O}(m \bmod n')$.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="427" data-role="6.7-teorema">6.7-TEOREMA. <em>Istalgan musbat ratsional $a$ sonining $m$ asosli davriy kasrga normalangan yoyilmasi mavjud:</em> $m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k})$.</summary>
+      <div class="sent-body">
+        <p><em>Har bir</em> musbat ratsional son uchun normalangan yoyilmaning mavjudligi — paragrafning yakuni: oddiy kasrni har doim pozitsion kasrga «aylantirish» mumkin.</p>
+        <p>Uchta misol ($m = 10$).</p>
+        <ol>
+          <li><strong>Sonlarda.</strong> $\frac{7}{12} = 10^{-2}(58,\ \overline{3})$, $\frac{37}{3} = 10^0(12,\ \overline{3})$, $\frac{1}{7} = 10^0(0,\ \overline{142857})$, $\frac{3}{40} = 10^{-3}(74,\ \overline{9})$ (ya’ni $0{,}074999\ldots = 0{,}075$).</li>
+          <li><strong>Hayotdan.</strong> Istalgan ulushni — yilning $\frac{7}{12}$ qismini, haftaning $\frac{1}{7}$ qismini — davrli o‘nli kasr bilan yozish mumkin; chekli kasr — davri $\overline{9}$ (yoki $\overline{0}$) bo‘lgan xususiy hol.</li>
+          <li><strong>Dasturlashdan.</strong> <code>Fraction(7, 12)</code> → <code>"0.58(3)"</code> satri: isbotdagi algoritm — $m$-ko‘rinishni, $B$ butun qismni, $r$ qoldiqni, $k$ tartibni va $A$ raqamlarini topish.</li>
+        </ol>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «TEOREMA» so‘zining «R» harfida siyoh dog‘i bor; barcha harflar o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="427" data-role="6.7-teorema"><em>Bunda agar</em> $a = m^{h\,(a)} \cdot \dfrac{c}{n}$ <em>ifoda $a$ sonining $m$-ko‘rinishi bo‘lsa, u holda:</em><br>1) $h = h\,(a)$;<br>2) $k = \mathscr{O}(m \bmod n)$;<br>3) $b_1$, $\ldots$, $b_l$ <em>ketma-ketlik</em> <em>$B$ sonining $m$-adik ko‘rinishidagi raqamlar ketma-ketligi bilan ustma-ust tushadi, bunda</em> $$B = \begin{cases} \left[\dfrac{a}{m^h}\right], &amp; \textit{agar}\ \  \dfrac{a}{m^h} \notin \mathbf{Z}, \\[6pt] \dfrac{a}{m^h} - 1, &amp; \textit{agar}\ \  \dfrac{a}{m^h} \in \mathbf{Z}; \end{cases}$$ 4) $a_1$, $\ldots$, $a_k$ <em>ketma-ketlik</em> <em>$A$ sonining $m$-adik ko‘rinishidagi raqamlar ketma-ketligi bilan ustma-ust tushadi, bunda</em> $$A = (m^k - 1)\left(\frac{a}{m^h} - B\right).$$</summary>
+      <div class="sent-body">
+        <p>Qurish retsepti. Mayda detallarigacha:</p>
+        <ul>
+          <li>1) vergul $m$-ko‘rinish ko‘rsatgan joyda turadi: $h = h(a)$;</li>
+          <li>2) davr uzunligi — asosning maxrajning «o‘zaro tub» qismi moduli bo‘yicha tartibi;</li>
+          <li>3) davrdan oldingi qism — $\frac{a}{m^h} = \frac{c}{n}$ sonining butun qismi raqamlari; agar $\frac{c}{n}$ butun bo‘lsa (bu faqat $n = 1$ bo‘lganda uchraydi), bittaga kichigi olinadi: «$5 = 4{,}999\ldots$»;</li>
+          <li>4) davr — $(m^k - 1)\cdot\frac{r}{n}$ sonining $k$ ta raqamgacha nollar bilan to‘ldirilgan raqamlari, bunda $\frac{r}{n} = \frac{a}{m^h} - B \in (0;\ 1]$ — «kasr qism» (6.6-teoremaga ko‘ra).</li>
+        </ul>
+        <p>To‘liq misol ($m = 10$, $a = \frac{7}{12}$): $m$-ko‘rinish $\frac{7}{12} = 10^{-2}\cdot\frac{175}{3}$; 1) $h = -2$; 2) $k = \mathscr{O}(10 \bmod 3) = 1$; 3) $\frac{175}{3} \notin \mathbf{Z}$, $B = [58{,}33\ldots] = 58$; 4) $A = 9 \cdot \bigl(\frac{175}{3} - 58\bigr) = 9 \cdot \frac{1}{3} = 3$. Shunday qilib, $\frac{7}{12} = 10^{-2}(58,\ \overline{3}) = 0{,}58333\ldots$ (hisoblab tekshirilgan). Ikkilik sistemada: $\frac{1}{10} = 2^{-1}\cdot\frac{1}{5}$, $B = 0$, $k = 4$, $A = 15 \cdot \frac{1}{5} = 3 = 0011_2$: $0{,}1 = 2^{-1}(0,\ \overline{0011})$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«Bunda» so‘zi «istalgan normalangan yoyilma uchun» deb o‘qiladi, lekin $m$ asosli yozuvi chekli bo‘lgan sonlarda ($n = 1$) normalangan yoyilmalar ikkita: $\frac{1}{2} = 10^{-1}(5,\ \overline{0}) = 10^{-1}(4,\ \overline{9})$ — ikkalasi ham (α) va (β) ni qanoatlantiradi. 3), 4) tasdiqlar faqat ikkinchisini ($\overline{m - 1}$ davrlisini) tasvirlaydi, isbotda ham aynan shu quriladi. $n &gt; 1$ bo‘lganda normalangan yoyilma yagona.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="427" data-role="6.7-teoremaning isboti"><span class="sp">Isbot.</span> 6.1-tasdiqqa ko‘ra, $a$ soni uchun shunday butun $h$ soni va shunday natural $c$, $n$ sonlari mavjudki, $$\text{(I)}\quad a = m^h \cdot \frac{c}{n},\ (m,\ n) = 1,\ m \nmid c,\ (c,\ n) = 1.$$</summary>
+      <div class="sent-body">
+        <p>$m$-ko‘rinishdan boshlaymiz; demak, $h = h(a)$ — 1) tasdiq shuning o‘zi bo‘ladi. Misol: $\frac{37}{3}$: $h = 0$, $c = 37$, $n = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="427" data-role="6.7-teoremaning isboti">$c$ sonini $c = Bn + r$ ko‘rinishda ifodalash mumkin, bunda $0 &lt; r \leqslant n$, $(r,\ n) = 1$ va $B$ — biror natural son, shuning uchun $$\text{(2)}\quad \frac{c}{n} = B + \frac{r}{n},\ 0 &lt; \frac{r}{n} \leqslant 1.$$</summary>
+      <div class="sent-body">
+        <p>Bu qoldiqli bo‘lish (<a data-lesson="7.21"></a>), lekin qoldiq $[0;\ n)$ o‘rniga $(0;\ n]$ oraliqdan olinadi: agar $n \nmid c$ bo‘lsa, u holda $r$ — odatdagi qoldiq va $B = [c/n]$; agar $n \mid c$ bo‘lsa (bu esa $(c, n) = 1$ bilan birga faqat $n = 1$ bo‘lganda), u holda $r = n$, $B = c/n - 1$ olinadi. $(r, n) = 1$, chunki $r$ va $n$ ning umumiy bo‘luvchisi $c = Bn + r$ ni bo‘ladi. $B$ — nol ham kiradigan ma’noda natural (Kulikovda $0 \in \mathbf{N}$). Misollar: $37 = 12 \cdot 3 + 1$; $c = 75$, $n = 1$: $75 = 74 \cdot 1 + 1$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$0 &lt; r$» dagi «$&lt;$» belgisi kitobda satr ko‘chirilgan joyda takrorlangan; iqtibosda — bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="6.7-teoremaning isboti">Demak, quyidagiga egamiz: $$B = \begin{cases} \left[\dfrac{a}{m^h}\right], &amp; \text{agar}\ \  \dfrac{a}{m^h} \notin \mathbf{Z}, \\[6pt] \dfrac{a}{m^h} - 1, &amp; \text{agar}\ \  \dfrac{a}{m^h} \in \mathbf{Z}. \end{cases}$$</summary>
+      <div class="sent-body">
+        <p>$\frac{a}{m^h} = \frac{c}{n} = B + \frac{r}{n}$ va $0 &lt; \frac{r}{n} \leqslant 1$ bo‘lgani uchun: agar $\frac{c}{n}$ butun bo‘lmasa, $\frac{r}{n} &lt; 1$ va $B$ — butun qism; agar butun bo‘lsa, u holda $\frac{r}{n} = 1$ va $B = \frac{c}{n} - 1$. Bu teorema 3) tasdig‘ining $B$ formulasiga oid qismi.</p>
+        <p>Misollar ($m = 10$): $a = \frac{37}{3}$: $B = [12{,}33\ldots] = 12$. $a = 5$: $h = 0$, $\frac{a}{m^h} = 5 \in \mathbf{Z}$, $B = 4$, va $4{,}\overline{9}$ yoyilma chiqadi. $a = 1$: $B = 0$, yoyilma $0,\ \overline{9}$. $\overline{m - 1}$ davrli variant aynan shu yerda tanlanadi (<a href="#s4">№&nbsp;4</a> bilan solishtiring).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="6.7-teoremaning isboti">6.6-teoremaga ko‘ra, to‘g‘ri $r/n$ kasr $m$ asosli sof davriy kasrga yoyiladi: $$\text{(3)}\quad \frac{r}{n} = 0,\ \overline{a_1 \ldots a_k}.$$</summary>
+      <div class="sent-body">
+        <p>6.6-teoremaning shartlari bajarilgan: $0 &lt; \frac{r}{n} \leqslant 1$, $(r, n) = 1$ va $(m, n) = 1$ ((I) dan). Misollar: $\frac{1}{3} = 0,\ \overline{3}$; $n = 1$ bo‘lganda: $\frac{1}{1} = 0,\ \overline{9}$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«To‘g‘ri kasr» odatda $\frac{r}{n} &lt; 1$ ni bildiradi; bu yerda $\frac{r}{n} = 1$ ga ham yo‘l qo‘yiladi ($n = 1$ bo‘lganda). Bu so‘zga shunchaki yopishib olish emas: $\frac{r}{n} = 1$ holi — roppa-rosa $B$ formulasining ikkinchi satri ($\frac{a}{m^h} \in \mathbf{Z}$ bo‘lganda), va 6.6-teorema unga aynan o‘zining (2) shartida $\leqslant 1$ turgani uchun qo‘llanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="6.7-teoremaning isboti">Bunda eng kichik davrning $k$ uzunligi $m \bmod n$ chegirmalar sinfining tartibiga teng, $$\text{(4)}\quad k = \mathscr{O}(m \bmod n),$$ va $a_1$, $\ldots$, $a_k$ ketma-ketlik $A$ sonining $m$-adik ko‘rinishidagi raqamlar ketma-ketligi bilan ustma-ust tushadi, bunda $$A = (m^k - 1) \cdot \frac{r}{n} = (m^k - 1)\left(\frac{a}{m^h} - B\right).$$</summary>
+      <div class="sent-body">
+        <p>6.6-teoremaning ikkinchi qismi va (2): $\frac{r}{n} = \frac{c}{n} - B = \frac{a}{m^h} - B$. Bular 2) va 4) tasdiqlar. Misol: $\frac{37}{3}$: $k = 1$, $A = 9 \cdot \frac{1}{3} = 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="6.7-teoremaning isboti">$B = b_1m^{l-1} + \ldots + b_l$ ifoda $B$ sonining $m$-adik ko‘rinishi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Davrdan oldingi qismning raqamlari — $B$ sonining raqamlari (3) tasdiq); $B = 0$ bo‘lganda bu bitta $0$ raqami, $l = 1$. Misol: $B = 58$, $b_1 = 5$, $b_2 = 8$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="6.7-teoremaning isboti">U holda (I), (2) va (3) ga ko‘ra $$\text{(5)}\quad \frac{a}{m^h} = \frac{c}{n} = b_1 \ldots b_l,\ \overline{a_1 \ldots a_k},$$ ga egamiz, shuning uchun $$\text{(6)}\quad a = m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k}).$$</summary>
+      <div class="sent-body">
+        <p>Qo‘shamiz: $\frac{c}{n} = B + \frac{r}{n} = b_1 \ldots b_l + 0,\ \overline{a_1 \ldots a_k}$, va $m^h$ ga ko‘paytiramiz. Misol: $\frac{175}{3} = 58 + \frac{1}{3} = 58{,}333\ldots$, $\frac{7}{12} = 10^{-2}(58,\ \overline{3})$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(5) formulaning $m^h$ sidagi $h$ ko‘rsatkich to‘liq bosilmagan; iqtibosda — $h$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="6.7-teoremaning isboti">$h = h\,(a)$ bo‘lgani uchun (6) dan 6.4-tasdiqqa ko‘ra $b_l \neq a_k$ tengsizlik kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>6.4-tasdiqning (γ)→(α) implikatsiyasi: (6) yoyilmaning ko‘rsatkichi $h(a)$ ga teng, chunki u $m$-ko‘rinishdan olingan. Demak, normalanganlikning (α) sharti bajarilgan. Misol: $10^{-2}(58,\ \overline{3})$ da $8 \neq 3$; $10^{-1}(4,\ \overline{9})$ da $4 \neq 9$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="6.7-teoremaning isboti">Bundan tashqari, (4) va 6.5-tasdiqqa ko‘ra (6) yoyilmadagi davrning $k$ uzunligi eng kichikdir.</summary>
+      <div class="sent-body">
+        <p>Normalanganlikning (β) sharti. (6) yoyilmaning istalgan davri — sof davriy $0,\ \overline{a_1 \ldots a_k} = \frac{r}{n}$ kasrning davri, 6.5-tasdiqqa ko‘ra esa uning uzunligi $\mathscr{O}(m \bmod n) = k$ ga karrali. Demak, $k$ dan qisqa davr bo‘lishi mumkin emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="6.7-teoremaning isboti">Shunday qilib, (6) ifoda $a$ sonining $m$ asosli davriy kasrga normalangan yoyilmasidir. □</summary>
+      <div class="sent-body">
+        <p>(α) va (β) bajarildi — (6) normalangan va $a$ ga teng; 1)–4) tasdiqlar yo‘l-yo‘lakay olindi. Teorema isbotlandi. Uning isboti — tayyor algoritm; uning aniq sonlar uchun qadamlarini 1- va 2-rasmlar hamda quyidagi 2-mashq ko‘rsatadi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="1-mashq"><strong>1.</strong> Maxrajlari 3, 7, 11, 13, 17, 19, 21 bo‘lgan oddiy kasrlar aylanadigan o‘nli kasrlarning davridagi raqamlar sonini toping.</summary>
+      <div class="sent-body">
+        <p>Barcha maxrajlar $10$ bilan o‘zaro tub, shuning uchun (6.6-teorema) qisqarmas $\frac{r}{n}$ kasrda davr sof va uning uzunligi $\mathscr{O}(10 \bmod n)$ ga teng — u suratga bog‘liq emas. $10$ ning darajalarini $n$ modul bo‘yicha birinchi bir chiqquncha hisoblaymiz:</p>
+        <div class="table-wrap">
+          <table class="data">
+            <tr><th>$n$</th><th>$10^1, 10^2, \ldots \bmod n$</th><th>davr uzunligi</th><th>misol</th></tr>
+            <tr><td>$3$</td><td>$1$</td><td>$1$</td><td>$\frac{1}{3} = 0,\ \overline{3}$</td></tr>
+            <tr><td>$7$</td><td>$3, 2, 6, 4, 5, 1$</td><td>$6$</td><td>$\frac{1}{7} = 0,\ \overline{142857}$</td></tr>
+            <tr><td>$11$</td><td>$10, 1$</td><td>$2$</td><td>$\frac{1}{11} = 0,\ \overline{09}$</td></tr>
+            <tr><td>$13$</td><td>$10, 9, 12, 3, 4, 1$</td><td>$6$</td><td>$\frac{1}{13} = 0,\ \overline{076923}$</td></tr>
+            <tr><td>$17$</td><td>$10, 15, 14, 4, 6, 9, 5, 16, \ldots$</td><td>$16$</td><td>$\frac{1}{17} = 0,\ \overline{0588235294117647}$</td></tr>
+            <tr><td>$19$</td><td>$10, 5, 12, 6, 3, 11, 15, 17, 18, \ldots$</td><td>$18$</td><td>$\frac{1}{19} = 0,\ \overline{052631578947368421}$</td></tr>
+            <tr><td>$21$</td><td>$10, 16, 13, 4, 19, 1$</td><td>$6$</td><td>$\frac{1}{21} = 0,\ \overline{047619}$</td></tr>
+          </table>
+        </div>
+        <p>$17$ va $19$ uchun sinashni qisqartirish qulay: $10^8 \equiv 16 \equiv -1 \pmod{17}$, demak, $10^{16} \equiv 1$, tartib esa $16$ ni bo‘ladi va $8$ ni bo‘lmaydi — u $16$ ga teng. $19$ uchun: $10^9 \equiv 18 \equiv -1$, tartib $18$ ni bo‘ladi, $9$ ni bo‘lmaydi va $2$ ga ham, $6$ ga ham teng emas ($10^2 \equiv 5$, $10^6 \equiv 11$), ya’ni $18$. $21 = 3 \cdot 7$ uchun: murakkab modul bo‘yicha tartib — $3$ bo‘yicha va $7$ bo‘yicha tartiblarning eng kichik umumiy karralisi: $[1, 6] = 6$.</p>
+        <p><strong>Javob:</strong> $1$, $6$, $2$, $6$, $16$, $18$, $6$ (bo‘lish bilan va Python dagi tartib funksiyasi bilan tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="2-mashq"><strong>2.</strong> Quyidagi davriy o‘nli kasrlarni oddiy kasrlarga aylantiring: 0,35 (62); 5,1 (538); 3, (27); 11,12 (31).</summary>
+      <div class="sent-body">
+        <p>Bu yerda davr qavs ichida yozilgan: $0{,}35\,(62) = 0{,}35626262\ldots$ Usul — 6.4-tasdiq isbotidagi (4) dan olingan $\frac{A}{m^k - 1}$ formula: sof davriy qism $0{,}\overline{a_1 \ldots a_k} = \frac{A}{10^k - 1}$, davrgacha bo‘lgan raqamlar esa $10^{-s}$ ko‘paytuvchi bilan suriladi. Maktab qoidasi hosil bo‘ladi: <em>(vergulsiz son) minus (davrgacha bo‘lgan son), davrda nechta raqam bo‘lsa, shuncha to‘qqiz va vergul bilan davr orasida nechta raqam bo‘lsa, shuncha noldan tuzilgan songa bo‘lingan</em>.</p>
+        <ul>
+          <li>$0{,}35\,(62) = \dfrac{3562 - 35}{9900} = \dfrac{3527}{9900}$. Kulikov bo‘yicha: $10^{-2}\bigl(35 + \frac{62}{99}\bigr)$, ya’ni $10^{-2}(35,\ \overline{62})$; $m$-ko‘rinish $10^{-2}\cdot\frac{3527}{99}$.</li>
+          <li>$5{,}1\,(538) = \dfrac{51\,538 - 51}{9990} = \dfrac{51\,487}{9990}$; $= 10^{-1}(51,\ \overline{538})$.</li>
+          <li>$3{,}\,(27) = \dfrac{327 - 3}{99} = \dfrac{324}{99} = \dfrac{36}{11}$; $= 10^0(3,\ \overline{27})$.</li>
+          <li>$11{,}12\,(31) = \dfrac{111\,231 - 1112}{9900} = \dfrac{110\,119}{9900}$; $= 10^{-2}(1112,\ \overline{31})$.</li>
+        </ul>
+        <p>To‘rttala kasr ham qisqarmas (tekshirilgan: $\text{EKUB} = 1$), va «burchak» usulida bo‘lib teskari o‘tkazish dastlabki yozuvlarni beradi — masalan, $\frac{36}{11} = 3{,}2727\ldots$ Birinchisini 6.7-teorema bo‘yicha tekshirish: $\frac{3527}{9900}$, $n = 99$, $h = -2$, $B = [\frac{3527}{99}] = 35$, $r = 62$, $k = \mathscr{O}(10 \bmod 99) = 2$, $A = 99 \cdot \frac{62}{99} = 62$ — mos keladi.</p>
+        <p><strong>Javob:</strong> $\frac{3527}{9900}$; $\frac{51\,487}{9990}$; $\frac{36}{11}$; $\frac{110\,119}{9900}$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«5,1 (538)» dagi «1» raqamining kertigi ustida bo‘yoq izi bor; «3, (27)» yozuvi verguldan keyin bo‘sh joy bilan bosilgan — ikkala joy ham kitobdagidek berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="3-mashq"><strong>3.</strong> Davrida uchta raqam bo‘lgan sof davriy kasrga aylanadigan kasrning maxrajini toping.</summary>
+      <div class="sent-body">
+        <p>Asos ko‘rsatilmagan — istalgan $m$ uchun yechamiz. Qisqarmas $\frac{r}{n}$ kasr, $0 &lt; \frac{r}{n} \leqslant 1$, eng kichik davrining uzunligi $3$ bo‘lgan $m$ asosli sof davriy kasrga aylansin. 6.6-teoremaga ko‘ra bu quyidagini bildiradi: $(m, n) = 1$ va $\mathscr{O}(m \bmod n) = 3$, ya’ni $n \mid m^3 - 1$, lekin $n \nmid m - 1$ (tartib $3$ ni bo‘ladi va $1$ ga teng emas). Shunday qilib, maxraj — $m^3 - 1 = (m - 1)(m^2 + m + 1)$ sonining $m - 1$ ni bo‘lmaydigan istalgan bo‘luvchisi.</p>
+        <p>O‘nli kasrlar uchun: $10^3 - 1 = 999 = 3^3 \cdot 37$, $9$ ni bo‘lmaydigan bo‘luvchilar: $27$, $37$, $111$, $333$, $999$. Ikkilik kasrlar uchun: $2^3 - 1 = 7$, maxraj $7$ ($\frac{1}{7} = 0,\ \overline{001}_2$).</p>
+        <p><strong>Javob:</strong> $n \mid m^3 - 1$ va $n \nmid m - 1$; $m = 10$ bo‘lganda — $27, 37, 111, 333, 999$. Agar «davrda uchta raqam» eng kichik davrni talab qilmasa, $m - 1$ ning bo‘luvchilari qo‘shiladi ($m = 10$ bo‘lganda — $1, 3, 9$: $\frac{1}{3} = 0,\ \overline{333}$). 6-mashq — o‘nli kasrlar uchun shuning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428" data-role="4-mashq"><strong>4.</strong> $p$ — 2 va 5 dan farqli tub son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart: $p \neq 2, 5$ — demak, $(10, p) = 1$, va $\frac{1}{p}$ davrining uzunligi $k = \mathscr{O}(10 \bmod p)$ bo‘lgan sof davriy kasr (6.6-teorema), $k \mid p - 1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «prostoye» («tub») so‘zida «t» harfi to‘liq bosilmagan («pros1oye» ko‘rinadi); iqtibosda tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="428–429" data-role="4-mashq">Ko‘rsating: agar $1/p$ kasr davridagi raqamlar soni juft bo‘lgan sof davriy o‘nli kasrga aylansa, u holda davrning ikkinchi yarmidagi raqamlar davrning birinchi yarmidagi mos raqamlarni to‘qqizgacha to‘ldiradi.</summary>
+      <div class="sent-body">
+        <p>Bu Midi teoremasi (Midy, 1836). <strong>Yechim.</strong> Davr uzunligi $k = 2s$ bo‘lsin, $A = \frac{10^{2s} - 1}{p}$ — davr raqamlari bilan yozilgan son (boshidagi nollari bilan $2s$ ta raqam, 6.6-teorema).</p>
+        <ol>
+          <li>$10^{2s} \equiv 1 \pmod p$, ya’ni $p \mid (10^s - 1)(10^s + 1)$. $p$ tub bo‘lgani uchun $p$ ko‘paytuvchilardan birini bo‘ladi. $p \nmid 10^s - 1$, chunki $s &lt; 2s = \mathscr{O}(10 \bmod p)$. Demak, $p \mid 10^s + 1$, ya’ni $10^s \equiv -1 \pmod p$.</li>
+          <li>$t = \frac{10^s + 1}{p}$ bo‘lsin — bu natural son, $1 \leqslant t &lt; 10^s$ (chunki $p \geqslant 3$). U holda $A = (10^s - 1)\,t = (t - 1)\cdot 10^s + (10^s - t)$.</li>
+          <li>Ikkala son, $X = t - 1$ va $Y = 10^s - t$, $[0;\ 10^s)$ da yotadi, shuning uchun $X$ — davrning birinchi yarmi ($s$ ta raqam), $Y$ — ikkinchisi. Va $X + Y = 10^s - 1 = \underbrace{99\ldots9}_{s}$.</li>
+          <li>Ikkita $s$ xonali (nollari bilan) sonning yig‘indisi $99\ldots9$ ga xonadan xonaga birlik o‘tkazmasdan teng: kichik raqamlar $x_0 + y_0 \equiv 9 \pmod{10}$ va $x_0 + y_0 \leqslant 18$, demak, $x_0 + y_0 = 9$ va birlik o‘tkazilmaydi; keyin induksiya bo‘yicha xuddi shunday. Shuning uchun ikkinchi yarimning har bir raqami birinchi yarimning mos raqamini $9$ gacha to‘ldiradi. □</li>
+        </ol>
+        <p>Boshqa qarash («burchak» usulida bo‘lish orqali): $s$ qadamdan keyin qoldiq $10^s \bmod p = p - 1$ ga teng, keyingi raqamlar esa $\frac{p-1}{p} = 1 - \frac{1}{p}$ nikining o‘zi — $\frac{1}{p}$ raqamlarining «to‘qqizlargacha to‘ldiruvchisi».</p>
+        <p>Tekshirish: $\frac{1}{13} = 0,\ \overline{076923}$: $076 + 923 = 999$; $\frac{1}{17}$: $05882352 + 94117647 = 99\,999\,999$; $\frac{1}{19}$: $052631578 + 947368421 = 999\,999\,999$ (davr uzunligi juft bo‘lgan barcha tub $p &lt; 400$ uchun tekshirilgan). Murakkab maxraj uchun tasdiq buzilishi mumkin: $\frac{1}{21} = 0,\ \overline{047619}$, $047 + 619 = 666$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="429" data-role="4-mashq">Masalan, $1/7 = 0{,}\overline{142857}$.</summary>
+      <div class="sent-body">
+        <p>Kitobdagi misol: $6$ uzunlikdagi $142857$ davr, yarimlari $142$ va $857$: $1 + 8 = 4 + 5 = 2 + 7 = 9$. Yechimga ko‘ra: $t = \frac{10^3 + 1}{7} = 143$, $X = 142$, $Y = 1000 - 143 = 857$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda davr ustidagi chiziq bilan, 2-mashqda esa qavslar bilan belgilangan; vergul bo‘sh joysiz: «0,142857».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="429" data-role="5-mashq"><strong>5.</strong> Maxrajlari 41, $13 \cdot 37$, $11 \cdot 13 \cdot 17$, $5 \cdot 7 \cdot 19$, $2 \cdot 11 \cdot 13$ bo‘lgan oddiy kasrlar aylanadigan o‘nli kasrlarning davridagi raqamlar sonini toping.</summary>
+      <div class="sent-body">
+        <p>6.7-teoremaga ko‘ra davr uzunligi $\mathscr{O}(10 \bmod n')$ ga teng, bunda $n'$ — maxrajning $10$ bilan o‘zaro tub bo‘lgan eng katta bo‘luvchisi ($2$ va $5$ ko‘paytuvchilar faqat davrdan oldingi qismni beradi). O‘zaro tub modullar ko‘paytmasi uchun tartib — har bir ko‘paytuvchi bo‘yicha tartiblarning eng kichik umumiy karralisi (ko‘paytma moduli bo‘yicha $10^k \equiv 1$ $\iff$ har bir modul bo‘yicha shunday).</p>
+        <ul>
+          <li>$41$: $10^5 = 100\,000 = 41 \cdot 2439 + 1$, tartib $5$; $\frac{1}{41} = 0,\ \overline{02439}$.</li>
+          <li>$13 \cdot 37 = 481$: $[\mathscr{O}_{13}, \mathscr{O}_{37}] = [6, 3] = 6$; $\frac{1}{481} = 0,\ \overline{002079}$.</li>
+          <li>$11 \cdot 13 \cdot 17 = 2431$: $[2, 6, 16] = 48$.</li>
+          <li>$5 \cdot 7 \cdot 19 = 665$: $n' = 133$, $[6, 18] = 18$; kasr aralash davriy: $\frac{1}{665} = 0{,}0\,(015037593984962406)$.</li>
+          <li>$2 \cdot 11 \cdot 13 = 286$: $n' = 143$, $[2, 6] = 6$; $\frac{1}{286} = 0{,}0\,(034965)$.</li>
+        </ul>
+        <p><strong>Javob:</strong> $5$, $6$, $48$, $18$, $6$ («burchak» usulida bo‘lish orqali skript bilan tekshirilgan; maxraji shunday bo‘lgan qisqarmas kasr uchun uzunlik suratga bog‘liq emas).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="429" data-role="6-mashq"><strong>6.</strong> Davrida uchta raqam bo‘lgan sof davriy o‘nli kasrga aylanadigan kasrning maxraji qanday bo‘lishi mumkin?</summary>
+      <div class="sent-body">
+        <p>$m = 10$ bo‘lgandagi 3-mashqdagidek: qisqarmas kasrning $n$ maxraji $(10, n) = 1$ va $\mathscr{O}(10 \bmod n) = 3$ ni, ya’ni $n \mid 999 = 3^3 \cdot 37$ va $n \nmid 9$ ni qanoatlantirishi kerak. $999$ ning bo‘luvchilari: $1, 3, 9, 27, 37, 111, 333, 999$; tartib $3$ bo‘ladiganlari — $27$ ($10^3 = 1000 = 37 \cdot 27 + 1$), $37$, $111$, $333$, $999$. Misollar: $\frac{1}{27} = 0,\ \overline{037}$, $\frac{1}{37} = 0,\ \overline{027}$, $\frac{1}{111} = 0,\ \overline{009}$, $\frac{1}{333} = 0,\ \overline{003}$, $\frac{1}{999} = 0,\ \overline{001}$.</p>
+        <p><strong>Javob:</strong> $27$, $37$, $111$, $333$ yoki $999$ (agar uzunligi $3$ bo‘lgan davr eng kichik bo‘lishi shart bo‘lmasa — yana $1$, $3$, $9$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="429" data-role="7-mashq"><strong>7.</strong> Davrida beshta raqam bo‘lgan sof davriy o‘nli kasrga aylanadigan kasrning maxraji qanday bo‘lishi mumkin?</summary>
+      <div class="sent-body">
+        <p>$n \mid 10^5 - 1 = 99\,999 = 3^2 \cdot 41 \cdot 271$ va $n \nmid 9$ (tartib $5$ ni bo‘ladi, demak, $1$ ga yoki $5$ ga teng). $99\,999$ ning $9$ ni bo‘lmaydigan bo‘luvchilari: $41$, $123$, $271$, $369$, $813$, $2439$, $11\,111$, $33\,333$, $99\,999$ — hammasi bo‘yicha $10$ ning tartibi $5$ ga teng (hisoblab tekshirilgan). Misollar: $\frac{1}{41} = 0,\ \overline{02439}$, $\frac{1}{271} = 0,\ \overline{00369}$.</p>
+        <p><strong>Javob:</strong> $41$, $123$, $271$, $369$, $813$, $2439$, $11\,111$, $33\,333$, $99\,999$ (davr eng kichik bo‘lishi shart bo‘lmasa, yana $1$, $3$, $9$).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Davr uzunligi suratga bog‘liq">
+    <p>Yo‘q: maxraji bir xil qisqarmas kasrlarda u bir xil — $\mathscr{O}(m \bmod n')$. $\frac{1}{7}$ va $\frac{3}{7}$ ning davrlari har xil ($142857$ va $428571$), lekin uzunliklari $6$ ga teng. Surat faqat qisqarmaslik orqali muhim: $\frac{3}{21} = \frac{1}{7}$.</p>
+  </div>
+  <div class="env warn" data-label="Davr uzunligi $n - 1$ ga yoki $\varphi(n)$ ga teng">
+    <p>$\varphi(n)$ — uzunlikning faqat karralisi: $\mathscr{O}(10 \bmod 13) = 6$, $\varphi(13) = 12$ esa; $\mathscr{O}(10 \bmod 41) = 5$. Maksimal $n - 1$ uzunlik faqat $10$ boshlang‘ich ildiz bo‘ladigan tub $n$ larda uchraydi ($7, 17, 19, 23, 29, \ldots$).</p>
+  </div>
+  <div class="env warn" data-label="2 va 5 ko‘paytuvchilar davrni uzaytiradi">
+    <p>Ular faqat davrdan oldingi qismni beradi: $\frac{1}{3}$, $\frac{1}{6}$, $\frac{1}{12}$, $\frac{1}{30}$ — hammasining davri uzunligi $1$ bo‘lgan $\overline{3}$. Davr uzunligini $n'$ — maxrajning asos bilan o‘zaro tub qismi aniqlaydi.</p>
+  </div>
+  <div class="env warn" data-label="Davr boshidagi nollar">
+    <p>Davr — $(m^k - 1)\frac{r}{n}$ sonining $k$ ta raqamgacha nollar bilan to‘ldirilgan raqamlari: $0,\ \overline{76923}$ emas, $\frac{1}{13} = 0,\ \overline{076923}$.</p>
+  </div>
+  <div class="env warn" data-label="Kulikovda davrdan oldingi qism — verguldan keyingi raqamlar">
+    <p>Kulikovda $b_1 \ldots b_l$ — $m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k})$ yozuvda verguldan oldingi raqamlar, vergulni surish esa — $m^h$ da: $\frac{1}{12} = 10^{-2}(8,\ \overline{3})$, maktabcha yozuv $0{,}08\,(3)$.</p>
+  </div>
+  <div class="env warn" data-label="Normalangan yoyilma har doim yagona">
+    <p>$m$ asosli chekli kasrlarda ular ikkita: $\frac{1}{2} = 10^{-1}(5,\ \overline{0}) = 10^{-1}(4,\ \overline{9})$. 6.7-teorema ikkinchisini quradi.</p>
+  </div>
+  <div class="env warn" data-label="Bu paragrafdagi kitobning bosma xatolari va noaniqliklari">
+    <p>Bosma xatolar: davr ustidagi chiziq tushib qolgan (<a href="#s5">№&nbsp;5</a>); $c, n \in \mathbf{N}$ o‘rniga «$(c, n) \in N$» (<a href="#s20">№&nbsp;20</a>); 6.4-tasdiqning (β) sida $\mathrm{mod}\, m$ o‘rniga «$\mathrm{mod}\, n$» (<a href="#s26">№&nbsp;26</a>); $b_l$ dan keyin vergul tushib qolgan (<a href="#s30">№&nbsp;30</a>); tik $\mathrm{A}$ (<a href="#s54">№&nbsp;54</a>); $A$ o‘rniga «$a$ sonining» (<a href="#s55">№&nbsp;55</a>); (6) o‘rniga «(2) ga ko‘ra» (<a href="#s68">№&nbsp;68</a>). Noaniqliklar: 6.3-tasdiqning isboti teskari tasdiqni asoslaydi va boshidagi nollar haqida izoh kerak (<a href="#s22">№&nbsp;22</a>); 6.1 ni qo‘llashdan oldin kasrni qisqartirish tushirib qoldirilgan (<a href="#s34">№&nbsp;34</a>); $m \nmid c$ o‘rniga $(c, m) = 1$ (<a href="#s38">№&nbsp;38</a>); $m$-adik ko‘rinishda boshidagi nollar (<a href="#s51">№&nbsp;51</a>); $A \leqslant m^k - 1$ baho (6) dan olinadi (<a href="#s62">№&nbsp;62</a>); $\leqslant 1$ o‘rniga $&lt; 1$ (<a href="#s63">№&nbsp;63</a>); $k = \mathscr{O}(m \bmod n)$ uchun faqat 6.5-tasdiqqa havola yetarli emas (<a href="#s66">№&nbsp;66</a>); chekli kasrlarning ikkita normalangan yoyilmasi (<a href="#s71">№&nbsp;71</a>); $\frac{r}{n} = 1$ bo‘lgan «to‘g‘ri» kasr (<a href="#s75">№&nbsp;75</a>). Bosma nuqsonlari: <a href="#s8">№&nbsp;8</a>, <a href="#s26">26</a>, <a href="#s30">30</a>, <a href="#s48">48</a>, <a href="#s64">64</a>, <a href="#s70">70</a>, <a href="#s78">78</a>, <a href="#s85">85</a>.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$m^h(b_1 \ldots b_l,\ \overline{a_1 \ldots a_k})$ <strong>yozuvi</strong>: $b_1 \ldots b_l$ — davrdan oldingi qism (butun qismning raqamlari), $a_1 \ldots a_k$ — davr, $m^h$ — vergulni surish. <strong>Normalangan</strong> yozuv: $a_k \neq b_l$ va davr eng kichik.</li>
+      <li><strong>6.1-tasdiq:</strong> har bir musbat ratsional $a$ yagona usulda $a = m^h\frac{c}{n}$ ko‘rinishda yoziladi, $(m, n) = 1$, $m \nmid c$, $(c, n) = 1$ — <strong>$m$-ko‘rinish</strong>; $h = h(a)$.</li>
+      <li><strong>6.4-tasdiq:</strong> $a$ sonining yoyilmasi uchun $b_l \neq a_k$, $A \not\equiv B \pmod m$, $h = h(a)$ va $\frac{a}{m^h} = \frac{c}{n}$ teng kuchli.</li>
+      <li><strong>6.5-tasdiq:</strong> sof davriy $\frac{r}{n}$ kasrning istalgan davri uzunligi $\mathscr{O}(m \bmod n)$ ga bo‘linadi; kaliti — $0,\ \overline{a_1 \ldots a_k} = \frac{A}{m^k - 1}$, bundan $n \mid m^k - 1$.</li>
+      <li><strong>6.6-teorema:</strong> qisqarmas $\frac{r}{n}$ sof davriy $\iff$ $0 &lt; \frac{r}{n} \leqslant 1$ va $(m, n) = 1$; eng kichik davr uzunligi $k = \mathscr{O}(m \bmod n)$, davr — $(m^k - 1)\frac{r}{n}$ sonining raqamlari: $\frac{3}{7} = 0,\ \overline{428571}$.</li>
+      <li><strong>6.7-teorema:</strong> normalangan yoyilma har doim bor: $h = h(a)$, $k = \mathscr{O}(m \bmod n)$, davrdan oldingi qism — $B$ ning raqamlari ($\frac{c}{n}$ ning butun qismi yoki, agar $\frac{c}{n}$ butun bo‘lsa, $\frac{c}{n} - 1$), davr — $A = (m^k - 1)\bigl(\frac{a}{m^h} - B\bigr)$ ning raqamlari: $\frac{7}{12} = 10^{-2}(58,\ \overline{3})$.</li>
+      <li><strong>Mashqlar:</strong> $\frac{1}{n}$ davrlarining uzunliklari — $10$ ning $n$ modul bo‘yicha tartiblari ($7 \to 6$, $17 \to 16$, $41 \to 5$, $2431 \to 48$); davri $3$ bo‘lgan maxrajlar — $999$ ning $9$ ni bo‘lmaydigan bo‘luvchilari; $\frac{1}{p}$ davrining yarimlari haqidagi Midi teoremasi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\frac{1}{7}$ o‘nli kasr davrining uzunligi qancha?", "options": ["$7$", "$6$", "$3$", "$1$"], "answer": 1, "explain": "$\\mathscr{O}(10 \\bmod 7) = 6$: $10^k \\bmod 7$ — bu $3, 2, 6, 4, 5, 1$."},
+      {"q": "$\\frac{5}{13}$ davrining uzunligi nechaga teng?", "options": ["$12$", "$5$", "$6$", "$13$"], "answer": 2, "explain": "Uzunlik faqat maxrajga bog‘liq: $\\mathscr{O}(10 \\bmod 13) = 6$, $12 = \\varphi(13)$ esa — uning faqat karralisi."},
+      {"q": "Kasrlardan qaysi biri sof davriy o‘nli kasr?", "options": ["$\\frac{1}{6}$", "$\\frac{7}{12}$", "$\\frac{5}{27}$", "$\\frac{3}{40}$"], "answer": 2, "explain": "6.6-teorema: qisqarmas kasrning maxraji uchun $(10, n) = 1$ kerak. $27$ soni $10$ bilan o‘zaro tub, qolgan maxrajlar $2$ ga bo‘linadi."},
+      {"q": "$\\frac{7}{12}$ sonining $10$-ko‘rinishi:", "options": ["$10^0 \\cdot \\frac{7}{12}$", "$10^{-1} \\cdot \\frac{35}{6}$", "$10^{-2} \\cdot \\frac{175}{3}$", "$10^{-3} \\cdot \\frac{1750}{3}$"], "answer": 2, "explain": "$(10, n) = 1$, $10 \\nmid c$, $(c, n) = 1$ kerak: faqat $10^{-2} \\cdot \\frac{175}{3}$ mos keladi; demak, $h(\\frac{7}{12}) = -2$."},
+      {"q": "Qaysi yozuv $\\frac{50}{3}$ ning normalangan yoyilmasi?", "options": ["$10^0(16,\\ \\overline{6})$", "$10^1(1,\\ \\overline{6})$", "$10^0(16,\\ \\overline{66})$", "$10^2(0,\\ \\overline{16})$"], "answer": 1, "explain": "$10^0(16,\\ \\overline{6})$ da oxirgi raqamlar bir xil ($6 = 6$); $\\overline{66}$ — eng kichik davr emas; $10^2(0,\\ \\overline{16}) = \\frac{1600}{99}$. $10^1(1,\\ \\overline{6}) = 10 \\cdot \\frac{5}{3}$, $1 \\neq 6$, $h = h(a) = 1$."},
+      {"q": "6.6-teoremaga ko‘ra $\\frac{2}{13}$ kasrning davri — quyidagi sonning raqamlari:", "options": ["$13 \\cdot 2$", "$(10^6 - 1) \\cdot \\frac{2}{13} = 153\\,846$", "$(10^{12} - 1) \\cdot \\frac{2}{13}$", "$10^6 \\cdot \\frac{2}{13}$"], "answer": 1, "explain": "$k = \\mathscr{O}(10 \\bmod 13) = 6$, $A = 999\\,999 \\cdot \\frac{2}{13} = 153\\,846$, $\\frac{2}{13} = 0,\\ \\overline{153846}$."},
+      {"q": "$0{,}35\\,(62)$ nimaga teng?", "options": ["$\\frac{3562}{9999}$", "$\\frac{3527}{9900}$", "$\\frac{3562}{9900}$", "$\\frac{35}{99}$"], "answer": 1, "explain": "$\\frac{3562 - 35}{9900} = \\frac{3527}{9900}$ — 2-mashq."},
+      {"q": "Maxraji $2 \\cdot 11 \\cdot 13 = 286$ bo‘lgan kasr davrining uzunligi qancha?", "options": ["$286$", "$12$", "$6$", "$2$"], "answer": 2, "explain": "$2$ ko‘paytuvchi davrdan oldingi qismni beradi; $n' = 143$, $\\mathscr{O}(10 \\bmod 143) = [2, 6] = 6$."},
+      {"q": "Qaysi maxrajlar roppa-rosa $3$ ta raqamli o‘nli davr beradi?", "options": ["$999$ ning $9$ ni bo‘lmaydigan bo‘luvchilari: $27, 37, 111, 333, 999$", "faqat $37$", "$1000$ ning barcha bo‘luvchilari", "$3, 9, 27$"], "answer": 0, "explain": "$\\mathscr{O}(10 \\bmod n) = 3 \\iff n \\mid 999$ va $n \\nmid 9$ (3- va 6-mashqlar)."},
+      {"q": "Nega $\\frac{1}{7} = 0,\\ \\overline{142857}$ da $142 + 857 = 999$ bajariladi?", "options": ["tasodif", "$10^3 \\equiv -1 \\pmod 7$, va davrning ikkinchi yarmi — $1 - \\frac{1}{7}$ ning raqamlari", "chunki $7$ toq", "chunki $\\varphi(7) = 6$"], "answer": 1, "explain": "Midi teoremasi (4-mashq): $\\frac{1}{p}$ davrining uzunligi juft $2s$ bo‘lganda $10^s \\equiv -1 \\pmod p$ ga egamiz."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

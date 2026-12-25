@@ -115,9 +115,9 @@
       count: 'yechimlar',
       one: 'bitta', many: 'cheksiz', zero: 'yo‘q',
       nOne: (p) => 'To‘g‘ri chiziqlar bitta ' + p + ' nuqtada kesishadi: r(A) = r(B) = 2 = n, yechim yagona (2.18-natija).',
-      nMany: 'To‘g‘ri chiziqlar ustma-ust tushadi: ikkinchi tenglama birinchisiga karrali, r(A) = r(B) = 1. Yechimlar — butun c + L to‘g‘ri chiziq, bu yerda L — koordinata boshidan o‘tuvchi bir jinsli sistema yechimlarining punktir to‘g‘ri chizig‘i (2.17-teorema).',
+      nMany: 'To‘g‘ri chiziqlar ustma-ust tushadi: ikkinchi tenglama birinchisiga karrali, r(A) = r(B) = 1. Yechimlar — butun c + L to‘g‘ri chiziq, bu yerda L — bir jinsli sistema yechimlarining koordinata boshidan o‘tuvchi punktir to‘g‘ri chizig‘i (2.17-teorema).',
       nNone: 'To‘g‘ri chiziqlar parallel va ustma-ust tushmaydi: r(A) = 1 < r(B) = 2 — sistema birgalikda emas (Kroneker — Kapelli teoremasi).',
-      nZero: 'Ikkinchi 0 = 0 tenglama hech narsa talab qilmaydi (uni chiqarish mumkin, (γ)); yechimlar — butun birinchi to‘g‘ri chiziq.',
+      nZero: 'Ikkinchi 0 = 0 tenglama hech narsa talab qilmaydi (uni chiqarib tashlash mumkin, (γ)); yechimlar — butun birinchi to‘g‘ri chiziq.',
       nZeroBad: 'Ikkinchi 0 = c₂ tenglama (c₂ ≠ 0) — ziddiyat: yechim yo‘q.',
     },
   });
