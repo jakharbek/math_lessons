@@ -4,7 +4,7 @@
  *   pic(o) — SVG. Кривые o.fs = [{f, cls, xr, brk}] на отрезке o.xr: в местах, где функция не определена или убегает
  *            в бесконечность, линия рвётся. Полосы — bandY / bandX = [от, до, класс], прямые — hl / vl = [{y | x, cls, label}],
  *            отрезки — seg = [{x1, y1, x2, y2, cls}], точки — dots = [{x, y, cls, r, label, open}] (open — выколотая),
- *            onx(x, ev) — рисунок можно тянуть. У svg остаются lmX, lmY и lmBack (пиксель → x).
+ *            onx(x, ev) — рисунок можно тянуть; padL — поле слева не меньше заданного (два рисунка друг под другом). У svg остаются lmX, lmY и lmBack (пиксель → x).
  *   range(fs, xr, need) — пределы по вертикали: без выбросов у вертикальных асимптот; digits(v, L) — сколько первых
  *            знаков записи v уже совпали с L. Работают в Node.
  * ===================================================================================== */
@@ -62,7 +62,7 @@
     const yt = ticks(lo, hi, 5);
     const yn = yt.map((y) => nf(y));
     const [T, B, Rr] = [16, 38, 14];
-    const L = Math.min(92, Math.max(34, 12 + Math.max(...yn.map((s) => s.length)) * 6.8));
+    const L = Math.min(92, Math.max(34, o.padL || 0, 12 + Math.max(...yn.map((s) => s.length)) * 6.8));
     const X = (x) => L + ((x - a) / (b - a)) * (W - L - Rr);
     const Y = (y) => T + ((hi - y) / (hi - lo)) * (H - T - B);
     const cy = (y) => Math.max(T - 4, Math.min(H - B + 4, Y(y)));

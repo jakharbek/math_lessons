@@ -809,7 +809,10 @@
     D.steps.forEach((s) => s.fields.forEach((f) => {
       f.step = s.key;
       D.byName[f.name] = f;
-      D.texOf[f.name] = f.lhs;
+      // обозначение бывает живым: пока точка не найдена, оно её не называет (тренажёр «Экстремумы»)
+      const live = Object.getOwnPropertyDescriptor(f, 'lhs');
+      if (live && live.get) Object.defineProperty(D.texOf, f.name, { enumerable: true, get: live.get });
+      else D.texOf[f.name] = f.lhs;
     }));
     D.names = Object.keys(D.byName);
     if (CACHE) CACHE.set(p, D);
