@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.52">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.52 Normal bo‘luvchilar va faktor-gruppalar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘ninchi bobining 4-§ «Normal bo‘luvchilar va faktor-gruppalar» paragrafi jumlama-jumla: normal bo‘luvchilar va ularning xossalari, qo‘shni sinflar ko‘paytmasi, faktor-gruppa, gomomorfizm yadrosi, gomomorfizmlar haqidagi teorema va o‘n bitta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_52/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">$\mathscr{H}$ qism gruppa gruppani qo‘shni sinflarga — qism gruppaning $Hg$ «siljishlari»ga — bo‘laklaydi. Bu sinflarni yangi elementlar deb hisoblab, ularni o‘zaro ko‘paytirgimiz keladi: «sinfni sinfga ko‘paytirsak — yana sinf». Shu tarzda butun sonlardan $m$ modul bo‘yicha qoldiqlar, barcha o‘rniga qo‘yishlardan — «juft yoki toq», tekislikning barcha burishlaridan — «to‘liq aylanish aniqligidagi» burish hosil bo‘ladi. Lekin sinflarni istalgan qism gruppa bo‘yicha emas, faqat <span class="term">normal bo‘luvchi</span> (normal subgroup) — chap va o‘ng qo‘shni sinflari ustma-ust tushadigan qism gruppa — bo‘yicha ko‘paytirish mumkin. Shunda sinflar gruppa — <span class="term">faktor-gruppa</span> (quotient group) $\mathscr{G}/\mathscr{H}$ hosil qiladi. Paragrafning ikkinchi yarmi normal bo‘luvchilar qayerdan paydo bo‘lishini ko‘rsatadi: ular aynan <span class="term">gomomorfizmlarning yadrolari</span> (kernel), bosh natija — <span class="term">gomomorfizmlar haqidagi teorema</span> (first isomorphism theorem) — esa shunday deydi: gruppaning gomomorfizmdagi obrazi — yadro bo‘yicha «yopishtirilgan» o‘sha gruppaning o‘zi, $\mathscr{G}/\mathscr{K}er\,f \cong \mathscr{G}'$.</p>
+  <p>Oldingi darslarga tayanamiz. Gruppalar, qism gruppalar, gomomorfizmlar va izomorfizmlar, uchinchi bobning 3.1-teoremasi (ko‘paytirishni saqlaydigan akslantirish — gomomorfizm) — <a data-lesson="7.15"></a>; kongruensiyalar va faktor-algebralar — <a data-lesson="7.14"></a>; ekvivalentlik munosabatlari va bo‘laklashlar — <a data-lesson="7.10"></a>. O‘rniga qo‘yishlar, ularning ishorasi va juft-toqligi — <a data-lesson="7.31"></a>; matritsalar ko‘paytmasining determinanti — <a data-lesson="7.33"></a>; birning ildizlari va trigonometrik shakl — <a data-lesson="7.25"></a>; qoldiqli bo‘lish — <a data-lesson="7.21"></a>. Shu bobdan: qism gruppalar, o‘ng va chap qo‘shni sinflar, Lagranj teoremasi — <a data-lesson="7.50"></a>; element tartibi va siklik gruppalar — <a data-lesson="7.51"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>modul bo‘yicha arifmetika</strong>: <code>uint32</code> turi — bu $\mathbf{Z}/2^{32}\mathbf{Z}$ faktor-gruppa; «aylana bo‘ylab» to‘lib ketish — qo‘shni sinflarni qo‘shishning o‘zi; <code>hash % m</code> ishlatiladigan xesh-jadval sonni uning $m\mathbf{Z}$ qism gruppa bo‘yicha qo‘shni sinfiga joylaydi;</li>
+    <li><strong>burchaklar va fazalar</strong>: «$2\pi$ aniqligidagi» burchak — $\mathscr{R}/2\pi\mathbf{Z}$ faktor-gruppaning elementi; transformerlarning pozitsion kodlashlari (sinusoidal, aylantiruvchi RoPE) — pozitsiyalarni qo‘shishdan kompleks sonlarni ko‘paytirishga $t \mapsto \cos\omega t + i\sin\omega t$ gomomorfizmlar, aynan 10-mashqdagidek;</li>
+    <li>neyron tarmoqlardagi <strong>invariantlik va ekvivariantlik</strong>: qism gruppadagi siljishlarda o‘zgarmaydigan belgi — qo‘shni sinflar ustidagi funksiya; simmetriyalar gruppasi bo‘yicha «pulling» — faktor-obyektga o‘tish;</li>
+    <li><strong>chiziqli akslantirishning yadrosi</strong> (<code>scipy.linalg.null_space</code>) — additiv gruppalar gomomorfizmi yadrosining xususiy holi: $A\boldsymbol{x} = \boldsymbol{b}$ ning yechimlari $\boldsymbol{x}_0 + \mathrm{Ker}\,A$ qo‘shni sinfni hosil qiladi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘ninchi bobi «Gruppalar»ning 4-§ «Normal bo‘luvchilar va faktor-gruppalar» paragrafi bo‘yicha boradi, 358–363-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda va o‘rniga qo‘yishlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitob formulalaridagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan, bosma xatolarning hammasi tahlilda qayd etilgan, bosma nuqsonlari va terishning o‘ziga xosliklari ham qayd etilgan. Ikkita interaktiv rasm qo‘shni sinflar va faktor-gruppa jadvalini hamda gomomorfizm va uning yadrosini ko‘rsatadi. Oxirida — barcha o‘n bitta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Gruppa $\mathscr{G} = \langle G, \cdot, {}^{-1}\rangle$ algebra sifatida yoziladi: $G$ — uning asosiy to‘plami ($\mathscr{A}$, $\mathscr{B}$ qism gruppalar uchun asosiy to‘plam $|\mathscr{A}|$, $|\mathscr{B}|$ bilan ham belgilangan), $\cdot$ — ko‘paytirish, ${}^{-1}$ — teskarisini olish; $e$ — birlik. Qism gruppa — $\mathscr{H} = \langle H, \cdot, {}^{-1}\rangle$. Qo‘lyozma harflar — gruppalar, oddiy kursiv harflar — ularning to‘plamlari. $\mathscr{H} \lhd \mathscr{G}$ — «$\mathscr{H}$ — $\mathscr{G}$ ning normal bo‘luvchisi».</p>
+    <p>Kulikovda <strong>o‘ng</strong> qo‘shni sinf — $Hg = \{hg \mid h \in H\}$ ($a \equiv b\ (\mathrm{mod}\,H) \Leftrightarrow ab^{-1} \in H$ munosabatning sinfi), <strong>chap</strong> qo‘shni sinf — $gH = \{gh \mid h \in H\}$ (<a data-lesson="7.50"></a>). $G/H$ — o‘ng qo‘shni sinflar to‘plami. O‘rniga qo‘yishlar o‘ngdan chapga ko‘paytiriladi: $(\varphi\psi)(x) = \varphi(\psi(x))$; $\mathscr{S}_n$ — simmetrik gruppa, $\mathscr{A}_n$ — juft o‘rniga qo‘yishlar qism gruppasi (<a data-lesson="7.31"></a>). $\mathfrak{Z}$, $\mathscr{Q}$, $\mathscr{R}$ — butun, ratsional, haqiqiy sonlarning additiv gruppalari, $\mathbf{Z}$, $\mathbf{R}$ — sonlar to‘plamlarining o‘zi; $\mathfrak{Z}_m$ — chegirmalar sinflarining additiv gruppasi (<a data-lesson="7.51"></a>). $\mathrm{Ker}\,\varphi$ — yadro to‘plam sifatida, $\mathscr{K}er\,\varphi$ — yadro qism gruppa sifatida.</p>
+  </div>
+  <p>Dars misollarida: $D_4$ — kvadrat simmetriyalari gruppasi (8 ta element: $0^\circ, 90^\circ, 180^\circ, 270^\circ$ ga $e, r, r^2, r^3$ burishlar va $s, rs, r^2s, r^3s$ aks ettirishlar), $\mathrm{GL}(n, F)$ — teskarilanuvchi matritsalar gruppasi, $\mathrm{SL}(n, F)$ — determinanti $1$ bo‘lgan matritsalar. Tahlillardagi chekli gruppalarga oid barcha sonlar (qo‘shni sinflar, normallik, tartiblar, jadvallar) dastur yordamida to‘liq saralab tekshirilgan.</p>
+</section>
+
+<section id="normal-subgroups">
+  <h2>Gruppaning normal bo‘luvchilari</h2>
+  <div class="reader">
+    <p class="reader-h">4-§. NORMAL BO‘LUVCHILAR VA FAKTOR-GRUPPALAR</p>
+    <p class="reader-h">Gruppaning normal bo‘luvchilari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358">$\mathscr{H}$ — $\mathscr{G}$ gruppaning qism gruppasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning umumiy sharti: bundan keyin $\mathscr{H} = \langle H, \cdot, {}^{-1}\rangle$ — $\mathscr{G} = \langle G, \cdot, {}^{-1}\rangle$ gruppaning tayinlangan qism gruppasi, ya’ni $H \subset G$ va $H$ ko‘paytirish hamda teskarisini olishga nisbatan yopiq (<a data-lesson="7.15"></a>). $\mathscr{H}$ bo‘yicha $G$ to‘plamning ikkita bo‘laklanishi allaqachon qurilgan: $Hg$ o‘ng qo‘shni sinflarga va $gH$ chap qo‘shni sinflarga (2-§, <a data-lesson="7.50"></a>).</p>
+        <p>Darsning boshidan oxirigacha boradigan misol — $\{1, 2, 3\}$ to‘plamning barcha o‘rniga qo‘yishlari $S_3$ gruppasi (6 ta element: $e$, $(12)$, $(13)$, $(23)$, $(123)$, $(132)$) va uning ikkita qism gruppasi: $\langle(12)\rangle = \{e, (12)\}$ va $A_3 = \{e, (123), (132)\}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358">Tabiiy savol tug‘iladi: $G$ to‘plamning $\mathscr{H}$ qism gruppa bo‘yicha o‘ng va chap qo‘shni sinflarga bo‘laklanishlari qanday shartlarda ustma-ust tushadi?</summary>
+      <div class="sent-body">
+        <p>Bir bo‘laklanishning har bir sinfi ikkinchisining ham sinfi bo‘lsa, ikki bo‘laklanish ustma-ust tushadi. Abel gruppasida $hg = gh$, shuning uchun hamisha $Hg = gH$. Abel bo‘lmagan gruppada — har doim ham emas. $S_3$ da tekshiramiz (o‘rniga qo‘yishlar ko‘paytmasi — o‘ngdan chapga, <a data-lesson="7.31"></a> dagi kabi):</p>
+        <div class="table-wrap">
+          <table class="data">
+            <tr><th>$H$ qism gruppa</th><th>$Hg$ o‘ng sinflar</th><th>$gH$ chap sinflar</th><th>ustma-ust tushadimi?</th></tr>
+            <tr><td>$\{e, (12)\}$</td><td>$\{e, (12)\}$, $\{(23), (123)\}$, $\{(13), (132)\}$</td><td>$\{e, (12)\}$, $\{(23), (132)\}$, $\{(13), (123)\}$</td><td>yo‘q</td></tr>
+            <tr><td>$\{e, (123), (132)\}$</td><td>$A_3$, $\{(12), (13), (23)\}$</td><td>$A_3$, $\{(12), (13), (23)\}$</td><td>ha</td></tr>
+          </table>
+        </div>
+        <p>Masalan, $(12)(23) = (123)$, lekin $(23)(12) = (132)$, shuning uchun $(23)$ elementning o‘ng sinfi — $\{(23), (123)\}$, chap sinfi esa — $\{(23), (132)\}$. Kitobning savoli: ikkinchi satrdagi qism gruppani birinchisidagidan qanday xossa farqlaydi. Javob — quyidagi 4.1-xossa: normallik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358">Bu xossaga ega bo‘lgan qism gruppalar quyidagi ta’rif bilan ajratiladi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. Kitob «to‘g‘ridan-to‘g‘ri» ish tutmaydi: ta’rif sinflarning ustma-ust tushishi orqali emas, tekshirish uchun qulay $g^{-1}hg \in H$ sharti orqali beriladi. Bu shart bo‘laklanishlarning ustma-ust tushishiga teng kuchli ekani — 4.1-xossa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358" data-role="Ta’rif (normal bo‘luvchi)"><span class="sp">Ta’rif</span>. Agar $G$ dan olingan istalgan $g$ element va $H$ dan olingan istalgan $h$ element uchun $g^{-1}hg \in H$ bo‘lsa, $\mathscr{G}$ gruppaning $\mathscr{H}$ qism gruppasi <em>$\mathscr{G}$ gruppaning normal bo‘luvchisi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$\mathscr{G}$ gruppaning $\mathscr{H}$ qism gruppasi» — ta’rif faqat qism gruppalar haqida gapiradi; qism gruppa bo‘lmagan qism to‘plam normal bo‘luvchi bo‘la olmaydi;</li>
+          <li>$g^{-1}hg$ — $h$ ga $g$ yordamida <span class="term">qo‘shma</span> (conjugate) element: «boshqa koordinatalar sistemasiga o‘tish ($g$), $h$ ni bajarish, qaytish ($g^{-1}$)». O‘rniga qo‘yishlarda amallar tartibi — o‘ngdan chapga: avval $g$, keyin $h$, undan keyin $g^{-1}$;</li>
+          <li>«$G$ dan olingan istalgan $g$ uchun» — $g$ faqat $H$ ni emas, butun gruppani bosib o‘tadi ($g \in H$ uchun shart hamisha bajariladi, chunki $H$ yopiq);</li>
+          <li>«$H$ dan olingan istalgan $h$ uchun» — qo‘shma elementga o‘tish $H$ ning birorta ham elementini undan tashqariga chiqarmaydi. Qisqacha: barcha $g$ uchun $g^{-1}Hg \subset H$.</li>
+        </ul>
+        <p>Nomi: «normal bo‘luvchi» (eski atama, ruscha adabiyotdan; bugun ko‘proq «normal qism gruppa», normal subgroup, «invariant qism gruppa» deyiladi). «Bo‘luvchi» deyilishiga sabab — unga «bo‘lish», ya’ni $\mathscr{G}/\mathscr{H}$ faktor-gruppani qurish mumkin.</p>
+        <div class="env example" data-name="o‘rniga qo‘yishlarda">
+          <p>$A_3 \lhd S_3$: uch elementli siklga qo‘shma element yana uch elementli sikl (qo‘shma elementga o‘tish sikllar tuzilishini saqlaydi), masalan $(12)^{-1}(123)(12) = (132) \in A_3$. Lekin $\{e, (12)\} \not\lhd S_3$: $(13)^{-1}(12)(13) = (23) \notin \{e, (12)\}$.</p>
+        </div>
+        <div class="env example" data-name="hayotdan">
+          <p>Gruppa — kvadrat plitkaning barcha ko‘chirishlari ($D_4$), qism gruppa — $\{e, r, r^2, r^3\}$ burishlar. «Aks ettirish, burish, qaytadan aks ettirish» — yana burish (boshqa tomonga): $s^{-1}rs = r^3$. Burishlar — normal bo‘luvchi: «burish bo‘lish» xossasi plitkaga qanday qarashimizga bog‘liq emas. $\{e, s\}$ qism gruppa (bitta aks ettirish) esa normal emas: $r^{-1}sr = r^2s \ne s$ — qo‘shma aks ettirish boshqa o‘qqa nisbatan aks ettirishdir.</p>
+        </div>
+        <div class="env example" data-name="dasturlashdan">
+          <p>Normallikni saralash bilan tekshirish — ikkita ichma-ich sikl: <code>all(op(op(inv(g), h), g) in H for g in G for h in H)</code>. Quyidagi 1-rasm aynan shuni qiladi va tekshiruv o‘tmasa, guvoh elementni ko‘rsatadi. Mashinaviy o‘qitishda: agar belgi-funksiya siljishlar/burishlarning $H$ qism gruppasiga nisbatan invariant bo‘lsa, normal $H$ uchun invariantlik kirishning istalgan $g$ almashtirishidan keyin ham saqlanadi — «boshqa koordinatalar sistemasiga o‘tish» uni buzmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$D_4$ dagi $\{e, s\}$ va $S_3$ dagi $\{e, (12)\}$ — qism gruppalar, lekin normal bo‘luvchi emas. $\{e, (123)\}$ qism to‘plam esa umuman qism gruppa emas ($(123)^2 = (132) \notin$) va uning normalligi haqida savol qo‘yilmaydi, garchi qo‘shma elementga o‘tishlar $(123)$ ni $(123)$ yoki $(132)$ ga o‘tkazsa ham.</p>
+        </div>
+        <p>Har qanday gruppada ikkita «trivial» normal bo‘luvchi bor: $\{e\}$ ($g^{-1}eg = e$) va $\mathscr{G}$ ning o‘zi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«Opredeleniye» («Ta’rif») so‘zi kichik harflar bilan siyraklatib terilgan (paragrafning keyingi qismidagi kabi bosh harflar bilan emas); iqtibosda — kitobdagidek. «$\mathscr{G}$ gruppaning normal bo‘luvchisi» so‘zlari kursiv bilan ajratilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358">$\mathscr{H} \lhd \mathscr{G}$ yozuvi $\mathscr{H}$ — $\mathscr{G}$ gruppaning normal bo‘luvchisi ekanini bildiradi.</summary>
+      <div class="sent-body">
+        <p>Belgilash. $\lhd$ uchburchagi «kichik» belgisiga o‘xshaydi: normal bo‘luvchi — gruppaning alohida turdagi «qismi». «$\mathscr{H}$ — $\mathscr{G}$ ning normal bo‘luvchisi» yoki «$\mathscr{H}$ qism gruppa $\mathscr{G}$ da normal» deb o‘qiladi. Inkori — $\mathscr{H} \not\lhd \mathscr{G}$. Muhimi: yozuv nisbiy — ayni bir qism gruppa bir gruppada normal bo‘lib, kattaroq gruppada normal bo‘lmasligi mumkin (qarang: 4.2-xossa tahlili).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358" data-role="1-misol"><span class="sp">Misollar</span>. 1. $\mathscr{S}_n$ — $n$-darajali o‘rniga qo‘yishlarning simmetrik gruppasi va $\mathscr{A}_n$ — uning barcha juft o‘rniga qo‘yishlardan iborat qism gruppasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{S}_n$ — $\{1, \ldots, n\}$ to‘plamning barcha $n!$ ta o‘rniga qo‘yishlari gruppasi (<a data-lesson="7.31"></a>); $\operatorname{sgn}\sigma = 1$ bo‘lsa, o‘rniga qo‘yish juft. Juft o‘rniga qo‘yishlar qism gruppa hosil qiladi: juftlarning ko‘paytmasi juft (oltinchi bobning 3.5-natijasi), juftga teskarisi juft ($\operatorname{sgn}\sigma^{-1} = \operatorname{sgn}\sigma$); bu — 2-§ ning 1-mashqi. $n &gt; 1$ uchun $\mathscr{A}_n$ da roppa-rosa $n!/2$ ta element bor: $A_3 = \{e, (123), (132)\}$, $|A_4| = 12$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358" data-role="1-misol">U holda $\mathscr{A}_n \lhd \mathscr{S}_n$.</summary>
+      <div class="sent-body">
+        <p><strong>Nega.</strong> Ishora multiplikativ: $\operatorname{sgn}(\varphi\psi) = \operatorname{sgn}\varphi \cdot \operatorname{sgn}\psi$ (oltinchi bobning 3.4-teoremasi, <a data-lesson="7.31"></a>). Istalgan $g \in S_n$ va juft $h$ uchun:</p>
+        <div class="eq nonum plain">$$\operatorname{sgn}(g^{-1}hg) = \operatorname{sgn}g^{-1} \cdot \operatorname{sgn}h \cdot \operatorname{sgn}g = \operatorname{sgn}g \cdot 1 \cdot \operatorname{sgn}g = 1,$$</div>
+        <p>shunday qilib, $g^{-1}hg \in A_n$. Qisqacha: $\mathscr{A}_n$ — $\operatorname{sgn}$ gomomorfizmning yadrosi, yadro esa hamisha normal (quyidagi 4.3-tasdiq; 7-mashq). To‘liq saralab tekshirish: $S_3$ va $S_4$ da juft o‘rniga qo‘yishlarga qo‘shma elementlarning hammasi juft.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358" data-role="2-misol">2. Abel gruppasining istalgan qism gruppasi uning normal bo‘luvchisidir.</summary>
+      <div class="sent-body">
+        <p>Abel gruppasida $g^{-1}hg = g^{-1}gh = h \in H$. Shuning uchun $\mathfrak{Z}$, $\mathfrak{Z}_m$, $\mathscr{R}$ da, $\mathbf{C}^*$ gruppada barcha qism gruppalar normal: $m\mathfrak{Z} \lhd \mathfrak{Z}$, $\langle 4\rangle = \{0, 4, 8\} \lhd \mathfrak{Z}_{12}$. Teskarisi noto‘g‘ri: abel bo‘lmagan $Q_8$ kvaternionlar gruppasida ham barcha qism gruppalar normal.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358" data-role="3-misol">3. $\mathscr{G}$ — $\mathscr{F}$ maydon ustidagi teskarilanuvchi $n \times n$-matritsalarning multiplikativ gruppasi va $\mathscr{H}$ — determinantlari birga teng matritsalarning qism gruppasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{G} = \mathrm{GL}(n, F)$ — «umumiy chiziqli gruppa», $\mathscr{H} = \mathrm{SL}(n, F)$ — «maxsus chiziqli gruppa». Matritsa shunda va faqat shunda teskarilanuvchi bo‘ladi, qachonki uning determinanti nol bo‘lmasa (oltinchi bob teoremalari, <a data-lesson="7.34"></a>). $\mathrm{SL}$ — qism gruppa: $|AB| = |A||B| = 1$ (5.8-teorema, <a data-lesson="7.33"></a>), $|A^{-1}| = |A|^{-1} = 1$. $n = 2$ da $\mathbf{Z}_3$ maydon ustida: $|\mathrm{GL}| = 48$, $|\mathrm{SL}| = 24$; $\mathbf{Z}_2$ ustida — $|\mathrm{GL}| = |\mathrm{SL}| = 6$ (noldan farqli yagona determinant — $1$). Sonlar to‘liq saralab tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358" data-role="3-misol">U holda $\mathscr{H} \lhd \mathscr{G}$.</summary>
+      <div class="sent-body">
+        <p><strong>Nega.</strong> $|g^{-1}hg| = |g|^{-1}\,|h|\,|g| = |h| = 1$: determinantlar — sonlar, ular o‘rin almashinuvchi. Bu ham gomomorfizm — $g \mapsto |g|$ — yadrosi (9-mashq). Ma’nosi: hajm va oriyentatsiyani saqlaydigan almashtirishlar ($\det = 1$) istalgan bazisda shundayligicha qoladi ($g^{-1}hg$ — $g$ ustunlaridan tuzilgan bazisda yozilgan o‘sha $h$).</p>
+        <p>Mashinaviy o‘qitishda: $\det = 1$ bo‘lgan («hajmni saqlaydigan», masalan NICE) normallashtiruvchi oqimlar (normalizing flows) almashtirishda zichlikni o‘zgartirmaydi — ularning yakobianlari $\mathrm{SL}$ da yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358">Gruppaning normal bo‘luvchilarining ayrim xossalarini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Uchta xossaga bog‘lovchi jumla: 4.1 — normallik o‘ng va chap sinflarning ustma-ust tushishiga teng kuchli (<a href="#s2">№&nbsp;2</a> dagi savolga javob); 4.2 — oraliq qism gruppaga o‘tganda normallik saqlanadi; 4.3 — normal bo‘luvchilarning kesishmasi normal.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="358–359" data-role="4.1-xossa">4.1-XOSSA. <em>$\mathscr{G}$ gruppaning $\mathscr{H}$ qism gruppasi shunda va faqat shunda $\mathscr{G}$ gruppaning normal bo‘luvchisi bo‘ladi, qachonki $\mathscr{G}$ gruppaning $\mathscr{H}$ qism gruppa bo‘yicha har bir o‘ng qo‘shni sinfi chap qo‘shni sinf ham bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Shunda va faqat shunda» — ikkita tasdiq: (⇒) agar $\mathscr{H} \lhd \mathscr{G}$ bo‘lsa, har bir $Hg$ o‘ng sinf biror chap sinf bo‘ladi; (⇐) agar har bir o‘ng sinf — chap sinf bo‘lsa, u holda $\mathscr{H} \lhd \mathscr{G}$. «Chap qo‘shni sinf ham bo‘lsa» — <em>qandaydir</em> $x$ uchun $xH$ ga teng; aslida bunda $Hg = gH$ (o‘sha $g$ bilan): $g = eg \in Hg = xH$, $g$ ni o‘z ichiga olgan chap sinf esa — $gH$, demak, $xH = gH$. Shuning uchun xossa barcha $g$ uchun $Hg = gH$ shartiga teng kuchli — kitob aynan shuni isbotlaydi.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>O‘rniga qo‘yishlarda:</strong> $A_3 \lhd S_3$ uchun o‘ng va chap sinflar — ayni bir ikki to‘plam; $\{e, (12)\}$ uchun $\{(23), (123)\}$ o‘ng sinf birorta ham chap sinfga teng emas (chap sinflar — $\{e, (12)\}$, $\{(23), (132)\}$, $\{(13), (123)\}$). <strong>Hayotdan:</strong> «avval burish, keyin $H$ dan biror ishni qilish» va «avval $H$ dan biror ishni qilish, keyin burish» ayni bir natijalar to‘plamini beradi — $H$ dan olingan «tuzatish» bilan asosiy harakatning tartibi muhim emas. <strong>Dasturlashdan:</strong> $\mathbf{Z}_{12}$ da (u abel gruppasi) hamisha $H + g = g + H$ — siljishdan «oldingi» va «keyingi» qoldiq bir xil; 1-rasm sinflarning ikkala satrini ko‘rsatadi va elementlarni o‘ng sinflar bo‘yicha bo‘yaydi — normal qism gruppada chap sinflarning har bir qutichasi bir rangli.</p>
+        </div>
+        <div class="env warn" data-label="Bo‘laklanishlarning ustma-ust tushishi ≠ $hg = gh$">
+          <p>$Hg = gH$ — elementma-element o‘rin almashinuvchanlik emas, <em>to‘plamlar</em> tengligi: $(12)$ element $(123)$ bilan o‘rin almashinmasa ham, $(123)A_3 = A_3(123)$, va $(12)A_3 = A_3(12) = \{(12), (13), (23)\}$ — bu to‘plamlardagi elementlar turli ko‘paytmalardan hosil bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti"><span class="sp">Isbot</span>. Faraz qilaylik, $$\text{(1)}\quad \mathscr{H} \lhd \mathscr{G},$$ va isbotlaymizki, $$\text{(2)}\quad G\ \text{dan olingan istalgan}\ g\ \text{uchun}\ Hg = gH.$$</summary>
+      <div class="sent-body">
+        <p>Isbotning rejasi (⇒): $Hg = gH$ to‘plamlar tengligi ikkita kirish — $Hg \subset gH$ va $gH \subset Hg$ — bilan isbotlanadi. (2) shart xossa ifodasidan kuchliroq (unda har bir o‘ng sinf — <em>qandaydir</em> chap sinf), lekin xossa tahlilida ko‘rsatilganidek, unga teng kuchli. (1), (2) raqamlari — mahalliy, faqat shu isbot uchun.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti">(1) ga ko‘ra $H$ dan olingan istalgan $h$ uchun $g^{-1}hg \in H$.</summary>
+      <div class="sent-body">
+        <p>Bu — tayinlangan $g$ uchun normal bo‘luvchi ta’rifining o‘zi. $h' = g^{-1}hg \in H$ deb belgilaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti">Shuning uchun $hg \in gH$ va $Hg \subset gH$.</summary>
+      <div class="sent-body">
+        <p>$g^{-1}hg = h'$ ni chapdan $g$ ga ko‘paytiramiz: $hg = gh'$ (assotsiativlik va $gg^{-1} = e$). $h' \in H$ bo‘lgani uchun $gh' \in gH$. $Hg$ ning istalgan elementi $hg$ ko‘rinishida, shuning uchun $Hg \subset gH$. Misol: $H = A_3$, $g = (12)$, $h = (123)$: $hg = (123)(12) = (13)$, va $(13) = (12)(132) \in (12)A_3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti">So‘ngra, (1) ga ko‘ra $(g^{-1})^{-1}hg^{-1} \in H$.</summary>
+      <div class="sent-body">
+        <p>(1) shart gruppaning <em>istalgan</em> elementi uchun, xususan $g$ o‘rnida $g^{-1}$ uchun ham to‘g‘ri: $(g^{-1})^{-1}h\,g^{-1} \in H$. $(g^{-1})^{-1} = g$ bo‘lgani uchun bu $ghg^{-1} \in H$ degani — «boshqa tomonga» qo‘shma elementga o‘tish ham $H$ dan tashqariga chiqarmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti">Demak, $H$ dan olingan istalgan $h$ uchun $gH \in Hg$, ya’ni $gH \subset Hg$ kirish o‘rinli.</summary>
+      <div class="sent-body">
+        <p>$h'' = ghg^{-1} \in H$ deb belgilaymiz; o‘ngdan $g$ ga ko‘paytirib, $gh = h''g \in Hg$ ni olamiz. Bu istalgan $h \in H$ uchun to‘g‘ri bo‘lgani sababli, $gH$ to‘plamning har bir $gh$ elementi $Hg$ da yotadi: $gH \subset Hg$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$H$ dan olingan istalgan $h$ uchun $gH \in Hg$» deb bosilgan (bosh $H$ harfi bilan); $gh \in Hg$ bo‘lishi kerak — gap $gH$ to‘plam haqida emas, $gh$ element haqida (to‘plam $Hg$ to‘plamning elementi bo‘la olmaydi). Iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti">Shunday qilib, (1) dan (2) kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Ikkita $Hg \subset gH$ va $gH \subset Hg$ kirish $Hg = gH$ tenglikni beradi; $g$ istalgancha edi. Birinchi yarmi (⇒) isbotlandi: har bir $Hg$ o‘ng sinf $gH$ chap sinf bilan ustma-ust tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti">Endi (2) shart bajariladi deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Teskari yarmi (⇐). Kitob (2) dan, ya’ni barcha $g$ uchun $Hg = gH$ dan boshlaydi; agar faqat har bir o‘ng sinf <em>qandaydir</em> chap sinf ekani berilgan bo‘lsa, bundan (2) kelib chiqadi (4.1-xossa tahlili: $g \in Hg = xH$ dan $xH = gH$ kelib chiqadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti">U holda istalgan $h \in H$ uchun shunday $h_1 \in H$ topiladiki, $hg = gh_1$.</summary>
+      <div class="sent-body">
+        <p>$hg \in Hg$, (2) ga ko‘ra esa $Hg = gH$, demak, biror $h_1 \in H$ uchun $hg = gh_1$. $h_1$ element, umuman aytganda, $h$ dan boshqa: $S_3$ da $H = A_3$, $g = (12)$, $h = (123)$ bo‘lganda $hg = (13) = (12)(132)$, ya’ni $h_1 = (132) \ne h$ hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti">Demak, istalgan $g \in G$ va istalgan $h \in H$ uchun $g^{-1}hg \in H$, ya’ni $\mathscr{H} \lhd \mathscr{G}$.</summary>
+      <div class="sent-body">
+        <p>$hg = gh_1$ ni chapdan $g^{-1}$ ga ko‘paytiramiz: $g^{-1}hg = h_1 \in H$. $g$ va $h$ istalgancha bo‘lgani uchun normal bo‘luvchi ta’rifi bajarildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-xossaning isboti">Shunday qilib, (2) dan (1) kelib chiqadi.$\square$</summary>
+      <div class="sent-body">
+        <p>Ikkala implikatsiya isbotlandi: (1) ⇔ (2). Amaliyot uchun foydali natija: normallikni ikki usulning istalgani bilan tekshirish mumkin — qo‘shma elementlar ($g^{-1}hg \in H$) yoki sinflarni solishtirish ($Hg = gH$) orqali. Indeksi $2$ bo‘lgan qism gruppalar uchun ikkinchi usul bir zumda ishlaydi: o‘ng sinflar ikkita — $H$ va $G \setminus H$, chap sinflar ham ikkita — $H$ va $G \setminus H$, ular ustma-ust tushadi, shuning uchun <strong>indeksi 2 bo‘lgan istalgan qism gruppa normal</strong> ($S_n$ dagi $A_n$, $D_4$ dagi burishlar).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\square$ belgisi nuqtaga taqab, bo‘sh joysiz qo‘yilgan; iqtibosda ham shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.2-xossa">4.2-XOSSA. <em>$\mathscr{A}$ — $\mathscr{B}$ gruppaning qism gruppasi, $\mathscr{B}$ — $\mathscr{G}$ gruppaning qism gruppasi va $\mathscr{A} \lhd \mathscr{G}$ bo‘lsin; u holda $\mathscr{A} \lhd \mathscr{B}$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\mathscr{A} \subset \mathscr{B} \subset \mathscr{G}$ zanjiri (qism gruppalar). Agar $\mathscr{A}$ katta $\mathscr{G}$ gruppada normal bo‘lsa, u oraliq $\mathscr{B}$ gruppada ham normal: $B$ elementlari yordamida qo‘shma elementga o‘tish — $G$ elementlari yordamida o‘tishning xususiy holi. «Tekshiruvlar kamroq — shart yengilroq».</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda:</strong> $\langle 4\rangle = \{0, 4, 8\} \subset \langle 2\rangle \subset \mathfrak{Z}_{12}$ — hammasi abel, hamma joyda normal. <strong>Matritsalarda:</strong> $\mathrm{SL}(2, \mathbf{R}) \lhd \mathrm{GL}(2, \mathbf{R})$, demak, $\mathrm{SL}(2, \mathbf{R})$ istalgan oraliq gruppada ham normal — masalan, determinanti $\pm 1$ yoki determinanti musbat matritsalar gruppasida. <strong>Hayotdan:</strong> istalgan koordinatalar sistemasida amal qiladigan qoida ularning istalgan kichikroq majmuasida ham amal qiladi.</p>
+        </div>
+        <div class="env warn" data-label="Teskarisi va «tranzitivlik» noto‘g‘ri">
+          <p>$\mathscr{A} \lhd \mathscr{B}$ va $\mathscr{B} \lhd \mathscr{G}$ dan $\mathscr{A} \lhd \mathscr{G}$ kelib <em>chiqmaydi</em>. $D_4$ da: $\{e, s\} \lhd \{e, r^2, s, r^2s\}$ (abel gruppasi) va $\{e, r^2, s, r^2s\} \lhd D_4$ (indeksi 2), lekin $\{e, s\} \not\lhd D_4$, chunki $r^{-1}sr = r^2s$. $S_4$ da ham xuddi shunday: $\{e, (12)(34)\} \lhd V_4 \lhd S_4$, lekin $\{e, (12)(34)\} \not\lhd S_4$. To‘liq saralab tekshirilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.2-xossaning isboti"><span class="sp">Isbot</span>. $a$ va $b$ — mos ravishda $|\mathscr{A}|$ va $|\mathscr{B}|$ dan olingan ixtiyoriy elementlar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$|\mathscr{A}|$, $|\mathscr{B}|$ — qism gruppalarning asosiy to‘plamlari (Kulikovda algebra tashuvchisi shunday belgilanadi). $\mathscr{A}$ ning $\mathscr{B}$ da normalligi ta’rifini tekshirish kerak: barcha $a \in |\mathscr{A}|$, $b \in |\mathscr{B}|$ uchun $b^{-1}ab \in |\mathscr{A}|$. Bu yerda $h$ rolini $a$, $g$ rolini $b$ o‘ynaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.2-xossaning isboti">U holda $b^{-1}ab \in |\mathscr{A}|$, chunki shartga ko‘ra $\mathscr{A} \lhd \mathscr{G}$.</summary>
+      <div class="sent-body">
+        <p>$b \in |\mathscr{B}| \subset G$, shuning uchun $b$ — $\mathscr{A}$ ning $\mathscr{G}$ dagi normalligi $g^{-1}ag \in |\mathscr{A}|$ ni kafolatlaydigan $g$ elementlardan biri. $\mathscr{B}$ va $\mathscr{G}$ dagi amallar bir xil (qism gruppa — qism algebra), shuning uchun $b^{-1}ab$ ikkala gruppada ham ayni bir element.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.2-xossaning isboti">Demak, $\mathscr{A} \lhd \mathscr{B}$. $\square$</summary>
+      <div class="sent-body">
+        <p>$a$ va $b$ ixtiyoriy edi, $\mathscr{A}$ esa shartga ko‘ra $\mathscr{B}$ ning qism gruppasi; $\mathscr{B}$ gruppaning normal bo‘luvchisi ta’rifi bajarildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.3-xossa">4.3-XOSSA. <em>$\mathscr{G}$ gruppa normal bo‘luvchilarining istalgan majmuasining kesishmasi $\mathscr{G}$ gruppaning normal bo‘luvchisidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Istalgan majmua» — ikkita, chekli sondagi yoki cheksiz $\{\mathscr{H}_i\}_{i \in I}$ oila. Qism gruppalarning kesishmasi — asosiy to‘plami $\bigcap_i H_i$ bo‘lgan qism gruppa (qism algebralar kesishmasi, <a data-lesson="7.14"></a>). Xossa shunday deydi: agar har bir $\mathscr{H}_i$ normal bo‘lsa, kesishma ham normal.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda:</strong> $\mathfrak{Z}$ da: $4\mathfrak{Z} \cap 6\mathfrak{Z} = 12\mathfrak{Z}$ (umumiy karralilar — EKUK ning karralilari); $\mathfrak{Z}_{12}$ da: $\langle 2\rangle \cap \langle 3\rangle = \langle 6\rangle = \{0, 6\}$. <strong>$D_4$ da:</strong> $\{e, r, r^2, r^3\} \cap \{e, r^2, s, r^2s\} = \{e, r^2\}$ — normal (tekshirilgan). <strong>Dasturlashdan:</strong> $\bigcap_{m \geqslant 1} m\mathfrak{Z} = \{0\}$ cheksiz kesishma — trivial, lekin normal bo‘luvchi.</p>
+        </div>
+        <div class="env warn" data-label="Birlashma — qism gruppa emas">
+          <p>Normal bo‘luvchilarning birlashmasi odatda hatto qism gruppa ham emas: $\mathfrak{Z}_6$ da $\{0, 3\} \cup \{0, 2, 4\} = \{0, 2, 3, 4\}$ to‘plam yopiq emas ($2 + 3 = 5$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.3-xossaning isboti"><span class="sp">Isbot</span>. $\mathscr{A} \lhd \mathscr{G}$ va $\mathscr{B} \lhd \mathscr{G}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kitob ikkita normal bo‘luvchi holini isbotlaydi, umumiy holni esa «xuddi shunday» deb qoldiradi (isbotning oxirgi jumlasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.3-xossaning isboti">U holda $\mathscr{A} \cap \mathscr{B}$ — $\mathscr{G}$ gruppaning qism gruppasi.</summary>
+      <div class="sent-body">
+        <p>Qism gruppalarning kesishmasi ko‘paytirish va teskarisini olishga nisbatan yopiq: agar $x, y$ ham $A$ da, ham $B$ da yotsa, $xy$ va $x^{-1}$ ham ikkalasida yotadi (qism gruppalar yopiq). Birlik ikkalasida ham yotadi. Bu — qism algebralar haqidagi umumiy fakt (<a data-lesson="7.14"></a>, qism algebralar majmuasining kesishmasi).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\cap$ kesishma belgisi yirik bosilgan ($\bigcap$ kabi); iqtibosda — oddiy $\cap$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.3-xossaning isboti">Agar $c \in |\mathscr{A}| \cap |\mathscr{B}|$ va $g \in G$ bo‘lsa, u holda $$g^{-1}cg \in |\mathscr{A}|,\ g^{-1}cg \in |\mathscr{B}|,$$ chunki shartga ko‘ra $\mathscr{A}$ va $\mathscr{B}$ — $\mathscr{G}$ gruppaning normal bo‘luvchilari.</summary>
+      <div class="sent-body">
+        <p>$c$ element $A$ da yotadi, shuning uchun $\mathscr{A}$ ning normalligiga ko‘ra qo‘shma element $g^{-1}cg \in A$; $c$ element $B$ da ham yotadi, shuning uchun $\mathscr{B}$ ning normalligiga ko‘ra o‘sha elementning o‘zi $g^{-1}cg \in B$. $D_4$ da misol: $c = r^2$ ikkala qism gruppada yotadi, $s^{-1}r^2s = r^2$ — yana ikkalasida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.3-xossaning isboti">Demak, $g^{-1}cg \in |\mathscr{A}| \cap |\mathscr{B}|$ va $\mathscr{A} \cap \mathscr{B} \lhd \mathscr{G}$.</summary>
+      <div class="sent-body">
+        <p>Ham $A$ dan, ham $B$ dan bo‘lgan element — kesishmaning elementi. $c$ va $g$ ixtiyoriy bo‘lgani uchun $\mathscr{A} \cap \mathscr{B}$ qism gruppa uchun normal bo‘luvchi ta’rifi bajarildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.3-xossaning isboti">4.3-xossa $\mathscr{G}$ gruppa normal bo‘luvchilarining istalgan majmuasi uchun o‘rinli ekani ham xuddi shunday isbotlanadi. $\square$</summary>
+      <div class="sent-body">
+        <p>$\{\mathscr{H}_i\}_{i \in I}$ oila uchun: agar <em>barcha</em> $i$ uchun $c \in H_i$ bo‘lsa, har bir $\mathscr{H}_i$ ning normalligiga ko‘ra barcha $i$ uchun $g^{-1}cg \in H_i$, ya’ni $g^{-1}cg \in \bigcap_i H_i$. Induksiya kerak emas — mulohaza «har bir element uchun alohida» yuritiladi va cheksiz oilalar uchun ham ishlaydi. Bundan <em>normal yopilma</em> tushunchasi kelib chiqadi: berilgan to‘plamni o‘z ichiga olgan eng kichik normal bo‘luvchi — uni o‘z ichiga olgan barcha normal bo‘luvchilarning kesishmasi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «sovokupnosti» («majmua») so‘zida ikkinchi «o» harfi dumchali bosilgan («Q» ga o‘xshaydi); bu ma’noga ta’sir qilmaydi, tarjimada to‘g‘ri so‘z berilgan.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="factor-group">
+  <h2>Faktor-gruppa</h2>
+  <div class="reader">
+    <p class="reader-h">Faktor-gruppa.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359">$\mathscr{G} = \langle G, \cdot, {}^{-1}\rangle$ — multiplikativ gruppa va $A, B \subset G$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi jumlaning sharti: $A$ va $B$ — asosiy to‘plamning <em>istalgan</em> qism to‘plamlari (qism gruppa yoki sinf bo‘lishi shart emas). Keyingi jumla ularning ko‘paytmasini kiritadi — bu shartsiz uni o‘qib bo‘lmaydi. «Multiplikativ» — amal qo‘shish emas, $\cdot$ ko‘paytirish sifatida yozilgan.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$B$ bilan $\subset$ belgisi orasida ortiqcha qisqa chiziqcha bosilgan («$B$-$\subset G$»); bu belgi emas, bo‘yoq izi. Iqtibosda — $A, B \subset G$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359">$A$ va $B$ to‘plamlarning $A \cdot B$ ko‘paytmasini quyidagi formula bilan aniqlaymiz: $$A \cdot B = \{x \cdot y \mid x \in A,\ y \in B\}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $A \cdot B$ — «chapda $A$ dan element, o‘ngda $B$ dan element» ko‘rinishidagi barcha ko‘paytmalar to‘plami. Bu $A \times B$ dekart ko‘paytma (juftlar) emas, ko‘paytirish <em>natijalari</em> to‘plami; bir xil natijalar bir marta hisoblanadi, shuning uchun $|A \cdot B| \leqslant |A| \cdot |B|$. Xususiy hollar: $\{a\} \cdot B = aB$, $A \cdot \{b\} = Ab$ — agar $A$ yoki $B$ qism gruppa bo‘lsa, qo‘shni sinflar.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda</strong> (additiv, $A + B$): $\{0, 1\} + \{0, 10\} = \{0, 1, 10, 11\}$; $2\mathbf{Z} + 3\mathbf{Z} = \mathbf{Z}$ (chunki $1 = 3 - 2$). <strong>O‘rniga qo‘yishlarda:</strong> $\{e, (12)\} \cdot \{e, (23)\} = \{e, (23), (12), (123)\}$ — 4 ta element, $S_3$ ning qism gruppasi emas (4 soni 6 ni bo‘lmaydi). <strong>Dasturlashdan:</strong> robototexnika va hisoblash geometriyasidagi nuqtalar to‘plamlarining «Minkovskiy yig‘indisi» — o‘sha $A + B$; numpy da — <code>np.unique(np.add.outer(A, B))</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: sinflar ko‘paytmasi — har doim ham sinf emas">
+          <p>$H = \{e, (12)\} \not\lhd S_3$ uchun: $\{(23), (123)\} \cdot \{e, (12)\} = \{(123), (13), (132), (23)\}$ — 4 ta element, $H$ bo‘yicha qo‘shni sinfda esa 2 ta. Shuning uchun normal bo‘lmagan qism gruppada «sinflar ko‘paytmasi» sinf bo‘lmaydi — normallik mana nima uchun kerak (4.1-tasdiq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359" data-role="4.1-tasdiq">4.1-TASDIQ. <em>$\mathscr{H}$ — $\mathscr{G}$ gruppaning normal bo‘luvchisi va $G/H$ — $\mathscr{G}$ gruppaning $\mathscr{H}$ qism gruppa bo‘yicha barcha qo‘shni sinflari to‘plami bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Tasdiqning sharti. $G/H$ («$H$ bo‘yicha $G$») — elementlari <em>to‘plamlar</em>, ya’ni qo‘shni sinflar bo‘lgan to‘plam. Normal bo‘luvchi uchun o‘ng va chap sinflar ustma-ust tushadi (4.1-xossa), shuning uchun qaysi sinflar haqida gap borayotgani muhim emas; kitob $Ha$ o‘ng sinflarni yozadi. $S_3$ da: $S_3/A_3 = \{A_3,\ A_3(12)\}$ — ikkita element; $\mathfrak{Z}_{12}$ da: $\mathbf{Z}_{12}/\{0, 4, 8\} = \{\{0, 4, 8\}, \{1, 5, 9\}, \{2, 6, 10\}, \{3, 7, 11\}\}$ — to‘rtta. $G/H$ ning elementlari soni — qism gruppaning indeksi, $|G/H| = |G|/|H|$ (Lagranj teoremasi, <a data-lesson="7.50"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="359–360" data-role="4.1-tasdiq"><em>$\mathscr{G}$ ning $\mathscr{H}$ bo‘yicha istalgan ikki qo‘shni sinfining ko‘paytmasi qo‘shni sinfdir, bunda $Ha\ Hb = Hab$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Sinflar to‘plamlar sifatida ko‘paytiriladi (oldingi $A \cdot B$ ta’rifi) va natija — yana sinf, shu bilan birga <em>vakillarning</em> $ab$ ko‘paytmasini o‘z ichiga olgan sinf. Demak, sinflarni ko‘paytirish uchun ularning istalgan vakillarini ko‘paytirib, natijaning sinfini olish yetarli; javob vakillarning tanlanishiga bog‘liq emas (aks holda ayni bir $Ha \cdot Hb$ to‘plam turli sinflarni berar edi).</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda:</strong> $\mathbf{Z}_{12}$ da $H = \{0, 4, 8\}$ bo‘yicha: $(H + 1) + (H + 2) = \{1, 5, 9\} + \{2, 6, 10\} = \{3, 7, 11\} = H + 3$ — barcha 9 ta yig‘indi bitta sinfga tushadi. <strong>O‘rniga qo‘yishlarda:</strong> $A_3(12) \cdot A_3(12) = A_3$ — «toq karra toq — juft». <strong>Hayotdan va dasturlashdan:</strong> soat: «hozir soat 9, 5 soat o‘tdi» — soat 2 bo‘ladi, va «9» ni 9, 21 yoki 33 deb hisoblashning farqi yo‘q; <code>(a + b) % 12 == ((a % 12) + (b % 12)) % 12</code> shunday ishlaydi — kriptografiya va xeshlashdagi modul bo‘yicha hisoblashlar tayanadigan qoida.</p>
+        </div>
+        <div class="env warn" data-label="Normalliksiz noto‘g‘ri">
+          <p>$H = \{e, (12)\}$ uchun: $H(23) \cdot H = \{(123), (13), (132), (23)\}$ — sinf emas (qarang: oldingi tahlil). Tasdiqda normallik muhim.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$Ha\ Hb = Hab$ formulada $Ha$ bilan $Hb$ orasidagi ko‘paytirish belgisi bosilmagan (bo‘sh joy turibdi), quyiroqda kitob $(Ha) \cdot (Hb)$ deb yozadi; iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.1-tasdiqning isboti"><span class="sp">Isbot</span>. $ha$ va $h_1b$, bunda $h, h_1 \in H$, — mos ravishda $Ha$ va $Hb$ dan olingan istalgan elementlar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Reja: $(Ha)(Hb) = Hab$ to‘plamlar tengligini ikkita kirish bilan isbotlash. Bu yerda birinchisi boshlanadi: $(Ha)(Hb)$ ko‘paytmaning ixtiyoriy elementini olamiz — $A \cdot B$ ta’rifiga ko‘ra u qandaydir $h, h_1 \in H$ bilan $(ha)(h_1b)$ ko‘rinishida bo‘ladi. Muhimi, $h$ va $h_1$ bir-biriga bog‘liq emas — $H$ ning turli elementlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.1-tasdiqning isboti">U holda $ah_1a^{-1} \in H$, chunki $\mathscr{H} \lhd \mathscr{G}$.</summary>
+      <div class="sent-body">
+        <p>$g = a^{-1}$ bo‘lgandagi normallik ta’rifi: $g^{-1}h_1g = (a^{-1})^{-1}h_1a^{-1} = ah_1a^{-1} \in H$. Bu 4.1-xossa isbotidagi $(g^{-1})^{-1}hg^{-1}$ li qadamning o‘zi. Normalliksiz bu qadam buziladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.1-tasdiqning isboti">Shuning uchun $$ha \cdot h_1b = h(ah_1a^{-1})ab \in Hab;$$ demak, $(Ha)(Hb) \subset Hab$.</summary>
+      <div class="sent-body">
+        <p>«$a^{-1}a = e$ ni kiritish» usuli: $ha \cdot h_1b = h\,a h_1 (a^{-1}a)\, b = h(ah_1a^{-1})ab$ — assotsiativlikka ko‘ra qavslarni boshqacha qo‘yish mumkin. $h(ah_1a^{-1})$ ko‘paytuvchi — $H$ ning ikki elementi ko‘paytmasi, demak, $H$ da yotadi; shuning uchun butun element «$ab$ ga ko‘paytirilgan $H$ elementi» ko‘rinishida, ya’ni $Hab$ da yotadi. Ko‘paytmaning elementi istalgancha edi — kirish isbotlandi.</p>
+        <p>$\mathbf{Z}_{12}$ da tekshirish, $H = \{0, 4, 8\}$, $a = 1$, $b = 2$: $(4 + 1) + (8 + 2) = 15 \equiv 3 = 0 + 3 \in H + 3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.1-tasdiqning isboti">Teskari kirishni isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: endi $Hab \subset (Ha)(Hb)$. Bu kirish <em>istalgan</em> qism gruppa uchun to‘g‘ri, unga normallik kerak emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.1-tasdiqning isboti">$hab \in Hab$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$Hab$ sinfning ixtiyoriy elementi $h \cdot (ab)$, $h \in H$ ko‘rinishida; kitob uni qavssiz, $hab$ deb yozadi, — assotsiativlikka ko‘ra bu ayni bir narsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.1-tasdiqning isboti">U holda $hab = (ha)b \in Ha \cdot Hb$.</summary>
+      <div class="sent-body">
+        <p>$ha \in Ha$, $b = eb \in Hb$ esa birlik qism gruppada yotgani uchun o‘rinli. Demak, $hab$ — $Ha$ dan olingan elementning $Hb$ dan olingan elementga ko‘paytmasi, ya’ni $Ha \cdot Hb$ to‘plamning elementi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.1-tasdiqning isboti">Shuning uchun $Hab \subset (Ha) \cdot (Hb)$; demak, $(Ha) \cdot (Hb) = Hab$. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikki kirish tenglikni beradi. Yakun: sinflarni to‘plamlar sifatida ko‘paytirish «vakillar bo‘yicha ko‘paytirish» $Ha \cdot Hb = Hab$ bilan ustma-ust tushadi va natija — sinf. To‘g‘ri aniqlanganlik ham shundan: agar $Ha = Ha'$ va $Hb = Hb'$ bo‘lsa, u holda $Hab = (Ha)(Hb) = (Ha')(Hb') = Ha'b'$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360">$G/H$ to‘plamda $\cdot$ va ${}^{-1}$ amallarni quyidagi formulalar bilan aniqlaymiz: $$(Ha) \cdot (Hb) = Hab,\ (Ha)^{-1} = Ha^{-1}$$ va quyidagi algebrani qaraymiz: $$\mathscr{G}/\mathscr{H} = \langle G/H, \cdot, {}^{-1}\rangle.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Yangi $G/H$ to‘plamda ikkita amal: binar «sinflarni ko‘paytirish» (4.1-tasdiqqa ko‘ra bu to‘plamlar ko‘paytmasi, shuning uchun u to‘g‘ri aniqlangan) va unar «sinfning teskarisini olish» — teskari vakilning sinfini olish. $\mathscr{G}/\mathscr{H}$ algebra $\mathscr{G}$ gruppa bilan bir xil $(2, 1)$ tipli (<a data-lesson="7.14"></a>).</p>
+        <div class="env warn" data-label="Kitobdagi noaniqlik: teskarisini olishning to‘g‘ri aniqlanganligi">
+          <p>Kitob $(Ha)^{-1} = Ha^{-1}$ vakilning tanlanishiga bog‘liq emasligini tekshirmaydi. Tekshirish: $Ha = Hb$, ya’ni $ab^{-1} \in H$ bo‘lsin. U holda $a^{-1}(b^{-1})^{-1} = a^{-1}b = a^{-1}(ba^{-1})a$, lekin $ba^{-1} = (ab^{-1})^{-1} \in H$ va normallikka ko‘ra $a^{-1}(ba^{-1})a \in H$; demak, $Ha^{-1} = Hb^{-1}$. Normalliksiz bu noto‘g‘ri: $H = \{e, (12)\} \subset S_3$ da $H(23) = H(123)$ sinflar ustma-ust tushadi, $H(23)^{-1} = H(23) = \{(23), (123)\}$ va $H(123)^{-1} = H(132) = \{(13), (132)\}$ esa — turlicha. Boshqacha ham mumkin: $(Ha)^{-1}$ — $Ha$ elementlariga teskari elementlar to‘plami, u $a^{-1}H = Ha^{-1}$ ga teng.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Birinchi ajratilgan formulada oxirgi $Ha^{-1}$ bo‘yoq bilan to‘lib qolgan va qalinroq ko‘rinadi; harflarning shakli yonidagi oddiy $H$, $a$ niki bilan bir xil. Iqtibosda — oddiy (qalin bo‘lmagan) harflar.</p>
+        </div>
+        <p>Misol: $S_3/A_3$ da ko‘paytirish jadvali $\{1, -1\}$ gruppaniki kabi: $A_3 \cdot A_3 = A_3$, $A_3 \cdot A_3(12) = A_3(12)$, $A_3(12) \cdot A_3(12) = A_3$; har bir sinfning teskarisi — uning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teorema">4.2-TEOREMA. <em>$\mathscr{H}$ — $\mathscr{G} = \langle G, \cdot, {}^{-1}\rangle$ gruppaning normal bo‘luvchisi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: normallik $G/H$ dagi amallar aniqlangan bo‘lishi uchun kerak (4.1-tasdiq va yuqoridagi teskarisini olish tekshiruvi).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Paragrafda tasdiqlar va teoremalar umumiy raqamlangan: 4.1-tasdiq, 4.2-teorema, 4.3-, 4.4-tasdiqlar, 4.5-teorema; xossalar alohida raqamlanadi (4.1–4.3).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teorema"><em>$\mathscr{G}/\mathscr{H} = \langle G/H, \cdot, {}^{-1}\rangle$ algebra gruppadir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Gruppa aksiomalarini Kulikov shaklida (<a data-lesson="7.15"></a>) tekshirish kerak: ko‘paytirishning assotsiativligi; $ae = a$ bo‘lgan $e$ elementning mavjudligi; $aa^{-1} = e$. Yangi «elementlar» — sinflar, birlik — $H$ sinf (u $He$ ham), $Ha$ ga teskarisi — $Ha^{-1}$.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda:</strong> $\mathfrak{Z}/12\mathfrak{Z}$ — qoldiqlar gruppasi $\mathfrak{Z}_{12}$; $\mathfrak{Z}_{12}/\{0, 4, 8\}$ — 4-tartibli siklik gruppa (uning jadvali — 1-rasmda). <strong>Simmetriyalarda:</strong> $D_4/\{e, r^2\}$ — har bir elementining kvadrati birlikka teng bo‘lgan 4 ta sinfdan iborat gruppa (Kleyn gruppasi): «$180^\circ$ ga burish aniqligidagi kvadrat simmetriyasi». <strong>Dasturlashdan:</strong> <code>uint8</code> — $\mathbf{Z}/256\mathbf{Z}$ gruppa; nazorat yig‘indilaridagi va psevdotasodifiy sonlar generatorlaridagi «modul bo‘yicha» hisoblashlar — faktor-gruppadagi hisoblashlar.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teoremaning isboti"><span class="sp">Isbot</span>. $Ha, Hb \in G/H$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Faktor-to‘plamning $a$, $b$ vakillar orqali yozilgan ixtiyoriy elementlari. Har bir sinfni shunday yozish mumkin: $a$ ni o‘z ichiga olgan sinf — bu $Ha$ (2.3-xossa, <a data-lesson="7.50"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teoremaning isboti">$G/H$ dagi amallar quyidagi tengliklar bilan aniqlanadi: $$\text{(1)}\quad (Ha) \cdot (Hb) = Hab,\ (Ha)^{-1} = Ha^{-1}.$$</summary>
+      <div class="sent-body">
+        <p>Havola qilish uchun ta’rifning mahalliy (1) raqami bilan takrori. Bundan keyingi barcha hisoblashlar — hisoblashlarni (1) formulalar bo‘yicha vakillardan sinflarga ko‘chirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teoremaning isboti">Qo‘shni sinflarni ko‘paytirish amali assotsiativ.</summary>
+      <div class="sent-body">
+        <p>Gruppaning birinchi aksiomasi; asoslanishi — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teoremaning isboti">Haqiqatan ham, agar $A = Ha$, $B = Hb$, $C = Hc$ bo‘lsa, (1) ga ko‘ra $$A \cdot (B \cdot C) = (Ha) \cdot (Hbc) = Habc,$$ $$(A \cdot B) \cdot C = (Hab) \cdot (Hc) = Habc.$$</summary>
+      <div class="sent-body">
+        <p>(1) ni ikki marta qo‘llaymiz: $B \cdot C = Hbc$, so‘ngra $Ha \cdot Hbc = Ha(bc)$; boshqa tomondan $A \cdot B = Hab$, so‘ngra $Hab \cdot Hc = H(ab)c$. $a(bc) = (ab)c$ esa — $\mathscr{G}$ dagi assotsiativlik, shuning uchun ikkala sinf ham — $Habc$. Assotsiativlik vakillardan «meros bo‘lib o‘tadi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teoremaning isboti">Demak, $G/H$ dan olingan istalgan $A$, $B$, $C$ uchun $A(BC) = (AB)C$.</summary>
+      <div class="sent-body">
+        <p>Bu yerda kitob ko‘paytirish nuqtasini tushirib qoldiradi: $A(BC)$ — $A \cdot (B \cdot C)$ bilan bir xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teoremaning isboti">$G/H$ dan olingan $H$ element ko‘paytirishga nisbatan birlik elementdir, chunki $A \cdot H = Ha \cdot He = Ha = A$, ya’ni $G/H$ dan olingan istalgan $A$ uchun $A \cdot H = A$.</summary>
+      <div class="sent-body">
+        <p>$H$ qism gruppaning o‘zi — sinflardan biri: $H = He$ (birlikning sinfi). (1) ga ko‘ra $Ha \cdot He = H(ae) = Ha$. Kulikov aksiomalarida o‘ng birlik ($ae = a$) yetarli — chap birlikni u gruppa xossalarida keltirib chiqaradi (<a data-lesson="7.15"></a>). $\mathbf{Z}_{12}/\{0, 4, 8\}$ da birlik — $\{0, 4, 8\}$ sinf, «4 modul bo‘yicha 0 qoldiq».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teoremaning isboti">(1) ga ko‘ra $G/H$ dan olingan istalgan $A$ element uchun $A \cdot A^{-1} = Ha \cdot Ha^{-1} = Haa^{-1} = H$.</summary>
+      <div class="sent-body">
+        <p>(1) ga ko‘ra $A^{-1} = Ha^{-1}$; ko‘paytma — $H(aa^{-1}) = He = H$, ya’ni birlik sinf. Bu — o‘ng teskari element aksiomasi. Misol: $\mathbf{Z}_{12}/\{0, 4, 8\}$ da $H + 1$ ga qarama-qarshisi — $H + 11 = H + 3$: $(H + 1) + (H + 3) = H + 4 = H$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Satr ko‘chirilgan joyda «$=$» belgisi takrorlangan («$Ha \cdot Ha^{-1} =$ / $= Haa^{-1}$»); iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="4.2-teoremaning isboti">Demak, $\mathscr{G}/\mathscr{H}$ algebra gruppadir. $\square$</summary>
+      <div class="sent-body">
+        <p>Gruppaning barcha aksiomalari tekshirildi. Chekli gruppa faktor-gruppasining tartibi — $|G|/|H|$ (qism gruppaning indeksi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="Ta’rif (faktor-gruppa)">TA’RIF. $\mathscr{G}/\mathscr{H}$ algebra $\mathscr{G}$ gruppaning $\mathscr{H}$ qism gruppa bo‘yicha <em>faktor-gruppasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Faktor-gruppa» (quotient group, factor group) — normal bo‘luvchi bo‘yicha qo‘shni sinflarning (1) amallar bilan gruppasi. «$\mathscr{H}$ bo‘yicha $\mathscr{G}$» deb o‘qiladi. Bu — kongruensiya bo‘yicha faktor-algebraning xususiy holi (<a data-lesson="7.14"></a>): normal $H$ uchun $a \equiv b \Leftrightarrow ab^{-1} \in H$ munosabat ko‘paytirish va teskarisini olish bilan muvofiq, ya’ni gruppaning kongruensiyasi, $G/H$ esa — uning sinflari to‘plami.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda:</strong> $\mathfrak{Z}/m\mathfrak{Z}$ — $m$ modul bo‘yicha qoldiqlar (quyidagi 1-misol). <strong>Hayotdan:</strong> kompasdagi yo‘nalish — $\mathscr{R}/360\mathfrak{Z}$ ning elementi: $10^\circ$, $370^\circ$, $-350^\circ$ burchaklar — faktor-gruppaning bitta elementi, ularni qo‘shish mumkin. <strong>Mashinaviy o‘qitishdan:</strong> sinusoidal pozitsion kodlashda va RoPE da faza «$2\pi$ modul bo‘yicha» aniqlangan; fazoni ma’lumotlarning simmetriyalar gruppasi bo‘yicha «yopishtirish» invariant arxitekturalar asosida yotadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Normal bo‘lmagan $\{e, (12)\} \subset S_3$ qism gruppa bo‘yicha faktor-gruppa yo‘q: uchta o‘ng sinfdan iborat to‘plam bor, lekin sinflarni ko‘paytirish aniqlanmagan ($H(23) \cdot H$ to‘plamlar ko‘paytmasida 4 ta element bor, qarang: 1-rasm).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kursiv bilan faqat «faktor-gruppoy» («faktor-gruppasi») so‘zi ajratilgan (kitobda satrdan satrga ko‘chirilgan: «faktor-/gruppoy»).</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="normal-cosets" data-config='{"fig": 1, "group": "S3", "sub": 1}'>
+      <p class="figcaption">1-rasm. Gruppani ($S_3$, $D_4$ yoki $\mathbf{Z}_{12}$) va $H$ qism gruppani tanlang. Yuqori satr — $Hg$ o‘ng qo‘shni sinflar, pastkisi — $gH$ chap qo‘shni sinflar; har bir element o‘zining o‘ng sinfi rangi bilan hoshiyalangan, shuning uchun normal qism gruppada pastki satrning har bir qutichasi bir rangli, normal bo‘lmaganida esa ranglar aralash. Tablo: gruppa tartibi, $|H|$, sinflar soni va «normal bo‘luvchi — ha/yo‘q» javobi. Quyida — gruppaning Keli jadvali: satr va ustunlar o‘ng sinflar bo‘yicha guruhlangan, katak ko‘paytma sinfi rangiga bo‘yalgan; normal qism gruppada jadval bir rangli «sinf × sinf» bloklarga ajraladi. Normal qism gruppa uchun uning ostida faktor-gruppa jadvali paydo bo‘ladi (sinflar vakillari bo‘yicha nomlangan: $H$, $H(12)$, $Hr$, $H{+}1$…; ko‘k rangda — birlik sinf $H$); normal bo‘lmagani uchun izoh $g^{-1}hg \notin H$ bo‘lgan $g$, $h$ elementlarni va ko‘paytmasi sinf bo‘lmagan ikki sinfni ataydi. Elementni bosing — izoh ikki sinfni solishtiradi: $Hg$ va $gH.$</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="360" data-role="1-misol"><span class="sp">Misollar</span>. 1. $\mathfrak{Z}$ — butun sonlarning additiv gruppasi, $m$ — tayinlangan natural son va $\bar{k} = k + mZ$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Additiv yozuv: $H + k$ qo‘shni sinf $k + m\mathbf{Z}$ deb yoziladi — $m$ ga bo‘lganda bir xil qoldiq beradigan barcha sonlar; ustidagi chiziqli $\bar k$ — sinfning qisqa nomi (3-§ dagi, <a data-lesson="7.51"></a>, va <a data-lesson="7.13"></a> dagi kabi). $m\mathfrak{Z}$ qism gruppa normal, chunki $\mathfrak{Z}$ — abel gruppasi (oldingi kichik paragrafning 2-misoli).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$k + mZ$ da $Z$ harfi oddiy (qalin bo‘lmagan) kursivda bosilgan; bobda butun sonlar to‘plami qalin tik $\mathbf{Z}$ bilan belgilangan (keyingi jumlada — $\mathbf{Z}/m\mathbf{Z}$, 3.3-natijada — $r + m\mathbf{Z}$). $k + m\mathbf{Z}$ bo‘lishi kerak. Xuddi shu bosma xato — 3-§ ning 3-misolidagi o‘sha formulada (356-bet, <a data-lesson="7.51"></a>). Iqtibosda — bosilganidek.</p>
+        </div>
+        <div class="env warn" data-label="Kitobdagi noaniqlik: $m \ne 0$ kerak">
+          <p>Kulikovda natural sonlar $0$ ni ham o‘z ichiga oladi. $m = 0$ da qism gruppa $0\mathfrak{Z} = \{0\}$, $\mathfrak{Z}/\{0\} \cong \mathfrak{Z}$ faktor-gruppa cheksiz va keyingi jumladagi $\{\bar 0, \ldots, \overline{m - 1}\}$ yozuvi ma’nosini yo‘qotadi. Misolda $m &gt; 0$ nazarda tutilgan (3-§ ning 3-misolidagidek: «$m$ — butun musbat son»).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="1-misol">U holda $$\mathbf{Z}/m\mathbf{Z} = \{\bar{0},\ \bar{1},\ \ldots,\ \overline{m - 1}\},$$ $$\bar{k} + \bar{n} = \overline{k + n},\ -(\bar{k}) = (\overline{-k}) = \overline{m - k}.$$</summary>
+      <div class="sent-body">
+        <p>Qoldiqli bo‘lishga ko‘ra (to‘rtinchi bobning 4.4-teoremasi, <a data-lesson="7.21"></a>) har bir $k$ soni $m$ ta $\bar 0, \ldots, \overline{m - 1}$ sinfdan roppa-rosa bittasiga tushadi. Formulalar — additiv yozuvdagi (1): sinflarni vakillari bo‘yicha qo‘shish, qarama-qarshi sinf — qarama-qarshi sonning sinfi; $-k$ va $m - k$ bir-biridan $m$ ga farq qiladi, shuning uchun bitta sinfda yotadi.</p>
+        <p>$m = 5$ da: $\bar 3 + \bar 4 = \overline{7} = \bar 2$; $-(\bar 1) = \overline{-1} = \bar 4$, $-(\bar 2) = \bar 3$, $-(\bar 0) = \overline{5} = \bar 0$ (tekshirilgan). Python da: <code>(-k) % m == (m - k) % m</code>.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$(\overline{-k})$ dagi $-k$ ustidagi chiziq o‘ngga siljigan holda terilgan: ochuvchi qavsdan keyin boshlanib, yopuvchi qavs ustiga ham chiqadi. 3-§ da (3-misol) o‘sha formula $\overline{(-k)} = \overline{(m - k)}$ ko‘rinishida terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="1-misol">$\mathfrak{Z}/m\mathfrak{Z} = \langle \mathbf{Z}/m\mathbf{Z}, +, -\rangle$ algebra $\mathfrak{Z}$ gruppaning $m\mathfrak{Z}$ qism gruppa bo‘yicha faktor-gruppasidir.</summary>
+      <div class="sent-body">
+        <p>Bu — 3-§ dagi (<a data-lesson="7.51"></a>) chegirmalar sinflarining o‘sha $\mathfrak{Z}_m$ gruppasi, endi umumiy qurish orqali olingan. Belgilashlar: gotik $\mathfrak{Z}$, $m\mathfrak{Z}$ — gruppalar (algebralar), qalin $\mathbf{Z}$, $\mathbf{Z}/m\mathbf{Z}$ — to‘plamlar; amallar additiv: $+$ va unar minus.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="2-misol">2. $\mathscr{S}_n$ — $n\,(n &gt; 1)$ darajali o‘rniga qo‘yishlarning simmetrik gruppasi va $\mathscr{A}_n$ — uning juft o‘rniga qo‘yishlar qism gruppasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$n &gt; 1$ sharti kerak: $n = 1$ da yagona o‘rniga qo‘yish ayniy va juft, $\mathscr{A}_1 = \mathscr{S}_1$, toq o‘rniga qo‘yishlar yo‘q. $n &gt; 1$ da $(12)$ transpozitsiya — toq o‘rniga qo‘yish — bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="2-misol">U holda $\mathscr{S}_n/\mathscr{A}_n$ faktor-gruppa ikkinchi tartibli siklik gruppadir, chunki $S_n/A_n = \{A_n, A_n\sigma\}$, bu yerda $\sigma$ — biror toq o‘rniga qo‘yish.</summary>
+      <div class="sent-body">
+        <p>Nega sinflar roppa-rosa ikkita: agar $\tau$ toq bo‘lsa, u holda $\tau\sigma^{-1}$ juft (ishora multiplikativ: $(-1)(-1) = 1$), shuning uchun $\tau \in A_n\sigma$; juftlari $A_n$ da yotadi. 2-tartibli gruppa siklik: $\{A_n, A_n\sigma\}$, va $(A_n\sigma)^2 = A_n\sigma^2 = A_n$ ($\sigma^2$ juft). Bu — gruppa sifatidagi «juft-toqlik»: $\mathscr{S}_n/\mathscr{A}_n \cong \{1, -1\}$ — xuddi shu tasdiq 4-mashqda ham bor. $S_3$ da: $A_3 = \{e, (123), (132)\}$, $A_3(12) = \{(12), (13), (23)\}$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="kernel">
+  <h2>Gomomorfizm yadrosi</h2>
+  <div class="reader">
+    <p class="reader-h">Gomomorfizm yadrosi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361">$\mathscr{G} = \langle G, \cdot, {}^{-1}\rangle$ va $\mathscr{G}' = \langle G', \circ, {}^{-1}\rangle$ — multiplikativ gruppalar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning umumiy sharti: ikkita gruppa, ularning amallari aniqlik uchun turlicha belgilangan — $\mathscr{G}$ da $\cdot$ va $\mathscr{G}'$ da $\circ$. Birliklari — $e$ va $e'$. $\mathscr{G}$ gruppaning $\mathscr{G}'$ ga $\varphi$ gomomorfizmi — bosh amallarni saqlaydigan $G \to G'$ akslantirish: $\varphi(ab) = \varphi(a) \circ \varphi(b)$, $\varphi(a^{-1}) = (\varphi(a))^{-1}$ (<a data-lesson="7.15"></a>); bunda $\varphi(e) = e'$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Satr ko‘chirilgan joyda «$=$» belgisi takrorlangan («$\mathscr{G}' =$ / $= \langle G', \circ, {}^{-1}\rangle$»); iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="Ta’rif (gomomorfizm yadrosi)">TA’RIF. $\varphi$ — $\mathscr{G}$ gruppaning $\mathscr{G}'$ gruppaga gomomorfizmi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning sharti: keyingi jumlada so‘z boradigan $\varphi$ ni kiritadi. «Gruppaga» — «ustiga» bo‘lishi shart emas: $\varphi(G)$ obraz $G'$ dan kichik bo‘lishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="Ta’rif (gomomorfizm yadrosi)">$\varphi$ <em>gomomorfizmning yadrosi</em> deb quyidagi to‘plamga aytiladi: $$\mathrm{Ker}\,\varphi = \{x \in G \mid \varphi(x) = e'\},$$ bu yerda $e'$ — $\mathscr{G}'$ gruppaning birligi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\mathrm{Ker}$ — nemischa Kern, inglizcha kernel so‘zidan, «yadro, danak». Yadro — birlikning proobrazi: $\varphi$ «sezmaydigan», ya’ni neytral elementga o‘tkazadigan barcha elementlar. Yadro — $G'$ ning emas, $G$ aniqlanish sohasining qism to‘plami.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda:</strong> $\varphi\colon \mathfrak{Z} \to \mathfrak{Z}_m$, $k \mapsto \bar k$: $\mathrm{Ker}\,\varphi = m\mathbf{Z}$; $\varphi\colon \mathfrak{Z}_{12} \to \mathfrak{Z}_{12}$, $k \mapsto 3k$: $\mathrm{Ker}\,\varphi = \{0, 4, 8\}$. <strong>O‘rniga qo‘yishlarda va matritsalarda:</strong> $\mathrm{Ker}\operatorname{sgn} = A_n$; $\mathrm{Ker}\det = \mathrm{SL}(n, F)$. <strong>Dasturlash va mashinaviy o‘qitishdan:</strong> $\boldsymbol{x} \mapsto A\boldsymbol{x}$ chiziqli akslantirishning yadrosi — $A\boldsymbol{x} = \mathbf{0}$ bir jinsli sistemaning yechimlari (<code>scipy.linalg.null_space(A)</code>); belgilar matritsasining yadrosidagi yo‘nalishlar chiziqli modelning bashoratiga ta’sir qilmaydi — multikollinearlikda vaznlarning bir qiymatli emasligi shundan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$y \ne e'$ da $\{x \mid \varphi(x) = y\}$ to‘plam — yadro ham, qism gruppa ham emas ($e$ ni o‘z ichiga olmaydi): $\mathfrak{Z}_{12}$ dagi $k \mapsto 3k$ uchun $3$ ning proobrazi — $\{1, 5, 9\}$. Bu — yadro bo‘yicha qo‘shni sinf (4.4-tasdiq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361">$\mathrm{Ker}\,\varphi$ to‘plam bo‘sh emas, chunki $\varphi(e) = e'$.</summary>
+      <div class="sent-body">
+        <p>Gomomorfizm birlikni birlikka o‘tkazadi (<a data-lesson="7.15"></a>): $\varphi(e) = \varphi(ee) = \varphi(e) \circ \varphi(e)$ ni $(\varphi(e))^{-1}$ ga ko‘paytirib, $e' = \varphi(e)$ ni olamiz. Demak, $e \in \mathrm{Ker}\,\varphi$. Bu — «yadro — qism gruppa» ekanini tekshirishning birinchi qadami.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361">$\mathrm{Ker}\,\varphi$ to‘plam $\mathscr{G}$ gruppada yopiq, chunki $\mathrm{Ker}\,\varphi$ dan olingan istalgan $a$, $b$ uchun $$\varphi(a \cdot b) = \varphi(a) \circ \varphi(b) = e' \circ e' = e';\quad \varphi(a^{-1}) = (\varphi(a))^{-1} = (e')^{-1} = e',$$ ya’ni $a \cdot b$ va $a^{-1}$ elementlar $\mathrm{Ker}\,\varphi$ to‘plamga tegishli.</summary>
+      <div class="sent-body">
+        <p>«Gruppada yopiq» — bosh amallarga (ko‘paytirish va teskarisini olishga) nisbatan yopiq, ya’ni qism gruppaning asosiy to‘plami (<a data-lesson="7.15"></a>). Qadamlar: $\varphi$ ko‘paytirishni saqlaydi; yadrodan olingan $a, b$ lar $e' \circ e'$ ni beradi; $e'$ — birlik. Teskari element uchun: $\varphi$ teskarisini olishni saqlaydi, va $(e')^{-1} = e'$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Uzun formula ikki satrga bo‘lingan, ko‘chirilgan joyda «$=$» belgisi takrorlangan; iqtibosda formula bitta satrda, belgi — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="Ta’rif (gomomorfizmning yadro gruppasi, gomomorfizm yadrosi)">TA’RIF. $\mathscr{G}$ gruppaning asosiy to‘plami $\mathrm{Ker}\,\varphi$ bo‘lgan qism gruppasini, bu yerda $\varphi$ — $\mathscr{G}$ gruppaning gomomorfizmi, $\mathscr{K}er\,\varphi$ bilan belgilaymiz: $$\mathscr{K}er\,\varphi = \langle \mathrm{Ker}\,\varphi, \cdot, {}^{-1}\rangle$$ va uni $\varphi$ <em>gomomorfizmning yadro gruppasi</em> yoki $\varphi$ ning <em>(gomomorfizm) yadrosi</em> deb ataymiz.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Kulikov $\mathrm{Ker}\,\varphi$ to‘plamni (tik harflar) va $\mathscr{K}er\,\varphi$ qism gruppani (qo‘lyozma $\mathscr{K}$) farqlaydi — $G$ va $\mathscr{G}$ kabi. Qism gruppa mavjud, chunki to‘plam bo‘sh emas va yopiq (oldingi ikki jumla). Aniqlashtirilmagan «yadro» so‘zi ham unisini, ham bunisini bildirishi mumkin.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda:</strong> $\mathfrak{Z} \to \mathfrak{Z}_m$ akslantirishning $\mathscr{K}er$ i — $m\mathfrak{Z}$ qism gruppa. <strong>Hayotdan:</strong> barcha butun soatlardan $\mathfrak{Z}_{24}$ ga «sutka vaqti» gomomorfizmi: yadrosi — butun sondagi sutkalarga siljishlar; ular soatda «ko‘rinmaydi». <strong>Mashinaviy o‘qitishdan:</strong> tasvir siljishlari gruppasining «har bir o‘q bo‘yicha 8 modul bo‘yicha siljish» $\mathfrak{Z}^2 \to \mathfrak{Z}_8^2$ gomomorfizmi yadrosi — 8 pikselga karrali siljishlar; aynan shunday siljishlarda qadami (stride) 8 bo‘lgan svyortkali tarmoqning belgilar xaritasi «aralashmasdan», butunligicha siljiydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\{x \in G \mid \varphi(x) \ne e'\}$ to‘plam («gomomorfizm ko‘radigan narsalar») — qism gruppa emas: unda birlik yo‘q.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\mathscr{K}er$ da «er» harflari kursiv bilan, $\mathrm{Ker}$ da esa tik terilgan; kitobda shunday. Ruscha matnda «yadernoy gruppoy gomomorfizma» («gomomorfizmning yadro gruppasi») va «yadrom (gomomorfizma)» («(gomomorfizm) yadrosi») so‘zlari qavslari bilan birga kursivda ajratilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="4.3-tasdiq">4.3-TASDIQ. <em>Agar $\varphi$ — $\mathscr{G}$ gruppaning $\mathscr{G}'$ gruppaga gomomorfizmi bo‘lsa, u holda $\mathscr{K}er\,\varphi$ — $\mathscr{G}$ gruppaning normal bo‘luvchisidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Istalgan gomomorfizmning yadrosi shunchaki qism gruppa emas, normal qism gruppadir. Bu — normal bo‘luvchilarning asosiy manbai; 4.5-teorema boshqalari yo‘qligini ko‘rsatadi: har bir $\mathscr{H}$ normal bo‘luvchi — $\mathscr{G}$ gruppaning $\mathscr{G}/\mathscr{H}$ ustiga $a \mapsto Ha$ tabiiy gomomorfizmining yadrosi.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>O‘rniga qo‘yishlar:</strong> $A_n = \mathrm{Ker}\operatorname{sgn} \lhd S_n$ (birinchi kichik paragrafning 1-misoli). <strong>Matritsalar:</strong> $\mathrm{SL} = \mathrm{Ker}\det \lhd \mathrm{GL}$ (3-misol). <strong>Kvadrat simmetriyalari:</strong> «simmetriya oriyentatsiyani saqlaydimi» degan $D_4 \to \{1, -1\}$ gomomorfizmning (burish — $1$, aks ettirish — $-1$) yadrosi — $\{e, r, r^2, r^3\}$, u normal bo‘luvchi (2-rasm).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Normal bo‘lmagan $\{e, (12)\} \subset S_3$ qism gruppa $S_3$ gruppaning hech bir gomomorfizmining yadrosi bo‘la olmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="4.3-tasdiqning isboti"><span class="sp">Isbot</span>. Yuqorida $\mathrm{Ker}\,\varphi$ to‘plam $\mathscr{G}$ gruppaning bosh amallariga nisbatan yopiq ekani ko‘rsatilgan edi.</summary>
+      <div class="sent-body">
+        <p><a href="#s64">№&nbsp;64</a> va <a href="#s65">№&nbsp;65</a> jumlalarga havola: $\mathscr{K}er\,\varphi$ — qism gruppa. Normallik shartini tekshirish qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="4.3-tasdiqning isboti">Bundan tashqari, $G$ dan olingan istalgan $g$ va $\mathrm{Ker}\,\varphi$ dan olingan istalgan $h$ uchun $$\varphi(g^{-1}hg) = \varphi(g^{-1}) \circ e' \circ \varphi(g) = \varphi(g^{-1}eg) = \varphi(e) = e',$$ ya’ni $g^{-1}hg \in \mathrm{Ker}\,\varphi$.</summary>
+      <div class="sent-body">
+        <p>Zanjir qadamma-qadam: (1) $\varphi(g^{-1}hg) = \varphi(g^{-1}) \circ \varphi(h) \circ \varphi(g)$ — ko‘paytirishning saqlanishi, va $h$ yadrodan bo‘lgani uchun $\varphi(h) = e'$; (2) $e' = \varphi(e)$, va yana ko‘paytirishning saqlanishiga ko‘ra $\varphi(g^{-1}) \circ \varphi(e) \circ \varphi(g) = \varphi(g^{-1}eg)$; (3) $g^{-1}eg = g^{-1}g = e$; (4) $\varphi(e) = e'$. Qisqacha: $\varphi(g^{-1}hg) = \varphi(g)^{-1} \circ e' \circ \varphi(g) = e'$.</p>
+        <p>Misol: $\varphi = \operatorname{sgn}$, $h = (123)$, $g = (12)$: $\operatorname{sgn}((12)(123)(12)) = \operatorname{sgn}(132) = 1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Formula o‘rtasidagi $\varphi(g)$ da $g$ harfi bo‘yoq bilan to‘lib qolgan (halqasi berkilgan); iqtibosda — oddiy $g$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="361" data-role="4.3-tasdiqning isboti">Demak, $\mathscr{K}er\,\varphi$ — $\mathscr{G}$ gruppaning normal bo‘luvchisi.</summary>
+      <div class="sent-body">
+        <p>Qism gruppa $+$ barcha $g$, $h$ uchun $g^{-1}hg \in \mathrm{Ker}\,\varphi$ sharti — bu normal bo‘luvchining ta’rifi. Isbot tugadi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu jumladan keyin isbot oxirini bildiruvchi $\square$ belgisi bosilmagan (paragrafning boshqa isbotlarida u bor); iqtibosda ham, kitobdagidek, u yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.4-tasdiq">4.4-TASDIQ. <em>$\varphi$ — $\mathscr{G}$ gruppaning $\mathscr{G}'$ gruppaga yadrosi $\mathscr{H} = \langle H, \cdot, {}^{-1}\rangle$ bo‘lgan gomomorfizmi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: yadro $\mathscr{H}$ bilan belgilangan, uning asosiy to‘plami — $H = \mathrm{Ker}\,\varphi$. 4.3-tasdiqqa ko‘ra $\mathscr{H} \lhd \mathscr{G}$, shuning uchun $\mathscr{G}/\mathscr{H}$ faktor-gruppa haqida gapirish mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.4-tasdiq"><em>$G$ dan olingan istalgan $a$, $b$ uchun, agar $\varphi(a) = \varphi(b)$ bo‘lsa, u holda $Ha = Hb$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Obrazi bir xil elementlar yadro bo‘yicha bitta qo‘shni sinfda yotadi. Teskarisi ham to‘g‘ri: agar $Ha = Hb$ bo‘lsa, u holda $b = ha$, $h \in H$, va $\varphi(b) = e' \circ \varphi(a) = \varphi(a)$. Shunday qilib, $\varphi(a) = \varphi(b) \Leftrightarrow Ha = Hb$: <strong>$\varphi^{-1}(y)$ qatlamlar — yadro bo‘yicha qo‘shni sinflar</strong>. Har bir qatlamda yadroda nechta element bo‘lsa, shuncha element bor, shuning uchun chekli gruppa uchun $|G| = |\mathrm{Ker}\,\varphi| \cdot |\varphi(G)|$.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda:</strong> $\mathfrak{Z}_{12}$ dagi $k \mapsto 3k$: $\varphi(1) = \varphi(5) = \varphi(9) = 3$, va $\{1, 5, 9\} = \{0, 4, 8\} + 1$; $12 = 3 \cdot 4$. <strong>Hayotdan:</strong> soat 3:00 ni ko‘rsatadigan barcha paytlar bir-biridan butun sondagi yarim sutkaga — yadro elementiga — farq qiladi. <strong>Mashinaviy o‘qitishdan:</strong> chiziqli modelning ikki vazn vektori aynan $\boldsymbol{w} - \boldsymbol{w}' \in \mathrm{Ker}\,X$ bo‘lganda bir xil $X\boldsymbol{w} = X\boldsymbol{w}'$ bashoratlarni beradi — vaznlar «yadro aniqligida» aniqlangan.</p>
+        </div>
+        <div class="env warn" data-label="Gomomorfizmsiz noto‘g‘ri">
+          <p>Ixtiyoriy akslantirishda qatlamlar turli o‘lchamda bo‘lishi mumkin: $\{0, \ldots, 11\}$ dagi $k \mapsto k^2 \bmod 12$ — $0$ ning proobrazi $\{0, 6\}$, $4$ ning proobrazi esa — $\{2, 4, 8, 10\}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.4-tasdiqning isboti"><span class="sp">Isbot</span>. $\varphi$ — gomomorfizm va $\varphi(a) = \varphi(b)$ bo‘lgani uchun $$\varphi(ab^{-1}) = \varphi(a) \circ \varphi(b^{-1}) = \varphi(a) \circ (\varphi(b))^{-1} = \varphi(a) \circ (\varphi(a))^{-1} = e'.$$</summary>
+      <div class="sent-body">
+        <p>Qadamlar: ko‘paytirishning saqlanishi; teskarisini olishning saqlanishi; $\varphi(b) = \varphi(a)$ ni o‘rniga qo‘yish; $\mathscr{G}'$ dagi teskari element aksiomasi. Demak, $ab^{-1} \in \mathrm{Ker}\,\varphi = H$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.4-tasdiqning isboti">Demak, $a \cdot b^{-1} \in H$ va $Ha = Hb$. $\square$</summary>
+      <div class="sent-body">
+        <p>$ab^{-1} \in H$ — bu $a \equiv b\ (\mathrm{mod}\,H)$, ya’ni 2-§ dagi taqqoslama munosabati, uning sinflari — o‘ng qo‘shni sinflar (<a data-lesson="7.50"></a>). Bitta sinfning elementlari: $a \in Hb$ ($a = (ab^{-1})b$), $a$ ni o‘z ichiga olgan sinf esa — $Ha$ (2.3-xossa), shuning uchun $Ha = Hb$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="hom-theorem">
+  <h2>Gomomorfizmlar haqidagi teorema</h2>
+  <div class="reader">
+    <p class="reader-h">Gomomorfizmlar haqidagi teorema.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362">Gomomorfizmlar haqidagi quyidagi teorema gruppalar nazariyasidagi asosiy teoremalardan biridir.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. Bugun uni izomorfizm haqidagi birinchi teorema (first isomorphism theorem) yoki gomomorfizmlar haqidagi asosiy teorema deb atashadi. Ma’nosi: gruppaning har qanday gomomorf obrazi gruppaning o‘zida «allaqachon bor» — bu uning yadro bo‘yicha faktor-gruppasi. Xuddi shunday teorema halqalar, vektor fazolar ($V/\mathrm{Ker}\,A \cong \mathrm{Im}\,A$, bundan $\dim V = \dim\mathrm{Ker} + \operatorname{rank}$) va istalgan algebralar uchun ham bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teorema">4.5-TEOREMA. <em>$f$ — $\mathscr{G}$ gruppaning $\mathscr{G}'$ gruppa</em> ustiga <em>yadrosi $\mathscr{H}$ bo‘lgan gomomorfizmi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: $f$ — $\mathscr{G}'$ <strong>ustiga</strong> gomomorfizm (syuryektiv, epimorfizm): $G'$ ning har bir elementi — $G$ ning biror elementining obrazi. $\mathscr{H} = \mathscr{K}er\,f$ — normal bo‘luvchi (4.3-tasdiq), shuning uchun $\mathscr{G}/\mathscr{H}$ faktor-gruppa mavjud (4.2-teorema).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kursiv bilan terilgan ifodada «na» («ustiga») so‘zi tik shriftda terilgan — kitob shu tarzda gomomorfizm «…ga» emas, aynan «ustiga» ekanini ta’kidlaydi. Iqtibosda — kitobdagidek. $f$ harfi kursiv «f» ning qo‘lyozma shaklida bosilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teorema"><em>U holda $\mathscr{G}/\mathscr{H}$ faktor-gruppa $\mathscr{G}'$ gruppaga izomorf.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Izomorfizm — biyektiv gomomorfizm; izomorf gruppalar bir xil tuzilgan. Akslantirish o‘z-o‘zidan quriladi: $Ha$ sinf $f(a)$ ga o‘tadi. Agar $f$ «ustiga» bo‘lmasa, teorema $f$ ga $f(G)$ qism gruppa ustiga gomomorfizm sifatida qo‘llanadi: $\mathscr{G}/\mathscr{K}er\,f \cong f(\mathscr{G})$.</p>
+        <div class="env example" data-name="uchta misol">
+          <p><strong>Sonlarda:</strong> $\mathfrak{Z} \to \mathfrak{Z}_m$, $k \mapsto \bar k$ — «ustiga», yadrosi $m\mathfrak{Z}$: $\mathfrak{Z}/m\mathfrak{Z} \cong \mathfrak{Z}_m$; $\mathfrak{Z}_{12} \to \mathfrak{Z}_4$, $k \mapsto k \bmod 4$: $\mathfrak{Z}_{12}/\{0, 4, 8\} \cong \mathfrak{Z}_4$. <strong>O‘rniga qo‘yishlarda va matritsalarda:</strong> $\mathscr{S}_n/\mathscr{A}_n \cong \{1, -1\}$ ($\operatorname{sgn}$ orqali); $\mathrm{GL}(n, \mathbf{R})/\mathrm{SL}(n, \mathbf{R}) \cong \mathscr{R}^*$ ($\det$ orqali, 9-mashq). <strong>Mashinaviy o‘qitishdan:</strong> $\mathscr{R}/\mathfrak{Z} \cong$ $\{|z| = 1\}$ aylana (10-mashq) — siklik belgilarni (sutka soati, hafta kuni, burchak) $(\cos 2\pi x, \sin 2\pi x)$ juftlik bilan kodlash shundan: bu — faktor-gruppaning aylana bilan izomorfizmining o‘zi va model 23:00 ning 0:00 ga yaqinligini «ko‘radi».</p>
+        </div>
+        <div class="env warn" data-label="«Yadrosiz ham obrazga izomorf» degan fikrga kontrmisol">
+          <p>$\mathscr{G}$ gruppaning o‘zi odatda obrazga izomorf emas: $\mathfrak{Z}$ cheksiz, $\mathfrak{Z}_m$ chekli. Izomorfizm faqat yadro bo‘yicha «yopishtirish»dan keyin paydo bo‘ladi. $\mathfrak{Z}_{12}$ dagi «ustiga» bo‘lmagan $k \mapsto 3k$ gomomorfizm uchun: $\mathfrak{Z}_{12}/\{0, 4, 8\}$ da 4 ta, $\mathfrak{Z}_{12}$ da esa 12 ta element bor, $\mathscr{G}'$ bilan izomorfizm yo‘q; izomorfizm — $\{0, 3, 6, 9\}$ obraz bilan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{H} = \mathscr{K}\mathrm{er}\,f$ va $H = \mathrm{Ker}\,f$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar: yadro-gruppa va uning asosiy to‘plami.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Bu yerda $\mathscr{K}\mathrm{er}\,f$ da «er» harflari tik terilgan (361-betda — kursiv bilan: $\mathscr{K}er\,\varphi$); iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">$\bar{G} = G/H$ — $\mathscr{G}$ gruppaning $\mathscr{H}$ qism gruppa bo‘yicha barcha qo‘shni sinflari to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Faktor-gruppaning asosiy to‘plami uchun qisqa $\bar G$ nomi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">Quyidagicha aniqlanadigan akslantirishni qaraymiz: $$\varphi\colon G/H \to G',$$ bunda $$\text{(1)}\quad \bar{G}\ \text{dan olingan istalgan}\ Ha\ \text{qo‘shni sinf uchun}\ \varphi(Ha) = f(a).$$</summary>
+      <div class="sent-body">
+        <p>Izomorfizmga nomzod: sinf o‘zining istalgan vakili obraziga o‘tkaziladi. Bu yerda $\varphi$ — dastlabki gomomorfizm emas (u endi $f$), faktor-to‘plamning yangi akslantirishi. «Vakil orqali» berilgan ta’rif to‘g‘ri aniqlanganligini tekshirishni talab qiladi — keyingi jumla shu haqda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">$\mathrm{Ker}\,f = H$ bo‘lgani uchun $\varphi(Ha)$ qiymat $Ha$ qo‘shni sinfdagi $a$ vakilning tanlanishiga bog‘liq emas.</summary>
+      <div class="sent-body">
+        <p>Agar $Ha = Hb$ bo‘lsa, u holda $h \in H$ bilan $b = ha$, va $f(b) = f(h) \cdot f(a) = e' \cdot f(a) = f(a)$ — chunki $h$ yadrodan. Bu — 4.4-tasdiqqa teskari tasdiq. Bu qadamsiz (1) formula bitta sinfga turli qiymatlar berishi mumkin edi — «akslantirish» akslantirish bo‘lmas edi.</p>
+        <p>Misol: $S_3$ da $f = \operatorname{sgn}$: $A_3(12) = \{(12), (13), (23)\}$ sinf — uchala vakil ham $-1$ ni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">$\varphi$ akslantirish $\mathscr{G}/\mathscr{H}$ gruppadagi ko‘paytirish amalini saqlaydi, chunki $$\varphi(Ha \cdot Hb) = \varphi(Hab) = f(ab) = f(a) \cdot f(b) = \varphi(Ha)\,\varphi(Hb).$$</summary>
+      <div class="sent-body">
+        <p>Qadamlar: sinflarni ko‘paytirish (4.2-teorema); (1) ta’rif; $f$ — gomomorfizm; yana (1). $\mathscr{G}'$ dagi amal nuqta bilan $f(a) \cdot f(b)$ va belgisiz $\varphi(Ha)\varphi(Hb)$ yozilgan — bu $\mathscr{G}'$ gruppaning $\circ$ amali.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«Gomomorfizm yadrosi» kichik paragrafida $\mathscr{G}'$ gruppaning amali $\circ$ bilan belgilangan edi, bu yerda — nuqta bilan yoki belgisiz; ma’nosi o‘sha.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">Demak, 3.3.1-teoremaga ko‘ra, $\varphi$ — $\mathscr{G}/\mathscr{H}$ gruppaning $\mathscr{G}'$ gruppaga gomomorfizmi.</summary>
+      <div class="sent-body">
+        <p>«3.3.1-teorema» — uchinchi bob 3-§ ining 3.1-teoremasi: gruppani gruppaga binar amalni saqlab akslantirish birlikni birlikka o‘tkazadi va gomomorfizm bo‘ladi (teskarisini olishni ham saqlaydi) — <a data-lesson="7.15"></a>. Shuning uchun $\varphi((Ha)^{-1}) = (\varphi(Ha))^{-1}$ ni alohida tekshirish shart emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">Shartga ko‘ra, $f$ — $G$ ning $G'$ ustiga akslantirishi.</summary>
+      <div class="sent-body">
+        <p>$f$ ning syuryektivligi — ifodadagi o‘sha «ustiga» so‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">(1) ga ko‘ra bundan $\varphi$ — $G/H$ ning $G'$ ustiga akslantirishi ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Istalgan $y \in G'$ uchun $f(a) = y$ bo‘lgan $a$ bor; u holda $\varphi(Ha) = f(a) = y$. $\varphi$ va $f$ ning obrazlari ustma-ust tushadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">$\varphi$ akslantirish inyektivdir.</summary>
+      <div class="sent-body">
+        <p>Inyektivlik — turli sinflar turli elementlarga o‘tadi. Asoslanishi — keyingi jumla.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">Haqiqatan ham, (1) ga ko‘ra $\varphi(Ha) = \varphi(Hb)$ tenglikdan $f(a) = f(b)$ kelib chiqadi; 4.4-tasdiqqa muvofiq bundan $Ha = Hb$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>4.4-tasdiq mana nima uchun kerak: obrazlari teng elementlar yadro bo‘yicha bitta sinfda yotadi. Har bir shunday sinfni bitta nuqtaga «yopishtirib», $f$ ning butun noinyektivligini yo‘qotdik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">Shunday qilib, $\varphi$ — $G/H$ ning $G'$ ustiga inyektiv akslantirishi ekani aniqlandi.</summary>
+      <div class="sent-body">
+        <p>Inyektiv va «ustiga» — biyeksiya (<a data-lesson="7.9"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="4.5-teoremaning isboti">Demak, $\varphi$ — $\mathscr{G}/\mathscr{H}$ faktor-gruppaning $\mathscr{G}'$ gruppa ustiga gomomorfizmi. $\square$</summary>
+      <div class="sent-body">
+        <p>Biyektiv gomomorfizm — izomorfizm (<a data-lesson="7.15"></a>), demak, $\mathscr{G}/\mathscr{H} \cong \mathscr{G}'$.</p>
+        <div class="env warn" data-label="Kitobdagi noaniqlik">
+          <p>Jumlaning o‘zi to‘g‘ri (izomorfizm — «ustiga» gomomorfizmning xususiy holi), lekin xulosa to‘liq emas: unda «gruppa ustiga … gomomorfizmi» deyilgan, vaholanki ko‘prog‘i isbotlangan va ko‘prog‘i talab qilinadi: $\varphi$ — «ustiga» inyektiv gomomorfizm, ya’ni <strong>izomorfizm</strong>. To‘g‘risi: «Demak, $\varphi$ — $\mathscr{G}/\mathscr{H}$ faktor-gruppaning $\mathscr{G}'$ gruppa ustiga izomorfizmi».</p>
+        </div>
+        <p>Teoremaning sxemasi: $f = \varphi \circ \pi$, bu yerda $\pi\colon a \mapsto Ha$ — gruppaning faktor-gruppa ustiga tabiiy gomomorfizmi (uning yadrosi — $\mathscr{H}$), $\varphi$ esa — izomorfizm. Har qanday «ustiga» gomomorfizm — bu «yadro bo‘yicha yopishtirish» va undan keyin elementlarni qayta nomlash.</p>
+      </div>
+    </details>
+
+    <div data-widget="kernel-map" data-config='{"fig": 2, "hom": "mod4"}'>
+      <p class="figcaption">2-rasm. Gomomorfizmni tanlang: $k \bmod 4$ ($\mathbf{Z}_{12} \to \mathbf{Z}_4$), $k \mapsto 3k$ ($\mathbf{Z}_{12} \to \mathbf{Z}_{12}$), $\operatorname{sgn}$ ($S_3 \to \{1, -1\}$), $D_4 \to \{\pm1\}$ (burish — $1$, aks ettirish — $-1$) yoki $\mathrm{id}_{S_3}$. Har bir satr — o‘ngda $G'$ gruppaning $y$ elementi va chapda $G$ ning obrazi $y$ bo‘lgan barcha elementlari: bu yadro bo‘yicha qo‘shni sinf; birinchi (ko‘k) satr — yadroning o‘zi. «erishilmaydi» belgisi bor satrlar gomomorfizm «ustiga» emasligini ko‘rsatadi. Tablo: $|G|$, $|\mathrm{Ker}\,f|$, $|f(G)|$ va $|G| = |\mathrm{Ker}\,f| \cdot |f(G)|$ tengligi. Elementni bosing — izoh uning sinfi va obrazini aytadi. Sinf-satrlar obraz elementlariga o‘zaro bir qiymatli mos keladi: bu 4.5-teoremadagi $G/\mathrm{Ker}\,f \cong f(G)$ izomorfizmning o‘zi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="1-mashq"><strong>1.</strong> Butun sonlarning $\mathfrak{Z}$ additiv gruppasining istalgan faktor-gruppasi siklik ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\mathfrak{Z}$ ning qism gruppalari normal ($\mathfrak{Z}$ — abel gruppasi), shuning uchun istalgan $\mathscr{H}$ qism gruppa bo‘yicha faktor-gruppa bor. $\mathfrak{Z}$ gruppa — yasovchisi $1$ bo‘lgan siklik gruppa, shuning uchun 3.7-teoremaga ko‘ra (<a data-lesson="7.51"></a>) $\mathscr{H}$ siklik: biror $m \geqslant 0$ uchun $H = m\mathbf{Z}$ (3-§ ning 1-mashqi). Istalgan $k + m\mathbf{Z}$ sinf — $1 + m\mathbf{Z}$ sinfning karralisi: $k &gt; 0$ da bu $(1 + m\mathbf{Z}) + \ldots + (1 + m\mathbf{Z})$ ($k$ ta qo‘shiluvchi — $\bar a + \bar b = \overline{a + b}$ sinflarni qo‘shish qoidasiga ko‘ra), $k &lt; 0$ da — $(-k)(1 + m\mathbf{Z})$ ga qarama-qarshisi, $k = 0$ da — nol sinf. Demak, $\mathfrak{Z}/m\mathfrak{Z}$ — yasovchisi $\bar 1$ bo‘lgan siklik gruppa: $m &gt; 0$ da $m$-tartibli (bu $\mathfrak{Z}_m$), $m = 0$ da — cheksiz ($\mathfrak{Z}/\{0\} \cong \mathfrak{Z}$). $\square$</p>
+        <p>Bu — 3-mashqning xususiy holi: istalgan siklik gruppaning faktor-gruppasi siklik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="2-mashq"><strong>2.</strong> 12-tartibli siklik gruppaning barcha faktor-gruppalarini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 12-tartibli siklik gruppa $\mathfrak{Z}_{12}$ ga izomorf (3.6-teorema), shuning uchun $\mathfrak{Z}_{12} = \{\bar 0, \ldots, \overline{11}\}$ da ishlaymiz. Barcha qism gruppalar normal (gruppa abel). 3.7-teorema va 3-§ ning 2-mashqiga ko‘ra qism gruppalar — 12 sonining har bir $d$ bo‘luvchisiga bittadan: $12/d$-tartibli $\langle \bar d\rangle$. $\mathfrak{Z}_{12}/\langle \bar d\rangle$ faktor-gruppa $d$-tartibli va siklik (3-mashq); aniqrog‘i, $\mathfrak{Z}_{12}$ gruppaning $\mathfrak{Z}_d$ ustiga $\bar k \mapsto k \bmod d$ gomomorfizmining ($d \mid 12$ bo‘lgani uchun to‘g‘ri aniqlangan) yadrosi — $\langle \bar d\rangle$, va 4.5-teoremaga ko‘ra $\mathfrak{Z}_{12}/\langle \bar d\rangle \cong \mathfrak{Z}_d$.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <tr><th>$H$ qism gruppa</th><th>$|H|$</th><th>$H + k$ sinflar</th><th>faktor-gruppa</th></tr>
+            <tr><td>$\{0\}$</td><td>1</td><td>12 ta bir elementli sinf</td><td>$\cong \mathfrak{Z}_{12}$</td></tr>
+            <tr><td>$\langle 6\rangle = \{0, 6\}$</td><td>2</td><td>$\{0, 6\}, \{1, 7\}, \ldots, \{5, 11\}$</td><td>$\cong \mathfrak{Z}_6$</td></tr>
+            <tr><td>$\langle 4\rangle = \{0, 4, 8\}$</td><td>3</td><td>$\{0, 4, 8\}, \{1, 5, 9\}, \{2, 6, 10\}, \{3, 7, 11\}$</td><td>$\cong \mathfrak{Z}_4$</td></tr>
+            <tr><td>$\langle 3\rangle = \{0, 3, 6, 9\}$</td><td>4</td><td>$\{0, 3, 6, 9\}, \{1, 4, 7, 10\}, \{2, 5, 8, 11\}$</td><td>$\cong \mathfrak{Z}_3$</td></tr>
+            <tr><td>$\langle 2\rangle$ — juftlar</td><td>6</td><td>juftlar, toqlar</td><td>$\cong \mathfrak{Z}_2$</td></tr>
+            <tr><td>$\mathfrak{Z}_{12}$</td><td>12</td><td>bitta sinf</td><td>$\cong \mathfrak{Z}_1$ (birlik gruppa)</td></tr>
+          </table>
+        </div>
+        <p><strong>Javob:</strong> oltita faktor-gruppa, har bir $d \in \{1, 2, 3, 4, 6, 12\}$ bo‘luvchiga bittadan; $12/d$-tartibli qism gruppa bo‘yicha faktor-gruppa — $d$-tartibli siklik gruppa. Multiplikativ yozuvda $\mathscr{G} = \langle a\rangle$, $a^{12} = e$ uchun: $\mathscr{G}/\langle a^d\rangle$ — yasovchisi $\langle a^d\rangle a$ bo‘lgan $d$-tartibli siklik gruppa. Qism gruppalar va sinflar to‘liq saralab tekshirilgan; $\mathfrak{Z}_{12}/\langle 2\rangle$, $/\langle 3\rangle$, $/\langle 4\rangle$, $/\langle 6\rangle$ jadvallari — 1-rasmda.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="362" data-role="3-mashq"><strong>3.</strong> Siklik gruppaning istalgan faktor-gruppasi siklik ekanini isbotlang,</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\mathscr{G}$ — yasovchisi $a$ bo‘lgan siklik gruppa, ya’ni $G = \{a^k \mid k \in \mathbf{Z}\}$, va $\mathscr{H} \lhd \mathscr{G}$ bo‘lsin (siklik, demak, abel gruppasida istalgan qism gruppa normal). $Ha \cdot Hb = Hab$ qoidasiga ko‘ra (4.1-tasdiq) $k \geqslant 1$ bo‘yicha induksiya bilan: $(Ha)^k = Ha^k$ (qadam: $(Ha)^{k+1} = Ha^k \cdot Ha = Ha^{k+1}$); $(Ha)^0 = H = Ha^0$; $(Ha)^{-k} = ((Ha)^k)^{-1} = (Ha^k)^{-1} = Ha^{-k}$ ($(Hx)^{-1} = Hx^{-1}$ qoidasi). $G/H$ ning har bir elementi $Ha^k = (Ha)^k$ ko‘rinishida. Demak, $\mathscr{G}/\mathscr{H}$ — yasovchisi $Ha$ bo‘lgan siklik gruppa. $\square$</p>
+        <p>Boshqacha: $x \mapsto Hx$ tabiiy gomomorfizm yasovchini yasovchiga o‘tkazadi, siklik gruppaning gomomorf obrazi esa siklik. Teskarisi noto‘g‘ri: $\mathfrak{Z}_2 \times \mathfrak{Z}_2$ siklik emas, garchi uning noldan farqli qism gruppalar bo‘yicha barcha faktor-gruppalari siklik bo‘lsa ham.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Mashq sharti ruscha matnda nuqta o‘rniga vergul bilan tugaydi («yavlyayetsya siklicheskoy,» — «siklik ekanini …»); iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="363" data-role="4-mashq"><strong>4.</strong> $n$-darajali o‘rniga qo‘yishlar $\mathscr{S}_n$ simmetrik gruppasining barcha juft o‘rniga qo‘yishlardan iborat $\mathscr{A}_n$ qism gruppa bo‘yicha faktor-gruppasi ikkinchi tartibli siklik gruppa ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim</strong> ($n &gt; 1$ da). $\operatorname{sgn}\colon \mathscr{S}_n \to \{1, -1\}$ akslantirish — $\{1, -1\}$ multiplikativ gruppaga gomomorfizm: $\operatorname{sgn}(\varphi\psi) = \operatorname{sgn}\varphi \cdot \operatorname{sgn}\psi$ (oltinchi bobning 3.4-teoremasi, <a data-lesson="7.31"></a>; 7-mashq). U «ustiga»: $\operatorname{sgn} e = 1$, $(12)$ transpozitsiya esa $n &gt; 1$ da mavjud va toq, $\operatorname{sgn}(12) = -1$. Yadrosi — juft o‘rniga qo‘yishlar, $\mathrm{Ker}\operatorname{sgn} = A_n$. 4.5-teoremaga ko‘ra $\mathscr{S}_n/\mathscr{A}_n \cong \{1, -1\}$ — ikkinchi tartibli gruppa; tub tartibli gruppa siklik (2.7-natija, <a data-lesson="7.50"></a>), yasovchisi — toq o‘rniga qo‘yishlar sinfi $A_n(12)$. Oshkor ko‘rinishda: $S_n/A_n = \{A_n, A_n(12)\}$, $A_n(12) \cdot A_n(12) = A_n$. $\square$</p>
+        <div class="env warn" data-label="Kitobdagi noaniqlik">
+          <p>Mashqda $n &gt; 1$ sharti aytilmagan (2-misolda u bor). $n = 1$ da: $\mathscr{S}_1 = \mathscr{A}_1 = \{e\}$, va $\mathscr{S}_1/\mathscr{A}_1$ faktor-gruppaning tartibi $2$ emas, $1$. To‘g‘ri ifodasi: «$n &gt; 1$ da $\mathscr{S}_n/\mathscr{A}_n$ faktor-gruppa ikkinchi tartibli siklik gruppadir».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="363" data-role="5-mashq"><strong>5.</strong> Butun sonlarning $\mathfrak{Z}$ additiv gruppasi juft sonlarning $2\mathfrak{Z}$ additiv gruppasiga izomorf ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $f\colon \mathbf{Z} \to 2\mathbf{Z}$, $f(k) = 2k$. Qo‘shishni saqlaydi: $f(k + l) = 2k + 2l = f(k) + f(l)$ — uchinchi bobning 3.1-teoremasiga ko‘ra (<a data-lesson="7.15"></a>) bu gomomorfizm. Inyektiv: $2k = 2l \Rightarrow k = l$. «Ustiga»: har bir $2k$ juft son — $f(k)$. Demak, $f$ — izomorfizm, $\mathfrak{Z} \cong 2\mathfrak{Z}$. $\square$</p>
+        <p>Kuzatuv: cheksiz gruppa o‘zining xos qism gruppasiga izomorf — chekli gruppalar uchun bu mumkin emas (elementlar soni har xil). 4.5-teorema orqali: $\mathrm{Ker}\,f = \{0\}$, $\mathfrak{Z}/\{0\} \cong \mathfrak{Z} \cong 2\mathfrak{Z}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="363" data-role="6-mashq"><strong>6.</strong> Barcha kompleks sonlarning additiv gruppasi tekislikdagi barcha vektorlarning additiv gruppasiga izomorf ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Tekislikda dekart koordinatalar sistemasini, ya’ni $\boldsymbol{i}$, $\boldsymbol{j}$ bazisni tayinlaymiz. Akslantirish — $f(a + bi) = a\boldsymbol{i} + b\boldsymbol{j}$ ($a + bi$ soniga — koordinatalari $(a; b)$ bo‘lgan vektor). Kompleks sonlar koordinatalari bo‘yicha qo‘shiladi: $(a + bi) + (c + di) = (a + c) + (b + d)i$; vektorlar ham koordinatalarda xuddi shunday — koordinatalari bo‘yicha qo‘shiladi. Shuning uchun $f(z + w) = f(z) + f(w)$, va $f$ — gomomorfizm (uchinchi bobning 3.1-teoremasi). $f$ biyektiv: har bir vektor bazis bo‘yicha bir qiymatli yoyiladi (teskari akslantirish — $a\boldsymbol{i} + b\boldsymbol{j} \mapsto a + bi$). Demak, $f$ — izomorfizm. $\square$</p>
+        <p>Bu — kompleks sonlarning geometrik talqinining o‘zi (<a data-lesson="7.24"></a>): sonlarni qo‘shish — vektorlarni parallelogramm qoidasi bo‘yicha qo‘shish. Ikkalasi ham $\langle \mathbf{R}^2, +, -\rangle$ ga izomorf. Numpy da kompleks massiv va <code>np.stack([z.real, z.imag])</code> juftlar massivi bir xil qo‘shiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="363" data-role="7-mashq"><strong>7.</strong> $\mathscr{G}$ — o‘rniga qo‘yishlar gruppasi bo‘lsin. $\mathscr{G}$ gruppaning $+1$ va $-1$ sonlarining multiplikativ gruppasiga $\mathscr{G}$ dan olingan har bir $\tau$ o‘rniga qo‘yishga uning $\operatorname{sgn}\tau$ ishorasini mos qo‘yuvchi $h$ akslantirishini qaraymiz. $h$ — gomomorfizm ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «O‘rniga qo‘yishlar gruppasi» — $\mathscr{S}_n$ simmetrik gruppaning $\mathscr{G}$ qism gruppasi. $\{1, -1\}$ to‘plam ko‘paytirish bilan — gruppa (yopiq, $1$ — birlik, har bir element o‘ziga o‘zi teskari). Oltinchi bobning 3.4-teoremasiga ko‘ra (<a data-lesson="7.31"></a>) istalgan o‘rniga qo‘yishlar uchun, xususan $\sigma, \tau \in G$ uchun, $\operatorname{sgn}(\sigma\tau) = \operatorname{sgn}\sigma \cdot \operatorname{sgn}\tau$; demak, $h(\sigma\tau) = h(\sigma)h(\tau)$, va uchinchi bobning 3.1-teoremasiga ko‘ra (<a data-lesson="7.15"></a>) $h$ — gomomorfizm (teskarisini olishni ham saqlaydi: $\operatorname{sgn}\tau^{-1} = \operatorname{sgn}\tau = (\operatorname{sgn}\tau)^{-1}$). $\square$</p>
+        <p>$h$ ning yadrosi — $G$ dagi juft o‘rniga qo‘yishlar, ya’ni $G \cap A_n$; u $\mathscr{G}$ da normal (4.3-tasdiq). Agar $G$ da toq o‘rniga qo‘yish bo‘lsa, $h$ — «ustiga», va $\mathscr{G}/(G \cap A_n) \cong \{1, -1\}$: gruppadagi o‘rniga qo‘yishlarning roppa-rosa yarmi juft. Misol: $D_4$ da (uchlari $1, 2, 3, 4$ bo‘lgan holda $S_4$ ning qism gruppasi sifatida) $r = (1234)$ burish toq, shuning uchun juft elementlar 4 ta: $e$, $r^2 = (13)(24)$, $(12)(34)$, $(14)(23)$ (to‘liq saralab tekshirilgan).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\tau$ harfi (ikki marta) qalin chiziqli tik yunoncha shaklda bosilgan: chiziq qalinligi taxminan 11 px, o‘sha betdagi matn harflarida 6–8 px va qalin $\mathbf{Z}$ da 10 px. Oltinchi bobning oddiy matnida ham (228-bet, <a data-lesson="7.32"></a>) $\tau$ xuddi shunday qalin ko‘rinadi, u yerda u $\tau$ deb terilgan; bu ajratib ko‘rsatish emas, yunoncha harfning shakli. Iqtibosda — oddiy $\tau$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="363" data-role="8-mashq"><strong>8.</strong> 1 ning $m$-darajali ildizlari multiplikativ gruppasi $m$ modul bo‘yicha chegirmalar sinflarining $\mathfrak{Z}_m$ additiv gruppasiga izomorf ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> To‘rtinchi bobning 8.5-teoremasiga ko‘ra (<a data-lesson="7.25"></a>) $1$ ning $m$-darajali ildizlari roppa-rosa $m$ ta: $\varepsilon_k = \cos\frac{2\pi k}{m} + i\sin\frac{2\pi k}{m}$, $k = 0, \ldots, m - 1$. $f\colon \mathbf{Z} \to U_m$ ($U_m$ — ildizlar to‘plami), $f(k) = \cos\frac{2\pi k}{m} + i\sin\frac{2\pi k}{m}$ deb olamiz. 8.4-teoremaga ko‘ra (ko‘paytirishda argumentlar qo‘shiladi) $f(k + l) = f(k)f(l)$ — $\mathfrak{Z}$ ning ildizlar multiplikativ gruppasiga gomomorfizmi; u «ustiga». Yadrosi: $f(k) = 1 \Leftrightarrow \frac{2\pi k}{m}$ soni quyidagiga karrali: $2\pi \Leftrightarrow m \mid k$, ya’ni $\mathrm{Ker}\,f = m\mathbf{Z}$. 4.5-teoremaga ko‘ra $\mathfrak{Z}/m\mathfrak{Z} \cong U_m$, va $\mathfrak{Z}/m\mathfrak{Z} = \mathfrak{Z}_m$ («Faktor-gruppa» kichik paragrafining 1-misoli). Izomorfizm: $\bar k \mapsto \varepsilon_k$. $\square$</p>
+        <p>$m = 4$ da: $\bar 0 \mapsto 1$, $\bar 1 \mapsto i$, $\bar 2 \mapsto -1$, $\bar 3 \mapsto -i$; $\bar 1 + \bar 3 = \bar 0$ va $i \cdot (-i) = 1$. Signallarga ishlov berishda bu — diskret Furye almashtirishining asosi: $e^{-2\pi ikn/N}$ ko‘paytuvchilar — $\mathfrak{Z}_N$ gruppaning xarakterlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="363" data-role="9-mashq"><strong>9.</strong> $\mathscr{G}$ — teskarilanuvchi haqiqiy $n \times n$-matritsalarning multiplikativ gruppasi va $\mathscr{R}^*$ — noldan farqli haqiqiy sonlarning multiplikativ gruppasi bo‘lsin. $h$ — $\mathscr{G}$ ning $\mathscr{R}^*$ ga $\mathscr{G}$ gruppaning har bir $g$ elementiga $|g|$ determinantni mos qo‘yuvchi akslantirishi bo‘lsin. $h$ — gomomorfizm ekanini va uning yadrosi $\mathscr{G}$ gruppaning determinantlari 1 ga teng barcha $n \times n$-matritsalardan iborat qism gruppasi ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $h$ qiymatlari $\mathscr{R}^*$ da: teskarilanuvchi $g$ uchun $|g| \cdot |g^{-1}| = |E| = 1$ (5.8-teorema, <a data-lesson="7.33"></a>), shuning uchun $|g| \ne 0$. Ko‘paytirishning saqlanishi: $h(gg') = |gg'| = |g||g'| = h(g)h(g')$ — 5.8-teorema; uchinchi bobning 3.1-teoremasiga ko‘ra $h$ — gomomorfizm. Yadrosi: $h(g) = 1$ — $\mathscr{R}^*$ gruppaning birligi, ya’ni $\mathrm{Ker}\,h = \{g \mid |g| = 1\}$ — $\mathrm{SL}(n, \mathbf{R})$ qism gruppa (birinchi kichik paragrafning 3-misoli). $\square$</p>
+        <p>Qo‘shimcha: $h$ — «ustiga» ($\operatorname{diag}(c, 1, \ldots, 1)$ ning determinanti $c$), shuning uchun 4.5-teoremaga ko‘ra $\mathrm{GL}(n, \mathbf{R})/\mathrm{SL}(n, \mathbf{R}) \cong \mathscr{R}^*$: matritsaning sinfi uning determinanti bilan aniqlanadi. $n = 2$ da $\mathbf{Z}_3$ ustida: $48/24 = 2 = |\mathbf{Z}_3^*|$ (tekshirilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="363" data-role="10-mashq"><strong>10.</strong> $\mathscr{R}$ — haqiqiy sonlarning additiv gruppasi va $\mathscr{K}$ — moduli 1 ga teng kompleks sonlarning multiplikativ gruppasi bo‘lsin. $\mathbf{R}$ to‘plamning $K$ ga $f(x) = \cos 2\pi x + i\sin 2\pi x$ formula bilan aniqlangan $f$ akslantirishi $\mathscr{R}$ gruppaning $\mathscr{K}$ gruppa ustiga yadrosi $\mathbf{Z}$ bo‘lgan gomomorfizmi ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|f(x)| = \sqrt{\cos^2 2\pi x + \sin^2 2\pi x} = 1$, shuning uchun $f(x) \in K$. 8.4-teoremaga ko‘ra (<a data-lesson="7.25"></a>) $f(x)f(y) = \cos 2\pi(x + y) + i\sin 2\pi(x + y) = f(x + y)$ — qo‘shish ko‘paytirishga o‘tadi, uchinchi bobning 3.1-teoremasiga ko‘ra $f$ — gomomorfizm. «Ustiga»: istalgan $z \in K$ $\cos\varphi + i\sin\varphi$ ko‘rinishida yoziladi (trigonometrik shakl, $|z| = 1$), va $z = f(\varphi/2\pi)$. Yadrosi: $f(x) = 1 \Leftrightarrow \cos 2\pi x = 1,\ \sin 2\pi x = 0 \Leftrightarrow 2\pi x = 2\pi k$, $k \in \mathbf{Z}$ $\Leftrightarrow x \in \mathbf{Z}$. $\square$</p>
+        <p>4.5-teoremaga ko‘ra: $\mathscr{R}/\mathfrak{Z} \cong \mathscr{K}$ — «1 modul bo‘yicha haqiqiy sonlar» — bu aylana. Misollar: $f(\tfrac14) = i$, $f(\tfrac12) = -1$, $f(1{,}25) = i = f(\tfrac14)$, chunki $1{,}25 - 0{,}25 \in \mathbf{Z}$. ML dagi qo‘llanishi — siklik belgilarni $(\cos 2\pi x, \sin 2\pi x)$ bilan kodlash va RoPE dagi faza: $f(x)$ ga ko‘paytirish — aylanishning $x$ ulushiga burish.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>To‘plamlar turlicha terilgan: $\mathbf{R}$ va $\mathbf{Z}$ — qalin tik, $K$ — oddiy (qalin bo‘lmagan) kursiv ($\mathscr{K}$ gruppaning asosiy to‘plami), kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="363" data-role="11-mashq"><strong>11.</strong> $\mathscr{Q}$ — ratsional sonlarning additiv gruppasi va $\mathfrak{Z}$ — butun sonlarning additiv gruppasi bo‘lsin. $\mathscr{Q}/\mathfrak{Z}$ faktor-gruppaning har bir elementi chekli tartibga ega ekanini ko‘rsating. Noldan farqli har qanday natural $n$ uchun $\mathscr{Q}/\mathfrak{Z}$ ning faqat bitta $n$-tartibli qism gruppasi borligini va har bir shunday qism gruppa siklik ekanini isbotlang,</summary>
+      <div class="sent-body">
+        <p><strong>Yechim. (a) Chekli tartib.</strong> $\mathscr{Q}/\mathfrak{Z}$ ning elementi — $x + \mathbf{Z}$ sinf, $x = p/q$, $q &gt; 0$. U holda $q(x + \mathbf{Z}) = p + \mathbf{Z} = \mathbf{Z}$ — nol sinf. Demak, tartib chekli va $q$ ni bo‘ladi; qisqarmas kasrda u $q$ ga teng (agar $k\frac{p}{q} \in \mathbf{Z}$ va $(p, q) = 1$ bo‘lsa, u holda $q \mid k$). Misollar: $\tfrac34 + \mathbf{Z}$ — 4-tartibli, $\tfrac13 + \mathbf{Z}$ — 3, $\tfrac52 + \mathbf{Z} = \tfrac12 + \mathbf{Z}$ — 2, $\tfrac{7}{12} + \mathbf{Z}$ — 12 (tekshirilgan).</p>
+        <p><strong>(b) Mavjudligi.</strong> $C_n = \{\tfrac{k}{n} + \mathbf{Z} \mid k = 0, 1, \ldots, n - 1\}$ — yasovchisi $\tfrac1n + \mathbf{Z}$ bo‘lgan siklik qism gruppa; uning elementlari har xil ($\tfrac kn - \tfrac ln \in \mathbf{Z} \Leftrightarrow n \mid k - l$), shuning uchun $|C_n| = n$.</p>
+        <p><strong>(c) Yagonaligi.</strong> $\mathscr{K}$ — $n$-tartibli qism gruppa bo‘lsin. 2.6-natijaga ko‘ra (<a data-lesson="7.50"></a>) uning har bir $x + \mathbf{Z}$ elementining tartibi $n$ ni bo‘ladi, shuning uchun $nx \in \mathbf{Z}$, $x = \tfrac kn$, ya’ni $x + \mathbf{Z} \in C_n$. Demak, $K \subset C_n$, $|K| = |C_n| = n$ bo‘lgani uchun esa $K = C_n$. Yagona $n$-tartibli qism gruppa — $C_n$ siklik gruppa. $\square$</p>
+        <p>3-§ ning 9-mashqi bilan bog‘liqligi (<a data-lesson="7.51"></a>): $x + \mathbf{Z} \mapsto \cos 2\pi x + i\sin 2\pi x$ akslantirish — $\mathscr{Q}/\mathfrak{Z}$ ning 1 ning barcha ildizlari gruppasi ustiga izomorfizmi ($\mathbf{Q}$ ga toraytirilgan 10-mashq), va $C_n$ $n$-darajali ildizlarga o‘tadi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Shart, 3-mashqdagi kabi, ruscha matnda nuqta o‘rniga vergul bilan tugaydi («podgruppa siklicheskaya,» — «qism gruppa siklik ekanini …»); iqtibosda — bosilganidek. Bir mashqning bir necha jumladan iborat sharti bitta iqtibosda berilgan.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Normal bo‘luvchi» degani — $hg = gh$">
+    <p>Yo‘q: har bir $h$ ning har bir $g$ bilan o‘rin almashinuvchanligi emas, $Hg = gH$ to‘plamlar tengligi (yoki $g^{-1}hg \in H$) kerak. $A_3 \lhd S_3$, garchi $(123)(12) \ne (12)(123)$ bo‘lsa ham.</p>
+  </div>
+  <div class="env warn" data-label="$g^{-1}hg \in H$ ni $g \in H$ uchun tekshirish yetarli">
+    <p>$g \in H$ uchun bu hamisha to‘g‘ri (qism gruppa yopiq). Barcha $g \in G$ uchun tekshirish kerak; $\{e, (12)\} \subset S_3$ uchun $g = (13)$ shartni buzadi.</p>
+  </div>
+  <div class="env warn" data-label="Normallik tranzitiv">
+    <p>Yo‘q: $\{e, s\} \lhd \{e, r^2, s, r^2s\} \lhd D_4$, lekin $\{e, s\} \not\lhd D_4$. Faqat 4.2-xossa to‘g‘ri: katta gruppada normal bo‘lgani oraliq gruppada ham normal.</p>
+  </div>
+  <div class="env warn" data-label="Faktor-gruppani istalgan qism gruppa bo‘yicha qurish mumkin">
+    <p>$G/H$ sinflar to‘plami hamisha bor, lekin sinflarni ko‘paytirish faqat normal $H$ uchun aniqlangan: $\{e, (12)\} \subset S_3$ uchun $H(23) \cdot H$ to‘plamlar ko‘paytmasi 4 ta elementdan iborat va sinf emas.</p>
+  </div>
+  <div class="env warn" data-label="Yadro — $G'$ ning qism to‘plami">
+    <p>Yo‘q: $\mathrm{Ker}\,\varphi \subset G$ — bu $e'$ birlikka o‘tadigan narsalar. $G'$ ning qism to‘plami — $\varphi(G)$ obraz.</p>
+  </div>
+  <div class="env warn" data-label="4.5-teorema: istalgan gomomorfizm uchun $\mathscr{G}/\mathscr{K}er\,f \cong \mathscr{G}'$">
+    <p>Faqat $\mathscr{G}'$ <em>ustiga</em> gomomorfizm uchun. Umumiy holda $\mathscr{G}/\mathscr{K}er\,f \cong f(\mathscr{G})$: $\mathfrak{Z}_{12}$ dagi $k \mapsto 3k$ uchun $\{0, 4, 8\}$ bo‘yicha faktor-gruppa butun $\mathfrak{Z}_{12}$ ga emas, $\{0, 3, 6, 9\}$ ga izomorf.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>Bosma xatolar: 4.1-xossa isbotida $gh \in Hg$ o‘rniga «$gH \in Hg$»; $\bar k = k + mZ$ da $\mathbf{Z}$ o‘rniga qalin bo‘lmagan kursiv $Z$ (3-§ ning 3-misolidagi kabi); 3- va 11-mashqlar oxirida nuqta o‘rniga vergul. Noaniqliklar: faktor-gruppalarning 1-misolida $m &gt; 0$ kerak; teskarisini olishning $(Ha)^{-1} = Ha^{-1}$ to‘g‘ri aniqlanganligi tekshirilmagan (normallik tufayli o‘rinli); 4.5-teorema isbotining oxirida «izomorfizmi» o‘rniga «gomomorfizmi»; 4-mashqda $n &gt; 1$ aytilmagan. Bosma nuqsonlari: «$B$-$\subset G$» dagi ortiqcha chiziqcha, «sovokupnosti» («majmua») so‘zidagi dumchali «o», $G/H$ dagi amallar ta’rifida bo‘yoq bilan to‘lib qolgan $Ha^{-1}$, 4.3-tasdiq isbotida bo‘yoq bilan to‘lib qolgan $g$. Terishning o‘ziga xosliklari: kichik harflar bilan siyraklatib terilgan «Opredeleniye» («Ta’rif»), ko‘paytirish belgisisiz $Ha\ Hb$, satr ko‘chirilganda «$=$» ning takrorlanishi, 4.3-tasdiq isbotidan keyin $\square$ yo‘qligi, 4.5-teoremaning kursiv ifodasidagi tik «na» («ustiga»), 362-betda «er» harflari tik bo‘lgan $\mathscr{K}\mathrm{er}$, 7-mashqdagi qalin tik yunoncha $\tau$.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Normal bo‘luvchi</strong> $\mathscr{H} \lhd \mathscr{G}$: barcha $g \in G$, $h \in H$ uchun $g^{-1}hg \in H$ bo‘lgan qism gruppa. Misollar: $\mathscr{A}_n \lhd \mathscr{S}_n$, abel gruppasining istalgan qism gruppasi, $\mathrm{SL}(n, F) \lhd \mathrm{GL}(n, F)$; indeksi 2 bo‘lgan istalgan qism gruppa.</li>
+      <li><strong>4.1-xossa:</strong> $\mathscr{H} \lhd \mathscr{G}$ $\Leftrightarrow$ barcha $g$ uchun $Hg = gH$ (o‘ng va chap sinflar ustma-ust tushadi). <strong>4.2:</strong> $\mathscr{G}$ da normal bo‘lgani istalgan oraliq qism gruppada ham normal. <strong>4.3:</strong> normal bo‘luvchilarning istalgan majmuasining kesishmasi normal.</li>
+      <li><strong>To‘plamlar ko‘paytmasi</strong> $A \cdot B = \{xy \mid x \in A, y \in B\}$; normal $H$ uchun: $Ha \cdot Hb = Hab$ (4.1-tasdiq) — sinflarni «vakillar bo‘yicha» ko‘paytirish to‘g‘ri aniqlangan.</li>
+      <li><strong>Faktor-gruppa</strong> $\mathscr{G}/\mathscr{H} = \langle G/H, \cdot, {}^{-1}\rangle$ — $(Ha)(Hb) = Hab$, $(Ha)^{-1} = Ha^{-1}$ amallar bilan gruppa (4.2-teorema), birligi $H$ va tartibi $|G|/|H|$. Misollar: $\mathfrak{Z}/m\mathfrak{Z} = \mathfrak{Z}_m$, $\mathscr{S}_n/\mathscr{A}_n$ — 2-tartibli siklik gruppa.</li>
+      <li><strong>Gomomorfizm yadrosi</strong> $\mathrm{Ker}\,\varphi = \{x \in G \mid \varphi(x) = e'\}$; $\mathscr{K}er\,\varphi$ qism gruppa — normal bo‘luvchi (4.3-tasdiq); $\varphi(a) = \varphi(b) \Leftrightarrow Ha = Hb$ (4.4-tasdiq va unga teskarisi) — gomomorfizm qatlamlari yadro bo‘yicha qo‘shni sinflardir.</li>
+      <li><strong>Gomomorfizmlar haqidagi 4.5-teorema:</strong> agar $f$ — $\mathscr{G}$ ning $\mathscr{G}'$ ustiga yadrosi $\mathscr{H}$ bo‘lgan gomomorfizmi bo‘lsa, u holda $Ha \mapsto f(a)$ — $\mathscr{G}/\mathscr{H} \cong \mathscr{G}'$ izomorfizm. Mashqlardan natijalar: $\mathscr{R}/\mathfrak{Z} \cong$ aylana, $\mathrm{GL}/\mathrm{SL} \cong \mathscr{R}^*$, $\mathfrak{Z}_m \cong$ 1 ning $m$-darajali ildizlari, $\mathscr{Q}/\mathfrak{Z}$ da har bir $n$ uchun roppa-rosa bitta $n$-tartibli qism gruppa bor.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\mathscr{G}$ gruppaning $\\mathscr{H}$ normal bo‘luvchisini qaysi shart aniqlaydi?", "options": ["barcha $g \\in G$, $h \\in H$ uchun $hg = gh$", "barcha $g \\in G$, $h \\in H$ uchun $g^{-1}hg \\in H$", "barcha $g, h \\in H$ uchun $g^{-1}hg \\in H$", "$H$ birlikni o‘z ichiga oladi"], "answer": 1, "explain": "Kulikov ta’rifi; birinchi shart — kuchliroq shart, o‘rin almashinuvchanlik, uchinchisi esa istalgan qism gruppa uchun bajariladi."},
+      {"q": "$\\{e, (12)\\}$ to‘plam $S_3$ ning normal bo‘luvchisimi?", "options": ["ha, bu qism gruppa", "ha, chunki indeksi 3 ga teng", "yo‘q: $(13)^{-1}(12)(13) = (23) \\notin H$", "yo‘q, chunki $S_3$ kommutativ"], "answer": 2, "explain": "Qo‘shma element $H$ dan tashqariga chiqadi; $\\{(23), (123)\\}$ o‘ng sinf $\\{(23), (132)\\}$ chap sinfga teng emas."},
+      {"q": "$H$ qism gruppaning $G$ dagi indeksi 2. U holda…", "options": ["$H$ normal bo‘lmasligi mumkin", "hamisha $H \\lhd G$", "faqat $G$ abel gruppasi bo‘lganda $H \\lhd G$", "$G/H$ aniqlanmagan"], "answer": 1, "explain": "O‘ng sinflar ikkita — $H$ va $G \\setminus H$, chap sinflar ham shunday; ular ustma-ust tushadi va 4.1-xossaga ko‘ra $H$ normal."},
+      {"q": "$\\mathscr{A} \\lhd \\mathscr{B}$ va $\\mathscr{B} \\lhd \\mathscr{G}$. Bundan $\\mathscr{A} \\lhd \\mathscr{G}$ kelib chiqadimi?", "options": ["ha, 4.2-xossaga ko‘ra", "ha, 4.3-xossaga ko‘ra", "yo‘q, misol: $\\{e, s\\} \\lhd \\{e, r^2, s, r^2s\\} \\lhd D_4$", "ha, agar $\\mathscr{G}$ chekli bo‘lsa"], "answer": 2, "explain": "4.2-xossa boshqa tomonga ishlaydi: $\\mathscr{A} \\lhd \\mathscr{G}$ dan $\\mathscr{A} \\lhd \\mathscr{B}$ kelib chiqadi."},
+      {"q": "$\\mathfrak{Z}_{12}/\\{0, 4, 8\\}$ da $(H + 3) + (H + 2)$ sinflar yig‘indisi nimaga teng?", "options": ["$H + 5$, ya’ni $H + 1$", "$H + 6$", "$H$", "aniqlanmagan"], "answer": 0, "explain": "$H + 5 = \\{1, 5, 9\\} = H + 1$; faktor-gruppa $\\mathfrak{Z}_4$ ga izomorf, va $3 + 2 \\equiv 1 \\pmod 4$."},
+      {"q": "$\\mathscr{G}/\\mathscr{H}$ faktor-gruppaning birligi qaysi element?", "options": ["$e$", "$G$", "$H = He$ sinf", "$\\{e\\}$"], "answer": 2, "explain": "$Ha \\cdot He = Ha$ (4.2-teorema)."},
+      {"q": "$\\operatorname{sgn}\\colon S_n \\to \\{1, -1\\}$ gomomorfizmning yadrosi —", "options": ["$\\{e\\}$", "barcha transpozitsiyalar", "$A_n$ — juft o‘rniga qo‘yishlar", "$S_n$"], "answer": 2, "explain": "$\\operatorname{sgn}\\sigma = 1$ faqat juft o‘rniga qo‘yishlar uchun o‘rinli (va ularning hammasi uchun)."},
+      {"q": "Gomomorfizm $f\\colon \\mathfrak{Z}_{12} \\to \\mathfrak{Z}_{12}$, $k \\mapsto 3k$. $3$ ga nechta element o‘tadi?", "options": ["1", "3: $\\{1, 5, 9\\}$", "4", "birorta ham emas"], "answer": 1, "explain": "Qatlam — $\\{0, 4, 8\\}$ yadro bo‘yicha qo‘shni sinf: $\\{1, 5, 9\\}$; $12 = 3 \\cdot 4$."},
+      {"q": "$\\mathrm{GL}(n, \\mathbf{R})/\\mathrm{SL}(n, \\mathbf{R})$ nimaga izomorf?", "options": ["$\\mathfrak{Z}_2$", "$\\mathscr{R}^*$", "$\\mathrm{SL}(n, \\mathbf{R})$", "$\\{e\\}$"], "answer": 1, "explain": "$\\det$ — $\\mathrm{GL}$ ning $\\mathscr{R}^*$ ustiga yadrosi $\\mathrm{SL}$ bo‘lgan gomomorfizmi (9-mashq), 4.5-teorema."},
+      {"q": "$\\mathscr{Q}/\\mathfrak{Z}$ da nechta 6-tartibli qism gruppa bor?", "options": ["birorta ham yo‘q", "roppa-rosa bitta — $\\{\\tfrac{k}{6} + \\mathbf{Z}\\}$", "ikkita", "cheksiz ko‘p"], "answer": 1, "explain": "11-mashq: tartibi 6 ni bo‘ladigan barcha elementlar $\\{\\tfrac{k}{6} + \\mathbf{Z} \\mid k = 0, \\ldots, 5\\}$ da yotadi."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.49">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.49 Yarimgruppalar va monoidlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi o‘ninchi bobining 1-§ i «Yarimgruppalar va monoidlar» jumlama-jumla: assotsiativlik va kommutativlik, yarimgruppalar va qism yarimgruppalar, neytral element va monoidlar, elementlar ketma-ketligining kompozitsiyasi, umumlashgan assotsiativlik qonuni (1.1-teorema), darajalar va karralilar (1.2- va 1.3-natijalar) hamda barcha oltita mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_49/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Gruppalar haqidagi bob soddaroq tuzilmalardan boshlanadi. <span class="term">Yarimgruppa</span> — bitta assotsiativ amalga ega to‘plam: $a*(b*c)$ ifodada qavslarni boshqacha qo‘yish mumkin. <span class="term">Monoid</span> — «hech narsa qilmaydigan» $e$ elementi bor yarimgruppa: $a*e = e*a = a$. Gruppa (<a data-lesson="7.15"></a>) — har bir elementining teskarisi bor monoid. Paragrafning bosh natijasi — <span class="term">umumlashgan assotsiativlik qonuni</span> (1.1-teorema): agar amal uchta element uchun assotsiativ bo‘lsa, <em>istalgan</em> sondagi elementlar ko‘paytmasida qavslarni xohlagancha qo‘yish mumkin. Aynan shuning uchun biz $a_1a_2\ldots a_n$, $a^n$, $\sum a_i$ ni qavslarsiz yozamiz — va aynan shuning uchun $a^{m+n} = a^ma^n$, $(a^m)^n = a^{mn}$ qoidalar to‘g‘ri.</p>
+  <p>Uchinchi bobga tayanamiz: binar amallar, ularning assotsiativligi, kommutativligi va neytral elementlar — <a data-lesson="7.12"></a>; algebralar, ularning tipi, qism algebralar va yasovchilar sistemalari — <a data-lesson="7.14"></a>; gruppalar — <a data-lesson="7.15"></a>; halqalar — <a data-lesson="7.16"></a>. Akslantirishlar va ularning kompozitsiyasi — <a data-lesson="7.9"></a>; natural sonlar, induksiya, qo‘shish va ko‘paytirish — <a data-lesson="7.18"></a>, <a data-lesson="7.19"></a>; matritsalar va ularni ko‘paytirish — <a data-lesson="7.29"></a>; o‘rniga qo‘yishlar — <a data-lesson="7.31"></a>. Keyin o‘ninchi bob qism gruppalar va qo‘shni sinflarga (<a data-lesson="7.50"></a>), siklik gruppalarga (<a data-lesson="7.51"></a>) va faktor-gruppalarga (<a data-lesson="7.52"></a>) o‘tadi.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>yig‘ish (reduce, fold)</strong>: <code>functools.reduce(op, xs)</code> ifoda $(\ldots((x_1 * x_2) * x_3) \ldots) * x_n$ ni hisoblaydi — bu aynan Kulikov ta’riflagan ketma-ketlik kompozitsiyasi. Agar amal assotsiativ bo‘lsa (monoid), ro‘yxatni bo‘laklarga kesish, bo‘laklarni parallel yig‘ish va natijalarni yana yig‘ish mumkin — <code>MapReduce</code>, Spark dagi <code>reduce</code>, GPU dagi parallel prefiks hisoblash (scan) va neyron tarmoqlarni taqsimlangan holda o‘qitishda gradiyentlarning all-reduce amali shunday ishlaydi; 1.1-teorema aynan shu haqda;</li>
+    <li><strong>neytral element — yig‘ishning boshlang‘ich qiymati</strong>: <code>sum([])</code> natijasi <code>0</code> ga, bo‘sh ro‘yxat ko‘paytmasi <code>1</code> ga, bo‘sh satrlar ro‘yxatining konkatenatsiyasi <code>""</code> ga teng; shuning uchun Haskell va Scala dagi <code>Monoid</code> sinfi assotsiativ amal va neytral elementni talab qiladi;</li>
+    <li><strong>tez darajaga ko‘tarish</strong> ($a^{13} = a^8a^4a$, 12 ta o‘rniga atigi 5 ta ko‘paytirish) istalgan monoidda qonuniy — modul bo‘yicha sonlar (RSA), matritsalar (Fibonachchi sonlari, Markov zanjirlari $P^n$), almashtirishlar kompozitsiyalari uchun; asosi — 1.2-natija;</li>
+    <li><strong>suzuvchi nuqtali sonlar</strong> — assotsiativlik yo‘qligiga misol: ikkilik arifmetikada $(0{,}1 + 0{,}2) + 0{,}3 \ne 0{,}1 + (0{,}2 + 0{,}3)$, shuning uchun float dagi parallel yig‘indi ketma-ket hisoblangan yig‘indidan farq qilishi mumkin.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) o‘ninchi bobi «Gruppalar»ning 1-§ i «Yarimgruppalar va monoidlar» bo‘yicha boradi, 346–350-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar tahlilda qayd etilgan. Ikkita interaktiv rasm bor: tekshiruvli kichik amal Keli jadvali — bu yarimgruppami, monoidmi yoki hech biri emasmi — hamda $a_1 * \ldots * a_n$ ko‘paytmada qavslarning barcha joylashuvlari va ularning qiymatlari. Oxirida — barcha oltita mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Algebra $\langle A, *\rangle$ yoki $\langle A, *, e\rangle$ ko‘rinishida yoziladi: avval asosiy to‘plam, keyin bosh amallar. Algebraning <em>tipi</em> — bosh amallar ranglari (argumentlar sonlari) ro‘yxati: $(2)$ — bitta binar amal, $(2, 0)$ — binar va nol o‘rinli amal; nol o‘rinli amal — bu shunchaki to‘plamning ajratilgan elementi (<a data-lesson="7.12"></a>, <a data-lesson="7.14"></a>). $*$ belgisi — ixtiyoriy binar amal (uchinchi bobda Kulikov $\top$ deb yozgan).</p>
+    <p>$\mathbf{N}$ — <em>nol bilan birga</em> olingan natural sonlar to‘plami: $\mathbf{N} = \{0, 1, 2, \ldots\}$ (<a data-lesson="7.18"></a>); $\mathbf{N}^*$ — noldan farqli natural sonlar. $f \circ g$ — akslantirishlar kompozitsiyasi: $(f \circ g)(x) = f(g(x))$, avval $g$ ta’sir qiladi (<a data-lesson="7.9"></a>). Qo‘lyozma $\mathscr{K}$ — algebra sifatidagi halqa, $K$ — uning asosiy to‘plami (<a data-lesson="7.16"></a>). $\square$ belgisi — isbotning oxiri.</p>
+  </div>
+</section>
+
+<section id="semigroups">
+  <h2>Yarimgruppalar</h2>
+  <div class="reader">
+    <p class="reader-h">1-§. YARIMGRUPPALAR VA MONOIDLAR</p>
+    <p class="reader-h">Yarimgruppalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346">$A$ — bo‘sh bo‘lmagan to‘plam bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi ikki ta’rifning (<a href="#s2">№&nbsp;2</a> va <a href="#s3">№&nbsp;3</a>) umumiy sharti: barcha $a$, $b$, $c$ elementlar bitta $A$ to‘plamdan olinadi. Bo‘sh emaslik shuning uchun kerakki, Kulikovda algebraning asosiy to‘plami hamisha bo‘sh emas (<a data-lesson="7.14"></a>): bo‘sh to‘plamda «istalgan $a, b, c$ uchun» degan har qanday da’vo quruq bajarilar va hech narsani anglatmas edi.</p>
+        <p>«$A$ dagi binar amal» iborasi bu yerda <a data-lesson="7.12"></a> dagidek tushuniladi: $A \times A \to A$ akslantirish, ya’ni <em>har bir</em> tartiblangan $(a, b)$ juftga o‘sha $A$ to‘plamning $a * b$ elementini mos qo‘yadigan qoida (amal hamma joyda aniqlangan va $A$ dan tashqariga chiqarmaydi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="Ta’rif (assotsiativ amal)">$A$ to‘plamdagi $*$ binar amal <em>assotsiativ</em> deb ataladi, agar $A$ dagi istalgan $a$, $b$, $c$ elementlar uchun $a*(b*c) = (a*b)*c$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$a*(b*c)$ — avval $b*c$ hisoblanadi, so‘ng natija chapdan $a$ ga «ko‘paytiriladi»; $(a*b)*c$ — avval $a*b$, keyin natija o‘ngdan $c$ ga. $a, b, c$ elementlarning o‘z tartibi <em>o‘zgarmaydi</em> — faqat amallarni bajarish tartibi (qavslarning joylashuvi) o‘zgaradi.</li>
+          <li>«Istalgan $a$, $b$, $c$ elementlar uchun» — tenglik barcha $|A|^3$ ta uchlik uchun bajarilishi shart (elementlar bir xil bo‘lishi ham mumkin). Amal assotsiativ bo‘lmasligi uchun bitta buzilgan uchlik yetarli.</li>
+          <li>«Assotsiativ» so‘zi — lotincha <em>associare</em>, «birlashtirish» so‘zidan: qaysi ikki qo‘shni element birinchi «birlashtirilishi» muhim emas. Bu uchinchi bobdagi ta’rifning o‘zi (<a data-lesson="7.12"></a>), faqat amal belgisi endi $*$.</li>
+        </ul>
+        <div class="env example" data-name="assotsiativ amallar">
+          <p><b>(a) Sonlarda.</b> Qo‘shish: $2 + (3 + 4) = 2 + 7 = 9$ va $(2 + 3) + 4 = 5 + 4 = 9$. $\max$ amali: $\max(1, \max(5, 3)) = 5 = \max(\max(1, 5), 3)$. To‘plamlar kesishmasi: $X \cap (Y \cap Z) = (X \cap Y) \cap Z$.</p>
+          <p><b>(b) Hayotdan.</b> Lenta bo‘laklarini (yoki poyezd vagonlarini) ulash: avval ikkinchisini uchinchisiga ulab, keyin birinchisini ulash — yoki avval birinchisini ikkinchisiga, keyin uchinchisini ulash — baribir bir xil $1\,2\,3$ lenta hosil bo‘ladi.</p>
+          <p><b>(c) Dasturlashda.</b> Satrlar konkatenatsiyasi: <code>"ab" + ("c" + "d") == ("ab" + "c") + "d" == "abcd"</code>. Matritsalarni ko‘paytirish: $A(BC) = (AB)C$ (<a data-lesson="7.29"></a>) — tezlik uchun matritsalar zanjirini ko‘paytirish tartibini tanlash (matrix chain ordering) va neyron tarmoqning chiziqli qatlamlarini bitta qatlamga birlashtirish shunga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ayirish: $5 - (3 - 1) = 3$, lekin $(5 - 3) - 1 = 1$. $\mathbf{N}^*$ da darajaga ko‘tarish $a * b = a^b$: $2^{(3^2)} = 512$, lekin $(2^3)^2 = 64$. $\mathbf{Z}$ da $a * b = |a - b|$ amal: $|1 - |2 - 3|| = 0$, lekin $||1 - 2| - 3| = 2$. Kompyuterda suzuvchi nuqtali sonlarni qo‘shish (<code>(0.1 + 0.2) + 0.3 == 0.6000000000000001</code>, lekin <code>0.1 + (0.2 + 0.3) == 0.6</code>) ham assotsiativ emas, vaholanki haqiqiy sonlarni qo‘shish assotsiativ.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="Ta’rif (kommutativ amal)">$*$ binar amal <em>kommutativ</em> deb ataladi, agar $A$ dagi istalgan $a$, $b$ uchun $a*b = b*a$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Kommutativlik — qavslarni emas, balki <em>elementlarning</em> (argumentlarning) o‘zini o‘zaro almashtirish: natija qaysi argument chapda turganiga bog‘liq emas. Keli jadvalida (1-rasm) bu jadvalning bosh diagonalga nisbatan simmetriyasidir. Assotsiativlik va kommutativlik bir-biriga bog‘liq emas: to‘rt kombinatsiyaning istalgani bo‘lishi mumkin.</p>
+        <div class="env example" data-name="kommutativ amallar">
+          <p><b>(a) Sonlarda.</b> $3 + 5 = 5 + 3 = 8$, $3 \cdot 5 = 5 \cdot 3 = 15$, $\max(3, 5) = \max(5, 3)$, $\operatorname{EKUB}(12, 18) = \operatorname{EKUB}(18, 12) = 6$.</p>
+          <p><b>(b) Hayotdan.</b> Bo‘yoq aralashtirish: ko‘k bilan sariq ham, sariq bilan ko‘k ham bir xil yashil rang beradi. Ammo «paypoq kiyish, keyin botinka» va «botinka, keyin paypoq» — turli natijalar: harakatlar kompozitsiyasi odatda kommutativ emas.</p>
+          <p><b>(c) Dasturlashda.</b> Bitli <code>a | b</code>, <code>a &amp; b</code>, <code>a ^ b</code> amallar kommutativ; to‘plamlar birlashmasi <code>s | t</code> ham. Satrlar konkatenatsiyasi esa kommutativ emas: <code>"ab" + "c" != "c" + "ab"</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Matritsalarni ko‘paytirish: $A = \begin{bmatrix} 1 &amp; 1\\ 0 &amp; 1 \end{bmatrix}$, $B = \begin{bmatrix} 1 &amp; 0\\ 1 &amp; 1 \end{bmatrix}$ uchun $AB = \begin{bmatrix} 2 &amp; 1\\ 1 &amp; 1 \end{bmatrix} \ne BA = \begin{bmatrix} 1 &amp; 1\\ 1 &amp; 2 \end{bmatrix}$ ni olamiz — assotsiativ, lekin kommutativ emas. Aksincha, $a * b = |a - b|$ va o‘rtacha $a * b = \frac{a + b}{2}$ kommutativ, lekin assotsiativ emas: $\frac{\frac{1 + 2}{2} + 3}{2} = 2{,}25$, ammo $\frac{1 + \frac{2 + 3}{2}}{2} = 1{,}75$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Rus tilidagi matnda $a*b = b*a$ formula «iz $A$» («… dagi») so‘zlaridan keyin darhol, vergulsiz va «bajariladi» so‘zisiz turadi: $A$ bilan $a*b$ faqat bo‘sh joy bilan ajratilgan. Bu Kulikovda tez-tez uchraydigan «kvantor — formula» usulidir.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346">Masalan, butun sonlarni qo‘shish va ko‘paytirish amallari assotsiativ va kommutativdir.</summary>
+      <div class="sent-body">
+        <p>Bu butun sonlar halqasi $\mathbf{Z}$ ning xossalari (<a data-lesson="7.21"></a>): barcha $a, b, c \in \mathbf{Z}$ uchun $a + (b + c) = (a + b) + c$, $a + b = b + a$, $a(bc) = (ab)c$, $ab = ba$. Sonlarda tekshirish: $(-2) \cdot (3 \cdot 4) = -24 = ((-2) \cdot 3) \cdot 4$; $-2 + 7 = 7 + (-2) = 5$.</p>
+        <p>Demak, $\langle \mathbf{Z}, +\rangle$ va $\langle \mathbf{Z}, \cdot\rangle$ — <a href="#s6">№&nbsp;6</a> ta’rif ma’nosida yarimgruppalar, buning ustiga kommutativ.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346">Butun sonlarni ayirish amali assotsiativ emas va kommutativ emas.</summary>
+      <div class="sent-body">
+        <p>«Istalgan … uchun» degan tasdiqni rad etish uchun bitta kontrmisol yetarli. Assotsiativ emasligi: $5 - (3 - 1) = 3 \ne 1 = (5 - 3) - 1$. Kommutativ emasligi: $5 - 3 = 2 \ne -2 = 3 - 5$.</p>
+        <p>Ayirish ba’zan «tasodifan» o‘zini assotsiativ tutishini aytib o‘tamiz: $a - (b - c) = (a - b) - c$ tenglik roppa-rosa $a - b + c = a - b - c$ bo‘lganda, ya’ni $c = 0$ bo‘lganda bajariladi. Demak, buzuvchi uchliklar juda ko‘p, «yaxshilari» esa faqat $c = 0$ bo‘lganlari. Shuning uchun $\langle \mathbf{Z}, -\rangle$ — yarimgruppa emas. Odatiy «chapdan o‘ngga ayiramiz» kelishuvi ($10 - 3 - 2 = (10 - 3) - 2 = 5$) — aynan kelishuv: usiz $10 - 3 - 2$ yozuvi bir qiymatli bo‘lmas edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="Ta’rif (yarimgruppa)">TA’RIF. $*$ binar assotsiativ amalli (2) tipli $\langle A, *\rangle$ algebra <em>yarimgruppa</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$\langle A, *\rangle$ algebra» — $*$ bosh amali bilan birga olingan bo‘sh bo‘lmagan $A$ to‘plam (<a data-lesson="7.14"></a>).</li>
+          <li>«(2) tipli» — bosh amal roppa-rosa bitta va u binar (rangi 2). Signaturada na ajratilgan element, na unar amal bor.</li>
+          <li>«Binar assotsiativ amalli» — yarimgruppaning yagona aksiomasi: $a*(b*c) = (a*b)*c$. Kommutativlik, neytral element, teskari elementlar <em>talab qilinmaydi</em>.</li>
+          <li>Nomi: gruppa uch xossani talab qiladi (assotsiativlik, neytral element, teskari elementlar — <a data-lesson="7.15"></a>), yarimgruppa esa faqat birinchisini — «yarmini».</li>
+        </ul>
+        <div class="env example" data-name="yarimgruppalar">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{N}^*, +\rangle$ — qo‘shishga nisbatan musbat butun sonlar (bu to‘plamda neytral element $0$ yo‘q). $\langle 2\mathbf{Z}, \cdot\rangle$ — ko‘paytirishga nisbatan juft sonlar (birlik yo‘q). $\langle \mathbf{Z}, \max\rangle$. Istalgan $A$ da $a * b = a$ («chap proyeksiya») amalli $\langle A, *\rangle$: $a*(b*c) = a = (a*b)*c$.</p>
+          <p><b>(b) Hayotdan.</b> «Birini, keyin boshqasini bosib o‘tish» amalli bo‘sh bo‘lmagan shahar marshrutlari (agar birinchisining oxiri ikkinchisining boshi bilan ustma-ust tushsa — aks holda bu qisman amal); ulab yozish amalli alifbodagi so‘zlar: «qo‘l» $*$ «qop» $=$ «qo‘lqop».</p>
+          <p><b>(c) Dasturlashda.</b> Konkatenatsiyali bo‘sh bo‘lmagan ro‘yxatlar; butun sonlarda <code>max</code>, <code>min</code>, <code>gcd</code>; saralangan ro‘yxatlarni birlashtirish (merge); «oxirgi yozilgan qiymat» (<code>a * b = b</code>) — taqsimlangan sistemalardagi CRDT-registrlar asoslanadigan assotsiativ amal.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\langle \mathbf{Z}, -\rangle$ (ayirish assotsiativ emas, <a href="#s5">№&nbsp;5</a>); $\langle \mathbf{Q}^*, :\rangle$ (bo‘lish: $8 : (4 : 2) = 4$, $(8 : 4) : 2 = 1$); $\langle \mathbf{N}^*, a^b\rangle$. $\langle \mathbf{N}, -\rangle$ esa hatto algebra ham emas: $\mathbf{N}$ da ayirish — qisman amal ($2 - 5 \notin \mathbf{N}$, <a data-lesson="7.12"></a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="Ta’rif (qism yarimgruppa)">Yarimgruppaning qism algebrasi <em>qism yarimgruppa</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\langle A, *\rangle$ algebraning qism algebrasi (<a data-lesson="7.14"></a>) — o‘sha tipdagi $\langle B, *\rangle$ algebra bo‘lib, unda $B \subset A$ bo‘sh emas, $B$ dagi amal esa $*$ amalning toraymasi. Yarimgruppa uchun bu bitta narsani anglatadi: $B$ to‘plam $*$ ga nisbatan <em>yopiq</em> — $a, b \in B$ dan $a * b \in B$ kelib chiqadi. Assotsiativlikni tekshirish shart emas: $A$ ning barcha elementlari uchun to‘g‘ri ayniyat $B$ ning elementlari uchun ham to‘g‘ri. Shuning uchun qism yarimgruppaning o‘zi ham yarimgruppadir.</p>
+        <div class="env example" data-name="qism yarimgruppalar">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{N}, +\rangle$ da: juft sonlar $2\mathbf{N}$; $\mathbf{N}^*$; $\{0\}$; $\{0, 3, 5, 6, 8, 9, 10, 11, \ldots\}$ — uchlar va beshlarning barcha yig‘indilari (undan tashqarida faqat $1, 2, 4, 7$). $\langle \mathbf{Z}, \cdot\rangle$ da: $\{-1, 1\}$, $\{0\}$, toq sonlar.</p>
+          <p><b>(b) Hayotdan.</b> «Marshrutlar yarimgruppasida» — faqat bitta metro liniyasi bo‘ylab marshrutlar: bunday ikki marshrutning ulanmasi o‘sha liniyada qoladi.</p>
+          <p><b>(c) Dasturlashda.</b> Konkatenatsiyali satrlar orasida — faqat raqamlardan iborat satrlar; ko‘paytirishli $n \times n$ matritsalar orasida — yuqori uchburchakli matritsalar (yuqori uchburchakli matritsalar ko‘paytmasi yuqori uchburchakli).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\langle \mathbf{Z}, +\rangle$ da toq sonlar: $1 + 3 = 4$ — toq emas, yopiqlik yo‘q. $\langle \mathbf{N}, \cdot\rangle$ da tub sonlar: $2 \cdot 3 = 6$ tub emas. $\langle \mathbf{Z}, +\rangle$ da $\{-1, 0, 1\}$: $1 + 1 = 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="1-misol"><span class="sp">Misollar</span>. 1. $+$ — $\mathbf{N}$ natural sonlar to‘plamidagi qo‘shish amali bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Birinchi misolning sharti: $\mathbf{N} = \{0, 1, 2, \ldots\}$ va odatdagi qo‘shishni olamiz. Natural sonlar yig‘indisi natural, demak, $+$ — $\mathbf{N}$ da hamma joyda aniqlangan binar amal; uning qurilishi va xossalari — <a data-lesson="7.18"></a> va <a data-lesson="7.19"></a>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="1-misol">$\langle \mathbf{N}, +\rangle$ algebra yarimgruppadir, chunki qo‘shish amali assotsiativ.</summary>
+      <div class="sent-body">
+        <p><a href="#s6">№&nbsp;6</a> ta’rifning roppa-rosa ikki bandi tekshiriladi: (2) tip — bitta binar amal; assotsiativlik — natural sonlar uchun to‘rtinchi bobda induksiya bilan isbotlangan (<a data-lesson="7.19"></a>). Misol: $4 + (5 + 6) = 15 = (4 + 5) + 6$.</p>
+        <p>E’tibor bering: $0$ soni $\mathbf{N}$ ga kiradi, lekin $\langle \mathbf{N}, +\rangle$ signaturasida u yo‘q — yarimgruppa neytral element haqida «bilmaydi». Bu 3-mashq uchun muhim (<a href="#s57">№&nbsp;57</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="Ta’rif (natural sonlarning additiv yarimgruppasi)">Bu yarimgruppa <em>natural sonlarning additiv yarimgruppasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Additiv» — lotincha <em>additio</em>, «qo‘shish» so‘zidan: amal — qo‘shish (va $+$ belgisi bilan yoziladi). Bu atama $\langle \mathbf{N}, +\rangle$ juftlikka Kulikov 3- va 4-mashqlarda (<a href="#s57">№&nbsp;57</a>, <a href="#s58">№&nbsp;58</a>) foydalanadigan nomni biriktiradi.</p>
+        <div class="env example" data-name="additiv yarimgruppa">
+          <p><b>(a) Sonlarda.</b> $1$ soni yasagan qism yarimgruppa: $\{1, 2, 3, \ldots\} = \mathbf{N}^*$ — noldan boshqa hammasi.</p>
+          <p><b>(b) Hayotdan.</b> Qadam hisoblagich: kunlik ko‘rsatkichlarni istalgan guruhlash tartibida qo‘shsak, bir xil son chiqadi.</p>
+          <p><b>(c) Dasturlashda.</b> Nomanfiy butun sonlar (<code>uint</code>) ro‘yxati bo‘yicha <code>sum</code> — additiv yarimgruppadagi yig‘ish (agar to‘lib ketish yuz bermasa: 32 bitli ishorasiz sonlarda qo‘shish $2^{32}$ moduli bo‘yicha bajariladi, bu endi boshqa yarimgruppa).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\langle \mathbf{N}, \cdot\rangle$ ham natural sonlar yarimgruppasi, lekin <em>multiplikativ</em> (6-mashq, <a href="#s60">№&nbsp;60</a>); $\langle \mathbf{Z}, +\rangle$ — natural emas, butun sonlarning additiv yarimgruppasi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="2-misol">2. $M$ — bo‘sh bo‘lmagan to‘plam va $A$ — $M$ to‘plamni o‘ziga barcha akslantirishlar majmui bo‘lsin, bunda binar amal sifatida akslantirishlar kompozitsiyasi qonuni $\circ$ olingan.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi misolning sharti. $A = M^M$ — <em>barcha</em> $f\colon M \to M$ akslantirishlar, ular biyektiv bo‘lishi shart emas. «Kompozitsiya qonuni» — binar amalning sinonimi: $f \circ g$ — bu $x \mapsto f(g(x))$ akslantirish (<a data-lesson="7.9"></a>). Ikki $M \to M$ akslantirishning kompozitsiyasi yana $M$ ni $M$ ga akslantiradi, shuning uchun $\circ$ — $A$ dagi amal. Agar $|M| = m$ bo‘lsa, $|A| = m^m$: $M = \{1, 2\}$ bo‘lganda — $4$ ta akslantirish, $M = \{1, 2, 3\}$ bo‘lganda — $27$ ta.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="2-misol">$\langle A, \circ\rangle$ algebra yarimgruppadir, chunki akslantirishlar kompozitsiyasi assotsiativ.</summary>
+      <div class="sent-body">
+        <p>Kompozitsiyaning assotsiativligi (<a data-lesson="7.9"></a>; uchinchi bobda — assotsiativlik ta’rifiga 4-misol, <a data-lesson="7.12"></a>): istalgan $x$ uchun</p>
+        <div class="eq nonum plain">$$\bigl(f \circ (g \circ h)\bigr)(x) = f\bigl(g(h(x))\bigr) = \bigl((f \circ g) \circ h\bigr)(x).$$</div>
+        <p>Ikkala tomon ham «avval $h$ ni, keyin $g$ ni, so‘ng $f$ ni qo‘llash» degan ma’noni bildiradi. $M = \{1, 2\}$ (barcha $4^3 = 64$ ta uchlik) va $M = \{1, 2, 3\}$ (barcha $27^3 = 19\,683$ ta uchlik) uchun to‘liq sanab chiqish assotsiativlikni tasdiqlaydi. Kommutativlik yo‘q: $\{1, 2\}$ da o‘zgarmas $f \equiv 1$ va o‘rniga qo‘yish $g = (1\,2)$ uchun $f \circ g \equiv 1$, lekin $g \circ f \equiv 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="Ta’rif (to‘plamni o‘ziga akslantirishlar yarimgruppasi)">Bu yarimgruppa <em>$M$ to‘plamni o‘ziga akslantirishlar yarimgruppasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «$M$ to‘plamni o‘ziga akslantirishlar» — aniqlanish sohasi va qiymatlar sohasi bir xil ($M \to M$); «ustiga» emas, «o‘ziga (ichiga)» — akslantirishlar syuryektiv bo‘lishi shart emas. Zamonaviy adabiyotda — <em>almashtirishlarning to‘la yarimgruppasi</em> $T_M$ (full transformation semigroup). U universal: istalgan yarimgruppa biror $T_M$ ning qism yarimgruppasiga izomorf (gruppalar uchun Keli teoremasining o‘xshashi).</p>
+        <div class="env example" data-name="akslantirishlar yarimgruppasi">
+          <p><b>(a) Sonlarda.</b> $M = \{1, 2\}$: to‘rtta akslantirish — ayniy $(1, 2)$, o‘rin almashtirish $(2, 1)$, o‘zgarmas $(1, 1)$ va $(2, 2)$ (yozuv: $(f(1), f(2))$). Bu yarimgruppaning jadvali — 1-rasmda («$T_2$» tugmasi).</p>
+          <p><b>(b) Hayotdan.</b> $M$ — doskadagi pozitsiyalar, akslantirishlar — «yurish qoidalari» (har bir tosh qoida bo‘yicha ko‘chadi); ikki qoidani ketma-ket bajarish — yana qoida.</p>
+          <p><b>(c) Dasturlashda.</b> <code>State -&gt; State</code> funksiyalari (chekli avtomat o‘tishlari, Redux dagi redyuserlar): o‘tishlar kompozitsiyasi — yana o‘tish; barcha kompozitsiyalar jadvali — avtomatning <em>o‘tishlar yarimgruppasi</em>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Barcha <em>o‘zgarmas</em> $M \to M$ akslantirishlar to‘plami ($|M| \geqslant 2$ bo‘lganda) — qism yarimgruppa (o‘zgarmas $f$ uchun $f \circ g = f$), lekin $M$ ni o‘ziga akslantirishlarning butun yarimgruppasi emas. $N \ne M$ bo‘lganda $M \to N$ akslantirishlarni esa bir-biri bilan umuman kompozitsiya qilib bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="monoids">
+  <h2>Monoidlar</h2>
+  <div class="reader">
+    <p class="reader-h">Monoidlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="Ta’rif (neytral element)">$A$ — $*$ binar amalli to‘plam bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Neytral element ta’rifining (<a href="#s15">№&nbsp;15</a>) sharti: ta’rif shu yerda kiritilgan $A$ va $*$ haqida gapiradi. Assotsiativlik <em>faraz qilinmaydi</em> — neytral element istalgan binar amal uchun ma’noga ega.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="Ta’rif (neytral element)">$A$ dagi $e$ element <em>$*$ amalga nisbatan neytral</em> deb ataladi, agar $A$ dagi istalgan $a$ uchun $a*e = e*a = a$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$a*e = a$ — $e$ o‘ngdan «hech narsani o‘zgartirmaydi» (o‘ng neytral); $e*a = a$ — chapdan (chap neytral). <em>Ikkala</em> tenglik ham kerak (<a data-lesson="7.12"></a>, u yerda bir tomonlama neytral elementlar ham kiritilgan).</li>
+          <li>«$A$ dagi istalgan $a$ uchun» — barcha $a$ uchun bitta va o‘sha $e$; «istalgan … uchun» kvantori «shunday $e$ mavjudki» dan keyin keladi.</li>
+          <li>Neytral element yagona: agar $e$ va $e'$ neytral bo‘lsa, u holda $e' = e' * e = e$ (uchinchi bobning 1.1-teoremasi, <a data-lesson="7.12"></a>). Shuning uchun neytral element haqida aniq <em>bitta</em> element sifatida gapirish mumkin.</li>
+          <li>Multiplikativ yozuvda neytral element odatda <em>birlik</em> (1), additiv yozuvda esa <em>nol</em> (0) deb ataladi.</li>
+        </ul>
+        <div class="env example" data-name="neytral elementlar">
+          <p><b>(a) Sonlarda.</b> Qo‘shish uchun $0$: $a + 0 = 0 + a = a$; ko‘paytirish uchun $1$; to‘plamlar birlashmasi uchun $\varnothing$; $M$ ning qism to‘plamlari kesishmasi uchun $M$; $n \times n$ matritsalarni ko‘paytirish uchun birlik matritsa $E$; $\mathbf{N}$ da $\max$ uchun $0$.</p>
+          <p><b>(b) Hayotdan.</b> «Hech narsa qilmaslik» — harakatlarni ketma-ket bajarish uchun neytral element; $0^\circ$ ga burish — burishlar kompozitsiyasi uchun.</p>
+          <p><b>(c) Dasturlashda.</b> Konkatenatsiya uchun bo‘sh satr <code>""</code>, bo‘sh ro‘yxat <code>[]</code>, <code>+</code> uchun <code>0</code>, <code>max</code> uchun <code>-inf</code>, <code>and</code> uchun <code>True</code>, kompozitsiya uchun ayniy funksiya <code>lambda x: x</code>; <code>reduce(op, xs, e)</code> ga boshlang‘ich qiymat sifatida aynan u uzatiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ikki va undan ortiq elementli to‘plamda «chap proyeksiya» $a * b = a$: har bir $b$ — o‘ng neytral ($a * b = a$), lekin birortasi ham chap neytral emas: $a \ne e$ bo‘lganda $e * a = e \ne a$. Demak, neytral element yo‘q. $\mathbf{Z}$ da ayirish: $a - 0 = a$, lekin $a \ne 0$ bo‘lganda $0 - a = -a \ne a$ — ayirishning faqat o‘ng neytral elementi bor. $\langle \mathbf{N}^*, +\rangle$ da neytral element umuman yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="346" data-role="Ta’rif (monoid)">TA’RIF. Bosh amallari quyidagi shartlarni qanoatlantiradigan (2, 0) tipli $\langle A, *, e\rangle$ algebra <em>monoid</em> deb ataladi:<br>(1) $*$ binar amal assotsiativ:<br>(2) $e$ element $*$ amalga nisbatan neytral.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«(2, 0) tipli $\langle A, *, e\rangle$ algebra» — ikkita bosh amal: binar $*$ va nol o‘rinli $e$. Nol o‘rinli amal — bitta $e \in A$ elementni tanlash (<a data-lesson="7.12"></a>); demak, neytral element monoid signaturasining o‘ziga kiradi.</li>
+          <li>(1) shart — monoid yarimgruppadir: $\langle A, *\rangle$ — yarimgruppa.</li>
+          <li>(2) shart — ajratilgan $e$ element aynan neytral element.</li>
+          <li>Boshqacha aytganda: monoid — signaturasiga neytral element kiritilgan yarimgruppa. «Signaturaga kiritilgan» degan farq qism algebralarda namoyon bo‘ladi: qism monoid $e$ ni albatta o‘z ichiga olishi kerak (4-mashq, <a href="#s58">№&nbsp;58</a>).</li>
+          <li>Gruppa (<a data-lesson="7.15"></a>) — har bir elementining teskarisi bor monoid; halqa (<a data-lesson="7.16"></a>) ta’rifga ko‘ra $\langle K, \cdot, 1\rangle$ monoidni o‘z ichiga oladi (<a href="#s27">№&nbsp;27</a>).</li>
+        </ul>
+        <div class="env example" data-name="monoidlar">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{N}, +, 0\rangle$, $\langle \mathbf{Z}, \cdot, 1\rangle$, $\langle \mathbf{N}, \max, 0\rangle$, $\langle P(M), \cup, \varnothing\rangle$, $\langle \mathbf{Z}_n, \cdot, 1\rangle$ ($n$ moduli bo‘yicha ko‘paytirish), ko‘paytirish va birlik matritsa $E$ bilan $n \times n$ matritsalar.</p>
+          <p><b>(b) Hayotdan.</b> Ulab yozish va bo‘sh satr bilan matn satrlari; «hech narsani bosmaslik» harakati bilan pult tugmalarini bosish ketma-ketliklari.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> Funksional tillardagi <code>Monoid</code> sinfi; ma’lumotlar bazalari va oqimli sistemalardagi agregatlar: <code>count</code> $\langle \mathbf{N}, +, 0\rangle$, <code>max</code>, o‘rtacha uchun (yig‘indi, son) juftligi — neytral elementi $(0, 0)$ bo‘lgan komponentlar bo‘yicha qo‘shish; mini-batchlar bo‘yicha gradiyentlarni jamg‘arish — $\langle \mathbf{R}^d, +, \mathbf{0}\rangle$ monoid.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\langle \mathbf{N}, +, 1\rangle$ — assotsiativ amalli (2, 0) tipli algebra, lekin <em>monoid emas</em>: $1$ neytral emas ($2 + 1 \ne 2$). $\langle 2\mathbf{Z}, \cdot\rangle$ — monoidga aylantirib bo‘lmaydigan yarimgruppa: neytral elementi yo‘q. $\langle \mathbf{Z}, -, 0\rangle$ — $0$ faqat o‘ng neytral, amal ham assotsiativ emas. $\mathbf{Q}$ da o‘rtacha $\frac{a + b}{2}$ — na assotsiativlik, na neytral element bor.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>(1) shartdan keyin ikki nuqta bosilgan: «assotsiativna:» («assotsiativ:»). Ma’nosiga ko‘ra, kitobning boshqa ta’riflaridagi (1), (2) bandlar orasidagi kabi, nuqtali vergul bo‘lishi kerak (halqa ta’rifi bilan solishtiring, <a data-lesson="7.16"></a>): «(1) $*$ binar amal assotsiativ; (2) …».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="1-misol"><span class="sp">Misollar</span>. 1. $+$ — $\mathbf{N}$ natural sonlar to‘plamidagi qo‘shish amali bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart yarimgruppalarga 1-misol shartini (<a href="#s8">№&nbsp;8</a>) so‘zma-so‘z takrorlaydi: o‘sha to‘plamdagi o‘sha amal. Farq keyingi jumlada paydo bo‘ladi — signaturaga ajratilgan $0$ element qo‘shiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="1-misol">$\langle \mathbf{N}, +, 0\rangle$ algebra monoiddir, chunki qo‘shish assotsiativ va 0 qo‘shishga nisbatan neytral elementdir.</summary>
+      <div class="sent-body">
+        <p><a href="#s16">№&nbsp;16</a> ta’rifning ikkala shartini tekshirish: (1) qo‘shishning assotsiativligi (<a data-lesson="7.19"></a>); (2) barcha $a \in \mathbf{N}$ uchun $a + 0 = 0 + a = a$ — natural sonlarni qo‘shish ta’rifiga ko‘ra $a + 0 = a$, $0 + a = a$ esa induksiya bilan isbotlanadi (<a data-lesson="7.18"></a>). Bu yerda $0 \in \mathbf{N}$ ekani muhim: $\mathbf{N}^*$ uchun bunday monoid yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="Ta’rif (natural sonlarning additiv monoidi)">Bu monoid <em>natural sonlarning additiv monoidi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Additiv yarimgruppadagi (<a href="#s10">№&nbsp;10</a>) o‘sha $\mathbf{N}$ va $+$, lekin signaturada nol ham bor. Farq qism algebralarda ko‘rinadi: $\mathbf{N}^* = \{1, 2, \ldots\}$ — $\langle \mathbf{N}, +\rangle$ ning qism yarimgruppasi, lekin $\langle \mathbf{N}, +, 0\rangle$ ning qism monoidi emas ($0$ ni o‘z ichiga olmaydi).</p>
+        <div class="env example" data-name="additiv monoid">
+          <p><b>(a) Sonlarda.</b> Qism monoidlar: $\{0\}$, $3\mathbf{N} = \{0, 3, 6, \ldots\}$, $\{0, 2, 3, 4, 5, \ldots\}$ (4-mashq, <a href="#s58">№&nbsp;58</a>).</p>
+          <p><b>(b) Hayotdan.</b> Buyumlarni sanash: «birorta ham yo‘q» — to‘plarni birlashtirishdagi neytral element.</p>
+          <p><b>(c) Dasturlashda.</b> <code>len</code> — satrlar monoididan (konkatenatsiya, <code>""</code>) natural sonlarning additiv monoidiga gomomorfizm: <code>len(s + t) == len(s) + len(t)</code>, <code>len("") == 0</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\langle \mathbf{N}^*, +\rangle$ ni $\mathbf{N}^*$ ichida monoidgacha to‘ldirib bo‘lmaydi; $\langle \mathbf{Z}, +, 0\rangle$ — monoid, lekin natural emas, butun sonlarniki (hatto gruppa hamdir).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="2-misol">2. $\cdot$ — $\mathbf{N}$ natural sonlar to‘plamidagi ko‘paytirish amali bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi misolning sharti: natural sonlarni odatdagi ko‘paytirish (<a data-lesson="7.18"></a>). Amal belgisi — $\cdot$ nuqta; ko‘paytma yozuvida u ko‘pincha tushirib qoldiriladi: $ab = a \cdot b$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="2-misol">$\langle \mathbf{N}, \cdot, 1\rangle$ algebra monoiddir, chunki ko‘paytirish assotsiativ va 1 ko‘paytirishga nisbatan neytral elementdir.</summary>
+      <div class="sent-body">
+        <p>(1) $a(bc) = (ab)c$ — natural sonlarni ko‘paytirishning assotsiativligi (<a data-lesson="7.19"></a>): $2 \cdot (3 \cdot 4) = 24 = (2 \cdot 3) \cdot 4$. (2) $a \cdot 1 = 1 \cdot a = a$. Bu yerda $0$ — «yutuvchi» element: $0 \cdot a = 0$ — u monoid bo‘lishga xalaqit bermaydi, lekin gruppa bo‘lishga yo‘l qo‘ymaydi ($0$ ning teskarisi yo‘q).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="Ta’rif (natural sonlarning multiplikativ monoidi)">Bu monoid <em>natural sonlarning multiplikativ monoidi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Multiplikativ» — lotincha <em>multiplicatio</em>, «ko‘paytirish» so‘zidan. «Additiv — multiplikativ» juftligi xossalardagi farqni emas, faqat amalni yozish usulini bildiradi ($\cdot$ va $1$ ga qarshi $+$ va $0$).</p>
+        <div class="env example" data-name="multiplikativ monoid">
+          <p><b>(a) Sonlarda.</b> Qism monoidlar: $\{1\}$, $\{0, 1\}$, ikkining darajalari $\{1, 2, 4, 8, \ldots\}$, toq sonlar, $\{1\} \cup 2\mathbf{N}$… Toq sonlar: $3 \cdot 5 = 15$ toq, $1$ toq.</p>
+          <p><b>(b) Hayotdan.</b> Masshtablash: 3 marta, keyin 5 marta kattalashtirish — 15 marta kattalashtirish bilan bir xil; «1 marta» — hech narsani o‘zgartirmaslik.</p>
+          <p><b>(c) Dasturlashda.</b> Bo‘sh ro‘yxat uchun <code>math.prod(xs)</code> natijasi <code>1</code> — multiplikativ monoidning neytral elementi; kombinatorik hisoblagichlar (qadamlar bo‘yicha tanlash variantlari soni) o‘zaro ko‘paytiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\langle \mathbf{N}, \cdot, 0\rangle$ — monoid emas: $0$ ko‘paytirish uchun neytral emas. $\langle \mathbf{N}^*, \cdot, 1\rangle$ — monoid, lekin bu «noldan farqli natural sonlarning multiplikativ monoidi» (5-mashq bilan solishtiring, <a href="#s59">№&nbsp;59</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="3-misol">3. $n$ — noldan farqli tayinlangan natural son, $A$ — $\{1, \ldots, n\}$ to‘plamni o‘ziga barcha akslantirishlar majmui va $\varepsilon$ — bu to‘plamning ayniy akslantirishi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Uchinchi misolning sharti — yarimgruppalarga 2-misolning (<a href="#s11">№&nbsp;11</a>) chekli $M = \{1, \ldots, n\}$ bo‘lgandagi xususiy holi. $n \ne 0$ sharti to‘plam bo‘sh bo‘lmasligi uchun kerak. $|A| = n^n$: $n = 1, 2, 3, 4$ bo‘lganda $1, 4, 27, 256$. Barcha $i$ uchun $\varepsilon(i) = i$; $n^n$ ta akslantirish orasida roppa-rosa $n!$ tasi biyektiv — bular o‘rniga qo‘yishlar (<a data-lesson="7.31"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="3-misol">$\langle A, \circ, \varepsilon\rangle$ algebra, bunda $\circ$ — binar amal, ya’ni akslantirishlar kompozitsiyasi, monoiddir, chunki akslantirishlar kompozitsiyasi assotsiativ va $\varepsilon$ — $\circ$ amalga nisbatan neytral element.</summary>
+      <div class="sent-body">
+        <p>(1) Kompozitsiyaning assotsiativligi — <a href="#s12">№&nbsp;12</a>. (2) Barcha $x$ uchun $(f \circ \varepsilon)(x) = f(\varepsilon(x)) = f(x)$ va $(\varepsilon \circ f)(x) = \varepsilon(f(x)) = f(x)$, ya’ni $f \circ \varepsilon = \varepsilon \circ f = f$. $n = 2$ va $n = 3$ uchun to‘liq sanab chiqish bilan tekshirilgan (barcha 4 va 27 ta akslantirish).</p>
+        <p>Bu monoidning ichida o‘rniga qo‘yishlar gruppasi $S_n$ yotadi (<a data-lesson="7.31"></a>, 2.1-teorema — <a data-lesson="7.50"></a> da): faqat biyeksiyalar teskarilanuvchi. Masalan, $n = 2$ bo‘lganda o‘zgarmas $(1, 1)$ akslantirish teskarilanuvchi emas: $(1, 1) \circ g$ hamisha $\varepsilon$ ga emas, $(1, 1)$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="Ta’rif (to‘plamni o‘ziga akslantirishlar monoidi)">Bu monoid <em>$\{1, \ldots, n\}$ to‘plamni o‘ziga akslantirishlar monoidi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> <a href="#s13">№&nbsp;13</a> yarimgruppadagi akslantirishlar majmuining o‘zi, lekin signaturada ayniy akslantirish ham bor. Odatdagi belgilanishi — $T_n$. Uning tartibi $n^n$ juda tez o‘sadi: $T_4$ da allaqachon $256$ ta element bor.</p>
+        <div class="env example" data-name="akslantirishlar monoidi">
+          <p><b>(a) Sonlarda.</b> $T_2$ da (1-rasm, «$T_2$» tugmasi): $(1, 1) \circ (2, 1) = (1, 1)$, $(2, 1) \circ (1, 1) = (2, 2)$ — monoid kommutativ emas; $(2, 1) \circ (2, 1) = (1, 2) = \varepsilon$.</p>
+          <p><b>(b) Hayotdan.</b> $n$ ta quti va «$i$-qutidagi narsani $f(i)$-qutiga ko‘chirish» qoidalari; «hech narsaga tegmaslik» qoidasi — $\varepsilon$.</p>
+          <p><b>(c) Dasturlashda.</b> Uzunligi $n$ va qiymatlari <code>range(n)</code> da bo‘lgan <code>f</code> massiv — $T_n$ ning elementi; kompozitsiya — <code>[f[g[i]] for i in range(n)]</code>, neytral element — <code>list(range(n))</code>. NumPy da indekslar o‘rin almashtirishlarining kompozitsiyasi shu tarzda bitta <code>f[g]</code> amali bilan bajariladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ayniy akslantirish <em>chiqarib tashlangan</em> $\{1, \ldots, n\} \to \{1, \ldots, n\}$ akslantirishlar to‘plami ($n \geqslant 2$ bo‘lganda) yopiq emas: $n = 2$ bo‘lganda $(2, 1) \circ (2, 1) = \varepsilon$ — u qism yarimgruppa emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="4-misol">4. $\mathscr{K} = \langle K, +, -, \cdot,1\rangle$ — halqa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart: uchinchi bobdagi ta’rifga ko‘ra halqa (<a data-lesson="7.16"></a>) — $(2, 1, 2, 0)$ tipli algebra: qo‘shish, unar minus (qarama-qarshi element), ko‘paytirish va birlik; $\langle K, +, -\rangle$ — abel gruppasi, $\langle K, \cdot, 1\rangle$ — monoid, ko‘paytirish qo‘shishga nisbatan distributiv. Bu yerda «$-$» belgisi — ayirish emas, $a \mapsto -a$ unar amal.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="4-misol">U holda $\langle K, \cdot, 1\rangle$ algebra monoiddir.</summary>
+      <div class="sent-body">
+        <p>Bu to‘g‘ridan-to‘g‘ri halqa ta’rifining (2) sharti (<a data-lesson="7.16"></a>): halqa signaturasidan qo‘shish va minusni «unutamiz», ko‘paytirish va birlik qoladi. Misollar: $\langle \mathbf{Z}, \cdot, 1\rangle$; $\langle \mathbf{Z}_6, \cdot, 1\rangle$ (6 moduli bo‘yicha ko‘paytirish); ko‘paytirish va $E$ bilan $\mathbf{R}$ ustidagi $2 \times 2$ matritsalar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="Ta’rif (halqaning multiplikativ monoidi)">U <em>$\mathscr{K}$ halqaning multiplikativ monoidi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Multiplikativ» — ko‘paytirish bo‘yicha; «$\mathscr{K}$ halqaning» — berilgan halqadan qurilgan. Uning teskarilanuvchi elementlari gruppa tashkil etadi (halqaning teskarilanuvchi elementlari gruppasi, $\mathbf{Z}_n^*$, $GL(n, F)$ — <a data-lesson="7.15"></a>, <a data-lesson="7.30"></a>).</p>
+        <div class="env example" data-name="halqaning multiplikativ monoidi">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{Z}_6, \cdot, 1\rangle$ da: $2 \cdot 3 = 0$, $5 \cdot 5 = 1$, $4 \cdot 4 = 4$; faqat $1$ va $5$ teskarilanuvchi. $\{0, 3\}$ qism to‘plam yopiq ($3 \cdot 3 = 9 \equiv 3$, $3 \cdot 0 = 0$) va «o‘z birligi» $3$ bilan o‘zi monoid bo‘ladi, lekin $\langle \mathbf{Z}_6, \cdot, 1\rangle$ ning <em>qism monoidi emas</em>: unda $1$ yo‘q.</p>
+          <p><b>(b) Hayotdan.</b> Chegirma foizlari narx ko‘paytuvchilari sifatida: 10&nbsp;% chegirma — $0{,}9$ ga ko‘paytirish; ketma-ket ikki chegirma — $0{,}81$ ga ko‘paytirish; «chegirmasiz» — $1$ ga.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> Matritsalar halqasining multiplikativ monoidi: aktivatsiyasiz chiziqli qatlamlar zanjiri $W_3W_2W_1$ bitta matritsaga yig‘iladi; $n$ qadamdagi Markov zanjiri — o‘tishlar matritsasining $P^n$ darajasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar halqada bittadan ortiq element bo‘lsa, halqaning multiplikativ monoidi gruppa <em>emas</em>: $0$ ning teskarisi yo‘q ($0 \cdot x = 0 \ne 1$). Shuning uchun «maydonning multiplikativ gruppasi» nolsiz olinadi.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Rus tilidagi matnda «monoid» (oldingi jumlada) va «monoidom» («monoid deb») so‘zlaridagi «o» va «i» harflari dog‘lar bilan bosilgan («monọid», «mono:idom»); matn bir qiymatli o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="semigroup-table" data-config='{"fig": 1}'>
+      <p class="figcaption">1-rasm. Kichik to‘plamdagi amalning Keli jadvali: $a$ satri bilan $b$ ustuni kesishgan katakda — $a * b$ qiymati. Jadval ostida — paragraf ta’riflari bo‘yicha tekshirish: amal assotsiativmi (agar assotsiativ bo‘lmasa — birinchi buzuvchi uchlik), kommutativmi, neytral element bormi va xulosa: monoid, neytral elementsiz yarimgruppa yoki yarimgruppa emas. Tugmalar: «$+_n$» ($n$ moduli bo‘yicha qo‘shish), «$\cdot_n$» ($n$ moduli bo‘yicha ko‘paytirish), «$-_n$» ($n$ moduli bo‘yicha ayirish), «$\max$», «$a * b = a$» (chap proyeksiya), «o‘rtacha» ($\{0, 1, 2, 3\}$ da pastga yaxlitlangan o‘rtacha), «$T_2$» ($\{1, 2\} \to \{1, 2\}$ akslantirishlar kompozitsiyasi); surgich — elementlar soni $n$. Neytral elementning sarlavhalari ko‘k rang bilan ajratilgan, assotsiativ bo‘lmagan amalda esa birinchi buzuvchi $(a, b, c)$ uchlikning $a * b$ va $b * c$ kataklari to‘q sariq rang bilan yoritilgan. Katakni bosing — uning satri va ustuni ko‘k rangda ajraladi, jadval ostida esa shu $a$ va $b$ li uchliklar uchun assotsiativlik tekshiruvi paydo bo‘ladi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="assoc-law">
+  <h2>Umumlashgan assotsiativlik qonuni</h2>
+  <div class="reader">
+    <p class="reader-h">Umumlashgan assotsiativlik qonuni.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347">$A$ — bo‘sh bo‘lmagan to‘plam va $*$ — undagi binar amal bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragrafning umumiy sharti. E’tibor bering: assotsiativlik hozircha <em>faraz qilinmaydi</em>. Ketma-ketlik kompozitsiyasining ta’rifi (<a href="#s31">№&nbsp;31</a>) istalgan binar amal uchun — masalan, ayirish uchun — ma’noga ega; assotsiativlik faqat 1.1-teoremada (<a href="#s36">№&nbsp;36</a>) kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="Ta’rif (elementlar ketma-ketligining kompozitsiyasi)">$a_1, a_2, \ldots, a_n$ — $A$ dagi $n$ ta elementning ketma-ketligi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p><a href="#s31">№&nbsp;31</a> ta’rifning sharti. «Ketma-ketlik» — uzunligi $n$ bo‘lgan tartiblangan majmua (kortej): tartib muhim, elementlar takrorlanishi mumkin ($a_1 = a_2$ bo‘lishi joiz). Qat’iy aytganda, bu $\{1, \ldots, n\} \to A$, $i \mapsto a_i$ akslantirish (<a data-lesson="7.9"></a>). $n \geqslant 1$ deb faraz qilinadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="Ta’rif (elementlar ketma-ketligining kompozitsiyasi)">$$a_1*a_2*\ldots*a_n$$ simvol bilan induktiv tarzda quyidagicha aniqlanadigan <em>elementlar ketma-ketligining kompozitsiyasini</em> belgilaymiz: $$a_1*\ldots*a_{n-1}*a_n = (a_1*\ldots*a_{n-1})*a_n.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Induktiv tarzda» — $n$ uzunlik bo‘yicha induksiya (rekursiya) bilan ta’riflash: $n$ ta element kompozitsiyasi $n - 1$ ta element kompozitsiyasi orqali ifodalanadi. Baza (aytilmasa ham nazarda tutiladi): bitta elementning kompozitsiyasi — $a_1$ elementning o‘zi; $n = 2$ bo‘lganda — shunchaki $a_1 * a_2$.</li>
+          <li>Formula oxirigacha yoyilganda qavslarning <em>chap</em> joylashuvini beradi: $a_1 * a_2 * a_3 * a_4 = ((a_1 * a_2) * a_3) * a_4$. Qavslarsiz yozuv — aynan shu joylashuvning qisqartmasi.</li>
+          <li>Ta’rif assotsiativlikni talab qilmaydi: ayirish uchun $10 - 3 - 2 - 1 = ((10 - 3) - 2) - 1 = 4$ — maktabdagi «chapdan o‘ngga» qoidasi aynan shu.</li>
+        </ul>
+        <div class="env example" data-name="ketma-ketlik kompozitsiyasi">
+          <p><b>(a) Sonlarda.</b> $*$ = ayirish va $8, 4, 2, 1$ ketma-ketlik uchun: $8 * 4 * 2 * 1 = ((8 - 4) - 2) - 1 = 1$. Ko‘paytirish uchun: $2 * 3 * 5 = (2 \cdot 3) \cdot 5 = 30$.</p>
+          <p><b>(b) Hayotdan.</b> Amallar zanjiridan keyin hisobdagi qoldiq: amallarni birinchisidan boshlab bittalab qo‘llaymiz.</p>
+          <p><b>(c) Dasturlashda.</b> Chapdan yig‘ish (left fold) aynan shuni bajaradi: <code>functools.reduce(op, [a1, a2, a3, a4])</code> ifoda <code>op(op(op(a1, a2), a3), a4)</code> ni hisoblaydi; <code>acc = a[0]; for x in a[1:]: acc = op(acc, x)</code> sikli — dastur ko‘rinishida yozilgan o‘sha ta’rif.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>O‘ngdan yig‘ish <code>a1 * (a2 * (a3 * a4))</code> — boshqa joylashuv, assotsiativ bo‘lmagan amal uchun u boshqa natija beradi: $8 - (4 - (2 - 1)) = 5 \ne 1$. Kulikov ta’rifi chapdan yig‘ishni tanlaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347">Bu ta’rifga muvofiq, $$a*b*c = (a*b)*c;\quad a*b*c*d = (a*b*c)*d.$$</summary>
+      <div class="sent-body">
+        <p>Ta’rifning dastlabki ikki holi: $n = 3$ va $n = 4$ bo‘lganda. Ikkinchi tenglikdagi $a*b*c$ ni yana bir marta yoyib, $a*b*c*d = ((a*b)*c)*d$ ni olamiz. Masalan, $*$ = ayirish uchun: $9 * 5 * 3 = (9 - 5) - 3 = 1$, $9 * 5 * 3 * 1 = 1 - 1 = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="347" data-role="Ta’rif (ko‘paytma, yig‘indi)">Agar kompozitsiya qonuni ko‘paytirish bo‘lsa, $a_1, \ldots, a_n$ elementlarning kompozitsiyasi <em>ko‘paytma</em> deb ataladi va odatda $\prod\limits_{i=1}^{n} a_i$ bilan belgilanadi; additiv yozuvda $a_1, \ldots,a_n$ elementlarning kompozitsiyasi <em>yig‘indi</em> deb ataladi va odatda $\sum\limits_{i=1}^{n} a_i$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«Kompozitsiya qonuni ko‘paytirish» — amal multiplikativ yoziladi ($\cdot$ belgisi bilan yoki hech qanday belgisiz): $a_1a_2\ldots a_n = \prod\limits_{i=1}^{n} a_i$; $\prod$ — bosh grekcha «pi» harfi (product).</li>
+          <li>«Additiv yozuvda» — amal $+$ belgisi bilan yoziladi: $a_1 + \ldots + a_n = \sum\limits_{i=1}^{n} a_i$; $\sum$ — «sigma» (sum).</li>
+          <li>$i$ — $1, \ldots, n$ qiymatlarni qabul qiladigan soqov indeks; $\prod_{i=1}^n a_i = \prod_{j=1}^n a_j$.</li>
+          <li>Nomlar faqat yozuvga tegishli: «ko‘paytirish» sonlarni ko‘paytirish bo‘lishi shart emas (u akslantirishlar kompozitsiyasi bo‘lishi mumkin), «qo‘shish» kommutativ bo‘lishi shart emas — lekin an’anaga ko‘ra faqat kommutativ amallar additiv yoziladi.</li>
+        </ul>
+        <div class="env example" data-name="ko‘paytma va yig‘indi">
+          <p><b>(a) Sonlarda.</b> $\prod\limits_{i=1}^{4} i = 1 \cdot 2 \cdot 3 \cdot 4 = 24$; $\sum\limits_{i=1}^{4} i = 1 + 2 + 3 + 4 = 10$; matritsalar monoidida $\prod\limits_{i=1}^{2} A_i = A_1A_2$.</p>
+          <p><b>(b) Hayotdan.</b> Chek jami — narxlar yig‘indisi; bir necha chegirmaning yakuniy koeffitsiyenti — ularning ko‘paytmasi.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> <code>sum(xs)</code>, <code>math.prod(xs)</code>, <code>np.sum</code>, <code>np.prod</code>; bog‘liqsiz tanlanmaning haqiqatga o‘xshashligi $\prod_i p(x_i)$ va yo‘qotish funksiyasi $\sum_i \ell(x_i)$ — o‘sha «ko‘paytma — yig‘indi» juftligi (logarifm birini ikkinchisiga o‘tkazadi).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Assotsiativ bo‘lmagan amal uchun (aytaylik, $\frac{a + b}{2}$ o‘rtachalarning «yig‘indisi» uchun) $\sum$ belgisini kiritish xavfli: natija qavslarga bog‘liq (2-rasm, «o‘rtacha» tugmasi), qavssiz yozuv esa faqat chapdan yig‘ish haqidagi kelishuv tufayli to‘g‘ri bo‘lar edi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ikkinchi sanab o‘tishda «$a_1, \ldots,a_n$» da $a_n$ dan oldin bo‘sh joy yo‘q; $\prod$ va $\sum$ belgilarida $i = 1$ va $n$ chegaralar, formulalar matn satrida bo‘lsa-da, alohida satrdagi formulalardagidek belgining osti va ustida turadi. Oxirgi $a_i$ ning pastki indeksida $i$ ustidagi nuqta harfga deyarli qo‘shilib ketgan — chegaralardagi kabi $i$ indeksi terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348">Agar $A$ to‘plamdagi $*$ binar amal assotsiativ bo‘lsa, u holda $$a*b*c*d = (a*b)*(c*d) = a*(b*c)*d = (a*b*c)*d = a*(b*c*d).$$ ekanini ko‘rsatish oson.</summary>
+      <div class="sent-body">
+        <p>Har bir tenglikni faqat ta’rif (<a href="#s32">№&nbsp;32</a>) va uch element uchun assotsiativlik $x*(y*z) = (x*y)*z$ dan foydalanib tekshiramiz:</p>
+        <ul>
+          <li>$a*b*c*d = ((a*b)*c)*d = (a*b)*(c*d)$ — $x = a*b$, $y = c$, $z = d$ uchun assotsiativlik;</li>
+          <li>$a*(b*c)*d$ ta’rifga ko‘ra $(a*(b*c))*d$ ni anglatadi, $a*(b*c) = (a*b)*c$ bo‘lgani uchun esa bu $((a*b)*c)*d$;</li>
+          <li>$(a*b*c)*d = ((a*b)*c)*d$ — shunchaki ta’rif;</li>
+          <li>$a*(b*c*d) = a*((b*c)*d) = (a*(b*c))*d = ((a*b)*c)*d$ — ikki marta assotsiativlik.</li>
+        </ul>
+        <p>To‘rtta element uchun qavslarning jami $5$ ta joylashuvi mavjud — $((ab)c)d$, $(a(bc))d$, $(ab)(cd)$, $a((bc)d)$, $a(b(cd))$ — va ularning barchasi teng. $a, b, c, d = 8, 4, 2, 1$ bilan ayirish uchun bu besh joylashuv $1, 5, 3, 7, 5$ ni beradi — to‘rtta turli qiymat (2-rasm).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda tengliklar zanjiri to‘rt satrda terilgan va ko‘chirish joyidagi «$=$» belgisi satr oxirida ham, keyingi satr boshida ham takrorlangan; iqtibosda u bir marta, formula esa bitta satrda berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348">$A$ dagi binar amal assotsiativ bo‘lgan holda $A$ dagi elementlarning istalgan ketma-ketligi kompozitsiyasini qarashda qavslarni istalgan tarzda qo‘yish mumkin, buni quyidagi teorema ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: maqsad qo‘yiladi — to‘rt elementli misolni (<a href="#s34">№&nbsp;34</a>) istalgan $n$ ga umumlashtirish. «Qavslarni istalgan tarzda qo‘yish» — qiymat joylashuvga bog‘liq emas. $n$ ta element ko‘paytmasida qavslar joylashuvlarining soni — Katalan soni $C_{n-1} = \frac{1}{n}\binom{2n-2}{n-1}$: $n = 1, \ldots, 7$ bo‘lganda $1, 1, 2, 5, 14, 42, 132$. Ularning hammasini alohida-alohida tekshirib bo‘lmaydi — teorema kerak.</p>
+        <p>1.1-teoremaning o‘zi rasman ketma-ketlikni ketma-ket keladigan bloklarga bo‘laklash haqida gapiradi; undan qavslarning istalgan joylashuvi haqidagi tasdiq qanday kelib chiqishi — isbotdan keyingi «Chuqurroq» blokida.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teorema">1.1-TEOREMA. <em>$A$ — $*$ assotsiativ binar amalli to‘plam va $a_1, \ldots,a_n$ — $A$ dagi elementlar ketma-ketligi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Teoremaning birinchi jumlasi — uning shartlari: $\langle A, *\rangle$ — yarimgruppa (<a href="#s6">№&nbsp;6</a>), $a_1, \ldots, a_n$ — uning elementlaridan tuzilgan ixtiyoriy ketma-ketlik. Na kommutativlik, na neytral element talab qilinadi — teorema istalgan yarimgruppada to‘g‘ri.</p>
+        <div class="env example" data-name="1.1-teoremaning shartlari">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{Z}, \cdot\rangle$ va $2, -1, 3, 5$ ketma-ketlik.</p>
+          <p><b>(b) Hayotdan.</b> Poyezd vagonlari zanjiri: vagonlarni istalgan guruhlash tartibida ulash mumkin.</p>
+          <p><b>(c) Dasturlashda.</b> Konkatenatsiya uchun satrlar ro‘yxati yoki ko‘paytirish uchun matritsalar ro‘yxati.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Assotsiativliksiz teorema $n = 3$ bo‘lgandayoq noto‘g‘ri: $(5 - 3) - 1 \ne 5 - (3 - 1)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teorema"><em>$1 &lt; n_1 &lt; n_2 &lt; \ldots &lt; n_k \leqslant n$, bunda $n_1, \ldots, n_k$ — natural sonlar, va</em> $$b_0 = a_1*\ldots*a_{n_1-1}, b_1 = a_{n_1}*\ldots*a_{n_2-1}, \ldots, b_k = a_{n_k}*\ldots*a_n,$$ bo‘lsin; u holda $a_1*\ldots*a_n = b_0*\ldots*b_k$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$n_1 &lt; \ldots &lt; n_k$ sonlar — «kesish nuqtalari»: $b_1, \ldots, b_k$ bloklar boshlanadigan raqamlar. $b_0$ blok — $a_1$ dan $a_{n_1 - 1}$ gacha, $b_j$ blok — $a_{n_j}$ dan $a_{n_{j+1} - 1}$ gacha, oxirgi $b_k$ blok — $a_{n_k}$ dan $a_n$ gacha.</li>
+          <li>$1 &lt; n_1$ — $b_0$ blok bo‘sh emas; $n_j &lt; n_{j+1}$ — har bir blok bo‘sh emas; $n_k \leqslant n$ — oxirgi blok bo‘sh emas. Jami $k + 1$ ta blok hosil bo‘ladi, $k \geqslant 1$.</li>
+          <li>Har bir $b_j$ blok — <a href="#s31">№&nbsp;31</a> ma’nosidagi kompozitsiya (blok ichida chapdan yig‘ish), o‘ng tomondagi $b_0 * \ldots * b_k$ ham — chapdan yig‘ish, lekin endi bloklarni yig‘ish.</li>
+          <li>Xulosa: «hammasini ketma-ket yig‘ish» = «har bir blokni yig‘ish, keyin natijalarni yig‘ish».</li>
+        </ul>
+        <div class="env example" data-name="1.1-teorema">
+          <p><b>(a) Sonlarda.</b> $n = 5$, $n_1 = 3$, $n_2 = 5$, $\langle \mathbf{Z}, \cdot\rangle$, $2, -1, 3, 5, 2$ ketma-ketlik: $b_0 = 2 \cdot (-1) = -2$, $b_1 = 3 \cdot 5 = 15$, $b_2 = 2$; $b_0b_1b_2 = -60 = 2 \cdot (-1) \cdot 3 \cdot 5 \cdot 2$.</p>
+          <p><b>(b) Hayotdan.</b> Chek summasini bo‘limlar bo‘yicha hisoblash: har bir bo‘limdagi narxlarni qo‘shib, keyin bo‘limlar jamlarini qo‘shish — barcha narxlarni ketma-ket qo‘shish bilan bir xil.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> Parallel yig‘ish: massivni protsessorlar bo‘yicha bo‘laklarga kesish, bo‘laklarni yig‘ish, keyin qisman natijalarni yig‘ish (<code>MapReduce</code>, <code>torch.distributed.all_reduce</code>, mikro-batchlar bo‘yicha gradiyentni jamg‘arish). 1.1-teorema javob kesishga bog‘liq emasligini kafolatlaydi — agar amal assotsiativ bo‘lsa.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ayirish uchun: $8 - 4 - 2 - 1 = 1$, $n_1 = 3$ kesishda esa: $b_0 = 8 - 4 = 4$, $b_1 = 2 - 1 = 1$, $b_0 - b_1 = 3$. Shuning uchun assotsiativ bo‘lmagan amalli parallel «yig‘indi» (shu jumladan float qo‘shish) oqimlar soni turlicha bo‘lganda turli javob berishi mumkin.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Teoremaning ifodasi kursiv bilan terilgan, lekin oxirgi satr «togda $a_1*\ldots*a_n = b_0*\ldots*b_k$» («u holda …») — tik shrift bilan. «Togda» («u holda») so‘zi kichik harf bilan boshlanadi: jumla alohida satrdagi formuladan keyin davom etadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teoremaning isboti"><span class="sp">Isbot</span> ($n$ bo‘yicha induksiya bilan olib boriladi).</summary>
+      <div class="sent-body">
+        <p>Reja: teoremani uzunligi $n$ bo‘lgan ketma-ketlikning <em>barcha</em> bo‘laklashlari uchun birdaniga tasdiqlaymiz va $n$ uzunlik bo‘yicha induksiya bilan isbotlaymiz (<a data-lesson="7.18"></a>). Induktiv faraz qisqaroq ketma-ketlikka — $a_1, \ldots, a_{n-1}$ ga — boshqa bo‘laklashlar bilan qo‘llanadi; shuning uchun faraz bitta emas, barcha bo‘laklashlarni qamrab olishi muhim.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teoremaning isboti">Agar $n = 2$ bo‘lsa, teorema, ravshanki, to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Baza. $n = 2$ bo‘lganda faqat $n_1 = 2$ ($1 &lt; n_1 \leqslant 2$), $k = 1$ bo‘lishi mumkin: $b_0 = a_1$, $b_1 = a_2$ va $a_1 * a_2 = b_0 * b_1$ tasdiq — ayniyat. ($n = 1$ bo‘lganda bo‘laklashlar umuman yo‘q: $1 &lt; n_1 \leqslant 1$ shart bajarilmaydi, — teoremada tekshiradigan narsa yo‘q.) Bazada assotsiativlik hali kerak emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teoremaning isboti">Ketma-ketlikda ko‘pi bilan $n-1$ ta element bo‘lsa, teorema to‘g‘ri deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz — «kuchli» shaklda: $2$ dan $n - 1$ gacha bo‘lgan barcha uzunliklar va barcha bo‘laklashlar uchun. Endi $n \geqslant 3$ va $1 &lt; n_1 &lt; \ldots &lt; n_k \leqslant n$ bo‘laklash ixtiyoriy. Isbot ikki holni ko‘rib chiqadi: oxirgi $b_k$ blok bitta $a_n$ elementdan iborat yoki bir nechta elementdan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teoremaning isboti">Birinchi hol: $n_k = n$.</summary>
+      <div class="sent-body">
+        <p>Oxirgi kesish nuqtasi bevosita oxirgi element oldida turadi: $b_k$ blok $a_n$ dan boshlanadi va shu bilan tugaydi. Misol: $n = 5$, $n_1 = 3$, $n_2 = 5$: bloklar $(a_1 a_2)(a_3 a_4)(a_5)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teoremaning isboti">Bu holda $b_k = a_n$.</summary>
+      <div class="sent-body">
+        <p>Ta’rifga ko‘ra $b_k = a_{n_k} * \ldots * a_n$, $n_k = n$ bo‘lganda esa bu bitta elementning kompozitsiyasi, ya’ni $a_n$ ning o‘zi (<a href="#s31">№&nbsp;31</a> ta’rifning bazasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teoremaning isboti">Ta’rifga ko‘ra, $$a_1*\ldots a_n = (a_1*\ldots a_{n-1})*a_n.$$</summary>
+      <div class="sent-body">
+        <p>Bu qadam — ketma-ketlik kompozitsiyasi ta’rifining o‘zi (<a href="#s31">№&nbsp;31</a>): oxirgi elementni ajratib olamiz. Assotsiativlikdan foydalanilmaydi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Formulada oxirgi element oldidagi $*$ belgisi ikki marta tushib qolgan: «$a_1*\ldots a_n$» va «$(a_1*\ldots a_{n-1})$» deb bosilgan. $a_1*\ldots*a_n = (a_1*\ldots*a_{n-1})*a_n$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teoremaning isboti">Induktiv farazga ko‘ra, $$a_1*\ldots*a_{n-1} = b_0*\ldots*b_{k-1};$$ demak, $$a_1*\ldots*a_n = (b_0*\ldots*b_{k-1})*b_k = b_0*\ldots*b_k.$$</summary>
+      <div class="sent-body">
+        <p>Qadamlar tahlili:</p>
+        <ul>
+          <li>$a_1, \ldots, a_{n-1}$ ketma-ketlik qisqaroq, $n_1 &lt; \ldots &lt; n_{k-1} \leqslant n - 1$ nuqtalar esa uni aynan $b_0, \ldots, b_{k-1}$ bloklarga kesadi (ularning oxirgisi $a_{n_k - 1} = a_{n-1}$ da tugaydi). Induktiv farazga ko‘ra $a_1*\ldots*a_{n-1} = b_0*\ldots*b_{k-1}$. Agar $k = 1$ bo‘lsa, kesishlar yo‘q va $a_1 * \ldots * a_{n-1} = b_0$ tenglik — shunchaki $b_0$ ning ta’rifi.</li>
+          <li><a href="#s43">№&nbsp;43</a> ga qo‘yamiz: $a_1*\ldots*a_n = (a_1*\ldots*a_{n-1})*a_n = (b_0*\ldots*b_{k-1})*b_k$, chunki $a_n = b_k$ (<a href="#s42">№&nbsp;42</a>).</li>
+          <li>Oxirgi tenglik — yana kompozitsiya ta’rifi, endi $b_0, \ldots, b_k$ ketma-ketlik uchun.</li>
+        </ul>
+        <p>Birinchi holda assotsiativlik bevosita kerak bo‘lmadi — u induktiv faraz ichida «yashiringan».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348" data-role="1.1-teoremaning isboti">Ikkinchi hol: $n_k &lt; n$.</summary>
+      <div class="sent-body">
+        <p>Oxirgi $b_k = a_{n_k} * \ldots * a_n$ blokda kamida ikkita element bor. Misol: $n = 5$, $n_1 = 3$: bloklar $(a_1 a_2)(a_3 a_4 a_5)$, $k = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="348–349" data-role="1.1-teoremaning isboti">Bu holda $$b_k = (a_{n_k}*\ldots*a_{n-1})*a_n = b'_k*a_n,$$ bunda $b'_k = a_{n_k}*\ldots*a_{n-1}$, va $$a_1*\ldots*a_{n-1} = b_0*\ldots*b'_k \text{ (induktiv farazga ko‘ra);}$$ demak, $$a_1*\ldots*a_n = (a_1*\ldots*a_{n-1})*a_n = (b_0*\ldots*b'_k)*a_n = \text{(induktiv farazga ko‘ra)} ((b_0*\ldots*b_{k-1})*b'_k)*a_n = (b_0*\ldots*b_{k-1})*(b'_k*a_n) = (b_0*\ldots*b_{k-1})*b_k = b_0*\ldots*b_k.\ \square$$</summary>
+      <div class="sent-body">
+        <p>Bo‘g‘inlar bo‘yicha tahlil:</p>
+        <ol>
+          <li>$b_k = (a_{n_k}*\ldots*a_{n-1})*a_n$ — blok kompozitsiyasining ta’rifi ($a_n$ ni ajratib oldik); $b'_k$ bilan oxirgi elementsiz $b_k$ blokni belgiladik. U bo‘sh emas, chunki $n_k \leqslant n - 1$.</li>
+          <li>$a_1, \ldots, a_{n-1}$ ketma-ketlik (uzunligi $n - 1$) o‘sha $n_1 &lt; \ldots &lt; n_k \leqslant n - 1$ nuqtalar bilan $b_0, \ldots, b_{k-1}, b'_k$ bloklarga kesiladi. Induktiv farazga ko‘ra $a_1*\ldots*a_{n-1} = b_0*\ldots*b_{k-1}*b'_k$.</li>
+          <li>Zanjir: $a_1*\ldots*a_n = (a_1*\ldots*a_{n-1})*a_n$ — ta’rif; $= (b_0*\ldots*b'_k)*a_n$ — 2-qadam;</li>
+          <li>$= ((b_0*\ldots*b_{k-1})*b'_k)*a_n$ — $b_0, \ldots, b_{k-1}, b'_k$ ketma-ketlik kompozitsiyasining ta’rifi (oxirgi hadni ajratib oldik);</li>
+          <li>$= (b_0*\ldots*b_{k-1})*(b'_k*a_n)$ — assotsiativlikdan foydalaniladigan <em>yagona</em> joy: $x = b_0*\ldots*b_{k-1}$, $y = b'_k$, $z = a_n$ bo‘lganda $(x*y)*z = x*(y*z)$;</li>
+          <li>$= (b_0*\ldots*b_{k-1})*b_k$ — 1-qadam; $= b_0*\ldots*b_k$ — ta’rif. $\square$</li>
+        </ol>
+        <p>Sonlarda tekshirish ($\langle \mathbf{Z}, \cdot\rangle$, $2, -1, 3, 5, 2$, $n_1 = 3$): $b_0 = -2$, $b'_1 = 3 \cdot 5 = 15$, $b_1 = 30$; $((2 \cdot (-1)) \cdot 15) \cdot 2 = -60 = (-2) \cdot (15 \cdot 2) = (-2) \cdot 30$.</p>
+        <p>Zanjirdagi «(induktiv farazga ko‘ra)» izohi endigina bajarilgan $(a_1*\ldots*a_{n-1})*a_n = (b_0*\ldots*b'_k)*a_n$ o‘tishga (3-qadam) tegishli. $((b_0*\ldots*b_{k-1})*b'_k)*a_n$ ga keyingi o‘tish — induktiv faraz emas, kompozitsiya ta’rifi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Jumla 348-betda boshlanib, 349-betda tugaydi. Tengliklar zanjiri olti satrda terilgan; har bir ko‘chirishda «$=$» belgisi satr oxirida ham, keyingi satr boshida ham takrorlangan, «(po induktivnomu predpolojeniyu)» («induktiv farazga ko‘ra») izohi esa «pred-polojeniyu» deb bo‘g‘indan ko‘chirilib, shunday ikki belgi orasida turadi. Iqtibosda har bir «$=$» belgisi bir marta, formula — bitta satrda, izoh — o‘z joyida berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="deeper">
+      <summary>Chuqurroq: qavslarning istalgan joylashuvi chapdan yig‘ishga teng</summary>
+      <div class="deeper-body">
+        <p>1.1-teorema bloklar haqida gapiradi, lekin undan «qavslarning istalgan joylashuvi» ham kelib chiqadi. $n$ bo‘yicha induksiya. $a_1, \ldots, a_n$ dan tuzilgan, qavslari to‘liq qo‘yilgan har qanday ifoda ($n \geqslant 2$) $X * Y$ ko‘rinishga ega, bunda $X$ — $a_1, \ldots, a_j$ dan, $Y$ — $a_{j+1}, \ldots, a_n$ dan tuzilgan ifoda ($1 \leqslant j &lt; n$): bu «oxirgi» amal. Induksiya faraziga ko‘ra $X = a_1 * \ldots * a_j$ va $Y = a_{j+1} * \ldots * a_n$ (chapdan yig‘ishlar). $k = 1$, $n_1 = j + 1$ bo‘lgan 1.1-teoremaga ko‘ra: $X * Y = b_0 * b_1 = a_1 * \ldots * a_n$. $\square$</p>
+        <p>Assotsiativliksiz turli qiymatlar soni juda katta bo‘lishi mumkin: o‘rtacha $\frac{a + b}{2}$ va $1, 2, \ldots, 6$ sonlar uchun barcha $42$ ta joylashuv $39$ ta turli qiymat beradi, ayirish va $32, 16, 8, 4, 2, 1$ uchun — $16$ ta qiymat (to‘liq sanab chiqish bilan hisoblangan; 2-rasm).</p>
+      </div>
+    </details>
+
+    <div data-widget="brackets" data-config='{"fig": 2}'>
+      <p class="figcaption">2-rasm. $a_1 * a_2 * \ldots * a_n$ ifodada qavslarning barcha joylashuvlari va har birining qiymati. Birinchi satr — chapdan yig‘ish, Kulikov ta’rifi bo‘yicha ketma-ketlik kompozitsiyasi (<a href="#s31">№&nbsp;31</a>). Tugmalar: «satrlarni ulash» ($a_i$ — harflar, amal — ulab yozish; assotsiativ), «ko‘paytirish» (butun sonlar; assotsiativ), «ayirish» va «o‘rtacha» (assotsiativ emas); surgich — uzunlik $n$. Tablo joylashuvlar sonini (Katalan soni) va qiymatlar orasida nechtasi turlicha ekanini ko‘rsatadi: assotsiativ amal uchun — hamisha bitta, 1.1-teorema aynan shuni aytadi. Qiymati chapdan yig‘ish qiymatidan farq qiladigan satrlar to‘q sariq rang bilan ajratilgan. Ro‘yxat ustida — son o‘qi: har bir turli qiymatga bittadan nuqta (ko‘k — chapdan yig‘ish qiymati, to‘q sariq — qolganlari; eng kichik va eng katta qiymatlar yozib qo‘yilgan).</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="Ta’rif (aⁿ belgilashi)">$A$ to‘plamdagi binar assotsiativ amal ko‘paytirish va $a \in A$ bo‘lganda $a_1 = a_2 = \ldots = a_n = a$ bo‘lgan xususiy holni qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Daraja ta’rifining (<a href="#s48">№&nbsp;48</a>) sharti: yarimgruppa multiplikativ yozilgan, ketma-ketlikning barcha hadlari esa bitta $a$ elementga teng.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$a_1 = a_2 = \ldots = a_n = a$» zanjirida ko‘p nuqta tenglik belgilaridan keng bo‘sh joylar bilan ajratilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="Ta’rif (aⁿ belgilashi)">U holda, ta’rifga ko‘ra, $$a^n = a_1\cdot a_2\ldots a_n = \prod_{i=1}^{n} a_i.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $a^n$ — $a$ ga teng $n$ ta ko‘paytuvchining ko‘paytmasi ($n \geqslant 1$): $a^1 = a$, $a^2 = aa$, $a^3 = (aa)a$ va umuman $a^{n} = a^{n-1}a$ — darajaning rekursiv ta’rifi. 1.1-teorema tufayli qavslar muhim emas: $a^4 = (aa)(aa) = a(a(aa))$. $a^0$ daraja bu yerda aniqlanmagan — yarimgruppada birlik bo‘lmasligi mumkin; monoidda $a^0 = e$ deb olish tabiiy (1-mashq, <a href="#s55">№&nbsp;55</a>).</p>
+        <div class="env example" data-name="darajalar">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{Z}_7, \cdot\rangle$ da: $3^1, \ldots, 3^6 = 3, 2, 6, 4, 5, 1$. $A = \begin{bmatrix} 1 &amp; 1\\ 0 &amp; 1 \end{bmatrix}$ matritsa uchun: $A^n = \begin{bmatrix} 1 &amp; n\\ 0 &amp; 1 \end{bmatrix}$. $T_2$ da: $(2, 1)^2 = \varepsilon$, $(1, 1)^n = (1, 1)$.</p>
+          <p><b>(b) Hayotdan.</b> Murakkab foiz: omonatning $n$ yildagi o‘sishi — yillik ko‘paytuvchining $n$-darajasi, $1{,}05^3 = 1{,}157625$.</p>
+          <p><b>(c) Dasturlash va mashinaviy o‘qitishda.</b> Python dagi <code>pow(a, n, m)</code> (modul bo‘yicha darajaga ko‘tarish, RSA), <code>np.linalg.matrix_power(P, n)</code> — Markov zanjirining $n$ qadamdagi o‘tishlari; bitta qatlamni takror qo‘llash (kirishsiz RNN) — akslantirishning darajasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Assotsiativ bo‘lmagan amal uchun «daraja» bir qiymatli emas: $\mathbf{N}^*$ dagi $a * b = a^b$ va $a = 2$ uchun: $(2 * 2) * 2 = 4^2 = 16$, $2 * (2 * 2) = 2^4 = 16$ ham shuncha — tasodifan bir xil chiqdi, lekin $a = 3$ bo‘lganda: $(3^3)^3 = 19\,683$, ammo $3^{(3^3)} = 3^{27}$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$a_1\cdot a_2\ldots a_n$» yozuvida ko‘paytirish nuqtasi faqat $a_1$ va $a_2$ orasida qo‘yilgan; $\prod$ belgisi ostidagi $a_i$ ning indeksi mayda bosilgan, $i$ ustidagi nuqta deyarli ko‘rinmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="1.2-natija">1.2-NATIJA. <em>$A$ — unda binar assotsiativ amal, ko‘paytirish, berilgan to‘plam va $a \in A$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Natijaning shartlari: $\langle A, \cdot\rangle$ — multiplikativ yozilgan yarimgruppa, $a$ — uning istalgan elementi. «Ko‘paytirish» so‘zi (rus tilidagi matnda ikki vergul orasida) — izohlovchi: assotsiativ amalning o‘zi shunday nomlangan.</p>
+        <div class="env example" data-name="1.2-natijaning shartlari">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{Z}_7, \cdot\rangle$, $a = 3$; $\langle 2\mathbf{Z}, \cdot\rangle$, $a = 2$ (birliksiz yarimgruppa — natija bu yerda ham ishlaydi).</p>
+          <p><b>(b) Hayotdan.</b> Takrorlanadigan almashtirish: $30^\circ$ ga burish, ikki baravar oshirish.</p>
+          <p><b>(c) Dasturlashda.</b> Ko‘paytirishli kvadrat matritsa, konkatenatsiyali satr (<code>"ab" * 3 == "ababab"</code> — satrlar monoididagi «daraja»).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Q}$ dagi assotsiativ bo‘lmagan «o‘rtacha» $a * b = \frac{a + b}{2}$ amali uchun $a$ ning barcha «darajalari» $a$ ga teng, lekin $a * b = 2a + b$ uchun allaqachon chap daraja $a^3 := (a*a)*a = 7a$, ammo $a^{1+2} = a * a^2 = 2a + 3a = 5a \ne 7a$ — $a^{m+n} = a^ma^n$ qoida buziladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="1.2-natija"><em>U holda noldan farqli istalgan $m$ va $n$ natural sonlar uchun quyidagiga egamiz:</em> $$a^{m+n} = a^ma^n,\ a^{mn} = (a^m)^n.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha va isbot.</strong> «Noldan farqli» — chunki yarimgruppada $a^0$ aniqlanmagan.</p>
+        <ul>
+          <li>$a^{m+n}$ — $m + n$ ta $a$ ko‘paytuvchining ko‘paytmasi. $m$-ko‘paytuvchidan keyin kesamiz: $k = 1$, $n_1 = m + 1$; $b_0 = a^m$, $b_1 = a^n$. 1.1-teoremaga ko‘ra $a^{m+n} = b_0b_1 = a^ma^n$.</li>
+          <li>$a^{mn}$ — $mn$ ta ko‘paytuvchi. Har birida $m$ tadan bo‘lgan $n$ ta blokka kesamiz: $n_j = jm + 1$, $j = 1, \ldots, n - 1$; har bir $b_j = a^m$. 1.1-teoremaga ko‘ra $a^{mn} = b_0 \ldots b_{n-1} = a^m \ldots a^m = (a^m)^n$ ($n = 1$ bo‘lganda kesishlar yo‘q va tenglik trivial).</li>
+        </ul>
+        <div class="env example" data-name="1.2-natija">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_7$, $a = 3$: $3^2 \cdot 3^3 = 2 \cdot 6 = 12 \equiv 5 = 3^5$; $(3^2)^3 = 2^3 = 8 \equiv 1 = 3^6$.</p>
+          <p><b>(b) Hayotdan.</b> 5&nbsp;% li omonat 2 yilga, keyin 3 yilga — 5 yilga qo‘yilgani bilan bir xil: $1{,}05^2 \cdot 1{,}05^3 = 1{,}05^5$.</p>
+          <p><b>(c) Dasturlashda.</b> Tez darajaga ko‘tarish: $a^{13} = a^{8 + 4 + 1} = a^8a^4a$, bunda $a^8 = ((a^2)^2)^2$ — 12 ta o‘rniga 5 ta ko‘paytirish; algoritm aynan 1.2-natijaga ko‘ra istalgan yarimgruppada to‘g‘ri.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(ab)^n = a^nb^n$ natijadan <em>kelib chiqmaydi</em> va kommutativliksiz noto‘g‘ri: $A = \begin{bmatrix} 1 &amp; 1\\ 0 &amp; 1 \end{bmatrix}$, $B = \begin{bmatrix} 1 &amp; 0\\ 1 &amp; 1 \end{bmatrix}$ uchun: $(AB)^2 = \begin{bmatrix} 5 &amp; 3\\ 3 &amp; 2 \end{bmatrix}$, ammo $A^2B^2 = \begin{bmatrix} 5 &amp; 2\\ 2 &amp; 1 \end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="Ta’rif (na belgilashi)">$A$ to‘plamdagi binar assotsiativ amal qo‘shish deb atalgan va $a \in A$ bo‘lganda $a_1 = a_2 = \ldots = a_n = a$ bo‘lgan holni ham qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Karrali ta’rifining (<a href="#s52">№&nbsp;52</a>) sharti — <a href="#s47">№&nbsp;47</a> dagining o‘zi, lekin amal additiv yozilgan. «Qo‘shish deb atalgan» so‘zlari gap amalning tabiatida emas, nomi va yozuvida ekanini ta’kidlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="Ta’rif (na belgilashi)">U holda, ta’rifga ko‘ra, $$na = a_1+\ldots+a_n = \sum_{i=1}^{n} a_i.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $na$ — $a$ elementning «$n$ karralisi»: $a$ ga teng $n$ ta qo‘shiluvchining yig‘indisi. Bu yerda $n$ — natural son, $a$ esa — $A$ ning elementi; $na$ yozuvi — $A$ ning ikki elementi ko‘paytmasi <em>emas</em> ($A$ da hech qanday ko‘paytirish bo‘lmasligi ham mumkin), u $a^n$ darajaning additiv o‘xshashi.</p>
+        <div class="env example" data-name="karralilar">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{Z}_5, +\rangle$ da: $3 \cdot 2 = 2 + 2 + 2 = 6 \equiv 1$. $\langle \mathbf{R}^2, +\rangle$ da: $3(1, -2) = (3, -6)$. Birlashmali to‘plamlar uchun: $n X = X \cup \ldots \cup X = X$.</p>
+          <p><b>(b) Hayotdan.</b> Har biri 120 so‘mlik beshta bir xil xarid: $5 \cdot 120 = 600$ so‘m.</p>
+          <p><b>(c) Dasturlashda.</b> Python dagi <code>[0] * 5 == [0, 0, 0, 0, 0]</code> va <code>"ab" * 3</code> — ro‘yxatlar monoididagi karralilar (amal <code>+</code> bilan yozilsa ham, u kommutativ emas).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{Z}_6$ halqada $2a$ yozuvini $\bar 2 \cdot a$ ko‘paytma bilan adashtirish mumkin — bu yerda ular ustma-ust tushadi, lekin umumiy holda $na$ karrali ko‘paytirish bo‘lmagan joyda ham aniqlangan (vektorlar, $\langle \mathbf{N}^*, +\rangle$).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\sum$ belgisi ostidagi $a_i$ ning indeksi mayda bosilgan, $i$ ustidagi nuqta harfga deyarli qo‘shilib ketgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="1.3-natija">1.3-NATIJA. <em>$A$ — unda binar assotsiativ amal, qo‘shish, berilgan to‘plam va $a \in A$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>1.2-natija shartlarining additiv ko‘rinishi: $\langle A, +\rangle$ — additiv yozilgan yarimgruppa, $a$ — uning elementi. Qo‘shishning kommutativligi faraz qilinmaydi.</p>
+        <div class="env example" data-name="1.3-natijaning shartlari">
+          <p><b>(a) Sonlarda.</b> $\langle \mathbf{Z}_5, +\rangle$, $a = 2$; $\langle \mathbf{N}^*, +\rangle$, $a = 3$.</p>
+          <p><b>(b) Hayotdan.</b> Bir necha marta takrorlanadigan bir xil to‘lovlar.</p>
+          <p><b>(c) Dasturlashda.</b> <code>+</code> konkatenatsiyali ro‘yxatlar va <code>a = [1, 2]</code> ro‘yxat.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$a + b := 2a + b$ «qo‘shish» assotsiativ emas va u uchun natija noto‘g‘ri (<a href="#s49">№&nbsp;49</a> ga berilgan kontrmisolga qarang).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Rus tilidagi matnda, 1.2-natijadan farqli o‘laroq, «slojeniyem» («qo‘shish») so‘zi o‘ng tomondan vergul bilan ajratilmagan: «operatsiyey, slojeniyem i $a \in A$».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="1.3-natija"><em>U holda</em> <em>noldan farqli istalgan $n$ va $m$ natural sonlar uchun</em> $$(m+n)\,a = ma+na,\ (mn)\,a = m\,(na)$$</summary>
+      <div class="sent-body">
+        <p><strong>Isbot</strong> — 1.2-natija isbotining additiv tilga so‘zma-so‘z tarjimasi: $(m + n)a$ — $m + n$ ta $a$ qo‘shiluvchining yig‘indisi; $m$-qo‘shiluvchidan keyin kesish $ma + na$ ni beradi (1.1-teorema). $(mn)a$ — $mn$ ta qo‘shiluvchi; har birida $n$ tadan bo‘lgan $m$ ta blokka kesish $na + \ldots + na$ ($m$ marta) $= m(na)$ ni beradi.</p>
+        <div class="env example" data-name="1.3-natija">
+          <p><b>(a) Sonlarda.</b> $\mathbf{Z}_5$, $a = 2$, $m = 2$, $n = 3$: $(2 + 3) \cdot 2 = 10 \equiv 0$ va $2 \cdot 2 + 3 \cdot 2 = 4 + 6 = 10 \equiv 0$; $(2 \cdot 3) \cdot 2 = 12 \equiv 2$ va $2 \cdot (3 \cdot 2) = 2 \cdot 1 = 2$.</p>
+          <p><b>(b) Hayotdan.</b> 2 ta qadoq, har birida 3 bog‘lam, har bog‘lamda 2 tadan daftar — $(2 \cdot 3) \cdot 2 = 12$ ta daftar.</p>
+          <p><b>(c) Dasturlashda.</b> <code>[1] * (2 + 3) == [1] * 2 + [1] * 3</code>, <code>"ab" * 6 == ("ab" * 3) * 2</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$n(a + b) = na + nb$ tenglik kommutativliksiz noto‘g‘ri: satrlar uchun $2(\texttt{"a"} + \texttt{"b"}) = \texttt{"abab"}$, ammo $2\texttt{"a"} + 2\texttt{"b"} = \texttt{"aabb"}$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Formulada harflar va qavslar orasida — ingichka bo‘sh joylar: «$(m+n)\,a$», «$(mn)\,a$», «$m\,(na)$»; iqtibosda ular saqlangan.</p>
+        </div>
+        <div class="env note">
+          <p>Oxirida harflar tartibi teskari: 1.2-natijadagi kabi «$m$ va $n$» emas, «$n$ va $m$» sonlar deyilgan. Bu bosma xato ham, terishning o‘ziga xosligi ham emas, muallifning ifodasi; ma’noga ta’sir qilmaydi — ikkala harf ham barcha noldan farqli natural sonlarni qabul qiladi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="1-mashq"><strong>1.</strong> $\langle A, \cdot, 1\rangle$ — multiplikativ monoid bo‘lsin. Monoidning har qanday $a$ elementi va istalgan natural $m$ va $n$ uchun quyidagi munosabatlar bajarilishini isbotlang: $$a^ma^n = a^{m+n},\ (a^m)^n = a^{mn},$$</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «Multiplikativ monoid» — amali ko‘paytirish kabi yozilgan, neytral elementi $1$ bo‘lgan monoid. Bu yerda natural $m$, $n$ nol bo‘lishi ham mumkin, $a^0$ daraja esa <a href="#s48">№&nbsp;48</a> da aniqlanmagan edi. Monoidda uni $a^0 = 1$ deb aniqlash tabiiy (bo‘sh ko‘paytma neytral elementga teng — <code>math.prod([]) == 1</code> kabi). U holda $a^n = a^{n-1}a$ barcha $n \geqslant 1$ uchun to‘g‘ri.</p>
+        <p><b>$m, n \geqslant 1$ bo‘lgan hol.</b> Bu 1.2-natija (<a href="#s50">№&nbsp;50</a>): $a^{m+n} = a^ma^n$, $a^{mn} = (a^m)^n$.</p>
+        <p><b>Nol qatnashgan hollar.</b> Agar $m = 0$ bo‘lsa: $a^0a^n = 1 \cdot a^n = a^n = a^{0+n}$; $(a^0)^n = 1^n = 1 = a^0 = a^{0 \cdot n}$ ($1^n = 1$ — induksiya bilan: $1^n = 1^{n-1} \cdot 1 = 1 \cdot 1 = 1$). Agar $n = 0$ bo‘lsa: $a^ma^0 = a^m \cdot 1 = a^m = a^{m+0}$; $(a^m)^0 = 1 = a^0 = a^{m \cdot 0}$. Bu yerda aynan monoidning (2) aksiomasi — $1$ ning ikkala tomondan neytralligi — ishlaydi.</p>
+        <p><b>Tekshirish.</b> $\langle \mathbf{Z}_7, \cdot, 1\rangle$, $a = 3$: $3^2 \cdot 3^4 = 2 \cdot 4 = 8 \equiv 1 = 3^6$; $(3^0)^5 = 1$; $T_2$ monoidda: $((2, 1)^2)^3 = \varepsilon^3 = \varepsilon = (2, 1)^6$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Shart vergul bilan tugaydi: «$(a^m)^n = a^{mn}$,». Nuqta bo‘lishi kerak — jumla tugagan, keyin 2-mashq boshlanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="349" data-role="2-mashq"><strong>2.</strong> $\langle A, +, 0\rangle$ — additiv monoid va $a \in A$ bo‘lsin. Istalgan natural $m$ va $n$ uchun quyidagini ko‘rsating: $$ma+na = (m+n)\,a,\ n\,(ma) = (nm)\,a.$$</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 1-mashqning additiv yozuvi. $0a = 0$ deb olamiz (chapda — natural nol soni, o‘ngda — monoidning neytral elementi $0$; bular turli nollar).</p>
+        <p><b>$m, n \geqslant 1$.</b> 1.3-natijaga ko‘ra (<a href="#s54">№&nbsp;54</a>): $(m + n)a = ma + na$; $(mn)a = m(na)$ esa harflarni $m \leftrightarrow n$ deb qayta nomlagach, $(nm)a = n(ma)$ ni beradi. Bevosita isbot: $(nm)a$ — $nm$ ta $a$ qo‘shiluvchining yig‘indisi, u har birida $m$ tadan qo‘shiluvchi bo‘lgan $n$ ta blokka kesilsa (1.1-teorema), $ma + \ldots + ma$ ($n$ marta) $= n(ma)$ bo‘ladi.</p>
+        <p><b>Nol qatnashgan hollar.</b> $m = 0$: $0a + na = 0 + na = na = (0 + n)a$; $n(0a) = n \cdot 0 = 0 + \ldots + 0 = 0 = (n \cdot 0)a$ ($n = 0$ bo‘lganda — ta’rifga ko‘ra). $n = 0$: $ma + 0a = ma + 0 = ma$; $0(ma) = 0 = (0 \cdot m)a$.</p>
+        <p><b>Tekshirish.</b> $\langle \mathbf{Z}_5, +, 0\rangle$, $a = 2$, $m = 3$, $n = 4$: $3 \cdot 2 + 4 \cdot 2 = 1 + 3 = 4$ va $7 \cdot 2 = 14 \equiv 4$; $4(3 \cdot 2) = 4 \cdot 1 = 4$ va $12 \cdot 2 = 24 \equiv 4$. Ro‘yxatlar monoidi uchun ($+$ — konkatenatsiya): <code>[1]*3 + [1]*4 == [1]*7</code>.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«$a \in A$» dan keyingi nuqta bo‘yoq bilan to‘lib, pastga yoyilib ketgan, shuning uchun uni vergul deb o‘ylash mumkin. Shakliga ko‘ra bu nuqta: unda o‘sha satrdagi shubhasiz vergullardagi («$\langle A, +$», «Pokajite,» («Ko‘rsating,»)) kabi chapga-pastga ketuvchi ingichka dumcha yo‘q — belgining pasti boshchasidan kengroq; u satr ostiga bu vergullardan kamroq tushadi, xuddi mashq formulasi oxiridagi bo‘yoq to‘lgan nuqta kabi. Ma’noga ko‘ra ham nuqta kerak: keyingi «Pokajite» («Ko‘rsating») so‘zi bosh harf bilan yozilgan.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Formulalarda harflar va qavslar orasida — ingichka bo‘sh joylar: «$(m+n)\,a$», «$n\,(ma)$»; iqtibosda ular saqlangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="350" data-role="3-mashq"><strong>3.</strong> $\langle \mathbf{N}, +\rangle$ — natural sonlarning additiv yarimgruppasi bo‘lsin. Bu yarimgruppaning yasovchilari sistemasini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Algebraning yasovchilari sistemasi — shunday $M$ to‘plamki, $M$ ni o‘z ichiga olgan eng kichik qism algebra butun algebraga teng (<a data-lesson="7.14"></a>). Yarimgruppa uchun $M$ yasagan qism yarimgruppa barcha $x_1 + \ldots + x_k$ yig‘indilardan ($k \geqslant 1$, $x_i \in M$) iborat: bunday yig‘indilar qo‘shishga nisbatan yopiq (1.1-teoremaga ko‘ra bunday ikki yig‘indining yig‘indisi — yana $M$ elementlarining yig‘indisi) va ularning har biri $M$ ni o‘z ichiga olgan istalgan qism yarimgruppada yotishi shart.</p>
+        <p><b>Javob:</b> $\{0, 1\}$. Haqiqatan ham, $0 \in M$, istalgan $n \geqslant 1$ esa $1 + 1 + \ldots + 1$ ga ($n$ ta qo‘shiluvchi) teng.</p>
+        <p><b>Bundan kami mumkin emas</b>, va $\{0, 1\}$ yasovchilarning istalgan sistemasida yotadi. Nol: $x_1 + \ldots + x_k$ yig‘indi faqat barcha $x_i = 0$ bo‘lgandagina $0$ ga teng, shuning uchun $0 \in M$. Bir: agar $1 \notin M$ bo‘lsa, $M$ ning barcha elementlari $0$ ga teng yoki kamida $2$, ularning istalgan yig‘indisi ham $0$ ga teng yoki kamida $2$ — $1$ soni hosil bo‘lmaydi. E’tibor bering: $\langle \mathbf{N}, +\rangle$ yarimgruppada nol signaturaga kirmaydi, shuning uchun uni yasovchilar qatoriga kiritishga to‘g‘ri keladi; $\langle \mathbf{N}, +, 0\rangle$ monoidda $\{1\}$ ning o‘zi yetar edi.</p>
+        <p>Yasovchilarning boshqa sistemalari — $0$ va $1$ ni o‘z ichiga olgan istalgan to‘plamlar: $\{0, 1, 5\}$, $\mathbf{N}$ va hokazo.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="350" data-role="4-mashq"><strong>4.</strong> $\langle \mathbf{N}, +, 0\rangle$ — natural sonlarning additiv monoidi bo‘lsin. Bu monoidning barcha qism monoidlarini tavsiflang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Qism monoid ($\langle \mathbf{N}, +, 0\rangle$ monoidning qism algebrasi) — $0$ ni o‘z ichiga olgan (nol o‘rinli amal) va qo‘shishga nisbatan yopiq $M \subset \mathbf{N}$ qism to‘plam.</p>
+        <p><b>Javob.</b> Qism monoidlar — bular $\{0\}$ va $dS = \{ds \mid s \in S\}$ ko‘rinishidagi to‘plamlar, bunda $d \geqslant 1$, $S$ esa — biror sondan boshlab barcha natural sonlarni o‘z ichiga olgan qism monoid ($S$ ning $\mathbf{N} \setminus S$ to‘ldiruvchisi chekli). Boshqacha aytganda: $M \ne \{0\}$ — qism monoid $\Leftrightarrow$ $0 \in M$, $M$ qo‘shishga nisbatan yopiq, $M$ ning barcha elementlari $d = \operatorname{EKUB}(M)$ ga bo‘linadi va $M$ to‘plam $d$ ning biror sondan boshlab barcha karralilarini o‘z ichiga oladi.</p>
+        <p><b>Isbot.</b> $M \ne \{0\}$, $d$ — $M$ ning barcha elementlarining eng katta umumiy bo‘luvchisi bo‘lsin. U chekli $a_1, \ldots, a_r \in M$ majmuaning EKUB iga teng (dastlabki elementlar EKUB larining ketma-ketligi o‘smaydi va biror joydan boshlab o‘zgarmay qoladi). Bezu munosabatiga ko‘ra butun $u_i$ lar bilan $d = \sum u_ia_i$; $u_i &gt; 0$ li va $u_i &lt; 0$ li qo‘shiluvchilarni alohida yig‘ib, $d = P - Q$ ni olamiz, bunda $P, Q \in M$ ($M$ elementlarining yig‘indilari; agar manfiylari bo‘lmasa, $Q = 0$). $Q = qd$ bo‘lsin. Agar $q = 0$ bo‘lsa, $d \in M$ va $M = d\mathbf{N}$. Aks holda istalgan $N \geqslant q(q - 1)$ uchun $N = sq + r$, $0 \leqslant r &lt; q$, $s \geqslant q - 1 \geqslant r$ deb yozamiz; u holda $Nd = sQ + r(P - Q) = (s - r)Q + rP \in M$. Demak, $M = dS$, bunda $S = \{m/d \mid m \in M\}$ — barcha $N \geqslant q(q - 1)$ ni o‘z ichiga olgan qism monoid. Aksincha, har qanday $dS$ yopiq va $0$ ni o‘z ichiga oladi.</p>
+        <p><b>Misollar.</b> $\{0\}$; $\mathbf{N}$; $d\mathbf{N}$ ($d$ ning barcha karralilari); $\{0, 2, 3, 4, \ldots\}$ ($2$ va $3$ yasagan); $\{0, 3, 5, 6, 8, 9, 10, \ldots\}$ ($3$ va $5$ yasagan; undan tashqarida $1, 2, 4, 7$, ifodalab bo‘lmaydigan eng katta son $7 = 3 \cdot 5 - 3 - 5$ — «tangalar haqidagi masala»); $2 \cdot \{0, 2, 3, \ldots\} = \{0, 4, 6, 8, \ldots\}$. $1$ dan $12$ gacha bo‘lgan sonlardan olingan $1$–$3$ ta yasovchidan iborat barcha majmualarni sanab chiqish bilan tekshirilgan: ular yasagan qism monoid yasovchilar EKUB ining karralilaridan iborat va $200$ dan $400$ gacha bo‘lgan barcha shunday karralilarni o‘z ichiga oladi.</p>
+        <p>Har bir qism monoidni chekli sondagi elementlar yasaydi: $L = q(q - 1) \geqslant 1$ bo‘lganda $M$ ning $2dL$ dan kichik elementlarini olish yetarli — har qanday $m \in M$, $m \geqslant 2dL$ element $dL + (m - dL)$ ga teng, bunda ikkala qo‘shiluvchi $M$ da yotadi va $m$ dan kichik; $L = 0$ bo‘lganda $M = d\mathbf{N}$ ga egamiz va bitta $d$ yetadi. $\mathbf{N}^* = \{1, 2, \ldots\}$ to‘plam — qism yarimgruppa, lekin qism monoid <em>emas</em>: unda $0$ yo‘q.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«$\langle \mathbf{N}, +, 0\rangle$» da $\mathbf{N}$ dan keyingi vergul xira va mayda bosilgan, lekin farqlanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="350" data-role="5-mashq"><strong>5.</strong> $\langle \mathbf{N}^*, \cdot\rangle$ — noldan farqli natural sonlarning multiplikativ yarimgruppasi bo‘lsin. Bu yarimgruppa yasovchilarining minimal sistemasini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $M$ yasagan qism yarimgruppa — $M$ elementlarining barcha $x_1 \ldots x_k$ ko‘paytmalari ($k \geqslant 1$).</p>
+        <p><b>Javob:</b> $\{1\} \cup \mathcal{P}$, bunda $\mathcal{P} = \{2, 3, 5, 7, 11, \ldots\}$ — tub sonlar to‘plami.</p>
+        <p><b>Bu yasovchilar sistemasi:</b> $1 \in M$, har qanday $n \geqslant 2$ esa tub sonlar ko‘paytmasiga yoyiladi (arifmetikaning asosiy teoremasi): $12 = 2 \cdot 2 \cdot 3$.</p>
+        <p><b>U yasovchilarning istalgan sistemasida yotadi</b> (shuning uchun minimal va minimal sistema sifatida yagona). Bir: $\geqslant 2$ sonlar ko‘paytmasi kamida $2$, shuning uchun $1$ faqat $1$ dan hosil bo‘ladi. Tub $p$: agar $p = x_1 \ldots x_k$ bo‘lsa, bittasidan boshqa barcha ko‘paytuvchilar $1$ ga, o‘sha bittasi esa $p$ ga teng — demak, $p$ albatta $M$ da bo‘lishi kerak. $200$ gacha sanab chiqish bilan tekshirilgan: $\{1\} \cup \mathcal{P}$ barcha $1, \ldots, 200$ sonlarni yasaydi, birsiz $\mathcal{P}$ esa $1$ ni yasamaydi.</p>
+        <p>Yasovchilar sistemasi cheksiz — $\langle \mathbf{N}^*, \cdot\rangle$ yarimgruppa chekli sondagi elementlar bilan yasalmaydi. $\langle \mathbf{N}^*, \cdot, 1\rangle$ monoidda birlik signaturaga kiradi va tub sonlarning o‘zi yetar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="350" data-role="6-mashq"><strong>6.</strong> $\langle \mathbf{N}, \cdot\rangle$ — natural sonlarning multiplikativ yarimgruppasi bo‘lsin. Yarimgruppa yasovchilarining shunday sistemasini topingki, u bu yarimgruppa yasovchilarining har qanday boshqa sistemasida yotsin.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> <b>Javob:</b> $\{0, 1\} \cup \mathcal{P}$ — nol, bir va barcha tub sonlar.</p>
+        <p>Bu yasovchilar sistemasi: $0$ va $1$ unda bor, $n \geqslant 2$ — tub sonlar ko‘paytmasi. U yasovchilarning har qanday $M$ sistemasida yotadi: ko‘paytma faqat ko‘paytuvchilardan biri $0$ bo‘lgandagina $0$ ga teng, — demak, $0 \in M$; $1$ va tub sonlar uchun — 5-mashqdagi kabi ($1$ yoki $0$ ga teng ko‘paytuvchilar $1$ yoki $0$ ni beradi; $x_1 \ldots x_k = p$ bo‘lganda birorta ko‘paytuvchi $0$ ga teng emas, bittasidan boshqa hammasi $1$ ga teng). $200$ gacha sanab chiqish bilan $\{0, 1\} \cup \mathcal{P}$ to‘plam $0, 1, \ldots, 200$ ni yasashi tekshirilgan.</p>
+        <p>Yasovchilarning bunday sistemasi — <em>eng kichigi</em> (har qanday boshqasida yotadi); u har bir algebrada ham mavjud emas (masalan, $\langle \mathbf{Z}, +, -\rangle$ gruppada yasovchilarning $\{1\}$ va $\{2, 3\}$ sistemalari kesishmaydi va eng kichigi yo‘q).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Assotsiativlikni kommutativlik bilan adashtirish">
+    <p>Assotsiativlik — elementlar tartibini saqlagan holda qavslarni boshqacha qo‘yish: $(ab)c = a(bc)$; kommutativlik — elementlarning o‘rnini almashtirish: $ab = ba$. Matritsalar va satrlar uchun amal assotsiativ, lekin kommutativ emas; o‘rtacha $\frac{a + b}{2}$ kommutativ, lekin assotsiativ emas.</p>
+  </div>
+  <div class="env warn" data-label="Umumlashgan assotsiativlik qonuni ko‘paytuvchilar o‘rnini almashtirishga ruxsat beradi">
+    <p>Yo‘q: 1.1-teorema faqat qavslarni qo‘yishga imkon beradi, $a_1, \ldots, a_n$ tartib saqlanadi. Matritsalar uchun $AB \ne BA$ va $(AB)^2 \ne A^2B^2$.</p>
+  </div>
+  <div class="env warn" data-label="Har bir yarimgruppada neytral element bor">
+    <p>$\langle \mathbf{N}^*, +\rangle$, $\langle 2\mathbf{Z}, \cdot\rangle$, chap proyeksiya $a * b = a$ — neytral elementsiz yarimgruppalar. Monoid — bu yarimgruppa <em>va</em> signaturadagi neytral element.</p>
+  </div>
+  <div class="env warn" data-label="Monoidning «o‘z» birligiga ega qism yarimgruppasi — qism monoid">
+    <p>$\{0, 3\} \subset \mathbf{Z}_6$ ko‘paytirishga nisbatan yopiq va $3$ unda o‘zini birlik kabi tutadi ($3 \cdot 3 = 3$), lekin u $\langle \mathbf{Z}_6, \cdot, 1\rangle$ ning qism monoidi emas — unda $1$ yo‘q. $\mathbf{N}^*$ — $\langle \mathbf{N}, +\rangle$ ning qism yarimgruppasi, lekin $\langle \mathbf{N}, +, 0\rangle$ ning qism monoidi emas.</p>
+  </div>
+  <div class="env warn" data-label="$a^0$ istalgan yarimgruppada aniqlangan">
+    <p>Yarimgruppada daraja faqat $n \geqslant 1$ uchun aniqlangan; $a^0 = e$ faqat monoidda ma’noga ega (1-mashq).</p>
+  </div>
+  <div class="env warn" data-label="Parallel yig‘indi hamisha ketma-ket hisoblangani bilan bir xil">
+    <p>Faqat assotsiativ amal uchun. Suzuvchi nuqtali sonlarni qo‘shish assotsiativ emas: <code>(0.1 + 0.2) + 0.3 != 0.1 + (0.2 + 0.3)</code>, shuning uchun GPU dagi <code>sum</code> natijasi bloklarga bo‘laklashga bog‘liq bo‘lishi mumkin.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va o‘ziga xosliklar">
+    <p>Monoid ta’rifida (1) shartdan keyin nuqtali vergul o‘rniga ikki nuqta (<a href="#s16">№&nbsp;16</a>); $a_1*\ldots a_n = (a_1*\ldots a_{n-1})*a_n$ formulada tushib qolgan $*$ belgisi (<a href="#s43">№&nbsp;43</a>); 1-mashq oxirida nuqta o‘rniga vergul (<a href="#s55">№&nbsp;55</a>). Bosma nuqsonlari — rus tilidagi matnning «monoid», «monoidom» so‘zlarida (<a href="#s28">№&nbsp;28</a>), 2-mashqda «$a \in A$» dan keyingi bo‘yoq to‘lgan nuqta (<a href="#s56">№&nbsp;56</a>) va 4-mashqdagi xira vergul (<a href="#s58">№&nbsp;58</a>).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Assotsiativlik</strong> $a*(b*c) = (a*b)*c$ va <strong>kommutativlik</strong> $a*b = b*a$ — binar amalning bir-biriga bog‘liq bo‘lmagan xossalari; butun sonlarni qo‘shish va ko‘paytirish ikkalasiga ham ega, ayirish — birortasiga ham ega emas.</li>
+      <li><strong>Yarimgruppa</strong> — assotsiativ amalli (2) tipli $\langle A, *\rangle$ algebra; <strong>qism yarimgruppa</strong> — yopiq, bo‘sh bo‘lmagan qism to‘plam. Misollar: $\langle \mathbf{N}, +\rangle$, $M$ ni o‘ziga akslantirishlar yarimgruppasi.</li>
+      <li><strong>Neytral element</strong>: barcha $a$ uchun $a*e = e*a = a$; u yagona. <strong>Monoid</strong> — (2, 0) tipli $\langle A, *, e\rangle$ algebra: assotsiativ amal va signaturadagi neytral $e$. Misollar: $\langle \mathbf{N}, +, 0\rangle$, $\langle \mathbf{N}, \cdot, 1\rangle$, $\{1, \ldots, n\}$ ni o‘ziga akslantirishlar monoidi, halqaning multiplikativ monoidi.</li>
+      <li><strong>Ketma-ketlik kompozitsiyasi</strong> $a_1 * \ldots * a_n$ induktiv tarzda chapdan yig‘ish $(a_1 * \ldots * a_{n-1}) * a_n$ sifatida aniqlanadi; multiplikativ yozuvda — $\prod a_i$ ko‘paytma, additiv yozuvda — $\sum a_i$ yig‘indi.</li>
+      <li><strong>1.1-teorema</strong> (umumlashgan assotsiativlik qonuni): yarimgruppada kompozitsiya ketma-ketlikni ketma-ket keladigan bloklarga bo‘laklashga, demak, qavslarning joylashuviga ham (ular $C_{n-1}$ xil) bog‘liq emas. Isbot — $n$ bo‘yicha induksiya, assotsiativlikdan bir marta foydalaniladi.</li>
+      <li><strong>1.2- va 1.3-natijalar</strong>: $m, n \geqslant 1$ uchun $a^{m+n} = a^ma^n$, $a^{mn} = (a^m)^n$; $(m + n)a = ma + na$, $(mn)a = m(na)$; $a^0 = e$ bo‘lgan monoidda — barcha natural sonlar uchun (1-, 2-mashqlar).</li>
+      <li><strong>Mashqlar</strong>: $\langle \mathbf{N}, +\rangle$ ning yasovchilari — $\{0, 1\}$; $\langle \mathbf{N}, +, 0\rangle$ ning qism monoidlari — $\{0\}$ va $\mathbf{N} \setminus S$ chekli bo‘lgan $dS$; $\langle \mathbf{N}^*, \cdot\rangle$ yasovchilarining minimal sistemasi — $\{1\} \cup \mathcal{P}$; $\langle \mathbf{N}, \cdot\rangle$ uchun eng kichigi — $\{0, 1\} \cup \mathcal{P}$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi amal assotsiativ, lekin kommutativ emas?", "options": ["butun sonlarni qo‘shish", "butun sonlarni ayirish", "$2 \\times 2$ matritsalarni ko‘paytirish", "o‘rtacha $\\frac{a + b}{2}$"], "answer": 2, "explain": "$A(BC) = (AB)C$, lekin umumiy holda $AB \\ne BA$. Qo‘shish assotsiativ va kommutativ, ayirish — na unisi, na bunisi, o‘rtacha esa kommutativ, lekin assotsiativ emas."},
+      {"q": "Qaysi algebra yarimgruppa bo‘lib, ajratilgan element qanday tanlanmasin, monoid bo‘la olmaydi?", "options": ["$\\langle \\mathbf{N}, +\\rangle$", "$\\langle \\mathbf{N}^*, +\\rangle$", "$\\langle \\mathbf{Z}, \\cdot\\rangle$", "$\\langle \\mathbf{Z}, -\\rangle$"], "answer": 1, "explain": "$\\mathbf{N}^* = \\{1, 2, \\ldots\\}$ da nol yo‘q, qo‘shish uchun boshqa neytral element esa mavjud emas. $\\langle \\mathbf{N}, +\\rangle$ va $\\langle \\mathbf{Z}, \\cdot\\rangle$ mos ravishda $0$ va $1$ bilan monoidga aylanadi; $\\langle \\mathbf{Z}, -\\rangle$ esa umuman yarimgruppa emas."},
+      {"q": "$\\{1, 2, 3\\}$ to‘plamdagi $a * b = a$ amal…", "options": ["assotsiativ emas", "assotsiativ va neytral elementi bor", "assotsiativ, lekin neytral elementi yo‘q", "kommutativ"], "answer": 2, "explain": "$a * (b * c) = a = (a * b) * c$ — yarimgruppa. Har bir element o‘ng neytral, lekin chap neytral emas: $e * a = e \\ne a$. Kommutativ emas: $1 * 2 = 1$, $2 * 1 = 2$."},
+      {"q": "Kulikov ta’rifiga ko‘ra $a * b * c * d$ nimaga teng?", "options": ["$a * (b * (c * d))$", "$((a * b) * c) * d$", "$(a * b) * (c * d)$", "assotsiativliksiz aniqlanmagan"], "answer": 1, "explain": "Kompozitsiya induktiv tarzda aniqlangan: $a_1 * \\ldots * a_n = (a_1 * \\ldots * a_{n-1}) * a_n$ — chapdan yig‘ish; assotsiativ bo‘lsin-bo‘lmasin, istalgan amal uchun."},
+      {"q": "Beshta elementning $a_1a_2a_3a_4a_5$ ko‘paytmasida qavslarning nechta joylashuvi mavjud?", "options": ["5", "10", "14", "24"], "answer": 2, "explain": "Katalan soni $C_4 = \\frac{1}{5}\\binom{8}{4} = 14$. To‘rtta element uchun — $C_3 = 5$."},
+      {"q": "1.1-teorema isbotining qayerida assotsiativlikdan foydalaniladi?", "options": ["$n = 2$ bazada", "birinchi holda, $n_k = n$ bo‘lganda", "ikkinchi holda, $((b_0 * \\ldots * b_{k-1}) * b'_k) * a_n = (b_0 * \\ldots * b_{k-1}) * (b'_k * a_n)$ o‘tishda", "hech qayerda: teorema istalgan amal uchun to‘g‘ri"], "answer": 2, "explain": "Bu $(x * y) * z = x * (y * z)$ ning yagona qo‘llanishi. Qolgan qadamlar — kompozitsiya ta’rifi va induktiv faraz."},
+      {"q": "$\\langle \\mathbf{Z}_7, \\cdot\\rangle$ da $3^2 = 2$. $3^6$ nimaga teng?", "options": ["$1$", "$2$", "$6$", "$4$"], "answer": 0, "explain": "1.2-natijaga ko‘ra $3^6 = (3^2)^3 = 2^3 = 8 \\equiv 1 \\pmod 7$."},
+      {"q": "Qaysi to‘plam $\\langle \\mathbf{N}, +, 0\\rangle$ ning qism monoidi?", "options": ["$\\{1, 2, 3, \\ldots\\}$", "$\\{0, 3, 5, 6, 8, 9, 10, \\ldots\\}$", "toq sonlar", "$\\{0, 1, 2\\}$"], "answer": 1, "explain": "Bu uchlar va beshlarning barcha yig‘indilari (nol bilan): yopiq va $0$ ni o‘z ichiga oladi. $\\mathbf{N}^*$ da $0$ yo‘q; toq sonlar yopiq emas ($1 + 1 = 2$); $\\{0, 1, 2\\}$ yopiq emas ($2 + 2 = 4$)."},
+      {"q": "$\\langle \\mathbf{N}^*, \\cdot\\rangle$ yarimgruppa yasovchilarining istalgan sistemasida qaysi to‘plam yotadi?", "options": ["$\\{2\\}$", "tub sonlar to‘plami", "$\\{1\\}$ va barcha tub sonlar", "$\\{1, 2\\}$"], "answer": 2, "explain": "$1$ ni $\\geqslant 2$ sonlar ko‘paytmasi sifatida olib bo‘lmaydi, tub $p$ ni esa — faqat $1 \\cdot \\ldots \\cdot 1 \\cdot p$ sifatida. $\\{1\\} \\cup \\mathcal{P}$ esa hammasini yasaydi (tub ko‘paytuvchilarga yoyish)."},
+      {"q": "Nega 1-mashqda $a^0$ ni alohida aniqlashga to‘g‘ri keladi?", "options": ["chunki ko‘paytirish kommutativ emas", "chunki Kulikovda natural sonlar $0$ ni ham o‘z ichiga oladi, daraja esa faqat $n \\geqslant 1$ uchun aniqlangan", "chunki $a^0$ mavjud emas", "chunki monoid — gruppa"], "answer": 1, "explain": "$\\mathbf{N} = \\{0, 1, 2, \\ldots\\}$. Monoidda $a^0 = 1$ (neytral element) deb olamiz va nol qatnashgan hollarda formulalar neytrallik aksiomasi orqali tekshiriladi."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

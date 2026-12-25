@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.38">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.38 Vektor fazolar izomorfizmlari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi yettinchi bobining «Vektor fazolar izomorfizmlari» deb nomlangan 4-§ i jumlama-jumla: vektorning bazisga nisbatan koordinatalar satri, vektor fazolar izomorfizmi, n o‘lchamli fazo bilan F^n ning izomorfizmi, izomorfizmlarning xossalari, o‘lcham orqali izomorflik mezoni va barcha beshta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_38/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Vektor fazolar ko‘rinishi jihatidan juda xilma-xil bo‘ladi: darajasi ikkidan oshmaydigan ko‘phadlar, $2 \times 2$ matritsalar, kompleks sonlar, bir jinsli tenglamalar sistemasining yechimlari. Bu paragraf chekli o‘lchamli fazo uchun ko‘rinish muhim emasligini ko‘rsatadi: bazisni tanlash kifoya — har bir vektor sonlar satriga, o‘zining <span class="term">koordinatalari</span>ga (coordinates), butun fazo esa $\mathscr{F}^n$ arifmetik fazoga aylanadi. Bunday yo‘qotishsiz «kiyim almashtirish» <span class="term">izomorfizm</span> (isomorphism) deb ataladi. Paragrafning yakuni — 4.6-teorema: bitta maydon ustidagi ikki chekli o‘lchamli fazo shunda va faqat shundagina izomorf bo‘ladi, qachonki ularning o‘lchamlari bir xil bo‘lsa.</p>
+  <p>O‘tgan darslarga tayanamiz: akslantirishlar, inyeksiyalar, obraz, kompozitsiya va teskari funksiya — <a data-lesson="7.9"></a>; ekvivalentlik munosabati — <a data-lesson="7.10"></a>; algebralar, algebralarning gomomorfizmlari, monomorfizmlari, epimorfizmlari va izomorfizmlari — <a data-lesson="7.14"></a>; maydon — <a data-lesson="7.22"></a>; $\mathscr{F}^n$ arifmetik fazo, chiziqli bog‘liqlik, vektorlar sistemasining rangi — <a data-lesson="7.26"></a>; matritsaning satr va ustun rangi — <a data-lesson="7.27"></a>. Vektor fazo, qism fazolar, bazis va o‘lcham — <a data-lesson="7.35"></a>, <a data-lesson="7.36"></a> va <a data-lesson="7.37"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>belgilar vektorlari</strong>: obyekt (matn, ko‘phad, rasm) xotirada sonlar massivi ko‘rinishida saqlanadi — bu tanlangan bazisga nisbatan koordinatalar satrining o‘zi;</li>
+    <li><strong>bazisni almashtirish</strong>: bosh komponentalar usuli (PCA) o‘sha ma’lumotlarni boshqa bazis koordinatalarida yozadi — vektorlarning o‘zi o‘zgarmaydi, ularning koordinatalar satrlari o‘zgaradi;</li>
+    <li><strong>teskarilanuvchi chiziqli almashtirishlar</strong>: $2 \times 2$ matritsani uzunligi $4$ bo‘lgan massivga o‘tkazuvchi <code>numpy.reshape</code> va uning teskarisi — $F^{2 \times 2} \cong F^4$ izomorfizmi; neyron to‘rning teskarilanuvchi chiziqli qatlami axborotni yo‘qotmaydi, bunday qatlamlarning kompozitsiyasi esa yana teskarilanuvchi (4.1- va 4.2-xossalar);</li>
+    <li><strong>belgilar majmuasining rangi</strong> (4.5-natija): belgi-funksiyalar bog‘liqmi yoki yo‘qligini bilish uchun ular koordinatalari matritsasining rangini hisoblash yetarli.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) «Vektor fazolar» deb nomlangan yettinchi bobining 4-§ i — «Vektor fazolar izomorfizmlari» — bo‘yicha boradi, 265–270-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asosi, sonlardagi, hayotdagi va dasturlashdagi misollar, ta’riflarga esa — kontrmisollar. Kitobdagi bosma xatolar va noaniqliklar bosilganidek qoldirilgan (bosilmay qolgan belgilar tiklangan) va tahlilda belgilab o‘tilgan. Ikkita interaktiv rasm tekislikdagi vektorning turli bazislardagi koordinatalarini va ko‘phadlarning chiziqli bog‘liqligini koordinatalar satrlari bo‘yicha tekshirishni ko‘rsatadi. Oxirida — barcha beshta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikovning belgilashlari">
+    <p>$\mathscr{F}$ — maydon, $F$ — uning asosiy to‘plami (skalyarlar). $\mathscr{U}$, $\mathscr{V}$, $\mathscr{W}$ — $\mathscr{F}$ ustidagi vektor fazolar, $U$, $V$, $W$ — ularning asosiy to‘plamlari (vektorlar to‘plamlari). Vektorlar yarim qalin terilgan: $\boldsymbol{a}$, $\boldsymbol{b}_1$; $\mathbf{0}$ — nol vektor. $F^n$ — uzunligi $n$ bo‘lgan $(\alpha_1, \ldots, \alpha_n)$ satrlar to‘plami, $\mathscr{F}^n$ — undagi arifmetik vektor fazo (<a data-lesson="7.26"></a>).</p>
+    <p>Kulikovda vektor fazo — $\langle V, +, \{\omega_\lambda \mid \lambda \in F\}\rangle$ algebra: bosh amallar — qo‘shish va skalyarlarga ko‘paytirishning $\omega_\lambda(\boldsymbol{a}) = \lambda\boldsymbol{a}$ unar amallari. <strong>Chekli o‘lchamli</strong> fazo — vektorlarning chekli to‘plami tomonidan hosil qilingan fazo; <strong>bazis</strong> — fazoni hosil qiluvchi bo‘sh bo‘lmagan chekli chiziqli erkli sistema (3-§, <a data-lesson="7.37"></a>). $\{\mathbf{0}\}$ nol fazoning bazisi yo‘q, uning o‘lchami $0$ — shuning uchun teoremalarda $n &gt; 0$ sharti turadi.</p>
+    <p>$A$ ni $B$ <strong>ga</strong> akslantirish butun $A$ da aniqlangan; $A$ ni $B$ <strong>ning ustiga</strong> akslantirish esa bundan tashqari syuryektiv: $B$ ning har bir elementi — obraz (<a data-lesson="7.9"></a>). $gf$ kompozitsiya «avval $f$, keyin $g$» degani: $(gf)(\boldsymbol{a}) = g(f(\boldsymbol{a}))$. $\square$ — isbotning oxiri.</p>
+  </div>
+</section>
+
+<section id="coords">
+  <h2>Vektorning berilgan bazisga nisbatan koordinatalar satri</h2>
+  <div class="reader">
+    <p class="reader-h">4-§. VEKTOR FAZOLAR IZOMORFIZMLARI</p>
+    <p class="reader-h">Vektorning berilgan bazisga nisbatan koordinatalar satri.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="265">$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazo bo‘lsin</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragraf uchun dastlabki ma’lumotlar: bitta $\mathscr{V}$ vektor fazo va $\mathscr{F}$ skalyarlar maydoni (masalan, $\mathbf{R}$, $\mathbf{Q}$, $\mathbf{C}$ yoki chekli $\mathbf{Z}_p$ maydon). Vektorlar $V$ da, chiziqli kombinatsiyalarning koeffitsiyentlari $F$ da yotadi.</p>
+        <div class="env note" data-label="Terishdagi xususiyat">
+          <p>Kitobda bu jumla oxirida (ruscha matnda «nad polem $\mathscr{F}$» so‘zlaridan keyin) nuqta yo‘q: darhol yangi satrdan «4.1-TEOREMA.» boshlanadi. Bu yerda ham shunday berilgan; ma’no bo‘yicha bu jumlaning oxiri.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="265" data-role="4.1-teorema">4.1-TEOREMA. <em>Ushbu</em> $$(1)\quad \boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$$ <em>— $\mathscr{V}$ vektor fazoning bazisi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Bu teoremaning sharti. (1) sistema — bazis: u (a) chiziqli erkli va (b) $\mathscr{V}$ ni hosil qiladi, ya’ni $V = L(\boldsymbol{b}_1, \ldots, \boldsymbol{b}_n)$. (1) raqami isbotda kerak bo‘ladi: «(1) sistema» — aynan shu bazis. Vektorlarning <em>tartibi</em> ham muhim: $\boldsymbol{b}_1$ — birinchi, $\boldsymbol{b}_2$ — ikkinchi va hokazo; koordinatalar satrining qaysi o‘rnida qaysi son turishi shunga bog‘liq.</p>
+        <p>Bazis bor ekan, fazo nolmas va $n \ge 1$ — bazis ta’rifga ko‘ra bo‘sh emas (<a data-lesson="7.37"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="265" data-role="4.1-teorema"><em>$V$ dan olingan har bir $\boldsymbol{a}$ vektor uchun $F^n$ da shunday yagona $(\alpha_1, \ldots, \alpha_n)$ arifmetik vektor mavjudki,</em> $$(2)\quad \boldsymbol{a} = \alpha_{\mathrm{i}}\boldsymbol{b}_1 + \ldots + \alpha_n\boldsymbol{b}_n.$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>(2) formulada birinchi koeffitsiyent $\alpha_{\mathrm{i}}$ ko‘rinishida bosilgan (tik «i» harfi: nuqta, uning ostida kichik harflar balandligidagi qisqa chiziqcha); yonidagi $\boldsymbol{b}_1$ da esa bayroqchali oddiy bir raqami turadi. $\alpha_1$ bo‘lishi kerak: bazisning birinchi $\boldsymbol{b}_1$ vektori birinchi koordinataga ko‘paytiriladi — yuqoridagi $(\alpha_1, \ldots, \alpha_n)$ satr va isbotdagi $\alpha_1 - \beta_1$ ayirma bilan solishtiring.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> Birda ikkita tasdiq: (2) o‘rinli bo‘ladigan $(\alpha_1, \ldots, \alpha_n)$ skalyarlar majmuasi <em>mavjud</em> va u <em>yagona</em>. «Arifmetik vektor» — $F^n$ dan olingan, uzunligi $n$ bo‘lgan satr; kitob shu bilan koeffitsiyentlar majmuasining o‘zi $\mathscr{F}^n$ fazoning vektori ekanini ta’kidlaydi.</p>
+        <p>Mavjudlik — bazis fazoni <em>hosil qilishi</em> tufayli, yagonalik — uning <em>chiziqli erkliligi</em> tufayli. Bu ikki xossadan istalgan birini olib tashlasangiz, teoremaning mos yarmi yo‘qoladi.</p>
+        <div class="env example" data-name="bazisdagi koordinatalar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}^2$ da $\boldsymbol{b}_1 = (1, 1)$, $\boldsymbol{b}_2 = (1, -1)$ bazis va $\boldsymbol{a} = (3, 1)$ vektor berilgan. $\alpha_1 + \alpha_2 = 3$, $\alpha_1 - \alpha_2 = 1$ ni yechamiz: $\alpha_1 = 2$, $\alpha_2 = 1$. Tekshirish: $2(1, 1) + 1(1, -1) = (3, 1)$. Sistemaning boshqa yechimlari yo‘q.</p>
+          <p><b>(b) Hayotdan.</b> Shaharning katakli xaritasidagi manzil: «shimoli-sharqqa 2 kvartal va janubi-sharqqa 1 kvartal». Ko‘chalar bir-biriga parallel bo‘lmasa (yo‘nalishlar erkli bo‘lsa), har bir chorraha aynan bitta sonlar juftligi bilan ifodalanadi.</p>
+          <p><b>(c) Dasturlashda.</b> $3 - 2x + x^2$ ko‘phad $1, x, x^2$ bazisda <code>[3, -2, 1]</code> massivi ko‘rinishida saqlanadi; $1, x - 1, (x - 1)^2$ bazisda o‘sha ko‘phad $2 + 0 \cdot (x - 1) + 1 \cdot (x - 1)^2$ ga, ya’ni <code>[2, 0, 1]</code> massiviga teng. Vektor bitta, massivlar turlicha — hammasini bazis tanlovi hal qiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bazissiz teorema noto‘g‘ri. $(1, 0)$, $(0, 1)$, $(1, 1)$ sistema $\mathbf{R}^2$ ni hosil qiladi, lekin bog‘liq: $(1, 1) = 1 \cdot (1, 1) = 1 \cdot (1, 0) + 1 \cdot (0, 1)$ — koeffitsiyentlarning ikki turli majmuasi. Bitta $(1, 0)$ vektordan iborat sistema esa erkli, ammo $\mathbf{R}^2$ ni hosil qilmaydi: $(0, 1)$ uchun koeffitsiyentlar umuman yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="265" data-role="4.1-teoremaning isboti"><span class="sp">Isbot</span>. (1) vektorlar sistemasi $\mathscr{V}$ fazoni hosil qilgani uchun $V$ dan olingan istalgan $\boldsymbol{a}$ vektorni (1) sistema vektorlarining chiziqli kombinatsiyasi ko‘rinishida — (2) ko‘rinishda ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>«Mavjud» degan yarmi. «Hosil qiladi» $V = L(\boldsymbol{b}_1, \ldots, \boldsymbol{b}_n)$ ekanini bildiradi, chiziqli qobiq esa — barcha $\alpha_1\boldsymbol{b}_1 + \ldots + \alpha_n\boldsymbol{b}_n$ chiziqli kombinatsiyalar to‘plami. Demak, $\boldsymbol{a} \in V$ — shunday kombinatsiyalardan biri: kerakli $(\alpha_1, \ldots, \alpha_n)$ majmua topiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="265" data-role="4.1-teoremaning isboti">Bunday ifoda yagona.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi yarmining bayoni. Odatdagicha isbotlaymiz: <em>istalgan</em> boshqa ifodani olib, uning koeffitsiyentlari $\alpha_i$ lar bilan ustma-ust tushishini ko‘rsatamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="265" data-role="4.1-teoremaning isboti">Haqiqatan ham, agar $$\boldsymbol{a} = \beta_1\boldsymbol{b}_1 + \ldots + \beta_n\boldsymbol{b}_n \quad (\beta_i \in F)$$ — $\boldsymbol{a}$ ning (1) sistema vektorlari chiziqli kombinatsiyasi ko‘rinishidagi istalgan ifodasi bo‘lsa, u holda $$(\alpha_1 - \beta_1)\boldsymbol{b}_1 + \ldots + (\alpha_n - \beta_n)\boldsymbol{b}_n = \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>Birinchi (2) ifodadan ikkinchisini ayiramiz: chapda $\boldsymbol{a} - \boldsymbol{a} = \mathbf{0}$, o‘ngda — yig‘indilar ayirmasi. Qayta guruhlash vektor fazo aksiomalariga ko‘ra qonuniy: qo‘shish kommutativ va assotsiativ, $\alpha_i\boldsymbol{b}_i - \beta_i\boldsymbol{b}_i = (\alpha_i - \beta_i)\boldsymbol{b}_i$ esa — skalyarlarni qo‘shishga nisbatan distributivlik.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$(1, 1)$, $(1, -1)$ bazisda $(3, 1)$ vektor «faraz qilaylik» yana $\beta_1(1, 1) + \beta_2(1, -1)$ ifodaga ham ega bo‘lsin. U holda $(2 - \beta_1)(1, 1) + (1 - \beta_2)(1, -1) = (0, 0)$ — kitobda aynan shunday tenglik hosil qilingan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="265" data-role="4.1-teoremaning isboti">(1) sistemaning chiziqli erkliligiga ko‘ra bundan quyidagi tengliklar kelib chiqadi: $$\alpha_1 - \beta_1 = 0, \ \ldots, \ \alpha_n - \beta_n = 0 \ \text{ va } \ \alpha_1 = \beta_1, \ \ldots, \ \alpha_n = \beta_n.$$</summary>
+      <div class="sent-body">
+        <p>Chiziqli erklilik ta’rifi: sistema vektorlarining chiziqli kombinatsiyasi <em>faqat</em> barcha koeffitsiyentlar nol bo‘lganda $\mathbf{0}$ ga teng. Bu yerda koeffitsiyentlar — $\alpha_i - \beta_i$ ayirmalar; demak, ularning hammasi nol, ya’ni $\alpha_i = \beta_i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="265" data-role="4.1-teoremaning isboti">Demak, $\boldsymbol{a}$ vektor (1) bazis vektorlarining chiziqli kombinatsiyasi ko‘rinishidagi yagona ifodaga ega. $\square$</summary>
+      <div class="sent-body">
+        <p>Yakun: istalgan ifoda (2) bilan ustma-ust tushadi. 4.1-teorema — butun paragrafning poydevori: u <em>koordinatalar</em>ni to‘g‘ri aniqlashga imkon beradi (keyingi jumla) — yagonaliksiz «vektorning koordinatalari» aniqlanmagan bo‘lar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="Ta’rif (vektorning koordinatalari)">TA’RIF. $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m$ — $\mathscr{V}$ fazoning tayinlangan bazisi, $\boldsymbol{a} \in V$ va $\boldsymbol{a} = \alpha_1\boldsymbol{b}_1 + \ldots + \alpha_n\boldsymbol{b}_n$ bo‘lsin, bunda $\alpha_1, \ldots, \alpha_n \in F$.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Boshida $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m$ bosilgan, yoyilmada esa — $\alpha_n\boldsymbol{b}_n$. $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$ bo‘lishi kerak: bazis $n$ ta vektordan iborat, koeffitsiyentlar ham $n$ ta.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> «Tayinlangan» — bir marta uzil-kesil tanlangan va <em>tartiblangan</em>: bazis vektorlarining o‘rnini almashtirsak, koordinatalarning ham o‘rni almashadi. $\boldsymbol{a}$ — fazoning istalgan vektori, uning bazis bo‘yicha yoyilmasi esa 4.1-teoremaga ko‘ra yagona, shuning uchun $\alpha_i$ koeffitsiyentlar bir qiymatli aniqlangan — keyingi ikki jumla ularga nom beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="Ta’rif (vektorning koordinatalari)">$\alpha_1, \ldots, \alpha_n$ koeffitsiyentlar <em>$\boldsymbol{a}$ vektorning tayinlangan bazisga nisbatan koordinatalari</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\alpha_i$ — $i$-koordinata: $\boldsymbol{a}$ ga $i$-bazis vektori «necha marta» kirishi. Koordinatalar — vektorlar emas, $F$ dan olingan skalyarlar. «Tayinlangan bazisga nisbatan» so‘zlari shart: boshqa bazisda o‘sha vektorning koordinatalari boshqacha.</p>
+        <div class="env example" data-name="koordinatalar">
+          <p><b>(a) Sonlarda.</b> Standart $\boldsymbol{e}_1, \boldsymbol{e}_2, \boldsymbol{e}_3$ bazisli $\mathbf{R}^3$ da $(4, -1, 7)$ vektorning koordinatalari — $4, -1, 7$ sonlarning o‘zi. $(1, 0, 0)$, $(1, 1, 0)$, $(1, 1, 1)$ bazisga nisbatan koordinatalar boshqacha: $(4, -1, 7) = 5(1, 0, 0) - 8(1, 1, 0) + 7(1, 1, 1)$, ya’ni $5, -8, 7$ (tekshirish: $5 - 8 + 7 = 4$, $-8 + 7 = -1$, $7$).</p>
+          <p><b>(b) Hayotdan.</b> «2 kg olma va 3 l sut» savati: $2$ va $3$ sonlari — savatning 1 kg olma va 1 l sutdan iborat «bazis»ga nisbatan koordinatalari. 0,5 kg va 0,5 l li qadoqlarga o‘tilsa, koordinatalar $4$ va $6$ bo‘ladi, savat esa — o‘sha-o‘sha.</p>
+          <p><b>(c) Dasturlashda.</b> $z = 3 - 2i$ kompleks son $\mathbf{R}$ ustidagi $\mathbf{C}$ fazoning vektori sifatida $1, i$ bazisda $3, -2$ koordinatalarga ega — kompleks sonlar xotirada ham shunday saqlanadi (<code>z.real</code>, <code>z.imag</code>).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bazis bo‘lmagan sistemaga nisbatan «koordinatalar» aniqlanmagan. $\mathbf{R}^2$ dagi $(1, 0)$, $(2, 0)$ sistema uchun $(2, 0)$ vektorning koeffitsiyentlar majmualari cheksiz ko‘p (masalan, $2, 0$ va $0, 1$), $(0, 1)$ niki esa — birorta ham yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="Ta’rif (koordinatalar satri, koordinatalar ustuni)">$(\alpha_1, \ldots, \alpha_n) \in F^n$ vektor $\boldsymbol{a}$ vektorning tayinlangan bazisga nisbatan <em>koordinatalar satri,</em> $\begin{bmatrix}\alpha_1\\ \vdots\\ \alpha_n\end{bmatrix}$ vektor esa — <em>koordinatalar ustuni</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Tartib bilan uzunligi $n$ bo‘lgan satrga yig‘ilgan koordinatalar — $\mathscr{F}^n$ arifmetik fazoning vektori; ustunga yig‘ilgani — $n \times 1$ matritsa ($F^{n \times 1}$ ning elementi, <a data-lesson="7.29"></a>). Bu ikki usulda yozilgan bitta mazmun: satrni matnda yozish, ustunni esa chapdan matritsaga ko‘paytirish qulay.</p>
+        <div class="env example" data-name="satr va ustun">
+          <p><b>(a) Sonlarda.</b> $(1, 1)$, $(1, -1)$ bazisda $\boldsymbol{a} = (3, 1)$ uchun: koordinatalar satri $(2, 1)$, koordinatalar ustuni $\begin{bmatrix}2\\ 1\end{bmatrix}$. Ustunning qulayligi shundaki, $\begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}\begin{bmatrix}2\\ 1\end{bmatrix} = \begin{bmatrix}3\\ 1\end{bmatrix}$: bazis ustunlaridan tuzilgan matritsa koordinatalar ustunini vektorning o‘ziga o‘tkazadi.</p>
+          <p><b>(b) Hayotdan.</b> «200 g un, 2 ta tuxum, 100 ml sut» retsepti — g un, tuxum, ml sut «bazisi»ga nisbatan $(200, 2, 100)$ satr; retseptlar jadvalida uning o‘zini ustun qilib yozadilar.</p>
+          <p><b>(c) Dasturlashda.</b> NumPy’da koordinatalar satri — <code>(n,)</code> yoki <code>(1, n)</code> shaklidagi massiv, ustun — <code>(n, 1)</code> shaklidagi massiv; <code>x.reshape(-1, 1)</code> ma’lumotlarda hech narsani o‘zgartirmay, birini ikkinchisiga aylantiradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Koordinatalar satri — «vektorning o‘zi» emas. $1 + x$ ko‘phad — satr emas, funksiya; $(1, 1)$ satr uni faqat $1, x$ bazisga nisbatan kodlaydi. $x, 1$ bazisga (o‘sha majmua, boshqa tartib) nisbatan uning satri $(1, 1)$, $2 + x$ ko‘phadniki esa $(2, 1)$ o‘rniga endi $(1, 2)$: bazis tartibi koordinatalar satrini o‘zgartiradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="coord-plane" data-config='{"fig": 1, "preset": "k"}'>
+      <p class="figcaption">Tekislikda vektorning bazisga nisbatan koordinatalari (4.1-teorema). Ko‘k strelkalar — $\boldsymbol{b}_1, \boldsymbol{b}_2$ bazis, xira to‘r — uning «kataklari», to‘q sariq strelka — $\boldsymbol{a}$ vektor; uning uchini suring. Punktir $\boldsymbol{a} = \alpha_1\boldsymbol{b}_1 + \alpha_2\boldsymbol{b}_2$ yoyilmani, tablo — $f(\boldsymbol{a}) = (\alpha_1, \alpha_2)$ koordinatalar satrini ko‘rsatadi. «Bazis» almashtirgichi: «standart» — koordinatalar odatdagilari bilan ustma-ust tushadi, «qiya» — o‘sha vektorlar boshqa satrlar oladi, «bazis emas» — $\boldsymbol{b}_1, \boldsymbol{b}_2$ vektorlar kollinear va ularning to‘g‘ri chizig‘idan tashqaridagi vektorning koordinatalari yo‘q.</p>
+    </div>
+  </div>
+</section>
+
+<section id="isomorphism">
+  <h2>Vektor fazolar izomorfizmi</h2>
+  <div class="reader">
+    <p class="reader-h">Vektor fazolar izomorfizmi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="Ta’rif (vektor fazoni akslantirish)"><em>$\mathscr{U}$ vektor fazoni $\mathscr{V}$ ga akslantirish</em> deb $U$ to‘plamni $V$ ga akslantirishga aytiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\mathscr{U}$ fazo — algebra ($U$ to‘plam va amallar), akslantiriladigani esa faqat to‘plamlar. Ta’rif kelishib oladi: «$\mathscr{U}$ fazoni $\mathscr{V}$ ga akslantirish» deganda butun $U$ da aniqlangan istalgan $f\colon U \to V$ funksiya nazarda tutiladi (<a data-lesson="7.9"></a>). Bu yerda amallarga hali hech qanday talab yo‘q — ular keyingi ta’rifda paydo bo‘ladi.</p>
+        <div class="env example" data-name="fazolarni akslantirishlar">
+          <p><b>(a) Sonlarda.</b> $f\colon \mathbf{R}^2 \to \mathbf{R}^2$, $f(x, y) = (x^2, y)$ — $\mathbf{R}^2$ fazoni $\mathbf{R}^2$ ga akslantirish, garchi u amallarni saqlamasa ham: $f(2, 0) = (4, 0) \ne 2f(1, 0) = (2, 0)$.</p>
+          <p><b>(b) Hayotdan.</b> Har bir mahsulotlar savatiga («tovarlar miqdori» vektoriga) uning so‘mdagi narxini mos qo‘yish — savatlar fazosini $\mathbf{R}$ ga akslantirish.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $\mathbf{R}^n$ vektorini $\mathbf{R}^m$ vektoriga o‘tkazuvchi istalgan <code>phi(x)</code> belgilar funksiyasi — fazoni fazoga akslantirish; <code>x @ W</code> chiziqli qatlami — xususiy, «yaxshi» hol.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$f(x) = 1/x$ — $\mathbf{R}$ fazoni $\mathbf{R}$ ga akslantirish emas: u $0$ nuqtada aniqlanmagan, $U$ ni $V$ ga akslantirish esa butun $U$ da aniqlangan bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="Ta’rif (izomorfizm, izomorf fazolar)">TA’RIF. $\mathscr{U}$ vektor fazoni $\mathscr{V}$ vektor fazoning ustiga akslantirish inyektiv bo‘lsa va $U$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ hamda $F$ dan olingan istalgan $\lambda$ uchun $$f(\boldsymbol{a} + \boldsymbol{b}) = f(\boldsymbol{a}) + f(\boldsymbol{b}), \quad f(\lambda\boldsymbol{a}) = \lambda f(\boldsymbol{a})$$ chiziqlilik shartlarini qanoatlantirsa, u <em>izomorfizm</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $f\colon U \to V$ ga to‘rtta talab:</p>
+        <ul>
+          <li><em>«ning ustiga»</em> — syuryektivlik: $V$ ning har bir vektori $U$ dagi biror vektorning obrazi;</li>
+          <li><em>«inyektiv»</em> — turli vektorlar turli vektorlarga o‘tadi: $f(\boldsymbol{a}) = f(\boldsymbol{b}) \Rightarrow \boldsymbol{a} = \boldsymbol{b}$. «Ning ustiga» bilan birgalikda bu $f$ ning biyeksiya ekanini bildiradi, uning $f^{-1}$ teskarisi bor;</li>
+          <li><em>additivlik</em> $f(\boldsymbol{a} + \boldsymbol{b}) = f(\boldsymbol{a}) + f(\boldsymbol{b})$: chapda $\mathscr{U}$ dagi qo‘shish, o‘ngda — $\mathscr{V}$ dagi; «yig‘indining obrazi — obrazlar yig‘indisi»;</li>
+          <li><em>bir jinslilik</em> $f(\lambda\boldsymbol{a}) = \lambda f(\boldsymbol{a})$: «karralining obrazi — obrazning karralisi»; $\lambda$ skalyar bitta va o‘sha, shuning uchun fazolar bitta $\mathscr{F}$ maydon ustida bo‘lishi kerak.</li>
+        </ul>
+        <p>Ikki chiziqlilik sharti birgalikda $f$ — $\mathscr{U}$ algebraning $\mathscr{V}$ ga gomomorfizmi ekanini bildiradi (<a data-lesson="7.14"></a>); izomorfizm — biyektiv gomomorfizm. Chiziqlilikdan darhol $f(\mathbf{0}) = f(0 \cdot \mathbf{0}) = 0 \cdot f(\mathbf{0}) = \mathbf{0}$ va $f(-\boldsymbol{a}) = -f(\boldsymbol{a})$ kelib chiqadi.</p>
+        <div class="env example" data-name="izomorfizmlar">
+          <p><b>(a) Sonlarda.</b> $f\colon \mathbf{R}^2 \to \mathbf{R}^2$, $f(x, y) = (x + y, x - y)$. Chiziqlilik koordinatalar bo‘yicha tekshiriladi. Inyektivlik va «ning ustiga»: $x + y = u$, $x - y = v$ sistema istalgan $u, v$ da yagona $x = (u + v)/2$, $y = (u - v)/2$ yechimga ega.</p>
+          <p><b>(b) Hayotdan.</b> Narxlarni so‘mdan tiyinga o‘tkazish: $f(x) = 100x$ — $\mathbf{R}$ fazoning o‘z ustiga izomorfizmi; tiyindagi narxlar yig‘indisi — yig‘indini tiyinga o‘tkazish bilan bir xil va tiyindagi yig‘indidan so‘mdagi yig‘indi bir qiymatli tiklanadi.</p>
+          <p><b>(c) Dasturlashda.</b> $2 \times 2$ matritsa uchun <code>A.reshape(4)</code>: $\begin{bmatrix}a &amp; b\\ c &amp; d\end{bmatrix} \mapsto (a, b, c, d)$ — $F^{2 \times 2}$ matritsalar fazosining $\mathscr{F}^4$ ustiga izomorfizmi: qo‘shish va songa ko‘paytirish u yerda ham, bu yerda ham elementma-element bajariladi, <code>reshape(2, 2)</code> esa — teskari akslantirish.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar — har bir talabga bittadan">
+          <p>$\mathbf{R}^2$ dagi $f(x, y) = (x, 0)$ chiziqli, lekin inyektiv emas ($f(0, 1) = f(0, 2)$) va «ning ustiga» ham emas. $f\colon \mathbf{R} \to \mathbf{R}^2$, $f(x) = (x, 0)$ chiziqli va inyektiv, lekin «ning ustiga» emas: $(0, 1)$ — obraz emas. $\mathbf{R}$ dagi $f(x) = x + 1$ — biyeksiya, lekin chiziqli emas: $f(0) = 1 \ne 0$. $\mathbf{R}$ dagi $f(x) = x^3$ — $f(0) = 0$ bo‘lgan biyeksiya, lekin chiziqli emas: $f(2) = 8 \ne 2f(1) = 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="Ta’rif (izomorfizm, izomorf fazolar)">Agar $\mathscr{U}$ ning $\mathscr{V}$ ustiga izomorfizmi mavjud bo‘lsa, $\mathscr{U}$ va $\mathscr{V}$ vektor fazolar <em>izomorf</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Izomorf» — «bir xil tuzilgan»: kamida bitta biyektiv chiziqli akslantirish bor. Izomorfizmlarning o‘zi odatda ko‘p (3-mashq ularni sanaydi), ammo izomorflik uchun bittasi yetarli. «$\mathscr{U}$ ning $\mathscr{V}$ ustiga» tartibi muhim emas — 4.2-xossaga ko‘ra izomorfizmga teskari akslantirish ham izomorfizm.</p>
+        <div class="env example" data-name="izomorf fazolar">
+          <p><b>(a) Sonlarda.</b> Darajasi $2$ dan oshmaydigan haqiqiy koeffitsiyentli ko‘phadlar fazosi $\mathbf{R}^3$ ga izomorf: $a_0 + a_1x + a_2x^2 \mapsto (a_0, a_1, a_2)$.</p>
+          <p><b>(b) Hayotdan.</b> Ekrandagi rang RGB modelida uchta son bilan yoki YUV modelida boshqa uchta son bilan beriladi; ular orasidagi o‘tish — teskarilanuvchi chiziqli formula, demak, ikkala modeldagi «ranglar fazolari» izomorf.</p>
+          <p><b>(c) Dasturlashda.</b> $\mathbf{R}$ ustidagi fazo sifatida $\mathbf{C}$ $\mathbf{R}^2$ ga izomorf: $a + bi \mapsto (a, b)$ — NumPy’ning kompleks massivlari shu tarzda haqiqiy sonlar juftliklari bilan saqlanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{R}^2$ va $\mathbf{R}^3$ izomorf emas: izomorfizm bazisni bazisga o‘tkazadi (4.4-xossa), ularning bazislari esa mos ravishda $2$ va $3$ ta vektordan iborat (4.6-teorema).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="Ta’rif (izomorfizm, izomorf fazolar)">Boshqacha aytganda, $\mathscr{U}$ va $\mathscr{V}$ vektor fazoning $f$ akslantirishi inyektiv bo‘lsa va algebra sifatida qaraladigan $\mathscr{U}$ fazoning bosh amallarini saqlasa, u izomorfizm deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\mathscr{U}$ va $\mathscr{V}$ fazoning» deb bosilgan; yuqoridagi ta’rifdagi kabi «$\mathscr{U}$ fazoni $\mathscr{V}$ ning ustiga» bo‘lishi kerak: «ustiga» (ruscha «na») so‘zisiz syuryektivlik talabi yo‘qoladi.</p>
+        </div>
+        <p>Ta’rifning uchinchi bob tiliga tarjimasi. Algebra sifatidagi $\langle U, +, \{\omega_\lambda\}\rangle$ fazoning bosh amallari — qo‘shish va $\omega_\lambda(\boldsymbol{a}) = \lambda\boldsymbol{a}$ unar amallar. Qo‘shishni «saqlash» — bu $f(\boldsymbol{a} + \boldsymbol{b}) = f(\boldsymbol{a}) + f(\boldsymbol{b})$; $\omega_\lambda$ ni «saqlash» — bu $f(\omega_\lambda\boldsymbol{a}) = \omega_\lambda f(\boldsymbol{a})$, ya’ni $f(\lambda\boldsymbol{a}) = \lambda f(\boldsymbol{a})$. Demak, vektor fazolar izomorfizmi — algebralar izomorfizmining xususiy holi (<a data-lesson="7.14"></a>) va algebralar izomorfizmlari haqidagi umumiy faktlar unga ham qo‘llanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266">$\mathscr{U} \cong \mathscr{V}$ yozuvi $\mathscr{U}$ va $\mathscr{V}$ vektor fazolar izomorf ekanini bildiradi.</summary>
+      <div class="sent-body">
+        <p>Belgilash. $\cong$ («izomorf») belgisi — izomorf algebralar uchun ishlatiladigan belgining o‘zi. Masalan, $\mathbf{C} \cong \mathbf{R}^2$ ($\mathbf{R}$ ustida), $F^{2 \times 2} \cong \mathscr{F}^4$. Aniq $f$ ni ko‘rsatmay ham $\mathscr{U} \cong \mathscr{V}$ deb yoziladi — yozuv faqat izomorfizm <em>mavjudligini</em> aytadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="4.2-teorema">4.2-TEOREMA. <em>$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi $n$ o‘lchamli vektor fazo va $n &gt; 0$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «$n$ o‘lchamli» — o‘lchami $\dim\mathscr{V} = n$, ya’ni fazoning $n$ ta vektordan iborat bazisi bor (<a data-lesson="7.37"></a>). $n &gt; 0$ sharti bazisi bo‘lmagan $\{\mathbf{0}\}$ nol fazoni istisno qiladi — bazissiz isbot boshlanmaydi. ($n = 0$ uchun ham, agar $F^0 = \{()\}$ deb hisoblansa, tasdiq to‘g‘ri bo‘lar edi, ammo kitob $F^0$ ni kiritmaydi.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="4.2-teorema"><em>U holda $\mathscr{V}$ fazo $\mathscr{F}^n$ arifmetik vektor fazoga izomorf.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Paragrafning bosh teoremasi: istalgan $n$ o‘lchamli fazo — «boshqa kiyimdagi $\mathscr{F}^n$». Izomorfizm oshkor quriladi — bazisga nisbatan koordinatalar satri (buni 4.3-teorema alohida aytadi).</p>
+        <div class="env example" data-name="4.2-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}^3$ da $x_1 + x_2 + x_3 = 0$ tenglamaning yechimlari bazisi $(1, -1, 0)$, $(1, 0, -1)$ bo‘lgan ikki o‘lchamli qism fazoni tashkil etadi. $(2, -5, 3)$ vektorning koordinatalarini topamiz (u tekislikda yotadi: $2 - 5 + 3 = 0$): $\alpha(1, -1, 0) + \beta(1, 0, -1) = (\alpha + \beta, -\alpha, -\beta)$, bundan $\alpha = 5$, $\beta = -3$ va haqiqatan ham $\alpha + \beta = 2$. Koordinatalar satri — $(5, -3) \in \mathbf{R}^2$. Yechimlar tekisligi $\cong \mathbf{R}^2$.</p>
+          <p><b>(b) Hayotdan.</b> Yassi varaqdagi istalgan nuqta, varaq xonada qanday yotgan bo‘lmasin, ikkita son bilan ifodalanadi: fazodagi tekislik $\cong \mathbf{R}^2$.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Darajasi $d$ dan oshmaydigan ko‘phadlar fazosi — polinomial regressiya belgilari — uzunligi $d + 1$ bo‘lgan koeffitsiyentlar vektori ko‘rinishida saqlanadi; o‘qitish $\mathbf{R}^{d+1}$ da boradi, natija esa ko‘phad sifatida o‘qiladi.</p>
+        </div>
+        <div class="env warn" data-label="Teorema qayerda ishlamaydi">
+          <p>Cheksiz o‘lchamli fazolar uchun (4-mashq) hech qanday $\mathscr{F}^n$ yo‘q: barcha ko‘phadlar fazosi birorta ham $\mathbf{R}^n$ ga izomorf emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="4.2-teoremaning isboti"><span class="sp">Isbot</span>. Ushbu $$(1)\quad \boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$$ — $\mathscr{V}$ fazoning tayinlangan bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$n$ ta vektordan iborat bazis mavjud, chunki $\dim\mathscr{V} = n &gt; 0$ (3-§). Uni tartibi bilan birga tayinlaymiz — qurilayotgan izomorfizm bu tanlovga bog‘liq, ammo izomorflik faktining o‘zi bog‘liq emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="4.2-teoremaning isboti">Ushbu $$f\colon V \to F^n$$ — $V$ dan olingan har bir $\boldsymbol{a}$ vektorga uning tayinlangan bazisga nisbatan $f(\boldsymbol{a})$ koordinatalar satrini mos qo‘yuvchi akslantirish bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Izomorfizmga nomzod: $f(\boldsymbol{a}) = (\alpha_1, \ldots, \alpha_n)$, bunda $\boldsymbol{a} = \alpha_1\boldsymbol{b}_1 + \ldots + \alpha_n\boldsymbol{b}_n$. Bu haqiqatan ham <em>akslantirish</em> (har bir $\boldsymbol{a}$ ga — roppa-rosa bitta satr) — 4.1-teoremaga ko‘ra: satr mavjud va yagona. Keyin «ning ustiga», inyektivlik va chiziqlilik tekshiriladi.</p>
+        <p>Misol: $(1, 1)$, $(1, -1)$ bazisli $\mathbf{R}^2$ da $f(3, 1) = (2, 1)$, $f(1, 1) = (1, 0)$, $f(0, 2) = (1, -1)$ ga egamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="4.2-teoremaning isboti">$(\gamma_1, \ldots, \gamma_n)$ — $F^n$ dan olingan ixtiyoriy vektor bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>«Ning ustiga»ni tekshirishning boshlanishi: <em>istalgan</em> satr uchun unga o‘tadigan vektorni topish kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="4.2-teoremaning isboti">$\gamma_1\boldsymbol{b}_1 + \ldots + \gamma_n\boldsymbol{b}_n$ vektor uning $f$ akslantirishdagi proobrazidir.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{c} = \gamma_1\boldsymbol{b}_1 + \ldots + \gamma_n\boldsymbol{b}_n$ vektor $V$ da yotadi, uning bazis bo‘yicha yoyilmasi esa — aynan shu koeffitsiyentlar (4.1-teoremaga ko‘ra boshqasi yo‘q), shuning uchun $f(\boldsymbol{c}) = (\gamma_1, \ldots, \gamma_n)$. Sonlarda: $(1, 1)$, $(1, -1)$ bazisda $(2, 1)$ satrga $2(1, 1) + (1, -1) = (3, 1)$ vektor mos keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="4.2-teoremaning isboti">Demak, $f$ — $V$ ni $F^n$ ning ustiga akslantirish.</summary>
+      <div class="sent-body">
+        <p>Satr ixtiyoriy edi, demak, har bir satr — obraz: $f$ syuryektiv, ya’ni $V$ ni $F^n$ <em>ning ustiga</em> akslantiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266" data-role="4.2-teoremaning isboti">Bundan tashqari, 4.1-teoremaga ko‘ra, $V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ uchun, agar $f(\boldsymbol{a}) = f(\boldsymbol{b})$ bo‘lsa, u holda $\boldsymbol{a} = \boldsymbol{b}$.</summary>
+      <div class="sent-body">
+        <p>Agar koordinatalar satrlari teng, $(\alpha_1, \ldots, \alpha_n) = (\beta_1, \ldots, \beta_n)$ bo‘lsa, u holda $\boldsymbol{a} = \sum\alpha_i\boldsymbol{b}_i = \sum\beta_i\boldsymbol{b}_i = \boldsymbol{b}$ — vektor o‘z satridan (2) formula bo‘yicha tiklanadi. 4.1-teoremaga havola bu yerda faqat $f(\boldsymbol{a})$ aniqlangan bo‘lishi uchun kerak; tenglikning o‘zi — o‘rniga qo‘yish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="266–267" data-role="4.2-teoremaning isboti">Demak, $f$ — $V$ ni $F^n$ ning ustiga inyektiv akslantirishdir.</summary>
+      <div class="sent-body">
+        <p>Ikki qadamning yakuni: $f$ — $V$ ning $F^n$ ustiga biyeksiyasi. Uning amallarni saqlashini tekshirish qoldi. (267-betning suv belgisi ostidagi birinchi satri kattalashtirilgan kesma bo‘yicha o‘qilgan.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.2-teoremaning isboti">$f$ akslantirish chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Uchinchi qadamning bayoni; tekshirish — keyingi ikki jumlada: avval qo‘shish, keyin skalyarga ko‘paytirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.2-teoremaning isboti">Haqiqatan ham, agar $\boldsymbol{a} = \alpha_1\boldsymbol{b}_1 + \ldots + \alpha_n\boldsymbol{b}_n$, $\boldsymbol{b} = \beta_1\boldsymbol{b}_1 + \ldots + \beta_n\boldsymbol{b}_n$ bo‘lsa, u holda $$\boldsymbol{a} + \boldsymbol{b} = (\alpha_1 + \beta_1)\boldsymbol{b}_1 + \ldots + (\alpha_n + \beta_n)\boldsymbol{b}_n$$ va $$f(\boldsymbol{a} + \boldsymbol{b}) = (\alpha_1 + \beta_1, \ \ldots, \ \alpha_n + \beta_n) = (\alpha_1, \ \ldots, \ \alpha_n) + (\beta_1, \ \ldots, \ \beta_n) = f(\boldsymbol{a}) + f(\boldsymbol{b}).$$</summary>
+      <div class="sent-body">
+        <p>Birinchi formula — qo‘shiluvchilarni qayta guruhlash va $\alpha_i\boldsymbol{b}_i + \beta_i\boldsymbol{b}_i = (\alpha_i + \beta_i)\boldsymbol{b}_i$ distributivlik. U $\boldsymbol{a} + \boldsymbol{b}$ ning bazis bo‘yicha yoyilmasini, demak (yagonalik, 4.1-teorema), uning koordinatalar satrini beradi. Ikkinchi formuladagi ikkinchi tenglik — $\mathscr{F}^n$ da satrlarni qo‘shish ta’rifi: koordinatalar bo‘yicha.</p>
+        <p>Sonlarda ($(1, 1)$, $(1, -1)$ bazis): $f(3, 1) = (2, 1)$, $f(1, 1) = (1, 0)$ va $f(4, 2) = (3, 1) = (2, 1) + (1, 0)$ — tekshirish: $3(1, 1) + 1(1, -1) = (4, 2)$.</p>
+        <div class="env note" data-label="Terishdagi xususiyat">
+          <p>Kitobda ikkinchi formula «$=$» dan keyin ko‘chirilgan va tenglik belgisi ikkinchi satr boshida takrorlangan; bu yerda formula bir satrda, belgi — bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.2-teoremaning isboti">So‘ngra, agar $\lambda \in F$ bo‘lsa, u holda $\lambda\boldsymbol{a} = (\lambda\alpha_1)\boldsymbol{b}_1 + \ldots + (\lambda\alpha_n)\boldsymbol{b}_n$ va $$f(\lambda\boldsymbol{a}) = (\lambda\alpha_1, \ \ldots, \ \lambda\alpha_n) = \lambda(\alpha_1, \ \ldots, \ \alpha_n) = \lambda f(\boldsymbol{a}).$$</summary>
+      <div class="sent-body">
+        <p>$\lambda\boldsymbol{a}$ ning yoyilmasi: $\lambda(\boldsymbol{x} + \boldsymbol{y}) = \lambda\boldsymbol{x} + \lambda\boldsymbol{y}$ distributivlik va $\lambda(\alpha_i\boldsymbol{b}_i) = (\lambda\alpha_i)\boldsymbol{b}_i$ assotsiativlik. Keyin — $\mathscr{F}^n$ da satrni skalyarga ko‘paytirish ta’rifi. Misol: $f(6, 2) = f(2 \cdot (3, 1)) = 2 \cdot (2, 1) = (4, 2)$; tekshirish: $4(1, 1) + 2(1, -1) = (6, 2)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.2-teoremaning isboti">Shunday qilib, $f$ chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Ikkala shart ixtiyoriy $\boldsymbol{a}$, $\boldsymbol{b}$, $\lambda$ uchun tekshirildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.2-teoremaning isboti">Demak, $f$ akslantirish $\mathscr{V}$ fazoning $\mathscr{F}^n$ fazo ustiga izomorfizmidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Ta’rifning to‘rtala talabi (ustiga, inyektivlik, additivlik, bir jinslilik) bajarildi, shuning uchun $\mathscr{V} \cong \mathscr{F}^n$. E’tibor bering: teoremada aytilganidan ko‘proq narsa isbotlandi — aniq bir akslantirish, «vektor ↦ koordinatalar satri», izomorfizm bo‘lib chiqdi. Keyingi teoremada aynan shu yozilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.3-teorema">4.3-TEOREMA. <em>$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi tayinlangan bazisli $n$ o‘lchamli vektor fazo va $n &gt; 0$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shart 4.2-teoremadagining o‘zi, ammo endi bazis «tayinlangan» deb atalgan: tasdiq shu bazis bo‘yicha qurilgan aniq akslantirish haqida bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.3-teorema"><em>$V$ dan olingan har bir $\boldsymbol{a}$ vektorga uning tayinlangan bazisga nisbatan koordinatalar satrini mos qo‘yuvchi $f\colon V \to F^n$ akslantirish $\mathscr{V}$ fazoning $\mathscr{F}^n$ arifmetik vektor fazo ustiga izomorfizmidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Koordinatalarni olish» — chiziqli va teskarilanuvchi amal: yig‘indining koordinatalari — koordinatalar yig‘indisi, karralining koordinatalari — koordinatalarning karralisi va vektor koordinatalari bo‘yicha bir qiymatli tiklanadi. Shuning uchun vektorlar bilan barcha hisoblashlarni sonlar satrlariga ko‘chirish va orqaga qaytarish mumkin.</p>
+        <div class="env example" data-name="4.3-teorema">
+          <p><b>(a) Sonlarda.</b> $1, x, x^2$ bazisli, darajasi $2$ dan oshmaydigan ko‘phadlar uchun: $f(1 + x) + f(x + x^2) = (1, 1, 0) + (0, 1, 1) = (1, 2, 1) = f(1 + 2x + x^2)$.</p>
+          <p><b>(b) Hayotdan.</b> Buxgalter tovarlar savatlarining o‘zini emas, ularning «har bir tovar bo‘yicha miqdor» satrlarini qo‘shadi — va umumiy savatning satrini hosil qiladi.</p>
+          <p><b>(c) Dasturlashda.</b> Chiziqli algebraning istalgan kutubxonasi faqat sonlar massivlari bilan ishlaydi; 4.3-teorema massivlarda olingan javob dastlabki fazoning vektorlariga to‘g‘ri qaytarilishini kafolatlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Vektor ↦ <em>saralangan</em> koordinatalar satri» akslantirishi izomorfizm emas: $(1, 2)$ va $(2, 1)$ bitta $(1, 2)$ satrni beradi — inyektivlik buzilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.3-teoremaning isboti">Bu teorema bevosita 4.2-teorema va uning isbotidan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>4.2-teoremaning isbotida aynan shu $f$ akslantirish izomorfizm bo‘lib chiqdi, bazis esa u yerda ixtiyoriy tayinlangan bazis edi. Hech narsa qo‘shish shart emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.4-natija">4.4-NATIJA. <em>$\mathscr{V}$ — tayinlangan bazisli nolmas chekli o‘lchamli vektor fazo bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Nolmas chekli o‘lchamli» — bazis mavjud (3.1-teorema, <a data-lesson="7.37"></a>) va $n = \dim\mathscr{V} &gt; 0$ bo‘lishi uchun aynan kerakli shart; shunda 4.3-teorema ishlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.4-natija"><em>$\mathscr{V}$ fazo vektorlarining sistemasi shunda va faqat shundagina chiziqli bog‘liq bo‘ladi, qachonki bu vektorlarning tayinlangan bazisga nisbatan koordinatalar satrlari (ustunlari) sistemasi chiziqli bog‘liq bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $f$ — 4.3-teoremadagi izomorfizm bo‘lsin. Istalgan $\lambda_1, \ldots, \lambda_k$ skalyarlar uchun:</p>
+        <div class="eq nonum plain">$$\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_k\boldsymbol{a}_k = \mathbf{0} \iff \lambda_1 f(\boldsymbol{a}_1) + \ldots + \lambda_k f(\boldsymbol{a}_k) = (0, \ldots, 0).$$</div>
+        <p>«⇒»: $f$ ni va chiziqlilikni qo‘llaymiz, $f(\mathbf{0}) = (0, \ldots, 0)$. «⇐»: ikkinchi tenglikning chap qismi — bu $f(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_k\boldsymbol{a}_k)$, u $f(\mathbf{0})$ ga teng, $f$ esa inyektiv. Shunday qilib, vektorlar va ularning satrlari bir xil chiziqli bog‘lanishlarga ega — xususan, notrivial bog‘lanish birida shunda va faqat shundagina bor, qachonki ikkinchisida bor bo‘lsa. Ustunlar uchun ham shunday: «satr ↦ ustun» o‘tishi — bu ham izomorfizm. Kitob natijani isbotlamaydi: u 4.3-teoremadan kelib chiqadi.</p>
+        <div class="env example" data-name="4.4-natija">
+          <p><b>(a) Sonlarda.</b> $1 + x$, $x + x^2$, $1 + 2x + x^2$ ko‘phadlar: satrlari $(1, 1, 0)$, $(0, 1, 1)$, $(1, 2, 1)$; uchinchisi — birinchi ikkitasining yig‘indisi, demak, $1 + 2x + x^2 = (1 + x) + (x + x^2)$ ham o‘rinli — sistema bog‘liq.</p>
+          <p><b>(b) Hayotdan.</b> Bir xil sharbatlardan tayyorlangan uchta kokteyl: agar uchinchisining «retsepti» (ulushlar satri) birinchi ikkitasi retseptlarining yig‘indisi bo‘lsa, uchinchi kokteylning o‘zini ham birinchi ikkitasini aralashtirib olish mumkin.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Belgi-funksiyalarning multikollinearligi ularning koeffitsiyentlari matritsasi bo‘yicha tekshiriladi: satrlar bog‘liq bo‘lsa, belgilar bir-birini takrorlaydi va regressiyaning normal tenglamasi aynigan bo‘ladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Satrlarni albatta <em>bitta</em> bazisga nisbatan olish kerak. $1 + x$ va $2 + 2x$ ko‘phadlar bog‘liq ($2 + 2x = 2(1 + x)$). Agar birinchisining koordinatalari $1, x$ bazisda, ikkinchisiniki — $2, 2x$ bazisda olinsa, $(1, 1)$ va $(1, 1)$ satrlar hosil bo‘ladi va $1 \cdot (1, 1) - 1 \cdot (1, 1) = (0, 0)$ «bog‘liqlik» yolg‘on $(1 + x) - (2 + 2x) = 0$ tenglikka undaydi. Turli bazislardagi satrlar vektorlar haqida hech narsa demaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.5-natija">4.5-NATIJA. <em>$\mathscr{V}$ — tayinlangan bazisli chekli o‘lchamli vektor fazo bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Nolmas» so‘zi bu yerda takrorlanmagan, ammo «tayinlangan bazisli» uni nazarda tutadi: nol fazoning bazisi yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.5-natija"><em>$\mathscr{V}$ fazoning $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlari sistemasining rangi shu vektorlarning tayinlangan bazisga nisbatan koordinatalar satrlaridan (ustunlaridan) tuzilgan matritsaning rangiga teng.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Sistemaning rangi — uning bazisidagi, ya’ni maksimal chiziqli erkli qism sistemasidagi vektorlar soni (<a data-lesson="7.26"></a>). 4.4-natijaga ko‘ra $\boldsymbol{a}_{i_1}, \ldots, \boldsymbol{a}_{i_r}$ qism sistema shunda va faqat shundagina erkli, qachonki mos satrlar erkli bo‘lsa; demak, vektorlar va satrlarning maksimal erkli qism sistemalari bir xil va ranglar teng. Satrlardan tuzilgan matritsaning rangi — uning satr rangi, ustunlardan tuzilganiniki — ustun rangi; ular beshinchi bobning 2.9-teoremasiga ko‘ra teng (<a data-lesson="7.27"></a>), shuning uchun istalgan yozuv yaraydi.</p>
+        <div class="env example" data-name="4.5-natija">
+          <p><b>(a) Sonlarda.</b> $1 + x$, $x + x^2$, $1 + 2x + x^2$ sistemaning rangi $\begin{bmatrix}1 &amp; 1 &amp; 0\\ 0 &amp; 1 &amp; 1\\ 1 &amp; 2 &amp; 1\end{bmatrix}$ matritsaning rangiga teng; uning determinanti $1 \cdot (1 - 2) - 1 \cdot (0 - 1) + 0 = 0$, minor esa $\begin{vmatrix}1 &amp; 1\\ 0 &amp; 1\end{vmatrix} = 1 \ne 0$, shuning uchun rang $2$.</p>
+          <p><b>(b) Hayotdan.</b> Bir nechta retsept orasida nechta «chinakam turli» aralashma borligi — aynan ulushlar jadvalining rangi.</p>
+          <p><b>(c) Dasturlashda.</b> Belgilar koordinatalari matritsasidan olingan <code>numpy.linalg.matrix_rank</code> — erkli belgilar soni; yuqoridagi ko‘phadlar uchun <code>matrix_rank([[1,1,0],[0,1,1],[1,2,1]])</code> <code>2</code> ni qaytaradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="coord-poly" data-config='{"fig": 2, "preset": "a"}'>
+      <p class="figcaption">Ko‘phadlarning koordinatalar satrlari bo‘yicha bog‘liqligi (4.4- va 4.5-natijalar). «Sistema» almashtirgichi darajasi $2$ dan oshmaydigan uchta ko‘phadni, «Bazis» almashtirgichi — $1, x, x^2$ yoki $1, x - 1, (x - 1)^2$ bazisni tanlaydi. Chapda — ko‘phadlar, o‘ngda — ularning koordinatalar satrlaridan tuzilgan matritsa, tabloda — shu matritsaning rangi va xulosa: rang vektorlar sonidan kichik bo‘lsa, sistema bog‘liq. Ikki bazisda satrlar turlicha, rang va xulosa esa — bir xil: bog‘liqlik — vektorlar yozuvining emas, ularning o‘zining xossasi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267">Vektor fazolar izomorfizmlarining xossalarini ko‘rib chiqamiz.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla. Bundan keyin — to‘rtta xossa: izomorfizmlar kompozitsiyasi (4.1), teskari izomorfizm (4.2), izomorflik ekvivalentlik munosabati sifatida (4.3), bazisning obrazi (4.4). Ular bosh yakun — 4.6-teorema uchun kerak. Xossalarning raqamlanishi teoremalarnikidan alohida, o‘ziniki.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.1-xossa">4.1-XOSSA. <em>Agar $f$ — $\mathscr{U}$ vektor fazoning $\mathscr{V}$ ustiga izomorfizmi va $g$ — $\mathscr{V}$ fazoning $\mathscr{W}$ ustiga izomorfizmi bo‘lsa, u holda ularning kompozitsiyasi $\mathscr{U}$ ning $\mathscr{W}$ ustiga izomorfizmi bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $gf\colon U \to W$, $(gf)(\boldsymbol{a}) = g(f(\boldsymbol{a}))$ kompozitsiya — avval $f$, keyin $g$. Tasdiq: ikki marta yo‘qotishsiz «kiyim almashtirish» — bu ham yo‘qotishsiz kiyim almashtirish.</p>
+        <div class="env example" data-name="4.1-xossa">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}^2$ dagi $f(x, y) = (x + y, x - y)$ va $g(u, v) = (2u, v)$: $(gf)(x, y) = (2x + 2y, x - y)$ — yana biyeksiya va chiziqli. Vektorda tekshirish: $(gf)(1, 2) = (6, -1)$.</p>
+          <p><b>(b) Hayotdan.</b> So‘mni tiyinga, tiyinni esa «tiyinning yuzdan bir ulushlari»ga o‘tkazish: natija ham teskarilanuvchi chiziqli qayta hisoblash.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Teskarilanuvchi chiziqli qatlamlar ketma-ketligi (nochiziqliliklarsiz normallashtiruvchi oqimlardagi kabi) — teskarilanuvchi chiziqli almashtirish.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.1-xossaning isboti"><span class="sp">Isbot</span>. Shartdan $gf$ — $U$ ni $W$ ning ustiga inyektiv akslantirish ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bu ikkinchi bobdagi funksiyalar haqidagi fakt (<a data-lesson="7.9"></a>): inyeksiyalar kompozitsiyasi inyektiv ($g(f(\boldsymbol{a})) = g(f(\boldsymbol{b})) \Rightarrow f(\boldsymbol{a}) = f(\boldsymbol{b}) \Rightarrow \boldsymbol{a} = \boldsymbol{b}$), syuryeksiyalar kompozitsiyasi syuryektiv ($\boldsymbol{w} \in W$ uchun $g(\boldsymbol{v}) = \boldsymbol{w}$ bo‘ladigan $\boldsymbol{v}$ bor, $\boldsymbol{v}$ uchun — $f(\boldsymbol{a}) = \boldsymbol{v}$ bo‘ladigan $\boldsymbol{a}$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267" data-role="4.1-xossaning isboti">$gf$ akslantirish chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qadam; tekshirish — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="267–268" data-role="4.1-xossaning isboti">Haqiqatan ham, $g$ va $f$ akslantirishlarning chiziqliligiga ko‘ra $V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ va $F$ dan olingan istalgan $\lambda$ uchun quyidagiga egamiz: $$(gf)(\boldsymbol{a} + \boldsymbol{b}) = g(f(\boldsymbol{a} + \boldsymbol{b})) = g(f(\boldsymbol{a}) + f(\boldsymbol{b})) = g(f(\boldsymbol{a})) + g(f(\boldsymbol{b})) = (gf)(\boldsymbol{a}) + (gf)(\boldsymbol{b}),$$ $$(gf)(\lambda\boldsymbol{a}) = g(f(\lambda\boldsymbol{a})) = g(\lambda f(\boldsymbol{a})) = \lambda g(f(\boldsymbol{a})) = \lambda(gf)(\boldsymbol{a}).$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$V$ dan olingan» deb bosilgan; «$U$ dan olingan» bo‘lishi kerak: $\boldsymbol{a}$, $\boldsymbol{b}$ vektorlar — $f$ ning argumentlari, $f$ esa $U$ da aniqlangan.</p>
+        </div>
+        <p>Har bir tenglik — bitta amal: kompozitsiya ta’rifi; $f$ ning additivligi ($g$ ning ichida); $g$ ning additivligi ($V$ dan olingan $f(\boldsymbol{a})$, $f(\boldsymbol{b})$ vektorlarga); yana kompozitsiya ta’rifi. Ikkinchi satrda ham shunday, ammo avval $f$ ning, keyin $g$ ning bir jinsliligi bilan. Sonlarda (yuqoridagi misol): $(gf)(1, 2) + (gf)(1, 0) = (6, -1) + (2, 1) = (8, 0) = (gf)(2, 2)$.</p>
+        <div class="env note" data-label="Terishdagi xususiyat">
+          <p>Kitobda birinchi formula «$=$» dan keyin ko‘chirilgan, belgi ikkinchi satr boshida takrorlangan; bu yerda u bir satrda, belgi — bir marta. 268-betning birinchi satri kattalashtirilgan kesma bo‘yicha o‘qilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.1-xossaning isboti">Demak, $gf$ — $\mathscr{U}$ ning $\mathscr{V}$ ustiga izomorfizmidir. $\square$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\mathscr{U}$ ning $\mathscr{V}$ ustiga izomorfizmi» deb bosilgan; 4.1-xossaning bayonidagi kabi «$\mathscr{U}$ ning $\mathscr{W}$ ustiga» bo‘lishi kerak.</p>
+        </div>
+        <p>$gf$ ning inyektivligi, «ning ustiga» ekani va chiziqliligi tekshirildi — izomorfizm ta’rifining barcha talablari shular.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.2-xossa">4.2-XOSSA. <em>Agar $f$ — $\mathscr{U}$ vektor fazoning $\mathscr{V}$ vektor fazo ustiga izomorfizmi bo‘lsa, u holda $f^{-1}$ — $\mathscr{V}$ ning $\mathscr{U}$ ustiga izomorfizmi bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$f$ ning ko‘rsatkichida faqat bir raqami bosilib chiqqan, minus belgisi ko‘rinmaydi; ma’nosi va isbotiga ko‘ra — $f^{-1}$.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> $f$ — biyeksiya, shuning uchun $f^{-1}\colon V \to U$ teskari funksiya mavjud: $f^{-1}(\boldsymbol{v})$ — $f(\boldsymbol{a}) = \boldsymbol{v}$ bo‘ladigan yagona $\boldsymbol{a}$ (<a data-lesson="7.9"></a>). Xossa shuni tasdiqlaydi: chiziqli biyeksiyaga teskari funksiyaning o‘zi ham chiziqli — «shifrni ochish» ham qo‘shish va skalyarga ko‘paytirishni hurmat qiladi.</p>
+        <div class="env example" data-name="4.2-xossa">
+          <p><b>(a) Sonlarda.</b> $f(x, y) = (x + y, x - y)$, $f^{-1}(u, v) = \left(\frac{u + v}{2}, \frac{u - v}{2}\right)$ — bu ham chiziqli. Tekshirish: $f^{-1}(3, 1) = (2, 1)$ va $f(2, 1) = (3, 1)$.</p>
+          <p><b>(b) Hayotdan.</b> Tiyinni qaytadan so‘mga o‘tkazish — $100$ ga bo‘lish — bu ham teskarilanuvchi chiziqli qayta hisoblash.</p>
+          <p><b>(c) Dasturlashda.</b> Agar <code>A</code> teskarilanuvchi matritsa bilan <code>y = A @ x</code> bo‘lsa, u holda <code>x = np.linalg.solve(A, y)</code> va o‘ng qismlar yig‘indisi uchun yechim — yechimlar yig‘indisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.2-xossaning isboti"><span class="sp">Isbot</span>. $f$ — $U$ ni $V$ ning ustiga inyektiv akslantirish bo‘lgani uchun $f^{-1}$ — $V$ ni $U$ ning ustiga inyektiv akslantirishdir.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$f$ dan keyingi tire uzilib bosilgan va ikkita kalta chiziqcha «--» ga o‘xshaydi; oddiy tire berilgan.</p>
+        </div>
+        <p>Funksiyalar haqidagi fakt (<a data-lesson="7.9"></a>): biyeksiyaga teskari funksiya — biyeksiya. $f^{-1}$ ning inyektivligi: $f^{-1}(\boldsymbol{u}) = f^{-1}(\boldsymbol{v})$ dan, $f$ ni qo‘llab, $\boldsymbol{u} = \boldsymbol{v}$ ni olamiz; «ning ustiga»: istalgan $\boldsymbol{a} \in U$ vektor $f^{-1}(f(\boldsymbol{a}))$ ga teng.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.2-xossaning isboti">Bundan tashqari, $f^{-1}$ chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qadam. Isbot usuli: $U$ dagi vektorlar tengligini ikkala qismga inyektiv $f$ ni qo‘llab tekshiramiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.2-xossaning isboti">Haqiqatan ham, $f$ akslantirishning chiziqliligiga ko‘ra $V$ dan olingan istalgan $\boldsymbol{a}$ va $F$ dan olingan istalgan $\lambda$ uchun quyidagiga egamiz: $$f(f^{-1}(\boldsymbol{a}) + f^{-1}(\boldsymbol{b})) = f(f^{-1}(\boldsymbol{a})) + f(f^{-1}(\boldsymbol{b})) = \boldsymbol{a} + \boldsymbol{b},$$ $$f(\lambda f^{-1}(\boldsymbol{a})) = \lambda f(f^{-1}(\boldsymbol{a})) = \lambda\boldsymbol{a},$$ bundan $$f^{-1}(\boldsymbol{a} + \boldsymbol{b}) = f^{-1}(\boldsymbol{a}) + f^{-1}(\boldsymbol{b}), \quad f^{-1}(\lambda\boldsymbol{a}) = \lambda f^{-1}(\boldsymbol{a}).$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Formulalarda ikkita $\boldsymbol{a}$ va $\boldsymbol{b}$ vektor qatnashadi, shuning uchun «$V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ uchun» bo‘lishi kerak.</p>
+        </div>
+        <p>Birinchi satr: $f$ ning additivligi va $f(f^{-1}(\boldsymbol{x})) = \boldsymbol{x}$. U $f^{-1}(\boldsymbol{a}) + f^{-1}(\boldsymbol{b})$ vektor $f$ da $\boldsymbol{a} + \boldsymbol{b}$ ga o‘tishini aytadi. Ammo $\boldsymbol{a} + \boldsymbol{b}$ ga $f^{-1}(\boldsymbol{a} + \boldsymbol{b})$ ham o‘tadi, $f$ esa inyektiv — demak, bu bitta vektorning o‘zi. «Bundan» so‘zidan keyingi birinchi tenglik shunday hosil bo‘ladi; ikkinchisi — xuddi shunday ikkinchi satrdan.</p>
+        <p>Sonlarda: $f^{-1}(3, 1) + f^{-1}(1, 1) = (2, 1) + (1, 0) = (3, 1) = f^{-1}(4, 2)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.2-xossaning isboti">Demak, $f^{-1}$ — $\mathscr{V}$ ning $\mathscr{U}$ ustiga izomorfizmidir. $\square$</summary>
+      <div class="sent-body">
+        <p>$V$ ning $U$ ustiga biyeksiyasi va chiziqli — izomorfizm. Muhimi: teskarisining chiziqliligini alohida talab qilish shart emas, u $f$ ning chiziqliligi va biyektivligidan kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.3-xossa">4.3-XOSSA. <em>$\mathscr{F}$ maydon ustidagi vektor fazolarning biror to‘plamidagi izomorfizm munosabati ekvivalentlik munosabatidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Fazolar to‘plamida «$\mathscr{U} \cong \mathscr{V}$» binar munosabat qaraladi. Ekvivalentlik munosabati — refleksiv, simmetrik va tranzitiv munosabat (<a data-lesson="7.10"></a>). «Biror to‘plamidagi» so‘zlari kerak, chunki to‘plamlar nazariyasida «barcha vektor fazolar to‘plami» yo‘q — fazolarning istalgan to‘plami olinadi.</p>
+        <div class="env example" data-name="izomorfizm sinflari">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}$ ustidagi fazolarning $\{\mathbf{R}^2, \mathbf{C}, \text{darajasi} \le 1 \text{ bo‘lgan ko‘phadlar}, \mathbf{R}^3\}$ to‘plamida ikkita sinf bor: birinchi uchta fazo (o‘lchami $2$) va $\{\mathbf{R}^3\}$.</p>
+          <p><b>(b) Hayotdan.</b> «Turli formatlardagi bir xil axborot» — fayllardagi ekvivalentlik munosabati: fayl o‘zi bilan ustma-ust tushadi, konvertatsiya teskarilanuvchi va konvertatsiyalar zanjirlari qo‘shiladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>(6,)</code>, <code>(2, 3)</code>, <code>(3, 2)</code> shaklidagi massivlar $\mathbf{R}$ ustidagi fazolar sifatida juft-juft izomorf — <code>reshape</code> istalganini istalganiga o‘tkazadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.3-xossaning isboti"><span class="sp">Isbot</span>. Izomorfizm munosabati, ravshanki, refleksiv.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{V}$ fazoni o‘zining ustiga $\boldsymbol{a} \mapsto \boldsymbol{a}$ ayniy akslantirish — biyeksiya va $\mathrm{id}(\boldsymbol{a} + \boldsymbol{b}) = \boldsymbol{a} + \boldsymbol{b}$, $\mathrm{id}(\lambda\boldsymbol{a}) = \lambda\boldsymbol{a}$; demak, $\mathscr{V} \cong \mathscr{V}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.3-xossaning isboti">4.1-xossaga ko‘ra u tranzitiv.</summary>
+      <div class="sent-body">
+        <p>Agar $\mathscr{U} \cong \mathscr{V}$ ($f$ izomorfizm) va $\mathscr{V} \cong \mathscr{W}$ ($g$ izomorfizm) bo‘lsa, u holda $gf$ — $\mathscr{U}$ ning $\mathscr{W}$ ustiga izomorfizmi, ya’ni $\mathscr{U} \cong \mathscr{W}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.3-xossaning isboti">4.2-xossaga ko‘ra izomorfizm munosabati simmetrik.</summary>
+      <div class="sent-body">
+        <p>Agar $f$ — $\mathscr{U}$ ning $\mathscr{V}$ ustiga izomorfizmi bo‘lsa, u holda $f^{-1}$ — $\mathscr{V}$ ning $\mathscr{U}$ ustiga izomorfizmi: $\mathscr{U} \cong \mathscr{V}$ dan $\mathscr{V} \cong \mathscr{U}$ kelib chiqadi. (Kitob tranzitivlikni simmetriklikdan oldin aytadi — tartib, albatta, muhim emas.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.3-xossaning isboti">Demak, izomorfizm munosabati ekvivalentlik munosabatidir.</summary>
+      <div class="sent-body">
+        <p>Uchala xossa tekshirildi. Kitobda bu yerda $\square$ belgisi yo‘q — shunday berilgan. Natija: fazolar to‘plami juft-juft izomorf fazolar sinflariga ajraladi; 4.6-teorema chekli o‘lchamli fazolar uchun sinf bitta son — o‘lcham bilan aniqlanishini ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.4-xossa">4.4-XOSSA. <em>Ushbu</em> $$(1)\quad \boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$$ <em>— $\mathscr{U}$ vektor fazoning bazisi va $f$ — $\mathscr{U}$ ning $\mathscr{V}$ vektor fazo ustiga izomorfizmi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shartlar: $\mathscr{U}$ da $n$ ta vektordan iborat bazis bor (demak, $\mathscr{U}$ nolmas va $n$ o‘lchamli) va $f$ — izomorfizm. $\mathscr{V}$ fazoning o‘lchami haqida oldindan hech narsa ma’lum emas — uni xossa topadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.4-xossa"><em>U holda $f(\boldsymbol{b}_1), \ldots, f(\boldsymbol{b}_n)$ vektorlar sistemasi $\mathscr{V}$ fazoning bazisi bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Izomorfizm bazisni bazisga o‘tkazadi. Bundan darhol $\dim\mathscr{V} = n = \dim\mathscr{U}$ — bu 4.6-teoremaning yarmi.</p>
+        <div class="env example" data-name="4.4-xossa">
+          <p><b>(a) Sonlarda.</b> $f(x, y) = (x + y, x - y)$ standart $(1, 0)$, $(0, 1)$ bazisni $(1, 1)$, $(1, -1)$ ga o‘tkazadi — bu ham $\mathbf{R}^2$ ning bazisi (determinant $\begin{vmatrix}1 &amp; 1\\ 1 &amp; -1\end{vmatrix} = -2 \ne 0$).</p>
+          <p><b>(b) Hayotdan.</b> Agar «tayanch» RGB ranglar majmuasi barcha ranglarni hosil qilsa, rang modeli teskarilanuvchi chiziqli almashtirilgandan keyin shu uch rangning obrazlari — yangi modelning tayanch ranglari.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $\mathbf{R}^{2 \times 2} \to \mathbf{R}^4$ izomorfizm (reshape) $E_{11}, E_{12}, E_{21}, E_{22}$ matritsaviy birliklarni standart $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_4$ bazisga — one-hot vektorlarga o‘tkazadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Chiziqli, ammo inyektiv bo‘lmagan akslantirish uchun noto‘g‘ri: $f(x, y) = (x, 0)$ akslantirish $(1, 0)$, $(0, 1)$ bazisni $(1, 0)$, $(0, 0)$ ga o‘tkazadi — nol vektorli sistema bog‘liq. Inyektiv, ammo «ning ustiga» bo‘lmagani uchun: $\mathbf{R}$ dan $\mathbf{R}^2$ ga $f(x) = (x, 0)$ akslantirish bitta $(1, 0)$ vektorni beradi — u erkli, ammo $\mathbf{R}^2$ ni hosil qilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268" data-role="4.4-xossaning isboti"><span class="sp">Isbot</span>. Ushbu $$(2)\quad f(\boldsymbol{b}_1), \ldots, f(\boldsymbol{b}_n)$$ vektorlar sistemasi chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>Reja: (a) (2) sistemaning erkliligini — bu yerda chiziqlilik va inyektivlik ishlaydi; (b) uning $\mathscr{V}$ ni hosil qilishini — bu yerda chiziqlilik va «ning ustiga» ishlaydi — isbotlash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="268–269" data-role="4.4-xossaning isboti">Haqiqatan ham, $f$ akslantirishning chiziqliligiga ko‘ra $F$ dan olingan istalgan $\lambda_1, \ldots, \lambda_n$ uchun quyidagi tenglikdan: $$\lambda_1 f(\boldsymbol{b}_1) + \ldots + \lambda_n f(\boldsymbol{b}_n) = \mathbf{0}',$$ bunda $\mathbf{0}'$ — $\mathscr{V}$ fazoning nol vektori, ushbu tengliklar kelib chiqadi: $$f(\lambda_1\boldsymbol{b}_1 + \ldots + \lambda_n\boldsymbol{b}_n) = \mathbf{0}' = f(\mathbf{0}),$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Jumla $f(\mathbf{0})$ dan keyin vergul bilan tugaydi, keyingisi esa bosh harf bilan boshlanadi (ruscha «V silu…»): nuqta bo‘lishi kerak.</p>
+        </div>
+        <p>Shtrix $\mathscr{V}$ fazoning $\mathbf{0}'$ nolini $\mathscr{U}$ fazoning $\mathbf{0}$ nolidan ajratadi. Birinchi tenglik: chiziqlilikka ko‘ra $\lambda_1 f(\boldsymbol{b}_1) + \ldots + \lambda_n f(\boldsymbol{b}_n) = f(\lambda_1\boldsymbol{b}_1 + \ldots + \lambda_n\boldsymbol{b}_n)$. Ikkinchisi: $f(\mathbf{0}) = \mathbf{0}'$ — izomorfizm nolni nolga o‘tkazadi ($f(\mathbf{0}) = f(0 \cdot \mathbf{0}) = 0 \cdot f(\mathbf{0}) = \mathbf{0}'$). 269-betning birinchi satri kattalashtirilgan kesma bo‘yicha o‘qilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.4-xossaning isboti">$f$ akslantirishning inyektivligiga ko‘ra oxirgi tenglikdan quyidagi kelib chiqadi: $$(3)\quad \lambda_1\boldsymbol{b}_1 + \ldots + \lambda_n\boldsymbol{b}_n = \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>Ikki $\lambda_1\boldsymbol{b}_1 + \ldots + \lambda_n\boldsymbol{b}_n$ va $\mathbf{0}$ vektorning obrazlari bir xil, inyektiv $f$ esa turli vektorlarni bittasiga o‘tkazmaydi. Inyektivliksiz qadam noto‘g‘ri: $f(x, y) = (x, 0)$ uchun $f(0, 5) = f(\mathbf{0})$ tenglik $(0, 5) = \mathbf{0}$ ni bermaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.4-xossaning isboti">(1) sistema chiziqli erkli bo‘lgani uchun (3) dan $\lambda_1 = 0, \ldots, \lambda_n = 0$ tengliklar kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>(1) bazisning chiziqli erkliligi ta’rifi. Yakun: (2) sistemaning $\mathbf{0}'$ ga teng yagona chiziqli kombinatsiyasi — trivial, ya’ni (2) sistema erkli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.4-xossaning isboti">Bundan tashqari, (1) sistema $\mathscr{V}$ fazoni hosil qiladi.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(1) sistema» deb bosilgan, «(2) sistema» bo‘lishi kerak: (1) sistema $\mathscr{U}$ da yotadi va $\mathscr{U}$ ni hosil qiladi, isbotlanayotgani esa — $\mathscr{V}$ ni (2) sistema hosil qilishi; bu yakuniy «Demak, (2) sistema $\mathscr{V}$ fazoni hosil qiladi» jumlasidan ham ko‘rinadi.</p>
+        </div>
+        <p>Ikkinchi qadamning bayoni: $\mathscr{V}$ ning har bir vektori — $f(\boldsymbol{b}_1), \ldots, f(\boldsymbol{b}_n)$ vektorlarning chiziqli kombinatsiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.4-xossaning isboti">Haqiqatan ham, agar $\boldsymbol{c} \in V$ bo‘lsa, u holda $f^{-1}(\boldsymbol{c}) \in U$ va bu vektorni quyidagi ko‘rinishda ifodalash mumkin: $$(4)\quad f^{-1}(\boldsymbol{c}) = \gamma_1\boldsymbol{b}_1 + \ldots + \gamma_n\boldsymbol{b}_n \quad (\gamma_1, \ldots, \gamma_n \in F),$$ chunki (1) sistema $\mathscr{U}$ fazoning bazisidir.</summary>
+      <div class="sent-body">
+        <p>$f^{-1}(\boldsymbol{c})$ mavjud, chunki $f$ — «ning ustiga» (va inyektiv); bu $U$ dagi vektor, $U$ ning istalgan vektori esa (1) bazis bo‘yicha yoyiladi (4.1-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.4-xossaning isboti">$f$ akslantirishning chiziqliligiga ko‘ra (4) dan quyidagi tengliklar kelib chiqadi: $$\boldsymbol{c} = f(\gamma_1\boldsymbol{b}_1 + \ldots + \gamma_n\boldsymbol{b}_n) = \gamma_1 f(\boldsymbol{b}_1) + \ldots + \gamma_n f(\boldsymbol{b}_n).$$</summary>
+      <div class="sent-body">
+        <p>(4) ning ikkala qismiga $f$ ni qo‘llaymiz: chapda $f(f^{-1}(\boldsymbol{c})) = \boldsymbol{c}$, o‘ngda — chiziqlilikka ko‘ra — (2) sistema vektorlarining kombinatsiyasi. Sonlarda: $f(x, y) = (x + y, x - y)$ bo‘lganda $\boldsymbol{c} = (3, 1)$ vektor uchun: $f^{-1}(\boldsymbol{c}) = (2, 1) = 2\boldsymbol{e}_1 + 1\boldsymbol{e}_2$ va $(3, 1) = 2(1, 1) + 1(1, -1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.4-xossaning isboti">Demak, (2) sistema $\mathscr{V}$ fazoni hosil qiladi va uning bazisidir.</summary>
+      <div class="sent-body">
+        <p>Erkli va hosil qiladi — bazis (va bo‘sh emas, chunki $n \ge 1$). Kitobda bu yerda $\square$ belgisi yo‘q — shunday berilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teorema">4.6-TEOREMA. <em>$\mathscr{U}$ va $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi chekli o‘lchamli vektor fazolar bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ikkala fazo chekli o‘lchamli va <em>bitta</em> maydon ustida. Nol fazoga yo‘l qo‘yiladi (uning o‘lchami $0$). 4.6 raqami 4.4- va 4.5-natijalardan keyingi umumiy raqamlanishni davom ettiradi; xossalar alohida raqamlangan edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teorema"><em>$\mathscr{U}$ va $\mathscr{V}$ fazolar shunda va faqat shundagina izomorf bo‘ladi, qachonki ularning o‘lchamlari teng bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Mezon: $\mathscr{U} \cong \mathscr{V} \iff \dim\mathscr{U} = \dim\mathscr{V}$. «Faqat shunda» (⇒) — izomorfizm o‘lchamni saqlaydi; «shunda» (⇐) — izomorfizm mavjud bo‘lishi uchun o‘lchamlarning tengligi yetarli. O‘lcham — chekli o‘lchamli fazoning to‘liq invarianti: undan boshqa «ichki» farqlari yo‘q.</p>
+        <div class="env example" data-name="4.6-teorema">
+          <p><b>(a) Sonlarda.</b> $2 \times 3$ matritsalar ($\dim = 6$) va darajasi $5$ dan oshmaydigan ko‘phadlar ($\dim = 6$) $\mathbf{R}$ ustida izomorf; $2 \times 2$ matritsalar ($\dim = 4$) va $\mathbf{R}^3$ esa — yo‘q.</p>
+          <p><b>(b) Hayotdan.</b> Erkli sonli maydonchalari soni bir xil bo‘lgan ikki anketani teskarilanuvchi chiziqli formula bilan bir-biriga o‘tkazish mumkin; uchta maydonchali anketani ikkita maydonchaligiga yo‘qotishsiz o‘tkazib bo‘lmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Belgilarning $\mathbf{R}^{100} \to \mathbf{R}^{10}$ chiziqli «siqilishi» (PCA’dagi kabi) teskarilanuvchi bo‘la olmaydi — o‘lchamlar turlicha; axborot muqarrar yo‘qoladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol: turli maydonlar">
+          <p>$\mathbf{C}$ ustidagi $\mathbf{C}$ bir o‘lchamli, $\mathbf{R}$ ustidagi $\mathbf{R}^2$ esa ikki o‘lchamli — ammo ularni teorema bilan taqqoslab bo‘lmaydi: maydonlar turlicha. Bitta $\mathbf{R}$ maydon ustida: $\mathbf{C} \cong \mathbf{R}^2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{U} \cong \mathscr{V}$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Zaruriylik (⇒) isbotining boshlanishi: izomorflikdan o‘lchamlar tengligini chiqarish. $f$ — $\mathscr{U}$ ning $\mathscr{V}$ ustiga izomorfizmi bo‘lsin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teoremaning isboti">Agar bu fazolardan biri nol bo‘lsa, u holda ikkinchisi ham nol bo‘ladi, ya’ni $\dim\mathscr{U} = \dim\mathscr{V} = 0$.</summary>
+      <div class="sent-body">
+        <p>Biyeksiya elementlar sonini saqlaydi: agar $U = \{\mathbf{0}\}$ bo‘lsa, u holda $V = f(U) = \{\mathbf{0}'\}$ («ning ustiga» bo‘lgani uchun); agar $V = \{\mathbf{0}'\}$ bo‘lsa, inyektivlikdan $U$ — bitta nuqta. Nol hol alohida qaraladi, chunki 4.4-xossa bazisni talab qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teoremaning isboti">Endi $\mathscr{U}$ va $\mathscr{V}$ — nolmas fazolar deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi hol: bunda $\mathscr{U}$ ning bazisi bor (chekli o‘lchamli nolmas fazo bazisga ega, 3.1-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teoremaning isboti">U holda, 4.4-xossaga ko‘ra, $\mathscr{U}$ fazo bazisining elementlari soni $\mathscr{V}$ fazo bazisining elementlari soniga teng (bu fazolarning o‘lchamlari teng).</summary>
+      <div class="sent-body">
+        <p>$\mathscr{U}$ fazoning $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$ bazisi $\mathscr{V}$ fazoning o‘shancha $n$ ta vektordan iborat $f(\boldsymbol{b}_1), \ldots, f(\boldsymbol{b}_n)$ bazisiga o‘tadi (ular turlicha — $f$ inyektiv). Fazoning barcha bazislari esa bir xil sondagi elementlardan iborat (3.2-teorema), demak, $\dim\mathscr{V} = n = \dim\mathscr{U}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teoremaning isboti">Endi $\dim\mathscr{U} = \dim\mathscr{V} = n$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Yetarlilik (⇐) isboti: o‘lchamlar tengligidan izomorfizm qurish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teoremaning isboti">Agar $n = 0$ bo‘lsa, u holda $\mathscr{U}$, $\mathscr{V}$ fazolar — nol fazolar va shuning uchun izomorf.</summary>
+      <div class="sent-body">
+        <p>$\mathbf{0} \mapsto \mathbf{0}'$ akslantirish — bir elementli to‘plamlar biyeksiyasi va chiziqlilik ravshan: $f(\mathbf{0} + \mathbf{0}) = \mathbf{0}' = \mathbf{0}' + \mathbf{0}'$, $f(\lambda\mathbf{0}) = \mathbf{0}' = \lambda\mathbf{0}'$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teoremaning isboti">Agar $n &gt; 0$ bo‘lsa, u holda 4.2-teoremaga ko‘ra $\mathscr{U} \cong \mathscr{F}^n$ va $\mathscr{F}^n \cong \mathscr{V}$.</summary>
+      <div class="sent-body">
+        <p>4.2-teorema $\mathscr{U} \cong \mathscr{F}^n$ va $\mathscr{V} \cong \mathscr{F}^n$ ni beradi; ikkinchisi 4.2-xossaga ko‘ra (simmetriklik) ag‘dariladi: $\mathscr{F}^n \cong \mathscr{V}$. Oshkor ko‘rinishda: $\mathscr{V}$ fazoning $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_n$ bazisi uchun $\mathscr{F}^n \to \mathscr{V}$, $(\gamma_1, \ldots, \gamma_n) \mapsto \gamma_1\boldsymbol{c}_1 + \ldots + \gamma_n\boldsymbol{c}_n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="4.6-teoremaning isboti">Izomorfizmning tranzitivligiga ko‘ra bundan $\mathscr{U}$ va $\mathscr{V}$ vektor fazolar izomorf ekani kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>4.1-xossa: $\mathscr{U} \to \mathscr{F}^n \to \mathscr{V}$ kompozitsiya — izomorfizm. Oshkor ko‘rinishda u $\boldsymbol{b}_i \mapsto \boldsymbol{c}_i$ o‘tkazadi: «$i$-bazis vektorini $i$-bazis vektoriga», $\mathscr{U}$ da koordinatalari $(\alpha_1, \ldots, \alpha_n)$ bo‘lgan ixtiyoriy vektorni esa — $\mathscr{V}$ dagi koordinatalari o‘shanday vektorga.</p>
+        <div class="env example" data-name="oshkor izomorfizm">
+          <p>Darajasi $1$ dan oshmaydigan ko‘phadlar ($\boldsymbol{b}_1 = 1$, $\boldsymbol{b}_2 = x$) va $\mathbf{R}$ ustidagi $\mathbf{C}$ ($\boldsymbol{c}_1 = 1$, $\boldsymbol{c}_2 = i$): $a + bx \mapsto a + bi$ izomorfizm. Masalan, $3 - 2x \mapsto 3 - 2i$, hamda $(3 - 2x) + (1 + x) = 4 - x \mapsto 4 - i = (3 - 2i) + (1 + i)$.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="1-mashq"><strong>1.</strong> $\mathscr{U}$ va $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi chekli o‘lchamli vektor fazolar bo‘lsin. $\mathscr{U}$ fazoning $\mathscr{V}$ ga monomorfizmi shunda va faqat shundagina mavjud bo‘lishini ko‘rsating, qachonki $\dim\mathscr{U} \leqslant \dim\mathscr{V}$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>So‘zlarning ma’nosi.</strong> Algebra monomorfizmi (joylash) — inyektiv gomomorfizm (<a data-lesson="7.14"></a>); vektor fazolar uchun bu inyektiv chiziqli $f\colon U \to V$ akslantirish — «ga», «ning ustiga» bo‘lishi shart emas. $\dim\mathscr{U} = k$, $\dim\mathscr{V} = n$ bo‘lsin.</p>
+        <p><strong>Yechim. Zaruriylik.</strong> $f$ — monomorfizm bo‘lsin. Agar $k = 0$ bo‘lsa, u holda $k \le n$. Aks holda $\mathscr{U}$ fazoning $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_k$ bazisini olamiz. 4.4-xossa isbotining birinchi yarmi (<a href="#s57">№&nbsp;57</a>–<a href="#s59">№&nbsp;59</a>) faqat chiziqlilik va inyektivlikdan foydalanadi, shuning uchun bu yerda ham $f(\boldsymbol{b}_1), \ldots, f(\boldsymbol{b}_k)$ sistema chiziqli erkli. Bazisi $n$ ta vektordan iborat fazoda $n$ tadan ko‘p vektorli istalgan sistema bog‘liq (3.3-natija, <a data-lesson="7.37"></a>; $n = 0$ bo‘lganda $V = \{\mathbf{0}'\}$ da erkli sistemalar umuman yo‘q). Demak, $k \le n$.</p>
+        <p><strong>Yetarlilik.</strong> $k \le n$ bo‘lsin. $k = 0$ bo‘lganda $\mathbf{0} \mapsto \mathbf{0}'$ yaraydi. $k &gt; 0$ bo‘lganda $\mathscr{U}$ da $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_k$ va $\mathscr{V}$ da $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_n$ bazislarni olib, quyidagicha belgilaymiz:</p>
+        <div class="eq nonum plain">$$f(\alpha_1\boldsymbol{b}_1 + \ldots + \alpha_k\boldsymbol{b}_k) = \alpha_1\boldsymbol{c}_1 + \ldots + \alpha_k\boldsymbol{c}_k.$$</div>
+        <p>4.1-teoremaga ko‘ra ta’rif to‘g‘ri (koordinatalar yagona); chiziqlilik <a href="#s27">№&nbsp;27</a>–<a href="#s28">№&nbsp;28</a> dagi kabi tekshiriladi; inyektivlik: agar $\sum\alpha_i\boldsymbol{c}_i = \sum\beta_i\boldsymbol{c}_i$ ($i \le k$) bo‘lsa, u holda $\sum(\alpha_i - \beta_i)\boldsymbol{c}_i = \mathbf{0}'$ va $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_k$ ning erkliligidan barcha $\alpha_i = \beta_i$. $\square$</p>
+        <div class="env example" data-name="1-mashq">
+          <p>$\mathbf{R}^2 \to \mathbf{R}^3$, $(x, y) \mapsto (x, y, 0)$ — monomorfizm ($2 \le 3$). $\mathbf{R}^3 \to \mathbf{R}^2$ monomorfizm yo‘q: uchta bazis vektorining $\mathbf{R}^2$ dagi obrazlari har doim bog‘liq.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="269" data-role="2-mashq"><strong>2.</strong> $\mathscr{U}$ va $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi chekli o‘lchamli vektor fazolar bo‘lsin. $\mathscr{U}$ fazoning $\mathscr{V}$ ustiga epimorfizmi shunda va faqat shundagina mavjud bo‘lishini isbotlang, qachonki $\dim\mathscr{U} \geqslant \dim\mathscr{V}$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>So‘zlarning ma’nosi.</strong> Epimorfizm — <em>ustiga</em> gomomorfizm (<a data-lesson="7.14"></a>): chiziqli syuryektiv akslantirish, inyektivlik talab qilinmaydi. $\dim\mathscr{U} = k$, $\dim\mathscr{V} = n$.</p>
+        <p><strong>Yechim. Zaruriylik.</strong> $f$ — epimorfizm bo‘lsin. Agar $k = 0$ bo‘lsa, u holda $V = f(U) = \{\mathbf{0}'\}$ va $n = 0$. Aks holda $\mathscr{U}$ fazoning $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_k$ bazisi uchun $f(\boldsymbol{b}_1), \ldots, f(\boldsymbol{b}_k)$ sistema $\mathscr{V}$ ni hosil qiladi: istalgan $\boldsymbol{c} \in V$ vektor biror $\boldsymbol{a} = \sum\gamma_i\boldsymbol{b}_i$ uchun $f(\boldsymbol{a})$ ga teng va $\boldsymbol{c} = \sum\gamma_i f(\boldsymbol{b}_i)$ — <a href="#s61">№&nbsp;61</a>–<a href="#s62">№&nbsp;62</a> dagi kabi, faqat $f^{-1}(\boldsymbol{c})$ o‘rniga istalgan proobrazni olamiz. Agar $\mathscr{V}$ nolmas bo‘lsa, fazoni hosil qiluvchi bu sistemaning bazisi — $\mathscr{V}$ ning bazisi (3.1-teorema), unda ko‘pi bilan $k$ ta vektor bor; demak, $n \le k$ ($n = 0$ bo‘lganda bu ravshan).</p>
+        <p><strong>Yetarlilik.</strong> $k \ge n$ bo‘lsin. $n = 0$ bo‘lganda barcha vektorlarni $\mathbf{0}'$ ga akslantirish yaraydi. $n &gt; 0$ bo‘lganda (u holda $k &gt; 0$ ham) quyidagicha belgilaymiz:</p>
+        <div class="eq nonum plain">$$f(\alpha_1\boldsymbol{b}_1 + \ldots + \alpha_k\boldsymbol{b}_k) = \alpha_1\boldsymbol{c}_1 + \ldots + \alpha_n\boldsymbol{c}_n$$</div>
+        <p>(raqami $n$ dan katta koordinatalar «unutiladi»). U yuqoridagi kabi to‘g‘ri aniqlangan va chiziqli hamda «ning ustiga»: $\gamma_1\boldsymbol{c}_1 + \ldots + \gamma_n\boldsymbol{c}_n = f(\gamma_1\boldsymbol{b}_1 + \ldots + \gamma_n\boldsymbol{b}_n)$. $\square$</p>
+        <div class="env example" data-name="2-mashq">
+          <p>$\mathbf{R}^3 \to \mathbf{R}^2$, $(x, y, z) \mapsto (x, y)$ proyeksiya — epimorfizm, ammo izomorfizm emas: $(0, 0, 1) \mapsto (0, 0)$. Mashinaviy o‘qitishda belgilar shu tarzda «tashlab yuboriladi».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="3-mashq"><strong>3.</strong> $\mathscr{U}$ va $\mathscr{V}$ — $m$ ta elementdan iborat chekli $\mathscr{F}$ maydon ustidagi $n$ o‘lchamli vektor fazolar bo‘lsin. $\mathscr{U}$ fazoning $\mathscr{V}$ fazo ustiga nechta izomorfizmi mavjud?</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha matnda «polem $\mathscr{F}$» («maydon») so‘zlaridan keyin belgining faqat juda kichik izi bosilib chiqqan — satr chizig‘idan bir oz pastda, vergulning dumchasi turadigan joyda; yuqori qismi (doirachasi) bosilmagan. U nuqtaga o‘xshamaydi: o‘sha satrdagi nuqta («elementov.» dan keyin) ikki marta yirikroq va balandroq, satr chizig‘ida turadi. Ma’no bo‘yicha (keyin kichik harf bilan «sostoyashchim» keladi) bu vergul. 270-betning suv belgisi ostidagi birinchi satri kattalashtirilgan kesma bo‘yicha o‘qilgan.</p>
+        </div>
+        <p><strong>Javob.</strong> $n \ge 1$ bo‘lganda $(m^n - 1)(m^n - m)(m^n - m^2)\cdots(m^n - m^{n-1})$ ta; $n = 0$ bo‘lganda — bitta $\mathbf{0} \mapsto \mathbf{0}'$ izomorfizm (bo‘sh ko‘paytma).</p>
+        <p><strong>Yechim.</strong> $\mathscr{U}$ fazoning $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$ bazisini tayinlaymiz. (1) $f$ izomorfizm uni $\mathscr{V}$ fazoning tartiblangan $f(\boldsymbol{b}_1), \ldots, f(\boldsymbol{b}_n)$ bazisiga o‘tkazadi (4.4-xossa). (2) Aksincha, istalgan tartiblangan $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_n$ bazis uchun $\sum\alpha_i\boldsymbol{b}_i \mapsto \sum\alpha_i\boldsymbol{c}_i$ akslantirish — izomorfizm (4.6-teorema isbotidagi kabi). (3) Chiziqli akslantirish bazis obrazlari bilan bir qiymatli aniqlanadi: $f(\sum\alpha_i\boldsymbol{b}_i) = \sum\alpha_i f(\boldsymbol{b}_i)$. Demak, izomorfizmlar soni $\mathscr{V}$ dagi tartiblangan bazislar soniga teng.</p>
+        <p>Tartiblangan bazislarni sanaymiz. $V \cong F^n$ da $m^n$ ta vektor bor. $\boldsymbol{c}_1$ — istalgan nolmas vektor: $m^n - 1$ ta usul. Agar erkli $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_j$ lar allaqachon tanlangan bo‘lsa, ularning chiziqli qobig‘i $\mathscr{F}^j$ ga izomorf va unda roppa-rosa $m^j$ ta vektor bor; $\boldsymbol{c}_{j+1}$ shunda va faqat shundagina erklilikni saqlaydi, qachonki undan tashqarida yotsa: $m^n - m^j$ ta usul. $n$ ta qadamdan keyin $n$ ta erkli vektor hosil bo‘ladi — bu bazis: aks holda 3.6-teoremaga ko‘ra ularni $n$ tadan ko‘p vektorli bazisgacha to‘ldirish mumkin bo‘lar edi, bu esa 3.2-teoremaga zid. Ko‘paytiramiz.</p>
+        <div class="env example" data-name="to‘liq ko‘rib chiqish bilan tekshirish">
+          <p>$n = 1$: $m - 1$ (nolmas skalyarlarga ko‘paytirishlar). $n = 2$, $m = 2$: $(4 - 1)(4 - 2) = 6$; $n = 2$, $m = 3$: $8 \cdot 6 = 48$; $n = 3$, $m = 2$: $7 \cdot 6 \cdot 4 = 168$. To‘rtala son kompyuterda to‘liq ko‘rib chiqish bilan tasdiqlangan; $\mathbf{Z}_2^2$ uchun barcha $4^4 = 256$ ta akslantirish ko‘rib chiqilgan, ular orasida chiziqli biyeksiyalar roppa-rosa $6$ ta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="4-mashq"><strong>4.</strong> $\mathscr{F}$ maydon ustidagi, chekli o‘lchamli bo‘lmagan vektor fazoga misol keltiring.</summary>
+      <div class="sent-body">
+        <p><strong>Misol.</strong> $F^{(\infty)}$ — $F$ elementlarining faqat chekli sondagi hadlari noldan farqli bo‘lgan $(\alpha_0, \alpha_1, \alpha_2, \ldots)$ ketma-ketliklari to‘plami, qo‘shish va skalyarga ko‘paytirish koordinatalar bo‘yicha. Vektor fazo aksiomalari $\mathscr{F}^n$ uchun bo‘lgani kabi koordinatalar bo‘yicha tekshiriladi, «finit» ketma-ketliklarning yig‘indisi va karralisi esa finit. (Aslida bular $\mathscr{F}$ ustidagi $\alpha_0 + \alpha_1x + \alpha_2x^2 + \ldots$ ko‘phadlar.)</p>
+        <p><strong>Nega chekli o‘lchamli emas.</strong> Fazo chekli $\{\boldsymbol{p}_1, \ldots, \boldsymbol{p}_k\}$ to‘plam tomonidan hosil qilingan bo‘lsin. Har bir $\boldsymbol{p}_j$ ning nolmas hadlari biror umumiy $N$ uchun faqat raqami $\le N$ bo‘lgan o‘rinlarda turadi. U holda istalgan chiziqli kombinatsiyaning ham raqami $&gt; N$ bo‘lgan barcha hadlari nolga teng. Ammo $N + 1$-o‘rnida bir turgan $\boldsymbol{e}_{N+1} = (0, \ldots, 0, 1, 0, \ldots)$ fazoda yotadi — $V = L(\boldsymbol{p}_1, \ldots, \boldsymbol{p}_k)$ ga zid.</p>
+        <p>Boshqa misollar (isbotsiz): $\mathbf{R}$ ustidagi barcha $\mathbf{R} \to \mathbf{R}$ funksiyalar; $\mathbf{Q}$ ustidagi $\mathbf{R}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="5-mashq"><strong>5.</strong> $\mathscr{W}$ — $\mathscr{F}$ maydon ustidagi, chekli o‘lchamli bo‘lmagan vektor fazo bo‘lsin. $\mathscr{F}$ maydon ustidagi istalgan chekli o‘lchamli $\mathscr{V}$ vektor fazoning $\mathscr{W}$ fazoga monomorfizmi mavjudligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> <em>1-qadam: $\mathscr{W}$ da istalgan $k$ ta vektordan iborat erkli sistema bor.</em> Induksiya. $\mathscr{W}$ nol emas (nol fazo $\{\mathbf{0}\}$ to‘plam tomonidan hosil qilinadi va chekli o‘lchamli), shuning uchun $\boldsymbol{w}_1 \ne \mathbf{0}$ bor — bu $k = 1$. $\boldsymbol{w}_1, \ldots, \boldsymbol{w}_k$ erkli bo‘lsin. $L(\boldsymbol{w}_1, \ldots, \boldsymbol{w}_k) \ne W$, aks holda $\mathscr{W}$ chekli o‘lchamli bo‘lar edi; $\boldsymbol{w}_{k+1} \in W \setminus L(\boldsymbol{w}_1, \ldots, \boldsymbol{w}_k)$ ni olamiz. $\boldsymbol{w}_1, \ldots, \boldsymbol{w}_{k+1}$ sistema erkli: notrivial bog‘lanishda $\boldsymbol{w}_{k+1}$ oldidagi koeffitsiyent nol bo‘la olmaydi (aks holda birinchi $k$ tasi bog‘liq), unda esa $\boldsymbol{w}_{k+1}$ qolganlari orqali ifodalanadi — ziddiyat (o‘sha usul — 3.5-teoremaning isbotida, <a data-lesson="7.37"></a>).</p>
+        <p><em>2-qadam.</em> $\dim\mathscr{V} = n$ bo‘lsin. $n = 0$ bo‘lganda $\mathbf{0} \mapsto \mathbf{0}$ yaraydi. $n &gt; 0$ bo‘lganda $\mathscr{V}$ fazoning $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_n$ bazisini, 1-qadamdagi erkli $\boldsymbol{w}_1, \ldots, \boldsymbol{w}_n$ larni olib, $f(\sum\alpha_i\boldsymbol{c}_i) = \sum\alpha_i\boldsymbol{w}_i$ deb belgilaymiz. 1-mashqdagi kabi, $f$ to‘g‘ri aniqlangan, chiziqli va inyektiv — monomorfizm. $\square$</p>
+        <div class="env example" data-name="5-mashq">
+          <p>$\mathbf{R}$ ustida $\mathbf{R}^3 \to F^{(\infty)}$: $(a, b, c) \mapsto (a, b, c, 0, 0, \ldots)$, ya’ni «$a + bx + cx^2$ ko‘phad». Istalgan chekli o‘lchamli fazo cheksiz o‘lchamlisining ichiga joylashadi.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Bazisni ko‘rsatmasdan koordinatalar">
+    <p>«$(3, 1)$ vektorning koordinatalari» — tartiblangan bazis aytilmaguncha ma’nosiz gap: standart bazisda bu $(3, 1)$, $(1, 1)$, $(1, -1)$ bazisda — $(2, 1)$, $(1, -1)$, $(1, 1)$ bazisda — $(1, 2)$.</p>
+  </div>
+  <div class="env warn" data-label="Izomorfizm = chiziqli akslantirish">
+    <p>Chiziqlilikning o‘zi kam: inyektivlik va «ning ustiga» ham kerak. $(x, y, z) \mapsto (x, y)$ proyeksiya chiziqli, ammo izomorfizm emas; $(x, y) \mapsto (x, y, 0)$ joylash chiziqli va inyektiv, ammo «ning ustiga» emas.</p>
+  </div>
+  <div class="env warn" data-label="Biyeksiya = izomorfizm">
+    <p>$x \mapsto x^3$ va $x \mapsto x + 1$ — $\mathbf{R}$ ning $\mathbf{R}$ ustiga biyeksiyalari, ammo izomorfizm emas. Izomorfizm har doim $\mathbf{0}$ ni $\mathbf{0}$ ga o‘tkazadi.</p>
+  </div>
+  <div class="env warn" data-label="Kompozitsiyadagi tartib">
+    <p>$gf$ — «avval $f$, keyin $g$». $f\colon U \to V$ va $g\colon V \to W$ uchun $fg$ kompozitsiya umuman aniqlanmagan.</p>
+  </div>
+  <div class="env warn" data-label="Turli maydonlar ustidagi o‘lchamlarni taqqoslash">
+    <p>4.6-teorema — bitta maydon ustidagi fazolar uchun. $\mathbf{C}$ $\mathbf{C}$ ustida bir o‘lchamli va $\mathbf{R}$ ustida ikki o‘lchamli.</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>4.1-teoremaning (2) formulasida $\alpha_1$ o‘rniga $\alpha_{\mathrm{i}}$ (tik «i»); koordinatalar ta’rifida $\boldsymbol{b}_n$ o‘rniga $\boldsymbol{b}_m$; «$\mathscr{U}$ ni $\mathscr{V}$ ning ustiga» o‘rniga «$\mathscr{U}$ va $\mathscr{V}$ fazoning»; 4.1-xossaning isbotida «$U$ dan olingan» o‘rniga «$V$ dan olingan» va «$\mathscr{U}$ ning $\mathscr{W}$ ustiga» o‘rniga «$\mathscr{U}$ ning $\mathscr{V}$ ustiga»; 4.2-xossada vektorlar ikkita bo‘lsa ham «istalgan $\boldsymbol{a}$ uchun»; 4.4-xossaning isbotida «(2)» o‘rniga «(1) sistema» va nuqta o‘rniga vergul.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>4.1-teorema:</strong> $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$ bazisga nisbatan har bir vektor yagona usulda yoyiladi: $\boldsymbol{a} = \alpha_1\boldsymbol{b}_1 + \ldots + \alpha_n\boldsymbol{b}_n$. Mavjudlik — bazis fazoni hosil qilishidan, yagonalik — erklilikdan.</li>
+      <li>$\alpha_1, \ldots, \alpha_n$ <strong>koordinatalar</strong>; $(\alpha_1, \ldots, \alpha_n)$ <strong>koordinatalar satri</strong> va <strong>ustuni</strong> — tayinlangan tartiblangan bazisga nisbatan.</li>
+      <li><strong>Izomorfizm</strong> — $\mathscr{U}$ ni $\mathscr{V}$ <em>ning ustiga</em> qo‘shish va skalyarlarga ko‘paytirishni saqlaydigan inyektiv akslantirish; $\mathscr{U} \cong \mathscr{V}$ — izomorfizm mavjud.</li>
+      <li><strong>4.2-, 4.3-teoremalar:</strong> «vektor ↦ koordinatalar satri» — $\mathscr{V}$ ning $\mathscr{F}^n$ ustiga izomorfizmi. <strong>4.4-, 4.5-natijalar:</strong> vektorlar sistemasining bog‘liqligi va rangi — ularning koordinatalar satrlari (ustunlari) matritsasiniki bilan bir xil.</li>
+      <li><strong>4.1–4.4-xossalar:</strong> izomorfizmlarning kompozitsiyasi va izomorfizmga teskari akslantirish — izomorfizmlar; $\cong$ — ekvivalentlik munosabati; izomorfizm bazisni bazisga o‘tkazadi.</li>
+      <li><strong>4.6-teorema:</strong> bitta maydon ustidagi chekli o‘lchamli fazolar izomorf $\iff$ ularning o‘lchamlari teng.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$(3, 1)$ vektorning $\\boldsymbol{b}_1 = (1, 1)$, $\\boldsymbol{b}_2 = (1, -1)$ bazisga nisbatan koordinatalar satri qanday?", "options": ["$(3, 1)$", "$(2, 1)$", "$(1, 2)$", "$(4, 2)$"], "answer": 1, "explain": "$2(1, 1) + 1(1, -1) = (3, 1)$; 4.1-teoremaga ko‘ra boshqa yoyilma yo‘q."},
+      {"q": "Bazisning qaysi xossasi koordinatalarning yagonaligini ta’minlaydi?", "options": ["u fazoni hosil qiladi", "u chiziqli erkli", "u bo‘sh emas", "u tartiblangan"], "answer": 1, "explain": "Ikki ifodaning ayirmasi $\\mathbf{0}$ ga teng chiziqli kombinatsiyani beradi; erklilik barcha koeffitsiyentlarni nolga aylantiradi."},
+      {"q": "$x^2 - 2x + 3$ ko‘phadning $1, x - 1, (x - 1)^2$ bazisdagi koordinatalar satri…", "options": ["$(3, -2, 1)$", "$(2, 0, 1)$", "$(1, -2, 3)$", "$(2, 1, 1)$"], "answer": 1, "explain": "$(x - 1)^2 + 2 = x^2 - 2x + 3$, $x - 1$ oldidagi koeffitsiyent $0$ ga teng."},
+      {"q": "$\\mathbf{R} \\to \\mathbf{R}$ akslantirishlardan qaysi biri — vektor fazolar izomorfizmi?", "options": ["$x \\mapsto x + 1$", "$x \\mapsto x^3$", "$x \\mapsto -5x$", "$x \\mapsto 0$"], "answer": 2, "explain": "$-5x$ chiziqli va biyektiv; $x + 1$ va $x^3$ chiziqli emas, $x \\mapsto 0$ inyektiv emas."},
+      {"q": "$\\mathbf{R}^3$ dan $\\mathbf{R}^2$ ga $(x, y, z) \\mapsto (x, y)$ akslantirish — bu…", "options": ["izomorfizm", "monomorfizm, ammo epimorfizm emas", "epimorfizm, ammo izomorfizm emas", "chiziqli bo‘lmagan akslantirish"], "answer": 2, "explain": "Chiziqli va «ning ustiga», ammo $(0, 0, 1) \\mapsto (0, 0)$ — inyektiv emas."},
+      {"q": "$1 + x$, $x + x^2$, $1 + 2x + x^2$ ko‘phadlar chiziqli…", "options": ["erkli, rang 3", "bog‘liq, rang 2", "bog‘liq, rang 1", "erkli, rang 2"], "answer": 1, "explain": "$(1, 1, 0)$, $(0, 1, 1)$, $(1, 2, 1)$ satrlar: uchinchisi — birinchi ikkitasining yig‘indisi; 4.4- va 4.5-natijalarga ko‘ra sistemaning rangi $2$ ga teng."},
+      {"q": "$\\mathbf{R}$ ustidagi qaysi fazolar izomorf?", "options": ["$2 \\times 2$ matritsalar va $\\mathbf{R}^3$", "darajasi $\\le 3$ bo‘lgan ko‘phadlar va $2 \\times 2$ matritsalar", "$\\mathbf{C}$ va $\\mathbf{R}$", "$\\mathbf{R}^2$ va $\\mathbf{R}^4$"], "answer": 1, "explain": "Ikkala o‘lcham $4$ ga teng — 4.6-teorema."},
+      {"q": "$\\mathbf{Z}_2^2$ fazoning o‘z ustiga nechta izomorfizmi bor?", "options": ["$4$", "$6$", "$16$", "$24$"], "answer": 1, "explain": "$(2^2 - 1)(2^2 - 2) = 3 \\cdot 2 = 6$ — tartiblangan bazislar soni (3-mashq)."},
+      {"q": "Nega $\\cong$ munosabat simmetrik?", "options": ["4.1-xossaga ko‘ra (kompozitsiya)", "4.2-xossaga ko‘ra (izomorfizmga teskari akslantirish — izomorfizm)", "4.4-xossaga ko‘ra (bazisning obrazi)", "4.1-teoremaga ko‘ra"], "answer": 1, "explain": "Agar $f$ — $\\mathscr{U}$ ning $\\mathscr{V}$ ustiga izomorfizmi bo‘lsa, u holda $f^{-1}$ — $\\mathscr{V}$ ning $\\mathscr{U}$ ustiga izomorfizmi."},
+      {"q": "4.4-xossa isbotining qayerida kitob «(2)» o‘rniga «(1) sistema» deb yozadi?", "options": ["«Bundan tashqari, (1) sistema $\\mathscr{V}$ fazoni hosil qiladi»", "«(1) sistema chiziqli erkli bo‘lgani uchun»", "«chunki (1) sistema $\\mathscr{U}$ fazoning bazisidir»", "hech qayerda"], "answer": 0, "explain": "$\\mathscr{V}$ fazoni obrazlarning (2) $f(\\boldsymbol{b}_i)$ sistemasi hosil qiladi; qolgan ikki joyda (1) — to‘g‘ri."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

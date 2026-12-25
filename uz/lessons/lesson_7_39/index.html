@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.39">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.39 Skalyar ko‘paytmali vektor fazolar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi yettinchi bobining 5-§ «Skalyar ko‘paytmali vektor fazolar» paragrafi jumlama-jumla: skalyar ko‘paytirish va skalyar ko‘paytma, aynimagan ko‘paytirish, vektorlarning ortogonal sistemalari va ularning chiziqli erkliligi, ortogonallashtirish jarayoni, ortogonal bazis, qism fazoning ortogonal to‘ldiruvchisi, V = L ⊕ L⊥ yoyilma va barcha to‘qqizta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_39/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Shu paytgacha vektor fazoda vektorlarni faqat qo‘shish va skalyarlarga ko‘paytirish mumkin edi. Bu paragraf uchinchi amalni — <span class="term">skalyar ko‘paytirishni</span> (scalar product, inner product) qo‘shadi: $\boldsymbol{a}, \boldsymbol{b}$ vektorlar juftiga $\boldsymbol{a} \cdot \boldsymbol{b}$ <em>son</em> mos qo‘yiladi. U bilan birga <span class="term">ortogonallik</span> (chizmasiz «perpendikulyarlik»), vektorning koordinatalari bitta $\lambda_i = \dfrac{\boldsymbol{a} \cdot \boldsymbol{b}_i}{\boldsymbol{b}_i \cdot \boldsymbol{b}_i}$ formula bilan topiladigan <span class="term">ortogonal bazis</span>, <span class="term">ortogonallashtirish jarayoni</span> (Gram–Schmidt process) va $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$ yoyilmani beradigan $\mathscr{L}^\perp$ <span class="term">ortogonal to‘ldiruvchi</span> paydo bo‘ladi.</p>
+  <p>O‘tgan darslarga tayanamiz: maydon va uning asosiy to‘plami — <a data-lesson="7.22"></a>; $\mathscr{F}^n$ arifmetik fazo, chiziqli kombinatsiya, chiziqli bog‘liqlik — <a data-lesson="7.26"></a>; bir jinsli chiziqli tenglamalar sistemalari — <a data-lesson="7.27"></a> va <a data-lesson="7.28"></a>; akslantirish — <a data-lesson="7.9"></a>. Yettinchi bobdan: vektor fazo va qisqartirish qoidasi — <a data-lesson="7.35"></a>; qism fazo, $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ chiziqli qobiq, qism fazolarning yig‘indisi va $\oplus$ to‘g‘ri yig‘indisi — <a data-lesson="7.36"></a>; bazis, $\dim$ o‘lcham, 3.1- va 3.6-teoremalar — <a data-lesson="7.37"></a>; koordinatalar va izomorfizm — <a data-lesson="7.38"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>skalyar ko‘paytma</strong> — chiziqli modellarning yuragi: $\hat y = \boldsymbol{w} \cdot \boldsymbol{x}$ bashorat; transformerlardagi diqqat (attention) so‘rovlar va kalitlarni $\boldsymbol{q} \cdot \boldsymbol{k}$ skalyar ko‘paytmalar bilan taqqoslaydi; embeddinglarning kosinus yaqinligi — normalangan vektorlarning skalyar ko‘paytmasi;</li>
+    <li><strong>ortogonallashtirish</strong>: Gram — Shmidt jarayoni QR-yoyilma (<code>numpy.linalg.qr</code>) asosida yotadi, eng kichik kvadratlar masalasi esa shu yoyilma orqali barqaror yechiladi;</li>
+    <li><strong>proyeksiya va ortogonal to‘ldiruvchi</strong>: chiziqli regressiyaning qoldiqlari belgilar fazosiga ortogonal, $\boldsymbol{y} = \hat{\boldsymbol{y}} + \boldsymbol{e}$, $\boldsymbol{e} \perp L(X \text{ ustunlari})$ — bu 5.6-teoremadagi $\boldsymbol{a} = \lambda_1\boldsymbol{b}_1 + \ldots + \lambda_m\boldsymbol{b}_m + \boldsymbol{x}$ yoyilmaning aynan o‘zi;</li>
+    <li><strong>bir jinsli sistemalar</strong>: $A\boldsymbol{x} = \mathbf{0}$ ning yechimlari to‘plami — $A$ matritsa satrlarining ortogonal to‘ldiruvchisi (paragraf oxiridagi misol).</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) yettinchi bobi «Vektor fazolar»ning 5-§ «Skalyar ko‘paytmali vektor fazolar» paragrafi bo‘yicha boradi, 270–276-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar tahlilda qayd etilgan, formulalardagilari qanday bosilgan bo‘lsa, shunday qoldirilgan; bosilmay qolgan harflar tiklangan va bu ham qayd etilgan. Ikkita interaktiv rasm ortogonallashtirish jarayonini qadamma-qadam (jumladan, «odatdagidan boshqacha» skalyar ko‘paytirishlar uchun) hamda vektorning proyeksiya va ortogonal tashkil etuvchiga yoyilishini ko‘rsatadi. Oxirida — barcha to‘qqizta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{F}$ — maydon, $F$ — uning asosiy to‘plami (skalyarlar). $\mathscr{V}$ — $\mathscr{F}$ ustidagi vektor fazo, $V$ — uning asosiy to‘plami; xuddi shunday, $\mathscr{L}$, $\mathscr{U}$ — asosiy to‘plamlari $L$, $U$ bo‘lgan qism fazolar. Vektorlar yarim qalin kursivda ($\boldsymbol{a}, \boldsymbol{b}$), nol vektor yarim qalin $\mathbf{0}$ bilan, skalyarlar yunon harflari ($\alpha, \beta, \lambda$) bilan terilgan. $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ — chiziqli qobiq (barcha chiziqli kombinatsiyalar to‘plami), $\mathscr{L}(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ — asosiy to‘plami shu qobiq bo‘lgan qism fazo; $\mathscr{L} \oplus \mathscr{U}$ — to‘g‘ri yig‘indi; $\dim\mathscr{V}$ — o‘lcham (<a data-lesson="7.36"></a>, <a data-lesson="7.37"></a>).</p>
+    <p>Kulikov skalyar ko‘paytmani goh nuqta bilan — $\boldsymbol{a} \cdot \boldsymbol{b}$, goh nuqtasiz — $\boldsymbol{a}\boldsymbol{b}$ yoki $\boldsymbol{a}_k\boldsymbol{a}_k$ ko‘rinishida yozadi: bu ayni bir narsa. Kitob formulalarida nol vektor ba’zan oddiy (qalin bo‘lmagan) $0$ raqami bilan terilgan: gap vektor haqida ketgan joyda bu $\mathbf{0}$, skalyar haqida ketgan joyda $0$ soni. $\mathscr{R}$ va $\mathscr{Q}$ — haqiqiy va ratsional sonlar maydonlari. $\square$ — isbotning oxiri.</p>
+  </div>
+  <div class="env warn" data-label="Kulikovdagi «aynimagan» — ko‘pchilik darsliklardagidan boshqa tushuncha">
+    <p>Bu yerda <em>aynimagan</em> skalyar ko‘paytirish — har bir $\boldsymbol{a} \ne \mathbf{0}$ uchun $\boldsymbol{a} \cdot \boldsymbol{a} \ne 0$ bo‘ladigan ko‘paytirish (zamonaviy atama bilan — <em>anizotrop</em>). Ko‘pchilik kitoblarda «aynimagan» deb kuchsizroq xossa ataladi: «agar barcha $\boldsymbol{x}$ uchun $\boldsymbol{a} \cdot \boldsymbol{x} = 0$ bo‘lsa, u holda $\boldsymbol{a} = \mathbf{0}$». Masalan, $\mathscr{R}^2$ dagi $\boldsymbol{a} \cdot \boldsymbol{b} = \alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirish odatdagi ma’noda aynimagan, lekin Kulikov ma’nosida emas: $(1, 1) \cdot (1, 1) = 0$. Paragrafning barcha teoremalari — Kulikov ma’nosidagi aynimaganlik haqida.</p>
+  </div>
+</section>
+
+<section id="scalar">
+  <h2>Vektor fazoda skalyar ko‘paytirish</h2>
+  <div class="reader">
+    <p class="reader-h">5-§. SKALYAR KO‘PAYTMALI VEKTOR FAZOLAR</p>
+    <p class="reader-h">Vektor fazoda skalyar ko‘paytirish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="Ta’rif (skalyarlar to‘plami)">$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazo, $V$ — $\mathscr{V}$ fazoning asosiy to‘plami va $F$ — $\mathscr{F}$ maydonning <em>skalyarlar to‘plami</em> deb ataladigan asosiy to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Struktura — uning asosiy to‘plami» juftlari: $\mathscr{V}$ — vektor fazo (qo‘shish, ayirish va skalyarlarga ko‘paytirish amallari bilan birga olingan $V$ to‘plam), $\mathscr{F}$ — maydon (qo‘shish va ko‘paytirishli $F$ to‘plam). Kulikovda qo‘lyozma va tik harflarning farqi prinsipial: $\mathscr{V}$ — <em>algebra</em>, $V$ — shunchaki uning elementlari to‘plami. $F$ ning elementlari — <em>skalyarlar</em>, ya’ni vektorlar ko‘paytiriladigan «sonlar».</p>
+        <div class="env example" data-name="skalyarlar to‘plamlari">
+          <p><b>(a) Sonlarda.</b> $\mathscr{V} = \mathscr{R}^3$ uchun skalyarlar to‘plami — $\mathbf{R}$; $\mathscr{V} = \mathscr{Q}^2$ uchun (3-mashq) — $\mathbf{Q}$; $\mathbf{Z}_2$ chegirmalar maydoni ustidagi fazo uchun skalyarlar bor-yo‘g‘i ikkita: $0$ va $1$.</p>
+          <p><b>(b) Hayotdan.</b> Retseptda «vektor» — masalliqlar miqdorlari majmuasi, skalyar esa — porsiyani necha marta ko‘paytirish; skalyarlar to‘plami — joiz ko‘paytuvchilar.</p>
+          <p><b>(c) Dasturlashda.</b> Massiv elementlarining tipi: <code>numpy.array([1.0, 2.0])</code> da skalyarlar — suzuvchi nuqtali sonlar ($\mathbf{R}$ ga yaqinlashish), <code>galois.GF(2)</code> da esa — bitlar.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Skalyarlar to‘plami — istalgan halqaning emas, <em>maydonning</em> asosiy to‘plami: $\mathbf{Z}$ yaramaydi ($2$ ga bo‘lib bo‘lmaydi), shuning uchun Kulikov ma’nosida «$\mathbf{Z}$ ustidagi vektorlar» yo‘q. $V$ ham skalyarlar to‘plami emas: vektorlar va skalyarlar — turli to‘plamlarning elementlari, hatto $V = F^1$ «bir hadli» $(\alpha)$ satrlardan iborat bo‘lganda ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="Ta’rif (skalyar ko‘paytirish)">TA’RIF. $\mathscr{V}$ <em>fazoda skalyar ko‘paytirish</em> deb $V$ dan olingan $\boldsymbol{a}$, $\boldsymbol{b}$ elementlarning har bir juftiga $\boldsymbol{a} \cdot \boldsymbol{b}$ bilan belgilanadigan skalyarni mos qo‘yadigan va quyidagi shartlarni qanoatlantiradigan $V \times V \to F$ akslantirishga aytiladi:<br>(1) $V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ uchun $\boldsymbol{a} \cdot \boldsymbol{b} = \boldsymbol{b} \cdot \boldsymbol{a}$;<br>(2) $V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ va $F$ dan olingan istalgan $\alpha$, $\beta$ uchun $(\alpha \boldsymbol{a} + \beta \boldsymbol{b}) \cdot \boldsymbol{c} = \alpha(\boldsymbol{a} \cdot \boldsymbol{c}) + \beta(\boldsymbol{b} \cdot \boldsymbol{c})$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «$V \times V \to F$ akslantirish» — vektorlarning har bir <em>tartiblangan juftiga</em> $(\boldsymbol{a}, \boldsymbol{b})$ roppa-rosa bitta <em>skalyarni</em> (vektorni emas!) beradigan qoida. (1) shart — <em>simmetriklik</em>: ko‘paytuvchilarning tartibi ahamiyatsiz. (2) shart — <em>birinchi argument bo‘yicha chiziqlilik</em>: chiziqli kombinatsiyani skalyar ko‘paytirish ostidan «chiqarish» mumkin. (1) bilan birga bundan ikkinchi argument bo‘yicha ham chiziqlilik kelib chiqadi: $\boldsymbol{c} \cdot (\alpha\boldsymbol{a} + \beta\boldsymbol{b}) = (\alpha\boldsymbol{a} + \beta\boldsymbol{b}) \cdot \boldsymbol{c} = \alpha(\boldsymbol{a} \cdot \boldsymbol{c}) + \beta(\boldsymbol{b} \cdot \boldsymbol{c}) = \alpha(\boldsymbol{c} \cdot \boldsymbol{a}) + \beta(\boldsymbol{c} \cdot \boldsymbol{b})$. Bunday akslantirish <em>simmetrik bichiziqli forma</em> deb ataladi.</p>
+        <p>Muhimi — ta’rifda nima <em>yo‘qligi</em>: $\boldsymbol{a} \cdot \boldsymbol{a} &gt; 0$ talab qilinmaydi (bu 6-§ dagi Yevklid fazolarida bo‘ladi, <a data-lesson="7.40"></a>), hatto $\boldsymbol{a} \cdot \boldsymbol{a} \ne 0$ ham talab qilinmaydi (bu quyidagi «aynimaganlik»). Maydon ham istalgan.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>(2) shartdagi «$V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ uchun» kvantorida $\boldsymbol{c}$ tilga olinmagan, holbuki $\boldsymbol{c}$ ham $V$ dan olingan ixtiyoriy vektor: «$V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$, $\boldsymbol{c}$ uchun» deb o‘qish kerak.</p>
+        </div>
+        <div class="env example" data-name="skalyar ko‘paytirishlar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da standart ko‘paytirish: $(1, 2, 3) \cdot (4, -1, 0) = 4 - 2 + 0 = 2$. $\mathscr{R}^2$ da boshqa ko‘paytirish: $\boldsymbol{a} \cdot \boldsymbol{b} = 2\alpha_1\beta_1 + \alpha_2\beta_2$; unda $(1, 1) \cdot (1, -2) = 2 - 2 = 0$. Uning uchun (2) ni tekshirish — qavslarni ochish: $2(\alpha\alpha_1 + \beta\beta_1)\gamma_1 + (\alpha\alpha_2 + \beta\beta_2)\gamma_2 = \alpha(2\alpha_1\gamma_1 + \alpha_2\gamma_2) + \beta(2\beta_1\gamma_1 + \beta_2\gamma_2)$.</p>
+          <p><b>(b) Hayotdan.</b> Xarid savati $\boldsymbol{a}$ (tovarlar miqdorlari) va narxlar $\boldsymbol{b}$: $\boldsymbol{a} \cdot \boldsymbol{b} = \sum \alpha_i\beta_i$ qiymat — skalyar. Bir xil narxlarda ikki savatning qiymati qiymatlar yig‘indisiga teng — bu (2) shart.</p>
+          <p><b>(c) Dasturlashda.</b> <code>numpy.dot(a, b)</code> yoki <code>a @ b</code>; $\sum w_i\alpha_i\beta_i$ vaznli ko‘paytma — <code>(w * a * b).sum()</code>. Mashinaviy o‘qitishda tayanch vektorlar usulidagi $k(\boldsymbol{x}, \boldsymbol{y})$ «yadro» — boshqa fazodagi skalyar ko‘paytma.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^2$ dagi $\boldsymbol{a} \cdot \boldsymbol{b} = \alpha_1\beta_2$ birinchi argument bo‘yicha chiziqli, lekin simmetrik emas: $(1, 0) \cdot (0, 1) = 1$, $(0, 1) \cdot (1, 0) = 0$ esa — (1) shart buzilgan. $\boldsymbol{a} \cdot \boldsymbol{b} = \alpha_1^2\beta_1$ esa (2) ni buzadi: $\boldsymbol{a} = (1, 0)$, $\boldsymbol{c} = (1, 0)$ uchun $(2\boldsymbol{a}) \cdot \boldsymbol{c} = 4 \ne 2(\boldsymbol{a} \cdot \boldsymbol{c}) = 2$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="Ta’rif (skalyar ko‘paytma)">$\boldsymbol{a} \cdot \boldsymbol{b}$ skalyar $\boldsymbol{a}$ va $\boldsymbol{b}$ vektorlarning <em>skalyar ko‘paytmasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ikki so‘zni farqlaymiz: <em>skalyar ko‘paytirish</em> — akslantirishning o‘zi (qoida), <em>skalyar ko‘paytma</em> — uning aniq juftdagi qiymati, bitta skalyar. «Qo‘shish» va «yig‘indi» ham xuddi shunday farqlanadi. $\boldsymbol{a} \cdot \boldsymbol{a}$ xususiy hol <em>skalyar kvadrat</em> deb ataladi (bu so‘z 5.6-teoremada paydo bo‘ladi).</p>
+        <div class="env example" data-name="skalyar ko‘paytmalar">
+          <p><b>(a) Sonlarda.</b> Standart ko‘paytirishli $\mathscr{R}^3$ da: $(1, 1, 0) \cdot (1, 0, 1) = 1$; skalyar kvadrat $(1, 2, 2) \cdot (1, 2, 2) = 9$.</p>
+          <p><b>(b) Hayotdan.</b> $\boldsymbol{F}$ kuchning $\boldsymbol{s}$ ko‘chishda bajargan ishi — $\boldsymbol{F} \cdot \boldsymbol{s}$ skalyar ko‘paytma: vektor emas, joullar soni.</p>
+          <p><b>(c) Dasturlashda.</b> Chiziqli klassifikatorning $\boldsymbol{w} \cdot \boldsymbol{x} + b$ logiti; transformerdagi $\boldsymbol{q} \cdot \boldsymbol{k} / \sqrt{d}$ «diqqat» bahosi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^3$ dagi $\boldsymbol{a} \times \boldsymbol{b}$ vektor ko‘paytma — skalyar ko‘paytma emas: uning qiymati skalyar emas, vektor (va u antisimmetrik).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="Ta’rif (aynimagan skalyar ko‘paytirish)">TA’RIF. Agar $V$ dan olingan istalgan nolmas $\boldsymbol{a}$ vektor uchun $\boldsymbol{a} \cdot \boldsymbol{a} \ne 0$ bo‘lsa, $\mathscr{V}$ fazodagi skalyar ko‘paytirish <em>aynimagan</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Talab faqat <em>skalyar kvadratlarga</em> qo‘yilgan: hech bir nolmas vektor «o‘ziga o‘zi ortogonal» emas. Kvadratning ishorasi muhim emas — u manfiy ham bo‘lishi mumkin. Xossa qism fazolarga meros bo‘lib o‘tadi: agar barcha nolmas $\boldsymbol{a} \in V$ uchun $\boldsymbol{a} \cdot \boldsymbol{a} \ne 0$ bo‘lsa, barcha nolmas $\boldsymbol{a} \in L \subset V$ uchun ham shunday. 5.4- va 5.6-teoremalarning isbotlarida $\boldsymbol{b}_i \cdot \boldsymbol{b}_i$ ga bo‘lishga aynan shu shart imkon beradi.</p>
+        <div class="env example" data-name="aynimagan ko‘paytirishlar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^n$ da standart ko‘paytirish: $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{a} \cdot \boldsymbol{a} = \alpha_1^2 + \ldots + \alpha_n^2 &gt; 0$. $\boldsymbol{a} \cdot \boldsymbol{b} = -\alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirish ham aynimagan: kvadratlar manfiy, lekin nol emas.</p>
+          <p><b>(b) Hayotdan.</b> Nolmas signalning $\boldsymbol{a} \cdot \boldsymbol{a}$ «energiyasi» nol bo‘la olmaydi — aks holda nolmas signalni sukunatdan farqlab bo‘lmasdi.</p>
+          <p><b>(c) Dasturlashda.</b> Vaznlarning har bir nolmas vektori $\boldsymbol{w}^{\mathsf T}G\boldsymbol{w} = \|X\boldsymbol{w}\|^2 \ne 0$ ni beradigan $G = X^{\mathsf T}X$ belgilar Gram matritsasi — eng kichik kvadratlar yechimi yagona bo‘ladigan shart.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^2$ da $\boldsymbol{a} \cdot \boldsymbol{b} = \alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirish (nisbiylik nazariyasidagi kabi «psevdoyevklid») Kulikov ma’nosida aynigan: $(1, 1) \cdot (1, 1) = 1 - 1 = 0$. $\mathscr{C}^2$ da standart ko‘paytirish (qo‘shmasiga o‘tmasdan olingan $\sum\alpha_i\beta_i$) ham shunday: $(1, i) \cdot (1, i) = 1 + i^2 = 0$. $\mathbf{Z}_2$ ustida ham: $(1, 1) \cdot (1, 1) = 1 + 1 = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="Ta’rif (nol skalyar ko‘paytirish)">Agar $V$ dan olingan istalgan $\boldsymbol{a}$, $\boldsymbol{b}$ uchun $\boldsymbol{a} \cdot \boldsymbol{b} = 0$ bo‘lsa, $\mathscr{V}$ fazodagi skalyar ko‘paytirish <em>nol</em> skalyar ko‘paytirish deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kitobda faqat «nulevim» («nol») atamasi emas, «yesli» («agar») so‘zi ham kursivda terilgan; tarjimada kursiv faqat atamada saqlangan.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> Nol ko‘paytirish — har bir juftga $0$ skalyarni mos qo‘yadigan akslantirish. (1) va (2) shartlar trivial bajariladi: $0 = 0$ va $0 = \alpha \cdot 0 + \beta \cdot 0$. Demak, skalyar ko‘paytirish <em>istalgan</em> vektor fazoda mavjud. Nolmas fazoda nol ko‘paytirish — aynigan ko‘paytirishning chekka holi: unda <em>barcha</em> skalyar kvadratlar nol.</p>
+        <div class="env example" data-name="nol ko‘paytirish">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ da: $(3, 5) \cdot (-1, 7) = 0$, $(1, 0) \cdot (1, 0) = 0$ — ta’rifga ko‘ra.</p>
+          <p><b>(b) Hayotdan.</b> «Nol tarif»: qanday savat va qanday miqdorlar olinmasin, qiymat nolga teng.</p>
+          <p><b>(c) Dasturlashda.</b> <code>G = np.zeros((n, n))</code> nol Gram matritsasi: barcha vektorlar uchun <code>a @ G @ b == 0</code> — hech narsani farqlamaydigan «skalyar ko‘paytma».</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Oldingi tahlildagi $\alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirish — aynigan, lekin nol emas: $(1, 0) \cdot (1, 0) = 1$. «Aynigan» va «nol» — turli tushunchalar: nol ko‘paytirish (nolmas fazoda) doim aynigan, teskarisi noto‘g‘ri.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="5.1-tasdiq">5.1-TASDIQ. <em>Agar $\mathscr{V}$ — skalyar ko‘paytmali vektor fazo bo‘lsa, u holda</em> $V$ dan olingan istalgan $\boldsymbol{a}$ uchun $\boldsymbol{a} \cdot \mathbf{0} = 0$.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Ta’kidning kursivi «u holda» (kitobda «to») so‘zida tugaydi: «… dan olingan istalgan … uchun» so‘zlari tik shriftda terilgan. Formulaning chap tomonida — nol <em>vektor</em> $\mathbf{0}$ (yarim qalin), o‘ng tomonida — <em>skalyar</em> $0$.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> Istalgan vektorning nol vektorga skalyar ko‘paytmasi nol skalyarga teng. (1) simmetriklikka ko‘ra $\mathbf{0} \cdot \boldsymbol{a} = 0$ ham. Bu — aksiomalarning birinchi natijasi: u aynigan yoki aynimagan bo‘lishidan qat’i nazar <em>istalgan</em> skalyar ko‘paytirish uchun to‘g‘ri.</p>
+        <div class="env example" data-name="nol vektorga ko‘paytirish">
+          <p><b>(a) Sonlarda.</b> Standart ko‘paytirish uchun $(2, -7) \cdot (0, 0) = 0$; $2\alpha_1\beta_1 + \alpha_2\beta_2$ uchun ham $2 \cdot 2 \cdot 0 + (-7) \cdot 0 = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Bo‘sh savat istalgan narxlarda nol turadi.</p>
+          <p><b>(c) Dasturlashda.</b> Vaznlarning nol vektori istalgan kirish uchun nol logit beradi: <code>np.zeros(d) @ x == 0</code>.</p>
+        </div>
+        <div class="env warn" data-label="Teskari tasdiqqa kontrmisol">
+          <p>Teskarisi noto‘g‘ri: $\boldsymbol{a} \cdot \boldsymbol{b} = 0$ dan $\boldsymbol{b} = \mathbf{0}$ kelib chiqmaydi. $\mathscr{R}^2$ da: $(1, 0) \cdot (0, 1) = 0$, vaholanki, ikkala vektor ham nolmas. Ko‘paytirish aynigan bo‘lsa, hatto $\boldsymbol{a} \cdot \boldsymbol{a} = 0$ dan ham $\boldsymbol{a} = \mathbf{0}$ kelib chiqmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="5.1-tasdiqning isboti"><span class="sp">Isbot.</span> (2) shartga ko‘ra $\boldsymbol{a} \cdot \mathbf{0} = \boldsymbol{a} \cdot (\mathbf{0} + \mathbf{0}) = \boldsymbol{a} \cdot \mathbf{0} + \boldsymbol{a} \cdot \mathbf{0}$ va, demak, $\boldsymbol{a} \cdot \mathbf{0} + \boldsymbol{a} \cdot \mathbf{0} = \boldsymbol{a} \cdot \mathbf{0} + 0$.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Satr ko‘chirilgan joydagi «=» belgisi kitobda takrorlangan — bu yerda bir marta berilgan. Oxirgi qo‘shiluvchidagi $0$ — skalyar (oddiy raqam), qolgan nollar — vektorlar.</p>
+        </div>
+        <p><strong>1-qadam.</strong> $\mathbf{0} = \mathbf{0} + \mathbf{0}$ — nol vektor qo‘shishga nisbatan neytral (<a data-lesson="7.35"></a>).</p>
+        <p><strong>2-qadam.</strong> $\boldsymbol{a} \cdot (\mathbf{0} + \mathbf{0}) = \boldsymbol{a} \cdot \mathbf{0} + \boldsymbol{a} \cdot \mathbf{0}$ — <em>ikkinchi</em> argument bo‘yicha chiziqlilik. Qat’iy aytganda, (2) shart birinchi argument bo‘yicha chiziqlilikni beradi; ikkinchisi bo‘yicha chiziqlilik (1) bilan birgalikda hosil bo‘ladi: $\boldsymbol{a} \cdot (\mathbf{0} + \mathbf{0}) = (\mathbf{0} + \mathbf{0}) \cdot \boldsymbol{a} = \mathbf{0} \cdot \boldsymbol{a} + \mathbf{0} \cdot \boldsymbol{a} = \boldsymbol{a} \cdot \mathbf{0} + \boldsymbol{a} \cdot \mathbf{0}$ ((2) da $\alpha = \beta = 1$ olingan).</p>
+        <p><strong>3-qadam.</strong> O‘ng tomonga «$+ 0$» (skalyar) yozib qo‘yilgan: maydonda $s = s + 0$. Maydonning additiv gruppasida $s + s = s + 0$ ko‘rinishidagi tenglik hosil bo‘ldi, bunda $s = \boldsymbol{a} \cdot \mathbf{0}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270" data-role="5.1-tasdiqning isboti">Qisqartirish qoidasiga ko‘ra bundan $\boldsymbol{a} \cdot \mathbf{0} = 0\cdot$ ekani kelib chiqadi $\square$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda «$= 0$» dan keyin nuqta emas, satrning o‘rta chizig‘ida «·» belgisi turibdi: skanda u ikki satr yuqoridagi $\boldsymbol{a} \cdot \mathbf{0}$ dagi ko‘paytirish belgilari bilan bir xil balandlikda (markazi — raqam balandligining ~0,36 qismida), shu betdagi nuqtalar kabi (~0,1) satr chizig‘ida emas; o‘lchami va shakli ham o‘sha ko‘paytirish belgilarinikidek (nuqtalardan mayda) va to‘liq bosilgan. Iqtibosda — qanday bosilgan bo‘lsa, shunday; ma’nosiga ko‘ra bu jumla oxiridagi nuqta: $\boldsymbol{a} \cdot \mathbf{0} = 0$. Satr ko‘chirilgan joyda takrorlangan «=» belgisi bir marta berilgan.</p>
+        </div>
+        <p>$\langle F, +\rangle$ gruppada <strong>qisqartirish qoidasi</strong>: $s + x = s + y$ dan $x = y$ kelib chiqadi (ikkala tomonga $-s$ ni qo‘shamiz). Bu yerda $s + s = s + 0$, demak, $s = 0$, ya’ni $\boldsymbol{a} \cdot \mathbf{0} = 0$. Vektor fazoda $0 \cdot \boldsymbol{a} = \mathbf{0}$ va $\alpha \cdot \mathbf{0} = \mathbf{0}$ ham xuddi shu usulda isbotlanadi (<a data-lesson="7.35"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270">Istalgan chekli o‘lchamli nolmas vektor fazoda skalyar ko‘paytirishni turli usullar bilan kiritish mumkinligini qayd etamiz.</summary>
+      <div class="sent-body">
+        <p>Skalyar ko‘paytirish fazoga «o‘rnatib qo‘yilgan» emas — uni <em>tanlaydilar</em>. Umumiy retsept: $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisni (u 3.1-teoremaga ko‘ra mavjud, <a data-lesson="7.37"></a>) va istalgan $\gamma_1, \ldots, \gamma_n$ skalyarlarni olamiz; koordinatalari $(\alpha_i)$ va $(\beta_i)$ bo‘lgan vektorlar uchun $\boldsymbol{a} \cdot \boldsymbol{b} = \gamma_1\alpha_1\beta_1 + \ldots + \gamma_n\alpha_n\beta_n$ deb olamiz. (1) va (2) shartlar qavslarni ochib tekshiriladi. Turli $\gamma_i$ majmualari (yoki turli bazislar) — turli ko‘paytirishlar; masalan, $\gamma_i = 0$ nol ko‘paytirishni, $\gamma_i = 1$ esa bazisga nisbatan «standart» ko‘paytirishni beradi.</p>
+        <div class="env example" data-name="bitta fazoda ikki ko‘paytirish">
+          <p>$\mathscr{R}^2$ da: $\alpha_1\beta_1 + \alpha_2\beta_2$ — standart va $2\alpha_1\beta_1 + \alpha_2\beta_2$ — vaznli. $(1, 1)$ va $(1, -2)$ vektorlar ikkinchisi uchun ortogonal ($2 - 2 = 0$), lekin birinchisi uchun emas ($1 - 2 = -1$). Ortogonallik tanlangan ko‘paytirishga bog‘liq — buni 1-rasmda ko‘rish mumkin.</p>
+        </div>
+        <p>Nega «nolmas»: $V = \{\mathbf{0}\}$ nol fazoda $V \times V \to F$ akslantirish yagona (5.1-tasdiqqa ko‘ra $\mathbf{0} \cdot \mathbf{0} = 0$), tanlash imkoni yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="270–271">$\mathscr{V}$ — ta’rifning (1), (2) shartlarini qanoatlantiradigan $$(3)\quad V \times V \to F,$$ skalyar ko‘paytirishli vektor fazo bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi jumlada unga havola qilish uchun akslantirishga (3) raqami beriladi. «Skalyar ko‘paytmali fazo» — juft: vektor fazo va tanlangan bitta (3) akslantirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271">Agar $\mathscr{L}$ — $\mathscr{V}$ fazoning qism fazosi bo‘lsa, u holda (3) akslantirish $L$ da ham (1), (2) shartlarni qanoatlantiradigan $L \times L \to F$ akslantirishni indutsirlaydi.</summary>
+      <div class="sent-body">
+        <p>«Indutsirlaydi» — bu <em>torayma</em>: qoida o‘sha, lekin faqat $L$ dan olingan vektorlar juftlari uchun. (1) va (2) shartlar — «istalgan vektorlar uchun» ayniyatlar; ular $V$ ning barcha vektorlari uchun to‘g‘ri bo‘lsa, $L \subset V$ ning vektorlari uchun ham to‘g‘ri. $\alpha\boldsymbol{a} + \beta\boldsymbol{b}$ esa yana $L$ da yotadi, chunki qism fazo chiziqli kombinatsiyalarga nisbatan yopiq (<a data-lesson="7.36"></a>), — shuning uchun (2) ning chap tomoni $L$ ichida ma’noga ega.</p>
+        <div class="env example" data-name="torayma">
+          <p>Standart ko‘paytirishli $\mathscr{R}^3$ da $L = \{(x, y, 0)\}$ qism fazo («pol»): torayma $(x, y, 0) \cdot (x', y', 0) = xx' + yy'$ ni — tekislikning standart ko‘paytirishini beradi.</p>
+        </div>
+        <div class="env warn" data-label="Nima meros bo‘lib o‘tmaydi">
+          <p>Kulikov ma’nosidagi aynimaganlik meros bo‘lib o‘tadi, odatdagi ma’nodagisi esa <em>o‘tmaydi</em>: $\mathscr{R}^2$ dagi $\alpha_1\beta_1 - \alpha_2\beta_2$ uchun $L = \{(t, t)\}$ to‘g‘ri chiziqqa torayma — nol ko‘paytirish: $(t, t) \cdot (s, s) = ts - ts = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271">Shuning uchun $\mathscr{L}$ vektor fazoni ham skalyar ko‘paytmali vektor fazo deb qarash mumkin.</summary>
+      <div class="sent-body">
+        <p>Xulosa: skalyar ko‘paytmali fazolar uchun isbotlangan hamma narsa qism fazolarga ham qo‘llanadi. 5.6-teoremaning isboti shundan foydalanadi: 5.5-natija u yerda $\mathscr{V}$ ga emas, $\mathscr{L}$ qism fazoga qo‘llanadi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="orthogonal">
+  <h2>Vektorlarning ortogonal sistemasi</h2>
+  <div class="reader">
+    <p class="reader-h">Vektorlarning ortogonal sistemasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271">$\mathscr{V}$ — skalyar ko‘paytmali ($\mathscr{F}$ maydon ustidagi) vektor fazo bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning umumiy sharti. Skalyar ko‘paytirish hozircha istalgan — aynimaganlik faqat 5.2-teoremada kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="Ta’rif (ortogonal vektorlar, o‘zaro ortogonal vektorlar)">TA’RIF. $V$ dan olingan $\boldsymbol{a}$, $\boldsymbol{b}$ vektorlarning skalyar ko‘paytmasi nolga teng bo‘lsa, ular <em>ortogonal</em> yoki <em>o‘zaro ortogonal</em> vektorlar deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ikkinchi «ortogonalnimi» («ortogonal») so‘zida «g» harfi to‘liq bosilmagan — tiklangan.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> «Ortogonal» yunonchada «to‘g‘ri burchakli» degani: standart ko‘paytirishli $\mathscr{R}^2$ va $\mathscr{R}^3$ da bular odatdagi perpendikulyar vektorlar. Lekin ta’rif sof algebraik — burchaklar va chizmalarsiz, faqat $\boldsymbol{a} \cdot \boldsymbol{b} = 0$. «O‘zaro» so‘zi simmetriyani ta’kidlaydi: (1) shartga ko‘ra $\boldsymbol{a} \cdot \boldsymbol{b} = 0 \Leftrightarrow \boldsymbol{b} \cdot \boldsymbol{a} = 0$. Nol vektor istalgan vektorga ortogonal (5.1-tasdiq).</p>
+        <div class="env example" data-name="ortogonal vektorlar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da: $(1, 2, -1) \cdot (3, -1, 1) = 3 - 2 - 1 = 0$ — ortogonal. $\mathscr{R}^2$ dagi $2\alpha_1\beta_1 + \alpha_2\beta_2$ ko‘paytirish uchun $(1, 1)$ va $(1, -2)$ ortogonal, garchi chizmada ular orasidagi burchak to‘g‘ri burchak bo‘lmasa ham.</p>
+          <p><b>(b) Hayotdan.</b> Xaritadagi shimol va sharq; musiqada — turli chastotali «ortogonal» sinusoidalar: ular ko‘paytmasining davr bo‘yicha integrali nolga teng.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.isclose(a @ b, 0)</code>. Markazlashtirilgan va dekorrelyatsiya qilingan (PCA) mustaqil belgilar — ortogonal ustunlar; ortogonal embeddinglar — kosinus o‘lchovi bo‘yicha «hech qanday umumiylik yo‘q».</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(1, 1)$ va $(1, -1)$ standart ko‘paytirish uchun ortogonal ($1 - 1 = 0$), lekin vaznli $2\alpha_1\beta_1 + \alpha_2\beta_2$ uchun emas: $2 - 1 = 1 \ne 0$. Skalyar ko‘paytirish ko‘rsatilmasa, «perpendikulyarlik» ma’noga ega emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="Ta’rif (ortogonal vektorlar)">$\boldsymbol{a} \perp \boldsymbol{b}$ yozuv $\boldsymbol{a} \cdot \boldsymbol{b} = 0$ ekanini bildiradi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\perp$ belgisi — «ortogonal» so‘zining qisqartmasi. $\perp$ munosabati simmetrik, lekin refleksiv ham, tranzitiv ham <em>emas</em>: $(1, 0) \perp (0, 1)$ va $(0, 1) \perp (1, 0)$, ammo $(1, 0) \not\perp (1, 0)$.</p>
+        <div class="env example" data-name="⊥ yozuvi">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ da $(2, 3) \perp (3, -2)$: $6 - 6 = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Devor $\perp$ pol.</p>
+          <p><b>(c) Dasturlashda.</b> <code>def perp(a, b): return abs(a @ b) &lt; 1e-12</code> — kichik xatolikka yo‘l qo‘yiladi, chunki suzuvchi nuqtali hisoblashlar aniq emas.</p>
+        </div>
+        <div class="env warn" data-label="Tranzitivlikka kontrmisol">
+          <p>$(1, 0, 0) \perp (0, 1, 0)$ va $(0, 1, 0) \perp (1, 0, 1)$, lekin $(1, 0, 0) \cdot (1, 0, 1) = 1$: $\boldsymbol{a} \perp \boldsymbol{b}$ va $\boldsymbol{b} \perp \boldsymbol{c}$ dan $\boldsymbol{a} \perp \boldsymbol{c}$ kelib chiqmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="Ta’rif (vektorlarning ortogonal sistemasi)">TA’RIF. Agar $\mathscr{V}$ fazoning $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlar sistemasidagi istalgan ikki vektor o‘zaro ortogonal bo‘lsa, bu sistema <em>ortogonal</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Istalgan ikki» — <em>raqamlari turlicha</em> bo‘lgan istalgan ikki vektor: $i \ne k$ bo‘lganda $\boldsymbol{a}_i \cdot \boldsymbol{a}_k = 0$. $\boldsymbol{a}_i \cdot \boldsymbol{a}_i$ skalyar kvadratlar nol bo‘lishi shart emas (aks holda shart deyarli mazmunsiz bo‘lardi). $\binom m2 = m(m-1)/2$ ta tenglikni tekshirish kerak. Ortogonal sistemaga nol vektor ham kirishi mumkin — shuning uchun kitob keyin doim «<em>nolmas</em> vektorlar sistemasi» deb aniqlashtiradi.</p>
+        <div class="env example" data-name="ortogonal sistemalar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da: $(1, 1, 0)$, $(1, -1, 0)$, $(0, 0, 1)$ — juft-jufti bilan olingan uchta ko‘paytma $1 - 1 + 0 = 0$, $0$, $0$. $(1, 1, 0)$, $\left(\tfrac12, -\tfrac12, 1\right)$, $\left(-\tfrac23, \tfrac23, \tfrac23\right)$ sistema ham ortogonal — uni quyida ortogonallashtirish jarayoni beradi.</p>
+          <p><b>(b) Hayotdan.</b> Xonaning bir burchagidan chiqqan uchta qirra: uzunlik, kenglik, balandlik.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.linalg.qr</code> dan olingan $Q$ matritsaning ustunlari: <code>Q.T @ Q</code> — diagonal (hatto birlik) matritsa; diagonaldan tashqarida — juft-jufti bilan olingan skalyar ko‘paytmalar, ular nol.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(1, 0, 0)$, $(0, 1, 0)$, $(1, 0, 1)$: dastlabki ikkitasi ortogonal, ikkinchi va uchinchisi ham, lekin $(1, 0, 0) \cdot (1, 0, 1) = 1 \ne 0$ — sistema ortogonal emas. Juft-jufti bilan ortogonallikni «zanjir bo‘ylab» tekshirib bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="Ta’rif (vektorlarning ortogonal sistemasi)">Bitta nolmas vektordan iborat sistema ortogonal hisoblanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Bitta vektorli sistemada «ikki vektor» yo‘q, shart bo‘sh ravishda bajarilgan; kitob bu holni ochiq aytib o‘tadi, toki ortogonallashtirish jarayoni bitta $\boldsymbol{b}_1$ vektordan boshlana olsin (5.5-natija). «Nolmas» talabi keyinchalik nolmas vektorlar sistemalari kerak bo‘lishiga mos.</p>
+        <div class="env example" data-name="bir vektorli sistemalar">
+          <p>(a) $\mathscr{R}^2$ da $(3, 4)$ — ortogonal sistema. (b) Kompasning bitta strelkasi — juftlari yo‘q «yo‘nalishlar sistemasi». (c) <code>Q = a[:, None] / np.linalg.norm(a)</code> — bitta ustunning QR-yoyilmasi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bitta $\mathbf{0}$ vektordan iborat sistema bu izohga kirmaydi: kitob faqat bitta <em>nolmas</em> vektordan iborat sistemani ortogonal deb ataydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="Ta’rif (ortogonal bazis)">Vektorlarning $\mathscr{V}$ fazo bazisi bo‘lgan ortogonal sistemasi <em>fazoning ortogonal bazisi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Bir vaqtning o‘zida ikki shart: sistema ortogonal va bazis bo‘ladi (chiziqli erkli va $V$ ni yasaydi, <a data-lesson="7.37"></a>). Asosiy qulaylik: ortogonal bazisda vektorning koordinatalari tenglamalar sistemasini yechmasdan, $\lambda_i = \dfrac{\boldsymbol{a} \cdot \boldsymbol{b}_i}{\boldsymbol{b}_i \cdot \boldsymbol{b}_i}$ formula bilan topiladi (qarang: 5.6-teoremaning (5) formulasi).</p>
+        <div class="env example" data-name="ortogonal bazislar">
+          <p><b>(a) Sonlarda.</b> $(1, 1)$, $(1, -1)$ — $\mathscr{R}^2$ ning ortogonal bazisi. $(3, 1)$ vektor: $\lambda_1 = \tfrac{3 + 1}{2} = 2$, $\lambda_2 = \tfrac{3 - 1}{2} = 1$; tekshirish: $2(1, 1) + 1(1, -1) = (3, 1)$.</p>
+          <p><b>(b) Hayotdan.</b> Navigatsiyadagi «shimol — sharq — yuqori» koordinatalar sistemasi.</p>
+          <p><b>(c) Dasturlashda.</b> Furye bazisi: diskret Furye almashtirishining koeffitsiyentlari — sinusoidalarning ortogonal bazisi bo‘yicha $\lambda_i$ lar; tasvirlarni siqishdagi veyvlet-bazislar.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(1, 0, 0)$, $(0, 1, 0)$ — $\mathscr{R}^3$ da ortogonal sistema, lekin bazis emas (ular bor-yo‘g‘i ikkita). $(1, 0)$, $(1, 1)$ esa — $\mathscr{R}^2$ ning bazisi, lekin ortogonal emas: $(1, 0) \cdot (1, 1) = 1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="5.2-teorema">5.2-TEOREMA. <em>$\mathscr{V}$ — aynimagan skalyar ko‘paytirishli vektor fazo bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: ko‘paytirish aynimagan, ya’ni $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{a} \cdot \boldsymbol{a} \ne 0$. Busiz teorema noto‘g‘ri (kontrmisol — keyingi tahlilda).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="5.2-teorema"><em>$\mathscr{V}$ fazoning nolmas vektorlaridan iborat ortogonal sistema chiziqli erkli.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Sistemaga ikki shart — u ortogonal, barcha vektorlari nolmas — va xulosa: hech bir notrivial chiziqli kombinatsiya $\mathbf{0}$ ga teng emas. Intuitsiya: sistemaning har bir vektori qolganlarida yo‘q «o‘z yo‘nalishiga qaraydi», shuning uchun uni boshqalari orqali ifodalab bo‘lmaydi.</p>
+        <div class="env example" data-name="5.2-teorema">
+          <p><b>(a) Sonlarda.</b> $(1, 1, 0)$, $(1, -1, 0)$, $(0, 0, 1)$ — ortogonal va nolmas, demak, erkli (ulardan tuzilgan matritsaning determinanti $-2 \ne 0$).</p>
+          <p><b>(b) Hayotdan.</b> Shimolga siljishni sharqqa va yuqoriga siljishlardan hosil qilib bo‘lmaydi.</p>
+          <p><b>(c) Dasturlashda.</b> Belgilar matritsasining ortogonal ustunlari hech qachon multikollinearlik bermaydi: $X^{\mathsf T}X$ matritsa diagonali nolmas diagonal matritsadir va teskarilanuvchi.</p>
+        </div>
+        <div class="env warn" data-label="Shartlarga kontrmisollar">
+          <p><em>«Nolmas» shartisiz:</em> $(1, 0)$, $\mathbf{0}$ sistema ortogonal, lekin bog‘liq ($0 \cdot (1, 0) + 1 \cdot \mathbf{0} = \mathbf{0}$). <em>Aynimaganliksiz:</em> $\mathscr{R}^2$ dagi $\alpha_1\beta_1 - \alpha_2\beta_2$ uchun $(1, 1)$, $(2, 2)$ sistema ortogonal ($2 - 2 = 0$) va nolmas vektorlardan iborat, lekin bog‘liq.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="5.2-teoremaning isboti"><span class="sp">Isbot.</span> $$(1)\quad \boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$$ — $\mathscr{V}$ fazoning nolmas vektorlaridan iborat ortogonal sistema bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Teorema shartlarini qanoatlantiradigan ixtiyoriy sistemani tayinlaymiz va unga (1) raqamini beramiz. Kulikovda har bir isbotning formulalari alohida raqamlanadi: bu yerdagi (1), (2), (3) — skalyar ko‘paytirish ta’rifidagilar emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="5.2-teoremaning isboti">Istalgan $\lambda_1, \ldots, \lambda_m$ skalyarlar ($F$ dan olingan) uchun $$(2)\quad \lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m = \mathbf{0}$$ tenglikdan barcha koeffitsiyentlarning nolga tengligi kelib chiqishini ko‘rsatamiz.</summary>
+      <div class="sent-body">
+        <p>Bu chiziqli erklilik ta’rifining o‘zi (<a data-lesson="7.26"></a>, <a data-lesson="7.35"></a>): nol vektorga teng yagona kombinatsiya — trivial kombinatsiya. Reja: (2) dan har bir koeffitsiyentni alohida «ajratib olish».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="5.2-teoremaning isboti">(2) tenglikning ikkala tomonini $\boldsymbol{a}_k$ vektorga, $k \in \{1, \ldots, m\}$, ko‘paytirib, quyidagini hosil qilamiz: $$\lambda_1(\boldsymbol{a}_1\boldsymbol{a}_k) + \ldots + \lambda_k(\boldsymbol{a}_k\boldsymbol{a}_k) + \ldots + \lambda_m(\boldsymbol{a}_m\boldsymbol{a}_k) = 0.$$</summary>
+      <div class="sent-body">
+        <p><strong>Nega bu qonuniy.</strong> $\boldsymbol{a}_k$ ga <em>skalyar</em> ko‘paytiramiz: agar $\boldsymbol{x} = \boldsymbol{y}$ bo‘lsa, u holda $\boldsymbol{x} \cdot \boldsymbol{a}_k = \boldsymbol{y} \cdot \boldsymbol{a}_k$ (akslantirish bitta juftga bitta natija beradi). Chap tomonni ta’rifning ($m$ ta qo‘shiluvchiga induksiya bilan umumlashtirilgan) (2) shartiga ko‘ra ochamiz: $(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m) \cdot \boldsymbol{a}_k = \lambda_1(\boldsymbol{a}_1 \cdot \boldsymbol{a}_k) + \ldots + \lambda_m(\boldsymbol{a}_m \cdot \boldsymbol{a}_k)$. O‘ng tomonda 5.1-tasdiq va simmetriklikka ko‘ra $\mathbf{0} \cdot \boldsymbol{a}_k = 0$. Skalyar ko‘paytma bu yerda nuqtasiz yozilgan: $\boldsymbol{a}_1\boldsymbol{a}_k = \boldsymbol{a}_1 \cdot \boldsymbol{a}_k$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="5.2-teoremaning isboti">(1) sistemaning ortogonalligiga ko‘ra bundan quyidagi tenglikni hosil qilamiz: $$(3)\quad \lambda_k(\boldsymbol{a}_k \cdot \boldsymbol{a}_k) = 0.$$</summary>
+      <div class="sent-body">
+        <p>$i \ne k$ bo‘lganda $\boldsymbol{a}_i\boldsymbol{a}_k$ qatnashgan barcha qo‘shiluvchilar nolga teng — sistema ortogonal. Yagona «diagonal» qo‘shiluvchi qoladi. Ortogonallikning asosiy usuli shu: $\boldsymbol{a}_k$ ga skalyar ko‘paytirish kombinatsiyadan $k$-koeffitsiyentni «qirqib oladi».</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$\lambda_1(1, 1, 0) + \lambda_2(1, -1, 0) + \lambda_3(0, 0, 1) = \mathbf{0}$; $(1, -1, 0)$ ga ko‘paytiramiz: $\lambda_1 \cdot 0 + \lambda_2 \cdot 2 + \lambda_3 \cdot 0 = 0$, ya’ni $2\lambda_2 = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="5.2-teoremaning isboti">Shartga ko‘ra $\boldsymbol{a}_k \ne 0$ va $\mathscr{V}$ dagi skalyar ko‘paytirish aynimagan bo‘lgani uchun $\boldsymbol{a}_k\boldsymbol{a}_k \ne 0$.</summary>
+      <div class="sent-body">
+        <p>Bu yerda teoremaning ikkala sharti ishlaydi: $\boldsymbol{a}_k$ — nolmas vektor (kitobdagi oddiy $0$ nol vektorni, $\mathbf{0}$ ni bildiradi), aynimaganlik esa skalyar kvadrat nolmasligini kafolatlaydi. $\alpha_1\beta_1 - \alpha_2\beta_2$ li kontrmisol aynan shu joyda buziladi: unda $(1, 1) \cdot (1, 1) = 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="5.2-teoremaning isboti">Shuning uchun (3) dan quyidagi tengliklar kelib chiqadi: $$k = 1, \ldots, m \text{ uchun } \lambda_k = 0.$$</summary>
+      <div class="sent-body">
+        <p>Maydonda nolning bo‘luvchilari yo‘q: $\lambda_k s = 0$ va $s \ne 0$ dan $\lambda_k = 0$ kelib chiqadi ($s^{-1}$ ga ko‘paytiramiz, <a data-lesson="7.22"></a>). $k$ raqam ixtiyoriy edi, shuning uchun xulosa har bir $k$ uchun to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="271" data-role="5.2-teoremaning isboti">Demak, (1) vektorlar sistemasi chiziqli erkli. $\square$</summary>
+      <div class="sent-body">
+        <p>(2) dan barcha koeffitsiyentlar nol ekani kelib chiqadi — bu chiziqli erklilikning ta’rifi. Yo‘l-yo‘lakay formula ham olindi: agar $\boldsymbol{a}$ vektorning $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ da yotishi <em>allaqachon ma’lum</em> bo‘lsa, uning koeffitsiyentlari — $\lambda_k = \dfrac{\boldsymbol{a} \cdot \boldsymbol{a}_k}{\boldsymbol{a}_k \cdot \boldsymbol{a}_k}$ ($\mathbf{0}$ o‘rniga $\boldsymbol{a}$ olingan o‘sha hisob).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.3-natija">5.3-NATIJA. <em>Agar $\mathscr{V}$ — aynimagan skalyar ko‘paytirishli nolmas $n$ o‘lchamli vektor fazo bo‘lsa, u holda fazoning $n$ ta nolmas vektoridan iborat istalgan ortogonal sistema $\mathscr{V}$ fazoning ortogonal bazisi bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 5.2-teoremaga ko‘ra bunday sistema chiziqli erkli, $n$ o‘lchamli fazoda esa $n$ ta vektordan iborat istalgan erkli sistema — bazis (<a data-lesson="7.37"></a>). Ortogonallik unda allaqachon bor — demak, bu ortogonal bazis. Kitobda isbot keltirilmagan: u shu ikki havoladan iborat. «Sistema butun fazoni yasaydimi» deb tekshirish shart emas — vektorlarni sanash kifoya.</p>
+        <div class="env example" data-name="5.3-natija">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da $(1, 1, 0)$, $\left(\tfrac12, -\tfrac12, 1\right)$, $\left(-\tfrac23, \tfrac23, \tfrac23\right)$ vektorlar nolmas va juft-jufti bilan ortogonal, ular uchta — demak, bazis.</p>
+          <p><b>(b) Hayotdan.</b> Bir nuqtaga qadalgan, juft-jufti bilan perpendikulyar uchta tayoqcha fazoning koordinatalar sistemasini beradi.</p>
+          <p><b>(c) Dasturlashda.</b> Agar $n \times n$ kvadrat matritsaning QR-yoyilmasi $Q$ ning $n$ ta nolmas ortogonal ustunini bersa, ular $\mathbf{R}^n$ ning bazisi bo‘ladi va <code>Q.T @ b</code> koordinatalarni darhol beradi (ustunlar normalangan bo‘lsa).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Standart ko‘paytirishli $\mathbf{Z}_2$ ustida (u aynigan: $(1, 1) \cdot (1, 1) = 0$) $\mathbf{Z}_2^2$ ning ikki nolmas vektoridan iborat $(1, 1)$, $(1, 1)$ sistema ortogonal ($1 + 1 = 0$), lekin bu bazis emas. Aynimaganliksiz natija noto‘g‘ri.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="process">
+  <h2>Ortogonallashtirish jarayoni</h2>
+  <div class="reader">
+    <p class="reader-h">Ortogonallashtirish jarayoni.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272">Ortogonallashtirish jarayonining mohiyati teoremani isbotlashda berilgan.</summary>
+      <div class="sent-body">
+        <p>Kitob ogohlantiradi: algoritm alohida yozilmagan, u 5.4-teoremaning isboti ichiga «yashiringan». Quyida u qadamma-qadam ajratib olingan. Boshqa darsliklarda bu — <em>Gram — Shmidt jarayoni</em> (Gram–Schmidt): $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_n$ bazisdan $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$ ortogonal bazis quyidagi qoida bo‘yicha quriladi:</p>
+        <div class="eq nonum plain">$$\boldsymbol{b}_{k} = \boldsymbol{c}_{k} - \sum_{i &lt; k} \frac{\boldsymbol{c}_{k} \cdot \boldsymbol{b}_i}{\boldsymbol{b}_i \cdot \boldsymbol{b}_i}\, \boldsymbol{b}_i.$$</div>
+        
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teorema">5.4-TEOREMA. <em>$\mathscr{V}$ — aynimagan skalyar ko‘paytirishli chekli o‘lchamli vektor fazo bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Ikki shart: chekli o‘lchamlilik (sistemani bazisgacha to‘ldirish mumkin bo‘lishi va jarayon tugashi uchun) va aynimaganlik ($\boldsymbol{b}_i \cdot \boldsymbol{b}_i$ ga bo‘lish uchun).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teorema"><em>Nolmas vektorlarning fazo bazisi bo‘lmagan ortogonal sistemasini fazoning ortogonal bazisigacha to‘ldirish mumkin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «To‘ldirish» — mavjud vektorlarni <em>o‘zgartirmasdan</em> yangi vektorlar qo‘shish: shunday $\boldsymbol{b}_{m+1}, \ldots, \boldsymbol{b}_n$ vektorlar topiladiki, $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{b}_{m+1}, \ldots, \boldsymbol{b}_n$ ortogonal bazis bo‘ladi. Bu erkli sistemani bazisgacha to‘ldirish haqidagi 3.6-teoremaning (<a data-lesson="7.37"></a>) ortogonal o‘xshashi.</p>
+        <div class="env example" data-name="5.4-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da bitta $(1, 1, 0)$ vektordan iborat sistema $\left(\tfrac12, -\tfrac12, 1\right)$, $\left(-\tfrac23, \tfrac23, \tfrac23\right)$ vektorlar bilan ortogonal bazisgacha to‘ldiriladi (hisoblash — quyidagi tahlillarda).</p>
+          <p><b>(b) Hayotdan.</b> «Oldinga» yo‘nalishini tanladik — unga ham, bir-biriga ham perpendikulyar «chapga» va «yuqoriga» yo‘nalishlarini qo‘shib qurish mumkin.</p>
+          <p><b>(c) Dasturlashda.</b> <code>scipy.linalg.null_space(b.reshape(1, -1))</code> berilgan $b$ vektorga uning ortogonal to‘ldiruvchisining ortonormal bazisini qo‘shib quradi — birgalikda ortogonal bazis hosil bo‘ladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^2$ dagi aynigan $\alpha_1\beta_1 - \alpha_2\beta_2$ uchun bitta nolmas $(1, 1)$ vektordan iborat sistemani to‘ldirib bo‘lmaydi: unga ortogonal vektorlar — $\{(t, t)\}$, hammasi $(1, 1)$ ga proporsional va bazis hosil bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teoremaning isboti"><span class="sp">Isbot.</span> $\dim \mathscr{V} = n &gt; 1$ va $$(1)\quad \boldsymbol{b}_1, \ldots, \boldsymbol{b}_m$$ — $\mathscr{V}$ fazoning nolmas vektorlaridan iborat, fazo bazisi bo‘lmagan, ya’ni $m &lt; n$ bo‘lgan ortogonal sistema bo‘lsin.</summary>
+      <div class="sent-body">
+        <p><strong>Nega «ya’ni $m &lt; n$».</strong> 5.2-teoremaga ko‘ra (1) sistema chiziqli erkli. $n$ o‘lchamli fazoda $n$ ta vektordan iborat erkli sistema — bazis, $n$ tadan ortiq erkli vektorlar esa bo‘lmaydi (<a data-lesson="7.37"></a>). (1) bazis bo‘lmagani uchun faqat $m &lt; n$ hol qoladi. $n &gt; 1$ ham shundan: $m \ge 1$ bo‘lganda $n \ge 2$ ga egamiz (bir o‘lchamli fazoda esa bitta nolmas vektordan iborat istalgan sistema allaqachon bazis).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teoremaning isboti">3.6-teoremaga ko‘ra (1) sistemani bazisgacha to‘ldirish mumkin.</summary>
+      <div class="sent-body">
+        <p>3.6-teorema (3-§, <a data-lesson="7.37"></a>): chekli o‘lchamli fazoning istalgan chiziqli erkli sistemasini bazisgacha to‘ldirish mumkin. Uni qo‘llash mumkin, chunki 5.2-teoremaga ko‘ra (1) erkli. Qo‘shilgan vektorlar hozircha ortogonal <em>emas</em> — ularni endi «to‘g‘rilash» kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teoremaning isboti">$$(2)\quad \boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{c}_{m+1}, \ldots, \boldsymbol{c}_n$$ — $\mathscr{V}$ fazoning bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Qo‘shilgan vektorlar $\boldsymbol{c}$ harfi bilan nomlangan — bu «xomashyo». Har bir $\boldsymbol{c}_j$ barcha oldingilarga ortogonal $\boldsymbol{b}_j$ ga almashtiriladi, bunda dastlabki $j$ ta vektorning chiziqli qobig‘i o‘zgarmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teoremaning isboti">$$(3)\quad \boldsymbol{b}_{m+1} = \boldsymbol{c}_{m+1} - \lambda_1\boldsymbol{b}_1 - \ldots - \lambda_m\boldsymbol{b}_m$$ deb olamiz va $\lambda_1, \ldots, \lambda_m$ skalyarlarning qanday qiymatlarida $\boldsymbol{b}_{m+1}$ vektor dastlabki (1) sistemaning barcha vektorlariga ortogonal bo‘lishini, ya’ni quyidagi shartlarni qanoatlantirishini topamiz: $$(4)\quad \boldsymbol{b}_{m+1}\boldsymbol{b}_i = 0 \ (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p><strong>G‘oya.</strong> $\boldsymbol{c}_{m+1}$ dan uning allaqachon qurilgan $\boldsymbol{b}_i$ lardagi «soyalarini» — $\boldsymbol{c}_{m+1}$ dagi «ular tomonga qaragan» qismni — ayiramiz. $\lambda_i$ koeffitsiyentlar hozircha noma’lum: (4) — bu $m$ ta noma’lumli $m$ ta tenglama. Noma’lum koeffitsiyentlar usuli: avval javobning ko‘rinishi, keyin parametrlarni tanlash.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teoremaning isboti">(3) ga va (1) sistemaning ortogonalligiga ko‘ra bu shartlarni quyidagi ko‘rinishda yozish mumkin: $$\boldsymbol{c}_{m+1}\boldsymbol{b}_i - \lambda_i(\boldsymbol{b}_i\boldsymbol{b}_i) = 0.$$</summary>
+      <div class="sent-body">
+        <p><strong>Hisoblash.</strong> (3) ni (4) ga qo‘yamiz va chiziqlilikka ko‘ra ochamiz: $\boldsymbol{b}_{m+1} \cdot \boldsymbol{b}_i = \boldsymbol{c}_{m+1} \cdot \boldsymbol{b}_i - \lambda_1(\boldsymbol{b}_1 \cdot \boldsymbol{b}_i) - \ldots - \lambda_m(\boldsymbol{b}_m \cdot \boldsymbol{b}_i)$. $j \ne i$ bo‘lganda barcha $\boldsymbol{b}_j \cdot \boldsymbol{b}_i$ lar — nol ((1) sistema ortogonal); $\lambda_i(\boldsymbol{b}_i \cdot \boldsymbol{b}_i)$ qoladi. Tenglamalar sistemasi «bo‘linib ketdi»: $i$-tenglamada faqat bitta $\lambda_i$ noma’lum bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teoremaning isboti">$\boldsymbol{b}_i \ne 0$ va $\boldsymbol{b}_i \cdot \boldsymbol{b}_i \ne 0$ bo‘lgani uchun bu shartlarni quyidagi ko‘rinishda yozish mumkin: $$\lambda_i = \frac{\boldsymbol{c}_{m+1}\boldsymbol{b}_i}{\boldsymbol{b}_i\boldsymbol{b}_i} \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>Shartga ko‘ra $\boldsymbol{b}_i \ne \mathbf{0}$, aynimaganlikka ko‘ra esa $\boldsymbol{b}_i \cdot \boldsymbol{b}_i \ne 0$ — demak, unga bo‘lish mumkin (maydonda nolmas elementning teskarisi bor). <em>Yagona</em> mos koeffitsiyentlar topildi. $\lambda_i\boldsymbol{b}_i$ ko‘paytma — bu $\boldsymbol{c}_{m+1}$ ning $L(\boldsymbol{b}_i)$ to‘g‘ri chiziqqa <em>proyeksiyasi</em>.</p>
+        <div class="env example" data-name="birinchi qadam sonlarda">
+          <p>$\mathscr{R}^3$, (1) sistema — bitta $\boldsymbol{b}_1 = (1, 1, 0)$ vektor; $\boldsymbol{c}_2 = (1, 0, 1)$, $\boldsymbol{c}_3 = (0, 1, 1)$ vektorlar bilan bazisgacha to‘ldiramiz. U holda $\lambda_1 = \dfrac{\boldsymbol{c}_2 \cdot \boldsymbol{b}_1}{\boldsymbol{b}_1 \cdot \boldsymbol{b}_1} = \dfrac{1}{2}$ va $\boldsymbol{b}_2 = (1, 0, 1) - \tfrac12(1, 1, 0) = \left(\tfrac12, -\tfrac12, 1\right)$. Tekshirish: $\boldsymbol{b}_2 \cdot \boldsymbol{b}_1 = \tfrac12 - \tfrac12 + 0 = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teoremaning isboti">(3) tenglik<strong>dagi</strong> $\lambda_i$ koeffitsiyentlar shunday tanlanganda $\boldsymbol{b}_{m+1}$ vektor (4) shartlarni qanoatlantiradi, ya’ni (1) sistemaning har bir vektoriga ortogonal.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda $\lambda_i$ dan keyingi «v» predlogi («-dagi») yarim qalin shrift harfi bilan bosilgan (bu shunchaki quyuq bosilgan iz emas, harfning shakli boshqacha) — iqtibosda ham «dagi» yarim qalin berilgan. Bu yerda ma’no jihatidan ajratish yo‘q: odatdagi oddiy «v» bo‘lishi kerak edi.</p>
+        </div>
+        <p>Mulohaza teskari yo‘nalishda ham o‘rinli: topilgan $\lambda_i$ larda $\boldsymbol{c}_{m+1}\boldsymbol{b}_i - \lambda_i(\boldsymbol{b}_i\boldsymbol{b}_i) = 0$ tengliklar to‘g‘ri, ular esa (4) ga teng kuchli. Shunday qilib, barcha $i \le m$ uchun $\boldsymbol{b}_{m+1} \perp \boldsymbol{b}_i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teoremaning isboti">$\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{c}_{m+1}$ sistemaning chiziqli erkliligiga ko‘ra (3) dan $\boldsymbol{b}_{m+1} \ne \mathbf{0}$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p><strong>Nega.</strong> Agar $\boldsymbol{b}_{m+1} = \mathbf{0}$ bo‘lganida edi, (3) dan $1 \cdot \boldsymbol{c}_{m+1} - \lambda_1\boldsymbol{b}_1 - \ldots - \lambda_m\boldsymbol{b}_m = \mathbf{0}$ — notrivial kombinatsiya kelib chiqardi ($\boldsymbol{c}_{m+1}$ oldidagi koeffitsiyent $1$ ga teng). Lekin $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{c}_{m+1}$ — (2) bazisning qismi, ya’ni erkli. Ziddiyat. Yangi vektor nolmas — demak, keyingi qadamda uning skalyar kvadratiga ham bo‘lish mumkin bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272" data-role="5.4-teoremaning isboti">Demak, $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{b}_{m+1}$ — nolmas vektorlarning ortogonal sistemasi.</summary>
+      <div class="sent-body">
+        <p>Eski vektorlar shartga ko‘ra juft-jufti bilan ortogonal, yangisi har bir eskisiga ortogonal (oldingi tahlil) va nolmas. Sistema bitta vektorga o‘sdi va ortogonalligicha qoldi. Bundan tashqari, $L(\boldsymbol{b}_1, \ldots, \boldsymbol{b}_{m+1}) = L(\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{c}_{m+1})$: (3) ga ko‘ra $\boldsymbol{b}_{m+1}$ vektor $\boldsymbol{c}_{m+1}$ va $\boldsymbol{b}_i$ lar orqali ifodalanadi va aksincha, $\boldsymbol{c}_{m+1} = \boldsymbol{b}_{m+1} + \lambda_1\boldsymbol{b}_1 + \ldots + \lambda_m\boldsymbol{b}_m$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="272–273" data-role="5.4-teoremaning isboti">Agar $m + 1 &lt; n$ bo‘lsa, $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{b}_{m+1}$ vektorlarga ortogonal $\boldsymbol{b}_{m+2}$ nolmas vektor shunga o‘xshash usulda topiladi.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{c}_{m+2}$ uchun qadamni takrorlaymiz: $\boldsymbol{b}_{m+2} = \boldsymbol{c}_{m+2} - \sum_{i \le m+1} \lambda_i\boldsymbol{b}_i$, $\lambda_i = \dfrac{\boldsymbol{c}_{m+2}\boldsymbol{b}_i}{\boldsymbol{b}_i\boldsymbol{b}_i}$. U nolmas bo‘ladi, chunki $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_{m+1}, \boldsymbol{c}_{m+2}$ sistema erkli: uning qobig‘i $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{c}_{m+1}, \boldsymbol{c}_{m+2}$ vektorlarning ((2) bazis qismining) qobig‘i bilan ustma-ust tushadi, undagi vektorlar soni ham shuncha.</p>
+        <div class="env example" data-name="ikkinchi qadam sonlarda">
+          <p>Misolni davom ettiramiz: $\boldsymbol{c}_3 = (0, 1, 1)$, $\boldsymbol{b}_1 = (1, 1, 0)$, $\boldsymbol{b}_2 = \left(\tfrac12, -\tfrac12, 1\right)$. $\lambda_1 = \dfrac{\boldsymbol{c}_3 \cdot \boldsymbol{b}_1}{\boldsymbol{b}_1 \cdot \boldsymbol{b}_1} = \dfrac12$, $\lambda_2 = \dfrac{\boldsymbol{c}_3 \cdot \boldsymbol{b}_2}{\boldsymbol{b}_2 \cdot \boldsymbol{b}_2} = \dfrac{1/2}{3/2} = \dfrac13$. $\boldsymbol{b}_3 = (0, 1, 1) - \tfrac12(1, 1, 0) - \tfrac13\left(\tfrac12, -\tfrac12, 1\right) = \left(-\tfrac23, \tfrac23, \tfrac23\right)$. Tekshirish: $\boldsymbol{b}_3 \cdot \boldsymbol{b}_1 = -\tfrac23 + \tfrac23 = 0$, $\boldsymbol{b}_3 \cdot \boldsymbol{b}_2 = -\tfrac13 - \tfrac13 + \tfrac23 = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="5.4-teoremaning isboti">(2) sistemani <em>ortogonallashtirish jarayoni</em> deb ataladigan bu jarayonni davom ettirib, $\mathscr{V}$ fazoning nolmas vektorlaridan iborat $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m, \boldsymbol{b}_{m+1}, \ldots, \boldsymbol{b}_n$ ortogonal sistemani hosil qilamiz.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$\boldsymbol{b}_{m+1}, \ldots, \boldsymbol{b}_n$ ro‘yxatida kitob vergulni ko‘p nuqtaga taqab qo‘yadi («$\boldsymbol{b}_{m+1},.. .$»); bu yerda — odatdagi yozuv.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> <em>Ortogonallashtirish jarayoni</em> — (2) bazis bo‘yicha har bir $\boldsymbol{c}_j$ ni qadamma-qadam $\boldsymbol{b}_j = \boldsymbol{c}_j - \sum_{i&lt;j}\frac{\boldsymbol{c}_j\boldsymbol{b}_i}{\boldsymbol{b}_i\boldsymbol{b}_i}\boldsymbol{b}_i$ ga almashtiradigan algoritm. $n - m$ ta qadamdan keyin $n$ ta vektor hosil bo‘ladi. Rasman bu hali isbotning qadami (qo‘shilgan vektorlar soni bo‘yicha induksiya), lekin jarayon o‘z nomini aynan shu yerda oladi.</p>
+        <div class="env example" data-name="ortogonallashtirish jarayoni">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ fazoning $(1, 1, 0)$, $(1, 0, 1)$, $(0, 1, 1)$ bazisidan $(1, 1, 0)$, $\left(\tfrac12, -\tfrac12, 1\right)$, $\left(-\tfrac23, \tfrac23, \tfrac23\right)$ ortogonal bazis hosil bo‘ldi.</p>
+          <p><b>(b) Hayotdan.</b> Mebelni tekislash: shkafni devor bo‘ylab qo‘ydik, keyingi buyumni shkafga nisbatan og‘ishini «yo‘qotib» buramiz va hokazo.</p>
+          <p><b>(c) Dasturlashda.</b> Klassik algoritm:</p>
+          <pre><code class="language-python">def gram_schmidt(C, dot=lambda a, b: a @ b):
+    B = []
+    for c in C:
+        b = c - sum(dot(c, bi) / dot(bi, bi) * bi for bi in B)
+        B.append(b)
+    return B</code></pre>
+          <p>Amalda «modifikatsiyalangan» variant qo‘llanadi (proyeksiyalar allaqachon to‘g‘rilangan vektordan birma-bir ayiriladi) — u yaxlitlash xatolariga chidamliroq; <code>numpy.linalg.qr</code> esa Xausxolder aks ettirishlariga asoslangan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Koordinatalarni shunchaki o‘chirib «ortogonallashtirish» ishlamaydi: $(1, 1)$ va $(1, 0)$ dan «ikkinchisining birinchi koordinatasini nolga aylantirsak» — $(0, 0)$ hosil bo‘ladi. To‘g‘ri qadam: $(1, 0) - \tfrac12(1, 1) = \left(\tfrac12, -\tfrac12\right)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="5.4-teoremaning isboti">5.3-natijaga ko‘ra bu sistema $\mathscr{V}$ fazoning ortogonal bazisidir va, demak, dastlabki (1) sistemaning $\mathscr{V}$ fazoning ortogonal bazisigacha izlangan to‘ldirilishidir. $\square$</summary>
+      <div class="sent-body">
+        <p>$n$ o‘lchamli fazoda $n$ ta nolmas, juft-jufti bilan ortogonal vektor hosil bo‘ldi — 5.3-natijaga ko‘ra bu ortogonal bazis. Dastlabki $m$ ta vektor — o‘zgarmagan boshlang‘ich (1) sistema: jarayon unga tegmaydi ($\boldsymbol{b}_i$ dan ayiradigan narsa yo‘q). Demak, (1) ortogonal bazisgacha to‘ldirildi.</p>
+      </div>
+    </details>
+
+    <div data-widget="gram-schmidt" data-config='{"fig": 1}'>
+      <p class="figcaption">Tekislikda ortogonallashtirish jarayoni. $\boldsymbol{c}_1$ (ko‘k) va $\boldsymbol{c}_2$ (to‘q sariq) vektorlarning uchlarini suring va skalyar ko‘paytirishni tanlang. «Orqaga» va «Keyingi» tugmalari qadamlarni ko‘rsatadi: dastlabki sistema, $\boldsymbol{b}_1 = \boldsymbol{c}_1$, $\lambda_1 = \dfrac{\boldsymbol{c}_2 \cdot \boldsymbol{b}_1}{\boldsymbol{b}_1 \cdot \boldsymbol{b}_1}$ koeffitsiyentli $\lambda_1\boldsymbol{b}_1$ proyeksiya va nihoyat $\boldsymbol{b}_2 = \boldsymbol{c}_2 - \lambda_1\boldsymbol{b}_1$. «Vaznli» ko‘paytirishda ($2\alpha_1\beta_1 + \alpha_2\beta_2$) ortogonal vektorlar chizmada perpendikulyar emas. «Aynigan» ko‘paytirish ($\alpha_1\beta_1 - \alpha_2\beta_2$) uchun $\boldsymbol{c}_1 = (1; 1)$ ni qo‘ying — $\boldsymbol{b}_1 \cdot \boldsymbol{b}_1 = 0$ ga bo‘lib bo‘lmaydi. Agar $\boldsymbol{c}_2$ vektor $\boldsymbol{c}_1$ ga proporsional bo‘lsa, $\boldsymbol{b}_2 = \mathbf{0}$ hosil bo‘ladi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273">Ortogonallashtirish jarayonini nolmas vektorlarning chiziqli bog‘liq sistemasiga qo‘llash nol vektorni o‘z ichiga olgan sistemaga olib kelishini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p><strong>Nega.</strong> Jarayon nolmas $\boldsymbol{c}_1, \boldsymbol{c}_2, \ldots$ larga qo‘llangan va doim nolmas $\boldsymbol{b}_j$ lar hosil bo‘lgan bo‘lsin. Yuqorida ko‘rsatilganidek, har bir qadamda $L(\boldsymbol{b}_1, \ldots, \boldsymbol{b}_j) = L(\boldsymbol{c}_1, \ldots, \boldsymbol{c}_j)$. Agar $\boldsymbol{c}$ lar sistemasi bog‘liq bo‘lsa, unda oldingilari orqali ifodalanadigan birinchi $\boldsymbol{c}_k$ vektor bor: $\boldsymbol{c}_k \in L(\boldsymbol{c}_1, \ldots, \boldsymbol{c}_{k-1}) = L(\boldsymbol{b}_1, \ldots, \boldsymbol{b}_{k-1})$. U holda $\boldsymbol{c}_k = \sum_{i&lt;k}\mu_i\boldsymbol{b}_i$ va <a href="#s27">№&nbsp;27</a> jumla tahlilidagi formulaga ko‘ra $\mu_i = \dfrac{\boldsymbol{c}_k\boldsymbol{b}_i}{\boldsymbol{b}_i\boldsymbol{b}_i} = \lambda_i$, shuning uchun $\boldsymbol{b}_k = \boldsymbol{c}_k - \sum\lambda_i\boldsymbol{b}_i = \mathbf{0}$.</p>
+        <div class="env example" data-name="bog‘liq sistema">
+          <p>$\boldsymbol{c}_1 = (1, 2)$, $\boldsymbol{c}_2 = (2, 4)$: $\lambda_1 = \tfrac{10}{5} = 2$, $\boldsymbol{b}_2 = (2, 4) - 2(1, 2) = (0, 0)$. Amaliy xulosa: ortogonallashtirish jarayoni — ayni paytda erklilikni tekshirish hamdir; sonli usullarda kichik $\boldsymbol{b}_k$ ustunlar deyarli bog‘liq ekanidan (yomon shartlanganlikdan) darak beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="5.5-natija">5.5-NATIJA. <em>Aynimagan skalyar ko‘paytirishli istalgan chekli o‘lchamli nolmas vektor fazo ortogonal bazisga ega.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Uch shart: chekli o‘lchamli (chekli bazis bor), nolmas (nol fazoning bazisi bo‘sh), ko‘paytirish aynimagan. Xulosa — ortogonal bazisning mavjudligi. Qulaylik: unda istalgan skalyar ko‘paytirish «diagonal» $\boldsymbol{a} \cdot \boldsymbol{b} = \gamma_1\alpha_1\beta_1 + \ldots + \gamma_n\alpha_n\beta_n$ ko‘rinishni oladi, bunda $\gamma_i = \boldsymbol{b}_i \cdot \boldsymbol{b}_i \ne 0$ — shunday qilib, <a href="#s9">№&nbsp;9</a> jumla tahlilidagi retsept <em>barcha</em> aynimagan ko‘paytirishlarni beradi.</p>
+        <div class="env example" data-name="5.5-natija">
+          <p><b>(a) Sonlarda.</b> $2\alpha_1\beta_1 + \alpha_2\beta_2 + \alpha_1\beta_2 + \alpha_2\beta_1$ ko‘paytirishli $\mathscr{R}^2$ da ($\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda kvadrat $2\alpha_1^2 + 2\alpha_1\alpha_2 + \alpha_2^2 = \alpha_1^2 + (\alpha_1 + \alpha_2)^2 &gt; 0$): $\boldsymbol{c}_1 = (1, 0)$, $\boldsymbol{c}_2 = (0, 1)$ dan $\boldsymbol{c}_2 \cdot \boldsymbol{c}_1 = 1$, $\boldsymbol{c}_1 \cdot \boldsymbol{c}_1 = 2$, $\boldsymbol{b}_2 = (0, 1) - \tfrac12(1, 0) = \left(-\tfrac12, 1\right)$ ni olamiz; tekshirish: $\boldsymbol{b}_2 \cdot \boldsymbol{b}_1 = 2 \cdot (-\tfrac12) + 1 = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Belgilarning istalgan «oqilona» fazosida bir-biriga bog‘liq bo‘lmagan «bosh o‘qlar»ni tanlash mumkin.</p>
+          <p><b>(c) Dasturlashda.</b> Gram matritsasining $G = LL^{\mathsf T}$ Xoleskiy yoyilmasi — bazisni $\boldsymbol{a}^{\mathsf T}G\boldsymbol{b}$ ko‘paytirishga nisbatan ortogonallashtirishning o‘zi.</p>
+        </div>
+        <div class="env warn" data-label="Shartlarga kontrmisollar">
+          <p>Aynimaganlik bo‘lmasa, ortogonal bazis mavjud bo‘lmasligi mumkin. $\mathbf{Z}_2^2$ da $\boldsymbol{a} \cdot \boldsymbol{b} = \alpha_1\beta_2 + \alpha_2\beta_1$ ko‘paytirishni olamiz (u simmetrik va chiziqli). Barcha skalyar kvadratlar nol: $\mathbf{Z}_2$ da $2\alpha_1\alpha_2 = 0$. $\boldsymbol{b}_1, \boldsymbol{b}_2$ ortogonal bazisda ko‘paytirish $\gamma_i = \boldsymbol{b}_i \cdot \boldsymbol{b}_i = 0$ bo‘lgan $\gamma_1\alpha_1\beta_1 + \gamma_2\alpha_2\beta_2$ ko‘rinishida, ya’ni nol bo‘lardi, vaholanki, $(1, 0) \cdot (0, 1) = 1$. Shu bilan birga aynimaganlik faqat yetarli shart: $\mathscr{R}^2$ dagi $\alpha_1\beta_1 - \alpha_2\beta_2$ uchun $(1, 0)$, $(0, 1)$ ortogonal bazis bor, garchi $(1, 1)$ vektordan boshlangan jarayon darhol buzilsa ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="5.5-natijaning isboti"><span class="sp">Isbot.</span> Haqiqatan ham, 3.1-teoremaga ko‘ra nolmas chekli o‘lchamli fazo bazisga ega.</summary>
+      <div class="sent-body">
+        <p>3.1-teorema (3-§, <a data-lesson="7.37"></a>) — nolmas chekli o‘lchamli fazoda bazisning mavjudligi. Bu — jarayon uchun «xomashyo».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="5.5-natijaning isboti">$$(1)\quad \boldsymbol{b}_1, \ldots, \boldsymbol{b}_n$$ — $\mathscr{V}$ fazoning bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bazis hali ortogonal bo‘lmasa ham, $\boldsymbol{b}$ harflari bilan nomlangan; birinchi $\boldsymbol{b}_1$ vektor nolmas (bazis vektorlari nolmas).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="5.5-natijaning isboti">$\boldsymbol{b}_1$ ni dastlabki ortogonal sistema deb hisoblab va (1) sistemaga ortogonallashtirish jarayonini qo‘llab, $\mathscr{V}$ fazoning ortogonal bazisini hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Bitta nolmas vektordan iborat sistema ortogonal (<a href="#s17">№&nbsp;17</a> jumla tahlili). Agar $n = 1$ bo‘lsa, u allaqachon ortogonal bazis. Agar $n &gt; 1$ bo‘lsa, u bazis emas va 5.4-teorema ($m = 1$, $\boldsymbol{c}_j = \boldsymbol{b}_j$ bilan) uni ortogonal bazisgacha to‘ldiradi. $\square$</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="complement">
+  <h2>Qism fazoning ortogonal to‘ldiruvchisi</h2>
+  <div class="reader">
+    <p class="reader-h">Qism fazoning ortogonal to‘ldiruvchisi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273">$\mathscr{V}$ — skalyar ko‘paytmali vektor fazo va $M \subset V$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning keyingi jumlalari uchun umumiy shart. $M$ — $V$ ning ixtiyoriy <em>qism to‘plami</em>, qism fazo bo‘lishi shart emas: bu bitta vektor, chekli sistema yoki koordinatalar boshisiz to‘g‘ri chiziq bo‘lishi mumkin. Ko‘paytirish hozircha istalgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="Ta’rif (to‘plamga ortogonal vektor)">Agar $V$ dan olingan $\boldsymbol{a}$ vektor $M$ dan olingan har bir vektorga ortogonal bo‘lsa, bu $\boldsymbol{a} \perp M$ ko‘rinishida yoziladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\boldsymbol{a} \perp M$ shuni bildiradi: <em>barcha</em> $\boldsymbol{m} \in M$ uchun $\boldsymbol{a} \cdot \boldsymbol{m} = 0$. Agar $M = \varnothing$ bo‘lsa, shart istalgan $\boldsymbol{a}$ uchun bajarilgan (bo‘sh umumiylik kvantori).</p>
+        <div class="env example" data-name="to‘plamga ortogonal vektor">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da: $(0, 0, 1) \perp \{(1, 0, 0), (2, 3, 0)\}$ — ikkala ko‘paytma ham nol. $(0, 0, 1) \perp$ butun $z = 0$ tekislik ham to‘g‘ri.</p>
+          <p><b>(b) Hayotdan.</b> Bayroq ustuni tekis maydondagi barcha yo‘laklarga ortogonal.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.allclose(M @ a, 0)</code>, bunda <code>M</code> ning satrlari — to‘plam vektorlari; eng kichik kvadratlar usulining $\boldsymbol{e}$ qoldiqlari $X^{\mathsf T}\boldsymbol{e} = \mathbf{0}$ ni qanoatlantiradi, ya’ni $\boldsymbol{e} \perp$ $X$ ning ustunlari.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(0, 0, 1)$ vektor $(1, 0, 0)$ ga ortogonal, lekin $\{(1, 0, 0), (1, 0, 1)\}$ to‘plamga ortogonal emas: $(0, 0, 1) \cdot (1, 0, 1) = 1$. Bitta «ortogonal bo‘lmagan» element kifoya.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="Ta’rif (M⊥ to‘plam)">$\mathscr{V}$ fazoning $M$ ga ortogonal barcha elementlari to‘plami $M^\perp$ simvoli bilan belgilanadi: $$M^\perp = \{\boldsymbol{a} \in V \mid \boldsymbol{a} \perp M\}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $M^\perp$ («em-perp») — «barcha $\boldsymbol{m} \in M$ uchun $\boldsymbol{a} \cdot \boldsymbol{m} = 0$» shartining yechimlari to‘plami. $\{\boldsymbol{a} \in V \mid \ldots\}$ yozuv — qism to‘plamni xossa bo‘yicha ajratib olish (<a data-lesson="7.7"></a>). Ikki sodda xossa: agar $M_1 \subset M_2$ bo‘lsa, u holda $M_2^\perp \subset M_1^\perp$ (shartlar ko‘p bo‘lsa — yechimlar kam); $\{\mathbf{0}\}^\perp = V$ va $\varnothing^\perp = V$.</p>
+        <div class="env example" data-name="M⊥">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da: $\{(1, 1, 1)\}^\perp$ — $x + y + z = 0$ tekislik; $\{(1, 0, 0), (0, 1, 0)\}^\perp$ — $z$ o‘qi.</p>
+          <p><b>(b) Hayotdan.</b> Qiyalikda «ko‘tarilmasdan va pastga tushmasdan» yurish mumkin bo‘lgan barcha yo‘nalishlar — bu $\{\text{balandlik gradiyenti}\}^\perp$, sath chizig‘i.</p>
+          <p><b>(c) Dasturlashda.</b> <code>scipy.linalg.null_space(M)</code> berilgan to‘plam uchun $M^\perp$ ning bazisini qaytaradi (<code>M</code> ning satrlari — to‘plam vektorlari).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$M^\perp$ — $V \setminus M$ «to‘plam to‘ldiruvchisi» emas: $\mathscr{R}^2$ dagi $M = \{(1, 0)\}$ uchun $(1, 1)$ vektor $M$ da yotmaydi, lekin $M^\perp$ da ($y$ o‘qida) ham yotmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273">$M^\perp$ to‘plam bo‘sh emasligini va $\mathscr{V}$ da yopiq, qo‘shish va skalyarlarga ko‘paytirishga nisbatan yopiq ekanini tekshirish oson.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Matn xususiyati">
+          <p>«Yopiq» so‘zi takrorlangan: «$\mathscr{V}$ da yopiq, … nisbatan yopiq». Ma’nosi — «$\mathscr{V}$ da qo‘shish va skalyarlarga ko‘paytirishga nisbatan yopiq», ya’ni $M^\perp$ — qism fazoning asosiy to‘plami.</p>
+        </div>
+        <p><strong>Tekshirish.</strong> Bo‘sh emas: 5.1-tasdiqqa ko‘ra $\mathbf{0} \in M^\perp$ ($\mathbf{0} \cdot \boldsymbol{m} = 0$). Qo‘shish: agar $\boldsymbol{a}, \boldsymbol{b} \in M^\perp$ bo‘lsa, u holda $(\boldsymbol{a} + \boldsymbol{b}) \cdot \boldsymbol{m} = \boldsymbol{a} \cdot \boldsymbol{m} + \boldsymbol{b} \cdot \boldsymbol{m} = 0 + 0 = 0$. Skalyarga ko‘paytirish: $(\lambda\boldsymbol{a}) \cdot \boldsymbol{m} = \lambda(\boldsymbol{a} \cdot \boldsymbol{m}) = \lambda \cdot 0 = 0$. Ikkala tenglik ham — ta’rifning (2) sharti. Qism fazo mezoniga ko‘ra (<a data-lesson="7.36"></a>) $M^\perp$ — qism fazoning asosiy to‘plami, hatto $M$ ning o‘zi qism fazo bo‘lmasa ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="Ta’rif (to‘plamga ortogonal qism fazo)">TA’RIF. $\mathscr{V}$ fazoning asosiy to‘plami $M^\perp$ bo‘lgan qism fazosi <em>$M$ to‘plamga ortogonal</em> qism fazo deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Oldingi jumla $M^\perp$ ning yopiqligini ko‘rsatdi; demak, asosiy to‘plami shu bo‘lgan (amallari $\mathscr{V}$ dagi amallarning o‘zi bo‘lgan) qism fazo mavjud. Aynan u $M$ ga ortogonal deb ataladi. «$M^\perp$ to‘plam» va «qism fazo» farqi — Kulikovdagi odatiy, asosiy to‘plam bilan algebra orasidagi farq.</p>
+        <div class="env example" data-name="to‘plamga ortogonal qism fazo">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ dagi $M = \{(1, 2)\}$ uchun $M$ ga ortogonal qism fazo — $\{(2t, -t)\}$ to‘g‘ri chiziq.</p>
+          <p><b>(b) Hayotdan.</b> Berilgan $\boldsymbol{p}$ narxlarda barcha «bepul» savatlar to‘plami (qiymati $\boldsymbol{a} \cdot \boldsymbol{p} = 0$, manfiy miqdorlarga — qaytarishlarga — yo‘l qo‘yiladi) — $\{\boldsymbol{p}\}$ ga ortogonal qism fazo.</p>
+          <p><b>(c) Dasturlashda.</b> Optimallashtirishdagi $A\boldsymbol{x} = \mathbf{0}$ cheklovlar: harakatning joiz yo‘nalishlari — $A$ ning satrlariga ortogonal qism fazo.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\{(t, 1)\}$ to‘g‘ri chiziq (koordinatalar boshidan o‘tmaydi) hech qanday to‘plamga ortogonal qism fazo bo‘la olmaydi: unda $\mathbf{0}$ yotishi shart.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="Ta’rif (L⊥ qism fazo)">Agar $\mathscr{L}$ — $\mathscr{V}$ fazoning qism fazosi bo‘lsa, asosiy to‘plami $L^\perp$ bo‘lgan qism fazo $\mathscr{L}^\perp$ simvoli bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Xususiy hol: $M = L$ — qism fazoning asosiy to‘plami. $\mathscr{L}^\perp$ belgilash (qo‘lyozma harf) — qism fazo uchun, $L^\perp$ (tik harf) — uning asosiy to‘plami uchun.</p>
+        <div class="env example" data-name="L⊥">
+          <p>(a) $\mathscr{L}$ — $\mathscr{R}^3$ dagi $x$ o‘qi; $\mathscr{L}^\perp$ — $x = 0$ tekislik. (b) Xonaning «poli» uchun $\mathscr{L}^\perp$ — vertikal. (c) $X$ ning ustunlari fazosi uchun $\mathscr{L}^\perp$ — regressiya qoldiqlari yashaydigan fazo.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{L}^\perp$ — «$L$ dan tashqaridagi hamma narsa» emas: $\mathscr{R}^2$ da $L$ = $x$ o‘qi uchun $(1, 1) \notin L$ vektor, lekin $(1, 1) \notin L^\perp$ ham ($y$ o‘qi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273" data-role="Ta’rif (qism fazoga ortogonal qism fazo, ortogonal to‘ldiruvchi)">TA’RIF. $\mathscr{L}^\perp$ qism fazo <em>$\mathscr{V}$ fazoda $\mathscr{L}$ ga ortogonal</em> qism fazo yoki <em>$\mathscr{V}$ fazoda $\mathscr{L}$ ning ortogonal to‘ldiruvchisi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «To‘ldiruvchi» so‘zini 5.6-teorema oqlaydi: aynimaganlik shartlarida $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$ — har bir vektor $L$ dan olingan qism va $L^\perp$ dan olingan qismga bir qiymatli yoyiladi. «$\mathscr{V}$ fazoda» — $\mathscr{L}^\perp$ qamrab oluvchi fazoga va skalyar ko‘paytirishga bog‘liq.</p>
+        <div class="env example" data-name="ortogonal to‘ldiruvchilar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da $\mathscr{L}(1, 1, 1)$ ning ortogonal to‘ldiruvchisi — $x + y + z = 0$ tekislik (o‘lchami $2 = 3 - 1$); $x + y + z = 0$ tekislikniki esa — yana $L(1, 1, 1)$ to‘g‘ri chiziq (5.9-teorema).</p>
+          <p><b>(b) Hayotdan.</b> RGB ranglar fazosida $L(1, 1, 1)$ «kulrang o‘q» va uning to‘ldiruvchisi — yorqinliksiz «sof ranglar» tekisligi.</p>
+          <p><b>(c) Dasturlashda.</b> PCA da bosh komponentalar $\mathscr{L}$ ni beradi, «tiklash xatosi» esa $\mathscr{L}^\perp$ da yotadi; embeddinglardan «siljish» komponentasini olib tashlash (debiasing) — siljish yo‘nalishining ortogonal to‘ldiruvchisiga proyeksiyalash.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ortogonal to‘ldiruvchi ko‘paytirishga bog‘liq: $\mathscr{R}^2$ da $\mathscr{L} = L(1, 1)$ uchun standart ko‘paytirishda $\mathscr{L}^\perp = L(1, -1)$, $2\alpha_1\beta_1 + \alpha_2\beta_2$ da esa — $L(1, -2)$. Aynigan $\alpha_1\beta_1 - \alpha_2\beta_2$ uchun hatto $\mathscr{L}^\perp = \mathscr{L}$ — «to‘ldiruvchi» hosil bo‘lmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="273–274" data-role="Misol"><span class="sp">Misol.</span> $\mathscr{V} = \mathscr{F}^n$ — $\mathscr{F}$ maydon ustidagi standart skalyar ko‘paytirishli arifmetik vektor fazo bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{F}^n$ — uzunligi $n$ bo‘lgan satrlar (<a data-lesson="7.26"></a>). <em>Standart</em> skalyar ko‘paytirish: $(\alpha_1, \ldots, \alpha_n) \cdot (\beta_1, \ldots, \beta_n) = \alpha_1\beta_1 + \ldots + \alpha_n\beta_n$ (kitob uni 6-§ dagi 6.1-teoremaning isbotida shunday yozadi). U istalgan maydon ustida mavjud, lekin doim ham aynimagan emas ($\mathbf{Z}_2$ va $\mathbf{C}$ ustida — aynigan). Misolda esa aynimaganlik kerak ham emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="Misol">Quyidagicha bo‘lsin: $M = \{\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m\} \subset F^n$ va $$\boldsymbol{a}_1 = (\alpha_{11}, \ldots, \alpha_{1n}), \ldots, \boldsymbol{a}_m = (\alpha_{m1}, \ldots, \alpha_{mn}) \ (\alpha_{ik} \in F).$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Skanni o‘qish">
+          <p>274-betning birinchi satri suv belgisi bilan yopilgan; «$F^n$» dagi daraja ko‘rsatkichi kattalashtirilgan kesimda (×8, qizil kanal bo‘yicha bir necha bo‘sag‘a) faqat qisman ko‘rinadi — kursiv $n$ dagidek yoyli ikki chiziqcha — va $n$ deb o‘qilgan: misolning ma’nosi ham shunday ($\boldsymbol{a}_i$ — uzunligi $n$ bo‘lgan satrlar).</p>
+        </div>
+        <p>Koordinatalari bilan yozilgan vektorlarning chekli to‘plami: $\alpha_{ik}$ — $i$-vektorning $k$-koordinatasi. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ ni $m \times n$ o‘lchamli $A = \|\alpha_{ik}\|$ matritsaning satrlari deb tasavvur qilish qulay.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="Misol">$\mathscr{F}$ maydon ustidagi bir jinsli chiziqli tenglamalar sistemasini qaraymiz: $$(1)\quad \begin{array}{l}\alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = 0,\\ \ldots\ldots\ldots\ldots\ldots\ldots\ldots\\ \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n = 0\end{array}$$</summary>
+      <div class="sent-body">
+        <p>$i$-tenglamaning koeffitsiyentlari — $\boldsymbol{a}_i$ vektorning koordinatalari. Bir jinsli sistemalar va ularning yechimlari — <a data-lesson="7.27"></a>, <a data-lesson="7.28"></a>. Nuqtalar satri ikkinchidan $(m-1)$-gacha bo‘lgan tenglamalar o‘rnida turibdi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="Misol">$M^\perp$ to‘plam (1) sistemaning barcha yechimlari to‘plami bilan ustma-ust tushishini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p><strong>Nega.</strong> $\boldsymbol{x} = (x_1, \ldots, x_n) \in M^\perp$ shunda va faqat shunda o‘rinliki, qachonki har bir $i$ uchun $\boldsymbol{a}_i \cdot \boldsymbol{x} = \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n = 0$ bo‘lsa — bu (1) ning $i$-tenglamasining o‘zi. Xullas: <em>bir jinsli sistemaning yechimlari — uning matritsasi satrlariga ortogonal vektorlar</em>.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>$\boldsymbol{a}_1 = (1, 2, -1)$, $\boldsymbol{a}_2 = (0, 1, 1)$. $x + 2y - z = 0$, $y + z = 0$ sistema: $y = -z$, $x = 3z$, yechimlar — $t(3, -1, 1)$. Tekshirish: $(3, -1, 1) \cdot (1, 2, -1) = 3 - 2 - 1 = 0$, $(3, -1, 1) \cdot (0, 1, 1) = 0$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="Misol">$\mathscr{L} = \mathscr{L}(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ va $L = L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m) = L(M)$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Birinchi $\mathscr{L}$ dan keyingi «=» belgisi satr oxirida turibdi va keyingi satr boshida takrorlangan — bu yerda bir marta berilgan.</p>
+        </div>
+        <p>$L(M)$ — $M$ to‘plamning chiziqli qobig‘i (<a data-lesson="7.36"></a>), ya’ni $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ ning barcha chiziqli kombinatsiyalari; matritsalar tilida — $A$ matritsaning <em>satrlari fazosi</em>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="Misol">$M$ ga ortogonal har bir vektor $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlarning istalgan chiziqli kombinatsiyasiga ortogonal ekanini, ya’ni $M^\perp \subset L^\perp$ ni tekshirish oson.</summary>
+      <div class="sent-body">
+        <p><strong>Tekshirish.</strong> Agar barcha $i$ uchun $\boldsymbol{x} \cdot \boldsymbol{a}_i = 0$ bo‘lsa, u holda chiziqlilikka ko‘ra ((1), (2) shartlar) $\boldsymbol{x} \cdot (\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m) = \lambda_1(\boldsymbol{x} \cdot \boldsymbol{a}_1) + \ldots + \lambda_m(\boldsymbol{x} \cdot \boldsymbol{a}_m) = 0$. Demak, $\boldsymbol{x} \perp L$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="Misol">Aksincha: $L^\perp$ dan olingan har bir vektor $M$ ga ortogonal, ya’ni $L^\perp \subset M^\perp$.</summary>
+      <div class="sent-body">
+        <p>Chunki $M \subset L$ (har bir $\boldsymbol{a}_i$ — bitta koeffitsiyenti $1$ bo‘lgan kombinatsiya), kichikroq to‘plamga esa ko‘proq vektor ortogonal (<a href="#s51">№&nbsp;51</a> jumla tahlili).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="Misol">Shunday qilib, $M^\perp = L^\perp$.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ikkinchi $L$ harfidagi $\perp$ belgisi to‘liq bosilmagan — tiklangan.</p>
+        </div>
+        <p>Ikki kirish munosabati tenglikni beradi. Umumiy prinsip: <em>to‘plamga ortogonallik uning chiziqli qobig‘iga ortogonallikka teng kuchli</em>. Shuning uchun $\boldsymbol{x} \perp \mathscr{L}$ ni tekshirish uchun biror yasovchi sistemaning (masalan, bazisning) vektorlariga ortogonallikni tekshirish kifoya — 5.6-teoremaning isboti shundan foydalanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="Misol">Demak, (1) bir jinsli chiziqli tenglamalar sistemasining yechimlari fazosi $\mathscr{L}^\perp$ fazo bilan ustma-ust tushadi.</summary>
+      <div class="sent-body">
+        <p>Misolning yakuni: <em>$A\boldsymbol{x} = \mathbf{0}$ ning yechimlari fazosi — $A$ ning satrlari fazosining ortogonal to‘ldiruvchisi</em>. O‘lcham shundan: agar $A$ ning rangi $r$ ga teng bo‘lsa, u holda $\dim \mathscr{L} = r$, yechimlar esa $n - r$ o‘lchamli fazo hosil qiladi (<a data-lesson="7.28"></a>) — bu roppa-rosa $\dim\mathscr{V} - \dim\mathscr{L}$, aynimagan ko‘paytirishda 5.6-teoremaga ko‘ra shunday bo‘lishi ham kerak.</p>
+        <div class="env example" data-name="sonlarda">
+          <p>Yuqoridagi misolda $r = 2$, $n = 3$: yechimlar — $L(3, -1, 1)$ to‘g‘ri chiziq, o‘lchami $1 = 3 - 2$.</p>
+        </div>
+        <div class="env warn" data-label="Aynigan ko‘paytirishli maydon ustida">
+          <p>$\mathbf{Z}_2$ ustida: $M = \{(1, 1)\}$, tenglama $x_1 + x_2 = 0$, yechimlar $\{(0, 0), (1, 1)\} = L$. Yechimlar fazosi $\mathscr{L}^\perp$ bilan ustma-ust tushadi — misol to‘g‘ri, — lekin $\mathscr{L}^\perp = \mathscr{L}$ va $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$ yoyilma yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teorema">5.6-TEOREMA. <em>$\mathscr{V}$ — skalyar ko‘paytmali vektor fazo va $\mathscr{L}$ — uning istalgan nolmas vektorining skalyar kvadrati noldan farqli bo‘lgan chekli o‘lchamli qism fazosi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobdagi «umnojeniyem» («ko‘paytirish bilan») so‘zida oxiridan ikkinchi «e» harfi buzib bosilgan (chiziqchali «g» ga o‘xshaydi) — tiklangan.</p>
+        </div>
+        <p><strong>Mayda detallarigacha.</strong> Shartlar natijalardagidan kuchsizroq: $\mathscr{V}$ ning o‘zi cheksiz o‘lchamli, $V$ dagi ko‘paytirish esa aynigan bo‘lishi mumkin; faqat $\mathscr{L}$ chekli o‘lchamli va ko‘paytirishning $L$ ga <em>toraymasi</em> aynimagan bo‘lishi talab qilinadi («skalyar kvadrat» — $\boldsymbol{a} \cdot \boldsymbol{a}$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teorema"><em>U holda $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> To‘g‘ri yig‘indi (<a data-lesson="7.36"></a>): har bir $\boldsymbol{a} \in V$ <em>yagona usulda</em> $\boldsymbol{a} = \boldsymbol{p} + \boldsymbol{x}$ ko‘rinishida ifodalanadi, $\boldsymbol{p} \in L$, $\boldsymbol{x} \in L^\perp$. $\boldsymbol{p}$ vektor — $\boldsymbol{a}$ ning $\mathscr{L}$ ga <em>ortogonal proyeksiyasi</em>, $\boldsymbol{x}$ — ortogonal tashkil etuvchi. Bunga teng kuchli: $V = L + L^\perp$ va $L \cap L^\perp = \{\mathbf{0}\}$.</p>
+        <div class="env example" data-name="5.6-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$, $\mathscr{L} = \mathscr{L}(1, 1, 1)$, $\boldsymbol{a} = (3, 0, 0)$: $\boldsymbol{p} = \tfrac{3}{3}(1, 1, 1) = (1, 1, 1)$, $\boldsymbol{x} = (2, -1, -1)$ va $\boldsymbol{x} \cdot (1, 1, 1) = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Qiya tekislikdagi og‘irlik kuchi tekislik bo‘ylab yo‘nalgan va unga perpendikulyar tashkil etuvchilarga yoyiladi.</p>
+          <p><b>(c) Dasturlashda.</b> Chiziqli regressiya: $\boldsymbol{y} = \hat{\boldsymbol{y}} + \boldsymbol{e}$, $\hat{\boldsymbol{y}} \in$ $X$ ning ustunlari fazosi, $\boldsymbol{e} \perp$ ustunlar. Quyidagi 2-rasm bu yoyilmani tekislikda ko‘rsatadi.</p>
+        </div>
+        <div class="env warn" data-label="Shartga kontrmisol">
+          <p>$\mathscr{R}^2$ dagi $\alpha_1\beta_1 - \alpha_2\beta_2$ va $\mathscr{L} = \mathscr{L}(1, 1)$ uchun kvadrat $(1, 1) \cdot (1, 1) = 0$ — shart buzilgan va $L^\perp = \{(x, y) \mid x - y = 0\} = L$, shunday qilib, $L + L^\perp = L \ne V$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti"><span class="sp">Isbot.</span> Agar $\mathscr{L}$ — nol qism fazo bo‘lsa, teorema, ravshanki, to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Agar $L = \{\mathbf{0}\}$ bo‘lsa, u holda $L^\perp = V$ (har bir vektor $\mathbf{0}$ ga ortogonal) va $\mathscr{V} = \{\mathbf{0}\} \oplus \mathscr{V}$ — har bir $\boldsymbol{a} = \mathbf{0} + \boldsymbol{a}$, kesishma — $\{\mathbf{0}\}$. Bu hol alohida ajratilgan, chunki nol fazoning ortogonal bazisi yo‘q, keyin esa u kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">$\mathscr{L}$ — nolmas qism fazo deb faraz qilamiz.</summary>
+      <div class="sent-body">
+        <p>Asosiy hol. Reja: (1) $L \cap L^\perp$ kesishma nol; (2) har bir vektor yig‘indiga yoyiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">Quyidagini isbotlaymiz: $$(1)\quad L \cap L^\perp = \{0\}.$$</summary>
+      <div class="sent-body">
+        <p>Figurali qavs ichidagi $0$ raqami oddiy (qalin bo‘lmagan) shriftda terilgan, lekin $\mathbf{0}$ nol vektorni bildiradi: ikki qism fazoning kesishmasi doim $\mathbf{0}$ ni o‘z ichiga oladi, tasdiq esa — unda boshqa hech narsa yo‘qligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">Haqiqatan ham, agar $\boldsymbol{a} \in L \cap L^\perp$ bo‘lsa, u holda $\boldsymbol{a} \cdot \boldsymbol{a} = 0$.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{a} \in L^\perp$ — demak, $\boldsymbol{a}$ vektor $L$ dan olingan har bir vektorga, jumladan, o‘ziga o‘zi ham ortogonal (axir $\boldsymbol{a} \in L$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">Shartga ko‘ra $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{a} \cdot \boldsymbol{a} \ne 0$.</summary>
+      <div class="sent-body">
+        <p>Bu — teoremaning $L$ dagi skalyar kvadratlar haqidagi sharti ($\boldsymbol{a} \in L$ esa bajarilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">Shuning uchun $\boldsymbol{a} \in L \cap L^\perp$ uchun $\boldsymbol{a} \cdot \boldsymbol{a} = 0$ dan $\boldsymbol{a} = \mathbf{0}$ ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Kontrapozitsiya: «$\boldsymbol{a} \ne \mathbf{0} \Rightarrow \boldsymbol{a} \cdot \boldsymbol{a} \ne 0$» bilan «$\boldsymbol{a} \cdot \boldsymbol{a} = 0 \Rightarrow \boldsymbol{a} = \mathbf{0}$» teng kuchli (<a data-lesson="7.2"></a>). (1) tenglik isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">So‘ngra quyidagini isbotlaymiz: $$(2)\quad \mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp.$$</summary>
+      <div class="sent-body">
+        <p>(1) ni hisobga olsak, $V = L + L^\perp$ ekanini, ya’ni har bir vektor $L$ dan olingan vektor bilan $L^\perp$ dan olingan vektorning yig‘indisi ekanini ko‘rsatish qoladi. Shunda ikki qism fazo to‘g‘ri yig‘indisining mezoniga ko‘ra (nol kesishma, <a data-lesson="7.36"></a>) yig‘indi to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">Shartga ko‘ra $\mathscr{L}$ — aynimagan ko‘paytirishli nolmas chekli o‘lchamli vektor fazo.</summary>
+      <div class="sent-body">
+        <p>«Aynimagan ko‘paytirishli» — $V$ dan $L$ ga toraytirilgan aynimagan <em>skalyar</em> ko‘paytirishli (<a href="#s11">№&nbsp;11</a>, <a href="#s12">№&nbsp;12</a> jumlalar tahlillari); kitobda bu yerda «skalyar» so‘zi tushib qolgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">5.5-natijaga ko‘ra $\mathscr{L}$ ortogonal bazisga ega.</summary>
+      <div class="sent-body">
+        <p>5.5-natijaning uchala sharti ham $\mathscr{L}$ uchun bajarilgan: chekli o‘lchamli, nolmas, aynimagan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">$$(3)\quad \boldsymbol{b}_1, \ldots, \boldsymbol{b}_m$$ — $\mathscr{L}$ fazoning ortogonal bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$m = \dim \mathscr{L} \ge 1$; barcha $\boldsymbol{b}_i$ lar nolmas va $\boldsymbol{b}_i \cdot \boldsymbol{b}_i \ne 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="274" data-role="5.6-teoremaning isboti">Quyidagini ko‘rsatish yetarli: $L$ dan olingan har qanday $\boldsymbol{a}$ vektor uchun shunday $\lambda_1, \ldots, \lambda_m$ skalyarlar va $\boldsymbol{x}$ vektor mavjudki, $$(4)\quad \boldsymbol{a} = \lambda_1\boldsymbol{b}_1 + \ldots + \lambda_m\boldsymbol{b}_m + \boldsymbol{x}, \quad \boldsymbol{x} \in L^\perp.$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$L$ dan olingan har qanday $\boldsymbol{a}$ vektor uchun» deb bosilgan, «$V$ dan olingan» bo‘lishi kerak: $\boldsymbol{a} \in L$ uchun tasdiq trivial ($\boldsymbol{x} = \mathbf{0}$), fazoning esa <em>istalgan</em> vektorini yoyish kerak. Isbotning davomi aynan shunday yuritiladi — $\boldsymbol{a}$ vektor $V$ dan olingan ixtiyoriy vektor. «Takiye» («shunday») so‘zi noaniq bosilgan.</p>
+        </div>
+        <p>Nega «yetarli»: $\lambda_1\boldsymbol{b}_1 + \ldots + \lambda_m\boldsymbol{b}_m \in L$, $\boldsymbol{x} \in L^\perp$, — demak, (4) — bu $\boldsymbol{a} \in L + L^\perp$ ning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="5.6-teoremaning isboti">(4) tenglikning ikkala tomonini $\boldsymbol{b}_i$ vektorga skalyar ko‘paytirib, $\boldsymbol{a} \cdot \boldsymbol{b}_i = \lambda_i(\boldsymbol{b}_i \cdot \boldsymbol{b}_i)$ ni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Avval analiz: <em>agar</em> (4) yoyilma mavjud bo‘lsa, u qanday bo‘lishi shart? O‘ng tomonda $j \ne i$ bo‘lganda $\boldsymbol{b}_j \cdot \boldsymbol{b}_i = 0$ (bazis ortogonal) va $\boldsymbol{x} \cdot \boldsymbol{b}_i = 0$ ($\boldsymbol{x} \in L^\perp$, $\boldsymbol{b}_i \in L$ esa). Bitta qo‘shiluvchi qoladi — 5.2-teoremadagi usulning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="5.6-teoremaning isboti">$\boldsymbol{b}_i \cdot \boldsymbol{b}_i \ne 0$ bo‘lgani uchun bundan quyidagi tengliklar kelib chiqadi: $$(5)\quad \lambda_i = \frac{\boldsymbol{a} \cdot \boldsymbol{b}_i}{\boldsymbol{b}_i \cdot \boldsymbol{b}_i} \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>(5) formulaning «$(i = 1, \ldots, m)$» qismidagi $m$ harfi buzib bosilgan — tiklangan.</p>
+        </div>
+        <p>Koeffitsiyentlar bir qiymatli aniqlangan — demak, (4) yoyilma ham yagona (bu yig‘indi to‘g‘ri ekanining yana bir isboti). (5) formula — ortogonal proyeksiyaning koeffitsiyentlari; $m = 1$ bo‘lganda bu maktabdan tanish, to‘g‘ri chiziqqa $\dfrac{\boldsymbol{a} \cdot \boldsymbol{b}}{\boldsymbol{b} \cdot \boldsymbol{b}}\boldsymbol{b}$ proyeksiya.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="5.6-teoremaning isboti">$\lambda_i$ skalyarlar shunday tanlanganda $\boldsymbol{x} = \boldsymbol{a} - \lambda_1\boldsymbol{b}_1 - \ldots - \lambda_m\boldsymbol{b}_m$ vektor (3) bazisning har bir vektoriga ortogonal, chunki (4) va (5) ga ko‘ra $$\boldsymbol{x}\boldsymbol{b}_i = \boldsymbol{a}\boldsymbol{b}_i - \lambda_i(\boldsymbol{b}_i\boldsymbol{b}_i) = 0 \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kitobda satr ko‘chirilgan joyda ko‘p nuqta takrorlangan («$-\ldots$ / $\ldots -$»); bu yerda — bir marta.</p>
+        </div>
+        <p>Endi sintez: $\lambda_i$ larni (5) formula bilan, $\boldsymbol{x}$ ni esa qolgan qism sifatida <em>aniqlaymiz</em>. U holda (5) ga ko‘ra $\boldsymbol{x} \cdot \boldsymbol{b}_i = \boldsymbol{a} \cdot \boldsymbol{b}_i - \sum_j \lambda_j(\boldsymbol{b}_j \cdot \boldsymbol{b}_i) = \boldsymbol{a} \cdot \boldsymbol{b}_i - \lambda_i(\boldsymbol{b}_i \cdot \boldsymbol{b}_i) = 0$. «(4) ga ko‘ra» havolasi shuni bildiradi: $\boldsymbol{x}$ vektor (4) dagidek aniqlangan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="5.6-teoremaning isboti">Shuning uchun $\boldsymbol{x}$ vektor $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m$ vektorlarning istalgan chiziqli kombinatsiyasiga ortogonal va, demak, $L$ ga ortogonal; binobarin, $$(6)\quad \boldsymbol{x} = \boldsymbol{a} - \lambda_1\boldsymbol{b}_1 - \ldots - \lambda_m\boldsymbol{b}_m \in L^\perp.$$</summary>
+      <div class="sent-body">
+        <p>Yasovchi sistemaga ortogonallikdan butun qobiqqa ortogonallik kelib chiqadi (yuqoridagi misol, $M^\perp = L^\perp$), $L = L(\boldsymbol{b}_1, \ldots, \boldsymbol{b}_m)$ esa (3) sistema $\mathscr{L}$ ning bazisi bo‘lgani uchun o‘rinli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="5.6-teoremaning isboti">(4) va (6) ga asoslanib, (2) to‘g‘ri yoyilma o‘rinli degan xulosaga kelamiz. $\square$</summary>
+      <div class="sent-body">
+        <p>(6) ga ko‘ra $\boldsymbol{a} = (\lambda_1\boldsymbol{b}_1 + \ldots + \lambda_m\boldsymbol{b}_m) + \boldsymbol{x}$, birinchi qo‘shiluvchi $L$ dan, ikkinchisi $L^\perp$ dan; har bir $\boldsymbol{a} \in V$ uchun shunday, demak, $V = L + L^\perp$; (1) bilan birgalikda — $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$.</p>
+        <div class="env example" data-name="tekislikka proyeksiya">
+          <p>$\mathscr{L}$ — $\mathscr{R}^3$ dagi ortogonal bazisi $\boldsymbol{b}_1 = (1, 1, 0)$, $\boldsymbol{b}_2 = (1, -1, 0)$ bo‘lgan tekislik, $\boldsymbol{a} = (2, 3, 5)$. $\lambda_1 = \tfrac{5}{2}$, $\lambda_2 = \tfrac{-1}{2}$; $\lambda_1\boldsymbol{b}_1 + \lambda_2\boldsymbol{b}_2 = (2, 3, 0)$, $\boldsymbol{x} = (0, 0, 5) \in L^\perp$.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="orth-decomp" data-config='{"fig": 2}'>
+      <p class="figcaption">$\boldsymbol{a} = \lambda\boldsymbol{b} + \boldsymbol{x}$ yoyilma (5.6-teorema, $m = 1$, $\mathscr{R}^2$ ning standart skalyar ko‘paytirishi). $\boldsymbol{b}$ vektorning (ko‘k) uchini suring — u $L = L(\boldsymbol{b})$ to‘g‘ri chiziqni beradi — va $\boldsymbol{a}$ vektorning (to‘q) uchini suring. To‘q sariq strelka — $\lambda = \dfrac{\boldsymbol{a} \cdot \boldsymbol{b}}{\boldsymbol{b} \cdot \boldsymbol{b}}$ koeffitsiyentli $\lambda\boldsymbol{b}$ proyeksiya, uzuq chiziq — $\boldsymbol{x} = \boldsymbol{a} - \lambda\boldsymbol{b} \in L^\perp$ ortogonal tashkil etuvchi; xira to‘g‘ri chiziq — $L^\perp$. Tabloda $\lambda$, $\boldsymbol{x}$ va $\boldsymbol{x} \cdot \boldsymbol{b} = 0$ tekshiruvi ko‘rsatiladi.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="5.7-natija">5.7-NATIJA. <em>Agar $\mathscr{L}$ — aynimagan skalyar ko‘paytirishli $\mathscr{V}$ vektor fazoning chekli o‘lchamli qism fazosi bo‘lsa, u holda $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Butun $V$ dagi aynimaganlik $L$ qism fazoga meros bo‘lib o‘tadi (<a href="#s4">№&nbsp;4</a> jumla tahlili), shuning uchun 5.6-teoremaning sharti bajarilgan. $\mathscr{V}$ cheksiz o‘lchamli bo‘lishi mumkin — faqat $\mathscr{L}$ chekli o‘lchamli bo‘lishi muhim.</p>
+        <div class="env example" data-name="5.7-natija">
+          <p><b>(a) Sonlarda.</b> $V$ — $f \cdot g = \int_0^1 f(t)g(t)\,dt$ ko‘paytirishli haqiqiy koeffitsiyentli ko‘phadlar (aynimagan: $f \ne 0$ bo‘lganda $\int_0^1 f^2 &gt; 0$), $\mathscr{L} = \mathscr{L}(1)$ — o‘zgarmaslar. U holda $f = \bar f + (f - \bar f)$, bunda $\bar f = \int_0^1 f$ — o‘rtacha qiymat: $t^2 = \tfrac13 + (t^2 - \tfrac13)$ va $\int_0^1 (t^2 - \tfrac13)\,dt = 0$.</p>
+          <p><b>(b) Hayotdan.</b> Signal = o‘zgarmas tashkil etuvchi + o‘rtachasi nol bo‘lgan tebranishlar.</p>
+          <p><b>(c) Dasturlashda.</b> Belgini markazlashtirish: <code>x - x.mean()</code> — birlardan iborat vektorning ortogonal to‘ldiruvchisiga proyeksiyalash.</p>
+        </div>
+        <div class="env warn" data-label="L chekli o‘lchamli bo‘lmagandagi kontrmisol">
+          <p>$V$ — $\sum\alpha_i\beta_i$ standart ko‘paytirishli finit $(\alpha_1, \alpha_2, \ldots)$ ketma-ketliklar (faqat chekli sondagi hadlari nolmas); $L = \{\boldsymbol{a} \mid \sum \alpha_i/i = 0\}$ — cheksiz o‘lchamli. $L$ to‘plam $\boldsymbol{e}_i - \tfrac{j}{i}\boldsymbol{e}_j$ larni o‘z ichiga oladi; agar $\boldsymbol{y} \perp L$ bo‘lsa, u holda $y_i = \tfrac{j}{i}y_j$, ya’ni $iy_i$ o‘zgarmas va $y_i = c/i$; finitlik $c = 0$ ni beradi. Shunday qilib, $L^\perp = \{\mathbf{0}\}$, vaholanki, $L \ne V$ ($\boldsymbol{e}_1 \notin L$): $V \ne L \oplus L^\perp$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="5.8-natija">5.8-NATIJA. <em>Agar $\mathscr{L}$ — aynimagan skalyar ko‘paytirishli chekli o‘lchamli $\mathscr{V}$ vektor fazoning qism fazosi bo‘lsa, u holda $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Chekli o‘lchamli fazoning qism fazosi chekli o‘lchamli (<a data-lesson="7.37"></a>), — demak, 5.7-natija ishlaydi. Asosiy sonli natija:</p>
+        <div class="eq nonum plain">$$\dim \mathscr{L}^\perp = \dim \mathscr{V} - \dim \mathscr{L},$$</div>
+        <p>chunki to‘g‘ri yig‘indining o‘lchami o‘lchamlar yig‘indisiga teng.</p>
+        <div class="env example" data-name="5.8-natija">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^4$ da $\boldsymbol{a}_1, \boldsymbol{a}_2$ vektorlari erkli bo‘lgan $L(\boldsymbol{a}_1, \boldsymbol{a}_2)$ qism fazoning to‘ldiruvchisi $4 - 2 = 2$ o‘lchamga ega.</p>
+          <p><b>(b) Hayotdan.</b> Uch o‘lchamli dunyoda polga ($\dim 2$) perpendikulyar bitta yo‘nalish ($\dim 1$) bor.</p>
+          <p><b>(c) Dasturlashda.</b> $A\boldsymbol{x} = \mathbf{0}$ ning erkli yechimlari soni — $n - \operatorname{rank}A$ (<code>null_space(A).shape[1]</code>).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Aynimaganliksiz: standart ko‘paytirishli $\mathbf{Z}_2$ ustida $\mathbf{Z}_2^2$ dagi $L = L((1, 1))$ uchun $L^\perp = L$ va $\dim L + \dim L^\perp = 2$, lekin $L \oplus L^\perp$ mavjud emas ($L \cap L^\perp = L \ne \{\mathbf{0}\}$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="5.9-teorema">5.9-TEOREMA. <em>Agar $\mathscr{L}$ — aynimagan skalyar ko‘paytirishli chekli o‘lchamli $\mathscr{V}$ vektor fazoning qism fazosi bo‘lsa, u holda $(\mathscr{L}^\perp)^\perp = \mathscr{L}$.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «To‘ldiruvchining to‘ldiruvchisi» dastlabki qism fazoni qaytaradi. Qism fazolardagi $\perp$ amali — to‘plam to‘ldiruvchisidagi $A'' = A$ kabi (<a data-lesson="7.7"></a>) <em>involyutsiya</em>.</p>
+        <div class="env example" data-name="5.9-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da $\mathscr{L} = \mathscr{L}(1, 1, 1)$; $\mathscr{L}^\perp$ — bazisi $(1, -1, 0)$, $(1, 0, -1)$ bo‘lgan $x + y + z = 0$ tekislik; unga $x - y = 0$, $x - z = 0$ bo‘lgan $(x, y, z)$ vektorlar, ya’ni $L(1, 1, 1)$ ortogonal.</p>
+          <p><b>(b) Hayotdan.</b> Polga o‘tkazilgan perpendikulyarga perpendikulyar — yana pol.</p>
+          <p><b>(c) Dasturlashda.</b> <code>null_space(null_space(A).T)</code> ifoda $A$ ning satrlari fazosi bazisini qaytaradi.</p>
+        </div>
+        <div class="env warn" data-label="Chekli o‘lchamlilik bo‘lmagandagi kontrmisol">
+          <p><a href="#s83">№&nbsp;83</a> jumla tahlilidagi misolda $L^\perp = \{\mathbf{0}\}$, shuning uchun $(L^\perp)^\perp = V \ne L$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="5.9-teoremaning isboti">5.9-teoremaning isboti o‘quvchiga havola qilinadi.</summary>
+      <div class="sent-body">
+        <p><strong>Isbot.</strong> (i) $L \subset (L^\perp)^\perp$: agar $\boldsymbol{a} \in L$ bo‘lsa, u holda har bir $\boldsymbol{x} \in L^\perp$ uchun $\boldsymbol{a} \cdot \boldsymbol{x} = 0$ ($L^\perp$ ning ta’rifiga va simmetriklikka ko‘ra), demak, $\boldsymbol{a} \perp L^\perp$. (ii) O‘lchamlar: $\mathscr{L}$ ga va $\mathscr{L}^\perp$ ga qo‘llangan 5.8-natijaga ko‘ra $\dim \mathscr{L}^\perp = n - \dim \mathscr{L}$ va $\dim (\mathscr{L}^\perp)^\perp = n - \dim \mathscr{L}^\perp = \dim \mathscr{L}$, bunda $n = \dim \mathscr{V}$. (iii) $\mathscr{L}$ qism fazo $(\mathscr{L}^\perp)^\perp$ da yotadi va o‘lchami ham xuddi shunday, — demak, u bilan ustma-ust tushadi (<a data-lesson="7.37"></a>). $\square$</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="1-mashq"><strong>1.</strong> $\boldsymbol{a}$ — standart skalyar ko‘paytirishli $\mathscr{V} = \mathscr{R}^3$ vektor fazoning nolmas vektori bo‘lsin. $\mathscr{V}$ fazoning $\boldsymbol{a}$ vektorga ortogonal qism fazosining o‘lchami qanday?</summary>
+      <div class="sent-body">
+        <p><strong>Javob: 2.</strong> <em>Yechim.</em> $\boldsymbol{a} = (\alpha_1, \alpha_2, \alpha_3)$ ga ortogonal qism fazo — bitta $\alpha_1x_1 + \alpha_2x_2 + \alpha_3x_3 = 0$ tenglamaning yechimlari to‘plami (yuqoridagi misol). Sistemaning rangi $1$ ga teng (koeffitsiyentlarning hammasi ham nol emas), shuning uchun yechimlar fazosining o‘lchami $3 - 1 = 2$. Boshqacha: $\mathscr{R}^3$ dagi standart ko‘paytirish aynimagan va 5.8-natijaga ko‘ra $\dim \mathscr{L}(\boldsymbol{a})^\perp = 3 - 1 = 2$ ($\mathscr{L}(\boldsymbol{a})^\perp$ esa $M^\perp = L^\perp$ ga ko‘ra $\boldsymbol{a}$ ga ortogonal vektorlar to‘plamining o‘zi).</p>
+        <div class="env example" data-name="tekshirish">
+          <p>$\boldsymbol{a} = (1, 2, 3)$: to‘ldiruvchining bazisi — $(-2, 1, 0)$, $(-3, 0, 1)$; ikkalasi ham $\boldsymbol{a}$ ga ortogonal ($-2 + 2 = 0$, $-3 + 3 = 0$) va erkli. Geometrik jihatdan — koordinatalar boshidan o‘tuvchi, normali $\boldsymbol{a}$ bo‘lgan tekislik.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="2-mashq"><strong>2.</strong> $\boldsymbol{a}$, $\boldsymbol{b}$ — standart skalyar ko‘paytirishli $\mathscr{V} = \mathscr{R}^3$ fazoning chiziqli erkli vektorlari bo‘lsin. $\boldsymbol{a}$ va $\boldsymbol{b}$ vektorlarga ortogonal qism fazoning o‘lchamini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Javob: 1.</strong> <em>Yechim.</em> Bu — $\{\boldsymbol{a}, \boldsymbol{b}\}^\perp = L(\boldsymbol{a}, \boldsymbol{b})^\perp$; $\dim L(\boldsymbol{a}, \boldsymbol{b}) = 2$ (vektorlar erkli), shuning uchun 5.8-natijaga ko‘ra o‘lcham $3 - 2 = 1$. Sistemalar tilida: uch noma’lumli, rangi $2$ bo‘lgan ikki tenglama — yechimlar fazosining o‘lchami $1$.</p>
+        <div class="env example" data-name="tekshirish">
+          <p>$\boldsymbol{a} = (1, 0, 1)$, $\boldsymbol{b} = (0, 1, 1)$: $x + z = 0$, $y + z = 0$ ning yechimlari — $L(-1, -1, 1)$ to‘g‘ri chiziq; bu $\boldsymbol{a} \times \boldsymbol{b} = (-1, -1, 1)$ vektor ko‘paytmaning yo‘nalishi.</p>
+        </div>
+        <div class="env warn" data-label="Erklilik sharti muhim">
+          <p>Bog‘liq $\boldsymbol{a} = (1, 0, 0)$, $\boldsymbol{b} = (2, 0, 0)$ uchun javob $2$ bo‘lardi: $\{\boldsymbol{a}, \boldsymbol{b}\}^\perp$ — $x = 0$ tekislik.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="3-mashq"><strong>3.</strong> $\mathscr{V} = \mathscr{Q}^2$ — ratsional sonlar maydoni ustidagi standart skalyar ko‘paytirishli ikki o‘lchamli vektor fazo bo‘lsin. $\mathscr{V}$ da istalgan vektorining skalyar kvadrati birdan farqli bo‘lgan nolmas qism fazoni toping.</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> masalan, $\mathscr{L} = \mathscr{L}((1, 1)) = \{(t, t) \mid t \in \mathbf{Q}\}$.</p>
+        <p><em>Yechim.</em> $(t, t)$ vektorning skalyar kvadrati $2t^2$ ga teng. Agar $2t^2 = 1$ bo‘lganida edi, $t^2 = \tfrac12$, $(2t)^2 = 2$ bo‘lardi — lekin $\sqrt2$ irratsional, ya’ni $q^2 = 2$ bo‘ladigan $q = 2t$ ratsional son yo‘q. Demak, barcha $t \in \mathbf{Q}$ uchun $2t^2 \ne 1$. Qism fazo nolmas va undagi hech bir vektorning skalyar kvadrati $1$ emas.</p>
+        <p><em>Nega butun $\mathscr{V}$ emas va nega istalgan to‘g‘ri chiziq emas.</em> $\mathscr{Q}^2$ ning o‘zida kvadrati $1$ bo‘lgan $(1, 0)$ bor. $p, q$ butun sonli $L((p, q))$ to‘g‘ri chiziq shunda va faqat shunda mos keladiki, qachonki $p^2 + q^2$ ratsional sonning kvadrati bo‘lmasa: $(tp, tq)$ ning kvadrati $t^2(p^2 + q^2)$. Masalan, $L((1, 2))$ mos keladi ($5t^2 = 1$ tenglama $\mathbf{Q}$ da yechilmaydi), $L((3, 4))$ esa — yo‘q: $\left(\tfrac35, \tfrac45\right)$ ning kvadrati $1$.</p>
+        <p>Mashqning ma’nosi: $\mathbf{Q}$ ustida har bir vektorning ham «birlik» karralisi bo‘lavermaydi, shuning uchun ortogonal bazis mavjud (5.5-natija), lekin uni ortonormal bazisgacha normalash doim ham mumkin emas (bu 6-§ da, <a data-lesson="7.40"></a>, $\mathbf{R}$ ustida kerak bo‘ladi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275" data-role="4-mashq"><strong>4.</strong> $\mathscr{V}$ — aynimagan skalyar ko‘paytirishli vektor fazo bo‘lsin. Agar nolmas $\boldsymbol{b}$ vektor $\mathscr{V}$ fazoning $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlariga ortogonal bo‘lsa, $\boldsymbol{b} \notin L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><em>Isbot.</em> $\boldsymbol{b} \in L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ deb faraz qilaylik: $\boldsymbol{b} = \lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m$. $\boldsymbol{b}$ ga skalyar ko‘paytiramiz: $\boldsymbol{b} \cdot \boldsymbol{b} = \lambda_1(\boldsymbol{a}_1 \cdot \boldsymbol{b}) + \ldots + \lambda_m(\boldsymbol{a}_m \cdot \boldsymbol{b}) = 0$, chunki $\boldsymbol{b} \perp \boldsymbol{a}_i$. Lekin $\boldsymbol{b} \ne \mathbf{0}$ va ko‘paytirish aynimagan, shuning uchun $\boldsymbol{b} \cdot \boldsymbol{b} \ne 0$. Ziddiyat. Qisqaroq: $\boldsymbol{b} \in L \cap L^\perp = \{\mathbf{0}\}$ (5.6-teoremaning (1) tengligidagi kabi), vaholanki, $\boldsymbol{b} \ne \mathbf{0}$. $\square$</p>
+        <div class="env warn" data-label="Aynimaganliksiz noto‘g‘ri">
+          <p>$\alpha_1\beta_1 - \alpha_2\beta_2$ uchun: $\boldsymbol{b} = (1, 1) \perp \boldsymbol{a}_1 = (1, 1)$ va $\boldsymbol{b} \in L(\boldsymbol{a}_1)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="275–276" data-role="5-mashq"><strong>5.</strong> $\mathscr{V}$ — aynimagan skalyar ko‘paytirishli vektor fazo bo‘lsin. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ — $\mathscr{V}$ fazo vektorlarining chiziqli erkli sistemasi bo‘lsin. Agar nolmas $\boldsymbol{b}$ vektor $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlarga ortogonal bo‘lsa, $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m, \boldsymbol{b}$ sistema chiziqli erkli ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Skanni o‘qish">
+          <p>Mashqning oxiri — 276-betning birinchi satri — suv belgisi bilan yopilgan. Kattalashtirilgan kesimda (×8, bir necha bo‘sag‘a) so‘zlar va harflar o‘qiladi, lekin birinchi $\boldsymbol{a}_1$ dan keyingi va ikkinchi $\boldsymbol{a}_m$ dan keyingi ($\boldsymbol{b}$ oldidagi) vergullar faqat qisman ko‘rinadi («:» kabi), birinchi $\boldsymbol{a}_m$ ning indeksida esa o‘ng chiziqcha suv belgisi yo‘li bilan yopilgan — $n$ ga o‘xshash qismi ko‘rinadi; indeks belgining eniga va ma’noga qarab $m$ deb o‘qilgan. Vergullar ma’noga va o‘sha satrdagi qo‘shni «$\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$» ro‘yxatiga qarab berilgan.</p>
+        </div>
+        <p><em>1-isbot.</em> $\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m + \mu\boldsymbol{b} = \mathbf{0}$ bo‘lsin. $\boldsymbol{b}$ ga skalyar ko‘paytiramiz: $\lambda_i(\boldsymbol{a}_i \cdot \boldsymbol{b}) = 0$, $\mu(\boldsymbol{b} \cdot \boldsymbol{b}) = 0$ qoladi; $\boldsymbol{b} \cdot \boldsymbol{b} \ne 0$ bo‘lgani uchun $\mu = 0$. U holda $\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m = \mathbf{0}$ va $\boldsymbol{a}_i$ larning erkliligiga ko‘ra barcha $\lambda_i = 0$. $\square$</p>
+        <p><em>2-isbot.</em> 4-mashqqa ko‘ra $\boldsymbol{b} \notin L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$, erkli sistemaga uning qobig‘idan tashqaridagi vektorni qo‘shish esa erklilikni saqlaydi (<a data-lesson="7.35"></a>).</p>
+        <div class="env example" data-name="misol">
+          <p>$\mathscr{R}^3$ da: $\boldsymbol{a}_1 = (1, 0, 0)$, $\boldsymbol{a}_2 = (1, 1, 0)$ erkli, lekin bir-biriga ortogonal emas; $\boldsymbol{b} = (0, 0, 2) \perp \boldsymbol{a}_1, \boldsymbol{a}_2$ — uch vektorli sistema erkli (determinant $2 \ne 0$). $\boldsymbol{a}_i$ larning o‘zaro ortogonalligi kerak emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="6-mashq"><strong>6.</strong> $\mathscr{L}$ — aynimagan skalyar ko‘paytirishli chekli o‘lchamli $\mathscr{V}$ vektor fazoning nolmas qism fazosi bo‘lsin. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ — $\mathscr{L}$ fazoning ortogonal bazisi va $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_s$ — $\mathscr{L}^\perp$ fazoning ortogonal bazisi bo‘lsin. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m, \boldsymbol{b}_1, \ldots, \boldsymbol{b}_s$ sistema $\mathscr{V}$ fazoning ortogonal bazisi ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Terish xususiyati">
+          <p>$\boldsymbol{b}_1, \ldots, \boldsymbol{b}_s$ ro‘yxati satr ko‘chirilishi bilan uzilgan, ko‘p nuqta takrorlangan («$\boldsymbol{b}_1, \ldots$ / $\ldots, \boldsymbol{b}_s$»); bu yerda — bir marta.</p>
+        </div>
+        <p><em>Isbot.</em> (i) Ortogonallik: raqamlar turlicha bo‘lganda $\boldsymbol{a}_i \cdot \boldsymbol{a}_k = 0$ va $\boldsymbol{b}_j \cdot \boldsymbol{b}_l = 0$ — bular ortogonal bazislar; $\boldsymbol{a}_i \cdot \boldsymbol{b}_j = 0$, chunki $\boldsymbol{b}_j \in L^\perp$, $\boldsymbol{a}_i \in L$ esa. Barcha vektorlar nolmas (bazis vektorlari). (ii) Soni: 5.8-natijaga ko‘ra $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$, shuning uchun $m + s = \dim \mathscr{L} + \dim \mathscr{L}^\perp = \dim \mathscr{V} = n$. (iii) 5.3-natijaga ko‘ra $n$ o‘lchamli fazoning $n$ ta nolmas vektoridan iborat ortogonal sistema — ortogonal bazis. $\square$</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Agar $\mathscr{L} = \mathscr{V}$ bo‘lsa, u holda $\mathscr{L}^\perp$ — nol qism fazo, unda nolmas vektorlar va, demak, kitob ma’nosidagi ortogonal bazis yo‘q; bu holda tasdiqni bo‘sh $\boldsymbol{b}$ majmua bilan ($s = 0$) o‘qish kerak: $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ — $\mathscr{V}$ ning ortogonal bazisi, bu to‘g‘ri.</p>
+        </div>
+        <div class="env example" data-name="misol">
+          <p>$\mathscr{R}^3$, $\mathscr{L} = \mathscr{L}(1, 1, 0)$; $\mathscr{L}^\perp$ — ortogonal bazisi $(1, -1, 0)$, $(0, 0, 1)$ bo‘lgan $x + y = 0$ tekislik. Birgalikda: $(1, 1, 0)$, $(1, -1, 0)$, $(0, 0, 1)$ — $\mathscr{R}^3$ ning ortogonal bazisi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="7-mashq"><strong>7.</strong> $\mathscr{L}$, $\mathscr{U}$ — aynimagan skalyar ko‘paytirishli chekli o‘lchamli $\mathscr{V}$ vektor fazoning qism fazolari bo‘lsin. Quyidagilarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>$\perp$ amali uchun uchta ayniyat — to‘plamlar to‘ldiruvchisi qonunlarining o‘xshashlari: $A'' = A$ va De Morgan qonunlari $(A \cup B)' = A' \cap B'$, $(A \cap B)' = A' \cup B'$ (<a data-lesson="7.7"></a>). Birlashma rolini qism fazolar yig‘indisi o‘ynaydi. $n = \dim \mathscr{V}$ deb belgilaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="7-mashq (a)">(a) $(\mathscr{L}^\perp)^\perp = \mathscr{L}$;</summary>
+      <div class="sent-body">
+        <p>Bu 5.9-teorema; uning isboti <a href="#s86">№&nbsp;86</a> jumla tahlilida keltirilgan: $L \subset (L^\perp)^\perp$ va o‘lchamlar teng ($n - (n - \dim L)$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="7-mashq (b)">(b) $(\mathscr{L} + \mathscr{U})^\perp = \mathscr{L}^\perp \cap \mathscr{U}^\perp$;</summary>
+      <div class="sent-body">
+        <p><em>Isbot.</em> $\subset$: $L \subset L + U$, demak, $(L + U)^\perp \subset L^\perp$ (to‘plam katta bo‘lsa — to‘ldiruvchi kichik); xuddi shunday, $\subset U^\perp$. $\supset$: agar $\boldsymbol{x} \perp L$ va $\boldsymbol{x} \perp U$ bo‘lsa, u holda $\boldsymbol{l} + \boldsymbol{u} \in L + U$ uchun: $\boldsymbol{x} \cdot (\boldsymbol{l} + \boldsymbol{u}) = \boldsymbol{x} \cdot \boldsymbol{l} + \boldsymbol{x} \cdot \boldsymbol{u} = 0$. $\square$ Bu yerda chekli o‘lchamlilik va aynimaganlik kerak emas — ayniyat istalgan skalyar ko‘paytmali fazoda to‘g‘ri.</p>
+        <div class="env example" data-name="tekshirish">
+          <p>$\mathscr{R}^3$: $\mathscr{L}$ — $x$ o‘qi, $\mathscr{U}$ — $y$ o‘qi; $L + U$ — $z = 0$ tekislik, uning to‘ldiruvchisi — $z$ o‘qi; $L^\perp \cap U^\perp$ = $x = 0$ tekislik $\cap$ $y = 0$ tekislik = $z$ o‘qi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="7-mashq (c)">(c) $(\mathscr{L} \cap \mathscr{U})^\perp = \mathscr{L}^\perp + \mathscr{U}^\perp$.</summary>
+      <div class="sent-body">
+        <p><em>Isbot.</em> (b) ni $\mathscr{L}^\perp$ va $\mathscr{U}^\perp$ qism fazolarga, so‘ngra (a) ni qo‘llaymiz: $(\mathscr{L}^\perp + \mathscr{U}^\perp)^\perp = (\mathscr{L}^\perp)^\perp \cap (\mathscr{U}^\perp)^\perp = \mathscr{L} \cap \mathscr{U}$. Ikkala tomonning $\perp$ ini olamiz va (a) ni $\mathscr{L}^\perp + \mathscr{U}^\perp$ qism fazoga yana qo‘llaymiz: $\mathscr{L}^\perp + \mathscr{U}^\perp = ((\mathscr{L}^\perp + \mathscr{U}^\perp)^\perp)^\perp = (\mathscr{L} \cap \mathscr{U})^\perp$. $\square$ Bu yerda chekli o‘lchamlilik va aynimaganlik kerak — (a) orqali.</p>
+        <div class="env example" data-name="tekshirish">
+          <p>$\mathscr{R}^3$: $\mathscr{L}$ — $z = 0$ tekislik, $\mathscr{U}$ — $y = 0$ tekislik; $L \cap U$ — $x$ o‘qi, to‘ldiruvchisi — $x = 0$ tekislik. $L^\perp$ — $z$ o‘qi, $U^\perp$ — $y$ o‘qi, ularning yig‘indisi — $x = 0$ tekislik. Mos keldi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="8-mashq"><strong>8.</strong> $\mathscr{L}$, $\mathscr{U}$ — aynimagan skalyar ko‘paytirishli chekli o‘lchamli $\mathscr{V}$ vektor fazoning qism fazolari va $\mathscr{L}$ ning o‘lchami $\mathscr{U}$ ning o‘lchamidan kichik bo‘lsin. $\mathscr{U}$ fazoda $\mathscr{L}$ qism fazoga ortogonal nolmas vektor borligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><em>Isbot.</em> $U \cap L^\perp \ne \{\mathbf{0}\}$ ekanini ko‘rsatish kerak. Yig‘indining o‘lchami formulasiga ko‘ra (<a data-lesson="7.37"></a>) $\dim(\mathscr{U} \cap \mathscr{L}^\perp) = \dim \mathscr{U} + \dim \mathscr{L}^\perp - \dim(\mathscr{U} + \mathscr{L}^\perp)$. Bu yerda $\dim \mathscr{L}^\perp = n - \dim \mathscr{L}$ (5.8-natija) va $\dim(\mathscr{U} + \mathscr{L}^\perp) \le n$. Demak, $\dim(\mathscr{U} \cap \mathscr{L}^\perp) \ge \dim \mathscr{U} + n - \dim \mathscr{L} - n = \dim \mathscr{U} - \dim \mathscr{L} &gt; 0$ va $U \cap L^\perp$ da nolmas vektor bor. $\square$</p>
+        <p><em>Boshqa yo‘l — proyeksiya orqali.</em> $\mathscr{U}$ fazoning $\boldsymbol{u}_1, \ldots, \boldsymbol{u}_k$ bazisini va $\mathscr{L}$ fazoning istalgan $\boldsymbol{b}_1, \ldots, \boldsymbol{b}_l$ bazisini olamiz, $l &lt; k$. $(\sum x_j\boldsymbol{u}_j) \cdot \boldsymbol{b}_i = 0$ shartlar — $k &gt; l$ ta noma’lumli $l$ ta tenglamadan iborat bir jinsli sistema, uning nolmas yechimi bor (<a data-lesson="7.28"></a>) va $\boldsymbol{u}_j$ larning erkliligiga ko‘ra $\sum x_j\boldsymbol{u}_j \ne \mathbf{0}$. (Bu yo‘l hatto aynimaganlikni ham talab qilmaydi.)</p>
+        <div class="env example" data-name="misol">
+          <p>$\mathscr{R}^3$: $\mathscr{L}$ — $x$ o‘qi, $\mathscr{U}$ — $x + z = 0$ tekislik ($\dim 1 &lt; 2$). $(t, s, -t) \perp (1, 0, 0)$ ni izlaymiz: $t = 0$, $(0, 1, 0) \in U$ vektor $L$ ga ortogonal.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="276" data-role="9-mashq"><strong>9.</strong> $\mathscr{L}$, $\mathscr{U}$ — aynimagan skalyar ko‘paytirishli chekli o‘lchamli $\mathscr{V}$ vektor fazoning qism fazolari bo‘lsin. Agar $\mathscr{L} + \mathscr{U} \ne \mathscr{V}$ bo‘lsa, $\mathscr{V}$ da $\mathscr{L}$ va $\mathscr{U}$ qism fazolarga ortogonal nolmas vektor mavjudligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><em>Isbot.</em> $\mathscr{W} = \mathscr{L} + \mathscr{U}$ bo‘lsin; $\mathscr{W} \ne \mathscr{V}$ bo‘lgani uchun $\dim \mathscr{W} &lt; n$ (o‘lchami to‘la bo‘lgan qism fazo butun fazo bilan ustma-ust tushadi). 5.8-natijaga ko‘ra $\dim \mathscr{W}^\perp = n - \dim \mathscr{W} &gt; 0$, — demak, $W^\perp$ da $\boldsymbol{x} \ne \mathbf{0}$ bor. 7-mashqning (b) bandiga ko‘ra $W^\perp = L^\perp \cap U^\perp$, ya’ni $\boldsymbol{x} \perp L$ va $\boldsymbol{x} \perp U$. $\square$</p>
+        <p>Teskarisi ham to‘g‘ri: agar $L + U = V$ bo‘lsa, bunday vektor yo‘q, chunki $V^\perp = \{\mathbf{0}\}$ ($\boldsymbol{x} \perp V$ dan $\boldsymbol{x} \cdot \boldsymbol{x} = 0$, $\boldsymbol{x} = \mathbf{0}$ kelib chiqadi).</p>
+        <div class="env example" data-name="misol">
+          <p>$\mathscr{R}^3$: $\mathscr{L}$ — $x$ o‘qi, $\mathscr{U}$ — $y$ o‘qi; $L + U$ — $z = 0 \ne V$ tekislik; izlangan vektor — $(0, 0, 1)$.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Skalyar ko‘paytirishni ko‘rsatmasdan «ortogonal» deyish">
+    <p>Ortogonallik tanlangan ko‘paytirishga bog‘liq: $(1, 1)$ va $(1, -1)$ standart ko‘paytirish uchun ortogonal, lekin $2\alpha_1\beta_1 + \alpha_2\beta_2$ uchun emas. Chizmada «to‘g‘ri burchak» faqat standart ko‘paytirish uchun ko‘rinadi.</p>
+  </div>
+  <div class="env warn" data-label="«Aynimagan»ni Kulikov ma’nosi o‘rniga odatdagi ma’noda tushunish">
+    <p>Kulikovda aynimaganlik — $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{a} \cdot \boldsymbol{a} \ne 0$. $\alpha_1\beta_1 - \alpha_2\beta_2$ ko‘paytirish odatdagi ma’noda aynimagan, lekin Kulikov ma’nosida emas va 5.2–5.9-teoremalarni unga qo‘llab bo‘lmaydi; ulardagi xulosalarning bir qismi uning uchun noto‘g‘ri (5.2-, 5.4- va 5.6-teoremalarga kontrmisollar).</p>
+  </div>
+  <div class="env warn" data-label="$\boldsymbol{b}_i \cdot \boldsymbol{b}_i$ o‘rniga $\boldsymbol{c}_i \cdot \boldsymbol{c}_i$ ga bo‘lish">
+    <p>Ortogonallashtirish jarayonida $\lambda_i = \dfrac{\boldsymbol{c}_k \cdot \boldsymbol{b}_i}{\boldsymbol{b}_i \cdot \boldsymbol{b}_i}$: maxrajda dastlabki $\boldsymbol{c}_i$ ning emas, <em>allaqachon qurilgan</em> $\boldsymbol{b}_i$ ning skalyar kvadrati turadi. $\boldsymbol{c}_i$ ga emas, $\boldsymbol{b}_i$ ga proyeksiyalar ayiriladi.</p>
+  </div>
+  <div class="env warn" data-label="«Nolmas» deb aniqlashtirilmagan ortogonal sistema">
+    <p>Sistema $\mathbf{0}$ ni o‘z ichiga olib, shu bilan birga ortogonal bo‘lishi mumkin — lekin u holda u bog‘liq. 5.2-teorema va 5.3-natija — faqat nolmas vektorlar sistemalari uchun.</p>
+  </div>
+  <div class="env warn" data-label="$M^\perp$ ni «$M$ da bo‘lmagan hamma narsa» deb tushunish">
+    <p>$M^\perp$ — $M$ ning <em>har bir</em> elementiga ortogonal vektorlar; bu doim qism fazo ($\mathbf{0}$ ni o‘z ichiga oladi), $V \setminus M$ esa — yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="Shartlarsiz $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$">
+    <p>$\mathscr{L}$ ning chekli o‘lchamliligi va $L$ dagi skalyar kvadratlarning nolmasligi kerak. Standart ko‘paytirishli $\mathbf{Z}_2$ yoki $\mathbf{C}$ ustida va cheksiz o‘lchamli $\mathscr{L}$ uchun yoyilma mavjud bo‘lmasligi mumkin (5.6-teoremaga va 5.7-natijaga kontrmisollar).</p>
+  </div>
+  <div class="env warn" data-label="Kitobning bu paragrafidagi bosma xatolar va xususiyatlar">
+    <p>5.6-teoremaning isbotida «$V$ dan olingan» o‘rniga «$L$ dan olingan har qanday $\boldsymbol{a}$ vektor uchun»; (2) shartning kvantorida $\boldsymbol{c}$ tilga olinmagan; 5.1-tasdiqning isbotida «(2) shartga ko‘ra» havolasi, bu yerda (1) simmetriklik ham kerak; «skalyar» so‘zisiz «aynimagan ko‘paytirishli»; takrorlangan «yopiq»; 5.1-tasdiq isbotining oxirida nuqta o‘rniga «·» belgisi; 5.4-teoremaning isbotida yarim qalin «v» («-dagi»); bosma nuqsonlari («ortogonalnimi», «umnojeniyem» so‘zlari, $\perp$ belgisi, (5) dagi $m$ harfi).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Skalyar ko‘paytirish</strong> — simmetrik (1) va birinchi argument bo‘yicha chiziqli (2) $V \times V \to F$ akslantirish; uning $\boldsymbol{a} \cdot \boldsymbol{b}$ qiymati — <strong>skalyar ko‘paytma</strong>. Uni ko‘p usullar bilan kiritish mumkin; doim $\boldsymbol{a} \cdot \mathbf{0} = 0$ (5.1-tasdiq).</li>
+      <li><strong>Aynimagan</strong> (Kulikovda): $\boldsymbol{a} \ne \mathbf{0}$ bo‘lganda $\boldsymbol{a} \cdot \boldsymbol{a} \ne 0$; xossa qism fazolarga meros bo‘lib o‘tadi. <strong>Nol</strong>: barcha ko‘paytmalar $0$ ga teng.</li>
+      <li><strong>Ortogonallik</strong>: $\boldsymbol{a} \perp \boldsymbol{b} \Leftrightarrow \boldsymbol{a} \cdot \boldsymbol{b} = 0$; ortogonal sistema — juft-jufti bilan ortogonal sistema. <strong>5.2-teorema:</strong> aynimagan ko‘paytirishda nolmas vektorlarning ortogonal sistemasi erkli; <strong>5.3-natija:</strong> $n$ o‘lchamli fazodagi shunday $n$ ta vektor — ortogonal bazis.</li>
+      <li><strong>Ortogonallashtirish jarayoni</strong> (5.4-teorema): $\boldsymbol{b}_{k} = \boldsymbol{c}_{k} - \sum_{i&lt;k} \frac{\boldsymbol{c}_{k} \cdot \boldsymbol{b}_i}{\boldsymbol{b}_i \cdot \boldsymbol{b}_i}\boldsymbol{b}_i$; ortogonal sistemani ortogonal bazisgacha to‘ldiradi, bog‘liq sistemada $\mathbf{0}$ ni beradi. <strong>5.5-natija:</strong> ortogonal bazis mavjud.</li>
+      <li><strong>$M^\perp$</strong> — $M$ ga ortogonal vektorlarning qism fazosi; $M^\perp = L(M)^\perp$; bir jinsli sistemaning yechimlari — satrlar fazosining to‘ldiruvchisi.</li>
+      <li><strong>5.6-teorema va 5.7-, 5.8-natijalar:</strong> $\mathscr{V} = \mathscr{L} \oplus \mathscr{L}^\perp$, $\boldsymbol{a} = \sum\frac{\boldsymbol{a} \cdot \boldsymbol{b}_i}{\boldsymbol{b}_i \cdot \boldsymbol{b}_i}\boldsymbol{b}_i + \boldsymbol{x}$, $\dim \mathscr{L}^\perp = \dim \mathscr{V} - \dim \mathscr{L}$. <strong>5.9-teorema:</strong> $(\mathscr{L}^\perp)^\perp = \mathscr{L}$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "$\\mathscr{R}^2 \\times \\mathscr{R}^2 \\to \\mathbf{R}$ akslantirishlardan qaysi biri Kulikov ma’nosida skalyar ko‘paytirish bo‘ladi?", "options": ["$\\alpha_1\\beta_2$", "$\\alpha_1\\beta_1 - \\alpha_2\\beta_2$", "$\\alpha_1^2\\beta_1$", "$\\alpha_1 + \\beta_1$"], "answer": 1, "explain": "U simmetrik va birinchi argument bo‘yicha chiziqli. $\\alpha_1\\beta_2$ simmetrik emas, $\\alpha_1^2\\beta_1$ va $\\alpha_1 + \\beta_1$ chiziqli emas. Aynimaganlik ta’rifga kirmaydi."},
+      {"q": "Qaysi skalyar ko‘paytirish Kulikov ma’nosida aynimagan?", "options": ["$\\mathbf{Z}_2^2$ dagi standart ko‘paytirish", "$\\mathscr{R}^2$ dagi $\\alpha_1\\beta_1 - \\alpha_2\\beta_2$", "$\\mathscr{R}^2$ dagi $-\\alpha_1\\beta_1 - \\alpha_2\\beta_2$", "$\\mathbf{C}^2$ dagi standart $\\sum\\alpha_i\\beta_i$"], "answer": 2, "explain": "Nolmas vektorda kvadrat $-\\alpha_1^2 - \\alpha_2^2 \\ne 0$. Qolganlarida: $\\mathbf{Z}_2$ ustida ham, $\\alpha_1\\beta_1 - \\alpha_2\\beta_2$ uchun ham $(1, 1) \\cdot (1, 1) = 0$; $\\mathbf{C}$ ustida $(1, i) \\cdot (1, i) = 0$."},
+      {"q": "$\\mathscr{R}^2$ dagi $2\\alpha_1\\beta_1 + \\alpha_2\\beta_2$ ko‘paytirish uchun qaysi vektor $(1, 1)$ ga ortogonal?", "options": ["$(1, -1)$", "$(1, -2)$", "$(2, -1)$", "$(-1, 1)$"], "answer": 1, "explain": "$2 \\cdot 1 \\cdot 1 + 1 \\cdot (-2) = 0$. $(1, -1)$ uchun $2 - 1 = 1$ hosil bo‘ladi."},
+      {"q": "$\\mathscr{R}^3$ dagi (standart ko‘paytirish) $\\boldsymbol{c}_1 = (1, 1, 0)$, $\\boldsymbol{c}_2 = (1, 0, 1)$ ga ortogonallashtirish jarayonini qo‘llaymiz. $\\boldsymbol{b}_2$ nimaga teng?", "options": ["$(0, -1, 1)$", "$(\\tfrac12, -\\tfrac12, 1)$", "$(1, 0, 1)$", "$(\\tfrac12, \\tfrac12, 0)$"], "answer": 1, "explain": "$\\lambda_1 = \\frac{\\boldsymbol{c}_2 \\cdot \\boldsymbol{b}_1}{\\boldsymbol{b}_1 \\cdot \\boldsymbol{b}_1} = \\frac12$, $\\boldsymbol{b}_2 = (1, 0, 1) - \\frac12(1, 1, 0) = (\\frac12, -\\frac12, 1)$."},
+      {"q": "Ortogonallashtirish jarayoni $(1, 2)$, $(2, 4)$ sistema uchun nima beradi?", "options": ["$\\mathscr{R}^2$ ning ortogonal bazisini", "$\\boldsymbol{b}_2 = \\mathbf{0}$ nol vektorli sistemani", "birinchi qadamda nolga bo‘lishni", "$\\boldsymbol{b}_2 = (2, -1)$"], "answer": 1, "explain": "Sistema bog‘liq: $\\lambda_1 = 10/5 = 2$, $\\boldsymbol{b}_2 = (2, 4) - 2(1, 2) = \\mathbf{0}$."},
+      {"q": "$\\mathscr{R}^2$ fazoning $(1, 1)$, $(1, -1)$ ortogonal bazisida $(3, 1)$ vektorning koordinatalari quyidagilarga teng:", "options": ["$(3, 1)$", "$(2, 1)$", "$(1, 2)$", "$(4, 2)$"], "answer": 1, "explain": "$\\lambda_1 = \\frac{3 + 1}{2} = 2$, $\\lambda_2 = \\frac{3 - 1}{2} = 1$: $2(1, 1) + (1, -1) = (3, 1)$."},
+      {"q": "$\\boldsymbol{a}_1, \\boldsymbol{a}_2$ — standart ko‘paytirishli $\\mathscr{R}^4$ ning erkli vektorlari. $\\{\\boldsymbol{a}_1, \\boldsymbol{a}_2\\}^\\perp$ ning o‘lchami nimaga teng?", "options": ["$1$", "$2$", "$3$", "$4$"], "answer": 1, "explain": "$\\{\\boldsymbol{a}_1, \\boldsymbol{a}_2\\}^\\perp = L(\\boldsymbol{a}_1, \\boldsymbol{a}_2)^\\perp$, 5.8-natijaga ko‘ra o‘lcham $4 - 2 = 2$."},
+      {"q": "Bir jinsli $A\\boldsymbol{x} = \\mathbf{0}$ sistemaning yechimlari to‘plami (standart ko‘paytirish) — bu", "options": ["$A$ satrlarining chiziqli qobig‘i", "$A$ ning satrlari fazosining ortogonal to‘ldiruvchisi", "$A$ ning ustunlari fazosining ortogonal to‘ldiruvchisi", "doim nol qism fazo"], "answer": 1, "explain": "$i$-tenglama — bu $\\boldsymbol{a}_i \\cdot \\boldsymbol{x} = 0$, bunda $\\boldsymbol{a}_i$ — $i$-satr; $M^\\perp = L(M)^\\perp$ esa 5-§ misolida isbotlangan."},
+      {"q": "$\\mathscr{R}^3$ da $\\boldsymbol{a} = (3, 0, 0)$ ning $L(1, 1, 1)$ ga proyeksiyasi va ortogonal tashkil etuvchisi:", "options": ["$(1, 1, 1)$ va $(2, -1, -1)$", "$(3, 3, 3)$ va $(0, -3, -3)$", "$(1, 0, 0)$ va $(2, 0, 0)$", "$(\\tfrac13, \\tfrac13, \\tfrac13)$ va $(\\tfrac83, -\\tfrac13, -\\tfrac13)$"], "answer": 0, "explain": "$\\lambda = \\frac{3}{3} = 1$; $\\boldsymbol{x} = (2, -1, -1)$ va $\\boldsymbol{x} \\cdot (1, 1, 1) = 0$."},
+      {"q": "Kitobda 5.6-teoremaning isbotida bosma xato qayerda?", "options": ["«$V$ dan olingan» o‘rniga «$L$ dan olingan har qanday $\\boldsymbol{a}$ vektor uchun»", "(5) formulada surat va maxraj almashib qolgan", "5.5-natija o‘rniga 5.3-natijaga havola", "(1) tenglikda $L \\cup L^\\perp$ bo‘lishi kerak"], "answer": 0, "explain": "$\\mathscr{V}$ fazoning istalgan vektorini yoyish kerak; $\\boldsymbol{a} \\in L$ uchun tasdiq trivial."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

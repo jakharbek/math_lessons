@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.45">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.45 Xos vektorlar va xos qiymatlar. Xarakteristik tenglamalar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi sakkizinchi bobining 5-§ «Xos vektorlar va xos qiymatlar. Xarakteristik tenglamalar» paragrafi jumlama-jumla: xos vektor va xos qiymat, λε − φ operatorning yadrosi, xos vektorlar uchun bir jinsli sistema, xarakteristik tenglama, oddiy spektr, diagonal matritsaga o‘xshashlik shartlari va barcha yigirma to‘rtta mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_45/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Chiziqli operator, umuman aytganda, vektorlarni buradi va qiyshaytiradi. Lekin ko‘p operatorlarning alohida yo‘nalishlari bor: bunday yo‘nalishdagi $\boldsymbol{a}$ vektorni operator faqat cho‘zadi (siqadi, teskari tomonga ag‘daradi) — $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$. Bunday vektor <span class="term">xos</span> vektor (eigenvector), $\lambda$ soni esa <span class="term">xos qiymat</span> (eigenvalue) deb ataladi. Paragraf ularni qanday topishni ko‘rsatadi: $A$ matritsaning xos qiymatlari — $|\lambda E - A| = 0$ <span class="term">xarakteristik tenglama</span>ning (characteristic equation) ildizlari, xos vektorlar esa — $(\lambda E - A)X = \mathbf{0}$ bir jinsli sistemaning noldan farqli yechimlari. Paragrafning yakuni: agar matritsaning $n$ ta chiziqli erkli xos vektori bo‘lsa (masalan, $n$ ta xos qiymat turlicha bo‘lsa — <span class="term">oddiy spektr</span>), shu vektorlardan tuzilgan bazisda operator matritsasi diagonal bo‘ladi: $T^{-1}AT = \mathrm{diag}(\lambda_1, \ldots, \lambda_n)$.</p>
+  <p>Sakkizinchi bobning oldingi paragraflariga tayanamiz: chiziqli operator, $\mathrm{Ker}\,\varphi$ yadro, ayniy operator va gomotetiya operatori — <a data-lesson="7.41"></a>; $M(\varphi)$ operator matritsasi (ustunlari — bazis vektorlar obrazlarining koordinatalari), 2.3-teorema $M(\varphi(\boldsymbol{x})) = M(\varphi)M(\boldsymbol{x})$, $B = T^{-1}AT$ o‘xshash matritsalar — <a data-lesson="7.42"></a>; operatorlar algebrasi — <a data-lesson="7.43"></a>; teskarilanuvchi operatorlar — <a data-lesson="7.44"></a>. Oltinchi bobdan: matritsalarni ko‘paytirish va teskari matritsa — <a data-lesson="7.30"></a>; determinant, $|AB| = |A||B|$ (5.8-teorema) va $|A| \ne 0$ mezoni (5.10-teorema) — <a data-lesson="7.33"></a>; $n$ o‘zgaruvchili $n$ ta bir jinsli tenglamalar sistemasi noldan farqli yechimga ega bo‘lishi uchun uning determinanti nolga teng bo‘lishi zarur va yetarli (6.5-teorema) — <a data-lesson="7.34"></a>. Yettinchi bobdan: chiziqli erklilik — <a data-lesson="7.35"></a>; bazis va o‘lcham, 3.4-natija va 3.3-xossa — <a data-lesson="7.37"></a>; vektorning koordinatalar ustuni — <a data-lesson="7.38"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>bosh komponentalar usuli (PCA)</strong>: ma’lumotlarning bosh yo‘nalishlari — kovariatsiya matritsasining xos vektorlari, xos qiymatlar esa — ular bo‘ylab dispersiyalar; <code>numpy.linalg.eigh(C)</code>;</li>
+    <li><strong>PageRank va Markov zanjirlari</strong>: statsionar taqsimot — o‘tishlar matritsasining $1$ xos qiymatli xos vektori; uni <code>x = P @ x</code> darajali usul topadi;</li>
+    <li><strong>o‘qitishning turg‘unligi</strong>: kvadratik funksiyada gradiyent tushish qadami, ya’ni $\boldsymbol{x} \mapsto (E - \eta H)\boldsymbol{x}$, $E - \eta H$ matritsaning barcha xos qiymatlari modul bo‘yicha $1$ dan kichik bo‘lganda yaqinlashadi; $\eta &lt; 2/\lambda_{\max}(H)$ qoidasi shundan; rekurrent tarmoqlar vazn matritsalarining spektri gradiyentlarning «portlashi» va «so‘nishi»ni tushuntiradi;</li>
+    <li><strong>diagonallashtirish</strong> (5.10-teorema) matritsani darajaga ko‘tarishni sonlarni darajaga ko‘tarishga aylantiradi: $A^k = T\,\mathrm{diag}(\lambda_1^k, \ldots, \lambda_n^k)\,T^{-1}$ — uzun rekurrent ketma-ketliklar (Fibonachchi sonlari) va matritsaviy eksponentalar shunday hisoblanadi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) sakkizinchi bobi «Chiziqli operatorlar»ning 5-§ «Xos vektorlar va xos qiymatlar. Xarakteristik tenglamalar» paragrafi bo‘yicha boradi, 307–316-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar qanday bosilgan bo‘lsa, shunday qoldirilgan va tahlilda qayd etilgan. Ikkita interaktiv rasm tekislik operatorining xos yo‘nalishlarini va $T^{-1}AT$ diagonallashtirishni ko‘rsatadi. Oxirida — barcha yigirma to‘rtta mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{V}$ — vektor fazo, $V$ — uning asosiy to‘plami (vektorlar to‘plami); $\mathscr{F}$ — skalyarlar maydoni, $F$ — uning asosiy to‘plami; $\mathscr{R}$, $\mathscr{C}$, $\mathscr{Q}$ — haqiqiy, kompleks, ratsional sonlar maydonlari, $\mathbf{R}$ — haqiqiy sonlar to‘plami. Vektorlar yarim qalin shriftda terilgan: $\boldsymbol{a}$, $\boldsymbol{x}$, $\boldsymbol{e}_i$; $\mathbf{0}$ — nol vektor (yarim qalin), $0$ — nol soni. $\varphi$, $\psi$ — chiziqli operatorlar, $\varepsilon$ — ayniy operator ($\varepsilon(\boldsymbol{x}) = \boldsymbol{x}$), $\lambda\varepsilon - \varphi$ — $\boldsymbol{x} \mapsto \lambda\boldsymbol{x} - \varphi(\boldsymbol{x})$ operator. $\mathrm{Ker}\,\varphi = \{\boldsymbol{x} \in V \mid \varphi(\boldsymbol{x}) = \mathbf{0}\}$ — yadro. $M(\varphi)$ — operatorning tayinlangan bazisdagi matritsasi (uning $k$-ustuni — $\varphi(\boldsymbol{e}_k)$ ning koordinatalar ustuni), $M(\boldsymbol{x})$ — vektorning koordinatalar ustuni. $E$ — birlik matritsa, $|A|$ — determinant, $T^i$ — $T$ matritsaning $i$-ustuni, $[X_1, \ldots, X_n]$ — ustunlari $X_1, \ldots, X_n$ bo‘lgan matritsa, ${}^tA$ — transponirlangan matritsa. Agar biror teskarilanuvchi $T$ uchun $A = T^{-1}BT$ bo‘lsa, $A$ va $B$ <em>o‘xshash</em>. $\square$ — isbotning oxiri. «7.3.4-natija» havolasi quyidagini bildiradi: 7-bob, 3-§, 3.4-natija.</p>
+  </div>
+</section>
+
+<section id="eigen">
+  <h2>Xos vektorlar va xos qiymatlar</h2>
+  <div class="reader">
+    <p class="reader-h">5-§. XOS VEKTORLAR VA XOS QIYMATLAR. XARAKTERISTIK TENGLAMALAR</p>
+    <p class="reader-h">Xos vektorlar va xos qiymatlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307">$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazo va $\varphi$ — shu fazoning chiziqli operatori bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Butun kichik paragrafning umumiy sharti: bundan keyin $\mathscr{V}$ va $\varphi$ tayinlangan. $\mathscr{F}$ maydon istalgan — $\mathscr{Q}$, $\mathscr{R}$, $\mathscr{C}$, $\mathbf{Z}_p$; ko‘ramizki, operatorning umuman xos vektorlari bor-yo‘qligi maydon tanlanishiga bog‘liq. Fazoning o‘lchami hozircha cheklanmagan — quyidagi 2-misol cheksiz o‘lchamli.</p>
+        <p>Chiziqli operator — fazoning o‘ziga chiziqli akslantirishi: $\varphi(\boldsymbol{a} + \boldsymbol{b}) = \varphi(\boldsymbol{a}) + \varphi(\boldsymbol{b})$, $\varphi(\lambda\boldsymbol{a}) = \lambda\varphi(\boldsymbol{a})$ (<a data-lesson="7.41"></a>). Aynan «o‘ziga» ekani muhim: $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$ tenglik obrazni vektorning o‘zi bilan taqqoslaydi, bu esa faqat obraz o‘sha fazoda yotganda mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="Ta’rif (operatorning xos vektori)">TA’RIF. Agar $\boldsymbol{a} \ne \mathbf{0}$ bo‘lsa va $\varphi(\boldsymbol{a})$ vektor skalyar bilan $\boldsymbol{a}$ vektorning ko‘paytmasiga teng bo‘lsa, $\boldsymbol{a} \in V$ vektor $\varphi$ <em>operatorning xos vektori</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$\boldsymbol{a} \in V$» — fazoning o‘zidagi vektor;</li>
+          <li>«$\boldsymbol{a} \ne \mathbf{0}$» — nol vektor ataylab chiqarib tashlangan: <em>istalgan</em> $\lambda$ da $\varphi(\mathbf{0}) = \mathbf{0} = \lambda\mathbf{0}$, shuning uchun u hammasiga «to‘g‘ri kelar» va hech narsa bildirmas edi;</li>
+          <li>«$\varphi(\boldsymbol{a})$ skalyar bilan $\boldsymbol{a}$ vektorning ko‘paytmasiga teng» — $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$ bo‘lgan $\lambda \in F$ mavjud. Geometrik jihatdan: obraz vektorning o‘zi yotgan $\{\mu\boldsymbol{a}\}$ to‘g‘ri chiziqda yotadi; operator vektorni burmaydi, faqat cho‘zadi ($|\lambda| &gt; 1$), siqadi ($|\lambda| &lt; 1$), teskari tomonga ag‘daradi ($\lambda &lt; 0$) yoki nolga aylantiradi ($\lambda = 0$).</li>
+        </ul>
+        <div class="env example" data-name="xos vektorlar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ ning $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ matritsali operatori: $(1, 1) \mapsto (3, 3) = 3(1, 1)$ — xos; $(1, -1) \mapsto (1, -1)$ — xos ($\lambda = 1$); $(1, 0) \mapsto (2, 1)$ — xos emas: $(2, 1)$ vektor $(1, 0)$ ga karrali emas.</p>
+          <p><b>(b) Hayotdan.</b> Globusni o‘qi atrofida aylantirish: o‘q nuqtalari (o‘q bo‘ylab vektor) joyida qoladi — bu $\lambda = 1$ bo‘lgan xos vektor; qolgan barcha yo‘nalishlar buriladi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> PCA dagi birinchi bosh komponenta — $C$ kovariatsiya matritsasining xos vektori: <code>C @ v</code> natijasi <code>lam * v</code> ga teng. <code>v = C @ v; v /= norm(v)</code> darajali usul vektorni shu yo‘nalishga buradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathbf{0}$ ta’rifga ko‘ra hech bir operatorning xos vektori emas. $(1, 0)$ vektor $90^\circ$ ga burish uchun xos emas: $(1, 0) \mapsto (0, 1)$, har qanday $\lambda$ da esa $(0, 1) \ne \lambda(1, 0)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="Ta’rif (operatorning xos qiymati)">Agar $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$ bo‘ladigan shunday nolmas $\boldsymbol{a}$ vektor mavjud bo‘lsa, $\lambda \in F$ skalyar $\varphi$ <em>operatorning xos qiymati</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Endi markazda skalyar. «$\lambda \in F$» — xos qiymat albatta fazoning skalyarlar maydonida yotishi kerak; maydondan tashqaridagi son (masalan, $\mathscr{R}$ ustidagi fazo uchun $i$) xos qiymat hisoblanmaydi. «Nolmas $\boldsymbol{a}$ mavjud» — operator aynan $\lambda$ ga ko‘paytiradigan kamida bitta vektor. Berilgan $\lambda$ uchun bunday vektorlar odatda ko‘p: $\boldsymbol{a}$ bilan birga istalgan $\mu\boldsymbol{a}$, $\mu \ne 0$, ham yaraydi.</p>
+        <div class="env example" data-name="xos qiymatlar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ matritsaning xos qiymatlari $3$ va $1$ (vektorlari $(1, 1)$ va $(1, -1)$). $2$ soni xos qiymat emas: $\varphi(\boldsymbol{a}) = 2\boldsymbol{a}$ dan $\alpha_2 = 0$, $\alpha_1 = 0$, ya’ni faqat $\boldsymbol{a} = \mathbf{0}$ chiqadi.</p>
+          <p><b>(b) Hayotdan.</b> Yillik $5\,\%$ li jamg‘arma omonat: «yil operatori» summani $1{,}05$ ga ko‘paytiradi — istalgan omonat uchun bu xos qiymat.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Yo‘qotish funksiyasi gessianining xos qiymatlari — bosh yo‘nalishlar bo‘ylab egriliklar; eng kattasi o‘rganish tezligini cheklaydi: $\eta &lt; 2/\lambda_{\max}$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^2$ ni $90^\circ$ ga burish, matritsasi $\begin{bmatrix}0 &amp; -1\\ 1 &amp; 0\end{bmatrix}$: $(-\alpha_2, \alpha_1) = \lambda(\alpha_1, \alpha_2)$ tenglikdan $\alpha_1 = -\lambda^2\alpha_1$, ya’ni $(1 + \lambda^2)\alpha_1 = 0$ chiqadi; $\mathbf{R}$ da bu $\alpha_1 = 0$ ni, u holda esa $\alpha_2 = 0$ ni ham bildiradi. Hech bir haqiqiy $\lambda$ xos qiymat emas. $\mathscr{C}$ ustida $\pm i$ xos qiymatlar bor.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307">Agar $\boldsymbol{a}$ — $\varphi$ operatorning xos vektori bo‘lsa, u holda $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$ shartni qanoatlantiruvchi yagona $\lambda \in F$ skalyar mavjud.</summary>
+      <div class="sent-body">
+        <p>Mavjudlik — xos vektor ta’rifidan; bu yerdagi yangilik — <em>yagonalik</em>: xos vektorning «o‘z» xos qiymati roppa-rosa bitta. Aksinchasi noto‘g‘ri: bitta xos qiymatga ko‘p vektor tegishli (quyidagi 5.1-tasdiqqa qarang). Bu tasdiq keyingi jumlada «vektor tegishli bo‘lgan xos qiymat» deb to‘g‘ri gapirish uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307">Haqiqatan ham, agar $\boldsymbol{a} \ne \mathbf{0}$ bo‘lsa, u holda $\lambda\boldsymbol{a} = \lambda_1\boldsymbol{a}$ tenglikdan $\lambda = \lambda_1$ kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Asosi. $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$ va $\varphi(\boldsymbol{a}) = \lambda_1\boldsymbol{a}$ bo‘lsin; u holda $\lambda\boldsymbol{a} = \lambda_1\boldsymbol{a}$, ya’ni $(\lambda - \lambda_1)\boldsymbol{a} = \mathbf{0}$. Vektor fazoda $\mu\boldsymbol{a} = \mathbf{0}$ dan $\mu = 0$ yoki $\boldsymbol{a} = \mathbf{0}$ kelib chiqadi (eng sodda xossalar, <a data-lesson="7.35"></a>): agar $\mu \ne 0$ bo‘lsa, $\mu^{-1}$ ga ko‘paytirib, $\boldsymbol{a} = \mathbf{0}$ ni olamiz. $\boldsymbol{a} \ne \mathbf{0}$ bo‘lgani uchun $\lambda - \lambda_1 = 0$. Ta’rifda $\boldsymbol{a} \ne \mathbf{0}$ nima uchun kerakligi bu yerda yana ko‘rinadi: nol vektor uchun yagonalik bo‘lmas edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="Ta’rif (vektor xos qiymatga tegishli)">Shuning uchun, agar $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$ bo‘lsa, $\boldsymbol{a}$ vektor $\lambda$ xos qiymatga tegishli deyiladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Vektor xos qiymatga tegishli» (belongs to the eigenvalue) iborasi aynan oldingi jumladagi yagonalik tufayli korrekt: har bir xos vektorga bitta $\lambda$ mos qo‘yilgan. Atama bu yerda kursiv bilan ajratilmagan, lekin «deyiladi» so‘zi bilan kiritiladi, shuning uchun bu ta’rif. Ma’nosiga ko‘ra (va xos vektor ta’rifiga muvofiq) $\boldsymbol{a} \ne \mathbf{0}$ nazarda tutiladi.</p>
+        <div class="env example" data-name="xos qiymatga tegishlilik">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ uchun $(1, 1)$, $(-2, -2)$, $(5, 5)$ vektorlar $\lambda = 3$ ga, $(1, -1)$ esa — $\lambda = 1$ qiymatga tegishli.</p>
+          <p><b>(b) Hayotdan.</b> Rezina bitta o‘q bo‘ylab $2$ marta cho‘zilganda shu o‘q bo‘ylab barcha kesmalar $2$ koeffitsiyentga, ko‘ndalanglari esa — $1$ koeffitsiyentga «tegishli».</p>
+          <p><b>(c) Dasturlashda.</b> <code>w, V = numpy.linalg.eig(A)</code>: <code>V[:, k]</code> ustun <code>w[k]</code> xos qiymatga tegishli — juftliklar bitta indeks bilan saqlanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Nol vektor istalgan $\lambda$ da $\varphi(\mathbf{0}) = \lambda\mathbf{0}$ ni rasman qanoatlantiradi, lekin hech bir xos qiymatga «tegishli» emas: u xos vektor emas. $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ matritsada $(1, 0)$ vektor $3$ ga ham, $1$ ga ham tegishli emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="1-misol"><span class="sp">Misollar</span>. 1. $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi nolmas vektor fazo va $\lambda$ — tayinlangan skalyar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Misol xos vektorlari «maksimal darajada ko‘p» bo‘lgan operatorni quradi. «Nolmas» — $\mathscr{V}$ da hech bo‘lmaganda bitta nolmas vektor bo‘lishi uchun, aks holda xos vektorlar umuman yo‘q (nol fazoda yagona vektor — $\mathbf{0}$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="1-misol">Istalgan $\boldsymbol{a} \in V$ uchun $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$ deb olib, $\varphi\colon V \to V$ akslantirishni aniqlaymiz.</summary>
+      <div class="sent-body">
+        <p>Har bir vektor bitta $\lambda$ soniga ko‘paytiriladi. $\lambda = 1$ da bu $\varepsilon$ ayniy operator, $\lambda = 0$ da — nol operator; ikkalasi 1-§ da uchragan (<a data-lesson="7.41"></a>). Bunday operatorning istalgan bazisdagi matritsasi — $\lambda E$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="Ta’rif (gomotetiya operatori)">$\varphi$ — $\mathscr{V}$ fazoning chiziqli operatori ekanini ko‘rish oson; u $\lambda$ <em>koeffitsiyentli gomotetiya operatori</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>«Ko‘rish oson».</strong> $\varphi(\boldsymbol{a} + \boldsymbol{b}) = \lambda(\boldsymbol{a} + \boldsymbol{b}) = \lambda\boldsymbol{a} + \lambda\boldsymbol{b}$ (distributivlik) va $\varphi(\mu\boldsymbol{a}) = \lambda(\mu\boldsymbol{a}) = \mu(\lambda\boldsymbol{a})$ (maydonda ko‘paytirishning assotsiativligi va kommutativligi).</p>
+        <p><strong>Mayda detallarigacha.</strong> «Gomotetiya» (homothety, scaling) — maktab geometriyasida markazli o‘xshashlik almashtirishi; bu yerda markaz — nol vektor. Atama «deb ataladi» orqali kursiv bilan kiritilgan — misol ichida turgan bo‘lsa ham, bu ta’rif; 1-§ da kitob uni allaqachon kiritgan edi (<a data-lesson="7.41"></a>).</p>
+        <div class="env example" data-name="gomotetiyalar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ da $\lambda = 2$ bo‘lganda: $(1, 3) \mapsto (2, 6)$; matritsa $\begin{bmatrix}2 &amp; 0\\ 0 &amp; 2\end{bmatrix}$.</p>
+          <p><b>(b) Hayotdan.</b> Xaritani masshtablash: «$2$ marta kattalashtirish» har bir siljish vektorini $2$ ga ko‘paytiradi.</p>
+          <p><b>(c) Dasturlashda.</b> Belgilar massivi uchun <code>x * 0.5</code>; neyron tarmoqlarda — dropout da xulosa chiqarish bosqichida aktivatsiyalarni masshtablash.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{bmatrix}2 &amp; 0\\ 0 &amp; 3\end{bmatrix}$ matritsali operator gomotetiya emas: o‘qlar turlicha cho‘ziladi, $(1, 1) \mapsto (2, 3)$ — endi $(1, 1)$ ga karrali emas. $\boldsymbol{c} \ne \mathbf{0}$ bo‘lgandagi $\boldsymbol{x} \mapsto \boldsymbol{x} + \boldsymbol{c}$ siljish esa umuman chiziqli operator emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="1-misol">$\lambda$ skalyar — $\varphi$ operatorning xos qiymati, shu bilan birga yagona.</summary>
+      <div class="sent-body">
+        <p>Xos qiymat: istalgan $\boldsymbol{a} \ne \mathbf{0}$ ni olamiz (u bor — fazo nolmas), $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$. Yagona: agar $\boldsymbol{b} \ne \mathbf{0}$ bo‘lib, $\varphi(\boldsymbol{b}) = \mu\boldsymbol{b}$ bo‘lsa, u holda $\lambda\boldsymbol{b} = \mu\boldsymbol{b}$ va, <a href="#s5">№&nbsp;5</a> dagi kabi, $\mu = \lambda$. Bunday operatorning xarakteristik ko‘phadi — $(t - \lambda)^n$: $n$ karrali bitta qiymat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="1-misol">$\mathscr{V}$ fazoning istalgan nolmas vektori $\varphi$ operatorning $\lambda$ xos qiymatga tegishli xos vektoridir.</summary>
+      <div class="sent-body">
+        <p>Bevosita ta’rifdan: barcha $\boldsymbol{a}$ uchun $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$. Teskarisi ham to‘g‘ri (o‘zini tekshirish uchun mashq): agar <em>har bir</em> nolmas vektor xos bo‘lsa, operator — gomotetiya. Haqiqatan ham, agar erkli $\boldsymbol{a}, \boldsymbol{b}$ uchun $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$, $\varphi(\boldsymbol{b}) = \mu\boldsymbol{b}$ va $\varphi(\boldsymbol{a} + \boldsymbol{b}) = \nu(\boldsymbol{a} + \boldsymbol{b})$ bo‘lsa, u holda $\lambda\boldsymbol{a} + \mu\boldsymbol{b} = \nu\boldsymbol{a} + \nu\boldsymbol{b}$, bundan $\lambda = \nu = \mu$. Quyidagi 1-rasmda «gomotetiya» tugmasi aynan shuni ko‘rsatadi: istalgan burchakda $A\boldsymbol{x}$ vektor $\boldsymbol{x}$ ning to‘g‘ri chizig‘ida yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="2-misol">2. $\mathscr{V}$ — $\mathbf{R}$ da aniqlangan va cheksiz marta differensiallanuvchi bir o‘zgaruvchili haqiqiy funksiyalarning vektor fazosi bo‘lsin; $\mathscr{V}$ — $\mathscr{R}$ haqiqiy sonlar maydoni ustidagi fazodir.</summary>
+      <div class="sent-body">
+        <p>$C^\infty(\mathbf{R})$ fazo: barcha tartibli hosilalari bor $f\colon \mathbf{R} \to \mathbf{R}$ funksiyalar ($\sin x$, $\mathrm{e}^x$, ko‘phadlar). Yig‘indi va songa ko‘paytirish — nuqtama-nuqta; cheksiz marta differensiallanuvchi funksiyalar yig‘indisi yana shunday. Bu fazo cheksiz o‘lchamli: $1, x, x^2, \ldots$ ularning soni qancha bo‘lmasin chiziqli erkli. «Cheksiz marta differensiallanuvchi» sharti hosila yana o‘sha fazoda yotishi uchun kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="2-misol">$\dfrac{\mathrm{d}}{\mathrm{d}x}$ bilan har bir $f \in V$ elementga uning $\dfrac{\mathrm{d}f}{\mathrm{d}x}$ hosilasini mos qo‘yadigan differensiallash operatorini belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>$\dfrac{\mathrm{d}}{\mathrm{d}x}\colon f \mapsto f'$. Cheksiz marta differensiallanuvchi funksiyaning hosilasi yana cheksiz marta differensiallanuvchi, shuning uchun bu $V \to V$ akslantirish — boshqa fazoga oddiy akslantirish emas, operator.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307" data-role="2-misol">Differensiallash operatori $\mathscr{V}$ fazoning chiziqli operatori ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Differensiallash qoidalari: $(f + g)' = f' + g'$ va $(cf)' = cf'$ — aynan chiziqlilikning ikki sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="307–308" data-role="2-misol">Agar $\lambda \in \mathbf{R}$ bo‘lsa, u holda $\mathrm{e}^{\lambda x}$ funksiya differensiallash operatorining xos vektoridir, chunki $\dfrac{\mathrm{de}^{\lambda x}}{\mathrm{d}x} = \lambda\mathrm{e}^{\lambda x}$.</summary>
+      <div class="sent-body">
+        <p>Murakkab funksiyaning hosilasi: $(\mathrm{e}^{\lambda x})' = \mathrm{e}^{\lambda x}\cdot(\lambda x)' = \lambda\mathrm{e}^{\lambda x}$. $\mathrm{e}^{\lambda x}$ funksiya nol emas (u musbat), demak, bu $\lambda$ ga tegishli xos vektor («xos funksiya»). Kuchliroq tasdiqni ko‘rsatish mumkin: shu $\lambda$ li <em>barcha</em> xos funksiyalar — $c\,\mathrm{e}^{\lambda x}$, $c \ne 0$ ($f' = \lambda f$ tenglamaning yechimlari). Chiziqli differensial tenglamalarni «yechimni $\mathrm{e}^{\lambda x}$ ko‘rinishida izlaymiz» usuli bilan yechish shundan.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$\mathrm{e}$ harfi (natural logarifmlar asosi) va $\mathrm{d}$ differensial belgisi tik terilgan; $\mathrm{de}^{\lambda x}$ suratida ular qo‘shib yozilgan. Jumla 307-betda boshlanib, 308-bet tepasidagi formula bilan tugaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="2-misol">Shunday qilib, istalgan haqiqiy son differensiallash operatorining xos qiymatidir.</summary>
+      <div class="sent-body">
+        <p>Har bir $\lambda \in \mathbf{R}$ uchun $f' = \lambda f$ bo‘lgan nolmas $\mathrm{e}^{\lambda x}$ vektor ko‘rsatildi. Operator spektri — butun $\mathbf{R}$, cheksiz to‘plam. Chekli o‘lchamli fazoda bunday bo‘lmaydi: xos qiymatlar ko‘pi bilan $n$ ta — bular $n$-darajali ko‘phadning ildizlari (quyidagi 5.3-teoremaga qarang). 2-misolning cheksiz o‘lchamliligi bu yerda muhim.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="3-misol">3. $\mathscr{V}$ — $\mathscr{R}$ haqiqiy sonlar maydoni ustidagi ikki o‘lchamli vektor fazo, $\mathscr{V} = \mathscr{R}^2$, va $\alpha \in \mathbf{R}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$(\alpha_1, \alpha_2)$ satr-vektorlarning $\mathscr{R}^2$ tekisligi; $\alpha$ — burish burchagi (radianlarda).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="3-misol">$\varphi_\alpha$ bilan $\mathscr{V}$ fazoning har bir vektoriga dastlabki vektor bilan $\alpha$ burchak hosil qiladigan vektorni mos qo‘yadigan burish operatorini belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Koordinatalar boshi atrofida $\alpha$ burchakka (soat miliga teskari) uzunlikni saqlab burish nazarda tutiladi: $\varphi_\alpha(x_1, x_2) = (x_1\cos\alpha - x_2\sin\alpha,\ x_1\sin\alpha + x_2\cos\alpha)$. «Dastlabki vektor bilan $\alpha$ burchak hosil qiladigan vektor» ta’rifi «o‘sha uzunlikdagi» va «soat miliga teskari yo‘nalishda» so‘zlarisiz to‘liq emas: bunday vektor yagona emas; kitob odatdagi burishni nazarda tutadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="3-misol">$\varphi_\alpha$ — $\mathscr{V}$ fazoning chiziqli operatori ekanini va agar $\alpha \ne k\pi$ bo‘lsa, bunda $k$ — butun son, uning xos vektorlari yo‘qligini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p><strong>Chiziqlilik</strong> formuladan ko‘rinadi: obrazning koordinatalari — $x_1, x_2$ ning chiziqli ifodalari; matritsa $\begin{bmatrix}\cos\alpha &amp; -\sin\alpha\\ \sin\alpha &amp; \cos\alpha\end{bmatrix}$.</p>
+        <p><strong>Xos vektorlar yo‘q.</strong> Geometrik jihatdan: $\pi$ ga karrali bo‘lmagan burchakka burish har bir nolmas yo‘nalishni boshqa to‘g‘ri chiziqqa o‘tkazadi. Algebraik jihatdan: $\lambda^2 - 2\lambda\cos\alpha + 1 = 0$ xarakteristik tenglamaning diskriminanti $\sin\alpha \ne 0$, ya’ni $\alpha \ne k\pi$ bo‘lganda $4\cos^2\alpha - 4 = -4\sin^2\alpha &lt; 0$; haqiqiy ildizlar yo‘q. $\alpha = k\pi$ bo‘lganda burish — $\varepsilon$ yoki $-\varepsilon$, va har bir nolmas vektor xos. $\mathscr{C}$ ustida $\cos\alpha \pm i\sin\alpha$ xos qiymatlar bor (3-mashq).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308">$\mathscr{V}$ vektor fazoning ayniy operatorini $\varepsilon$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Umumiy holga qaytish: $\varepsilon(\boldsymbol{x}) = \boldsymbol{x}$; uning istalgan bazisdagi matritsasi — $E$. Bu — paragrafning asosiy usuliga tayyorgarlik: $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$ tenglik $(\lambda\varepsilon - \varphi)(\boldsymbol{a}) = \mathbf{0}$ ko‘rinishida qayta yoziladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308">Agar $\varphi$ — $\mathscr{V}$ fazoning chiziqli operatori va $\lambda$ — istalgan skalyar, $\lambda \in F$, bo‘lsa, u holda $\lambda\varepsilon - \varphi$ ham $\mathscr{V}$ fazoning chiziqli operatori ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>Chiziqli operatorlar vektor fazo (va algebra) tashkil qiladi: operatorlar yig‘indisi va operatorning skalyarga ko‘paytmasi — chiziqli operatorlar (1.5-tasdiq, <a data-lesson="7.41"></a>). $\lambda\varepsilon$ — gomotetiya, $-\varphi = (-1)\varphi$, ularning $\boldsymbol{x} \mapsto \lambda\boldsymbol{x} - \varphi(\boldsymbol{x})$ yig‘indisi chiziqli. Matritsalarda: $M(\lambda\varepsilon - \varphi) = \lambda E - M(\varphi)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="5.1-tasdiq">5.1-TASDIQ. <em>$\varphi$ — $\mathscr{V}$ vektor fazoning chiziqli operatori va $\lambda$ — shu operatorning xos qiymati bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shartlar: $\varphi$ operator va uning bitta $\lambda$ xos qiymati. O‘lcham cheklanmagan.</p>
+        <div class="env note" data-label="Bosma nuqson">
+          <p>Ruscha «etogo» so‘zida (tasdiqning uchinchi satri boshi) birinchi «e» harfi xira va uzilishlar bilan bosilgan (kattalashtirilgan parcha bo‘yicha solishtirilgan); iqtibosda u «shu» deb tarjima qilingan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="5.1-tasdiq"><em>$\varphi$ operatorning barcha xos vektorlari to‘plami quyidagi to‘plam bilan ustma-ust tushadi:</em> $\mathrm{Ker}\,(\lambda\varepsilon - \varphi)\backslash\{\mathbf{0}\}$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «$\varphi$ operatorning barcha xos vektorlari to‘plami» — ma’nosi va isbotiga ko‘ra: <em>$\lambda$ ga tegishli</em> barcha xos vektorlar (operatorning boshqa xos qiymatlarga tegishli vektorlari ham bo‘lishi mumkin, ular esa $\mathrm{Ker}\,(\lambda\varepsilon - \varphi)$ da yotmaydi). $\mathrm{Ker}\,(\lambda\varepsilon - \varphi)$ — $\lambda\varepsilon - \varphi$ operatorning yadrosi; bu qism fazo (<a data-lesson="7.41"></a>), uni $\lambda$ qiymatning <em>xos qism fazosi</em> deb atashadi. «$\backslash\{\mathbf{0}\}$» — nol vektorsiz. Xulosa: $\lambda$ qiymatning xos vektorlari $\mathbf{0}$ bilan birga qism fazo tashkil qiladi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«$\varphi$ operatorning <em>$\lambda$ xos qiymatga tegishli</em> barcha xos vektorlari to‘plami» bo‘lishi kerak. Masalan, $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ va $\lambda = 3$ uchun: $\mathrm{Ker}\,(3\varepsilon - \varphi) = \{(t, t)\}$, $(1, -1)$ xos vektor (qiymati $1$) esa unga kirmaydi. Kitobdagi isbot aynan $\lambda$ ga tegishli vektorlarni qaraydi.</p>
+        </div>
+        <div class="env example" data-name="xos qism fazolar">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$, $\lambda = 3$: $3E - A = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 1\end{bmatrix}$, yadro — $x_1 = x_2$ to‘g‘ri chiziq; $3$ qiymatning barcha xos vektorlari — $(t, t)$, $t \ne 0$.</p>
+          <p><b>(b) Hayotdan.</b> Gomotetiya uchun xos qism fazo — butun fazo; globusni burish uchun $1$ qiymatniki — aylanish o‘qi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>scipy.linalg.null_space(lam*np.eye(n) - A)</code> xos qism fazoning bazisini qaytaradi — bu aynan $\mathrm{Ker}\,(\lambda\varepsilon - \varphi)$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $\lambda$ xos qiymat bo‘lmasa, u holda $\mathrm{Ker}\,(\lambda\varepsilon - \varphi) = \{\mathbf{0}\}$ va $\mathrm{Ker}\backslash\{\mathbf{0}\}$ to‘plam bo‘sh: o‘sha matritsa uchun $\lambda = 2$ bo‘lganda $2E - A = \begin{bmatrix}0 &amp; -1\\ -1 &amp; 0\end{bmatrix}$, $|2E - A| = -1 \ne 0$, yadro nol. Shuning uchun tasdiqda «$\lambda$ — xos qiymat» sharti bor.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="5.1-tasdiqning isboti"><span class="sp">Isbot</span>. Yadro ta’rifiga ko‘ra $$\mathrm{Ker}\,(\lambda\varepsilon - \varphi) = \{\boldsymbol{x} \in V \mid (\lambda\varepsilon - \varphi)(\boldsymbol{x}) = \mathbf{0}\}.$$</summary>
+      <div class="sent-body">
+        <p>Istalgan $\psi$ operatorning yadrosi — u $\mathbf{0}$ ga o‘tkazadigan vektorlar to‘plami (1-§, <a data-lesson="7.41"></a>). Bu yerda $\psi = \lambda\varepsilon - \varphi$. Isbot — ikki tomonlama qism to‘plamlikni tekshirish: yadroning har qanday nolmas vektori xos (<a href="#s25">№&nbsp;25</a>–<a href="#s26">№&nbsp;26</a>) va $\lambda$ qiymatning har qanday xos vektori nolsiz yadroda yotadi (<a href="#s27">№&nbsp;27</a>–<a href="#s28">№&nbsp;28</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="5.1-tasdiqning isboti">Agar $\boldsymbol{a} \in \mathrm{Ker}\,(\lambda\varepsilon - \varphi)\backslash\{\mathbf{0}\}$ bo‘lsa, u holda $$(\lambda\varepsilon - \varphi)(\boldsymbol{a}) = \mathbf{0},\ \ \lambda\varepsilon(\boldsymbol{a}) - \varphi(\boldsymbol{a}) = \mathbf{0},\ \ \varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}.$$</summary>
+      <div class="sent-body">
+        <p>Uch tenglikdan iborat zanjir. Birinchisi — yadro ta’rifi. Ikkinchisi — operatorlar ayirmasining ta’rifi: $(\psi - \chi)(\boldsymbol{a}) = \psi(\boldsymbol{a}) - \chi(\boldsymbol{a})$. Uchinchisi — $\lambda\varepsilon(\boldsymbol{a}) = \lambda\boldsymbol{a}$ va $\varphi(\boldsymbol{a})$ ni boshqa tomonga o‘tkazish (ikkala tomonga $\varphi(\boldsymbol{a})$ ni qo‘shdik).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="5.1-tasdiqning isboti">Shunday qilib, $\mathrm{Ker}\,(\lambda\varepsilon - \varphi)$ to‘plamning istalgan nolmas vektori $\varphi$ operatorning xos vektoridir.</summary>
+      <div class="sent-body">
+        <p>Birinchi qism to‘plamlik isbotlandi: $\boldsymbol{a} \ne \mathbf{0}$ (nolsiz yadrodan olingan) va $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$ — xos vektor ta’rifining barcha shartlari (<a href="#s2">№&nbsp;2</a>), bunda $\boldsymbol{a}$ aynan $\lambda$ ga tegishli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="5.1-tasdiqning isboti">$\boldsymbol{b}$ — $\varphi$ operatorning $\lambda$ ga tegishli istalgan xos vektori, ya’ni $\varphi(\boldsymbol{b}) = \lambda\boldsymbol{b}$ bo‘lsin, u holda $$\lambda\boldsymbol{b} - \varphi(\boldsymbol{b}) = \mathbf{0},\ \ \lambda\varepsilon\boldsymbol{b} - \varphi(\boldsymbol{b}) = \mathbf{0},\ \ (\lambda\varepsilon - \varphi)(\boldsymbol{b}) = \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>Teskari tomondagi qism to‘plamlik — teskari tartibdagi o‘sha zanjir: o‘tkazish, $\lambda\boldsymbol{b} = \lambda\varepsilon\boldsymbol{b}$, operatorlar ayirmasining ta’rifi. E’tibor bering: bu yerda kitob ochiq «$\lambda$ ga tegishli» deydi — bu ta’rifda gap $\lambda$ qiymatning xos vektorlari haqida ekanini tasdiqlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308" data-role="5.1-tasdiqning isboti">Demak, $\boldsymbol{b} \in \mathrm{Ker}\,(\lambda\varepsilon - \varphi)$ va $\boldsymbol{b} \ne \mathbf{0}$ bo‘lgani uchun $$\boldsymbol{b} \in \mathrm{Ker}\,(\lambda\varepsilon - \varphi)\backslash\{\mathbf{0}\}.\ \square$$</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{b}$ yadro ta’rifiga ko‘ra yadroda yotadi, $\boldsymbol{b} \ne \mathbf{0}$ esa — xos vektor ta’rifiga ko‘ra. Ikki tomonlama qism to‘plamlik isbotlandi, to‘plamlar teng. Amaliy xulosa: $\lambda$ qiymatning barcha xos vektorlarini topish uchun $\lambda\varepsilon - \varphi$ operatorning yadrosini topish kerak — keyingi kichik paragraf shu bilan shug‘ullanadi.</p>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="finding">
+  <h2>Chiziqli operatorning xos vektorlarini topish</h2>
+  <div class="reader">
+    <p class="reader-h">Chiziqli operatorning xos vektorlarini topish.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308">$\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi, tayinlangan $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisli vektor fazo, $\varphi$ — shu fazoning chiziqli operatori va $A = M(\varphi)$ — $\varphi$ operatorning tayinlangan bazisga nisbatan matritsasi, $A = \|a_{ik}\|$, bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Endi fazo chekli o‘lchamli (bazisda $n$ ta vektor) va operatorni matritsa bilan almashtirish mumkin. Eslatamiz (<a data-lesson="7.42"></a>): $A = M(\varphi)$ ning $k$-ustuni — $\varphi(\boldsymbol{e}_k)$ vektorning koordinatalari: $\varphi(\boldsymbol{e}_k) = a_{1k}\boldsymbol{e}_1 + \ldots + a_{nk}\boldsymbol{e}_n$. $A = \|a_{ik}\|$ yozuvi — $i$-satri va $k$-ustunida $a_{ik}$ element turgan matritsa.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>2-§ da operator matritsasining elementlari yunoncha $\alpha_{ik}$ bilan belgilangan edi, bu yerda — lotincha $a_{ik}$ bilan; ma’nosi bir xil.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308">$\varphi$ operatorning $\lambda$ ga tegishli xos vektorlarini topish uchun $\mathrm{Ker}\,(\lambda\varepsilon - \varphi)$ ni topish kerak.</summary>
+      <div class="sent-body">
+        <p>5.1-tasdiqning (<a href="#s23">№&nbsp;23</a>) bevosita qo‘llanishi: $\lambda$ qiymatning xos vektorlari — yadroning nolmas vektorlari. «Yadroni topish»ni koordinatalar tiliga o‘tkazish qoladi — buni keyingi jumlalar bajaradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="308–309">$\boldsymbol{x}$ — $V$ dan olingan vektor bo‘lsin; tayinlangan bazisda u $\mathscr{X} = M(\boldsymbol{x})$ koordinatalar ustuniga ega: $$\mathscr{X} = \begin{bmatrix}x_1\\ \vdots\\ x_n\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{x} = x_1\boldsymbol{e}_1 + \ldots + x_n\boldsymbol{e}_n$, $\mathscr{X}$ esa — shu koordinatalar ustuni (<a data-lesson="7.38"></a>). Qo‘lyozma $\mathscr{X}$ harfi bu fazo vektori emas, ustun ekanini ta’kidlaydi. $\boldsymbol{x} \leftrightarrow \mathscr{X}$ moslik — $\mathscr{V}$ ning $\mathscr{F}^n$ ustiga izomorfizmi (7.4.3-teorema), shuning uchun shunda va faqat shunda $\boldsymbol{x} = \mathbf{0}$ bo‘ladiki, qachonki $\mathscr{X}$ — nol ustun bo‘lsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309">2.3-teoremaga ko‘ra $(\lambda\varepsilon - \varphi)(\boldsymbol{x})$ vektorning koordinatalar ustuni $(\lambda E - A)\mathscr{X}$ dir, ya’ni $M((\lambda\varepsilon - \varphi)(\boldsymbol{x})) = (\lambda E - A)\mathscr{X}$.</summary>
+      <div class="sent-body">
+        <p>2.3-teorema (2-§, <a data-lesson="7.42"></a>): $M(\psi(\boldsymbol{x})) = M(\psi)M(\boldsymbol{x})$ — obrazning koordinatalar ustuni operator matritsasining vektor koordinatalari ustuniga ko‘paytmasiga teng. Uni $\psi = \lambda\varepsilon - \varphi$ ga qo‘llaymiz; uning matritsasi $M(\lambda\varepsilon - \varphi) = \lambda M(\varepsilon) - M(\varphi) = \lambda E - A$, chunki «operator $\mapsto$ matritsa» mosligi yig‘indini va skalyarga ko‘paytirishni saqlaydi (2.1-teorema, <a data-lesson="7.42"></a>), ayniy operatorning matritsasi esa — $E$ (skan bo‘yicha solishtirilgan: 292-betdagi 2.3-teorema — aynan shu tenglik).</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$, $\lambda = 3$, $\mathscr{X} = \begin{bmatrix}1\\ 0\end{bmatrix}$: $(3E - A)\mathscr{X} = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 1\end{bmatrix}\begin{bmatrix}1\\ 0\end{bmatrix} = \begin{bmatrix}1\\ -1\end{bmatrix}$; va haqiqatan ham, $3\boldsymbol{x} - \varphi(\boldsymbol{x}) = (3, 0) - (2, 1) = (1, -1)$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$M((\lambda\varepsilon - \varphi)(\boldsymbol{x})) = (\lambda E - A)\mathscr{X}$ tenglikdagi «$=$» belgisi kitobda satr ko‘chirilganda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309">$\boldsymbol{x} \in \mathrm{Ker}\,(\lambda\varepsilon - \varphi)$ bo‘lishi uchun quyidagining bajarilishi zarur va yetarli: $$(\mathrm{I})\quad (\lambda E - A)\mathscr{X} = \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{x}$ yadroda $\Leftrightarrow$ $(\lambda\varepsilon - \varphi)(\boldsymbol{x}) = \mathbf{0}$ $\Leftrightarrow$ bu vektorning koordinatalar ustuni nol (nol vektorning koordinatalari — nollar, va faqat unda shunday) $\Leftrightarrow$ oldingi jumlaga ko‘ra $(\lambda E - A)\mathscr{X} = \mathbf{0}$. Bu yerda $\mathbf{0}$ — nol ustun.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Formula rimcha $(\mathrm{I})$ raqami bilan belgilangan, keyingi jumlada esa unga «(1) shart» deb havola qilinadi; o‘sha yerda (1) raqami bilan tenglamalar sistemasi belgilangan. To‘g‘risi: «(I) shartni … (1) sistema ko‘rinishida yozish mumkin». $(\mathrm{I})$ belgisi kattalashtirilgan parcha bo‘yicha solishtirilgan: bu arabcha raqam emas, rimcha bir (uchlari chiziqchali vertikal chiziq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309">(1) shartni $x_1, \ldots, x_n$ o‘zgaruvchilarga nisbatan bir jinsli chiziqli sistema ko‘rinishida yozish mumkin: $$(1)\quad \begin{array}{l}(\lambda - a_{11})x_1 - a_{12}x_2 - \ldots - a_{1n}x_n = 0;\\ -a_{21}x_1 + (\lambda - a_{22})x_2 - \ldots - a_{2n}x_n = 0;\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ -a_{n1}x_1 - a_{n2}x_2 - \ldots + (\lambda - a_{nn})x_n = 0.\end{array}$$</summary>
+      <div class="sent-body">
+        <p>$\lambda E - A$ matritsaning diagonalida $\lambda - a_{ii}$, diagonaldan tashqarida $-a_{ik}$ turadi. $(\lambda E - A)\mathscr{X}$ ko‘paytmaning $i$-satri — $-a_{i1}x_1 - \ldots + (\lambda - a_{ii})x_i - \ldots - a_{in}x_n$; har bir satrni nolga tenglab, $n$ ta bir jinsli tenglamani olamiz. «Bir jinsli» — ozod hadlari nol, shuning uchun nol yechim har doim bor, qiziq bo‘lganlari esa — <em>noldan farqlilari</em>.</p>
+        <p><b>Misol.</b> $A = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ uchun (1) sistema: $(\lambda - 2)x_1 - x_2 = 0$, $-x_1 + (\lambda - 2)x_2 = 0$. $\lambda = 3$ bo‘lganda: $x_1 = x_2$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(1) shart» — oldingi jumladagi $(\mathrm{I})$ formulaga havola (o‘sha yerga qarang).</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Sistema satrlari kitobda o‘zgaruvchilar ustunlari bo‘yicha bo‘sh joylar bilan tekislangan; nuqtalar satri (21 ta nuqta, skan bo‘yicha sanalgan) 3-dan $(n-1)$-gacha tushirib qoldirilgan tenglamalar o‘rnida turadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309">$\boldsymbol{x} \in V$ vektor $\varphi$ operatorning $\lambda$ xos qiymatga tegishli xos vektori bo‘lishi uchun $\boldsymbol{x}$ vektorning $(x_1, \ldots, x_n)$ koordinatalar satri (1) chiziqli bir jinsli sistemaning noldan farqli yechimi bo‘lishi zarur va yetarli.</summary>
+      <div class="sent-body">
+        <p>Birlashtiramiz: $\lambda$ qiymatning xos vektori $\Leftrightarrow$ $\lambda\varepsilon - \varphi$ yadrosining nolmas vektori (5.1-tasdiq) $\Leftrightarrow$ uning koordinatalari — (1) sistemaning noldan farqli yechimi. «Noldan farqli» $\boldsymbol{x} \ne \mathbf{0}$ shartiga mos keladi. «Koordinatalar satri» va «koordinatalar ustuni» — turlicha yozilgan ayni sonlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309">Shunday qilib, quyidagi tasdiq isbotlandi.</summary>
+      <div class="sent-body">
+        <p>Bog‘lovchi jumla: oldingi jumlalardagi mulohaza 5.2-tasdiqning isboti bo‘ladi, shuning uchun undan keyin alohida «Isbot» yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309" data-role="5.2-tasdiq">5.2-TASDIQ. <em>$\varphi$ — tayinlangan bazisli $\mathscr{V}$ vektor fazoning chiziqli operatori va $M(\varphi) = A$ — $\varphi$ operatorning tayinlangan bazisga nisbatan matritsasi bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shartlar: tayinlangan bazisli fazo (demak, chekli o‘lchamli, $n \geqslant 1$), operator va uning shu bazisdagi matritsasi. Matritsa bazisga bog‘liq; javobning o‘zi (xos vektorlar to‘plami) esa — yo‘q, faqat ularning koordinatalari o‘zgaradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309" data-role="5.2-tasdiq"><em>$\boldsymbol{x}$ vektor $\varphi$ operatorning $\lambda$ xos qiymatga tegishli xos vektori bo‘lishi uchun $\boldsymbol{x}$ vektorning koordinatalar satri quyidagi sistemaning noldan farqli yechimi bo‘lishi zarur va yetarli:</em> (1).</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Bu — retsept: $\lambda$ qiymatning xos vektorlarini topish uchun $\lambda E - A$ matritsali bir jinsli sistemani Gauss usuli bilan (<a data-lesson="7.26"></a>) yeching va noldan farqli yechimlarini oling. Ularning to‘plami nol qo‘shilganda — $n - \mathrm{rank}(\lambda E - A)$ o‘lchamli qism fazo.</p>
+        <div class="env example" data-name="5.2-tasdiq amalda">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}1 &amp; 1\\ 2 &amp; 1\end{bmatrix}$ (quyidagi kitob misoli), $\lambda = 1 + \sqrt{2}$: sistema $\sqrt{2}x_1 - x_2 = 0$, $-2x_1 + \sqrt{2}x_2 = 0$ (ikkinchisi — birinchisining $-\sqrt{2}$ ga ko‘paytirilgani); yechimlar $(t, \sqrt{2}t)$, $t \ne 0$. Tekshirish: $A(1, \sqrt{2}) = (1 + \sqrt{2},\ 2 + \sqrt{2}) = (1 + \sqrt{2})(1, \sqrt{2})$.</p>
+          <p><b>(b) Hayotdan.</b> «Shaharlar — shahar atroflari» modeli: ko‘chuvchilar ulushi matritsa bilan beriladi; aholining turg‘un taqsimoti — $1$ qiymatli xos vektor, u bir jinsli sistemani yechib topiladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Matrix(A).eigenvects()</code> aynan shuni bajaradi: har bir ildiz uchun $(A - \lambda E)\boldsymbol{x} = \mathbf{0}$ ni yechadi va yechimlar bazisini qaytaradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>(1) sistemaning nol yechimi istalgan $\lambda$ da mavjud — lekin u xos vektor bermaydi. Agar boshqa yechimlar bo‘lmasa (masalan, $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ uchun $\lambda = 2$), u holda $\lambda$ — xos qiymat emas.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="charpoly">
+  <h2>Xarakteristik tenglama</h2>
+  <div class="reader">
+    <p class="reader-h">Xarakteristik tenglama.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309">$\mathscr{V} = \mathscr{F}^n$ — $\mathscr{F}$ maydon ustidagi $n$ o‘lchamli arifmetik ustun-vektorlar fazosi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Operatorlardan matritsalarga o‘tamiz. Koordinatama-koordinata amalli, balandligi $n$ bo‘lgan ustunlar fazosi (<a data-lesson="7.26"></a>); uning bazisi — birlik matritsaning ustunlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309">$A$ — $\mathscr{F}$ ustidagi tayinlangan $n \times n$-matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Elementlari $\mathscr{F}$ maydondan olingan kvadrat matritsa — u operator rolini o‘ynaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309">Istalgan $X \in \mathscr{F}^n$ uchun $\psi\colon X \to AX$ akslantirishni qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Ustunni chapdan matritsaga ko‘paytirish: $\psi(X) = AX$ — balandligi $n$ bo‘lgan ustun, ya’ni yana $\mathscr{F}^n$ ning elementi. $\to$ strelkasi bu yerda «o‘tadi» degan ma’noni bildiradi (odatda $\mapsto$ yoziladi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309">$\psi$ — $\mathscr{V}$ fazoning chiziqli operatori ekanini tekshirish oson.</summary>
+      <div class="sent-body">
+        <p>$A(X + Y) = AX + AY$ va $A(\lambda X) = \lambda(AX)$ — matritsalarni ko‘paytirishning distributivligi va skalyarga ko‘paytirish xossasi (<a data-lesson="7.29"></a>). $\psi$ operatorning standart bazisdagi matritsasi — $A$ ning o‘zi: $\psi$ $k$-birlik ustunni $A$ ning $k$-ustuniga o‘tkazadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309" data-role="Ta’rif (matritsaning xos vektori, matritsaning xos qiymati)">TA’RIF. $A$ — $\mathscr{F}$ maydon ustidagi $n \times n$-matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning sharti: bundan keyin kvadrat matritsa uchun ikkita atama kiritiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309" data-role="Ta’rif (matritsaning xos vektori)">Agar $X$ nolmas vektor bo‘lsa va $AX$ ni skalyar bilan $X$ vektorning ko‘paytmasi ko‘rinishida, ya’ni $AX = \lambda X$ ko‘rinishida ifodalash mumkin bo‘lsa, $X$ ustun-vektor $A$ <em>matritsaning xos vektori</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Operatordagi ta’rifning o‘zi, faqat matritsa uchun: $X \in F^n$, $X \ne \mathbf{0}$, biror $\lambda \in F$ da $AX = \lambda X$. Skalyar albatta $\mathscr{F}$ maydondan, ustun ham — $\mathscr{F}$ ustida.</p>
+        <div class="env example" data-name="matritsalarning xos vektorlari">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}\begin{bmatrix}1\\ 1\end{bmatrix} = \begin{bmatrix}3\\ 3\end{bmatrix} = 3\begin{bmatrix}1\\ 1\end{bmatrix}$ — xos vektor; $\begin{bmatrix}1\\ 0\end{bmatrix} \mapsto \begin{bmatrix}1\\ 0\end{bmatrix}$ — bu ham ($\lambda = 1$).</p>
+          <p><b>(b) Hayotdan.</b> «Bugungi ob-havo $\to$ ertangisi» o‘tishlar matritsasi: $1$ qiymatli xos vektor — quyoshli va yomg‘irli kunlarning iqlimiy ulushi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.allclose(A @ v, lam * v)</code> — <code>np.linalg.eig</code> bergan (<code>lam</code>, <code>v</code>) juftlik xos ekanini tekshirish.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$ uchun $\begin{bmatrix}0\\ 1\end{bmatrix}$ ustun xos emas: obrazi $\begin{bmatrix}2\\ 3\end{bmatrix}$. $\begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}$ matritsaning $\mathscr{R}$ ustida xos vektorlari yo‘q, $\mathscr{C}$ ustida esa bor: $\lambda = i$ bo‘lgan $\begin{bmatrix}1\\ i\end{bmatrix}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="309" data-role="Ta’rif (matritsaning xos qiymati)">Bunda $\lambda$ skalyar $A$ <em>matritsaning xos qiymati</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $AX = \lambda X$ bo‘lgan nolmas $X$ ustun mavjud bo‘lsa, $\lambda \in F$ — matritsaning xos qiymati. O‘xshash matritsalarning xos qiymatlari to‘plami bir xil (quyidagi 5.6-tasdiq).</p>
+        <div class="env example" data-name="matritsalarning xos qiymatlari">
+          <p><b>(a) Sonlarda.</b> $\mathrm{diag}(2, -1, 5)$ da — $2, -1, 5$ qiymatlar (8-mashq); $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$ da — $1$ va $3$.</p>
+          <p><b>(b) Hayotdan.</b> Populyatsiyaning yosh bo‘yicha o‘sish modeli (Lesli matritsasi): eng katta xos qiymat — populyatsiyaning yillik o‘sish sur’ati.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $X^{\mathsf T}X$ matritsa xos qiymatlarining $\lambda_{\max}/\lambda_{\min}$ nisbati — shartlanganlik soni; u katta bo‘lganda gradiyent tushish sekin, belgilarni normallashtirish yordam beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\sqrt{2}$ — $\begin{bmatrix}-1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ matritsaning $\mathscr{R}$ ustidagi xos qiymati, lekin $\mathscr{Q}$ ustida emas: $\sqrt{2} \notin \mathbf{Q}$ (1-mashq (c)).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310">$\psi$ chiziqli operatorning xos vektorlari va xos qiymatlari $A$ matritsaning xos vektorlari va xos qiymatlari ekanini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>$\psi(X) = AX$, shuning uchun $\psi(X) = \lambda X$ sharti — aynan $AX = \lambda X$. Demak, operatorlar uchun isbotlangan hamma narsa matritsalar uchun ham to‘g‘ri va aksincha. Bazisli umumiy fazoda: $\varphi$ operatorning xos qiymatlari uning $M(\varphi)$ matritsasining xos qiymatlari bilan ustma-ust tushadi (5.2-tasdiqqa ko‘ra).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="5.3-teorema">5.3-TEOREMA. <em>$A$ — $\mathscr{F}$ maydon ustidagi kvadrat $n \times n$-matritsa bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Teoremaning sharti: istalgan maydon ustidagi istalgan kvadrat matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="5.3-teorema"><em>$F$ dan olingan $\lambda$ element matritsaning xos qiymati bo‘lishi uchun quyidagining bajarilishi zarur va yetarli:</em> $$(1)\quad |\lambda E - A| = 0.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $|\lambda E - A|$ — $\lambda E - A$ matritsaning determinanti (<a data-lesson="7.32"></a>). Teorema xos qiymatlarni izlashni (nolmas $X$ mavjudmi …) bitta sonli tenglikni tekshirishga aylantiradi. Agar $\lambda$ ni o‘zgaruvchi deb hisoblasak, $|\lambda E - A|$ — bosh koeffitsiyenti $1$ bo‘lgan $n$-darajali ko‘phad; $n = 2$ uchun: $\lambda^2 - (a_{11} + a_{22})\lambda + (a_{11}a_{22} - a_{12}a_{21})$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha «sobstzennoye» bosilgan («v» o‘rnida «z» harfi turibdi; kattalashtirilgan parcha bo‘yicha va qo‘shni kursiv «v» harflari bilan taqqoslab solishtirilgan). To‘g‘risi: «sobstvennoye znacheniye matritsi» («matritsaning xos qiymati»). Bundan tashqari, qaysi matritsaning ekani tushib qolgan: «$A$ matritsaning».</p>
+        </div>
+        <div class="env example" data-name="5.3-teorema amalda">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$: $|\lambda E - A| = (\lambda - 2)^2 - 1 = (\lambda - 1)(\lambda - 3)$, xos qiymatlar $1$ va $3$.</p>
+          <p><b>(b) Hayotdan.</b> Ko‘prik yoki tor tebranishlarining xos chastotalari — bikrlik matritsasi xarakteristik tenglamasining ildizlari; muhandislar ular piyodalar qadami chastotasidan uzoq ekanini tekshiradi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.poly(A)</code> funksiyasi $|\lambda E - A|$ ning koeffitsiyentlarini, <code>np.roots(np.poly(A))</code> esa uning ildizlarini beradi; amalda <code>eigvals</code> turg‘unroq.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Ko‘phadning ildizlari bo‘lmagan maydon ustida xos qiymatlar ham yo‘q: $\mathscr{R}$ ustidagi $\begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}$ dan $\lambda^2 + 1 = 0$ chiqadi. «Matritsa o‘rnida son» qo‘yilgan $|A - \lambda| = 0$ tenglik ma’nosiz: sondan matritsani ayirib bo‘lmaydi, $\lambda E$ kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="5.3-teoremaning isboti"><span class="sp">Isbot</span>. $\lambda$ element, $\lambda \in F$, $A$ matritsaning xos qiymati bo‘lishi uchun $AX_1 = \lambda X_1$ va, demak, $(\lambda E - A)X_1 = \mathbf{0}$ bo‘ladigan nolmas $X_1 \in F^n$ ustun-vektor mavjud bo‘lishi zarur va yetarli.</summary>
+      <div class="sent-body">
+        <p>Birinchi qism — matritsa xos qiymatining ta’rifi. $(\lambda E - A)X_1 = \mathbf{0}$ ga o‘tish: $\lambda X_1 = \lambda EX_1$ va $\lambda EX_1 - AX_1 = (\lambda E - A)X_1$ (matritsalarni ko‘paytirishning distributivligi). O‘tish teskarilanuvchi, shuning uchun bu yerdagi «va, demak» aslida teng kuchlilikdir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="5.3-teoremaning isboti">Boshqacha aytganda, $\lambda$ element $A$ matritsaning xos qiymati bo‘lishi uchun $$(2)\quad (A - \lambda E)X = \mathbf{0}$$ tenglama noldan farqli yechimga ega bo‘lishi zarur va yetarli.</summary>
+      <div class="sent-body">
+        <p>Qayta ta’riflash: oldingi jumladagi $X_1$ — noma’lum $X$ ustunga nisbatan matritsaviy tenglamaning noldan farqli yechimi. Kitob $\lambda E - A$ dan $A - \lambda E$ ga o‘tdi: bular qarama-qarshi matritsalar, $(A - \lambda E)X = -(\lambda E - A)X$, va ulardan biri shunda va faqat shunda nolga teng bo‘ladiki, qachonki ikkinchisi nolga teng bo‘lsa.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>(1) ta’rifda $|\lambda E - A|$, isbotda esa $A - \lambda E$ matritsa turibdi. Bu zararsiz: $|A - \lambda E| = |-(\lambda E - A)| = (-1)^n|\lambda E - A|$ ($n$ ta satrning har biridan $-1$ ko‘paytuvchini chiqardik), shuning uchun ular bir vaqtda nolga aylanadi; lekin isbotning oxirgi jumlasini shu izoh bilan o‘qish kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="5.3-teoremaning isboti">(2) tenglamani $n$ ta o‘zgaruvchili $n$ ta chiziqli tenglamaning $(A - \lambda E)$ matritsali sistemasini yozishning matritsaviy shakli deb qarash mumkin.</summary>
+      <div class="sent-body">
+        <p>Noma’lumlarning $X = (x_1, \ldots, x_n)$ ustuni; (2) tenglikning $i$-satri — $\sum_k (a_{ik} - \lambda\delta_{ik})x_k = 0$ bir jinsli chiziqli tenglama. Bir jinsli kvadrat sistema hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="5.3-teoremaning isboti">(2) tenglama noldan farqli yechimga ega bo‘lishi uchun $(A - \lambda E)$ matritsaning determinanti nolga teng bo‘lishi zarur va yetarli. $\square$</summary>
+      <div class="sent-body">
+        <p>Bu — 6-bobning 6.5-teoremasi (<a data-lesson="7.34"></a>): $n$ o‘zgaruvchili $n$ ta bir jinsli tenglamalar sistemasi noldan farqli yechimlarga ega bo‘lishi uchun uning determinanti nolga teng bo‘lishi zarur va yetarli. $|A - \lambda E| = 0 \Leftrightarrow |\lambda E - A| = 0$ qoladi (<a href="#s50">№&nbsp;50</a> dagi izohga qarang). Demak, $\lambda$ — xos qiymat $\Leftrightarrow$ (1) bajarilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="5.4-natija">5.4-NATIJA. <em>$\mathscr{F}$ maydonning $\lambda$ elementi $A$ matritsaning xos qiymati bo‘lishi uchun $\lambda E - A$ matritsa teskarilanuvchi bo‘lmasligi zarur va yetarli.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 6-bobning 5.10-teoremasiga (<a data-lesson="7.33"></a>) ko‘ra matritsa teskarilanuvchi bo‘lishi uchun uning determinanti noldan farqli bo‘lishi zarur va yetarli. Shuning uchun $|\lambda E - A| = 0 \Leftrightarrow \lambda E - A$ teskarilanuvchi emas. Kitob qisqa asosni keltirmaydi — u bir satrlik.</p>
+        <div class="env example" data-name="5.4-natija">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$: $3E - A = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 1\end{bmatrix}$ — satrlari proporsional, teskarisi yo‘q; $3$ — xos qiymat.</p>
+          <p><b>(b) Hayotdan.</b> Rezonans: «xos» chastotada tebranishlar tenglamalari sistemasi aynigan bo‘lib qoladi — kichik ta’sir ulkan javob beradi.</p>
+          <p><b>(c) Dasturlashda.</b> Agar <code>lam</code> xos qiymat bo‘lsa, <code>np.linalg.solve(lam*I - A, b)</code> chaqiruvi <code>LinAlgError: Singular matrix</code> xatosi bilan to‘xtaydi; teskari iteratsiyalar usuli (xos qiymat yaqinidagi siljitish) shunga qurilgan.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\lambda = 0$ bo‘lganda natija shunday deydi: $0$ — xos qiymat $\Leftrightarrow$ $A$ teskarilanuvchi emas (10-mashq). $E$ matritsa teskarilanuvchi, shuning uchun $0$ uning xos qiymati emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="Ta’rif (matritsaning xarakteristik tenglamasi)">TA’RIF. $A$ — $\mathscr{F}$ maydon ustidagi kvadrat $n \times n$-matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning sharti.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="Ta’rif (matritsaning xarakteristik tenglamasi)">$\lambda$ o‘zgaruvchili $|\lambda E - A| = 0$ tenglama $A$ <em>matritsaning xarakteristik tenglamasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Endi $\lambda$ — aniq skalyar emas, o‘zgaruvchi. Ta’rif bo‘yicha (o‘rin almashtirishlar bo‘yicha yig‘indi) yoyilgan $|\lambda E - A|$ determinant — $\lambda$ ning bosh koeffitsiyenti $1$ bo‘lgan $n$-darajali ko‘phadi: $\lambda^n$ ni beradigan yagona ko‘paytma — diagonal ko‘paytmasi $(\lambda - a_{11})\cdots(\lambda - a_{nn})$. U <em>xarakteristik ko‘phad</em> deb ataladi; $\lambda^{n-1}$ oldidagi koeffitsiyent $-(a_{11} + \ldots + a_{nn})$ ga (minus iz), ozod had — $(-1)^n|A|$ ga teng.</p>
+        <div class="env example" data-name="xarakteristik tenglamalar">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$: $\lambda^2 - 5\lambda - 2 = 0$ (izi $5$, determinanti $-2$).</p>
+          <p><b>(b) Hayotdan.</b> $F_{k+1} = F_k + F_{k-1}$ Fibonachchi rekurrent munosabati — $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 0\end{bmatrix}$ ga ko‘paytirish; uning $\lambda^2 - \lambda - 1 = 0$ xarakteristik tenglamasi $\frac{1 + \sqrt5}{2}$ oltin kesimni beradi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>sympy.Matrix(A).charpoly(lam)</code> chaqiruvi $|\lambda E - A|$ ni simvolli ko‘rinishda qaytaradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$|A| - \lambda = 0$ yoki $|A - \lambda| = 0$ tenglama xarakteristik emas: $\lambda$ ni determinantdan emas, har bir diagonal elementdan ayirish kerak. $A = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ uchun «$|A| - \lambda = 0$» $\lambda = 3$ ni berar va $1$ qiymatni yo‘qotar edi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="5.5-natija">5.5-NATIJA. <em>$\lambda \in F$ skalyar ($\mathscr{F}$ ustidagi) $A$ kvadrat matritsaning xos qiymati bo‘lishi uchun $\lambda$ shu matritsa xarakteristik tenglamasining ildizi bo‘lishi zarur va yetarli.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 5.3-teoremani hozirgina kiritilgan atama tilida qayta ta’riflash. Muhim xulosa: maydon ustidagi $n$-darajali ko‘phadning ko‘pi bilan $n$ ta ildizi bor (<a data-lesson="7.34"></a>), shuning uchun $n \times n$-matritsaning xos qiymatlari ko‘pi bilan $n$ ta. Ildiz $F$ da yotishi kerak.</p>
+        <div class="env example" data-name="5.5-natija">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$: $\lambda^2 - 1 = 0$, $\pm 1$ ildizlar — xos qiymatlar.</p>
+          <p><b>(b) Hayotdan.</b> Mexanik sistemaning xos chastotalari soni ko‘pi bilan erkinlik darajalari soniga teng — chunki xarakteristik ko‘phad $n$-darajali.</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.linalg.eigvals</code> har doim roppa-rosa $n$ ta son — $\mathbf{C}$ ustidagi ildizlarni karraligi bilan — qaytaradi; $\mathbf{R}$ ustida ulardan faqat haqiqiylari yaraydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{Q}$ ustida $\lambda^2 - 5\lambda - 2 = 0$ tenglamaning $\frac{5 \pm \sqrt{33}}{2}$ ildizlari $\mathbf{Q}$ da yotmaydi, shuning uchun $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$ ning $\mathscr{Q}$ ustida xos qiymatlari yo‘q (1-mashq (b)).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="Misol"><span class="sp">Misol</span>. $A = \begin{bmatrix}1 &amp; 1\\ 2 &amp; 1\end{bmatrix}$ — $\mathscr{R}$ skalyarlar maydoni ustidagi matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>5.5-natijani qo‘llashga sonli misol. Maydon — haqiqiy sonlar, bu muhim: ildizlar irratsional chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="Misol">U holda $$\lambda E - A = \begin{bmatrix}\lambda - 1 &amp; -1\\ -2 &amp; \lambda - 1\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$\lambda E = \begin{bmatrix}\lambda &amp; 0\\ 0 &amp; \lambda\end{bmatrix}$; $A$ ni elementma-element ayiramiz: diagonalda $\lambda - 1$, diagonaldan tashqarida $-1$ va $-2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310" data-role="Misol">$$\begin{vmatrix}\lambda - 1 &amp; -1\\ -2 &amp; \lambda - 1\end{vmatrix} = 0,\ \text{yoki}\ (\lambda - 1)^2 - 2 = 0,$$ tenglama $A$ matritsaning xarakteristik tenglamasidir.</summary>
+      <div class="sent-body">
+        <p>$2 \times 2$ determinant: $(\lambda - 1)(\lambda - 1) - (-1)(-2) = (\lambda - 1)^2 - 2 = \lambda^2 - 2\lambda - 1$. «Iz — determinant» formulasi bo‘yicha tekshirish: izi $2$, $|A| = 1 - 2 = -1$, ko‘phad $\lambda^2 - 2\lambda - 1$ (sympy bilan hisoblangan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="310–311" data-role="Misol">Uning $\lambda_1 = 1 + \sqrt{2}$, $\lambda_2 = 1 - \sqrt{2}$ ildizlari $A$ matritsaning xos qiymatlaridir.</summary>
+      <div class="sent-body">
+        <p>$(\lambda - 1)^2 = 2 \Rightarrow \lambda - 1 = \pm\sqrt{2}$. Ikkala ildiz haqiqiy, demak, 5.5-natijaga ko‘ra bular $\mathscr{R}$ ustidagi xos qiymatlar. Xos vektorlar: $1 + \sqrt{2}$ uchun $(1, \sqrt{2})$ va $1 - \sqrt{2}$ uchun $(1, -\sqrt{2})$ (tekshirilgan: $A(1, -\sqrt{2}) = (1 - \sqrt{2},\ 2 - \sqrt{2}) = (1 - \sqrt{2})(1, -\sqrt{2})$). $\mathscr{Q}$ ustida bu matritsaning xos qiymatlari bo‘lmas edi. Matritsa — 1-rasmdagi «kitob misoli» tugmasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="5.6-tasdiq">5.6-TASDIQ. <em>$A$ va $B$ — $\mathscr{F}$ skalyarlar maydoni ustidagi o‘xshash $n \times n$-matritsalar bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> O‘xshash: o‘sha maydon ustidagi teskarilanuvchi $T$ bilan $A = T^{-1}BT$ (<a data-lesson="7.42"></a>). O‘xshash matritsalar — bitta operatorning turli bazislardagi matritsalari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="5.6-tasdiq"><em>U holda</em> $|\lambda E - A| = |\lambda E - B|$ <em>va bu matritsalarning xarakteristik tenglamalari ustma-ust tushadi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Xarakteristik ko‘phad — o‘xshashlik invarianti: u bazis tanlanishiga bog‘liq emas. Bundan xos qiymatlar, iz ($\lambda^{n-1}$ oldidagi $-$koeffitsiyent) va determinant ham ustma-ust tushadi. Quyidagi <em>operator</em> xarakteristik tenglamasining ta’rifini aynan shu oqlaydi.</p>
+        <div class="env example" data-name="5.6-tasdiq">
+          <p><b>(a) Sonlarda.</b> $B = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$, $T = \begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}$: $T^{-1}BT = \begin{bmatrix}3 &amp; 0\\ 0 &amp; 1\end{bmatrix}$; ikkalasining ko‘phadi $\lambda^2 - 4\lambda + 3$.</p>
+          <p><b>(b) Hayotdan.</b> Fotosuratni diagonal bo‘ylab $2$ marta cho‘zish qaysi koordinatalar sistemasida tavsiflanmasin, o‘sha cho‘zish bo‘lib qoladi — cho‘zish koeffitsiyentlari o‘qlarga bog‘liq emas.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Belgilarni burish (ortonormal bazisni almashtirish) kovariatsiya matritsasining xos qiymatlarini o‘zgartirmaydi — PCA dagi dispersiya ulushlari invariant.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Teskarisi noto‘g‘ri: $E$ va $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ ning ko‘phadi bir xil, $(\lambda - 1)^2$, lekin ular o‘xshash emas: istalgan $T$ uchun $T^{-1}ET = E$ (21-mashq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="5.6-tasdiqning isboti"><span class="sp">Isbot</span>. $A$ va $B$ o‘xshash bo‘lgani uchun $\mathscr{F}$ ustida $A = T^{-1}BT$ bo‘ladigan teskarilanuvchi $T$ matritsa mavjud, shuning uchun $$\lambda E - A = \lambda E - T^{-1}BT = T^{-1}(\lambda E - B)T;$$ demak, $$|\lambda E - A| = |T^{-1}||\lambda E - B||T|.$$</summary>
+      <div class="sent-body">
+        <p>Kalit — $\lambda E = T^{-1}(\lambda E)T$ yozuvi: skalyar matritsa istalgan matritsa bilan o‘rin almashinuvchi ($T^{-1}\lambda ET = \lambda T^{-1}T = \lambda E$). U holda distributivlikka ko‘ra $\lambda E - T^{-1}BT = T^{-1}(\lambda E)T - T^{-1}BT = T^{-1}(\lambda E - B)T$. Ikkinchi tenglik — ikki marta qo‘llangan 6-bobning 5.8-teoremasi: ko‘paytmaning determinanti determinantlar ko‘paytmasiga teng (<a data-lesson="7.33"></a>).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Jumla kitobda alohida satrdagi ikkita formula bilan bir necha satrni egallaydi; «$A =$ / $= T^{-1}BT$» satr ko‘chirilishidagi «$=$» belgisi iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="5.6-tasdiqning isboti">$|T^{-1}||T| = |T^{-1}T| = |E| = 1$ bo‘lgani uchun $|\lambda E - A| = |\lambda E - B|$.</summary>
+      <div class="sent-body">
+        <p>Determinantlar — maydon elementlari, ular o‘rin almashinuvchi: $|T^{-1}||\lambda E - B||T| = |T^{-1}||T|\cdot|\lambda E - B|$. $|T^{-1}||T|$ ko‘paytma — yana 5.8-teoremaga ko‘ra — $|T^{-1}T| = |E| = 1$ ga teng. Tenglik har bir $\lambda$ da, ya’ni ko‘phadlar tengligi sifatida to‘g‘ri.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$|\lambda E - A| = |\lambda E - B|$ tenglikdagi «$=$» belgisi kitobda satr ko‘chirilganda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="5.6-tasdiqning isboti">Bundan mos ravishda $A$ va $B$ matritsalarning $$|\lambda E - A| = 0\quad \text{va}\quad |\lambda E - B| = 0$$ xarakteristik tenglamalari ustma-ust tushishi kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Chap tomonlar aynan teng, demak, tenglamalar bir xil va ildizlari ham bir xil. Kitobdagi «urav-neniya» ko‘chirilishi — terishning o‘ziga xosligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="Ta’rif (operatorning xarakteristik tenglamasi)">TA’RIF. $\varphi$ — chekli o‘lchamli nolmas $\mathscr{V}$ vektor fazoning chiziqli operatori va $M(\varphi)$ — uning biror bazisga nisbatan matritsasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart: «biror» — istalgan. Bitta operatorning turli bazislardagi matritsalari o‘xshash (<a data-lesson="7.42"></a>), shuning uchun 5.6-tasdiqqa ko‘ra ularning xarakteristik tenglamalari bir xil — keyingi ta’rif bazis tanlanishiga bog‘liq emas. «Nolmas» — bazis mavjud bo‘lishi uchun.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="Ta’rif (operatorning xarakteristik tenglamasi)">$|\lambda E - M(\varphi)| = 0$ tenglama $\varphi$ <em>operatorning xarakteristik tenglamasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Operatorning xarakteristik tenglamasi — uning istalgan bazisdagi matritsasining xarakteristik tenglamasi. 5.2-tasdiq va 5.5-natijaga ko‘ra bu tenglamaning $F$ dagi ildizlari — operatorning xos qiymatlari.</p>
+        <div class="env example" data-name="operatorning xarakteristik tenglamasi">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ ni $\alpha$ burchakka burish: standart bazisda $\lambda^2 - 2\lambda\cos\alpha + 1 = 0$; istalgan boshqa bazisda ham o‘sha tenglama hosil bo‘ladi.</p>
+          <p><b>(b) Hayotdan.</b> Darajasi $\leqslant 2$ bo‘lgan ko‘phadlarda differensiallash operatori (bazis $1, x, x^2$): matritsa nilpotent, tenglama $\lambda^3 = 0$ — yagona xos qiymat $0$ (xos vektorlar — konstantalar).</p>
+          <p><b>(c) Dasturlashda.</b> Belgilar bazisini almashtirdik (<code>X @ T</code>) — agar $T$ ortogonal bo‘lsa, kovariatsiyaning xarakteristik ko‘phadi o‘zgarmadi; umumiy qonun — 5.6-tasdiq.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Cheksiz o‘lchamli $C^\infty(\mathbf{R})$ dagi differensiallash operatorining (2-misol) xarakteristik tenglamasi yo‘q: chekli matritsa yo‘q. U yerda xos qiymatlar ham ko‘phadning ildizlari emas, barcha haqiqiy sonlardir.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="eigen-dirs" data-config='{"fig": 1}'>
+      <p class="figcaption">Tekislik operatorining xos yo‘nalishlari. «Simmetrik», «kitob misoli», «burish», «siljitish», «gomotetiya» tugmalari $A$ matritsani tanlaydi; «$\boldsymbol{x}$ burchagi» slayderi $\boldsymbol{x}$ birlik vektorni (ko‘k) buradi, yonida uning $A\boldsymbol{x}$ obrazi (to‘q sariq), ingichka chiziq — $\boldsymbol{x}$ vektorning to‘g‘ri chizig‘i. Ingichka aylana — birlik vektorlar, shtrix egri chiziq — ularning obrazlari. $A\boldsymbol{x}$ vektor $\boldsymbol{x}$ ning to‘g‘ri chizig‘iga tushganda (ular orasidagi burchak $0^\circ$ yoki $180^\circ$), vektor xos va $A\boldsymbol{x} = \lambda\boldsymbol{x}$. «Xos to‘g‘ri chiziqlarni ko‘rsatish» katagi ularni punktir bilan chizadi. Tabloda $\lambda^2 - (\mathrm{tr}\,A)\lambda + |A|$ xarakteristik ko‘phad va uning ildizlari ko‘rsatiladi: burishda ildizlar yo‘q (3-misol), siljitishda bitta ikki karrali ildiz bor (21-mashq), gomotetiyada istalgan vektor xos (1-misol).</p>
+    </div>
+  </div>
+</section>
+<section id="simple">
+  <h2>Oddiy spektrli chiziqli operatorlar</h2>
+  <div class="reader">
+    <p class="reader-h">Oddiy spektrli chiziqli operatorlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311">$n$ o‘lchamli vektor fazoning $n$ ta turli xos qiymatga ega chiziqli operatorlarini o‘rganamiz.</summary>
+      <div class="sent-body">
+        <p>Kichik paragraf rejasi. $n$ — mumkin bo‘lgan maksimum: $n$-darajali xarakteristik ko‘phadning ko‘pi bilan $n$ ta ildizi bor. Maqsad — bunday operatorning matritsasi diagonal bo‘ladigan, xos vektorlardan tuzilgan bazisi borligini isbotlash (5.9-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="5.7-teorema">5.7-TEOREMA. <em>Agar chiziqli operatorning $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ xos vektorlari turli xos qiymatlarga ega bo‘lsa, u holda $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ sistema chiziqli erkli.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Turli xos qiymatlarga ega» — $\boldsymbol{a}_i$ $\lambda_i$ ga tegishli va barcha $\lambda_i$ juft-jufti bilan turlicha. Xulosa: $\boldsymbol{a}_i$ ning hech bir trivial bo‘lmagan chiziqli kombinatsiyasi $\mathbf{0}$ ga teng emas. Chekli o‘lchamlilik kerak emas — teorema 2-misolda ham to‘g‘ri: turli $\lambda_i$ li $\mathrm{e}^{\lambda_1x}, \ldots, \mathrm{e}^{\lambda_mx}$ funksiyalar chiziqli erkli.</p>
+        <div class="env example" data-name="5.7-teorema">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ uchun $(1, 1)$ (qiymati $3$) va $(1, -1)$ (qiymati $1$): determinant $\begin{vmatrix}1 &amp; 1\\ 1 &amp; -1\end{vmatrix} = -2 \ne 0$ — erkli.</p>
+          <p><b>(b) Hayotdan.</b> Turli chastotali notalarni (tor tebranishlari operatorining xos funksiyalarini) qo‘shish bilan biridan boshqasini hosil qilib bo‘lmaydi — shuning uchun akkord bo‘yicha notalarni tiklash mumkin (Furye almashtirishi).</p>
+          <p><b>(c) Dasturlashda.</b> Agar <code>np.linalg.eigvals(A)</code> $n$ ta turli son qaytarsa, xos vektorlarning <code>V</code> matritsasi teskarilanuvchi — <code>np.linalg.inv(V)</code> ni hisoblash mumkin.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Turli» shartisiz xulosa noto‘g‘ri: $(1, 0)$ va $(2, 0)$ — gomotetiyaning bitta qiymatli xos vektorlari, lekin bog‘liq. Qiymatlar teng bo‘lganda esa erklilik bo‘lishi ham, bo‘lmasligi ham mumkin.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="5.7-teoremaning isboti"><span class="sp">Isbot</span>. $\varphi$ — $\mathscr{V}$ vektor fazoning chiziqli operatori va $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ — uning turli xos qiymatlarga tegishli xos vektorlari bo‘lsin, ya’ni $$(1)\quad \varphi(\boldsymbol{a}_1) = \lambda_1\boldsymbol{a}_1, \ \ldots,\ \varphi(\boldsymbol{a}_m) = \lambda_m\boldsymbol{a}_m$$ va $$(2)\quad \lambda_i \ne \lambda_k\quad \text{agar}\quad i \ne k.$$</summary>
+      <div class="sent-body">
+        <p>Shartlarning formulalar bilan yozilishi: (1) — har bir $\boldsymbol{a}_i$ o‘z $\lambda_i$ iga ega xos vektor, (2) — juft-jufti bilan turlilik. Oshkormas holda yana $\boldsymbol{a}_i \ne \mathbf{0}$ (xos vektorlar) — bu induksiya bazasida va oxirgi qadamda ishlatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="5.7-teoremaning isboti">Isbot $m$ soni bo‘yicha induksiya bilan olib boriladi.</summary>
+      <div class="sent-body">
+        <p>Vektorlar soni bo‘yicha induksiya: baza $m = 1$, qadam $m - 1 \to m$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311" data-role="5.7-teoremaning isboti">Istalgan xos vektor nol vektordan farqli bo‘lgani uchun teorema $m = 1$ bo‘lganda to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Bitta vektordan iborat sistema chiziqli erkli bo‘lishi uchun bu vektor nolmas bo‘lishi zarur va yetarli: $\boldsymbol{a}_1 \ne \mathbf{0}$ bo‘lganda $\alpha\boldsymbol{a}_1 = \mathbf{0}$ dan $\alpha = 0$ chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="311–312" data-role="5.7-teoremaning isboti">Teorema $m - 1$ ta vektor uchun to‘g‘ri deb faraz qilib, uning $m$ ta vektor uchun to‘g‘ri ekanini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Induktiv faraz: qiymatlari juft-jufti bilan turlicha bo‘lgan istalgan $m - 1$ ta xos vektor erkli; xususan, $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_{m-1}$. Jumla 311-betdan 312-betga o‘tadi (312-betning suv belgisi ostidagi birinchi satri kattalashtirilgan parcha bo‘yicha o‘qilgan).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.7-teoremaning isboti">Istalgan $\alpha_1, \ldots, \alpha_m \in F$ uchun $$(3)\quad \alpha_1\boldsymbol{a}_1 + \ldots + \alpha_m\boldsymbol{a}_m = \mathbf{0}$$ tenglikdan quyidagi tengliklar kelib chiqishini isbotlash kerak: $$(4)\quad \alpha_1 = 0, \ \ldots,\ \alpha_m = 0.$$</summary>
+      <div class="sent-body">
+        <p>Bu — chiziqli erklilikning ta’rifi (<a data-lesson="7.35"></a>): nolga teng yagona kombinatsiya — trivial kombinatsiya.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$\alpha_1, \ldots, \alpha_m$» dagi ko‘p nuqta kitobda satr ko‘chirilganda takrorlangan (312-bet: «$\alpha_1, \ldots$» / «$\ldots, \alpha_m$»); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.7-teoremaning isboti">$\varphi$ chiziqli operator bo‘lgani uchun (3) dan $\alpha_1\varphi(\boldsymbol{a}_1) + \ldots + \alpha_m\varphi(\boldsymbol{a}_m) = \mathbf{0}$ tenglik va (1) ga ko‘ra quyidagi kelib chiqadi: $$(5)\quad \alpha_1\lambda_1\boldsymbol{a}_1 + \ldots + \alpha_m\lambda_m\boldsymbol{a}_m = \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>(3) ning ikkala tomoniga $\varphi$ ni qo‘llaymiz: chapda chiziqlilikka ko‘ra $\varphi(\sum\alpha_i\boldsymbol{a}_i) = \sum\alpha_i\varphi(\boldsymbol{a}_i)$, o‘ngda $\varphi(\mathbf{0}) = \mathbf{0}$. So‘ng $\varphi(\boldsymbol{a}_i) = \lambda_i\boldsymbol{a}_i$ ni qo‘yamiz. O‘sha vektorlar orasidagi ikkinchi munosabat — «qayta vaznlangan» koeffitsiyentlar bilan — hosil bo‘ldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.7-teoremaning isboti">(5) tenglikning ikkala tomoniga (3) tenglikning mos tomonlarini $(-\lambda_m)$ ga ko‘paytirib qo‘shib, quyidagini olamiz: $$(6)\quad \alpha_1(\lambda_1 - \lambda_m)\boldsymbol{a}_1 + \ldots + \alpha_{m-1}(\lambda_{m-1} - \lambda_m)\boldsymbol{a}_{m-1} = \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>(5) $- \lambda_m\cdot$(3): $\boldsymbol{a}_i$ oldidagi koeffitsiyent $\alpha_i\lambda_i - \lambda_m\alpha_i = \alpha_i(\lambda_i - \lambda_m)$ bo‘ladi; $\boldsymbol{a}_m$ oldida u $\alpha_m(\lambda_m - \lambda_m) = 0$ ga teng — oxirgi vektor yo‘qoldi. Bu — asosiy usul: induksiyani qo‘llash uchun bitta vektordan qutulish.</p>
+        <div class="env note" data-label="Bosma nuqson">
+          <p>«$\alpha_1(\lambda_1 - \lambda_m)$» da birinchi $\alpha$ ning indeksi to‘liq bosilmagan va «$\jmath$» ga o‘xshaydi; harf uchidagi chiziqchalar va ma’nosiga ko‘ra bu bir, iqtibosda — $\alpha_1$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.7-teoremaning isboti">Induktiv farazga ko‘ra $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_{m-1}$ xos vektorlar sistemasi chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>Bu $m - 1$ ta vektor xos, ularning $\lambda_1, \ldots, \lambda_{m-1}$ qiymatlari (2) ga ko‘ra juft-jufti bilan turlicha — induksiya farazini qo‘llash mumkin.</p>
+        <div class="env note" data-label="Bosma nuqson">
+          <p>Ruscha «vektorov» («vektorlar») so‘zida oxirgi «o» harfi o‘ng qismisiz bosilgan va ruscha «s» harfiga o‘xshaydi («vektorsv»; kattalashtirilgan parcha bo‘yicha solishtirilgan); iqtibosda «vektorov» deb tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.7-teoremaning isboti">Shuning uchun (6) dan quyidagi tengliklar kelib chiqadi: $$\alpha_1(\lambda_1 - \lambda_m) = 0, \ \ldots,\ \alpha_{m-1}(\lambda_{m-1} - \lambda_m) = 0.$$</summary>
+      <div class="sent-body">
+        <p>Chiziqli erkli sistema: nolga teng (6) kombinatsiya — trivial, uning barcha koeffitsiyentlari nol.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.7-teoremaning isboti">(2) ga ko‘ra bundan quyidagiga egamiz: $$(7)\quad \alpha_1 = 0, \ \ldots,\ \alpha_{m-1} = 0.$$</summary>
+      <div class="sent-body">
+        <p>(2) ga ko‘ra $i &lt; m$ bo‘lganda $\lambda_i - \lambda_m \ne 0$; maydonda ko‘paytma faqat ko‘paytuvchilardan biri nol bo‘lgandagina nolga teng (4-bobning 5.1-teoremasi, <a data-lesson="7.22"></a>), demak, $\alpha_i = 0$. Qiymatlarning turliligi aynan shu yerda ishlatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.7-teoremaning isboti">(3) va (7) ga ko‘ra $\alpha_m\boldsymbol{a}_m = \mathbf{0}$, bundan tashqari, $\boldsymbol{a}_m \ne \mathbf{0}$; demak, $\alpha_m = 0$.</summary>
+      <div class="sent-body">
+        <p>$\alpha_1 = \ldots = \alpha_{m-1} = 0$ ni (3) ga qo‘ydik; bitta had qoldi. Induksiya bazasidagi kabi: skalyarga ko‘paytirilgan nolmas vektor faqat skalyar nol bo‘lganda nolni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.7-teoremaning isboti">Shunday qilib, (3) dan (4) kelib chiqishi, ya’ni $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ sistema chiziqli erkli ekani isbotlandi. $\square$</summary>
+      <div class="sent-body">
+        <p>Induksiya qadami tugadi, teorema barcha $m$ uchun isbotlandi. Sonlarda tekshirilgan: $A = \mathrm{diag}(1, 2, 3)$ va $\boldsymbol{e}_1, \boldsymbol{e}_2, \boldsymbol{e}_3$ vektorlar uchun erklilik ravshan; $\begin{bmatrix}0 &amp; 0 &amp; 0\\ 1 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; 0\end{bmatrix}$ uchun (4-mashq (b)) $0, 1, -1$ qiymatli $(1, 0, -1)$, $(0, 1, 1)$, $(0, 1, -1)$ vektorlar $-2 \ne 0$ determinantni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="Ta’rif (oddiy spektrli operator, operator spektri)">TA’RIF. $n$ o‘lchamli $(n &gt; 0)$ vektor fazoning $n$ ta turli xos qiymatga ega chiziqli operatori <em>oddiy spektrli operator</em> deb ataladi; operatorning barcha xos qiymatlari majmui <em>operator spektri</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li><em>spektr</em> (spectrum) — operatorning barcha xos qiymatlari to‘plami; nom fizikadan kelgan, u yerda energiya operatorining xos qiymatlari — atom spektrining chiziqlari;</li>
+          <li><em>oddiy</em> (simple) — xarakteristik ko‘phadning barcha $n$ ta ildizi turlicha va $F$ da yotadi, ya’ni har bir ildiz $1$ karrali;</li>
+          <li>$(n &gt; 0)$ — fazo nolmas.</li>
+        </ul>
+        <div class="env example" data-name="oddiy spektrli operatorlar">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ — spektri $\{1, 3\}$, oddiy; $\mathscr{R}$ ustidagi $\begin{bmatrix}1 &amp; 1\\ 2 &amp; 1\end{bmatrix}$ — spektri $\{1 \pm \sqrt{2}\}$, oddiy.</p>
+          <p><b>(b) Hayotdan.</b> Uchlari mahkamlangan torning tebranishlari: barcha xos chastotalar (asosiy ton va obertonlar) turlicha.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Elementlari uzluksiz taqsimlangan tasodifiy matritsa deyarli aniq ($\mathbf{C}$ ustida) oddiy spektrga ega — shuning uchun <code>np.linalg.eig</code> «tasodifiy» ma’lumotlarda deyarli har doim diagonallashtirishni beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$2$ o‘lchamli $E$ — spektri $\{1\}$, oddiy emas (garchi diagonallashtiriladigan bo‘lsa ham). $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ — spektri $\{1\}$, oddiy ham emas, diagonallashtirilmaydi ham. $\mathscr{R}$ ustida $90^\circ$ ga burish — spektr bo‘sh.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.8-tasdiq">5.8-TASDIQ. <em>$\varphi$ — $n$ o‘lchamli $\mathscr{V}$ vektor fazoning $\{\lambda_1, \ldots, \lambda_n\}$ oddiy spektrli chiziqli operatori bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $n$ ta juft-jufti bilan turli xos qiymat.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.8-tasdiq"><em>$\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\varphi$ operatorning mos ravishda $\lambda_1, \ldots, \lambda_n$ ga tegishli xos vektorlari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Har bir qiymat uchun bittadan xos vektor tanlaymiz (ular xos qiymat ta’rifiga ko‘ra mavjud).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.8-tasdiq"><em>U holda $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ sistema $\mathscr{V}$ fazoning bazisi bo‘ladi.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Oddiy spektr xos vektorlardan tuzilgan bazisni — «xos bazis»ni (eigenbasis) kafolatlaydi.</p>
+        <div class="env example" data-name="5.8-tasdiq">
+          <p><b>(a) Sonlarda.</b> $(1, 1)$, $(1, -1)$ — $\mathscr{R}^2$ ning $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ xos vektorlaridan tuzilgan bazisi.</p>
+          <p><b>(b) Hayotdan.</b> Torning istalgan tebranishi garmonikalar — xos tebranishlar yig‘indisiga yoyiladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>w, V = np.linalg.eig(A)</code>; istalgan <code>x</code> vektor <code>V @ np.linalg.solve(V, x)</code> kabi yoyiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Oddiy spektr bo‘lmasa, xos vektorlardan tuzilgan bazis bo‘lmasligi mumkin: $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ ning barcha xos vektorlari $x_2 = 0$ to‘g‘ri chiziqda yotadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.8-tasdiqning isboti"><span class="sp">Isbot</span>. Shartga ko‘ra $\varphi$ operatorning $\lambda_1, \ldots, \lambda_n$ spektri juft-jufti bilan turli skalyarlardan iborat.</summary>
+      <div class="sent-body">
+        <p>Bu — oddiy spektrning ta’rifi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.8-tasdiqning isboti">5.7-teoremaga ko‘ra bundan $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ xos vektorlar sistemasi chiziqli erkli ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>$m = n$ bo‘lgandagi 5.7-teorema.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="312" data-role="5.8-tasdiqning isboti">7.3.4-natijaga ko‘ra bundan $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ sistema $\mathscr{V}$ fazoning bazisi ekani kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>Kerakli fakt: $n$ o‘lchamli fazoda $n$ ta vektordan iborat istalgan chiziqli erkli sistema — bazis. Isboti: $\mathscr{L}(\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n)$ qism fazoning bazisi $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$, uning o‘lchami $n = \dim\mathscr{V}$, 7-bobning 3.3-xossasiga ko‘ra esa o‘lchami o‘shancha bo‘lgan qism fazo butun fazo bilan ustma-ust tushadi; demak, sistema $\mathscr{V}$ ni hosil qiladi va bazis bo‘ladi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«7.3.4-natijaga ko‘ra» havolasi to‘g‘ri kelmaydi: 7-bobning 3.4-natijasi (<a data-lesson="7.37"></a>) boshqa narsa haqida — $n$ ta vektordan iborat bazisli fazoni <em>hosil qiluvchi</em> $n$ ta vektordan iborat sistema bazisdir. Bu yerda esa <em>chiziqli erkli</em> sistema berilgan, 7-bobning 3-§ ida esa «$n$ o‘lchamli fazoning $n$ ta vektordan iborat chiziqli erkli sistemasi — bazis» degan alohida raqamlangan tasdiq yo‘q, shuning uchun bu raqamdagi bosma xato emas, to‘liq bo‘lmagan asoslashdir. Uni 7.3.3-xossa (shu tahlil boshidagi mulohaza) yoki 7.3.6-teorema 7.3.2-teorema bilan birga to‘ldiradi (erkli sistemani bazisgacha to‘ldirish mumkin, bazisda esa roppa-rosa $n$ ta vektor bor, demak, to‘ldiradigan narsa yo‘q). Xulosaning o‘zi to‘g‘ri.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.9-teorema">5.9-TEOREMA. <em>$\varphi$ — $n$ o‘lchamli $\mathscr{V}$ vektor fazoning oddiy spektrli chiziqli operatori,</em> spektri $\lambda_1, \ldots, \lambda_n$, va $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ <em>— $\varphi$ operatorning mos ravishda quyidagi xos qiymatlarga tegishli xos vektorlari bo‘lsin:</em> $\lambda_1, \ldots, \lambda_n$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shartlar 5.8-tasdiqdagi kabi; demak, $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — bazis.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>313-betning birinchi satri («5.9-TEOREMA. φ — $n$ o‘lchamli … chiziqli operatori») suv belgisi bilan yopilgan va kattalashtirilgan parcha bo‘yicha o‘qilgan. Ro‘yxatlar orasidagi «va» bog‘lovchisi ham, $\lambda_1, \ldots, \lambda_n$ va $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ ro‘yxatlarining o‘zi ham tik shriftda terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.9-teorema"><em>U holda</em> $$(1)\quad \begin{bmatrix}\lambda_1 &amp; &amp; \\ &amp; \ddots &amp; \\ &amp; &amp; \lambda_n\end{bmatrix}$$ <em>diagonal matritsa $\varphi$ operatorning quyidagi bazisga nisbatan matritsasidir:</em> $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$, va $\mathscr{V}$ fazoning <em>istalgan</em> $\boldsymbol{x} = x_1\boldsymbol{e}_1 + \ldots + x_n\boldsymbol{e}_n$ vektori uchun $$(2)\quad \varphi(\boldsymbol{x}) = \lambda_1x_1\boldsymbol{e}_1 + \ldots + \lambda_nx_n\boldsymbol{e}_n.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> (1) matritsaning bo‘sh joylari — nollar. Xos bazisda operator «koordinatama-koordinata» ta’sir qiladi: $i$-koordinata $\lambda_i$ ga ko‘paytiriladi, koordinatalar aralashmaydi. Bu — operatorning mumkin bo‘lgan eng sodda matritsasi.</p>
+        <div class="env example" data-name="5.9-teorema">
+          <p><b>(a) Sonlarda.</b> $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$ uchun $\boldsymbol{e}_1 = (1, 1)$, $\boldsymbol{e}_2 = (1, -1)$ bazisda operator matritsasi — $\mathrm{diag}(3, 1)$; $(5, 1) = 3\boldsymbol{e}_1 + 2\boldsymbol{e}_2$ vektor $9\boldsymbol{e}_1 + 2\boldsymbol{e}_2 = (11, 7)$ ga o‘tadi; tekshirish: $A(5, 1) = (11, 7)$.</p>
+          <p><b>(b) Hayotdan.</b> Ekvalayzer: «chastotalar bazisi»da har bir polosa o‘z koeffitsiyentiga ko‘paytiriladi — diagonal operator.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Bosh komponentalar bazisida kovariatsiya matritsasi diagonal: komponentalar korrelyatsiyalanmagan, dispersiyalar esa — xos qiymatlar.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar bazis xos vektorlardan tuzilgan, lekin (1) dagi qiymatlar tartibi boshqacha bo‘lsa, boshqa (o‘rinlari almashgan) diagonal matritsa hosil bo‘ladi — $\lambda_i$ tartibi $\boldsymbol{e}_i$ tartibiga mos kelishi kerak. Xos vektorlardan tuzilmagan bazisda esa matritsa diagonal emas: standart bazisdagi $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«Fazoning» so‘zi (ruscha «prostranstva»; $\boldsymbol{x} = \ldots$ formuladan keyin, «pro-stranstva» deb ko‘chirilgan) teoremaning qolgan matnidan farqli ravishda tik shriftda terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.9-teoremaning isboti"><span class="sp">Isbot</span>. Shartga ko‘ra $$(3)\quad \varphi(\boldsymbol{e}_1) = \lambda_1\boldsymbol{e}_1, \ \ldots,\ \varphi(\boldsymbol{e}_n) = \lambda_n\boldsymbol{e}_n.$$</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{e}_i$ — $\lambda_i$ qiymatning xos vektori ekanini yozdik. 5.8-tasdiqqa ko‘ra ular bazis tashkil qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.9-teoremaning isboti">Bu tengliklar (1) diagonal matritsa $\varphi$ operatorning $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ bazisga nisbatan matritsasi ekanini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>Operator matritsasining $k$-ustuni — $\varphi(\boldsymbol{e}_k)$ ning bazisdagi koordinatalari (<a data-lesson="7.42"></a>). $\varphi(\boldsymbol{e}_k) = 0\cdot\boldsymbol{e}_1 + \ldots + \lambda_k\boldsymbol{e}_k + \ldots + 0\cdot\boldsymbol{e}_n$ — $k$-o‘rnida $\lambda_k$, qolganlarida nollar turgan ustun. Birgalikda — (1) diagonal matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.9-teoremaning isboti">So‘ngra, agar $\boldsymbol{x} \in V$ va $\boldsymbol{x} = x_1\boldsymbol{e}_1 + \ldots + x_n\boldsymbol{e}_n$ bo‘lsa, u holda $\varphi$ operatorning chiziqliligiga ko‘ra $\varphi(\boldsymbol{x}) = x_1\varphi(\boldsymbol{e}_1) + \ldots + x_n\varphi(\boldsymbol{e}_n)$ ga egamiz.</summary>
+      <div class="sent-body">
+        <p>Chiziqli kombinatsiyaning obrazi — obrazlarning o‘sha kombinatsiyasi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>«$x_1\varphi(\boldsymbol{e}_1) + \ldots + x_n\varphi(\boldsymbol{e}_n)$» dagi ko‘p nuqta kitobda satr ko‘chirilganda takrorlangan («$+ \ldots$» / «$\ldots +$»); iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.9-teoremaning isboti">(3) ga ko‘ra bundan (2) tengliklar kelib chiqadi. $\square$</summary>
+      <div class="sent-body">
+        <p>$\varphi(\boldsymbol{e}_i) = \lambda_i\boldsymbol{e}_i$ ni qo‘ydik: $\varphi(\boldsymbol{x}) = x_1\lambda_1\boldsymbol{e}_1 + \ldots + x_n\lambda_n\boldsymbol{e}_n$. Bu — (2) ning o‘zi (skalyarlar o‘rin almashinuvchi). «(2) tengliklar» — ko‘plikda, garchi (2) bitta tenglik bo‘lsa ham; kitobda shunday.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="diagonal">
+  <h2>Matritsa diagonal matritsaga o‘xshash bo‘lish shartlari</h2>
+  <div class="reader">
+    <p class="reader-h">Matritsa diagonal matritsaga o‘xshash bo‘lish shartlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.10-teorema">5.10-TEOREMA. <em>$A$ — $\mathscr{F}$ maydon ustidagi, $n$ ta chiziqli erkli xos vektorga ega $n \times n$-matritsa va $T$ — ustunlari $A$ matritsaning chiziqli erkli xos vektorlari bo‘lgan matritsa bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shart oddiy spektrdan kuchsizroq: faqat $n$ ta erkli xos vektor kerak ($E$ da ular bor, garchi spektri oddiy bo‘lmasa ham). $T$ — ulardan ustun sifatida tuzilgan matritsa (ruscha matndagi «sut» — «bo‘ladi, hisoblanadi» fe’lining kitobiy shakli).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.10-teorema"><em>U holda $T^{-1}AT$ matritsa diagonal va uning bosh diagonali elementlari $A$ matritsaning xos qiymatlaridir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $A$ matritsa diagonal matritsaga o‘xshash — «diagonallashtiriladigan» (diagonalizable). Diagonalda — xos qiymatlar, mos ustunlar $T$ da qanday tartibda tursa, shu tartibda. Bu — 5.9-teoremaning matritsaviy shakli: $T$ — xos bazisga o‘tish matritsasi.</p>
+        <div class="env example" data-name="5.10-teorema">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix}2 &amp; 3\\ 1 &amp; 4\end{bmatrix}$ (16-mashq (b)): xos vektorlar $(1, 1)$ (qiymati $5$) va $(-3, 1)$ (qiymati $1$); $T = \begin{bmatrix}1 &amp; -3\\ 1 &amp; 1\end{bmatrix}$, $T^{-1}AT = \mathrm{diag}(5, 1)$ (sympy bilan tekshirilgan).</p>
+          <p><b>(b) Hayotdan.</b> Fibonachchi sonlari: $\begin{bmatrix}1 &amp; 1\\ 1 &amp; 0\end{bmatrix}^k = T\,\mathrm{diag}(\phi^k, \psi^k)\,T^{-1}$ — Bine formulasi $F_k = \frac{\phi^k - \psi^k}{\sqrt5}$ shundan.</p>
+          <p><b>(c) Dasturlashda.</b> <code>w, V = np.linalg.eig(A); np.linalg.inv(V) @ A @ V</code> — diagonalida <code>w</code> turgan deyarli diagonal matritsa (yaxlitlash aniqligida).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Agar $T$ ning ustunlari xos vektorlar, lekin bog‘liq bo‘lsa (masalan, $(1, 1)$ va $(2, 2)$), u holda $T$ teskarilanuvchi emas va $T^{-1}$ mavjud emas. $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ ning ikkita erkli xos vektori yo‘q — teoremani qo‘llab bo‘lmaydi va matritsa haqiqatan ham diagonallashtirilmaydi (21-mashq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.10-teoremaning isboti"><span class="sp">Isbot</span>. $$X_1, \ldots, X_n$$ — $A$ matritsaning mos ravishda $\lambda_1, \ldots, \lambda_n$ ga tegishli chiziqli erkli xos vektorlari bo‘lsin, ya’ni $$AX_1 = \lambda_1X_1, \ \ldots,\ AX_n = \lambda_nX_n.$$</summary>
+      <div class="sent-body">
+        <p>Belgilashlar. $\lambda_i$ qiymatlar turlicha bo‘lishi shart emas. Alohida satrga chiqarilgan $X_1, \ldots, X_n$ yozuvi — kitob terishining o‘ziga xosligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.10-teoremaning isboti">$i = 1, \ldots, n$ uchun $T^i = X_i$ bo‘lgan matritsani $T$ bilan belgilaymiz, ya’ni $$T = [X_1, \ldots, X_n].$$</summary>
+      <div class="sent-body">
+        <p>$T^i$ — $T$ ning $i$-ustuni (yuqori indeks — daraja emas, ustun raqami). $[X_1, \ldots, X_n]$ — ustunlardan tuzilgan matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313" data-role="5.10-teoremaning isboti">$T$ matritsaning ustunlari chiziqli erkli bo‘lgani uchun u teskarilanuvchi.</summary>
+      <div class="sent-body">
+        <p>6-bobning 5.10-teoremasi (<a data-lesson="7.33"></a>): kvadrat matritsa uchun ustunlarning chiziqli erkliligi teskarilanuvchanlikka teng kuchli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="313–314" data-role="5.10-teoremaning isboti">Matritsalar ko‘paytmasining ta’rifidan kelib chiqadiki, $$AT = [AX_1, \ldots, AX_n];$$ bundan (1) ga ko‘ra quyidagiga egamiz: $$AT = [\lambda_1X_1, \ldots, \lambda_nX_n] = [X_1, \ldots, X_n]\begin{bmatrix}\lambda_1 &amp; &amp; \\ &amp; \ddots &amp; \\ &amp; &amp; \lambda_n\end{bmatrix} = T\begin{bmatrix}\lambda_1 &amp; &amp; \\ &amp; \ddots &amp; \\ &amp; &amp; \lambda_n\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Matritsalarni ko‘paytirish haqidagi ikki fakt (<a data-lesson="7.29"></a>): (a) $AT$ ko‘paytmaning $k$-ustuni $A$ ning $T$ ning $k$-ustuniga ko‘paytmasiga teng; (b) matritsani o‘ngdan diagonal matritsaga ko‘paytirish uning $k$-ustunini $k$-diagonal elementga ko‘paytiradi. Shuning uchun $[\lambda_1X_1, \ldots, \lambda_nX_n] = T\,\mathrm{diag}(\lambda_1, \ldots, \lambda_n)$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>«(1) ga ko‘ra» havolasi raqamsiz formulaga ishora qiladi: 5.10-teorema va uning isbotida (1) raqami umuman yo‘q; <a href="#s97">№&nbsp;97</a> dagi raqamlanmagan $AX_1 = \lambda_1X_1, \ldots, AX_n = \lambda_nX_n$ tengliklar nazarda tutilgan. Paragrafdagi (1) raqamli boshqa formulalar (<a href="#s34">№&nbsp;34</a> dagi sistema, 5.3-teoremadagi $|\lambda E - A| = 0$, 5.7-teorema isbotidagi $\varphi(\boldsymbol{a}_i) = \lambda_i\boldsymbol{a}_i$ tengliklar, 5.9-teoremadagi diagonal matritsa) belgilashlari bo‘yicha bu yerga to‘g‘ri kelmaydi, shuning uchun bu raqamdagi bosma xato emas.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Jumla 313-betda («Matritsalar ko‘paytmasining ta’rifidan …») boshlanadi va 314-betda davom etadi; 314-betning birinchi so‘zi, ruscha «chto», kattalashtirilgan parcha bo‘yicha o‘qilgan. $T\,\mathrm{diag}(\ldots)$ oldidagi satr ko‘chirilishida «$=$» belgisi iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="314" data-role="5.10-teoremaning isboti">Shunday qilib, quyidagini olamiz: $$T^{-1}AT = \begin{bmatrix}\lambda_1 &amp; &amp; \\ &amp; \ddots &amp; \\ &amp; &amp; \lambda_n\end{bmatrix}.\ \square$$</summary>
+      <div class="sent-body">
+        <p>$AT = T\,\mathrm{diag}(\lambda_i)$ ni chapdan $T^{-1}$ ga ko‘paytiramiz (u <a href="#s99">№&nbsp;99</a> ga ko‘ra mavjud): $T^{-1}AT = \mathrm{diag}(\lambda_1, \ldots, \lambda_n)$. Diagonal elementlar — $\lambda_i$ xos qiymatlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="314" data-role="5.11-teorema">5.11-TEOREMA. <em>Agar $n$-tartibli $A$ kvadrat matritsa $\mathscr{F}$ maydon ustida diagonal matritsaga o‘xshash bo‘lsa, u holda $A$ matritsa $n$ ta chiziqli erkli xos vektorga ega.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 5.10-teoremaga teskari teorema. Birgalikda: <em>matritsa diagonal matritsaga o‘xshash bo‘lishi uchun uning $n$ ta chiziqli erkli xos vektori bo‘lishi zarur va yetarli</em> (xos vektorlardan tuzilgan bazis). «$\mathscr{F}$ maydon ustida» — $T$ matritsa va diagonal elementlar $\mathscr{F}$ dan.</p>
+        <div class="env example" data-name="5.11-teorema">
+          <p><b>(a) Sonlarda.</b> $T = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ bo‘lgan $A = T\,\mathrm{diag}(2, -1)\,T^{-1}$ matritsa $\begin{bmatrix}2 &amp; -3\\ 0 &amp; -1\end{bmatrix}$ ga teng; uning xos vektorlari — $T$ ning ustunlari: $(1, 0)$ ($\lambda = 2$) va $(1, 1)$ ($\lambda = -1$).</p>
+          <p><b>(b) Hayotdan.</b> Agar jarayon qandaydir «to‘g‘ri» koordinatalarda mustaqil cho‘zishlarga ajralsa, bu koordinata o‘qlari — xos yo‘nalishlar.</p>
+          <p><b>(c) Dasturlashda.</b> Agar <code>A = V @ np.diag(w) @ inv(V)</code> yoyilmani bilsangiz, <code>V</code> ning ustunlari — tayyor xos vektorlar.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$90^\circ$ ga burish $\mathscr{C}$ ustida diagonal matritsaga o‘xshash ($\mathrm{diag}(i, -i)$, 18-mashq), lekin $\mathscr{R}$ ustida emas: $\mathscr{R}$ ustida xos vektorlar yo‘q. Shartdagi maydon muhim.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="314" data-role="5.11-teoremaning isboti"><span class="sp">Isbot</span>. $A$ matritsa $\mathscr{F}$ ustida diagonal matritsaga o‘xshash deb faraz qilaylik, ya’ni shunday teskarilanuvchi $T$ matritsa mavjudki, $$(1)\quad T^{-1}AT = \begin{bmatrix}\lambda_1 &amp; &amp; \\ &amp; \ddots &amp; \\ &amp; &amp; \lambda_n\end{bmatrix},$$ bunda $\lambda_1, \ldots, \lambda_n \in F$.</summary>
+      <div class="sent-body">
+        <p>Shartning yoyilmasi: elementlari maydondan olingan $\mathrm{diag}(\lambda_i)$ diagonal matritsaga o‘xshashlik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="314" data-role="5.11-teoremaning isboti">(1) tenglikning ikkala tomonini chapdan $T$ ga ko‘paytirib, quyidagini olamiz: $$AT = T\begin{bmatrix}\lambda_1 &amp; &amp; \\ &amp; \ddots &amp; \\ &amp; &amp; \lambda_n\end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$T(T^{-1}AT) = (TT^{-1})AT = AT$ — matritsalarni ko‘paytirishning assotsiativligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="314" data-role="5.11-teoremaning isboti">Demak, $$[AT^1, \ldots, AT^n] = [\lambda_1T^1, \ldots, \lambda_nT^n],$$ shuning uchun $$AT^1 = \lambda_1T^1, \ \ldots,\ AT^n = \lambda_nT^n,$$ ya’ni $T$ matritsaning $T^1, \ldots, T^n$ ustunlari mos ravishda $\lambda_1, \ldots, \lambda_n$ ga tegishli xos vektorlardir.</summary>
+      <div class="sent-body">
+        <p><a href="#s100">№&nbsp;100</a> dagi o‘sha ikki fakt, teskari tomonga o‘qilgan: chap tomonning ustunlari — $AT^i$, o‘ng tomonniki — $\lambda_iT^i$; teng matritsalarning ustunlari teng. $T^i$ ustunlar nolmas (teskarilanuvchi matritsaning nol ustunlari bo‘lmaydi), shuning uchun bular haqiqatan ham xos vektorlar.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Jumla oxiridagi «$\lambda_1, \ldots, \lambda_n$» dagi ko‘p nuqta kitobda satr ko‘chirilganda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="314" data-role="5.11-teoremaning isboti">$T$ matritsa teskarilanuvchi bo‘lgani uchun uning ustunlari chiziqli erkli (5.1-teoremaga ko‘ra). $\square$</summary>
+      <div class="sent-body">
+        <p>Teskarilanuvchi matritsaning ustunlari chiziqli erkli — $n$ ta erkli xos vektor hosil bo‘ldi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«5.1-teoremaga ko‘ra» havolasi noto‘g‘ri: 8-bobning 5-§ ida 5.1-teorema yo‘q ($\lambda\varepsilon - \varphi$ yadrosi haqidagi 5.1-tasdiq bor), 6-bobning 5-§ ida esa birinchi bo‘lib 5.1-lemma keladi. Kerakli fakt — 6-bobning 5.10-teoremasi (<a data-lesson="7.33"></a>): matritsa teskarilanuvchi bo‘lishi uchun uning ustunlari chiziqli erkli bo‘lishi zarur va yetarli (yoki 6-bobning 2.8-teoremasi, <a data-lesson="7.30"></a>: matritsa teskarilanuvchi bo‘lishi uchun uning satrlari (ustunlari) chiziqli erkli bo‘lishi zarur va yetarli).</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="diagonalize" data-config='{"fig": 2}'>
+      <p class="figcaption">Diagonallashtirish. «16 (b)», «17 (c)», «17 (a)», «21» tugmalari mashqlardagi $A$ matritsani tanlaydi; «$t$ qadam» slayderi operatorni $E$ dan ($t = 0$ da) $A$ gacha ($t = 1$ da) ravon o‘zgartiradi: to‘rning $(1 - t)E + tA$ ta’siridagi obrazi, dastlabki to‘r esa punktir bilan chiziladi. «To‘r» almashtirgichi uni tanlaydi: «standart» ($\boldsymbol{e}_1$, $\boldsymbol{e}_2$ bazis) yoki «xos» (birlik uzunlikdagi $X_1$, $X_2$ xos vektorlardan tuzilgan bazis). Standart to‘rda katak (bo‘yalgan parallelogramm) qiyshayadi; xos to‘rda to‘r chiziqlari o‘z to‘g‘ri chiziqlarida qoladi, katak esa faqat cho‘ziladi — bu 5.10-teorema: xos vektorlardan tuzilgan bazisda operator matritsasi diagonal. Tabloda $\lambda_1$, $\lambda_2$, birlik uzunlikdagi $X_1$, $X_2$ xos vektorlar — $T$ matritsaning ustunlari — va $T^{-1}AT = \mathrm{diag}(\lambda_1, \lambda_2)$ ko‘rsatiladi. 21-mashq matritsasining xos bazisi yo‘q.</p>
+    </div>
+  </div>
+</section>
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="1-mashq"><strong>1.</strong> Quyidagi matritsalarning ratsional sonlar maydoni ustidagi xos vektorlari va xos qiymatlarini toping:</summary>
+      <div class="sent-body">
+        <p>Har bir matritsa uchun reja: $\lambda^2 - (\mathrm{tr}\,A)\lambda + |A| = 0$ xarakteristik tenglama ($2 \times 2$ uchun), uning <em>ratsional</em> ildizlari, so‘ng $(\lambda E - A)X = \mathbf{0}$ sistemaning noldan farqli ratsional yechimlari. Barcha javoblar sympy bilan tekshirilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="1-mashq (a)">(a) $\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|\lambda E - A| = \lambda^2 - 1 = (\lambda - 1)(\lambda + 1)$; xos qiymatlar $1$ va $-1$. $\lambda = 1$ bo‘lganda: $x_1 - x_2 = 0$, vektorlar $(t, t)$, $t \in \mathbf{Q}\backslash\{0\}$. $\lambda = -1$ bo‘lganda: $x_1 + x_2 = 0$, vektorlar $(t, -t)$, $t \ne 0$. Geometrik jihatdan — $x_1 = x_2$ to‘g‘ri chiziqqa nisbatan aks ettirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="1-mashq (b)">(b) $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|\lambda E - A| = (\lambda - 1)(\lambda - 4) - 6 = \lambda^2 - 5\lambda - 2$; ildizlar $\frac{5 \pm \sqrt{33}}{2}$. $33$ soni kvadrat emas, $\sqrt{33} \notin \mathbf{Q}$, shuning uchun <strong>$\mathscr{Q}$ ustida xos qiymatlar ham, xos vektorlar ham yo‘q</strong>. ($\mathscr{R}$ ustida ular bo‘lar edi: $\lambda = \frac{5 \pm \sqrt{33}}{2}$, vektorlar $\bigl(t,\ \frac{3 \pm \sqrt{33}}{4}t\bigr)$.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="1-mashq (c)">(c) $\begin{bmatrix}-1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|\lambda E - A| = (\lambda + 1)(\lambda - 1) - 1 = \lambda^2 - 2$; ildizlar $\pm\sqrt{2} \notin \mathbf{Q}$. <strong>$\mathscr{Q}$ ustida xos qiymatlar yo‘q.</strong> $\mathscr{R}$ ustida: $\lambda = \pm\sqrt{2}$, vektorlar $(t, (1 \pm \sqrt{2})t)$. Mashqning ma’nosi — javobning maydonga bog‘liqligini ko‘rsatish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="2-mashq"><strong>2.</strong> $\alpha$ — nolmas haqiqiy son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Mashq sharti; $\alpha = 0$ bo‘lganda matritsa nol matritsa bo‘lib, $0$ xos qiymatga ega.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="2-mashq">$\begin{bmatrix}0 &amp; \alpha\\ -\alpha &amp; 0\end{bmatrix}$ matritsa haqiqiy xos qiymatlarga ega emasligini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|\lambda E - A| = \begin{vmatrix}\lambda &amp; -\alpha\\ \alpha &amp; \lambda\end{vmatrix} = \lambda^2 + \alpha^2$. $\lambda$ haqiqiy va $\alpha \ne 0$ bo‘lganda: $\lambda^2 + \alpha^2 \geqslant \alpha^2 &gt; 0$, $\mathbf{R}$ da ildizlar yo‘q; 5.5-natijaga ko‘ra haqiqiy xos qiymatlar yo‘q. ($\mathscr{C}$ ustida — $\pm i\alpha$.) Geometrik jihatdan: $90^\circ$ ga burish va $|\alpha|$ marta cho‘zish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="3-mashq"><strong>3.</strong> $\alpha$ — noldan farqli haqiqiy son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart. E’tibor bering: $\alpha = \pi$ bo‘lganda quyidagi matritsa $-E$ ga, $\alpha = 2\pi$ bo‘lganda esa $E$ ga teng; quyidagi javob buni hisobga oladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="3-mashq">$\begin{bmatrix}\cos\alpha &amp; \sin\alpha\\ -\sin\alpha &amp; \cos\alpha\end{bmatrix}$ matritsaning kompleks sonlar maydoni ustidagi xos qiymatlari va xos vektorlarini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|\lambda E - A| = (\lambda - \cos\alpha)^2 + \sin^2\alpha = \lambda^2 - 2\lambda\cos\alpha + 1$; ildizlar $\lambda_{1,2} = \cos\alpha \pm i\sin\alpha = \mathrm{e}^{\pm i\alpha}$.</p>
+        <p>Agar $\sin\alpha \ne 0$ ($\alpha \ne k\pi$) bo‘lsa: $\lambda_1 = \cos\alpha + i\sin\alpha$ uchun $-i\sin\alpha\,x_1 + \sin\alpha\,x_2 = 0$ sistema $x_2 = ix_1$ ni beradi — vektorlar $t(1, i)$, $t \in \mathbf{C}\backslash\{0\}$; $\lambda_2 = \cos\alpha - i\sin\alpha$ uchun — vektorlar $t(1, -i)$. Tekshirish: $A(1, i) = (\cos\alpha + i\sin\alpha,\ -\sin\alpha + i\cos\alpha) = (\cos\alpha + i\sin\alpha)(1, i)$.</p>
+        <p>Agar $\alpha = k\pi$ ($k \ne 0$) bo‘lsa: $A = \cos(k\pi)E = \pm E$, yagona qiymat $(-1)^k$, xos vektor esa $\mathbf{C}^2$ ning istalgan nolmas vektori. Masaladagi «$\alpha \ne 0$» sharti bu holni istisno qilish uchun yetarli emas; $\alpha = 0$ bo‘lganda $A = E$ bo‘lar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="4-mashq"><strong>4.</strong> Quyidagi matritsalarning kompleks sonlar maydoni ustidagi xos vektorlari va xos qiymatlarini toping:</summary>
+      <div class="sent-body">
+        <p>Quyidagi barcha javoblar sympy bilan (<code>eigenvects</code>) tekshirilgan; vektorlar $t \in \mathbf{C}$ nolmas ko‘paytuvchi aniqligida berilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="4-mashq (a)">(a) $\begin{bmatrix}0 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; 0\\ 1 &amp; 0 &amp; 0\end{bmatrix}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|\lambda E - A|$ ni ikkinchi satr bo‘yicha yoyamiz: $(\lambda - 1)\begin{vmatrix}\lambda &amp; -1\\ -1 &amp; \lambda\end{vmatrix} = (\lambda - 1)(\lambda^2 - 1) = (\lambda - 1)^2(\lambda + 1)$. $\lambda = 1$ bo‘lganda: $x_1 = x_3$, $x_2$ ixtiyoriy — vektorlar $(u, v, u)$, $(u, v) \ne (0, 0)$ (o‘lchami $2$ bo‘lgan qism fazo, bazisi $(1, 0, 1)$, $(0, 1, 0)$). $\lambda = -1$ bo‘lganda: $x_2 = 0$, $x_3 = -x_1$ — vektorlar $t(1, 0, -1)$. Matritsa 1- va 3-koordinatalarning o‘rnini almashtiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="4-mashq (b)">(b) $\begin{bmatrix}0 &amp; 0 &amp; 0\\ 1 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; 0\end{bmatrix}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Birinchi satr bo‘yicha yoyamiz: $|\lambda E - A| = \lambda\begin{vmatrix}\lambda &amp; -1\\ -1 &amp; \lambda\end{vmatrix} = \lambda(\lambda^2 - 1)$; qiymatlar $0, 1, -1$ — oddiy spektr. $\lambda = 0$: $x_1 + x_3 = 0$, $x_2 = 0$ — $t(1, 0, -1)$. $\lambda = 1$: $x_1 = 0$, $x_2 = x_3$ — $t(0, 1, 1)$. $\lambda = -1$: $x_1 = 0$, $x_3 = -x_2$ — $t(0, 1, -1)$. Tekshirish: $A(0, 1, -1) = (0, -1, 1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="4-mashq (c)">(c) $\begin{bmatrix}1 &amp; 2\\ 2 &amp; -2\end{bmatrix}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Iz $-1$, determinant $-2 - 4 = -6$: $\lambda^2 + \lambda - 6 = (\lambda - 2)(\lambda + 3)$. $\lambda = 2$: $x_1 - 2x_2 = 0$ — $t(2, 1)$. $\lambda = -3$: $4x_1 + 2x_2 = 0$ — $t(1, -2)$. Vektorlar ortogonal, simmetrik matritsada shunday bo‘lishi ham kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="4-mashq (d)">(d) $\begin{bmatrix}-1 &amp; -2i\\ 2i &amp; 2\end{bmatrix}$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Iz $1$, determinant $-2 - (-2i)(2i) = -2 - 4 = -6$ (chunki $(-2i)(2i) = -4i^2 = 4$): $\lambda^2 - \lambda - 6 = (\lambda - 3)(\lambda + 2)$. $\lambda = 3$: $4x_1 + 2ix_2 = 0$ — $t(1, 2i)$; tekshirish $A(1, 2i) = (-1 + 4,\ 2i + 4i) = 3(1, 2i)$. $\lambda = -2$: $-x_1 + 2ix_2 = 0$ — $t(2i, 1)$. Matritsa ermit matritsasi ($\bar A^{\mathsf T} = A$), shuning uchun qiymatlar haqiqiy.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="5-mashq"><strong>5.</strong> $A = \begin{bmatrix}\alpha &amp; \beta\\ \gamma &amp; \delta\end{bmatrix}$ — $\mathscr{F}$ maydon ustidagi matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi tartibli umumiy matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="5-mashq">$\lambda^2 - (\alpha + \delta)\lambda + (\alpha\delta - \beta\gamma) = 0$ bo‘lganda $\lambda \in F$ skalyar $A$ matritsaning xos qiymati ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|\lambda E - A| = (\lambda - \alpha)(\lambda - \delta) - \beta\gamma = \lambda^2 - (\alpha + \delta)\lambda + (\alpha\delta - \beta\gamma)$. 5.5-natijaga ko‘ra $\lambda \in F$ xos qiymat bo‘lishi uchun bu ifoda nolga teng bo‘lishi zarur va yetarli. Demak, ikkala tomonga ham to‘g‘ri: $\lambda$ oldidagi koeffitsiyent — minus ishorali iz, ozod had — determinant.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Bu yerdagi «bo‘lganda» (ruscha «kogda») so‘zini «shunda va faqat shunda» deb tushunish kerak — teng kuchlilik isbotlanadi.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>$(\alpha\delta - \beta\gamma)$ oldidagi «$+$» belgisi kitobda satr ko‘chirilganda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="6-mashq"><strong>6.</strong> Haqiqiy simmetrik matritsaning xos qiymatlari haqiqiy sonlar ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Ma’nosi: xarakteristik tenglamaning ($\mathbf{C}$ dagi) barcha ildizlari haqiqiy. Elementlari haqiqiy $A = {}^tA$, $\lambda \in \mathbf{C}$ va nolmas $X \in \mathbf{C}^n$ uchun $AX = \lambda X$ bo‘lsin (bunday $X$ $\mathscr{C}$ ustidagi 5.3-teoremaga ko‘ra bor). $s = \bar X^{\mathsf T}AX$ deb olamiz (chiziqcha — kompleks qo‘shma). Bu son o‘z qo‘shmasiga teng: $\bar s = X^{\mathsf T}A\bar X$ (chunki $\bar A = A$), son esa o‘zining transponirlanganiga teng: $X^{\mathsf T}A\bar X = \bar X^{\mathsf T}\,{}^tA\,X = \bar X^{\mathsf T}AX = s$. Demak, $s \in \mathbf{R}$. Boshqa tomondan, $s = \bar X^{\mathsf T}(\lambda X) = \lambda\sum|x_i|^2$, $\sum|x_i|^2 &gt; 0$ esa — haqiqiy son. Shuning uchun $\lambda = s/\sum|x_i|^2 \in \mathbf{R}$.</p>
+        <p>Misol: $\begin{bmatrix}1 &amp; 2\\ 2 &amp; -2\end{bmatrix}$ (4-mashq (c)) — qiymatlari $2$, $-3$. Simmetrik bo‘lmagan $\begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}$ — qiymatlari $\pm i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="7-mashq"><strong>7.</strong> $A$ — kvadrat matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="7-mashq">Transponirlangan ${}^tA$ matritsa $A$ matritsa bilan bir xil xos qiymatlarga ega ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> ${}^t(\lambda E - A) = \lambda E - {}^tA$, transponirlangan matritsaning determinanti esa dastlabki matritsaning determinantiga teng (<a data-lesson="7.32"></a>). Shuning uchun $|\lambda E - {}^tA| = |\lambda E - A|$ — xarakteristik tenglamalar bir xil va 5.5-natijaga ko‘ra xos qiymatlar ham bir xil. Bunda xos <em>vektorlar</em> turlicha bo‘lishi mumkin: $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 2\end{bmatrix}$ da $\lambda = 1$ uchun vektor $(1, 0)$, transponirlanganida esa — $(1, -1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="8-mashq"><strong>8.</strong> Diagonal matritsaning xos qiymatlari uning diagonal elementlari ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $D = \mathrm{diag}(d_1, \ldots, d_n)$ uchun $\lambda E - D$ matritsa diagonal, $|\lambda E - D| = (\lambda - d_1)\cdots(\lambda - d_n)$. Ildizlar — roppa-rosa $d_1, \ldots, d_n$ (maydonda ko‘paytma faqat ko‘paytuvchi nolga teng bo‘lgandagina nolga teng). $d_i$ uchun xos vektor — $i$-birlik ustun: $D\boldsymbol{e}_i = d_i\boldsymbol{e}_i$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="9-mashq"><strong>9.</strong> Uchburchak matritsaning xos qiymatlari uning diagonal elementlari ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Agar $A$ uchburchak bo‘lsa, $\lambda E - A$ ham (o‘sha ko‘rinishdagi) uchburchak bo‘ladi, diagonali $\lambda - a_{ii}$. Uchburchak matritsaning determinanti diagonal elementlar ko‘paytmasiga teng (<a data-lesson="7.32"></a>): $|\lambda E - A| = \prod(\lambda - a_{ii})$; ildizlar — $a_{11}, \ldots, a_{nn}$. Misol: $\begin{bmatrix}1 &amp; 2\\ 0 &amp; 3\end{bmatrix}$ — qiymatlari $1$, $3$. 8-mashq — xususiy hol.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="10-mashq"><strong>10.</strong> $A$ kvadrat matritsaning barcha xos qiymatlari noldan farqli bo‘lishi uchun $A$ matritsa teskarilanuvchi bo‘lishi zarur va yetarli ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «Barcha xos qiymatlar noldan farqli» $\Leftrightarrow$ «$0$ xos qiymat emas» $\Leftrightarrow$ ($\lambda = 0$ bo‘lgandagi 5.4-natija) «$0\cdot E - A = -A$ matritsa teskarilanuvchi» $\Leftrightarrow$ «$A$ teskarilanuvchi». Boshqacha: $|0\cdot E - A| = (-1)^n|A|$, va $0$ ildiz bo‘lishi uchun $|A| = 0$ bo‘lishi zarur va yetarli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="11-mashq"><strong>11.</strong> $A$ — kvadrat matritsa va $k$ — istalgan butun musbat son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="11-mashq">Agar $\lambda$ — $A$ matritsaning xos qiymati bo‘lsa, u holda $\lambda^k$ skalyar $A^k$ matritsaning xos qiymati bo‘lishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $AX = \lambda X$, $X \ne \mathbf{0}$ bo‘lsin. $k$ bo‘yicha induksiya: $A^1X = \lambda X$; agar $A^kX = \lambda^kX$ bo‘lsa, u holda $A^{k+1}X = A(A^kX) = A(\lambda^kX) = \lambda^k AX = \lambda^{k+1}X$. O‘sha $X$ — $A^k$ ning $\lambda^k$ qiymatli xos vektori. Misol: $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}^2 = \begin{bmatrix}5 &amp; 4\\ 4 &amp; 5\end{bmatrix}$, qiymatlari $9 = 3^2$ va $1 = 1^2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="12-mashq"><strong>12.</strong> Teskarilanuvchi $A$ matritsaning xos qiymatlarini bilgan holda $A^{-1}$ matritsaning xos qiymatlarini toping.</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> $A$ matritsaning har bir $\lambda$ xos qiymati uchun $\lambda^{-1}$, va faqat ular. <strong>Yechim.</strong> 10-mashqqa ko‘ra $\lambda \ne 0$. $AX = \lambda X$ dan $A^{-1}$ ga ko‘paytirish bilan: $X = \lambda A^{-1}X$, ya’ni $A^{-1}X = \lambda^{-1}X$. Teskarisiga, buni $A^{-1}$ ga qo‘llab (uning teskarisi — $A$), $A^{-1}$ ning boshqa qiymatlari yo‘qligini olamiz. Misol: $\begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}^{-1}$ ning qiymatlari $\frac13$ va $1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="13-mashq"><strong>13.</strong> $\lambda$ — teskarilanuvchi $A$ matritsaning xos qiymati bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart; 10-mashqqa ko‘ra $\lambda \ne 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="13-mashq">Istalgan $n$ butun son uchun $\lambda^n$ skalyar $A^n$ matritsaning xos qiymati bo‘lishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $AX = \lambda X$, $X \ne \mathbf{0}$ bo‘lsin. $n &gt; 0$ uchun — 11-mashq. $n = 0$ uchun: $A^0 = E$, $EX = 1\cdot X = \lambda^0X$. $n = -m &lt; 0$ uchun: 12-mashqqa ko‘ra $A^{-1}X = \lambda^{-1}X$, va $A^{-1}$ ga qo‘llangan 11-mashqqa ko‘ra $A^{-m}X = (A^{-1})^mX = \lambda^{-m}X$. Bu yerda $n$ — matritsa o‘lchami emas, daraja ko‘rsatkichi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="14-mashq"><strong>14.</strong> $A$ — $\mathscr{F}$ maydon ustidagi kvadrat matritsa bo‘lsin: $$f(\lambda) = \alpha_0 + \alpha_1\lambda + \ldots + \alpha_m\lambda^m,\ \text{bunda}\ \alpha_0, \alpha_1, \ldots, \alpha_m \in F,$$ $$f(A) = \alpha_0E + \alpha_1A + \ldots + \alpha_mA^m\quad (E\ \text{— birlik matritsa}),$$</summary>
+      <div class="sent-body">
+        <p>Belgilashlar: koeffitsiyentlari maydondan olingan $f$ ko‘phad va uning matritsadagi qiymati ($1$ o‘rniga — $E$).</p>
+        <div class="env note" data-label="Bosma nuqson">
+          <p>Formulaning ikkinchi satridagi «$f(A)$» da $f$ harfining yuqori ilgagi bosilmagan va u «J» ga o‘xshaydi (kattalashtirilgan parcha bo‘yicha va yuqori satrdagi $f(\lambda)$ bilan taqqoslab solishtirilgan); iqtibosda — $f(A)$.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Shart vergul bilan tugaydi, keyingi jumla esa bosh harf bilan (ruscha «Dokajite», ya’ni «Isbotlang») boshlanadi; bular ikki jumla, alohida iqtiboslar bilan berilgan, tinish belgilari saqlangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="14-mashq">Agar $\lambda$ — $A$ matritsaning xos qiymati bo‘lsa, u holda $f(\lambda)$ skalyar $f(A)$ matritsaning xos qiymati bo‘lishini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $AX = \lambda X$, $X \ne \mathbf{0}$ bo‘lsin. 11-mashqqa ko‘ra $A^kX = \lambda^kX$ (va $EX = X$). U holda $f(A)X = \sum\alpha_kA^kX = \sum\alpha_k\lambda^kX = f(\lambda)X$. Misol: $A = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 2\end{bmatrix}$, $f(\lambda) = \lambda^2 - 4\lambda$: $f(A) = \begin{bmatrix}-3 &amp; 0\\ 0 &amp; -3\end{bmatrix}$ va $f(3) = f(1) = -3$ ✓.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="315" data-role="14-mashq">$A$ matritsaning istalgan xos vektori $f(A)$ matritsaning xos vektori bo‘lishini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> O‘sha hisobning o‘zi: $X \ne \mathbf{0}$ bo‘lganda $f(A)X = f(\lambda)X$ — demak, $X$ — $f(A)$ ning $f(\lambda)$ qiymatli xos vektori. Teskarisi noto‘g‘ri: $f(\lambda) = \lambda^2 - 4\lambda$ bo‘lganda $f(A) = -3E$ matritsa uchun istalgan nolmas vektor xos, $A$ uchun esa — yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="15-mashq"><strong>15.</strong> $A$, $B$ — $\mathscr{F}$ maydon ustidagi kvadrat $n \times n$-matritsalar bo‘lsin, bunda $A$ matritsa teskarilanuvchi.</summary>
+      <div class="sent-body">
+        <p>Shart.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>316-betning birinchi satri suv belgisi bilan yopilgan va kattalashtirilgan parcha bo‘yicha o‘qilgan. Ikkinchi harf — «$B$» — belgi bilan yarmigacha yopilgan; ko‘rinib turgan qismiga (belgi yo‘lagi ortidagi yuqori halqaning o‘ng yoyi, «$E$» dagi kabi pastki chiziqning kertigi yo‘qligi) va o‘sha betdagi kursiv «$B$» bilan taqqoslashga ko‘ra bu — «$B$».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="15-mashq">$AB$ va $BA$ matritsalarning xarakteristik tenglamasi bir xil ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $AB = A(BA)A^{-1}$, ya’ni $T = A^{-1}$ bo‘lganda $AB = T^{-1}(BA)T$: matritsalar o‘xshash va 5.6-tasdiqqa ko‘ra ularning xarakteristik tenglamalari bir xil. Misol: $A = \begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$, $B = \begin{bmatrix}1 &amp; 0\\ 1 &amp; 0\end{bmatrix}$: $AB = \begin{bmatrix}2 &amp; 0\\ 1 &amp; 0\end{bmatrix}$, $BA = \begin{bmatrix}1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ — turli matritsalar, lekin ikkalasining ham ko‘phadi $\lambda^2 - 2\lambda$. (Tasdiq teskarilanuvchanliksiz ham to‘g‘ri, lekin isboti murakkabroq.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="16-mashq"><strong>16.</strong> Ratsional sonlar maydoni ustida quyidagi matritsaga o‘xshash diagonal matritsani toping:</summary>
+      <div class="sent-body">
+        <p>Reja: xos qiymatlarni (ular ratsional bo‘lishi kerak) va $n$ ta erkli xos vektorni topish; 5.10-teoremaga ko‘ra $T^{-1}AT$ — izlangan diagonal matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="16-mashq (a)">(a) $\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Qiymatlar $1$, $-1$ (1-mashq (a)), vektorlar $(1, 1)$, $(1, -1)$; $T = \begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}$, $T^{-1}AT = \begin{bmatrix}1 &amp; 0\\ 0 &amp; -1\end{bmatrix}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="16-mashq (b)">(b) $\begin{bmatrix}2 &amp; 3\\ 1 &amp; 4\end{bmatrix}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\lambda^2 - 6\lambda + 5 = (\lambda - 1)(\lambda - 5)$. $\lambda = 5$: $(1, 1)$; $\lambda = 1$: $(-3, 1)$. $T = \begin{bmatrix}1 &amp; -3\\ 1 &amp; 1\end{bmatrix}$, $T^{-1}AT = \begin{bmatrix}5 &amp; 0\\ 0 &amp; 1\end{bmatrix}$ (sympy bilan tekshirilgan). Bu — 2-rasmdagi «16 (b)» matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="16-mashq (c)">(c) $\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\lambda^2 - 5\lambda - 2 = 0$ xarakteristik tenglamaning ratsional ildizlari yo‘q (1-mashq (b)), o‘xshash matritsalarning xarakteristik tenglamalari esa bir xil (5.6-tasdiq); ratsional diagonal matritsaning ildizlari ratsional bo‘lar edi. Demak, <strong>$\mathscr{Q}$ ustida bunday diagonal matritsa yo‘q</strong>. $\mathscr{R}$ ustida: $\mathrm{diag}\bigl(\frac{5 + \sqrt{33}}{2}, \frac{5 - \sqrt{33}}{2}\bigr)$.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>(c) band ratsional sonlar maydoni ustida yechimga ega emas; to‘g‘ri javob — «mavjud emas» (yoki $\mathscr{R}$ maydon kerak).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="17-mashq"><strong>17.</strong> Haqiqiy sonlar maydoni ustida quyidagi matritsaga o‘xshash diagonal matritsani toping:</summary>
+      <div class="sent-body">
+        <p>$\mathscr{R}$ ustida o‘sha reja.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="17-mashq (a)">(a) $\begin{bmatrix}1 &amp; 1\\ 0 &amp; -1\end{bmatrix}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Uchburchak matritsa — qiymatlari $1$, $-1$ (9-mashq), turlicha. $\lambda = 1$: $(1, 0)$; $\lambda = -1$: $(A + E)X = \begin{bmatrix}2 &amp; 1\\ 0 &amp; 0\end{bmatrix}X = \mathbf{0}$, $X = (1, -2)$; tekshirish $A(1, -2) = (-1, 2)$. $T = \begin{bmatrix}1 &amp; 1\\ 0 &amp; -2\end{bmatrix}$, $T^{-1}AT = \mathrm{diag}(1, -1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="17-mashq (b)">(b) $\begin{bmatrix}-1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$;</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\lambda^2 - 2 = 0$, qiymatlar $\pm\sqrt{2}$ ($\mathscr{R}$ ustida bor, $\mathscr{Q}$ ustida — yo‘q). $\lambda = \sqrt{2}$: $(1, 1 + \sqrt{2})$; $\lambda = -\sqrt{2}$: $(1, 1 - \sqrt{2})$. $T = \begin{bmatrix}1 &amp; 1\\ 1 + \sqrt{2} &amp; 1 - \sqrt{2}\end{bmatrix}$, $T^{-1}AT = \mathrm{diag}(\sqrt{2}, -\sqrt{2})$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="17-mashq (c)">(c) $\begin{bmatrix}3 &amp; 2\\ 2 &amp; 3\end{bmatrix}$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\lambda^2 - 6\lambda + 5$, qiymatlar $5$ va $1$; vektorlar $(1, 1)$ va $(1, -1)$; $T = \begin{bmatrix}1 &amp; 1\\ 1 &amp; -1\end{bmatrix}$, $T^{-1}AT = \mathrm{diag}(5, 1)$. 2-rasmdagi «17 (c)» matritsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="18-mashq"><strong>18.</strong> Kompleks sonlar maydoni ustida $\begin{bmatrix}0 &amp; 1\\ -1 &amp; 0\end{bmatrix}$ matritsaga o‘xshash diagonal matritsani toping.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\lambda^2 + 1 = 0$, qiymatlar $\pm i$. $\lambda = i$: $(iE - A)X = \begin{bmatrix}i &amp; -1\\ 1 &amp; i\end{bmatrix}X = \mathbf{0}$ dan $x_2 = ix_1$, vektor $(1, i)$; tekshirish $A(1, i) = (i, -1) = i(1, i)$. $\lambda = -i$: $(1, -i)$. $T = \begin{bmatrix}1 &amp; 1\\ i &amp; -i\end{bmatrix}$, $T^{-1}AT = \mathrm{diag}(i, -i)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="19-mashq"><strong>19.</strong> $\alpha$ — $\pi$ sonining butun karralisi bo‘lmagan haqiqiy son bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart: $\sin\alpha \ne 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="19-mashq">$\begin{bmatrix}\cos\alpha &amp; \sin\alpha\\ -\sin\alpha &amp; \cos\alpha\end{bmatrix}$ matritsa haqiqiy diagonal matritsaga o‘xshash emasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Uning $\lambda^2 - 2\lambda\cos\alpha + 1 = 0$ xarakteristik tenglamasining diskriminanti $-4\sin^2\alpha &lt; 0$ — haqiqiy ildizlar yo‘q. Haqiqiy diagonal $\mathrm{diag}(d_1, d_2)$ matritsaning $d_1, d_2$ ildizlari haqiqiy. O‘xshash matritsalarning xarakteristik tenglamalari bir xil (5.6-tasdiq) — ziddiyat. Boshqacha: 5.11-teoremaga ko‘ra o‘xshashlik ikkita haqiqiy xos vektor bergan bo‘lar edi, ular esa yo‘q (kitobning 3-misoli).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="20-mashq"><strong>20.</strong> Determinanti manfiy bo‘lgan istalgan haqiqiy diagonal matritsa haqiqiy diagonal matritsaga o‘xshash ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Bosilgan ko‘rinishda tasdiq trivial: diagonal matritsa o‘ziga o‘zi o‘xshash ($T = E$), determinant haqidagi shart kerak emas. Ma’nosiga ko‘ra (mashqlar orasidagi o‘rni, $|A| &lt; 0$ sharti) quyidagi nazarda tutilgan: <em>determinanti manfiy bo‘lgan istalgan ikkinchi tartibli haqiqiy matritsa haqiqiy diagonal matritsaga o‘xshash</em>.</p>
+        </div>
+        <p><strong>Tuzatilgan shartning yechimi.</strong> $2 \times 2$-matritsa uchun $\lambda^2 - (\mathrm{tr}\,A)\lambda + |A|$ xarakteristik ko‘phadning diskriminanti $|A| &lt; 0$ bo‘lganda $(\mathrm{tr}\,A)^2 - 4|A| &gt; 0$. Demak, ikkita turli haqiqiy ildiz bor — oddiy spektr; 5.7-teoremaga ko‘ra mos xos vektorlar erkli, 5.10-teoremaga ko‘ra esa $A$ matritsa $\mathrm{diag}(\lambda_1, \lambda_2)$ ga o‘xshash. Misol: $\begin{bmatrix}1 &amp; 1\\ 0 &amp; -1\end{bmatrix}$, $|A| = -1$ (17-mashq (a)). $3$-tartib uchun bu noto‘g‘ri: $\mathrm{diag}(-1, R_{90^\circ})$ (bunda $R_{90^\circ}$ — burish bloki) ning determinanti $-1$, lekin u $\mathscr{R}$ ustida diagonallashtirilmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="21-mashq"><strong>21.</strong> $A = \begin{bmatrix}1 &amp; a\\ 0 &amp; 1\end{bmatrix}$ — $\mathscr{F}$ maydon ustidagi matritsa va $a \ne 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Siljitish (shear) matritsasi — 1-rasmdagi «siljitish» va 2-rasmdagi «21» tugmasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="21-mashq">$A$ matritsa diagonal matritsaga o‘xshash emasligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $|\lambda E - A| = (\lambda - 1)^2$ — yagona xos qiymat $1$. Agar $T^{-1}AT = D$ diagonal bo‘lsa, 5.6-tasdiqqa ko‘ra $D$ ning ko‘phadi ham o‘sha, ya’ni uning diagonalida faqat birlar: $D = E$. U holda $A = TET^{-1} = E$, lekin $A \ne E$, chunki $a \ne 0$. Ziddiyat. Boshqacha: xos vektorlar — $(E - A)X = \mathbf{0}$ ning, ya’ni $-ax_2 = 0$ ning yechimlari, $x_2 = 0$: ularning barchasi $(1, 0)$ ga karrali, ikkita erklisi yo‘q va 5.11-teoremaga ko‘ra o‘xshashlik yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="22-mashq"><strong>22.</strong> Ikki diagonal matritsa o‘xshash bo‘lishi uchun ular faqat diagonal elementlarining joylashish tartibi bilan farq qilishi zarur va yetarli ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\Rightarrow$: agar $D = \mathrm{diag}(d_i)$ va $D' = \mathrm{diag}(d'_i)$ o‘xshash bo‘lsa, u holda $\prod(\lambda - d_i) = \prod(\lambda - d'_i)$ (5.6-tasdiq). Ko‘phadning chiziqli ko‘paytuvchilarga yoyilmasi yagona (<a data-lesson="7.34"></a>), shuning uchun $\{d_i\}$ va $\{d'_i\}$ to‘plamlar karraliklarni hisobga olganda ustma-ust tushadi — faqat tartibi bilan farq qiladi. $\Leftarrow$: $\sigma$ o‘rin almashtirish uchun $d'_i = d_{\sigma(i)}$ bo‘lsin. Ustunlari $\boldsymbol{e}_{\sigma(1)}, \ldots, \boldsymbol{e}_{\sigma(n)}$ bo‘lgan $P$ matritsa teskarilanuvchi, $DP$ ning ustunlari esa $d_{\sigma(i)}\boldsymbol{e}_{\sigma(i)}$, ya’ni $DP = PD'$, bundan $P^{-1}DP = D'$. Misol: $\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}^{-1}\mathrm{diag}(2, 5)\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix} = \mathrm{diag}(5, 2)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="23-mashq"><strong>23.</strong> $A$ — diagonal matritsaga o‘xshash matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Shart: $T^{-1}AT = D$ diagonal.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="23-mashq">Har qanday butun musbat son uchun $A^n$ matritsa diagonal matritsaga o‘xshash ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $(T^{-1}AT)^n = T^{-1}AT\cdot T^{-1}AT\cdots T^{-1}AT = T^{-1}A^nT$ (ichkaridagi $TT^{-1}$ lar qisqaradi), shuning uchun $T^{-1}A^nT = D^n = \mathrm{diag}(d_1^n, \ldots, d_n^n)$ — diagonal. Bu — tez darajaga ko‘tarish uchun $A^n = TD^nT^{-1}$ formula ham.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha matnda «podobna» o‘rniga «podobno» (moslashuv xatosi); bundan tashqari, harf tushib qolgan: «har qanday $n$ butun musbat son uchun» bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="316" data-role="24-mashq"><strong>24.</strong> $\mathscr{Q}$ maydon ustidagi xos qiymatlari $1$ va $-1$ bo‘lgan barcha ikkinchi tartibli kvadrat matritsalarni toping.</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> $a, b, c \in \mathbf{Q}$ va $a^2 + bc = 1$ bo‘lgan $\begin{bmatrix}a &amp; b\\ c &amp; -a\end{bmatrix}$. <strong>Yechim.</strong> $1$, $-1$ sonlarining ikkalasi ham $2$-darajali $\lambda^2 - (\mathrm{tr}\,A)\lambda + |A|$ ko‘phadning ildizlari, demak, u $(\lambda - 1)(\lambda + 1) = \lambda^2 - 1$ ga teng: $\mathrm{tr}\,A = 0$, $|A| = -1$. $A = \begin{bmatrix}a &amp; b\\ c &amp; d\end{bmatrix}$ uchun: $d = -a$ va $-a^2 - bc = -1$. Teskarisiga, bunday matritsalarning ko‘phadi $\lambda^2 - 1$. Misollar: $\begin{bmatrix}1 &amp; 0\\ 0 &amp; -1\end{bmatrix}$, $\begin{bmatrix}0 &amp; 1\\ 1 &amp; 0\end{bmatrix}$, $\begin{bmatrix}2 &amp; 3\\ -1 &amp; -2\end{bmatrix}$ ($4 - 3 = 1$), $\begin{bmatrix}1 &amp; 7\\ 0 &amp; -1\end{bmatrix}$. Ularning barchasi $\mathrm{diag}(1, -1)$ ga o‘xshash (oddiy spektr) — bular $T\,\mathrm{diag}(1, -1)\,T^{-1}$ ko‘rinishidagi barcha matritsalar, ya’ni bir to‘g‘ri chiziq bo‘ylab boshqasiga nisbatan aks ettirishlar.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Maydon harfi qo‘lyozma $\mathscr{Q}$ bilan bosilgan, uning shakli boshqa betlardagi qo‘lyozma harflardan sezilarli farq qiladi.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqson">
+          <p>Ruscha «matritsi» («matritsalar») so‘zida «m» harfi to‘liq bosilmagan (chiziqlarning faqat uzuq-yuluq bo‘laklari ko‘rinadi; kattalashtirilgan parcha bo‘yicha solishtirilgan); iqtibosda so‘z to‘liq berilgan.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Nol vektor — xos vektor">
+    <p>Yo‘q: istalgan $\lambda$ uchun $\varphi(\mathbf{0}) = \lambda\mathbf{0}$, shuning uchun $\mathbf{0}$ ta’rifga ko‘ra istisno qilingan. $\lambda$ qiymatning xos vektorlari — bu $\lambda\varepsilon - \varphi$ ning yadrosi, <em>lekin</em> nol vektorsiz; yadroning o‘zi esa — qism fazo.</p>
+  </div>
+  <div class="env warn" data-label="$|\lambda E - A| = 0$ o‘rniga $|A - \lambda| = 0$">
+    <p>$\lambda$ har bir diagonal elementdan ayiriladi: $\lambda E - A$. $A - \lambda E$ yoki $\lambda E - A$ ekani ildizlar uchun muhim emas (determinantlar $(-1)^n$ ko‘paytuvchi bilan farq qiladi), lekin $E$ ni unutmaslik muhim.</p>
+  </div>
+  <div class="env warn" data-label="Xos qiymatlar maydonga bog‘liq emas">
+    <p>Bog‘liq: $\begin{bmatrix}-1 &amp; 1\\ 1 &amp; 1\end{bmatrix}$ matritsa $\mathscr{R}$ ustida $\pm\sqrt{2}$ qiymatlarga ega, $\mathscr{Q}$ ustida esa birortasiga ham ega emas; $90^\circ$ ga burish — $\mathscr{C}$ ustida $\pm i$ qiymatlar, $\mathscr{R}$ ustida esa birorta ham yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="Xarakteristik ko‘phad bir xil — demak, o‘xshash">
+    <p>Yo‘q: $E$ va $\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\end{bmatrix}$ ning ko‘phadi $(\lambda - 1)^2$, lekin ular o‘xshash emas (21-mashq). O‘xshashlik $\Rightarrow$ ko‘phad bir xil, teskarisi noto‘g‘ri.</p>
+  </div>
+  <div class="env warn" data-label="Faqat oddiy spektrli matritsa diagonallashtiriladi">
+    <p>Oddiy spektr — yetarli, lekin zarur bo‘lmagan shart: $E$ diagonal, garchi spektri $\{1\}$ bo‘lsa ham. Mezon — $n$ ta chiziqli erkli xos vektor (5.10- va 5.11-teoremalar).</p>
+  </div>
+  <div class="env warn" data-label="$T$ ning ustunlari istalgan tartibda">
+    <p>Tartib muhim: $T^{-1}AT$ ning $i$-diagonal elementi — $T$ ning $i$-ustunining xos qiymati. Ustunlarning o‘rni almashtirilsa, qiymatlarning o‘rni ham almashadi (22-mashq).</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafdagi bosma xatolari va noaniqliklari">
+    <p>5.3-teoremada ruscha «sobstvennoye» o‘rniga «sobstzennoye»; formula yonidagi $(\mathrm{I})$ belgisi va unga «(1) shart» deb havola qilingani; 5.3-teorema isbotida $\lambda E - A$ o‘rniga $A - \lambda E$; 5.1-tasdiqda «$\lambda$ ga tegishli» so‘zlari tushib qolgan; hosil qiluvchi sistema haqidagi tasdiqqa «7.3.4-natija» havolasi (7.3.3-xossa kerak); 5.10-teorema isbotida (1) formula bo‘lmagan holda «(1) ga ko‘ra»; 5.11-teorema isbotida «5.1-teoremaga ko‘ra» (6.5.10-teorema kerak); 16-mashq (c) $\mathscr{Q}$ ustida yechimga ega emas; 20-mashqda «ikkinchi tartibli» o‘rniga «diagonal»; 23-mashqda «podobno» va tushib qolgan $n$.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\varphi$ operatorning <strong>xos vektori</strong>: $\boldsymbol{a} \ne \mathbf{0}$ va $\varphi(\boldsymbol{a}) = \lambda\boldsymbol{a}$; $\lambda \in F$ — <strong>xos qiymat</strong>, u vektor bilan bir qiymatli aniqlanadi. Misollar: gomotetiya (barcha nolmas vektorlar xos), $\frac{\mathrm{d}}{\mathrm{d}x}$ uchun $\mathrm{e}^{\lambda x}$ (spektr — butun $\mathbf{R}$), $\ne k\pi$ burchakka burish (xos vektorlar yo‘q).</li>
+      <li><strong>5.1-tasdiq:</strong> $\lambda$ qiymatning xos vektorlari — bu $\mathrm{Ker}\,(\lambda\varepsilon - \varphi)\backslash\{\mathbf{0}\}$. <strong>5.2-tasdiq:</strong> koordinatalarda — $(\lambda E - A)X = \mathbf{0}$ bir jinsli sistemaning noldan farqli yechimlari.</li>
+      <li><strong>5.3-teorema, 5.4-, 5.5-natijalar:</strong> $\lambda$ — xos qiymat $\Leftrightarrow$ $|\lambda E - A| = 0$ $\Leftrightarrow$ $\lambda E - A$ teskarilanuvchi emas $\Leftrightarrow$ $\lambda$ — <strong>xarakteristik tenglamaning</strong> ildizi. $2 \times 2$ uchun: $\lambda^2 - (\mathrm{tr}\,A)\lambda + |A| = 0$.</li>
+      <li><strong>5.6-tasdiq:</strong> o‘xshash matritsalarning xarakteristik ko‘phadi bir xil; shuning uchun operatorning xarakteristik tenglamasi (istalgan bazisdagi matritsa bo‘yicha) aniqlangan.</li>
+      <li><strong>5.7-teorema:</strong> turli xos qiymatli xos vektorlar chiziqli erkli. <strong>Oddiy spektr</strong> — $n$ ta turli qiymat; bunda xos vektorlar bazis tashkil qiladi (5.8-tasdiq), unda esa operator matritsasi diagonal: $\mathrm{diag}(\lambda_1, \ldots, \lambda_n)$ (5.9-teorema).</li>
+      <li><strong>5.10-, 5.11-teoremalar:</strong> $A$ matritsa $\mathscr{F}$ ustida diagonal matritsaga o‘xshash $\Leftrightarrow$ $A$ ning $n$ ta chiziqli erkli xos vektori bor; bunda $T = [X_1, \ldots, X_n]$ va $T^{-1}AT = \mathrm{diag}(\lambda_1, \ldots, \lambda_n)$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi vektor $\\begin{bmatrix}2 & 1\\\\ 1 & 2\\end{bmatrix}$ matritsaning xos vektori?", "options": ["$(1, 0)$", "$(1, 1)$", "$(0, 0)$", "$(1, 2)$"], "answer": 1, "explain": "$(1, 1) \\mapsto (3, 3) = 3(1, 1)$. Nol vektor ta’rifga ko‘ra xos bo‘lmaydi; $(1, 0) \\mapsto (2, 1)$ va $(1, 2) \\mapsto (4, 5)$ dastlabki vektorlarga karrali emas."},
+      {"q": "$\\begin{bmatrix}1 & 2\\\\ 3 & 4\\end{bmatrix}$ matritsaning xarakteristik tenglamasi:", "options": ["$\\lambda^2 - 5\\lambda - 2 = 0$", "$\\lambda^2 + 5\\lambda - 2 = 0$", "$\\lambda^2 - 5\\lambda + 2 = 0$", "$\\lambda^2 - 2 = 0$"], "answer": 0, "explain": "$\\lambda^2 - (\\mathrm{tr}\\,A)\\lambda + |A|$, iz $5$, determinant $4 - 6 = -2$."},
+      {"q": "$\\begin{bmatrix}-1 & 1\\\\ 1 & 1\\end{bmatrix}$ matritsaning $\\mathscr{Q}$ ustida nechta xos qiymati bor?", "options": ["ikkita", "bitta", "birorta ham yo‘q", "cheksiz ko‘p"], "answer": 2, "explain": "$\\lambda^2 - 2 = 0$, $\\pm\\sqrt{2}$ ildizlar irratsional (1-mashq (c)). $\\mathscr{R}$ ustida ular ikkita bo‘lar edi."},
+      {"q": "$\\lambda$ skalyar $A$ matritsaning xos qiymati bo‘lishi uchun quyidagi zarur va yetarli:", "options": ["$|A| = \\lambda$", "$\\lambda E - A$ matritsa teskarilanuvchi emas", "$A - \\lambda E$ matritsa teskarilanuvchi", "$\\lambda$ $A$ ning diagonalida turadi"], "answer": 1, "explain": "5.4-natija. Diagonal bilan mos kelish faqat uchburchak matritsalar uchun to‘g‘ri (9-mashq)."},
+      {"q": "O‘xshash $A$ va $B = T^{-1}AT$ matritsalarda nima albatta bir xil bo‘ladi?", "options": ["xos vektorlar", "xarakteristik ko‘phadlar", "elementlar", "ustunlar"], "answer": 1, "explain": "5.6-tasdiq. Ularning xos vektorlari turlicha: agar $AX = \\lambda X$ bo‘lsa, u holda $B(T^{-1}X) = \\lambda T^{-1}X$."},
+      {"q": "Turli xos qiymatli xos vektorlar…", "options": ["har doim ortogonal", "chiziqli erkli", "bog‘liq bo‘lishi mumkin", "har doim bazis tashkil qiladi"], "answer": 1, "explain": "5.7-teorema. Ortogonallik — faqat simmetrik matritsalar uchun; bazis — ular $n$ ta bo‘lganda."},
+      {"q": "Qaysi matritsa hech bir maydon ustida diagonal matritsaga o‘xshash emas?", "options": ["$\\begin{bmatrix}1 & 0\\\\ 0 & 1\\end{bmatrix}$", "$\\begin{bmatrix}1 & 1\\\\ 0 & 1\\end{bmatrix}$", "$\\begin{bmatrix}1 & 1\\\\ 0 & -1\\end{bmatrix}$", "$\\begin{bmatrix}0 & 1\\\\ 1 & 0\\end{bmatrix}$"], "answer": 1, "explain": "21-mashq: yagona qiymat $1$, $E$ ga o‘xshashlik esa $A = E$ ni bergan bo‘lar edi. Uchinchi va to‘rtinchisining qiymatlari $\\pm 1$, birinchisi allaqachon diagonal."},
+      {"q": "Agar $T^{-1}AT = \\mathrm{diag}(3, 1)$ bo‘lsa, $T$ ning birinchi ustuni —", "options": ["$3$ qiymatning xos vektori", "$1$ qiymatning xos vektori", "ixtiyoriy vektor", "nol vektor"], "answer": 0, "explain": "5.11-teoremaning isboti: $AT^i = \\lambda_iT^i$, ustunlar tartibi diagonaldagi qiymatlar tartibiga mos keladi."},
+      {"q": "$A$ ning xos qiymatlari — $2$ va $5$. $A^{-1}$ ning xos qiymatlari qanday?", "options": ["$-2$ va $-5$", "$\\tfrac12$ va $\\tfrac15$", "$4$ va $25$", "$2$ va $5$"], "answer": 1, "explain": "12-mashq: $AX = \\lambda X$ dan $A^{-1}X = \\lambda^{-1}X$ kelib chiqadi."},
+      {"q": "Tekislikni $60^\\circ$ ga burishning nechta haqiqiy xos qiymati bor?", "options": ["ikkita", "bitta", "birorta ham yo‘q", "cheksiz ko‘p"], "answer": 2, "explain": "Kitobning 3-misoli: $\\alpha \\ne k\\pi$ bo‘lganda $\\lambda^2 - 2\\lambda\\cos\\alpha + 1 = 0$ ning diskriminanti $-4\\sin^2\\alpha &lt; 0$."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

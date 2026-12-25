@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.41">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.41 Chiziqli akslantirishlar — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi sakkizinchi bobining «Chiziqli akslantirishlar» nomli 1-§ i jumlama-jumla: chiziqli akslantirishlar va operatorlar, ayniy operator, gomotetiya, proyeksiyalash, differensiallash, operatorni bazis obrazlari bilan berish, yadro va obraz, rang va defekt (1.4-teorema), akslantirishlar yig‘indisi va skalyarga ko‘paytirish — hamda barcha o‘n olti mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_41/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Yettinchi bob vektor fazolarni «o‘z holicha» o‘rgandi: qism fazolar, bazis, o‘lcham, izomorfizmlar. Sakkizinchi bob esa ular orasidagi, ikkala amalni — vektorlarni qo‘shishni va skalyarga ko‘paytirishni — saqlaydigan <em>akslantirishlarni</em> o‘rganadi. Bular — <span class="term">chiziqli akslantirishlar</span> (linear maps), fazoni o‘ziga o‘tkazadigan akslantirishlar esa — <span class="term">chiziqli operatorlar</span> (linear operators). Paragraf ularni ta’riflaydi, beshta standart misolni ko‘rsatadi (ayniy operator, gomotetiya, proyeksiyalash, differensiallash, matritsaga ko‘paytirish), chiziqli akslantirish bazis vektorlarining obrazlari bilan to‘liq berilishini isbotlaydi (1.1-teorema), operatorning <span class="term">yadrosi</span> (kernel) va <span class="term">obrazi</span> (image) tushunchalarini kiritadi hamda paragrafning bosh formulasini isbotlaydi: <em>rang + defekt = fazoning o‘lchami</em> (1.4-teorema). Oxirida — akslantirishlar yig‘indisi va akslantirishni skalyarga ko‘paytirish.</p>
+  <p>Yettinchi bobga tayanamiz: vektor fazo, chiziqli bog‘liqlik — <a data-lesson="7.35"></a>; qism fazolar, $L(\ldots)$ chiziqli qobiq, $\oplus$ to‘g‘ri yig‘indi, chiziqli ko‘pxilliklar — <a data-lesson="7.36"></a>; bazis, o‘lcham, chiziqli erkli sistemani bazisgacha to‘ldirish (3.6-teorema) — <a data-lesson="7.37"></a>; koordinatalar va vektor fazolar izomorfizmlari — <a data-lesson="7.38"></a>. Akslantirishlar, inyektivlik, to‘la proobraz va kompozitsiya — <a data-lesson="7.9" data-case="gen"></a>; algebralar gomomorfizmlari — <a data-lesson="7.16" data-case="gen"></a>; matritsalar va ularni ko‘paytirish — <a data-lesson="7.29" data-case="gen"></a>; maydon — <a data-lesson="7.22" data-case="gen"></a>. Chiziqli operatorning matritsasi — keyingi darsning mavzusi: <a data-lesson="7.42"></a>.</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishning qayerida uchraydi:</p>
+  <ul>
+    <li>neyron tarmoqning siljishsiz (bias) <strong>chiziqli qatlami</strong>, $\boldsymbol{y} = W\boldsymbol{x}$ (<code>nn.Linear(..., bias=False)</code>), — bu $\mathbf{R}^n \to \mathbf{R}^m$ chiziqli akslantirish (5-misol); siljishli $W\boldsymbol{x} + \boldsymbol{b}$ qatlam esa endi chiziqli emas, balki affindir;</li>
+    <li><strong>yadro va obraz</strong>: vaznlar matritsasining yadrosi — qatlam «ko‘rmaydigan» kirish yo‘nalishlari; obrazning o‘lchami — rang; kichik rangli LoRA adapterlari vaznlar tuzatmasini kichik $r$ rangli $BA$ ko‘rinishida yozadi va 1.4-teoremaga ko‘ra bunday tuzatmaning yadrosi juda katta bo‘ladi;</li>
+    <li><strong>proyeksiyalar</strong>: PCA, belgilar qism fazosiga proyeksiya, $P^2 = P$ shartli $P$ operator (10-mashq) — 3-misoldagi proyeksiyalash operatori;</li>
+    <li><strong>differensiallashning chiziqliligi</strong> (4-misol): $(f + g)' = f' + g'$ va $(\lambda f)' = \lambda f'$ — avtomatik differensiallash shunga tayanadi: yo‘qotishlar yig‘indisining gradiyenti gradiyentlar yig‘indisiga teng.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) sakkizinchi bobi «Chiziqli operatorlar»ning «Chiziqli akslantirishlar» nomli 1-§ i bo‘yicha boradi, 283–289-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa — kontrmisollar. Kitobdagi bosma xatolar tahlilda qayd etilgan: formulalardagi bosma xatolar kitobda qanday bo‘lsa, shunday qoldirilgan (bosilmay qolgan belgilar tiklangan). Ikkita interaktiv rasm tekislik operatori bazis obrazlari bilan qanday berilishini hamda yadro va obraz qanday tuzilganini ko‘rsatadi. Oxirida — barcha o‘n olti mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{U}$, $\mathscr{V}$ — vektor fazolar, $U$, $V$ — ularning <em>asosiy to‘plamlari</em> (vektorlar to‘plamlari); $\mathscr{F}$ — skalyarlar maydoni, $F$ — uning asosiy to‘plami; $\mathscr{R}$ — haqiqiy sonlar maydoni, $\mathbf{R}$ — haqiqiy sonlar to‘plami. Vektorlar yarim qalin kursivda terilgan ($\boldsymbol{a}$, $\boldsymbol{x}$, $\boldsymbol{e}_1$), nol vektor — yarim qalin $\mathbf{0}$, nol soni — oddiy $0$. Yadro va obraz uchun belgilar jufti «fazo — asosiy to‘plam» juftini takrorlaydi: $\mathrm{Ker}\,\varphi$ va $\mathrm{Im}\,\varphi$ (tik shriftda) — <em>to‘plamlar</em>, $\mathscr{K}er\,\varphi$ va $\mathscr{I}m\,\varphi$ (birinchi harfi yozma) — asosiy to‘plamlari shular bo‘lgan <em>qism fazolar</em>. $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ — chiziqli akslantirishlar to‘plami, $\mathscr{H}om(\mathscr{U}, \mathscr{V})$ — undagi vektor fazo (12-mashq). $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ — chiziqli qobiq, $\mathscr{L}(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ — vektorlar yasagan qism fazo (<a data-lesson="7.36"></a>).</p>
+    <p>Akslantirishlarning $\varphi\psi$ ko‘paytmasi (2-, 9-, 16-mashqlarda) ikkinchi bobdagidek tushuniladi — bu kompozitsiya: $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$, «avval $\psi$, keyin $\varphi$» (<a data-lesson="7.8"></a>, <a data-lesson="7.9"></a>); operatorlarni ko‘paytirish 3-§ da batafsil qaraladi (<a data-lesson="7.43"></a>).</p>
+  </div>
+</section>
+
+<section id="maps">
+  <h2>Chiziqli akslantirishlar va operatorlar</h2>
+  <div class="reader">
+    <p class="reader-h">1-§. CHIZIQLI AKSLANTIRISHLAR</p>
+    <p class="reader-h">Chiziqli akslantirishlar va operatorlar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283">Vektor fazolarning gomomorfizmlarini qaraymiz; ular chiziqli akslantirishlar deb ham ataladi.</summary>
+      <div class="sent-body">
+        <p>Bobga kirish. Kulikov vektor fazoni algebra sifatida qaraydi: $V$ asosiy to‘plam, undagi vektorlarni qo‘shish va har bir $\lambda$ skalyarga ko‘paytirish amallari bilan (keyingilari — $\boldsymbol{x} \mapsto \lambda\boldsymbol{x}$ unar amallar, har bir $\lambda$ uchun bittadan; <a data-lesson="7.35"></a>). Algebralar gomomorfizmi — bosh amallarni saqlaydigan akslantirish (<a data-lesson="7.16"></a>). Demak, «vektor fazolar gomomorfizmi» — qo‘shish bilan ham, skalyarlarga barcha ko‘paytirishlar bilan ham o‘rin almashinuvchi akslantirish. Bunday akslantirishlar chiziqli deb ataladi; aniq ta’rif — keyingi jumlada.</p>
+        <p>Yettinchi bobning 4-§ idagi vektor fazolar izomorfizmlari (<a data-lesson="7.38"></a>) — xususiy hol: bular ustiga-ustak biyektiv ham bo‘lgan gomomorfizmlardir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283" data-role="Ta’rif (chiziqli akslantirish, gomomorfizm)">TA’RIF. $\mathscr{U}$ va $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazolar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ta’rifning shart qismi. Maydon <em>bitta</em> ekani muhim: keyingi jumladagi $f(\lambda\boldsymbol{a}) = \lambda f(\boldsymbol{a})$ shart $\lambda$ skalyar $\mathscr{U}$ dagi vektorlarni ham (chap tomonda), $\mathscr{V}$ dagi vektorlarni ham (o‘ng tomonda) ko‘paytira olishini talab qiladi. Masalan, $\mathscr{R}^2$ va $\mathscr{C}$ — ikkalasi ham fazo, ammo birinchisi $\mathscr{R}$ ustida, ikkinchisini esa $\mathscr{C}$ ustida qarash mumkin; ular orasidagi akslantirishning «chiziqliligi»ni umumiy $\mathscr{R}$ maydon ustida tushunish kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283" data-role="Ta’rif (chiziqli akslantirish, gomomorfizm)">$f\colon \mathscr{U} \to \mathscr{V}$ akslantirish chiziqlilik shartlarini qanoatlantirsa, u <em>chiziqli akslantirish</em> yoki <em>gomomorfizm</em> deb ataladi, ya’ni bunda istalgan $\boldsymbol{a}$, $\boldsymbol{b} \in V$ va istalgan $\lambda \in F$ uchun quyidagi shartlar bajariladi: $$f(\boldsymbol{a} + \boldsymbol{b}) = f(\boldsymbol{a}) + f(\boldsymbol{b}),\ f(\lambda\boldsymbol{a}) = \lambda f(\boldsymbol{a}).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>«$f\colon \mathscr{U} \to \mathscr{V}$ akslantirish» — asosiy to‘plamlarning $U \to V$ akslantirishi: $U$ dagi har bir $\boldsymbol{a}$ vektorga $V$ dagi roppa-rosa bitta $f(\boldsymbol{a})$ vektor mos qo‘yilgan (<a data-lesson="7.38"></a>, vektor fazolar akslantirishining ta’rifi).</li>
+          <li>$f(\boldsymbol{a} + \boldsymbol{b}) = f(\boldsymbol{a}) + f(\boldsymbol{b})$ — <em>additivlik</em>: qo‘shib, keyin akslantirish — akslantirib, keyin qo‘shish bilan bir xil. Chapdagi «+» — $\mathscr{U}$ dagi, o‘ngdagisi — $\mathscr{V}$ dagi qo‘shish.</li>
+          <li>$f(\lambda\boldsymbol{a}) = \lambda f(\boldsymbol{a})$ — <em>bir jinslilik</em>: cho‘zib, keyin akslantirish — akslantirib, keyin cho‘zish bilan bir xil. Chapda $\lambda$ skalyar $\mathscr{U}$ dagi vektorni, o‘ngda esa $\mathscr{V}$ dagi vektorni ko‘paytiradi.</li>
+          <li>«Gomomorfizm» — umumiy algebra tilidagi o‘sha obyektning o‘zi: $f$ bosh amallarni (qo‘shishni va skalyarlarga barcha ko‘paytirishlarni) saqlaydi.</li>
+        </ul>
+        <p>Darhol ikkita foydali fakt kelib chiqadi. <b>(a)</b> $f(\mathbf{0}) = \mathbf{0}$: $f(\mathbf{0}) = f(0 \cdot \mathbf{0}) = 0 \cdot f(\mathbf{0}) = \mathbf{0}$. <b>(b)</b> $f(-\boldsymbol{a}) = -f(\boldsymbol{a})$: $f(-\boldsymbol{a}) = f((-1)\boldsymbol{a}) = (-1)f(\boldsymbol{a})$.</p>
+        <div class="env example" data-name="chiziqli akslantirishlar">
+          <p><b>(a) Sonlarda.</b> $f\colon \mathscr{R}^2 \to \mathscr{R}^3$, $f(x_1, x_2) = (x_1 + x_2,\ 2x_1,\ -x_2)$. $\boldsymbol{a} = (1, 2)$, $\boldsymbol{b} = (3, -1)$, $\lambda = 5$ uchun tekshirish: $f(\boldsymbol{a} + \boldsymbol{b}) = f(4, 1) = (5, 8, -1)$ va $f(\boldsymbol{a}) + f(\boldsymbol{b}) = (3, 2, -2) + (2, 6, 1) = (5, 8, -1)$; $f(5\boldsymbol{a}) = f(5, 10) = (15, 10, -10) = 5\,(3, 2, -2)$.</p>
+          <p><b>(b) Hayotdan.</b> Savat narxi: tovarlar miqdorlarining $(x_1, \ldots, x_n)$ vektori $p_1x_1 + \ldots + p_nx_n$ songa o‘tadi (bu $\mathscr{R}^n \to \mathscr{R}^1$ akslantirish). Ikki savatning narxi — narxlar yig‘indisi, uch hissa savatning narxi — uch hissa narx. «Har uchinchisi tekin» chegirmasi chiziqlilikni buzadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Siljishsiz <code>y = W @ x</code> qatlam chiziqli: <code>W @ (x1 + x2) == W @ x1 + W @ x2</code>. O‘rama (convolution) ham — tasvirlarning chiziqli akslantirishi; o‘rtachalash, belgilarning vaznli yig‘indisi, diskret Furye almashtirishi ham chiziqli.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^1$ dagi $f(x) = x + 1$ chiziqli emas: $f(0) = 1 \ne 0$, chiziqli akslantirishda esa $f(\mathbf{0}) = \mathbf{0}$. Maktab algebrasidagi $kx + b$ «chiziqli funksiya» $b \ne 0$ bo‘lganda — <em>affin</em>, bu ta’rif ma’nosida chiziqli emas. $f(x) = x^2$: $f(1 + 1) = 4 \ne f(1) + f(1) = 2$. $\mathscr{C}$ da kompleks qo‘shmaga o‘tish $z \mapsto \bar z$ additiv, $\mathscr{R}$ ustida chiziqli, ammo $\mathscr{C}$ ustida chiziqli <em>emas</em>: $\overline{i \cdot 1} = -i \ne i \cdot \bar 1 = i$ — ta’rifda maydon muhim.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\boldsymbol{b} \in V$» deb bosilgan — $U$ o‘rniga $V$ harfi. $\boldsymbol{a}$, $\boldsymbol{b}$ vektorlar $f$ aniqlangan $\mathscr{U}$ fazodan olinadi, shuning uchun «$\boldsymbol{a}$, $\boldsymbol{b} \in U$» bo‘lishi kerak. Quyida, xuddi shunday joyda — 1.5-tasdiqning isbotida (<a href="#s92">№&nbsp;92</a>) — aynan shunday yozilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283" data-role="Ta’rif (izomorfizm, izomorf akslantirish)">Agar $\mathscr{U}$ ning $\mathscr{V}$ ustiga chiziqli akslantirishi inyektiv bo‘lsa, u $\mathscr{U}$ ning $\mathscr{V}$ ustiga <em>izomorfizmi</em> yoki <em>izomorf akslantirishi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Ustiga» — akslantirish syuryektiv: $V$ ning har bir vektori — biror vektorning obrazi. «Inyektiv» — turli vektorlar turli vektorlarga o‘tadi. Birgalikda — biyeksiya. Demak, izomorfizm = chiziqli biyeksiya; bu yettinchi bobning 4-§ idagi ta’rifning o‘zi (<a data-lesson="7.38"></a>), faqat endi «chiziqli akslantirish» so‘zi orqali aytilgan. Izomorfizmga teskari akslantirish — yana izomorfizm (4.2-xossa).</p>
+        <div class="env example" data-name="izomorfizmlar">
+          <p><b>(a) Sonlarda.</b> $f(x_1, x_2) = (x_1 + x_2,\ x_1 - x_2)$ — $\mathscr{R}^2$ ning $\mathscr{R}^2$ ustiga izomorfizmi: $y_1 = x_1 + x_2$, $y_2 = x_1 - x_2$ dan $x_1 = (y_1 + y_2)/2$, $x_2 = (y_1 - y_2)/2$ bir qiymatli topiladi.</p>
+          <p><b>(b) Hayotdan.</b> Narxlarni so‘mdan tiyinga o‘tkazish ($x \mapsto 100x$) — izomorfizm: hech narsa yo‘qolmaydi, teskari o‘tkazish bir qiymatli.</p>
+          <p><b>(c) Dasturlashda.</b> Vektorning bazisdagi koordinatalari (4.3-teorema) — $\mathscr{V}$ ning $\mathscr{F}^n$ ustiga izomorfizmi: shuning uchun istalgan tabiatli vektorni (ko‘phad, signal) sonlar massivi sifatida saqlash mumkin. Teskarilanuvchi vaznlar matritsasi $\mathbf{R}^n \to \mathbf{R}^n$ izomorfizmni beradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^2$ dagi $f(x_1, x_2) = (x_1, 0)$ akslantirish chiziqli, ammo inyektiv ham emas ($f(0, 1) = f(0, 2)$), «ustiga» ham emas — izomorfizm emas. $\mathscr{R}^1$ fazoni $\mathscr{R}^2$ ga $x \mapsto (x, 0)$ joylash inyektiv, ammo $\mathscr{R}^2$ «ustiga» emas — faqat o‘z obrazi (to‘g‘ri chiziq) ustiga izomorfizm.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283">$\mathscr{U}$ fazoni $\mathscr{V}$ fazoga o‘tkazuvchi barcha chiziqli akslantirishlar (gomomorfizmlar) to‘plamini $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Belgi inglizcha homomorphism so‘zidan. «Fazoga» deyilganiga («fazo ustiga» emas) e’tibor bering: akslantirishlar «ustiga» bo‘lishi shart emas. $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ hech qachon bo‘sh emas — unda $\boldsymbol{x} \mapsto \mathbf{0}$ nol akslantirish bor. Paragraf oxirida (1.6-natija, <a href="#s97">№&nbsp;97</a>) bu to‘plamda qo‘shish va skalyarlarga ko‘paytirish borligi va uning o‘zi $\dim\mathscr{U} \cdot \dim\mathscr{V}$ o‘lchamli $\mathscr{H}om(\mathscr{U}, \mathscr{V})$ vektor fazoga aylanishi ma’lum bo‘ladi (13-mashq). Misol: $\mathrm{Hom}(\mathscr{R}^2, \mathscr{R}^3)$ — $3 \times 2$ o‘lchamli $A$ matritsali barcha $\boldsymbol{x} \mapsto A\boldsymbol{x}$ akslantirishlar (bu 2-§ da isbotlanadi, <a data-lesson="7.42"></a>); dasturlashda — <code>nn.Linear(2, 3, bias=False)</code> qatlamining barcha mumkin bo‘lgan vaznlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283" data-role="Ta’rif (chiziqli operator)">$\mathscr{V}$ vektor fazoning o‘ziga chiziqli akslantirishi $\mathscr{V}$ <em>fazoning chiziqli operatori</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Operator — akslantirishning xususiy holi: aniqlanish sohasi va «boradigan joyi» — bitta $\mathscr{V}$ fazo. Bu operatorni takror qo‘llash ($\varphi(\varphi(\boldsymbol{x}))$), vektorni uning obrazi bilan solishtirish ($\varphi(\boldsymbol{x}) = \lambda\boldsymbol{x}$? — xos vektorlar, <a data-lesson="7.45"></a>) hamda yadro va obraz haqida <em>bitta</em> fazoning qism fazolari sifatida gapirish imkonini beradi.</p>
+        <div class="env example" data-name="chiziqli operatorlar">
+          <p><b>(a) Sonlarda.</b> Tekislikni $90^\circ$ ga burish: $\varphi(x_1, x_2) = (-x_2, x_1)$; o‘q bo‘yicha cho‘zish: $(x_1, x_2) \mapsto (3x_1, x_2)$; $\mathscr{R}^1$ da har qanday operator — songa ko‘paytirish (1-mashq).</p>
+          <p><b>(b) Hayotdan.</b> Aralashtirishda ulushlarni qayta hisoblash: agar $x_1, x_2$ — ikki bankadagi bo‘yoq miqdorlari bo‘lsa va har kuni birinchisining yarmi ikkinchisiga quyilsa, bir kunda $(x_1, x_2) \mapsto (x_1/2,\ x_2 + x_1/2)$ — $\mathscr{R}^2$ ning chiziqli operatori.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Rekurrent tarmoqning $\boldsymbol{h} \mapsto W\boldsymbol{h}$ kvadrat vaznlar matritsasi — yashirin holatlar fazosining operatori; uni takror qo‘llash $W^k\boldsymbol{h}$ gradiyentlarning «portlashi» va «so‘nishi»ni tushuntiradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^2 \to \mathscr{R}^3$, $(x_1, x_2) \mapsto (x_1, x_2, 0)$ chiziqli akslantirish operator emas: fazolar har xil. $\mathscr{R}^2 \to \mathscr{R}^2$, $(x_1, x_2) \mapsto (x_1 + 1, x_2)$ akslantirish (siljitish) chiziqli operator emas: $\mathbf{0} \mapsto (1, 0)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283">$\mathscr{V}$ fazoning barcha chiziqli operatorlari to‘plami $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>Bu oldingi belgilashning $\mathscr{U} = \mathscr{V}$ bo‘lgandagi xususiy holi. Adabiyotda $\mathrm{End}(\mathscr{V})$ (endomorfizmlar) va $\mathscr{L}(V)$ belgilari ham uchraydi. 3-§ da (<a data-lesson="7.43"></a>) $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$ da operatorlarni ko‘paytirish ham paydo bo‘ladi va u chiziqli algebraga aylanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283" data-role="Tasdiq">$\varphi$ — $\mathscr{U}$ vektor fazoning $\mathscr{V}$ vektor fazo ustiga chiziqli akslantirishi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kulikovning o‘zi keyinroq «tasdiq» deb ataydigan (<a href="#s12">№&nbsp;12</a>) da’voning sharti. Bu yerda «ustiga» so‘zi muhim emas: isbot faqat chiziqlilikdan foydalanadi va (1) formula $\mathscr{U}$ ni $\mathscr{V}$ <em>ga</em> o‘tkazuvchi istalgan chiziqli akslantirish uchun to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283" data-role="Tasdiq">U holda $\mathscr{U}$ dagi istalgan $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_n$ vektorlar va istalgan $\lambda_1, \ldots, \lambda_m \in F$ skalyarlar uchun $$\text{(1)}\quad \varphi(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m) = \lambda_1\varphi(\boldsymbol{a}_1) + \ldots + \lambda_m\varphi(\boldsymbol{a}_m).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Chiziqli akslantirish chiziqli kombinatsiyani obrazlarning <em>xuddi o‘sha</em> chiziqli kombinatsiyasiga o‘tkazadi: $\lambda_i$ koeffitsiyentlar $\varphi$ «orqali o‘tib ketadi». Chiziqlilikning ikkala sharti — (1) ning xususiy hollari: $m = 2$, $\lambda_1 = \lambda_2 = 1$ additivlikni, $m = 1$ esa bir jinslilikni beradi. Aksincha, $m = 2$ uchun (1) dan ikkala shart ham kelib chiqadi, shuning uchun (1) — ta’rifning teng kuchli shakli.</p>
+        <div class="env example" data-name="(1) formula">
+          <p><b>(a) Sonlarda.</b> <a href="#s3">№&nbsp;3</a> tahlilidagi $f(x_1, x_2) = (x_1 + x_2, 2x_1, -x_2)$ uchun: $f(2\boldsymbol{e}_1 - 3\boldsymbol{e}_2) = f(2, -3) = (-1, 4, 3)$ va $2f(\boldsymbol{e}_1) - 3f(\boldsymbol{e}_2) = 2(1, 2, 0) - 3(1, 0, -1) = (-1, 4, 3)$.</p>
+          <p><b>(b) Hayotdan.</b> $\lambda_1$ porsiya sho‘rva va $\lambda_2$ porsiya bo‘tqadan iborat tushlikning kaloriyasi — $\lambda_1$ ta sho‘rva kaloriyasi plus $\lambda_2$ ta bo‘tqa kaloriyasi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Gradiyent olish — chiziqli akslantirish: mini-paket bo‘yicha $\lambda_i$ vaznli yo‘qotishlar yig‘indisining gradiyenti $\sum\lambda_i\nabla L_i$ yig‘indiga teng; gradiyentlarni jamg‘arish (gradient accumulation) shunga tayanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Chiziqli bo‘lmagan $f(x) = x^2$ uchun (1) formula noto‘g‘ri: $f(1 \cdot 1 + 1 \cdot 2) = 9$, ammo $1 \cdot f(1) + 1 \cdot f(2) = 5$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\boldsymbol{a}_1, \ldots, \boldsymbol{a}_n$ vektorlar» deb bosilgan, skalyarlar esa — $\lambda_1, \ldots, \lambda_m$ va (1) formulada — $\boldsymbol{a}_m$. Vektorlar soni skalyarlar soniga teng: $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283" data-role="Tasdiqning isboti">Isbot $m$ bo‘yicha induksiya bilan olib boriladi.</summary>
+      <div class="sent-body">
+        <p>Qo‘shiluvchilar soni bo‘yicha matematik induksiya: $m = 1$ baza, so‘ng $m - 1$ dan $m$ ga o‘tish. «Ikki qo‘shiluvchi» xossasi istalgan chekli songa yoyilishi doimo shunday isbotlanadi (umumlashgan assotsiativlik qonuni bilan solishtiring).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283" data-role="Tasdiqning isboti">Agar $m = 1$ bo‘lsa, $\varphi$ akslantirishning chiziqliligiga ko‘ra $\varphi(\lambda_1\boldsymbol{a}_1) = \lambda_1\varphi(\boldsymbol{a}_1)$ ga egamiz.</summary>
+      <div class="sent-body">
+        <p>Induksiya bazasi — chiziqlilikning aynan ikkinchi sharti (bir jinslilik), bunda $\lambda = \lambda_1$, $\boldsymbol{a} = \boldsymbol{a}_1$.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «=» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283" data-role="Tasdiqning isboti">Tasdiq $m - 1$ ta vektor uchun to‘g‘ri deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Induksiya farazi: istalgan $m - 1$ ta vektor va skalyar uchun (1) formula allaqachon isbotlangan. «Tasdiq» — muallif (1) da’voni shunday ataydi; shuning uchun darsda bu iqtiboslarning roli — «Tasdiq».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="283–284" data-role="Tasdiqning isboti">U holda $$\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_{m-1}\boldsymbol{a}_{m-1} + \lambda_m\boldsymbol{a}_m = (\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_{m-1}\boldsymbol{a}_{m-1}) + \lambda_m\boldsymbol{a}_m,$$ tenglikdan foydalanib, quyidagini hosil qilamiz: $$\varphi(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m) = \varphi(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_{m-1}\boldsymbol{a}_{m-1}) + \varphi(\lambda_m\boldsymbol{a}_m).$$</summary>
+      <div class="sent-body">
+        <p>$m$ ta qo‘shiluvchi yig‘indisini ikki qo‘shiluvchiga guruhlaymiz: «dastlabki $m - 1$ tasi» va «oxirgisi». Tenglik vektorlarni qo‘shishning umumlashgan assotsiativligiga ko‘ra to‘g‘ri. So‘ng $\boldsymbol{a} = \lambda_1\boldsymbol{a}_1 + \ldots + \lambda_{m-1}\boldsymbol{a}_{m-1}$, $\boldsymbol{b} = \lambda_m\boldsymbol{a}_m$ bilan $\varphi(\boldsymbol{a} + \boldsymbol{b}) = \varphi(\boldsymbol{a}) + \varphi(\boldsymbol{b})$ additivlik qo‘llanadi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Tenglik o‘ng tomonidagi qavsda $\lambda_{m-1}$ va $\boldsymbol{a}_{m-1}$ indekslarida «−» belgisi bosilmay qolgan (minus o‘rnida bo‘sh joy bilan «$\lambda_{m\ 1}\boldsymbol{a}_{m\ 1}$» ko‘rinadi); iqtibosda minus tiklangan. Satr ko‘chirilgan joydagi «+» belgisi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="Tasdiqning isboti">Induksiya faraziga ko‘ra, $$\varphi(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_{m-1}\boldsymbol{a}_{m-1}) = \lambda_1\varphi(\boldsymbol{a}_1) + \ldots + \lambda_{m-1}\varphi(\boldsymbol{a}_{m-1}).$$</summary>
+      <div class="sent-body">
+        <p><a href="#s13">№&nbsp;13</a> dagi birinchi qo‘shiluvchi — $m - 1$ ta vektor kombinatsiyasining obrazi; unga <a href="#s12">№&nbsp;12</a> dagi farazni qo‘llash mumkin.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Chap tomonda $\boldsymbol{a}_{m-1}$ indeksida minus bosilmay qolgan («$\boldsymbol{a}_{m\ 1}$» ko‘rinadi); iqtibosda u tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="Tasdiqning isboti">Bundan tashqari, $\varphi(\lambda_m\boldsymbol{a}) = \lambda_m\varphi(\boldsymbol{a}_m)$.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qo‘shiluvchi — $\boldsymbol{a}_m$ vektor va $\lambda_m$ skalyar uchun bir jinslilik (yoki induksiya bazasi).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Chapda $\varphi(\lambda_m\boldsymbol{a})$ deb bosilgan — vektorning indeksi tushib qolgan; $\varphi(\lambda_m\boldsymbol{a}_m) = \lambda_m\varphi(\boldsymbol{a}_m)$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="Tasdiqning isboti">Demak, (1) tenglik bajariladi. □</summary>
+      <div class="sent-body">
+        <p><a href="#s14">№&nbsp;14</a> va <a href="#s15">№&nbsp;15</a> ni <a href="#s13">№&nbsp;13</a> ning o‘ng tomoniga qo‘yamiz: $\varphi(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m) = \lambda_1\varphi(\boldsymbol{a}_1) + \ldots + \lambda_{m-1}\varphi(\boldsymbol{a}_{m-1}) + \lambda_m\varphi(\boldsymbol{a}_m)$ — bu $m$ ta vektor uchun (1). Induksiya o‘tishi bajarildi, baza bor — formula barcha $m \geqslant 1$ uchun to‘g‘ri. □ belgisi — isbotning oxiri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="1-misol"><span class="sp">Misollar</span>. 1. $\mathscr{V}$ — vektor fazo bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Besh misol — kurs yana qayta-qayta murojaat qiladigan beshta «xarakterli» operator. Birinchisi istalgan maydon ustidagi istalgan vektor fazoda ishlaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="1-misol">$V$ dagi har bir $\boldsymbol{x}$ vektorga shu vektorning o‘zini mos qo‘yuvchi, ya’ni $\varepsilon(\boldsymbol{x}) = \boldsymbol{x}$ bo‘lgan $\varepsilon\colon \mathscr{V} \to \mathscr{V}$ akslantirish chiziqli operatordir.</summary>
+      <div class="sent-body">
+        <p>Chiziqlilik shartlarini tekshirish: $\varepsilon(\boldsymbol{a} + \boldsymbol{b}) = \boldsymbol{a} + \boldsymbol{b} = \varepsilon(\boldsymbol{a}) + \varepsilon(\boldsymbol{b})$ va $\varepsilon(\lambda\boldsymbol{a}) = \lambda\boldsymbol{a} = \lambda\varepsilon(\boldsymbol{a})$. Bu ikkinchi bobdagi $V$ to‘plamning $i_V$ ayniy akslantirishi (<a data-lesson="7.9"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="Ta’rif (ayniy operator, birlik operator)">U <em>fazoning ayniy</em> yoki <em>birlik operatori</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Ayniy» — hech narsani o‘zgartirmaydi. «Birlik» — chunki operatorlarni ko‘paytirishda (kompozitsiyada) u bir rolini o‘ynaydi: $\varepsilon\varphi = \varphi\varepsilon = \varphi$; uning istalgan bazisdagi matritsasi — $E$ birlik matritsa (<a data-lesson="7.42"></a>).</p>
+        <div class="env example" data-name="ayniy operator">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3$ da $\varepsilon(3, -1, 2) = (3, -1, 2)$; ko‘phadlar fazosida $\varepsilon(1 + x^2) = 1 + x^2$.</p>
+          <p><b>(b) Hayotdan.</b> Tahrirlagichdagi «hech narsa qilma» buyrug‘i: hujjat o‘zgarmaydi va uni buyruqlarning istalgan ketma-ketligiga hech narsani o‘zgartirmasdan qo‘yish mumkin.</p>
+          <p><b>(c) Dasturlashda.</b> PyTorch dagi <code>nn.Identity()</code> va <code>np.eye(n) @ x</code>; ResNet ning qoldiq bog‘lanishi (residual) — bu $\varepsilon + F$: blok chiqishiga ayniy operator qo‘shiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\boldsymbol{x} \mapsto -\boldsymbol{x}$ operator ayniy emas (xarakteristikasi 2 bo‘lgan maydon ustidagi fazolardan tashqari, masalan $\mathbf{Z}_2$, u yerda $-\boldsymbol{x} = \boldsymbol{x}$). Koordinatalar o‘rnini almashtirish $(x_1, x_2) \mapsto (x_2, x_1)$ «sonlar majmuasi»ni saqlaydi, ammo ayniy emas: $(1, 2) \mapsto (2, 1)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="2-misol">2. $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazo va $\lambda$ — maydonning tayinlangan elementi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi misol — operatorlarning bir parametrli oilasi: har bir $\lambda$ skalyarga — o‘z operatori.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="2-misol">$\boldsymbol{x}$ vektorga $\lambda\boldsymbol{x}$ vektorni mos qo‘yuvchi $\lambda\varepsilon\colon \mathscr{V} \to \mathscr{V}$ akslantirish $\mathscr{V}$ fazoning chiziqli operatoridir.</summary>
+      <div class="sent-body">
+        <p>$\lambda\varepsilon$ belgisi — skalyarning ayniy operatorga <a href="#s88">№&nbsp;88</a> ma’nosidagi ko‘paytmasi: $(\lambda\varepsilon)(\boldsymbol{x}) = \lambda\varepsilon(\boldsymbol{x}) = \lambda\boldsymbol{x}$. Chiziqlilik: $\lambda(\boldsymbol{a} + \boldsymbol{b}) = \lambda\boldsymbol{a} + \lambda\boldsymbol{b}$ (distributivlik) va $\lambda(\mu\boldsymbol{a}) = (\lambda\mu)\boldsymbol{a} = (\mu\lambda)\boldsymbol{a} = \mu(\lambda\boldsymbol{a})$ — bu yerda maydonning <em>kommutativligi</em> kerak: $\lambda\mu = \mu\lambda$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="Ta’rif (gomotetiya operatori)">U $\lambda$ koeffitsiyentli <em>gomotetiya operatori</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Gomotetiya (yunoncha «o‘xshash joylashgan», homothety, scaling) — barcha vektorlarni koordinatalar boshidan bir tekis $\lambda$ marta cho‘zish; $\lambda &lt; 0$ bo‘lganda — yo‘nalishni teskarisiga o‘zgartirib.</p>
+        <div class="env example" data-name="gomotetiyalar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ da $2\varepsilon$: $(1, 3) \mapsto (2, 6)$, birlik kvadrat tomoni 2 bo‘lgan kvadratga o‘tadi (yuzi 4 marta katta); $(-1)\varepsilon$: $(1, 3) \mapsto (-1, -3)$ — markaziy simmetriya.</p>
+          <p><b>(b) Hayotdan.</b> Xaritani masshtablash: $1 : 1000$ masshtabdagi plan joydan $1/1000$ koeffitsiyentli gomotetiya bilan hosil bo‘ladi (markazi koordinatalar boshida).</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Vaznlar vektorini har qadamda $(1 - \eta\lambda)$ ga ko‘paytirish — bu weight decay; belgilarni masshtablash <code>x * c</code>; softmax dagi temperatura logitlarni $T$ ga bo‘ladi — $1/T$ koeffitsiyentli gomotetiya.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bitta o‘q bo‘yicha cho‘zish $(x_1, x_2) \mapsto (2x_1, x_2)$ chiziqli, ammo gomotetiya emas: turli yo‘nalishlar turlicha cho‘ziladi, $(0, 1) \mapsto (0, 1)$, $(0, 2)$ ga emas. Markazi nolda bo‘lmagan gomotetiya, $\boldsymbol{c} \ne \mathbf{0}$, $\lambda \ne 1$ bo‘lgandagi $\boldsymbol{x} \mapsto \boldsymbol{c} + \lambda(\boldsymbol{x} - \boldsymbol{c})$, — umuman chiziqli operator emas ($\mathbf{0}$ ni siljitadi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="Ta’rif (nol operator)">$\lambda = 0$ koeffitsiyentli gomotetiya operatori <em>nol operator</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $0\varepsilon$ har bir vektorni $0\boldsymbol{x} = \mathbf{0}$ ga o‘tkazadi. Uning yadrosi — butun $\mathscr{V}$, obrazi — $\{\mathbf{0}\}$, rangi $0$, defekti $\dim\mathscr{V}$. U oddiygina $0$ bilan belgilanadi (2-mashqda shunday: $\varphi\psi = 0$). Bu $\mathscr{H}om(\mathscr{V}, \mathscr{V})$ fazoning nol elementi.</p>
+        <div class="env example" data-name="nol operator">
+          <p><b>(a) Sonlarda.</b> $(5, -2) \mapsto (0, 0)$; ko‘phadlar fazosida $p(x) \mapsto 0$.</p>
+          <p><b>(b) Hayotdan.</b> «Hisoblagichlarni nolga tushirish» — istalgan holat nol holatga o‘tadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> LoRA adapterining oxirgi qatlamini nollar bilan boshlash: o‘qitish boshida vaznlar tuzatmasi — nol operator va model o‘zini dastlabkidek tutadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(x_1, x_2) \mapsto (x_1, 0)$ operator ikkinchi koordinatani «nolga aylantiradi», ammo nol operator emas: $(1, 0) \mapsto (1, 0) \ne \mathbf{0}$. O‘zgarmas $\boldsymbol{c} \ne \mathbf{0}$ bilan $\boldsymbol{x} \mapsto \boldsymbol{c}$ akslantirish chiziqli emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="2-misol">$\lambda = 1$ koeffitsiyentli gomotetiya operatori ayniy operatordir.</summary>
+      <div class="sent-body">
+        <p>Vektor fazoning $1\boldsymbol{x} = \boldsymbol{x}$ aksiomasiga ko‘ra $1\varepsilon(\boldsymbol{x}) = 1\boldsymbol{x} = \boldsymbol{x}$ (<a data-lesson="7.35"></a>). Shunday qilib, gomotetiyalar oilasi ikkala «chetki» operatorni ham o‘z ichiga oladi: nol ($\lambda = 0$) va ayniy ($\lambda = 1$) operatorlarni.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="3-misol">3. $\mathscr{V} = \mathscr{L} \oplus \mathscr{U}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{V}$ — $\mathscr{L}$ va $\mathscr{U}$ qism fazolarning to‘g‘ri yig‘indisi (<a data-lesson="7.36"></a>): $V = L + U$ va $L \cap U = \{\mathbf{0}\}$ (2.1-teorema). Bu yerda $\mathscr{U}$ — qism fazo, ta’rifdagi ikkinchi fazo emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="3-misol">$\mathscr{V}$ dagi istalgan $\boldsymbol{x}$ element $\boldsymbol{x} = \boldsymbol{l} + \boldsymbol{u}$ ko‘rinishda bir qiymatli ifodalanadi, bu yerda $\boldsymbol{l} \in L$ va $\boldsymbol{u} \in U$.</summary>
+      <div class="sent-body">
+        <p>Bu to‘g‘ri yig‘indining ta’rifi: yoyilma mavjud (yig‘indi) va yagona (to‘g‘ri). Misol: $\mathscr{R}^2 = L((1, 0)) \oplus L((1, 1))$; $(3, 2) = (1, 0) + (2, 2)$ vektor, ya’ni $\boldsymbol{l} = (1, 0)$, $\boldsymbol{u} = (2, 2)$: $s(1, 0) + t(1, 1) = (3, 2)$ dan bir qiymatli ravishda $t = 2$, $s = 1$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «predstavim» («ifodalanadi») so‘zidagi «i» harfining qiya chizig‘i bosilmay qolgan (u «n» ga o‘xshab ko‘rinadi); iqtibosda so‘zning to‘g‘ri ma’nosi berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="3-misol">$\boldsymbol{x}$ vektorga uning $\mathscr{U}$ to‘g‘ri qo‘shiluvchidagi $\boldsymbol{l}$ komponentasini mos qo‘yuvchi $\mathscr{V} \to \mathscr{V}$ akslantirish $\mathscr{V}$ fazoning chiziqli operatoridir.</summary>
+      <div class="sent-body">
+        <p><strong>Nega chiziqli.</strong> $\boldsymbol{x} = \boldsymbol{l} + \boldsymbol{u}$, $\boldsymbol{y} = \boldsymbol{l}' + \boldsymbol{u}'$ bo‘lsin. U holda $\boldsymbol{x} + \boldsymbol{y} = (\boldsymbol{l} + \boldsymbol{l}') + (\boldsymbol{u} + \boldsymbol{u}')$ va $\lambda\boldsymbol{x} = \lambda\boldsymbol{l} + \lambda\boldsymbol{u}$ — bular ham «$L$ dan plus $U$ dan» ko‘rinishidagi yoyilmalar (qism fazolar yopiq). Yoyilmaning yagonaligiga ko‘ra $\boldsymbol{x} + \boldsymbol{y}$ va $\lambda\boldsymbol{x}$ ning $L$ dagi komponentalari — $\boldsymbol{l} + \boldsymbol{l}'$ va $\lambda\boldsymbol{l}$. Yagonaliksiz (yig‘indi to‘g‘ri bo‘lmasa) «komponenta» aniqlanmagan.</p>
+        <p><a href="#s26">№&nbsp;26</a> dagi misolda: $\boldsymbol{x} = (x_1, x_2) = (x_1 - x_2)(1, 0) + x_2(1, 1)$, shuning uchun operator — $(x_1, x_2) \mapsto (x_1 - x_2, 0)$; $(3, 2) \mapsto (1, 0)$. Uning yadrosi — $L((1, 1))$, obrazi — $L((1, 0))$; operator «$\mathscr{U}$ bo‘ylab $\mathscr{L}$ ga proyeksiyalaydi». Takror qo‘llash hech narsani o‘zgartirmaydi: $P(P(\boldsymbol{x})) = P(\boldsymbol{x})$ — 10-mashqqa qarang.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\mathscr{U}$ to‘g‘ri qo‘shiluvchidagi» deb bosilgan — $\mathscr{L}$ o‘rniga $\mathscr{U}$ harfi. $\boldsymbol{l}$ vektor $L$ da yotadi, ya’ni bu $\mathscr{L}$ to‘g‘ri qo‘shiluvchidagi komponenta: «uning $\mathscr{L}$ to‘g‘ri qo‘shiluvchidagi $\boldsymbol{l}$ komponentasini» bo‘lishi kerak. ($\mathscr{U}$ qism fazo — proyeksiyalash yo‘nalishi, ammo «qo‘shiluvchidagi» so‘zi komponenta tegishli bo‘lgan qo‘shiluvchini ko‘rsatadi.)</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="Ta’rif (proyeksiyalash operatori)">U <em>proyeksiyalash operatori</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\mathscr{U}$ ga parallel ravishda $\mathscr{L}$ ga proyeksiyalash (projection): vektordan uning $\mathscr{L}$ dagi, $\mathscr{U}$ ga parallel «nurlar» tushirgan «soyasi» qoladi. Operator qism fazolar jufti bilan aniqlanadi: bitta $\mathscr{L}$ turli $\mathscr{U}$ to‘ldiruvchilar bilan turli proyeksiyalarni beradi.</p>
+        <div class="env example" data-name="proyeksiyalar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^3 = L(\boldsymbol{e}_1, \boldsymbol{e}_2) \oplus L(\boldsymbol{e}_3)$: $(x_1, x_2, x_3) \mapsto (x_1, x_2, 0)$ — «yuqoridan ko‘rinish». To‘ldiruvchi $L((0, 1))$ o‘rniga $L((1, 1))$ bo‘lsa, $(3, 2)$ ning $x_1$ o‘qidagi proyeksiyasi — $(1, 0)$, $(3, 0)$ emas.</p>
+          <p><b>(b) Hayotdan.</b> Quyoshli kunda tekis yerga tushgan soya: nurlar parallel (bu — $\mathscr{U}$), yer — $\mathscr{L}$. Ertalabki va tushki soyalar har xil — to‘ldiruvchi boshqa.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> PCA da dastlabki $k$ ta bosh komponentaga proyeksiya (<code>X @ V_k @ V_k.T</code>); embeddinglardan «nomaqbul yo‘nalish»ni olib tashlash (debiasing) — shu yo‘nalish bo‘ylab proyeksiya.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Istalgan proyeksiyalash operatori uchun $P(P(\boldsymbol{x})) = P(\boldsymbol{x})$: $\boldsymbol{l}$ komponenta allaqachon $L$ da yotadi va uning yoyilmasi — $\boldsymbol{l} + \mathbf{0}$. Shuning uchun $(x_1, x_2) \mapsto (2x_1, 0)$ — proyeksiyalash emas, garchi obrazi $x_1$ o‘qi bo‘lsa ham: $P(P(1, 0)) = P(2, 0) = (4, 0) \ne (2, 0)$. $P(x_1, x_2) = (-x_2, x_1)$ burish ham emas: $P(P(\boldsymbol{x})) = -\boldsymbol{x}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="4-misol">4. $\mathscr{V}$ — haqiqiy sonlarning $\mathbf{R}$ to‘plamida aniqlangan va cheksiz marta differensiallanuvchi, bir $x$ o‘zgaruvchili haqiqiy funksiyalarning ($\mathscr{R}$ ustidagi) vektor fazosi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bu $C^\infty(\mathbf{R})$ fazo: $e^x$, $\sin x$, ko‘phadlar, $\dfrac{1}{1 + x^2}$ — uning elementlari; $|x|$ esa emas (nolda hosilasi yo‘q). Silliq funksiyalarning yig‘indisi va songa ko‘paytmasi silliq, shuning uchun bu — barcha $\mathbf{R} \to \mathbf{R}$ funksiyalar fazosining qism fazosi. U cheksiz o‘lchamli: hadlar soni qancha bo‘lmasin, $1, x, x^2, \ldots$ chiziqli erkli. Misol chiziqli operatorlar faqat «matritsalar» emasligini ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="4-misol">Har bir $f \in V$ elementga uning $\dfrac{\mathrm{d}f}{\mathrm{d}x}$ hosilasini mos qo‘yuvchi $\mathrm{D}\colon \mathscr{V} \to \mathscr{V}$ operator chiziqli operatordir, chunki istalgan $f, g \in V$ va istalgan $\lambda \in \mathbf{R}$ uchun $$\mathrm{D}(f + g) = \mathrm{D}(f) + \mathrm{D}(g);\ \ \mathrm{D}(\lambda f) = \lambda\mathrm{D}(f)$$ chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Operator haqiqatan ham $\mathscr{V}$ ning ichida ta’sir qiladi: cheksiz differensiallanuvchi funksiyaning hosilasi yana cheksiz differensiallanuvchi. Chiziqlilik shartlari — «yig‘indining hosilasi hosilalar yig‘indisiga teng» va «o‘zgarmas ko‘paytuvchi hosila belgisidan tashqariga chiqariladi» qoidalari (<a data-lesson="2.2"></a>).</p>
+        <p>Misol: $\mathrm{D}(3\sin x + x^2) = 3\cos x + 2x = 3\,\mathrm{D}(\sin x) + \mathrm{D}(x^2)$. $\mathrm{D}$ ning yadrosi — o‘zgarmas funksiyalar (hosilasi nolga teng bo‘lganlari — faqat konstantalar) — bir o‘lchamli; obrazi — butun $\mathscr{V}$ (har bir silliq funksiyaning silliq boshlang‘ich funksiyasi bor: $\int_0^x f(t)\,\mathrm{d}t$). Demak, $\mathrm{D}$ — «ustiga» operator, ammo inyektiv emas. Chekli o‘lchamli fazoda bunday bo‘lmaydi (6-, 7-mashqlar va 1.4-teorema) — cheksiz o‘lchamlilik mana shuni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="Ta’rif (differensiallash operatori)">Bu operator <em>differensiallash</em> operatori deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Kursiv bilan faqat «differensiallash» so‘zi ajratilgan — kitobda shunday. Differensiallash operatorining (differentiation operator) darajasi $\leqslant n$ bo‘lgan ko‘phadlar qism fazosidagi toraymasini olish mumkin: u yerda u matritsa bilan beriladi (<a data-lesson="7.42"></a>).</p>
+        <div class="env example" data-name="differensiallash operatori">
+          <p><b>(a) Sonlarda.</b> Darajasi $\leqslant 3$ bo‘lgan ko‘phadlarda: $\mathrm{D}(a_0 + a_1x + a_2x^2 + a_3x^3) = a_1 + 2a_2x + 3a_3x^2$. Yadro — konstantalar ($\dim = 1$), obraz — darajasi $\leqslant 2$ bo‘lgan ko‘phadlar ($\dim = 3$); fazo uchun $1 + 3 = 4 = \dim$ — aynan 1.4-teorema.</p>
+          <p><b>(b) Hayotdan.</b> Tezlik — yo‘lning hosilasi: «ikki harakat yig‘indisi» yo‘lining tezligi — «tezliklar yig‘indisi», ikki hissa yo‘lniki — ikki hissa tezlik.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Hosilaning chiziqliligi — avtomatik differensiallashning asosi: <code>grad(f + g) = grad(f) + grad(g)</code>; yo‘nalish bo‘yicha hosila — yo‘nalishlarning chiziqli akslantirishi (gradiyent aynan shu).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$f \mapsto (f')^2$ va $f \mapsto f \cdot f'$ chiziqli emas: $f = x$ bo‘lganda $1$ va $x$ ni, $f = 2x$ bo‘lganda esa — $4 \ne 2 \cdot 1$ va $4x \ne 2x$ ni olamiz. $f \mapsto f' + 1$ operator ham chiziqli emas ($0 \mapsto 1$).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="5-misol">5. $\mathscr{V} = \mathscr{F}^n$ — $n$ o‘lchamli ustun vektorlarning arifmetik fazosi va $A$ — $\mathscr{F}$ maydon ustidagi tayinlangan $n \times n$ kvadrat matritsa bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\mathscr{F}^n$ — arifmetik fazo (<a data-lesson="7.26"></a>, <a data-lesson="7.35"></a>), bu yerda uning elementlari matritsaga chapdan ko‘paytirish mumkin bo‘lishi uchun $X = \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}$ ustunlar ko‘rinishida yozilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="284" data-role="5-misol">Har bir $X \in F^n$ vektorga $AX$ vektorni mos qo‘yuvchi, $\mathscr{V}$ fazoni o‘ziga o‘tkazuvchi akslantirish $\mathscr{V}$ fazoning chiziqli operatoridir.</summary>
+      <div class="sent-body">
+        <p>Chiziqlilik — matritsalarni ko‘paytirish xossalari (<a data-lesson="7.29"></a>): $A(X + Y) = AX + AY$ (distributivlik) va $A(\lambda X) = \lambda(AX)$. Misol: $A = \begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$, $X = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$: $AX = \begin{pmatrix} 3 \\ 6 \end{pmatrix}$; $A\begin{pmatrix} 2 \\ -1 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}$ — yadrodagi nolmas vektor. 2-§ da (<a data-lesson="7.42"></a>) teskarisi isbotlanadi: tayinlangan bazisda chekli o‘lchamli fazoning <em>har bir</em> chiziqli operatori koordinatalar ustunini matritsaga ko‘paytirish kabi ta’sir qiladi. Bu — paragrafning bosh misoli; mashinaviy o‘qitishda — siljishsiz chiziqli qatlam.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teorema">1.1-TEOREMA. <em>$\mathscr{U}$ va $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazolar, $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\mathscr{U}$ fazoning bazisi va $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_n$ — $\mathscr{V}$ fazoning ixtiyoriy vektorlari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Teorema sharti. $\mathscr{U}$ chekli o‘lchamli (uning $n$ ta vektordan iborat bazisi bor), $\mathscr{V}$ — istalgan. $\boldsymbol{c}_i$ vektorlar «ixtiyoriy»: bir xil, nol, chiziqli bog‘liq bo‘lishi mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teorema"><em>U holda $\mathscr{U}$ fazoni $\mathscr{V}$ fazoga o‘tkazuvchi va quyidagi shartlarni qanoatlantiruvchi yagona $\varphi$ chiziqli akslantirish mavjud:</em> $$\text{(1)}\quad \varphi(\boldsymbol{e}_1) = \boldsymbol{c}_1, \ldots, \varphi(\boldsymbol{e}_n) = \boldsymbol{c}_n.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ikki da’vo: <em>mavjudlik</em> (bazis vektorlarini istalgan joyga yuborish mumkin va bu chiziqli akslantirishgacha davom ettiriladi) va <em>yagonalik</em> (davom bitta). Qisqasi: chiziqli akslantirish bazis obrazlari bilan to‘liq aniqlanadi va bu obrazlarni erkin tanlash mumkin. Bundan 2-§ da operator matritsasi kelib chiqadi: $\boldsymbol{c}_i$ vektorlarning koordinatalar ustunlari.</p>
+        <div class="env example" data-name="1.1-teorema">
+          <p><b>(a) Sonlarda.</b> $\mathscr{U} = \mathscr{V} = \mathscr{R}^2$, bazis $\boldsymbol{e}_1 = (1, 1)$, $\boldsymbol{e}_2 = (1, -1)$, $\boldsymbol{c}_1 = (2, 0)$, $\boldsymbol{c}_2 = (0, 4)$. $\boldsymbol{x} = (x_1, x_2) = \tfrac{x_1 + x_2}{2}\boldsymbol{e}_1 + \tfrac{x_1 - x_2}{2}\boldsymbol{e}_2$ vektor, shuning uchun yagona mos keladigani — $\varphi(\boldsymbol{x}) = (x_1 + x_2)(1, 0) + (x_1 - x_2)(0, 2) = (x_1 + x_2,\ 2x_1 - 2x_2)$. Tekshirish: $\varphi(1, 1) = (2, 0)$, $\varphi(1, -1) = (0, 4)$.</p>
+          <p><b>(b) Hayotdan.</b> Istalgan savatning narxi alohida tovarlarning narxlari (bir birlik tovardan iborat «bazis savatlar»ning obrazlari) bilan aniqlanadi va tovarlar narxlarini istagancha belgilash mumkin.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Embeddinglar qatlami: $n$ ta tokenning har biriga (one-hot bazis vektori $\boldsymbol{e}_i$) ixtiyoriy $\boldsymbol{c}_i$ vektor — <code>nn.Embedding</code> jadvalining satri — mos qo‘yilgan; tokenlarning $\sum\lambda_i\boldsymbol{e}_i$ «aralashmasi»ga qatlam $\sum\lambda_i\boldsymbol{c}_i$ kabi bir qiymatli davom ettiriladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Bazis» shartisiz teorema buziladi. Agar $\boldsymbol{e}_1 = (1, 0)$, $\boldsymbol{e}_2 = (2, 0)$ (chiziqli bog‘liq) va $\boldsymbol{c}_1 = \boldsymbol{c}_2 = (1, 0)$ bo‘lsa, chiziqli $\varphi$ yo‘q: $\varphi(\boldsymbol{e}_2) = 2\varphi(\boldsymbol{e}_1) = (2, 0) \ne (1, 0)$ bo‘lishi shart — mavjudlik yo‘q. Agar vektorlar fazoni yasamasa ($\mathscr{R}^2$ da bitta $\boldsymbol{e}_1 = (1, 0)$), $\varphi(0, 1)$ ni istagancha tanlash mumkin — yagonalik yo‘q.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>(1) raqami paragrafda ikkinchi marta ishlatilgan (birinchisi — 283-betdagi formula, <a href="#s9">№&nbsp;9</a>): Kulikovda formulalar har bir tasdiq ichida alohida raqamlanadi. Isbotda va 1.3-natijada «(1) shartlar» — bu $\varphi(\boldsymbol{e}_k) = \boldsymbol{c}_k$ tengliklar.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teoremaning isboti"><span class="sp">Isbot</span>. $\mathscr{U}$ fazoning istalgan vektorini bazis vektorlarining chiziqli kombinatsiyasi ko‘rinishida, ya’ni $\lambda_1\boldsymbol{e}_1 + \ldots + \lambda_n\boldsymbol{e}_n$ ko‘rinishda ifodalash mumkin.</summary>
+      <div class="sent-body">
+        <p>Bazis fazoni yasaydi (bazis ta’rifi, <a data-lesson="7.37"></a>). $\lambda_1, \ldots, \lambda_n$ koeffitsiyentlarning <em>bir qiymatli</em> aniqlangani ham muhim (vektorning koordinatalari, 4.1-teorema, <a data-lesson="7.38"></a>) — bu bazisning chiziqli erkliligidan kelib chiqadi va keyingi qadamda $\varphi$ to‘g‘ri aniqlangan bo‘lishi uchun kerak bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teoremaning isboti">$\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi, quyidagi tenglik bilan aniqlanadigan akslantirishni $\varphi$ bilan belgilaymiz: $$\varphi(\lambda_1\boldsymbol{e}_1 + \ldots + \lambda_n\boldsymbol{e}_n) = \lambda_1\boldsymbol{c}_1 + \ldots + \lambda_n\boldsymbol{c}_n \quad F \text{ dagi istalgan } \lambda_1, \ldots, \lambda_n \text{ uchun}.$$</summary>
+      <div class="sent-body">
+        <p>Nomzodni qurish: «vektorning $\boldsymbol{e}$ bazisdagi koordinatalarini olib, $\boldsymbol{c}$ vektorlarni xuddi shu koeffitsiyentlar bilan qo‘shish». Aynan koordinatalar yagona bo‘lgani uchun bu haqiqatan ham akslantirish (har bir vektorga — roppa-rosa bitta obraz): agar vektorning koeffitsiyentlari turlicha bo‘lgan ikkita yoyilmasi bo‘lganida, o‘ng tomon ikki xil obraz berishi mumkin edi — teoremaga berilgan kontrmisolda xuddi shunday bo‘ladi (<a href="#s35">№&nbsp;35</a>).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «$\lambda_1, \ldots, \lambda_n$» dagi ko‘p nuqta satr ko‘chirilishi bilan uzilgan va yangi satr boshida takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teoremaning isboti">$\varphi$ akslantirish (1) shartlarni qanoatlantirishini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{e}_k$ bazis vektorining koordinatalari $(0, \ldots, 1, \ldots, 0)$ — bir $k$-o‘rinda: $\boldsymbol{e}_k = 0\boldsymbol{e}_1 + \ldots + 1\boldsymbol{e}_k + \ldots + 0\boldsymbol{e}_n$. Ta’rifga ko‘ra $\varphi(\boldsymbol{e}_k) = 0\boldsymbol{c}_1 + \ldots + 1\boldsymbol{c}_k + \ldots + 0\boldsymbol{c}_n = \boldsymbol{c}_k$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teoremaning isboti">$\varphi$ akslantirish chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi qadamning da’vosi: qurilgan nomzod — shunchaki akslantirish emas, balki chiziqli akslantirish. Tekshiruvi — keyingi ikki jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teoremaning isboti">Haqiqatan ham, agar $$\boldsymbol{x} = \alpha_1\boldsymbol{e}_1 + \ldots + \alpha_n\boldsymbol{e}_n \ \text{ va } \ \boldsymbol{y} = \beta_1\boldsymbol{e}_1 + \ldots + \beta_n\boldsymbol{e}_n,$$ bo‘lsa, u holda $$\boldsymbol{x} + \boldsymbol{y} = (\alpha_1 + \beta_1)\boldsymbol{e}_1 + \ldots + (\alpha_n + \beta_n)\boldsymbol{e}_n \quad \text{va} \quad \lambda x = \lambda\alpha_1\boldsymbol{e}_1 + \ldots + \lambda\alpha_n\boldsymbol{x}_n.$$</summary>
+      <div class="sent-body">
+        <p>Yig‘indining koordinatalari — koordinatalar yig‘indilari, $\lambda\boldsymbol{x}$ ning koordinatalari — $\boldsymbol{x}$ ning $\lambda$ ga ko‘paytirilgan koordinatalari (vektor fazo aksiomalari: qo‘shiluvchilar o‘rnini almashtirish va ularni guruhlash, $\alpha\boldsymbol{e} + \beta\boldsymbol{e} = (\alpha + \beta)\boldsymbol{e}$, $\lambda(\alpha\boldsymbol{e}) = (\lambda\alpha)\boldsymbol{e}$). Bu 4.3-teoremadagi koordinatalar izomorfizmining chiziqliligi bilan bir xil.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ikkinchi tenglikda oddiy $x$ bilan «$\lambda x$» deb bosilgan (yarim qalin $\boldsymbol{x}$ vektor o‘rniga), oxirgi qo‘shiluvchi esa — $\lambda\alpha_n\boldsymbol{e}_n$ o‘rniga «$\lambda\alpha_n\boldsymbol{x}_n$». $\lambda\boldsymbol{x} = \lambda\alpha_1\boldsymbol{e}_1 + \ldots + \lambda\alpha_n\boldsymbol{e}_n$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teoremaning isboti">Demak, $\varphi$ akslantirishning ta’rifiga ko‘ra $$\varphi(\boldsymbol{x} + \boldsymbol{y}) = (\alpha_1 + \beta_1)\boldsymbol{c}_1 + \ldots + (\alpha_n + \beta_n)\boldsymbol{c}_n = (\alpha_1\boldsymbol{c}_1 + \ldots + \alpha_n\boldsymbol{c}_n) + (\beta_1\boldsymbol{c}_1 + \ldots + \beta_n\boldsymbol{c}_n) = \varphi(\boldsymbol{x}) + \varphi(\boldsymbol{y});$$ $$\varphi(\lambda\boldsymbol{x}) = \lambda\alpha_1\boldsymbol{c}_1 + \ldots + \lambda\alpha_n\boldsymbol{c}_n = \lambda(\alpha_1\boldsymbol{c}_1 + \ldots + \alpha_n\boldsymbol{c}_n) = \lambda\varphi(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p>Birinchi satr: koordinatalari $\alpha_i + \beta_i$ bo‘lgan vektorda $\varphi$ ning ta’rifi; $(\alpha_i + \beta_i)\boldsymbol{c}_i = \alpha_i\boldsymbol{c}_i + \beta_i\boldsymbol{c}_i$ qavslarni ochish va $\mathscr{V}$ da qayta guruhlash; yana $\varphi$ ning ta’rifi. Ikkinchi satr: $\lambda\alpha_i$ koordinatalarda ta’rif; $\lambda$ ni qavsdan tashqariga chiqarish ($\lambda(\boldsymbol{u} + \boldsymbol{v}) = \lambda\boldsymbol{u} + \lambda\boldsymbol{v}$, $(\lambda\alpha)\boldsymbol{c} = \lambda(\alpha\boldsymbol{c})$). Mavjudlik isbotlandi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Birinchi satrdagi «=» belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teoremaning isboti">$\psi$ — $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi va $\psi(\boldsymbol{e}_1) = \boldsymbol{c}_1, \ldots, \psi(\boldsymbol{e}_n) = \boldsymbol{c}_n$ shartlarni qanoatlantiruvchi chiziqli akslantirish deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Yagonalik isbotining boshlanishi: bazis obrazlari xuddi shunday bo‘lgan <em>istalgan</em> chiziqli akslantirishni olamiz va u qurilgan $\varphi$ bilan ustma-ust tushishini isbotlaymiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.1-teoremaning isboti">U holda $\mathscr{U}$ fazoning istalgan $\boldsymbol{x} = \alpha_1\boldsymbol{e}_1 + \ldots + \alpha_n\boldsymbol{e}_n$ vektori uchun $$\psi(\boldsymbol{x}) = \alpha_1\psi(\boldsymbol{e}_1) + \ldots + \alpha_n\psi(\boldsymbol{e}_n) = \alpha_1\boldsymbol{c}_1 + \ldots + \alpha_n\boldsymbol{c}_n = \varphi(\boldsymbol{x}),$$ ga egamiz, ya’ni $\psi = \varphi$. □</summary>
+      <div class="sent-body">
+        <p>Birinchi «=» — chiziqli $\psi$ uchun 283-betdagi (1) formula (<a href="#s9">№&nbsp;9</a>); ikkinchisi — $\psi(\boldsymbol{e}_k) = \boldsymbol{c}_k$ shart; uchinchisi — $\varphi$ ning ta’rifi. Har bir vektorda bir xil qiymat beradigan akslantirishlar teng (<a data-lesson="7.9"></a>). E’tibor bering: yagonalik faqat bazis $\mathscr{U}$ ni <em>yasashidan</em> foydalanadi, mavjudlik esa chiziqli erklilikdan ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.2-natija">1.2-NATIJA. <em>$\mathscr{U}$ va $\mathscr{V}$ — $\mathscr{F}$ ustidagi vektor fazolar, $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\mathscr{U}$ fazoning bazisi bo‘lsin;</em> $\varphi$ va $\psi$ — $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi <em>shunday chiziqli akslantirishlar</em> bo‘lsinki, $k = 1, \ldots, n$ <em>uchun</em> $\varphi(\boldsymbol{e}_k) = \psi(\boldsymbol{e}_k)$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Shart: ikki chiziqli akslantirish bazis vektorlariga bir xil ta’sir qiladi. Bu — 1.1-teoremadagi «yagonalikning yarmi», alohida ifodalangan holda: ikki chiziqli akslantirishning tengligini tekshirish uchun uni bazisda tekshirish yetarli.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda kursiv uzilib-uzilib keladi: $\varphi$ va $\psi$ orasidagi ruscha «i» («va») bog‘lovchisi, «v» («ga») predlogi va «chto» («-ki») bog‘lovchisi tik shriftda, «dlya» («uchun») esa yana kursivda terilgan; iqtibosda ham shunga mos. Satr ko‘chirilgan joydagi «=» belgisi bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.2-natija"><em>U holda</em> $\varphi = \psi$.</summary>
+      <div class="sent-body">
+        <p>Kitobda isbot yo‘q: bu — 1.1-teoremaning $\boldsymbol{c}_k = \varphi(\boldsymbol{e}_k)$ bo‘lgandagi isbotlangan «yagonalik» qismi (<a href="#s43">№&nbsp;43</a>).</p>
+        <div class="env example" data-name="1.2-natija">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ ning $\varphi(1, 0) = \psi(1, 0) = (2, 1)$ va $\varphi(0, 1) = \psi(0, 1) = (0, 3)$ bo‘lgan ikki operatori ustma-ust tushadi: ikkalasi ham $(x_1, x_2) \mapsto (2x_1,\ x_1 + 3x_2)$ ga teng.</p>
+          <p><b>(b) Hayotdan.</b> Har bir tovarda bir xil bo‘lgan ikki narxnoma istalgan savatga bir xil narx beradi.</p>
+          <p><b>(c) Dasturlashda.</b> Chiziqli funksiya testi: chiziqli qatlamning ikki amalga oshirilishi bir xil ekanini tekshirish uchun $n$ ta one-hot vektorni berish — <code>f(np.eye(n))</code> — va natijalarni solishtirish yetarli.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Chiziqliliksiz noto‘g‘ri: $\varphi(\boldsymbol{x}) = \boldsymbol{x}$ va $\psi(x_1, x_2) = (x_1^2, x_2^2)$ akslantirishlar $\boldsymbol{e}_1$, $\boldsymbol{e}_2$ da ustma-ust tushadi, ammo $\psi(2, 0) = (4, 0) \ne (2, 0)$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.3-natija">1.3-NATIJA. <em>$\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\mathscr{V}$ vektor fazoning bazisi va $\boldsymbol{c}_1, \ldots, \boldsymbol{c}_n$ — shu fazoning ixtiyoriy vektorlari bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>1.1-teoremaning $\mathscr{U} = \mathscr{V}$ bo‘lgandagi xususiy holi: endi bazis ham, $\boldsymbol{c}_i$ vektorlar ham bitta fazodan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="285" data-role="1.3-natija"><em>U holda $\mathscr{V}$ fazoning quyidagi shartlarni qanoatlantiruvchi yagona $\varphi$ chiziqli operatori mavjud:</em> (1).</summary>
+      <div class="sent-body">
+        <p>«(1) shartlar» — 1.1-teoremadagi $\varphi(\boldsymbol{e}_k) = \boldsymbol{c}_k$. Demak, $n$ o‘lchamli fazoning chiziqli operatorlari $n$ ta vektordan iborat tartiblangan majmualar qancha bo‘lsa, «shuncha»; $q$ ta elementli chekli maydon ustida bu $(q^n)^n = q^{n^2}$ ta operator ($n = 2$ bo‘lganda $\mathbf{Z}_2$ ustida — 16 ta). Quyidagi 1-rasm 1.3-natijani tekislikda ko‘rsatadi: $\varphi(\boldsymbol{e}_1)$ va $\varphi(\boldsymbol{e}_2)$ ni sudrab, operatorni to‘liq berasiz.</p>
+        <div class="env example" data-name="1.3-natija">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{e}_1 = (1, 0)$, $\boldsymbol{e}_2 = (0, 1)$ bazisli $\mathscr{R}^2$ da: $\boldsymbol{c}_1 = (0, 1)$, $\boldsymbol{c}_2 = (-1, 0)$ — $90^\circ$ ga burishni beradi, $\varphi(x_1, x_2) = (-x_2, x_1)$; $\boldsymbol{c}_1 = (1, 0)$, $\boldsymbol{c}_2 = (1, 1)$ — $(x_1, x_2) \mapsto (x_1 + x_2, x_2)$ siljitishni.</p>
+          <p><b>(b) Hayotdan.</b> To‘g‘ri chiziqlar to‘g‘ri chiziqligicha, koordinatalar boshi esa o‘z joyida qoladigan rezina varaq deformatsiyasini tasvirlash uchun «o‘ngga» va «yuqoriga» yo‘nalgan ikki strelka qayerga o‘tishini aytish yetarli.</p>
+          <p><b>(c) Dasturlashda.</b> Grafikadagi affin almashtirishlar (CSS da <code>transform: matrix(a, b, c, d, …)</code>, <code>matplotlib.transforms</code>): $a, b$ va $c, d$ sonlar — bazis vektorlarining obrazlari.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="linmap" data-config='{"fig": 1}'>
+      <p class="figcaption">Tekislikning chiziqli operatori bazis obrazlari bilan beriladi (1.1-teorema, 1.3-natija). $\varphi(\boldsymbol{e}_1)$ (ko‘k) va $\varphi(\boldsymbol{e}_2)$ (to‘q sariq) strelkalar uchini sudrang — ular bilan birga koordinata to‘rining (ingichka chiziqlar) va birlik kvadratning (bo‘yalgan parallelogramm) obrazi ham o‘zgaradi; xira punktir strelkalar — $\boldsymbol{e}_1$, $\boldsymbol{e}_2$ ning o‘zi. Matn rangidagi strelka — $\boldsymbol{x}$ vektor (uning uchini ham sudrash mumkin), firuza rangli strelka — uning $\varphi(\boldsymbol{x})$ obrazi; punktir u qanday qo‘shilib hosil bo‘lishini ko‘rsatadi: $x_1\varphi(\boldsymbol{e}_1) + x_2\varphi(\boldsymbol{e}_2)$. «ε», «1,5 ε», «proyeksiyalash», «burish», «siljitish», «aynigan» tugmalari ayniy operatorni, gomotetiyani, 3-misoldagi proyeksiyalashni, 90° ga burishni, siljitishni va rangi 1 bo‘lgan operatorni qo‘yadi; «o‘zingizniki» — sudraganingizdan keyin.</p>
+    </div>
+  </div>
+</section>
+
+<section id="kernel">
+  <h2>Chiziqli operatorning yadrosi va obrazi</h2>
+  <div class="reader">
+    <p class="reader-h">Chiziqli operatorning yadrosi va obrazi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286">$\varphi$ — $\mathscr{V}$ vektor fazoning chiziqli operatori bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning umumiy sharti: bundan keyin $\varphi$ — operator ($\mathscr{V}$ ning o‘ziga akslantirishi). Yadro va obraz haqida aytilganlarning barchasi $\mathscr{U} \to \mathscr{V}$ chiziqli akslantirishlarga so‘zma-so‘z o‘tadi: yadro $\mathscr{U}$ da, obraz $\mathscr{V}$ da yotadi; 3–8-, 14-, 15-mashqlarda shunday qo‘llanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286">$\{x \in V \mid \varphi(\boldsymbol{x}) = \mathbf{0}\}$ to‘plam $\mathrm{Ker}\,\varphi$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>$\mathrm{Ker}$ — nemischa Kern, inglizcha kernel («yadro, mag‘iz») so‘zidan: operator «yo‘q qiladigan», ya’ni nol vektorga yuboradigan barcha vektorlar. Misol: $\varphi(x_1, x_2) = (x_1 + 2x_2,\ 2x_1 + 4x_2)$ uchun $\varphi(\boldsymbol{x}) = \mathbf{0}$ shart — bu $x_1 + 2x_2 = 0$, va $\mathrm{Ker}\,\varphi = \{(-2t, t) \mid t \in \mathbf{R}\}$ — to‘g‘ri chiziq. Yadroni topish — bir jinsli chiziqli tenglamalar sistemasini yechish (<a data-lesson="7.26"></a>).</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Figurali qavs ichidagi birinchi $x$ oddiy shriftda bosilgan, garchi bu $\varphi(\boldsymbol{x})$ dagi (yarim qalin) vektorning o‘zi bo‘lsa ham; iqtibosda — kitobdagidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286">Boshqacha aytganda, $\mathrm{Ker}\,\varphi$ to‘plam nol vektorning $\varphi$ akslantirishdagi to‘la proobrazidir, $\mathrm{Ker}\,\varphi = \varphi^{-1}(\mathbf{0})$.</summary>
+      <div class="sent-body">
+        <p>$B$ to‘plamning $f$ akslantirishdagi to‘la proobrazi — $f(x) \in B$ bo‘lgan barcha $x$ lar to‘plami (<a data-lesson="7.9"></a>). Bu yerda $B = \{\mathbf{0}\}$, va $\varphi^{-1}(\mathbf{0})$ — $\varphi^{-1}(\{\mathbf{0}\})$ ning qisqartmasi. $\varphi^{-1}$ yozuvi $\varphi$ ga teskari akslantirish borligini anglatmaydi: proobraz istalgan akslantirish uchun aniqlangan. Yadro doimo $\mathbf{0}$ ni o‘z ichiga oladi, chunki $\varphi(\mathbf{0}) = \mathbf{0}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286">$\varphi$ operatorning chiziqliligiga ko‘ra bu to‘plam qo‘shishga va skalyarlarga ko‘paytirishga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p>Agar $\varphi(\boldsymbol{a}) = \mathbf{0}$ va $\varphi(\boldsymbol{b}) = \mathbf{0}$ bo‘lsa, u holda $\varphi(\boldsymbol{a} + \boldsymbol{b}) = \varphi(\boldsymbol{a}) + \varphi(\boldsymbol{b}) = \mathbf{0} + \mathbf{0} = \mathbf{0}$ va $\varphi(\lambda\boldsymbol{a}) = \lambda\varphi(\boldsymbol{a}) = \lambda\mathbf{0} = \mathbf{0}$. To‘plam bo‘sh emas ($\mathbf{0} \in \mathrm{Ker}\,\varphi$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286">Demak, $\mathscr{V}$ fazoning asosiy to‘plami $\mathrm{Ker}\,\varphi$ bo‘lgan qism fazosi mavjud.</summary>
+      <div class="sent-body">
+        <p>Kulikovda qism fazo — qism algebra (<a data-lesson="7.36"></a>), qism algebra esa bosh amallarga nisbatan yopiq bo‘lgan bo‘sh bo‘lmagan to‘plam bilan beriladi. Shuning uchun <a href="#s51">№&nbsp;51</a> dagi yopiqlik — kerak bo‘lgan narsaning hammasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="Ta’rif (chiziqli operatorning yadrosi)">TA’RIF. $\mathscr{V}$ vektor fazoning asosiy to‘plami $\mathrm{Ker}\,\varphi$ bo‘lgan qism fazosi $\varphi$ <em>chiziqli operatorning yadrosi</em> deb ataladi va $\mathscr{K}er\,\varphi$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Yadro — nolga o‘tadigan vektorlar qism fazosi. $\mathrm{Ker}$/$\mathscr{K}er$ farqi $V$/$\mathscr{V}$ farqining o‘zi: to‘plam va undagi fazo.</p>
+        <div class="env example" data-name="yadrolar">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^2$ dagi $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$ operator: $\mathscr{K}er = \mathscr{L}((2, -1))$. $\mathscr{R}^3$ dagi $\begin{pmatrix} 1 &amp; 2 &amp; 3 \\ 4 &amp; 5 &amp; 6 \\ 7 &amp; 8 &amp; 9 \end{pmatrix}$ operator: $\mathscr{K}er = \mathscr{L}((1, -2, 1))$ (tekshirish: $1 - 4 + 3 = 4 - 10 + 6 = 7 - 16 + 9 = 0$). 3-misoldagi proyeksiyalashning yadrosi — $\mathscr{U}$; differensiallashniki — konstantalar; ayniy operatorniki — $\{\mathbf{0}\}$; nol operatorniki — butun $\mathscr{V}$.</p>
+          <p><b>(b) Hayotdan.</b> $(p_1, p_2) = (10, 10)$ narxnoma bo‘yicha xarid summasi: «birinchi tovarning bir birligini ikkinchisining bir birligiga» almashtirish — $(1, -1)$ vektor — summani o‘zgartirmaydi. U $\boldsymbol{x} \mapsto 10x_1 + 10x_2$ akslantirishning yadrosida yotadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Agar belgilar uchun $x_3 = x_1 + x_2$ bo‘lsa (multikollinearlik), $(1, 1, -1)$ vektor $X$ ma’lumotlar matritsasining yadrosida yotadi: $\boldsymbol{w}$ va $\boldsymbol{w} + t(1, 1, -1)$ vaznlar bir xil bashorat beradi — regressiyaning yechimi yagona emas; L2-regulyarizatsiya ulardan bittasini tanlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Yadro — «operator o‘zgartirmaydigan vektorlar» emas: ular qo‘zg‘almas vektorlar, $\varphi(\boldsymbol{x}) = \boldsymbol{x}$, — butunlay boshqa narsa (ayniy operatorda hamma vektor qo‘zg‘almas, yadro esa nol). Yadro $\varphi(\boldsymbol{x}) = \mathbf{0}$ bo‘lgan qandaydir to‘plam ham emas, balki bunday vektorlarning <em>hammasi</em>: faqat $(2, -1)$ vektor emas, butun $\mathscr{L}((2, -1))$ to‘g‘ri chiziq.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="Ta’rif (operatorning defekti)">Yadroning o‘lchami $\varphi$ <em>operatorning defekti</em> deb ataladi, defekt $\varphi = \dim\mathscr{K}er\,\varphi$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Defekt (nullity) — «nechta o‘lchov yo‘qoladi». O‘lcham yadro chekli o‘lchamli bo‘lganda aniqlangan — masalan, $\mathscr{V}$ chekli o‘lchamli bo‘lganda (3.5-teorema).</p>
+        <div class="env example" data-name="defektlar">
+          <p><b>(a) Sonlarda.</b> $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$ ning defekti 1 ga teng; <a href="#s53">№&nbsp;53</a> dagi $3 \times 3$ matritsaniki — 1; $\mathscr{R}^3 \to$ «yuqoridan ko‘rinish» proyeksiyalashniki — 1; $\mathscr{R}^3$ ning nol operatoriniki — 3; ayniy operatorniki — 0.</p>
+          <p><b>(b) Hayotdan.</b> Uch o‘lchamli sahnaning fotosurati bitta o‘lchovni — chuqurlikni — yo‘qotadi: surat tekisligiga proyeksiyalashning defekti 1 ga teng.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Ma’lumotlar matritsasining defekti — «ortiqcha», boshqalari orqali chiziqli ifodalanadigan belgilar soni; <code>X.shape[1] - np.linalg.matrix_rank(X)</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Defekt — matritsaning nol ustunlari soni emas: $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$ da nol ustunlar yo‘q, defekti esa 1. Obraz-vektordagi nollar soni ham emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286">$\{\varphi(\boldsymbol{x}) \mid \boldsymbol{x} \in V\}$ to‘plam $\mathrm{Im}\,\varphi$ yoki $\varphi(V)$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p>$\mathrm{Im}$ — image, «obraz» so‘zidan: operatorning barcha qiymatlari. $\varphi(V)$ yozuvi — $V$ to‘plamning akslantirishdagi obrazi (<a data-lesson="7.9"></a>). Misol: $\varphi(x_1, x_2) = (x_1 + 2x_2,\ 2x_1 + 4x_2) = (x_1 + 2x_2)(1, 2)$ uchun obraz — $\{t(1, 2)\}$ to‘g‘ri chiziq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286">$\varphi$ operatorning chiziqliligiga ko‘ra bu to‘plam qo‘shishga va skalyarlarga ko‘paytirishga nisbatan yopiq.</summary>
+      <div class="sent-body">
+        <p>So‘zma-so‘z <a href="#s51">№&nbsp;51</a> dagi jumlaning o‘zi, ammo isboti boshqacha: $\varphi(\boldsymbol{a}) + \varphi(\boldsymbol{b}) = \varphi(\boldsymbol{a} + \boldsymbol{b})$ va $\lambda\varphi(\boldsymbol{a}) = \varphi(\lambda\boldsymbol{a})$ — obrazlar yig‘indisi va obrazning karralisi o‘zlari ham obrazdir. Bu yerda chiziqlilik «o‘ngdan chapga» o‘qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286">Demak, $\mathscr{V}$ fazoning asosiy to‘plami $\mathrm{Im}\,\varphi$ bo‘lgan qism fazosi mavjud.</summary>
+      <div class="sent-body">
+        <p><a href="#s52">№&nbsp;52</a> dagi kabi: bo‘sh bo‘lmagan ($\mathbf{0} = \varphi(\mathbf{0})$) yopiq to‘plam — qism fazoning asosiy to‘plami.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="Ta’rif (chiziqli operatorning obrazi)">TA’RIF. $\mathscr{V}$ vektor fazoning asosiy to‘plami $\mathrm{Im}\,\varphi$ bo‘lgan qism fazosi $\varphi$ <em>chiziqli operatorning obrazi</em> deb ataladi va $\mathscr{I}m\,\varphi$ bilan belgilanadi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Obraz — barcha qiymatlar qism fazosi. $A$ matritsaga ko‘paytirish operatori (5-misol) uchun $AX = x_1A_1 + \ldots + x_nA_n$, bu yerda $A_j$ — $A$ ning ustunlari; shuning uchun obraz — ustunlarning chiziqli qobig‘i (column space).</p>
+        <div class="env example" data-name="obrazlar">
+          <p><b>(a) Sonlarda.</b> $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$: $\mathscr{I}m = \mathscr{L}((1, 2))$; <a href="#s53">№&nbsp;53</a> dagi $3 \times 3$ matritsa: obraz — $\mathscr{L}((1, 4, 7), (2, 5, 8))$ tekislik; 3-misoldagi proyeksiyalashniki — $\mathscr{L}$; $C^\infty$ dagi differensiallashniki — butun fazo.</p>
+          <p><b>(b) Hayotdan.</b> Uch bo‘yoqni istalgan nisbatda aralashtirib, faqat «obraz»dagi tuslarni olamiz — agar uchinchi bo‘yoqning o‘zi dastlabki ikkitasining aralashmasi bo‘lsa, u yangi tus qo‘shmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli regressiyaning $X\boldsymbol{w}$ bashoratlari doimo $X$ matritsaning obrazida yotadi; eng kichik kvadratlar usuli javoblarning $\boldsymbol{y}$ vektorini shu obrazga proyeksiyalaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Obraz — «bazis vektorlarining obrazlari» emas, balki ularning chiziqli qobig‘i: $\varphi(x_1, x_2) = (x_1, x_2)$ da bazis obrazlari — ikki strelka, obraz esa — butun tekislik. Obraz butun $\mathscr{V}$ bo‘lishi ham shart emas: proyeksiyalashda u — faqat $\mathscr{L}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="Ta’rif (operatorning rangi)">$\varphi$ operator obrazining o‘lchami $\varphi$ <em>operatorning rangi</em> deb ataladi, rang $\varphi = \dim(\mathscr{I}m\,\varphi)$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Rang (rank) — «nechta o‘lchov qoladi». Matritsaga ko‘paytirish operatori uchun bu — matritsaning rangi, ya’ni chiziqli erkli ustunlarning maksimal soni (<a data-lesson="7.28"></a>); 2-§ da (<a data-lesson="7.42"></a>) operatorning rangi uning istalgan bazisdagi matritsasining rangiga tengligi isbotlanadi.</p>
+        <div class="env example" data-name="ranglar">
+          <p><b>(a) Sonlarda.</b> $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$ ning rangi — 1, <a href="#s53">№&nbsp;53</a> dagi $3 \times 3$ matritsaniki — 2, $\mathscr{R}^n$ ning ayniy operatoriniki — $n$, nol operatorniki — 0, $(x_1, x_2, x_3) \mapsto (x_1, x_2, 0)$ operatorniki — 2.</p>
+          <p><b>(b) Hayotdan.</b> Devordagi soyaning (tekislikka proyeksiyaning) rangi 2: buyumning uch o‘lchovidan soyada ikkitasi ko‘rinadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Kichik rangli yaqinlashtirish: $k$ ta singulyar sonli SVD $k$ rangli operatorni beradi; LoRA rangi $r$ dan oshmaydigan $\Delta W = BA$ vaznlar tuzatmasini o‘rgatadi ($B$ da $r$ ta ustun bor).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Rang — matritsaning nolmas elementlari soni ham, matritsaning o‘lchami ham emas: nollarsiz $\begin{pmatrix} 1 &amp; 1 \\ 1 &amp; 1 \end{pmatrix}$ ning rangi 1. <a href="#s53">№&nbsp;53</a> dagi $3 \times 3$ matritsaning rangi — 2, garchi uning barcha elementlari noldan farqli va har xil bo‘lsa ham.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="1.4-teorema">1.4-TEOREMA. <em>$\varphi$ — chekli o‘lchamli $\mathscr{V}$ vektor fazoning chiziqli operatori bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: chekli o‘lchamlilik majburiy — cheksiz o‘lchamli fazoda «o‘lchamlar yig‘indisi» ma’noga ega bo‘lmasligi mumkin (4-misoldagi $\mathrm{D}$ ning defekti 1, rangi esa cheksiz).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="1.4-teorema"><em>U holda</em><br>(1) $\varphi$ <em>operatorning rangi va defekti yig‘indisi</em> $\dim\mathscr{V}$ <em>ga teng</em>.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\dim\mathscr{I}m\,\varphi + \dim\mathscr{K}er\,\varphi = \dim\mathscr{V}$ — rang va defekt haqidagi teorema (rank–nullity theorem). Ma’nosi: fazoning har bir o‘lchovi yo obrazgacha «yetib boradi», yo yadroda «yo‘qoladi» — uchinchisi yo‘q. Qancha o‘lchov siqilib yo‘qolsa, obraz shunchaga kichik bo‘ladi.</p>
+        <div class="env example" data-name="1.4-teorema">
+          <p><b>(a) Sonlarda.</b> $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$: $1 + 1 = 2$; <a href="#s53">№&nbsp;53</a> dagi $3 \times 3$ matritsa: $2 + 1 = 3$; darajasi $\leqslant 3$ bo‘lgan ko‘phadlardagi $\mathrm{D}$: $3 + 1 = 4$; ayniy operator: $n + 0$; nol operator: $0 + n$. Hisoblash bilan tekshirilgan: <code>matrix_rank</code> 1 va 2 ni beradi, yadrolar yuqorida topilgan.</p>
+          <p><b>(b) Hayotdan.</b> Uch o‘lchamli buyumni soyaga siqib (rang 2), roppa-rosa bitta o‘lchovni — chuqurlikni — yo‘qotamiz (defekt 1): $2 + 1 = 3$.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> 8 rangli LoRA tuzatmasi bo‘lgan $\mathbf{R}^{512} \to \mathbf{R}^{512}$ qatlam: $\Delta W$ tuzatmaning yadrosi kamida $512 - 8 = 504$ o‘lchamli — u chiqishni kirishlarning faqat kichik qism fazosida o‘zgartiradi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Yig‘indi qiymatlar fazosining emas, <em>aniqlanish sohasining</em> o‘lchamiga teng: $\mathscr{R}^3 \to \mathscr{R}^2$, $(x_1, x_2, x_3) \mapsto (x_1, x_2)$ akslantirishning rangi 2 va defekti 1, yig‘indi $3 = \dim\mathscr{R}^3$, $2$ emas (14-mashq). Chekli o‘lchamliliksiz: $C^\infty(\mathbf{R})$ dagi $\mathrm{D}$ — defekti 1, obrazi — butun fazo, va «$\dim\mathscr{V} - 1$» ma’noga ega emas.</p>
+        </div>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Teoremaning xulosasi (1) raqami bilan yangi satrdan terilgan, garchi band bitta bo‘lsa ham, — isbotda «(1) tasdiq»ga havola qilish uchun. Raqam va $\dim\mathscr{V}$ tik shriftda, qolgani kursivda terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="1.4-teoremaning isboti"><span class="sp">Isbot</span>. Birinchi hol: $\mathrm{Ker}\,\varphi = \{\mathbf{0}\}$.</summary>
+      <div class="sent-body">
+        <p>Isbot ikki holga bo‘lingan: yadro nol (defekt 0) va yadro nolmas. Birinchi holda rang $\dim\mathscr{V}$ ga tengligini isbotlash kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="1.4-teoremaning isboti">Agar $\mathscr{V}$ — nol fazo bo‘lsa, teoremaning xulosasi bajarilishini ko‘rish oson.</summary>
+      <div class="sent-body">
+        <p>$\{\mathbf{0}\}$ nol fazoning o‘lchami 0; uning yagona operatori — nol operator, yadrosi ham, obrazi ham $\{\mathbf{0}\}$ ga teng, rangi va defekti — 0: $0 + 0 = 0$. Bu hol alohida ajratilgan, chunki nol fazoning bazisi yo‘q (bazis — bo‘sh bo‘lmagan sistema, <a data-lesson="7.37"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="1.4-teoremaning isboti">$\mathscr{V}$ — nolmas fazo deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>U holda 3.1-teoremaga ko‘ra chekli o‘lchamli nolmas fazoning bazisi bor.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="1.4-teoremaning isboti">$\dim\mathscr{V} = n$ va $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\mathscr{V}$ fazoning bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bazisni tayinlaymiz; o‘lcham — undagi vektorlar soni (u bazisga bog‘liq emasligi haqidagi 3.2-teorema).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="1.4-teoremaning isboti">U holda $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ vektorlar sistemasi $\mathscr{I}m\,\varphi$ fazoni yasaydi, ya’ni $\mathrm{Im}\,\varphi = L(\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n))$.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{x} = \sum\alpha_i\boldsymbol{e}_i$ bo‘lgan istalgan $\varphi(\boldsymbol{x})$ obraz (1) formulaga ko‘ra (<a href="#s9">№&nbsp;9</a>) $\sum\alpha_i\varphi(\boldsymbol{e}_i)$ ga teng — bu bazis obrazlarining chiziqli kombinatsiyasi; aksincha, istalgan bunday $\sum\alpha_i\varphi(\boldsymbol{e}_i) = \varphi(\sum\alpha_i\boldsymbol{e}_i)$ kombinatsiya — obraz. Bu faqat birinchi holda emas, <em>istalgan</em> chiziqli operator uchun to‘g‘ri: obrazni bazis obrazlari yasaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="1.4-teoremaning isboti">Bu vektorlar sistemasi chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>Birinchi holning sharti ($\mathrm{Ker}\,\varphi = \{\mathbf{0}\}$) shu yerda ilk bor ishlatiladi: usiz bazis obrazlari bog‘liq bo‘lib qolishi mumkin ($\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$ da: $(1, 2)$ va $(2, 4)$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286" data-role="1.4-teoremaning isboti">Haqiqatan ham, agar $$\lambda_1\varphi(\boldsymbol{e}_1) + \ldots + \lambda_n\varphi(\boldsymbol{e}_n) = \mathbf{0},$$ bo‘lsa, $\varphi$ operatorning chiziqliligiga ko‘ra $$\varphi(\lambda_1\boldsymbol{e}_1 + \ldots + \lambda_n\boldsymbol{e}_n) = \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>Chiziqli erklilikni ta’rif bo‘yicha tekshirish: nolga teng chiziqli kombinatsiyani olamiz va barcha koeffitsiyentlar nol ekanini isbotlaymiz. O‘tish — o‘ngdan chapga o‘qilgan (1) formula: obrazlar kombinatsiyasi kombinatsiyaning obrazidir.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="286–287" data-role="1.4-teoremaning isboti">$\mathrm{Ker}\,\varphi = \{\mathbf{0}\}$ bo‘lgani uchun, bundan $$\lambda_1\boldsymbol{e}_1 + \ldots + \lambda_n\boldsymbol{e}_n = \mathbf{0}$$ kelib chiqadi va vektorlarning chiziqli erkliligiga ko‘ra $\lambda_1 = 0, \ldots, \lambda_n = 0$.</summary>
+      <div class="sent-body">
+        <p>$\lambda_1\boldsymbol{e}_1 + \ldots + \lambda_n\boldsymbol{e}_n$ vektor yadroda yotadi, yadro esa bitta noldan iborat. Bazis vektorlari chiziqli erkli, shuning uchun ularning nolga teng kombinatsiyasi trivial.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Ibora siqiq: «vektorlarning chiziqli erkliligiga ko‘ra» deganda $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ vektorlar nazarda tutiladi, ularning o‘zi atalmagan. «$\lambda_1 = 0, \ldots, \lambda_n = 0$» dagi ko‘p nuqta satr ko‘chirilishi bilan uzilgan va takrorlangan; iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Shunday qilib, $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ sistema $\mathscr{I}m\,\varphi$ fazoning bazisidir va shuning uchun $\varphi$ ning rangi $n$ ga teng.</summary>
+      <div class="sent-body">
+        <p>Yasaydi (<a href="#s66">№&nbsp;66</a>) va chiziqli erkli (<a href="#s69">№&nbsp;69</a>) — demak, $n$ ta vektordan iborat bazis, va $\dim\mathscr{I}m\,\varphi = n$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Bundan tashqari, $\varphi$ ning defekti nolga teng.</summary>
+      <div class="sent-body">
+        <p>Nol qism fazoning o‘lchami 0 (yettinchi bobdagi kelishuvga ko‘ra).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Demak, (1) tasdiq o‘rinli.</summary>
+      <div class="sent-body">
+        <p>$n + 0 = n = \dim\mathscr{V}$. Yo‘l-yo‘lakay isbotlandi: agar yadro nol bo‘lsa, obraz — butun $\mathscr{V}$ ($n$ o‘lchamli qism fazo $\mathscr{V}$ bilan ustma-ust tushadi, 3.3-xossa); chekli o‘lchamli fazo operatorlari uchun «inyektiv»likdan «ustiga»lik kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Ikkinchi hol: $\mathrm{Ker}\,\varphi \ne \{\mathbf{0}\}$.</summary>
+      <div class="sent-body">
+        <p>Endi yadroda nolmas vektor bor; g‘oya — yadroning bazisini olib, uni butun fazoning bazisigacha to‘ldirish va <em>qo‘shilgan</em> vektorlarning obrazlari obrazning bazisi ekanini ko‘rsatish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">$\varphi$ ning defekti $r$ ga teng va $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_r$ — $\varphi$ operator yadrosining bazisi, $\mathscr{K}er\,\varphi$ fazoning bazisi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Yadro nolmas va chekli o‘lchamli (chekli o‘lchamli fazoning qism fazosi, 3.5-teorema), shuning uchun uning bazisi bor; $r \geqslant 1$. «$\mathscr{K}er\,\varphi$ fazoning bazisi» so‘zlari gap qism fazo haqida ketayotganini aniqlashtiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Agar $r = \dim\mathscr{V}$ bo‘lsa, (1) tasdiq bajarilishi ravshan.</summary>
+      <div class="sent-body">
+        <p>O‘lchami $\dim\mathscr{V}$ bo‘lgan yadro $\mathscr{V}$ bilan ustma-ust tushadi (3.3-xossa); demak, $\varphi$ — nol operator, obraz $\{\mathbf{0}\}$, rang 0, va $0 + r = \dim\mathscr{V}$.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «Yesli» («Agar») so‘zidagi «i» harfining qiya chizig‘i bosilmay qolgan (u «n» ga o‘xshab ko‘rinadi); iqtibosda so‘zning to‘g‘ri ma’nosi berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">$r &lt; n = \dim\mathscr{V}$ deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Qolgan hol: $r \leqslant n$ doimo o‘rinli (3.2-xossa), tenglik ko‘rib chiqildi. Shu yerning o‘zida $n$ belgisi ham kiritiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Bu holda $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_r$ sistemani $\mathscr{V}$ fazoning bazisigacha to‘ldirish mumkin.</summary>
+      <div class="sent-body">
+        <p>3.6-teorema (<a data-lesson="7.37"></a>): bazis bo‘lmagan chiziqli erkli sistemani bazisgacha to‘ldirish mumkin. $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_r$ sistema chiziqli erkli (yadroning bazisi) va $\mathscr{V}$ ning bazisi emas (unda $r &lt; n$ ta vektor bor).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">$\boldsymbol{e}_1, \ldots, \boldsymbol{e}_r, \boldsymbol{e}_{r+1}, \ldots, \boldsymbol{e}_n$ — $\mathscr{V}$ fazoning bazisi bo‘lsin; u holda $$\mathrm{Im}\,\varphi = L(\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)).$$</summary>
+      <div class="sent-body">
+        <p>Tenglik — <a href="#s66">№&nbsp;66</a> dagi mulohazaning o‘zi: obrazni bazis obrazlari yasaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">$\varphi(\boldsymbol{e}_1) = \mathbf{0}, \ldots, \varphi(\boldsymbol{e}_r) = \mathbf{0}$ bo‘lgani uchun $$\mathrm{Im}\,\varphi = L(\varphi(\boldsymbol{e}_{r+1}), \ldots, \varphi(\boldsymbol{e}_n)),$$ ya’ni $\varphi(\boldsymbol{e}_{r+1}), \ldots, \varphi(\boldsymbol{e}_n)$ vektorlar sistemasi $\mathscr{I}m\,\varphi$ fazoni yasaydi.</summary>
+      <div class="sent-body">
+        <p>Dastlabki $r$ ta vektor yadroda yotadi, ularning obrazlari — nol; nol vektorni sistemadan chiqarib tashlash mumkin, chiziqli qobiq o‘zgarmaydi ($i \leqslant r$ bo‘lganda $\varphi(\boldsymbol{e}_i) = \mathbf{0}$ bo‘lgan $\sum\alpha_i\varphi(\boldsymbol{e}_i)$ — faqat $\varphi(\boldsymbol{e}_{r+1}), \ldots, \varphi(\boldsymbol{e}_n)$ ning kombinatsiyasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Bu sistema chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p>Bosh qadam: qo‘shilgan vektorlarning $n - r$ ta obrazi erkli. Shunda rang $= n - r$ va hammasi isbotlangan bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Haqiqatan ham, agar $$\lambda_{r+1}\varphi(\boldsymbol{e}_{r+1}) + \ldots + \lambda_n\varphi(\boldsymbol{e}_n) = \mathbf{0},$$ bo‘lsa, $\varphi$ operatorning chiziqliligiga ko‘ra $$\varphi(\lambda_{r+1}\boldsymbol{e}_{r+1} + \ldots + \lambda_n\boldsymbol{e}_n) = \mathbf{0},$$ bundan esa $$\lambda_{r+1}\boldsymbol{e}_{r+1} + \ldots + \lambda_n\boldsymbol{e}_n \in \mathrm{Ker}\,\varphi.$$</summary>
+      <div class="sent-body">
+        <p><a href="#s68">№&nbsp;68</a> dagi kabi: obrazlarning nolga teng kombinatsiyasi — kombinatsiyaning obrazi, demak, kombinatsiyaning o‘zi yadroda yotadi (yadro ta’rifi, <a href="#s49">№&nbsp;49</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">$\boldsymbol{e}_1, \ldots, \boldsymbol{e}_r$ — $\mathscr{K}er\,\varphi$ fazoning bazisi bo‘lgani uchun shunday $\lambda_1, \ldots, \lambda_r$ skalyarlar mavjudki, $$\lambda_{r+1}\boldsymbol{e}_{r+1} + \ldots + \lambda_n\boldsymbol{e}_n = \lambda_1\boldsymbol{e}_1 + \ldots + \lambda_r\boldsymbol{e}_r$$ va $$(-\lambda_1)\boldsymbol{e}_1 + \ldots + (-\lambda_r)\boldsymbol{e}_r + \lambda_{r+1}\boldsymbol{e}_{r+1} + \ldots + \lambda_n\boldsymbol{e}_n = \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>Yadrodagi vektor yadro bazisi bo‘yicha yoyiladi — bu birinchi tenglik. O‘ng tomonni chapga o‘tkazib (qarama-qarshi vektorni qo‘shib), ikkinchisini olamiz: $\mathscr{V}$ bazisining <em>barcha</em> vektorlarining nolga teng chiziqli kombinatsiyasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Bundan $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ vektorlarning chiziqli erkliligiga ko‘ra tenglikning chap tomonidagi barcha koeffitsiyentlar, xususan, $\lambda_{r+1} = 0, \ldots, \lambda_n = 0$ ham nolga tengligi kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>Bazisning nolga teng kombinatsiyasi trivial: $-\lambda_1, \ldots, -\lambda_r$ ham, $\lambda_{r+1}, \ldots, \lambda_n$ ham nolga teng. Bizga faqat keyingilari — <a href="#s81">№&nbsp;81</a> dagi koeffitsiyentlar — kerak. Chiziqli erklilik isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Shunday qilib, $\varphi(\boldsymbol{e}_{r+1}), \ldots, \varphi(\boldsymbol{e}_n)$ vektorlar sistemasi $\mathscr{I}m\,\varphi$ fazoning bazisidir va $\varphi$ ning rangi $n - r$ ga teng.</summary>
+      <div class="sent-body">
+        <p>Yasaydi (<a href="#s79">№&nbsp;79</a>) va erkli (<a href="#s83">№&nbsp;83</a>) — $n - r$ ta vektordan iborat bazis.</p>
+        <p><strong>Misolda tekshirish.</strong> $\varphi = \begin{pmatrix} 1 &amp; 2 &amp; 3 \\ 4 &amp; 5 &amp; 6 \\ 7 &amp; 8 &amp; 9 \end{pmatrix}$, $r = 1$, $\boldsymbol{e}_1 = (1, -2, 1)$ — yadro bazisi; uni $\boldsymbol{e}_2 = (1, 0, 0)$, $\boldsymbol{e}_3 = (0, 1, 0)$ vektorlar bilan to‘ldiramiz (sistemaning determinanti $\ne 0$). Obrazlar: $\varphi(\boldsymbol{e}_2) = (1, 4, 7)$, $\varphi(\boldsymbol{e}_3) = (2, 5, 8)$ — erkli, rang $3 - 1 = 2$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287" data-role="1.4-teoremaning isboti">Demak, (1) tasdiq to‘g‘ri. □</summary>
+      <div class="sent-body">
+        <p>$(n - r) + r = n = \dim\mathscr{V}$. Isbot chekli o‘lchamli $\mathscr{U}$ ni istalgan $\mathscr{V}$ ga o‘tkazuvchi chiziqli akslantirish uchun ham so‘zma-so‘z o‘tadi — bu 14-mashq: $\dim\mathscr{K}er\,\varphi + \dim\mathscr{I}m\,\varphi = \dim\mathscr{U}$. 2-rasm teoremani tekislikda ko‘rsatadi.</p>
+        <details class="deeper">
+          <summary>Izomorfizm orqali qisqaroq</summary>
+          <div class="deeper-body">
+            <p>Isbotning ikkinchi qismini shunday qayta aytib berish mumkin: $\mathscr{V} = \mathscr{K}er\,\varphi \oplus \mathscr{W}$, bu yerda $\mathscr{W} = \mathscr{L}(\boldsymbol{e}_{r+1}, \ldots, \boldsymbol{e}_n)$ (3.8-natija), va $\varphi$ ning $\mathscr{W}$ dagi toraymasi — $\mathscr{W}$ ning $\mathscr{I}m\,\varphi$ ustiga izomorfizmi: u <a href="#s79">№&nbsp;79</a> ga ko‘ra «ustiga» va $\mathscr{W} \cap \mathscr{K}er\,\varphi = \{\mathbf{0}\}$ bo‘lgani uchun inyektiv. Izomorf fazolarning o‘lchamlari teng (4.6-teorema), shuning uchun $\dim\mathscr{I}m\,\varphi = \dim\mathscr{W} = n - r$. Aynan shu da’vo — 15-mashq.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div data-widget="kerim" data-config='{"fig": 2}'>
+      <p class="figcaption">Tekislik chiziqli operatorining yadrosi va obrazi (1.4-teorema). «2», «1», «0» tugmalari operatorning rangini tanlaydi. Rang 1 bo‘lganda to‘q sariq to‘g‘ri chiziq — yadro, ko‘k to‘g‘ri chiziq — obraz; «yadro yo‘nalishi» va «obraz yo‘nalishi» slayderlari ularni buradi. Ko‘k nuqtalar — butun sonli panjara nuqtalarining obrazlari: rang 1 bo‘lganda ularning hammasi obraz to‘g‘ri chizig‘iga, rang 0 bo‘lganda — koordinatalar boshiga tushadi. $\boldsymbol{x}$ vektorning (matn rangidagi strelka) uchini sudrang: firuza rangli strelka — $\varphi(\boldsymbol{x})$, $\boldsymbol{x}$ orqali yadroga parallel o‘tgan punktir to‘g‘ri chiziq — obrazi xuddi shunday bo‘lgan barcha vektorlar, $\varphi^{-1}(\varphi(\boldsymbol{x})) = \boldsymbol{x} + \mathrm{Ker}\,\varphi$ (3-mashq). Tabloda — defekt, rang va ularning doimo 2 ga teng yig‘indisi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="operations">
+  <h2>Chiziqli akslantirishlar ustida amallar</h2>
+  <div class="reader">
+    <p class="reader-h">Chiziqli akslantirishlar ustida amallar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287">$\mathscr{U}$ va $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazolar, $\varphi$, $\psi$ — $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi chiziqli akslantirishlar bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Keyingi ikki ta’rifning umumiy sharti: $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ to‘plamda ikki amal — akslantirishlarni qo‘shish va akslantirishni skalyarga ko‘paytirish — kiritiladi. Ular «nuqtama-nuqta», $\mathscr{V}$ qiymatlar fazosidagi amallar orqali aniqlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="287–288" data-role="Ta’rif (chiziqli akslantirishlar yig‘indisi)">$\varphi + \psi$ yig‘indi $\mathscr{U}$ dagi $\boldsymbol{x}$ elementga $\mathscr{V}$ dagi $\varphi(\boldsymbol{x}) + \psi(\boldsymbol{x})$ elementni mos qo‘yuvchi, $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi akslantirish sifatida aniqlanadi, ya’ni $$(\varphi + \psi)(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + \psi(\boldsymbol{x}).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Chap tomondagi «+» belgisi — <em>akslantirishlar</em> ustidagi yangi amal, o‘ngdagisi — $\mathscr{V}$ dagi eski <em>vektorlarni</em> qo‘shish. Bu ta’rif chiziqlilikni talab qilmaydi: qiymatlari vektor fazoda bo‘lgan istalgan funksiyalar shunday qo‘shiladi; yig‘indining chiziqliligi — 1.5-tasdiqning mazmuni.</p>
+        <div class="env example" data-name="akslantirishlar yig‘indisi">
+          <p><b>(a) Sonlarda.</b> $\varphi(x_1, x_2) = (x_1, 0)$, $\psi(x_1, x_2) = (0, x_2)$: $(\varphi + \psi)(x_1, x_2) = (x_1, x_2)$ — ikki proyeksiyalashning yig‘indisi ayniy operator. Matritsaviy operatorlar uchun $(A + B)X = AX + BX$: yig‘indining matritsasi — matritsalar yig‘indisi.</p>
+          <p><b>(b) Hayotdan.</b> Ishlangan soatlarning funksiyalari sifatida ikki to‘lov (maosh va mukofot): $x$ soat uchun jami to‘lov — maosh($x$) + mukofot($x$).</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Qoldiq bog‘lanish: ResNet bloki $(\varepsilon + F)(\boldsymbol{x}) = \boldsymbol{x} + F(\boldsymbol{x})$ ni hisoblaydi; asosiy qatlam bilan LoRA adapterini birlashtirish — $(W + BA)\boldsymbol{x} = W\boldsymbol{x} + BA\boldsymbol{x}$.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Akslantirishlar yig‘indisi — kompozitsiya emas: $\varphi = \psi = 2\varepsilon$ uchun $\varphi + \psi = 4\varepsilon$ yig‘indi va $\varphi\psi = 4\varepsilon$ kompozitsiya tasodifan ustma-ust tushdi, $\varphi = \psi = 3\varepsilon$ uchun esa yig‘indi — $6\varepsilon$, kompozitsiya — $9\varepsilon$. Faqat aniqlanish sohasi va qiymatlar fazosi umumiy bo‘lgan akslantirishlarni qo‘shish mumkin: $\mathscr{R}^2 \to \mathscr{R}^2$ va $\mathscr{R}^2 \to \mathscr{R}^3$ qo‘shilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="Ta’rif (skalyar bilan akslantirishning ko‘paytmasi)">$\lambda \in F$ skalyar bilan $\varphi$ akslantirishning ko‘paytmasi $\boldsymbol{x} \in \mathscr{U}$ elementga $\mathscr{V}$ fazoning $\lambda\varphi(\boldsymbol{x})$ elementini mos qo‘yuvchi, $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi akslantirish sifatida aniqlanadi, ya’ni $(\lambda\varphi)(\boldsymbol{x}) = \lambda\varphi(\boldsymbol{x})$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Yana «nuqtama-nuqta»: $\lambda\varphi$ ning $\boldsymbol{x}$ dagi qiymati — $\varphi$ ning $\mathscr{V}$ da $\lambda$ ga ko‘paytirilgan qiymati. $(\lambda\varphi)(\boldsymbol{x})$ dagi qavslar avval yangi $\lambda\varphi$ akslantirish qurilishini, keyin u $\boldsymbol{x}$ ga qo‘llanishini ta’kidlaydi. 2-misoldagi $\lambda\varepsilon$ gomotetiya — xususiy hol.</p>
+        <div class="env example" data-name="akslantirishni skalyarga ko‘paytirish">
+          <p><b>(a) Sonlarda.</b> $\varphi(x_1, x_2) = (x_1 + x_2, x_2)$, $\lambda = 3$: $(3\varphi)(1, 2) = 3\,(3, 2) = (9, 6)$. Matritsalar uchun: $(\lambda A)X = \lambda(AX)$.</p>
+          <p><b>(b) Hayotdan.</b> Valyuta kursi: agar $\varphi$ — savatning so‘mdagi narxi bo‘lsa, $\tfrac{1}{90}\varphi$ — o‘sha narxning dollardagisi (kurs 90 bo‘lganda).</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> LoRA ning masshtablash koeffitsiyenti: $\tfrac{\alpha}{r}BA$ tuzatma — skalyar bilan chiziqli akslantirishning ko‘paytmasi; gradiyent tushishning $-\eta\nabla L$ qadami ham shunday.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(\lambda\varphi)(\boldsymbol{x})$ — argumenti «qandaydir tarzda» ko‘paytirilgan $\varphi(\boldsymbol{x})$ emas: chiziqli $\varphi$ uchun tasodifan $\lambda\varphi(\boldsymbol{x}) = \varphi(\lambda\boldsymbol{x})$, chiziqli bo‘lmagan $f(x) = x^2$ uchun esa: $(2f)(3) = 18$, ammo $f(2 \cdot 3) = 36$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\boldsymbol{x} \in \mathscr{U}$» deb bosilgan — asosiy to‘plamning $U$ harfi o‘rniga fazoning $\mathscr{U}$ yozma harfi. $\in$ belgisi bilan kitob hamma joyda asosiy to‘plamni yozadi (<a href="#s92">№&nbsp;92</a> da «$\boldsymbol{a}$, $\boldsymbol{b} \in U$», shu iboraning o‘zida «$\lambda \in F$»); kursda tahlil qilingan 1–8-boblarning barchasida fazoning yozma harfi bilan «$\in$» faqat shu yerda uchraydi. «$\boldsymbol{x} \in U$» bo‘lishi kerak. <a href="#s87">№&nbsp;87</a> dagi «$\mathscr{U}$ dagi» esa bosma xato emas: «iz» («dan») so‘zi bilan kitob yozma harfni ishlatadi. Iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1.5-tasdiq">1.5-TASDIQ. <em>$\varphi$ va $\psi$ — $\mathscr{U}$ vektor fazoni $\mathscr{V}$ vektor fazoga o‘tkazuvchi chiziqli akslantirishlar va $\lambda \in F$ bo‘lsin.</em></summary>
+      <div class="sent-body">
+        <p>Shart: <a href="#s86">№&nbsp;86</a> dagi ma’lumotlarning o‘zi va yana skalyar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1.5-tasdiq"><em>U holda $\varphi + \psi$ va $\lambda\varphi$ — $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi chiziqli akslantirishlardir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> <a href="#s87">№&nbsp;87</a> va <a href="#s88">№&nbsp;88</a> dagi amallar $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ dan tashqariga olib chiqmaydi: chiziqli akslantirishlarning yig‘indisi va karralisi — chiziqli.</p>
+        <div class="env example" data-name="1.5-tasdiq">
+          <p><b>(a) Sonlarda.</b> $\mathscr{R}^1$ da $\varphi(x) = 2x$, $\psi(x) = -5x$: $\varphi + \psi = -3x$ va $4\varphi = 8x$ — yana songa ko‘paytirishlar.</p>
+          <p><b>(b) Hayotdan.</b> Har biri daromadning tayinlangan foizi bo‘lgan ikki soliqning yig‘indisi — yana tayinlangan foiz.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli modellarning vaznli ansambli, $\tfrac12 W_1\boldsymbol{x} + \tfrac12 W_2\boldsymbol{x}$, — yana chiziqli model, matritsasi $\tfrac12(W_1 + W_2)$: chiziqli modellarni o‘rtachalash ifodalash imkoniyatiga hech narsa qo‘shmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Chiziqli bo‘lmagan akslantirishlarda yig‘indining «chiziqliligi» tasodifan paydo bo‘lishi mumkin: $f(x) = x^2 + x$ va $g(x) = -x^2$ chiziqli emas, $f + g = x$ esa chiziqli. Tasdiqning teskarisi ham noto‘g‘ri: $\varphi + \psi$ ning chiziqliligidan qo‘shiluvchilarning chiziqliligi kelib chiqmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1.5-tasdiqning isboti"><span class="sp">Isbot</span>. $\varphi + \psi$ yig‘indi chiziqlilik shartlarini qanoatlantiradi..</summary>
+      <div class="sent-body">
+        <p>Birinchi yarmi: yig‘indining chiziqliligi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Jumla oxirida ikkita nuqta bosilgan («lineynosti..»); bitta bo‘lishi kerak. Skanda ikkinchi nuqta to‘liq bosilmagan: birinchisining 6×6 px va 35 px bo‘yog‘iga qarshi 4×3 px va 10 px bo‘yoq (betdagi shubhasiz nuqtalarning eng maydalari — 16–21 px, dog‘chalar — 5–13 px). Hal qiluvchisi — joylashuvi: uning pastki cheti birinchi nuqtaniki kabi aynan satr chizig‘ida va u birinchisidan odatdagi masofada turibdi, betdagi barcha dog‘chalar esa o‘z satri chizig‘idan 7–20 px yuqorida yotadi. Shuning uchun bu — dog‘cha emas, balki bosilgan, ammo to‘liq chiqmagan nuqta; iqtibosda — kitobdagidek ikki nuqta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1.5-tasdiqning isboti">Haqiqatan ham, istalgan $\boldsymbol{a}$, $\boldsymbol{b} \in U$ va istalgan $\lambda \in F$ uchun quyidagilarga egamiz: $$(\varphi + \psi)(\boldsymbol{a} + \boldsymbol{b}) = \varphi(\boldsymbol{a} + \boldsymbol{b}) + \psi(\boldsymbol{a} + \boldsymbol{b}) = \varphi(\boldsymbol{a}) + \varphi(\boldsymbol{b}) + \psi(\boldsymbol{a}) + \psi(\boldsymbol{b}) = \varphi(\boldsymbol{a}) + \psi(\boldsymbol{a}) + \varphi(\boldsymbol{b}) + \psi(\boldsymbol{b}) = (\varphi + \psi)(\boldsymbol{a}) + (\varphi + \psi)(\boldsymbol{b});$$ $$(\varphi + \psi)(\lambda\boldsymbol{a}) = \varphi(\lambda\boldsymbol{a}) + \psi(\lambda\boldsymbol{a}) = \lambda\varphi(\boldsymbol{a}) + \lambda\psi(\boldsymbol{a}) = \lambda(\varphi(\boldsymbol{a}) + \psi(\boldsymbol{a})) = \lambda((\varphi + \psi)(\boldsymbol{a})).$$</summary>
+      <div class="sent-body">
+        <p>Birinchi satr, bo‘g‘inma-bo‘g‘in: yig‘indining ta’rifi; $\varphi$ va $\psi$ ning chiziqliligi; $\mathscr{V}$ da qo‘shishning kommutativligi va assotsiativligi ($\varphi(\boldsymbol{b})$ va $\psi(\boldsymbol{a})$ o‘rni almashtirildi); yig‘indining ta’rifi. Ikkinchisi: ta’rif; $\varphi$ va $\psi$ ning bir jinsliligi; $\mathscr{V}$ dagi $\lambda(\boldsymbol{u} + \boldsymbol{v}) = \lambda\boldsymbol{u} + \lambda\boldsymbol{v}$ distributivlik; yig‘indining ta’rifi. Faqat $\mathscr{V}$ vektor fazoning aksiomalari ishlatiladi.</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda «+» va «=» belgilari satr ko‘chirilgan joylarda takrorlangan; iqtibosda har bir formula bir satrda, belgilar bir martadan berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1.5-tasdiqning isboti">Shunday qilib, $\varphi + \psi$ — $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi chiziqli akslantirishdir.</summary>
+      <div class="sent-body">
+        <p>Chiziqlilikning ikkala sharti tekshirildi — 1.5-tasdiqning birinchi yarmi isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1.5-tasdiqning isboti">$\lambda\varphi$ ko‘paytma chiziqlilik shartlarini qanoatlantiradi.</summary>
+      <div class="sent-body">
+        <p>Ikkinchi yarmi: karralining chiziqliligi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1.5-tasdiqning isboti">Haqiqatan ham, istalgan $\boldsymbol{a}$, $\boldsymbol{b} \in U$ va istalgan $\lambda \in F$ uchun quyidagilarga egamiz: $$(\lambda\varphi)(\boldsymbol{a} + \boldsymbol{b}) = \lambda(\varphi(\boldsymbol{a} + \boldsymbol{b})) = \lambda(\varphi(\boldsymbol{a}) + \varphi(\boldsymbol{b})) = \lambda\varphi(\boldsymbol{a}) + \lambda\varphi(\boldsymbol{b}) = (\lambda\varphi)(\boldsymbol{a}) + (\lambda\varphi)(\boldsymbol{b});$$ $$(\lambda\varphi)(\mu\boldsymbol{a}) = \lambda\varphi(\mu\boldsymbol{a}) = \lambda(\mu\varphi(\boldsymbol{a})) = (\lambda\mu)\varphi(\boldsymbol{a}) = \mu(\lambda\varphi(\boldsymbol{a})) = \mu((\lambda\varphi)(\boldsymbol{a})).$$</summary>
+      <div class="sent-body">
+        <p>Birinchi satr: $\lambda\varphi$ ning ta’rifi; $\varphi$ ning additivligi; $\mathscr{V}$ dagi distributivlik; ta’rif. Ikkinchisi — ixtiyoriy $\mu$ skalyar uchun bir jinslilikni tekshirish: ta’rif; $\varphi$ ning bir jinsliligi; $\lambda(\mu\boldsymbol{v}) = (\lambda\mu)\boldsymbol{v}$ aksioma; <em>maydonning kommutativligi</em> $\lambda\mu = \mu\lambda$ va yana o‘sha aksioma; ta’rif. Kommutativliksiz (kvaternionlar jismi ustida) chiziqli akslantirishning karralisi chiziqli bo‘lmasligi ham mumkin edi.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>$\lambda$ skalyar bu yerda allaqachon band — bu $\lambda\varphi$ akslantirishning tayinlangan ko‘paytuvchisi; bir jinslilikda ixtiyoriy $\mu$ skalyar tekshiriladi, u esa matnda kiritilmagan. Aniqrog‘i shunday bo‘lar edi: «istalgan $\boldsymbol{a}$, $\boldsymbol{b} \in U$ va istalgan $\mu \in F$ uchun».</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1.5-tasdiqning isboti">Demak, $\lambda\varphi$ — $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi chiziqli akslantirishdir. □</summary>
+      <div class="sent-body">
+        <p>Ikkala qism ham isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1.6-natija">1.6-NATIJA. $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ <em>to‘plam</em> <em>qo‘shishga va skalyarlarga ko‘paytirishga nisbatan yopiq.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 1.5-tasdiqning to‘plamlar tilidagi qayta bayoni. Endi vektor fazoning barcha aksiomalarini tekshirish oson (ular $\mathscr{V}$ dan nuqtama-nuqta meros bo‘lib o‘tadi: nol element — nol akslantirish, $\varphi$ ga qarama-qarshisi — $(-1)\varphi$) va $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ to‘plam $\mathscr{H}om(\mathscr{U}, \mathscr{V})$ vektor fazoga aylanadi — 12-, 13-mashqlar uni aynan shunday ataydi.</p>
+        <div class="env example" data-name="1.6-natija">
+          <p><b>(a) Sonlarda.</b> $\mathrm{Hom}(\mathscr{R}^2, \mathscr{R}^2)$ — bu «$2 \times 2$ matritsalar fazosi», o‘lchami 4: har bir operator — matritsasida bitta bir turgan to‘rtta operatorning kombinatsiyasi.</p>
+          <p><b>(b) Hayotdan.</b> Narxnomalarni (narxning chiziqli funksiyalarini) qo‘shish va songa ko‘paytirish mumkin — yana narxnoma chiqadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Chiziqli qatlam vaznlari fazosi — vektor fazo: $W - \eta G$ gradiyent qadami va modellarni o‘rtachalash (model soup, federated averaging) undan tashqariga olib chiqmaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\mathscr{R}^2 \to \mathscr{R}^2$ <em>izomorfizmlar</em> to‘plami qo‘shishga nisbatan yopiq emas: $\varepsilon + (-\varepsilon) = 0$ — izomorfizm emas. $\boldsymbol{b} \ne \mathbf{0}$ bo‘lgan $\boldsymbol{x} \mapsto A\boldsymbol{x} + \boldsymbol{b}$ ko‘rinishidagi akslantirishlar to‘plami $0$ ga ko‘paytirishga nisbatan yopiq emas.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="1-mashq"><strong>1.</strong> $\varphi$ — $\mathscr{F}$ maydon ustidagi bir o‘lchamli $\mathscr{V}$ vektor fazoning chiziqli operatori bo‘lsin. Istalgan $x \in V$ vektor uchun $\varphi(\boldsymbol{x}) = \lambda\boldsymbol{x}$ bo‘ladigan $\lambda \in F$ skalyar mavjudligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\boldsymbol{e}$ — $\mathscr{V}$ ning bazisi (bitta nolmas vektor) bo‘lsin. $\varphi(\boldsymbol{e}) \in V$ vektor bazis bo‘yicha yoyiladi: biror $\lambda \in F$ uchun $\varphi(\boldsymbol{e}) = \lambda\boldsymbol{e}$. Istalgan vektor $\boldsymbol{x} = \alpha\boldsymbol{e}$, va $\varphi(\boldsymbol{x}) = \alpha\varphi(\boldsymbol{e}) = \alpha\lambda\boldsymbol{e} = \lambda(\alpha\boldsymbol{e}) = \lambda\boldsymbol{x}$. Demak, $\varphi = \lambda\varepsilon$ — gomotetiya (2-misol). $\lambda$ skalyar $\boldsymbol{x}$ ga bog‘liq emas — gapning mag‘zi shunda.</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{V} = \mathscr{R}^1$: $\varphi(x) = 7x$ operator — bu $\lambda = 7$. $\mathscr{L}((1, 2))$ fazoda $(1, 2)$ ni $(-3, -6)$ ga o‘tkazuvchi operator — $\lambda = -3$ koeffitsiyentli gomotetiya.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Oxirida oddiy $x$ bilan «$x \in V$» deb bosilgan, garchi bu o‘sha tenglikdagi $\boldsymbol{x}$ vektor bo‘lsa ham (u yerda u yarim qalin).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="2-mashq"><strong>2.</strong> $\varphi$ va $\psi$ — chekli o‘lchamli vektor fazoning chiziqli operatorlari va $\varphi\psi = 0$ bo‘lsin. $\psi\varphi = 0$ bo‘ladimi?</summary>
+      <div class="sent-body">
+        <p><strong>Javob:</strong> shart emas (agar $\dim \geqslant 2$ bo‘lsa). Bu yerda $\varphi\psi$ — kompozitsiya, $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x}))$, $0$ esa — nol operator.</p>
+        <p><strong>Kontrmisol.</strong> $\mathscr{R}^2$ da: $\varphi(x_1, x_2) = (x_2, 0)$, $\psi(x_1, x_2) = (x_1, 0)$. U holda $\varphi(\psi(\boldsymbol{x})) = \varphi(x_1, 0) = (0, 0)$ — $\varphi\psi = 0$; ammo $\psi(\varphi(\boldsymbol{x})) = \psi(x_2, 0) = (x_2, 0)$ va $\psi\varphi(0, 1) = (1, 0) \ne \mathbf{0}$. Matritsalarda: $\begin{pmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}\begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 0 \end{pmatrix} = \begin{pmatrix} 0 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}$, teskari tartibda esa $\begin{pmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}$ (hisoblash bilan tekshirilgan).</p>
+        <p><strong>Nega shunday.</strong> $\varphi\psi = 0$ degani $\mathrm{Im}\,\psi \subset \mathrm{Ker}\,\varphi$; $\psi\varphi = 0$ degani esa $\mathrm{Im}\,\varphi \subset \mathrm{Ker}\,\psi$ — boshqa shart. Misolda $\mathrm{Im}\,\psi = \mathrm{Ker}\,\varphi$ — $x_1$ o‘qi, $\mathrm{Im}\,\varphi$ esa — $x_1$ o‘qi, u $\mathrm{Ker}\,\psi$ da, ya’ni $x_2$ o‘qida yotmaydi. Bir o‘lchamli fazoda javob «ha»: 1-mashqqa ko‘ra operatorlar — songa ko‘paytirishlar, $\varphi\psi = \lambda\mu\varepsilon = \psi\varphi$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="288" data-role="3-mashq"><strong>3.</strong> $\varphi$ — $\mathscr{U}$ vektor fazoni $\mathscr{V}$ fazoga o‘tkazuvchi chiziqli akslantirish va $\boldsymbol{b} \in \mathrm{Im}\,\varphi$ bo‘lsin. $\varphi^{-1}(\boldsymbol{b})$ to‘plam ($\varphi^{-1}(\boldsymbol{b}) = \{\boldsymbol{x} \in V \mid \varphi(\boldsymbol{x}) = \boldsymbol{b}\}$) $\mathscr{U}$ fazoning yo‘nalishi $\mathscr{K}er\,\varphi$ bo‘lgan chiziqli ko‘pxilligi ekanini isbotlang,</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\boldsymbol{b} \in \mathrm{Im}\,\varphi$ bo‘lgani uchun $\varphi(\boldsymbol{a}) = \boldsymbol{b}$ bo‘lgan $\boldsymbol{a} \in U$ bor. Istalgan $\boldsymbol{x} \in U$ uchun: $\varphi(\boldsymbol{x}) = \boldsymbol{b} \iff \varphi(\boldsymbol{x}) - \varphi(\boldsymbol{a}) = \mathbf{0} \iff \varphi(\boldsymbol{x} - \boldsymbol{a}) = \mathbf{0} \iff \boldsymbol{x} - \boldsymbol{a} \in \mathrm{Ker}\,\varphi$. Demak, $\varphi^{-1}(\boldsymbol{b}) = \boldsymbol{a} + \mathrm{Ker}\,\varphi$ — $\boldsymbol{a}$ vektorning $\mathscr{K}er\,\varphi$ bo‘yicha taqqoslanish munosabatidagi sinfi, ya’ni yo‘nalishi $\mathscr{K}er\,\varphi$ bo‘lgan chiziqli ko‘pxillik (2.5-natija, <a data-lesson="7.36"></a>).</p>
+        <p><strong>Tekshirish.</strong> $\varphi(x_1, x_2) = x_1 + 2x_2$ ($\mathscr{R}^2 \to \mathscr{R}^1$), $b = 4$: $\varphi^{-1}(4)$ — $x_1 + 2x_2 = 4$ to‘g‘ri chiziq, ya’ni $(4, 0) + t(-2, 1)$; yo‘nalishi $\mathscr{L}((-2, 1)) = \mathscr{K}er\,\varphi$. Bu — bir jinsli bo‘lmagan sistema yechimlari to‘plami = xususiy yechim + bir jinsli sistema yechimlari (<a data-lesson="7.27"></a>). 2-rasmda — punktir to‘g‘ri chiziq.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha «v prostranstve $\mathscr{V}$» («fazoda») deb bosilgan — «v prostranstvo $\mathscr{V}$» («fazoga») bo‘lishi kerak; shart oxirida nuqta o‘rnida vergul turibdi, garchi keyingi mashq yangi satrdan boshlansa ham. To‘plam yozuvida «$\boldsymbol{x} \in V$» deb bosilgan — $U$ o‘rniga $V$ harfi: proobraz $\mathscr{U}$ aniqlanish sohasida yotadi, $\{\boldsymbol{x} \in U \mid \varphi(\boldsymbol{x}) = \boldsymbol{b}\}$ bo‘lishi kerak.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Kitobda yadro faqat operatorlar uchun ta’riflangan (<a href="#s49">№&nbsp;49</a>, <a href="#s53">№&nbsp;53</a>); bu yerda u akslantirish uchun tushuniladi: $\mathrm{Ker}\,\varphi = \{\boldsymbol{x} \in U \mid \varphi(\boldsymbol{x}) = \mathbf{0}\}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="4-mashq"><strong>4.</strong> $\varphi$ — $\mathscr{U}$ vektor fazoni $\mathscr{V}$ fazoga o‘tkazuvchi chiziqli akslantirish va $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m \in U$ bo‘lsin. Isbotlang: agar $\varphi(\boldsymbol{a}_1), \ldots, \varphi(\boldsymbol{a}_m)$ sistema $\mathscr{V}$ da chiziqli erkli bo‘lsa, $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ sistema $\mathscr{U}$ da chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m = \mathbf{0}$ bo‘lsin. $\varphi$ ni va (1) formulani qo‘llaymiz: $\lambda_1\varphi(\boldsymbol{a}_1) + \ldots + \lambda_m\varphi(\boldsymbol{a}_m) = \varphi(\mathbf{0}) = \mathbf{0}$. Obrazlarning erkliligiga ko‘ra barcha $\lambda_i = 0$. Chiziqli akslantirish bog‘liqlikni «yechib yubora» olmaydi: bog‘liq vektorlar bog‘liq vektorlarga o‘tadi.</p>
+        <p><strong>Teskarisi noto‘g‘ri:</strong> $\boldsymbol{a}_1 = (1, 0)$, $\boldsymbol{a}_2 = (0, 1)$ erkli, $\varphi(x_1, x_2) = (x_1 + x_2, 0)$ bo‘lganda esa ularning $(1, 0)$, $(1, 0)$ obrazlari bog‘liq. Inyektiv $\varphi$ uchun teskarisi to‘g‘ri — 5-mashq.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="5-mashq"><strong>5.</strong> $\varphi$ — $\mathscr{U}$ vektor fazoni $\mathscr{V}$ fazoga o‘tkazuvchi inyektiv chiziqli akslantirish bo‘lsin. Isbotlang: agar $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ sistema $\mathscr{U}$ da chiziqli erkli bo‘lsa, $\varphi(\boldsymbol{a}_1), \ldots, \varphi(\boldsymbol{a}_m)$ sistema $\mathscr{V}$ da chiziqli erkli.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\lambda_1\varphi(\boldsymbol{a}_1) + \ldots + \lambda_m\varphi(\boldsymbol{a}_m) = \mathbf{0}$ bo‘lsin. U holda $\varphi(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m) = \mathbf{0} = \varphi(\mathbf{0})$ va inyektivlikka ko‘ra $\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m = \mathbf{0}$. $\boldsymbol{a}_i$ larning erkliligiga ko‘ra barcha $\lambda_i = 0$.</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{R}^2 \to \mathscr{R}^3$, $(x_1, x_2) \mapsto (x_1, x_2, x_1 + x_2)$ joylash inyektiv; erkli $(1, 0)$, $(0, 1)$ erkli $(1, 0, 1)$, $(0, 1, 1)$ ga o‘tadi. Inyektivliksiz — 4-mashqdagi kontrmisol. 4-mashq bilan birga: inyektiv chiziqli akslantirish chiziqli bog‘liqlikni ham, erklilikni ham ikkala yo‘nalishda saqlaydi — izomorfizm kabi. Xuddi shu dalil (chiziqlilik va inyektivlik ⇒ erkli sistemaning obrazlari erkli) — yettinchi bobdagi 4.4-xossa isbotining birinchi qadami (izomorfizm bazisni bazisga o‘tkazadi, <a data-lesson="7.38"></a>); koordinatalar izomorfizmi uchun «sistema bog‘liq ⇔ koordinatalar satrlari bog‘liq» — o‘sha yerdagi 4.4-natija.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «sistema» so‘zida (birinchisida) «s» harfining bir qismi bosilmay qolgan («si:tema» ko‘rinadi); iqtibosda so‘z to‘liq berilgan. «$\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$» dagi ko‘p nuqta satr ko‘chirilishi bilan uzilgan va takrorlangan; iqtibosda — bir marta.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="6-mashq"><strong>6.</strong> $\mathscr{U}$ vektor fazoni $\mathscr{V}$ fazoga o‘tkazuvchi $\varphi$ chiziqli akslantirish shunda va faqat shunda inyektiv bo‘lishini isbotlang, qachonki $\mathscr{K}er\,\varphi = \{\mathbf{0}\}$ bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «Faqat shunda». Agar $\varphi$ inyektiv va $\varphi(\boldsymbol{x}) = \mathbf{0} = \varphi(\mathbf{0})$ bo‘lsa, u holda $\boldsymbol{x} = \mathbf{0}$; demak, yadro — $\{\mathbf{0}\}$ (nol unda doimo bor). «Shunda». Agar yadro nol va $\varphi(\boldsymbol{x}) = \varphi(\boldsymbol{y})$ bo‘lsa, u holda $\varphi(\boldsymbol{x} - \boldsymbol{y}) = \varphi(\boldsymbol{x}) - \varphi(\boldsymbol{y}) = \mathbf{0}$, ya’ni $\boldsymbol{x} - \boldsymbol{y} \in \mathrm{Ker}\,\varphi = \{\mathbf{0}\}$ va $\boldsymbol{x} = \boldsymbol{y}$.</p>
+        <p><strong>Ma’nosi.</strong> Chiziqli akslantirishlar uchun inyektivlik bitta nuqtada tekshiriladi: $\mathbf{0}$ ga faqat $\mathbf{0}$ o‘tishini bilish yetarli. Misol: $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$ inyektiv emas, chunki $(2, -1) \mapsto \mathbf{0}$; shu zahoti $(3, 0)$ va $(1, 1)$ ning obrazi ham bitta — $(3, 6)$ (ularning ayirmasi $(2, -1)$). Chiziqli bo‘lmaganlar uchun bunday qilib bo‘lmaydi: $\mathbf{R}$ dagi $x \mapsto x^2$ akslantirish 0 ga faqat 0 ni o‘tkazadi, ammo inyektiv emas.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «otobrajeniye» («akslantirish») so‘zidagi oxirgi «e» harfining ko‘ndalang chizig‘i bosilmay qolgan (u boshqa harfga o‘xshab ko‘rinadi); iqtibosda so‘zning to‘g‘ri ma’nosi berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="7-mashq"><strong>7.</strong> $\varphi$ — $n$ o‘lchamli $\mathscr{U}$ vektor fazoning $n$ o‘lchamli $\mathscr{V}$ fazo ustiga chiziqli akslantirishi bo‘lsin. $\varphi$ izomorfizm ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> «Ustiga» degani $\mathrm{Im}\,\varphi = V$, rang $= n$. 14-mashqqa (akslantirishlar uchun 1.4-teorema) ko‘ra $\dim\mathscr{K}er\,\varphi = n - n = 0$, ya’ni yadro nol, va 6-mashqqa ko‘ra $\varphi$ inyektiv. Chiziqli, inyektiv va «ustiga» — izomorfizm (<a href="#s4">№&nbsp;4</a>).</p>
+        <p><strong>1.4-teoremasiz.</strong> Bazis obrazlari $\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_n)$ $\mathrm{Im}\,\varphi = V$ ni yasaydi (<a href="#s66">№&nbsp;66</a>); $n$ o‘lchamli fazoni yasovchi $n$ ta vektor — bazis (3.4-natija), demak, ular erkli; u holda $\varphi(\sum\alpha_i\boldsymbol{e}_i) = \mathbf{0}$ dan $\alpha_i = 0$ kelib chiqadi — yadro nol.</p>
+        <p><strong>Ikkala shart ham muhim.</strong> O‘lchamlar har xil bo‘lsa, noto‘g‘ri: $(x_1, x_2, x_3) \mapsto (x_1, x_2)$ — $\mathscr{R}^2$ «ustiga», ammo inyektiv emas. Cheksiz o‘lchamli holda ham: 4-misoldagi $\mathrm{D}$ — «ustiga», ammo izomorfizm emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="8-mashq"><strong>8.</strong> $\varphi$ — $\mathscr{U}$ vektor fazoning bir o‘lchamli $\mathscr{V}$ fazo ustiga chiziqli akslantirishi va $\boldsymbol{a} \in U \setminus \mathrm{Ker}\,\varphi$ bo‘lsin. $\mathscr{U} = \mathscr{K}er\,\varphi \oplus \mathscr{L}(\boldsymbol{a})$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\boldsymbol{a} \notin \mathrm{Ker}\,\varphi$, shuning uchun $\varphi(\boldsymbol{a}) \ne \mathbf{0}$ va bir o‘lchamli $\mathscr{V}$ da bu vektor — bazis. <em>Yig‘indi.</em> $\boldsymbol{x} \in U$ uchun: biror $\mu \in F$ bilan $\varphi(\boldsymbol{x}) = \mu\varphi(\boldsymbol{a})$; u holda $\varphi(\boldsymbol{x} - \mu\boldsymbol{a}) = \mathbf{0}$ va $\boldsymbol{x} = (\boldsymbol{x} - \mu\boldsymbol{a}) + \mu\boldsymbol{a}$ — yadro vektori bilan $L(\boldsymbol{a})$ dagi vektorning yig‘indisi. <em>To‘g‘ri yig‘indi.</em> Agar $\lambda\boldsymbol{a} \in \mathrm{Ker}\,\varphi$ bo‘lsa, u holda $\lambda\varphi(\boldsymbol{a}) = \mathbf{0}$ va $\lambda = 0$: kesishma $\{\mathbf{0}\}$, yig‘indi to‘g‘ri (2.1-teorema).</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{R}^3$ da $\varphi(x_1, x_2, x_3) = x_1 + x_2 + x_3$, $\boldsymbol{a} = (1, 0, 0)$: yadro — $x_1 + x_2 + x_3 = 0$ tekislik (o‘lchami 2); $\boldsymbol{x} = (5, 1, -2)$ uchun $\varphi(\boldsymbol{x}) = 4 = 4\varphi(\boldsymbol{a})$, $\mu = 4$ va $(5, 1, -2) = (1, 1, -2) + 4\boldsymbol{a}$, bu yerda $1 + 1 - 2 = 0$. Bu «chiziqli funksional» (linear functional): yadro — gipertekislik va undan tashqaridagi istalgan vektor uni butun fazogacha to‘ldiradi. $\mathscr{U}$ fazo cheksiz o‘lchamli bo‘lishi ham mumkin — yechim chekli o‘lchamlilikni talab qilmaydi.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «prostranstvo» («fazo») so‘zida «t» harfining ko‘ndalang chizig‘i bosilmay qolgan («prostrans ιvo» ko‘rinadi); iqtibosda so‘zning to‘g‘ri ma’nosi berilgan. $\setminus$ belgisi (to‘plamlar ayirmasi) kitobda katta, qiya.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="9-mashq"><strong>9.</strong> $\varphi$, $\psi$ — $\mathscr{V}$ vektor fazoning $\mathrm{Ker}\,\varphi = \mathrm{Ker}\,\psi = \{\mathbf{0}\}$ bo‘ladigan chiziqli operatorlari bo‘lsin. $\mathrm{Ker}\,(\varphi\psi) = \{\mathbf{0}\}$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\varphi\psi$ — kompozitsiya, chiziqli operator. Agar $(\varphi\psi)(\boldsymbol{x}) = \varphi(\psi(\boldsymbol{x})) = \mathbf{0}$ bo‘lsa, u holda $\psi(\boldsymbol{x}) \in \mathrm{Ker}\,\varphi = \{\mathbf{0}\}$, ya’ni $\psi(\boldsymbol{x}) = \mathbf{0}$, unda esa $\boldsymbol{x} \in \mathrm{Ker}\,\psi = \{\mathbf{0}\}$. Boshqacha aytganda (6-mashq): inyektiv akslantirishlarning kompozitsiyasi inyektiv (<a data-lesson="7.9"></a>).</p>
+        <p><strong>Tekshirish.</strong> $\varphi$ — $90^\circ$ ga burish, $\psi = 2\varepsilon$: $\varphi\psi(x_1, x_2) = (-2x_2, 2x_1)$, faqat $\boldsymbol{x} = \mathbf{0}$ bo‘lganda nol. Chekli o‘lchamlilik kerak emas: cheksiz o‘lchamli fazoda tasdiq o‘sha-o‘sha.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>$\{\mathbf{0}\}$ dagi oxirgi nol to‘liq bosilmagan: harf-belgi chap tomonining pastki qismi yo‘qolgan, chap chizig‘i ingichkalashgan. Saqlanib qolgan qismiga ko‘ra nol yarim qalin: yuqori chizig‘i bo‘yoq miqdori bo‘yicha (3,4) 6- va 9-mashqlardagi shubhasiz yarim qalin nollarniki (3,0) kabi va 2-mashqdagi oddiy nollarnikidan (2,1) qalinroq; o‘ng chizig‘i — 5 px, bu satrlardagi istalgan oddiy noldan va «o» harfidan (3–4 px) qalin, yarim qalinlari — 6 px. To‘liq bosilmaslik chiziqlarni faqat ingichkalashtiradi, shuning uchun oddiy belgi bunday chiziqlarni bera olmasdi. Iqtibosda — yarim qalin $\mathbf{0}$.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="10-mashq"><strong>10.</strong> $\varphi$ — $\mathscr{V}$ vektor fazoning $\varphi \circ \varphi = \varphi$ shartni qanoatlantiruvchi chiziqli operatori bo‘lsin. $\mathscr{V} = \mathscr{K}er\,\varphi \oplus \mathscr{I}m\,\varphi$ ekanini ko‘rsating.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> <em>Yig‘indi.</em> $\boldsymbol{x} = (\boldsymbol{x} - \varphi(\boldsymbol{x})) + \varphi(\boldsymbol{x})$; ikkinchi qo‘shiluvchi obrazda, birinchisi esa yadroda: $\varphi(\boldsymbol{x} - \varphi(\boldsymbol{x})) = \varphi(\boldsymbol{x}) - \varphi(\varphi(\boldsymbol{x})) = \varphi(\boldsymbol{x}) - \varphi(\boldsymbol{x}) = \mathbf{0}$. <em>To‘g‘ri yig‘indi.</em> Agar $\boldsymbol{y} \in \mathrm{Ker}\,\varphi \cap \mathrm{Im}\,\varphi$ bo‘lsa, u holda $\boldsymbol{y} = \varphi(\boldsymbol{z})$ va $\mathbf{0} = \varphi(\boldsymbol{y}) = \varphi(\varphi(\boldsymbol{z})) = \varphi(\boldsymbol{z}) = \boldsymbol{y}$.</p>
+        <p><strong>Ma’nosi.</strong> $\varphi^2 = \varphi$ bo‘lgan operator (idempotent, projector) — aynan 3-misoldagi, $\mathscr{K}er\,\varphi$ ga parallel ravishda $\mathscr{I}m\,\varphi$ ga proyeksiyalash operatori. Tekshirish: $Q = \begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}$, $Q^2 = Q$ (hisoblangan); $\mathrm{Ker}\,Q = L((1, -1))$, $\mathrm{Im}\,Q = L((1, 0))$ va $(3, 2) = (-2, 2) + (5, 0)$, bu yerda $Q(3, 2) = (5, 0)$. $\circ$ belgisi — kompozitsiya, $\varphi\varphi$ bilan bir xil.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="11-mashq"><strong>11.</strong> $\mathscr{U}$ va $\mathscr{V}$ — $\mathscr{F}$ maydon ustidagi vektor fazolar bo‘lsin, bunda $\mathscr{U}$ fazo bir o‘lchamli. $\mathscr{U}$ ni $\mathscr{V}$ ga o‘tkazuvchi har qanday nolmas akslantirish inyektiv ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> Bu yerda «akslantirish» — chiziqli akslantirish. $\boldsymbol{e}$ — $\mathscr{U}$ ning bazisi bo‘lsin. Agar $\varphi(\boldsymbol{e}) = \mathbf{0}$ bo‘lganida, barcha $\alpha$ uchun $\varphi(\alpha\boldsymbol{e}) = \alpha\varphi(\boldsymbol{e}) = \mathbf{0}$ bo‘lar edi — nol akslantirish. Demak, $\varphi(\boldsymbol{e}) \ne \mathbf{0}$, va agar $\varphi(\alpha\boldsymbol{e}) = \mathbf{0}$ bo‘lsa, u holda $\alpha\varphi(\boldsymbol{e}) = \mathbf{0}$, bundan $\alpha = 0$ (vektor fazoda $\boldsymbol{v} \ne \mathbf{0}$ bo‘lganda $\alpha\boldsymbol{v} = \mathbf{0}$ faqat $\alpha = 0$ uchun). Yadro nol — 6-mashqqa ko‘ra $\varphi$ inyektiv.</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{R}^1$ dan $\mathscr{R}^3$ ga $x \mapsto (x, 2x, 0)$ akslantirish inyektiv. Chiziqli bo‘lmaganlar uchun tasdiq noto‘g‘ri: $x \mapsto x^2$ — nolmas, ammo inyektiv bo‘lmagan $\mathbf{R} \to \mathbf{R}$ akslantirish.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="12-mashq"><strong>12.</strong> $\mathscr{H}om(\mathscr{U}, \mathscr{V})$ — chekli o‘lchamli $\mathscr{U}$ vektor fazoni chekli o‘lchamli $\mathscr{V}$ fazoga o‘tkazuvchi barcha chiziqli akslantirishlarning vektor fazosi bo‘lsin. Quyidagilarni isbotlang:</summary>
+      <div class="sent-body">
+        <p>$\mathscr{H}om(\mathscr{U}, \mathscr{V})$ vektor fazo — <a href="#s87">№&nbsp;87</a>, <a href="#s88">№&nbsp;88</a> dagi qo‘shish va skalyarga ko‘paytirish bilan qaralgan $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ to‘plam (1.6-natija). (a), (b) bandlar va 13-mashq uchun umumiy vosita: $\mathscr{U}$ fazoning $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_m$ bazisi tayinlanganda $\Phi\colon \varphi \mapsto (\varphi(\boldsymbol{e}_1), \ldots, \varphi(\boldsymbol{e}_m))$ akslantirish — $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ ning $\mathscr{V}$ dagi $m$ ta vektordan iborat majmualarga biyeksiyasi (1.1-teorema: bazis obrazlari ixtiyoriy va bir qiymatli beriladi) va u chiziqli ($(\varphi + \psi)(\boldsymbol{e}_i) = \varphi(\boldsymbol{e}_i) + \psi(\boldsymbol{e}_i)$, $(\lambda\varphi)(\boldsymbol{e}_i) = \lambda\varphi(\boldsymbol{e}_i)$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="12-mashq (a)">(a) agar $\dim\mathscr{U} = 1$ bo‘lsa, u holda $\dim(\mathscr{H}om(\mathscr{U}, \mathscr{V})) = \dim\mathscr{V}$,</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\dim\mathscr{U} = 1$ bo‘lib, bazis $\boldsymbol{e}$ bo‘lganda $\varphi \mapsto \varphi(\boldsymbol{e})$ akslantirish — $\mathscr{H}om(\mathscr{U}, \mathscr{V})$ ning $\mathscr{V}$ ustiga izomorfizmi: chiziqli, inyektiv (agar $\varphi(\boldsymbol{e}) = \mathbf{0}$ bo‘lsa, u holda $\varphi = 0$ — 1.2-natija) va «ustiga» (istalgan $\boldsymbol{c} \in V$ — $\boldsymbol{e}$ ning biror $\varphi$ dagi obrazi, 1.1-teorema). Izomorf fazolarning o‘lchamlari teng (4.6-teorema).</p>
+        <p><strong>Tekshirish.</strong> $\mathrm{Hom}(\mathscr{R}^1, \mathscr{R}^3)$ — $t \mapsto t\boldsymbol{c}$, $\boldsymbol{c} \in \mathbf{R}^3$ akslantirishlar: uchta parametr, o‘lcham 3.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="12-mashq (b)">(b) agar $\dim\mathscr{V} = 1$ bo‘lsa, u holda $\dim(\mathscr{H}om(\mathscr{U}, \mathscr{V})) = \dim\mathscr{U}$.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\boldsymbol{v}$ — $\mathscr{V}$ ning bazisi, $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_n$ — $\mathscr{U}$ ning bazisi bo‘lsin. Har bir $\varphi$ akslantirish $\varphi(\boldsymbol{e}_i) = \gamma_i\boldsymbol{v}$ dagi $\gamma_i$ sonlar bilan beriladi; $\varphi \mapsto (\gamma_1, \ldots, \gamma_n)$ akslantirish — $\mathscr{F}^n$ ustiga izomorfizm (1.1-teoremaga ko‘ra istalgan $\gamma$ majmua roppa-rosa bitta $\varphi$ bilan amalga oshadi; chiziqlilik — <a href="#s109">№&nbsp;109</a> dagi kabi). Demak, o‘lcham $n = \dim\mathscr{U}$. Bazis: $\varphi_i(\boldsymbol{e}_k) = \delta_{ik}\boldsymbol{v}$ bo‘lgan $\varphi_i$ «koordinata funksionallari».</p>
+        <p><strong>Tekshirish.</strong> $\mathrm{Hom}(\mathscr{R}^3, \mathscr{R}^1)$ — $p_1x_1 + p_2x_2 + p_3x_3$ funksiyalar (uch tovarga «narxnomalar»), o‘lcham 3. Mashinaviy o‘qitishda — $n$ ta belgili $\boldsymbol{w}^{\top}\boldsymbol{x}$ chiziqli modellar: $n$ ta vazn.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="13-mashq"><strong>13.</strong> $\mathscr{U}$ va $\mathscr{V}$ — o‘lchamlari $m$ va $n$ bo‘lgan chekli o‘lchamli vektor fazolar bo‘lsin. $\mathscr{H}om(\mathscr{U}, \mathscr{V})$ vektor fazoning o‘lchami $mn$ ko‘paytmaga tengligini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\boldsymbol{e}_1, \ldots, \boldsymbol{e}_m$ — $\mathscr{U}$ ning bazisi, $\boldsymbol{f}_1, \ldots, \boldsymbol{f}_n$ — $\mathscr{V}$ ning bazisi bo‘lsin. 1.1-teoremaga ko‘ra har bir $(i, j)$ juft uchun $\varphi_{ij}(\boldsymbol{e}_j) = \boldsymbol{f}_i$ va $k \ne j$ bo‘lganda $\varphi_{ij}(\boldsymbol{e}_k) = \mathbf{0}$ bo‘ladigan yagona $\varphi_{ij}$ bor. <em>Yasaydi:</em> agar $\varphi(\boldsymbol{e}_j) = \sum_i\gamma_{ij}\boldsymbol{f}_i$ bo‘lsa, $\varphi$ va $\sum_{i,j}\gamma_{ij}\varphi_{ij}$ bazisda ustma-ust tushadi, demak, teng (1.2-natija). <em>Erkli:</em> agar $\sum\gamma_{ij}\varphi_{ij} = 0$ bo‘lsa, uni $\boldsymbol{e}_j$ ga qo‘llab, $\sum_i\gamma_{ij}\boldsymbol{f}_i = \mathbf{0}$ ni olamiz va barcha $\gamma_{ij} = 0$. $mn$ ta elementdan iborat bazis — $\dim = mn$. $\gamma_{ij}$ sonlar — akslantirishning $n \times m$ matritsasi (<a data-lesson="7.42"></a>).</p>
+        <p><strong>Tekshirish.</strong> $\mathrm{Hom}(\mathscr{R}^2, \mathscr{R}^3)$: $3 \times 2$ matritsalar, oltita son, $mn = 2 \cdot 3 = 6$. <code>nn.Linear(2, 3, bias=False)</code> qatlamining roppa-rosa 6 ta parametri bor. $m = 1$ va $n = 1$ xususiy hollar — 12-mashqning (a), (b) bandlari.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="14-mashq"><strong>14.</strong> $\varphi$ — chekli o‘lchamli $\mathscr{U}$ vektor fazoni $\mathscr{V}$ vektor fazoga o‘tkazuvchi chiziqli akslantirish bo‘lsin. $\dim(\mathscr{K}er\,\varphi) + \dim(\mathscr{I}m\,\varphi) = \dim\mathscr{U}$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> 1.4-teoremaning isboti (<a href="#s62">№&nbsp;62</a>–<a href="#s85">№&nbsp;85</a>) obrazlar aynan o‘sha fazoda yotishidan hech qayerda foydalanmaydi: bazis $\mathscr{U}$ aniqlanish sohasida olinadi, yadro — $\mathscr{U}$ ning qism fazosi, obraz — $\mathscr{V}$ ning bazis obrazlari yasagan qism fazosi. Bazis haqida gap ketgan joylarda $\mathscr{V}$ ni $\mathscr{U}$ ga almashtirib, uni so‘zma-so‘z takrorlaymiz. Obraz chekli sondagi vektorlarning chiziqli qobig‘i sifatida, hatto $\mathscr{V}$ cheksiz o‘lchamli bo‘lsa ham, chekli o‘lchamli.</p>
+        <p><strong>Tekshirish.</strong> $\varphi\colon \mathscr{R}^3 \to \mathscr{R}^2$, $(x_1, x_2, x_3) \mapsto (x_1 + x_2,\ x_2 + x_3)$: yadro $\mathscr{L}((1, -1, 1))$ (o‘lchami 1), obraz — butun $\mathscr{R}^2$ ($(1, 0)$, $(1, 1)$ obrazlar erkli), $1 + 2 = 3$. $\mathscr{R}^2 \to C^\infty(\mathbf{R})$, $(a, b) \mapsto a + bx$ joylash: $0 + 2 = 2$ — aniqlanish sohasi chekli o‘lchamli, $\mathscr{V}$ esa emas.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «prostranstva» («fazoning») so‘zida «t» harfining ko‘ndalang chizig‘i bosilmay qolgan («pros<sup>t</sup>ranstva» ko‘rinadi); iqtibosda so‘zning to‘g‘ri ma’nosi berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="15-mashq"><strong>15.</strong> $\varphi$ — $\mathscr{U}$ vektor fazoni chekli o‘lchamli $\mathscr{V}$ vektor fazoga o‘tkazuvchi chiziqli akslantirish bo‘lsin. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ — $\mathscr{U}$ fazo vektorlarining shunday sistemasi bo‘lsinki, $\varphi(\boldsymbol{a}_1), \ldots, \varphi(\boldsymbol{a}_m)$ sistema $\mathscr{I}m\,\varphi$ fazoning bazisi bo‘lsin. $\mathscr{U} = \mathscr{K}er\,\varphi \oplus \mathscr{L}(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> <em>Yig‘indi.</em> $\boldsymbol{x} \in U$ uchun $\varphi(\boldsymbol{x}) = \sum\mu_i\varphi(\boldsymbol{a}_i)$ yoyilmani olamiz; u holda $\varphi(\boldsymbol{x} - \sum\mu_i\boldsymbol{a}_i) = \mathbf{0}$ va $\boldsymbol{x} = (\boldsymbol{x} - \sum\mu_i\boldsymbol{a}_i) + \sum\mu_i\boldsymbol{a}_i$ — yadro vektori plus $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ dagi vektor. <em>To‘g‘ri yig‘indi.</em> Agar $\sum\lambda_i\boldsymbol{a}_i \in \mathrm{Ker}\,\varphi$ bo‘lsa, u holda $\sum\lambda_i\varphi(\boldsymbol{a}_i) = \mathbf{0}$ va obraz bazisining erkliligiga ko‘ra barcha $\lambda_i = 0$ — kesishma nol (2.1-teorema). 8-mashq — $m = 1$ bo‘lgandagi xususiy hol.</p>
+        <p><strong>Tekshirish.</strong> $\mathscr{R}^2$ da $\varphi = \begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$, $\boldsymbol{a}_1 = (1, 0)$, $\varphi(\boldsymbol{a}_1) = (1, 2)$ — obrazning bazisi. $\mathscr{R}^2 = \mathscr{L}((2, -1)) \oplus \mathscr{L}((1, 0))$: $(3, 1) = (-2, 1) + 5(1, 0)$ va $\varphi(3, 1) = (5, 10) = 5\varphi(\boldsymbol{a}_1)$. Agar $\mathscr{U}$ chekli o‘lchamli bo‘lsa, bundan yana 1.4-teorema hosil bo‘ladi: $\dim\mathscr{U} = \dim\mathscr{K}er\,\varphi + m$ (3.4-xossa, $\boldsymbol{a}_i$ sistema 4-mashqqa ko‘ra erkli).</p>
+        <div class="env note" data-label="Terishning o‘ziga xosligi">
+          <p>Kitobda $\oplus$ belgisi satr ko‘chirilgan joyda takrorlangan; iqtibosda u bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="289" data-role="16-mashq"><strong>16.</strong> $\varphi$ — $\mathscr{F}$ maydon ustidagi chekli o‘lchamli $\mathscr{V}$ vektor fazoning chiziqli operatori bo‘lsin. Yetarlicha katta $m$ natural son uchun $\varphi, \varphi^2, \ldots, \varphi^m$ chiziqli operatorlar $\mathscr{F}$ maydon ustida chiziqli bog‘liq ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $\varphi^k$ — $\varphi$ ning $k$ ta nusxasi kompozitsiyasi, chiziqli operator; barcha darajalar $n^2$ o‘lchamli $\mathscr{H}om(\mathscr{V}, \mathscr{V})$ vektor fazoda yotadi, bu yerda $n = \dim\mathscr{V}$ (13-mashq). Uning istalgan $n^2 + 1$ ta elementi chiziqli bog‘liq (3.1-xossa). Demak, $m \geqslant n^2 + 1$ bo‘lganda $\varphi, \varphi^2, \ldots, \varphi^m$ sistema bog‘liq: hammasi ham nol bo‘lmagan, $\lambda_1\varphi + \ldots + \lambda_m\varphi^m = 0$ bo‘ladigan $\lambda_1, \ldots, \lambda_m$ topiladi. (Agar darajalar orasida bir xillari bo‘lsa, masalan $\varphi^2 = \varphi$, sistema shundoq ham bog‘liq.)</p>
+        <p><strong>Tekshirish.</strong> $C = \begin{pmatrix} 1 &amp; 2 \\ 3 &amp; 4 \end{pmatrix}$: hisoblangan $C^2 = 5C + 2E$, shuning uchun $C^3 = 5C^2 + 2C$ — $\varphi, \varphi^2, \varphi^3$ ning o‘ziyoq bog‘liq ($m = 3$, $n^2 + 1 = 5$ dan ancha kichik).</p>
+        <details class="deeper">
+          <summary>$m$ qanchalik katta bo‘lishi kerak</summary>
+          <div class="deeper-body">
+            <p>$n^2 + 1$ baho qo‘pol. Gamilton — Keli teoremasiga ko‘ra (operatorning xarakteristik ko‘phadi operatorning o‘zida nolga aylanadi, <a data-lesson="7.45"></a>) $\varphi^n$ — $\varepsilon, \varphi, \ldots, \varphi^{n-1}$ ning chiziqli kombinatsiyasi; $\varphi$ ga ko‘paytirib, $\varphi^{n+1}$ — $\varphi, \ldots, \varphi^n$ ning kombinatsiyasi ekanini olamiz. Demak, $m = n + 1$ yetarli. Bu — matritsalarning ko‘phadlari va iterativ usullarning (qo‘shma gradiyentlar usulidagi Krilov fazolari) asosi.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Chiziqli = kx + b ko‘rinishidagi»">
+    <p>Chiziqli akslantirish $\mathbf{0}$ ni $\mathbf{0}$ ga o‘tkazishi shart. $b \ne 0$ bo‘lgandagi $kx + b$ funksiya va siljishli $W\boldsymbol{x} + \boldsymbol{b}$ neyron qatlam — affin, chiziqli emas. Nolda tekshirish — soxta «chiziqli» akslantirishni saralab chiqarishning eng tez usuli.</p>
+  </div>
+  <div class="env warn" data-label="«Additivlik yetarli»">
+    <p>Ikkala shart ham kerak va maydon muhim: kompleks qo‘shmaga o‘tish additiv, ammo $\mathscr{C}$ ustida chiziqli emas. $\mathscr{Q}$ ustida additivlikdan bir jinslilik kelib chiqadi, $\mathscr{R}$ va $\mathscr{C}$ ustida esa — yo‘q.</p>
+  </div>
+  <div class="env warn" data-label="Yadro va qo‘zg‘almas vektorlar">
+    <p>Yadro — $\varphi(\boldsymbol{x}) = \boldsymbol{x}$ bo‘lgan emas, $\varphi(\boldsymbol{x}) = \mathbf{0}$ bo‘lgan vektorlar. Yadro doimo $\mathbf{0}$ ni o‘z ichiga oladi va qism fazodir; «qo‘zg‘almas» vektorlar esa (noldan farqlilari) — xos qiymati 1 bo‘lgan xos vektorlar (<a data-lesson="7.45"></a>).</p>
+  </div>
+  <div class="env warn" data-label="Rang + defekt = nimaning o‘lchami?">
+    <p>Qiymatlar fazosining emas, <em>aniqlanish sohasining</em> o‘lchami (14-mashq): $\mathscr{R}^3 \to \mathscr{R}^2$ uchun yig‘indi 3 ga teng. Va faqat chekli o‘lchamli holda: $C^\infty$ dagi differensiallash operatori — «ustiga», ammo yadrosi nolmas.</p>
+  </div>
+  <div class="env warn" data-label="Bazisning obrazi — obrazning bazisimi?">
+    <p>Bazis vektorlarining obrazlari obrazni <em>yasaydi</em>, ammo faqat yadro nol bo‘lgandagina uning bazisi bo‘ladi: $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 4 \end{pmatrix}$ da bazisning $(1, 2)$ va $(2, 4)$ obrazlari bog‘liq.</p>
+  </div>
+  <div class="env warn" data-label="1.1-teorema istalgan vektorlar uchun">
+    <p>Obrazlarni faqat <em>bazisda</em> berish mumkin. Bog‘liq sistemada berilgani ziddiyatli bo‘lib chiqishi (chiziqli akslantirish yo‘q), fazoni yasamaydigan sistemada esa — bir qiymatli bo‘lmasligi mumkin.</p>
+  </div>
+  <div class="env warn" data-label="Yig‘indi = kompozitsiya, $\varphi\psi = \psi\varphi$">
+    <p>$(\varphi + \psi)(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + \psi(\boldsymbol{x})$ yig‘indi va $\varphi(\psi(\boldsymbol{x}))$ kompozitsiya — turli amallar. Kompozitsiya kommutativ emas: $\varphi\psi = 0 \ne \psi\varphi$ bo‘lishi mumkin (2-mashq).</p>
+  </div>
+  <div class="env warn" data-label="«Barcha juftlar bo‘yicha» inyektivlik">
+    <p>Chiziqli akslantirishlar uchun $\varphi(\boldsymbol{x}) = \varphi(\boldsymbol{y}) \Rightarrow \boldsymbol{x} = \boldsymbol{y}$ ni barcha juftlarda tekshirish shart emas — yadro yetarli (6-mashq). Chekli o‘lchamli fazo operatorlari uchun esa inyektivlik, «ustiga»lik va izomorflik teng kuchli (1.4-teorema, 7-mashq).</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Chiziqli akslantirish</strong> (gomomorfizm) $f\colon \mathscr{U} \to \mathscr{V}$: $f(\boldsymbol{a} + \boldsymbol{b}) = f(\boldsymbol{a}) + f(\boldsymbol{b})$, $f(\lambda\boldsymbol{a}) = \lambda f(\boldsymbol{a})$; teng kuchlisi — chiziqli kombinatsiyalarni saqlaydi ((1) formula); $f(\mathbf{0}) = \mathbf{0}$. «Ustiga» bo‘lgan inyektiv chiziqli akslantirish — <strong>izomorfizm</strong>; fazoning o‘ziga akslantirishi — <strong>chiziqli operator</strong>. To‘plamlar: $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$, $\mathrm{Hom}(\mathscr{V}, \mathscr{V})$.</li>
+      <li><strong>Misollar:</strong> $\varepsilon$ ayniy operator, $\lambda\varepsilon$ gomotetiya ($\lambda = 0$ bo‘lganda — nol operator), $\mathscr{V} = \mathscr{L} \oplus \mathscr{U}$ bo‘lganda $\mathscr{U}$ ga parallel ravishda $\mathscr{L}$ ga proyeksiyalash, $\mathrm{D}$ differensiallash, ustunni matritsaga ko‘paytirish $X \mapsto AX$.</li>
+      <li><strong>1.1-teorema:</strong> bazis vektorlarining obrazlarini ixtiyoriy berish mumkin va obrazlari shunday bo‘lgan chiziqli akslantirish mavjud va yagona: $\varphi(\sum\lambda_i\boldsymbol{e}_i) = \sum\lambda_i\boldsymbol{c}_i$. <strong>1.2-, 1.3-natijalar:</strong> chiziqli akslantirishlarning tengligi bazisda tekshiriladi; operatorlar uchun ham shunday.</li>
+      <li><strong>Yadro</strong> $\mathscr{K}er\,\varphi$ ($\mathbf{0}$ ga o‘tadigan vektorlar) va <strong>obraz</strong> $\mathscr{I}m\,\varphi$ (barcha qiymatlar) — qism fazolar; <strong>defekt</strong> — $\dim\mathscr{K}er\,\varphi$, <strong>rang</strong> — $\dim\mathscr{I}m\,\varphi$. Obrazni bazis obrazlari yasaydi.</li>
+      <li><strong>1.4-teorema:</strong> chekli o‘lchamli $\mathscr{V}$ ning operatori uchun rang + defekt $= \dim\mathscr{V}$; $\mathscr{U} \to \mathscr{V}$ akslantirish uchun — $= \dim\mathscr{U}$ (14-mashq). Isboti: yadroning bazisi fazoning bazisigacha to‘ldiriladi, qo‘shilgan vektorlarning obrazlari — obrazning bazisi.</li>
+      <li><strong>Amallar:</strong> $(\varphi + \psi)(\boldsymbol{x}) = \varphi(\boldsymbol{x}) + \psi(\boldsymbol{x})$, $(\lambda\varphi)(\boldsymbol{x}) = \lambda\varphi(\boldsymbol{x})$; <strong>1.5-tasdiq, 1.6-natija:</strong> natija yana chiziqli, $\mathrm{Hom}(\mathscr{U}, \mathscr{V})$ — $\dim\mathscr{U} \cdot \dim\mathscr{V}$ o‘lchamli vektor fazo (13-mashq).</li>
+      <li><strong>Mashqlar:</strong> inyektivlik ⇔ $\mathscr{K}er\,\varphi = \{\mathbf{0}\}$; nuqtaning proobrazi — $\boldsymbol{a} + \mathrm{Ker}\,\varphi$ chiziqli ko‘pxillik; $\varphi^2 = \varphi$ ⇒ $\mathscr{V} = \mathscr{K}er\,\varphi \oplus \mathscr{I}m\,\varphi$; $\varphi\psi = 0$ dan $\psi\varphi = 0$ kelib chiqmaydi; chekli o‘lchamli fazoda operatorning darajalari chiziqli bog‘liq.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi $\\mathscr{R}^2 \\to \\mathscr{R}^2$ akslantirish chiziqli?", "options": ["$(x_1, x_2) \\mapsto (x_1 + 1, x_2)$", "$(x_1, x_2) \\mapsto (x_1x_2, 0)$", "$(x_1, x_2) \\mapsto (3x_1 - x_2, x_2)$", "$(x_1, x_2) \\mapsto (x_1^2, x_2)$"], "answer": 2, "explain": "Obrazning har bir koordinatasi — $x_1, x_2$ ning ozod hadsiz chiziqli kombinatsiyasi. Birinchisi $\\mathbf{0}$ ni $(1, 0)$ ga o‘tkazadi, ikkinchi va to‘rtinchisi skalyarga ko‘paytirishni saqlamaydi."},
+      {"q": "$\\mathscr{R}^2$ fazoning $\\varphi$ chiziqli operatori uchun $\\varphi(1, 0) = (2, 1)$ va $\\varphi(0, 1) = (-1, 3)$. $\\varphi(2, -1)$ nimaga teng?", "options": ["$(5, -1)$", "$(3, -1)$", "$(1, 4)$", "$(4, -3)$"], "answer": 0, "explain": "(1) formulaga ko‘ra: $2\\varphi(\\boldsymbol{e}_1) - \\varphi(\\boldsymbol{e}_2) = (4, 2) - (-1, 3) = (5, -1)$. 1.1-teorema: operator bazis obrazlari bilan aniqlanadi."},
+      {"q": "$\\mathscr{R}^5$ operatorining rangi 3 ga teng. Uning defekti nimaga teng?", "options": ["3", "2", "5", "8"], "answer": 1, "explain": "1.4-teorema: rang + defekt $= 5$, defekt $= 2$."},
+      {"q": "Matritsasi $\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$ bo‘lgan operatorning yadrosi — bu", "options": ["$\\{\\mathbf{0}\\}$", "$\\mathscr{L}((1, 2))$ to‘g‘ri chiziq", "$\\mathscr{L}((2, -1))$ to‘g‘ri chiziq", "butun tekislik"], "answer": 2, "explain": "$x_1 + 2x_2 = 0$ ⇔ $\\boldsymbol{x} = t(2, -1)$. $\\mathscr{L}((1, 2))$ esa — obraz."},
+      {"q": "$\\varphi\\colon \\mathscr{R}^4 \\to \\mathscr{R}^2$ chiziqli akslantirish — «ustiga». Uning yadrosi o‘lchami qanday?", "options": ["0", "2", "4", "6"], "answer": 1, "explain": "Rang 2 (obraz — butun $\\mathscr{R}^2$), 14-mashqqa ko‘ra defekt $= 4 - 2 = 2$."},
+      {"q": "Qaysi shart $\\varphi$ chiziqli akslantirishning inyektivligiga teng kuchli?", "options": ["$\\varphi(\\mathbf{0}) = \\mathbf{0}$", "$\\mathrm{Ker}\\,\\varphi = \\{\\mathbf{0}\\}$", "$\\mathrm{Im}\\,\\varphi = V$", "$\\varphi \\circ \\varphi = \\varphi$"], "answer": 1, "explain": "6-mashq. $\\varphi(\\mathbf{0}) = \\mathbf{0}$ shart istalgan chiziqli akslantirish uchun bajariladi, $\\mathrm{Im}\\,\\varphi = V$ esa — «ustiga»lik."},
+      {"q": "$\\mathscr{H}om(\\mathscr{R}^3, \\mathscr{R}^4)$ fazoning o‘lchami nimaga teng?", "options": ["7", "12", "3", "4"], "answer": 1, "explain": "13-mashq: $mn = 3 \\cdot 4 = 12$ — $4 \\times 3$ matritsada shuncha son bor."},
+      {"q": "$\\varphi$ operator $\\varphi \\circ \\varphi = \\varphi$ shartni qanoatlantiradi. Qaysi biri to‘g‘ri?", "options": ["$\\varphi = \\varepsilon$ yoki $\\varphi = 0$", "$\\mathscr{V} = \\mathscr{K}er\\,\\varphi \\oplus \\mathscr{I}m\\,\\varphi$", "$\\mathrm{Ker}\\,\\varphi = \\mathrm{Im}\\,\\varphi$", "$\\varphi$ inyektiv"], "answer": 1, "explain": "10-mashq: bu yadroga parallel ravishda obrazga proyeksiyalash. $(x_1, x_2) \\mapsto (x_1, 0)$ misoli $\\varphi$ $\\varepsilon$ yoki $0$ bo‘lishi shart emasligini ko‘rsatadi."},
+      {"q": "$\\mathscr{R}^2$ ning operatorlari: $\\varphi(x_1, x_2) = (x_2, 0)$, $\\psi(x_1, x_2) = (x_1, 0)$. Qaysi biri to‘g‘ri (ko‘paytma — kompozitsiya, $(\\varphi\\psi)(\\boldsymbol{x}) = \\varphi(\\psi(\\boldsymbol{x}))$)?", "options": ["$\\varphi\\psi = \\psi\\varphi = 0$", "$\\varphi\\psi = 0$, $\\psi\\varphi \\ne 0$", "$\\varphi\\psi \\ne 0$, $\\psi\\varphi = 0$", "$\\varphi\\psi = \\psi\\varphi \\ne 0$"], "answer": 1, "explain": "$\\varphi(\\psi(\\boldsymbol{x})) = \\varphi(x_1, 0) = \\mathbf{0}$, ammo $\\psi(\\varphi(\\boldsymbol{x})) = (x_2, 0)$. Bu — 2-mashqqa kontrmisol."},
+      {"q": "Darajasi $\\leqslant 3$ bo‘lgan ko‘phadlar fazosining qaysi operatorida rang 3 va defekt 1?", "options": ["ayniy operator", "nol operator", "$\\mathrm{D}$ differensiallash", "$2\\varepsilon$ gomotetiya"], "answer": 2, "explain": "$\\mathrm{D}$ ning yadrosi — konstantalar (o‘lchami 1), obrazi — darajasi $\\leqslant 2$ bo‘lgan ko‘phadlar (o‘lchami 3); $1 + 3 = 4$."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

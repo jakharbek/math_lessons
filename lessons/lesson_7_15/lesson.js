@@ -105,7 +105,7 @@
       subNote: (a, list, k, n) => a + ' darajalari ⟨' + a + '⟩ = {' + list + '} qism gruppani beradi, elementlari ' + k + ' ta' + (k === n ? ' — bu butun gruppa: u siklik, ' + a + ' — yasovchi.' : '; uning satr va ustunlari ajratib ko‘rsatilgan — ular ichida jadval yopiq.'),
       rotate: 'Burish',
       reflect: 'Aks ettirish',
-      reset: 'Boshlash',
+      reset: 'Boshiga qaytarish',
       onlyRot: 'faqat aylantirishlar ($H_n$)',
       sides: 'uchlar $n$',
       now: 'simmetriya',

@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.46">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.46 Chiziqli tengsizliklar sistemalari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi to‘qqizinchi bobining «Chiziqli tengsizliklar sistemalari» nomli 1-§ i jumlama-jumla: tengsizliklar sistemasining yechimlari, birgalikdaligi, natijalari va nomanfiy kombinatsiyalari, qavariq konuslar, 1.4- va 1.6-lemmalar, Minkovskiy teoremasi, birgalikda emaslik mezoni, nomanfiy yechimlar haqidagi teoremalar va barcha to‘rt mashqning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_46/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Tenglamalar nuqtalar, to‘g‘ri chiziqlar va tekisliklarni tasvirlaydi; tengsizliklar esa <em>sohalarni</em>: yarim tekisliklar, ko‘pburchaklar, ko‘pyoqlar, cheksiz «burchaklar»ni tasvirlaydi. Chiziqli tengsizliklar sistemasi $A\boldsymbol{x} \leqslant \boldsymbol{c}$ — cheklovlar tili: byudjet, sig‘im, me’yorlar, taqiqlar. Paragraf ikkita bosh savolga javob beradi. <span class="term">Sistemadan qanday tengsizliklar kelib chiqadi?</span> Bir jinsli $\boldsymbol{a}_i\boldsymbol{x} \leqslant 0$ sistema uchun javobni <span class="term">Minkovskiy teoremasi</span> beradi: $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ tengsizlik natija bo‘ladi shunda va faqat shunda, qachonki $\boldsymbol{b}$ vektor $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlarning nomanfiy kombinatsiyasi bo‘lsa (G‘arb adabiyotida — <em>Farkash lemmasi</em>, Farkas’ lemma). <span class="term">Sistema qachon yechimga ega emas?</span> Shunda va faqat shunda, qachonki undan nomanfiy kombinatsiya orqali bema’ni $\mathbf{0} \cdot \boldsymbol{x} &lt; 0$ tengsizlik hosil bo‘lsa (1.8-teorema, <span class="term">birgalikda emaslik mezoni</span>). Bunday ko‘paytuvchilar majmualari <em>sertifikatlar</em> (certificate of infeasibility) deb ataladi: ularni taqdim etish va bitta ko‘paytirish bilan tekshirish mumkin.</p>
+  <p>Beshinchi — yettinchi boblarga tayanamiz: $\mathscr{R}^n$ arifmetik fazo va uning vektorlari — <a data-lesson="7.26"></a>; chiziqli tenglamalar sistemalari, asosiy va kengaytirilgan matritsalar ranglari, Kroneker — Kapelli teoremasi (2.13-teorema) va bir jinsli tenglamalar sistemasining natijalari haqidagi 2.20-teorema — <a data-lesson="7.27"></a>; transponirlash ${}^tA$ va matritsalarni ko‘paytirish — <a data-lesson="7.29"></a>; vektor fazo va chiziqli kombinatsiyalar — <a data-lesson="7.35"></a>; qism fazo va $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ chiziqli qobiq — <a data-lesson="7.36"></a>; vektorlar sistemasining rangi va bazis — <a data-lesson="7.37"></a>; skalyar ko‘paytma — <a data-lesson="7.39"></a>. Birinchi bobdan: kontrapozitsiya, kvantorlar hamda $\rceil$, $\vee$, $\wedge$, $\to$, $\leftrightarrow$ belgilari — <a data-lesson="7.2"></a>, <a data-lesson="7.5"></a>, <a data-lesson="7.6"></a>. Keyinchalik bu paragraf chiziqli dasturlashda ishlaydi: <a data-lesson="7.47"></a> (ikkilanganlik teoremalari) va <a data-lesson="7.48"></a> (simpleks usul).</p>
+  <p>Bu dasturlash va mashinaviy o‘qitishda qayerda uchraydi:</p>
+  <ul>
+    <li><strong>chiziqli dasturlash</strong> (linear programming): masalaning joiz to‘plami — chiziqli tengsizliklar sistemasining yechimlari to‘plami; yechuvchi dastur (<code>scipy.optimize.linprog</code>, HiGHS) avvalo sistema birgalikdami yoki yo‘qligini aniqlaydi, birgalikda bo‘lmasa, sertifikat — 1.8-teoremadagi $\lambda_i \geqslant 0$ ko‘paytuvchilarni qaytarishi mumkin;</li>
+    <li><strong>tayanch vektorlar usuli</strong> (SVM): $y_i(\boldsymbol{w}\cdot\boldsymbol{x}_i + b) \geqslant 1$ shartlar — $(\boldsymbol{w}, b)$ ga nisbatan chiziqli tengsizliklar sistemasi; u aynan sinflar chiziqli ajraladigan bo‘lgandagina birgalikda, SVM ning ikkilanma masalasi esa shu teoremalar doirasidan keltirib chiqariladi (Farkash lemmasi → Karush — Kun — Takker shartlari);</li>
+    <li><strong>ReLU li neyron tarmoqlar</strong>: faol neyronlar majmuasi tayinlangan kirishlar to‘plami chiziqli tengsizliklar sistemasi bilan beriladi; barqarorlik verifikatorlari uning birgalikdaligini tekshiradi;</li>
+    <li><strong>qavariq konuslar</strong> — $L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ ko‘rinishidagi to‘plamlar — nomanfiy matritsaviy yoyilmada (NMF), o‘yinlar nazariyasida (aralash strategiyalar) va oqimlar tahlilida uchraydi.</li>
+  </ul>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) to‘qqizinchi bobi «Chiziqli tengsizliklar sistemalari»ning 1-§ «Chiziqli tengsizliklar sistemalari» paragrafi bo‘yicha boradi, 317–326-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, isbot qadamining asoslanishi, sonlarda, hayotdan va dasturlashdan misollar, ta’riflarga esa kontrmisollar. Kitobdagi bosma xatolar tahlilda belgilab o‘tilgan. Ikkita interaktiv rasm tekislikdagi tengsizliklar sistemasining yechimlari to‘plamini (birgalikda emaslik sertifikati bilan) va $L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ qavariq konusni Minkovskiy teoremasining tekshiruvi bilan ko‘rsatadi. Oxirida — barcha to‘rt mashqning yechimlari.</p>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>$\mathscr{R}$ — haqiqiy sonlar maydoni, $\mathbf{R}$ — haqiqiy sonlar to‘plami; $\mathscr{R}^n$ — $n$ o‘lchamli arifmetik fazo, $\mathbf{R}^n$ — uning asosiy to‘plami (<a data-lesson="7.26"></a>). Vektorlar yarim qalin kursiv bilan terilgan ($\boldsymbol{a}_i$, $\boldsymbol{b}$, $\boldsymbol{c}$, $\boldsymbol{x}$, $\boldsymbol{y}$, $\boldsymbol{z}$), nol vektor — yarim qalin $\mathbf{0}$, nol soni — oddiy $0$; sistemaning yechimi vektor bo‘lsa ham, oddiy $\xi$ harfi bilan belgilanadi.</p>
+    <p>$\boldsymbol{a}_i = (\alpha_{i1}, \ldots, \alpha_{in})$ koeffitsiyentlar vektori satr ko‘rinishida, $\boldsymbol{x}$ o‘zgaruvchilar vektori ustun ko‘rinishida yozilgan, shuning uchun $\boldsymbol{a}_i\boldsymbol{x} = \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n$ ko‘paytma — son (satrni ustunga, <a data-lesson="7.29"></a>; bu vektorlarning skalyar ko‘paytmasi ham, <a data-lesson="7.39"></a>). Isbotlarda Kulikov satrlardan ustunlarga erkin o‘tadi: $\boldsymbol{a}\boldsymbol{b}$ doimo mos koordinatalar ko‘paytmalarining yig‘indisini bildiradi. ${}^tA$ — transponirlangan matritsa ($t$ indeks chapda), ${}^t\boldsymbol{b}$ — $\boldsymbol{b}$ ustundan hosil qilingan satr.</p>
+    <p>Vektorlar orasidagi tengsizlik koordinatalar bo‘yicha tushuniladi: $A\boldsymbol{x} \leqslant \boldsymbol{c}$ — bu $m$ ta tengsizlik, $\boldsymbol{y} \geqslant \mathbf{0}$ — $\boldsymbol{y}$ ning barcha koordinatalari nomanfiy. $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ — chiziqli qobiq (barcha chiziqli kombinatsiyalar, <a data-lesson="7.36"></a>), $L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ — barcha <em>nomanfiy</em> kombinatsiyalar. «(1) $\to$ (2)» yozuvi «(2) tengsizlik (1) sistemaning natijasi» demakdir; $\rceil$ — inkor, $\vee$, $\wedge$, $\leftrightarrow$ — «yoki», «va», «teng kuchli» (<a data-lesson="7.2"></a>). Formula raqamlari (1), (2), … har bir kichik paragrafda qaytadan boshlanadi.</p>
+  </div>
+</section>
+
+<section id="basics">
+  <h2>Asosiy tushunchalar</h2>
+  <div class="reader">
+    <p class="reader-h">1-§. CHIZIQLI TENGSIZLIKLAR SISTEMALARI</p>
+    <p class="reader-h">Asosiy tushunchalar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="317" data-role="Ta’rif (chiziqli tengsizliklar sistemasi)">Ushbu $$(1)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n \leqslant \gamma_i \quad (i = 1, \ldots, m),$$ ko‘rinishdagi sistema, bu yerda $\alpha_i \in \mathbf{R}$, $\gamma_i \in \mathbf{R}$, <em>chiziqli tengsizliklar sistemasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong></p>
+        <ul>
+          <li>$x_1, \ldots, x_n$ — o‘zgaruvchilar (noma’lumlar), ular $n$ ta.</li>
+          <li>$i$ — tengsizlik raqami, $1$ dan $m$ gacha: «$(i = 1, \ldots, m)$» yozuvi $m$ ta satrni bitta satrga jamlaydi.</li>
+          <li>$\alpha_{ij}$ — $i$-tengsizlikdagi $x_j$ oldidagi koeffitsiyent: birinchi indeks — tengsizlik (satr) raqami, ikkinchisi — o‘zgaruvchi (ustun) raqami. $\gamma_i$ — $i$-tengsizlikning o‘ng tomoni (ozod had).</li>
+          <li>«Chiziqli» — chap tomon chiziqli forma: o‘zgaruvchilar faqat birinchi darajada, $x_jx_k$ ko‘paytmalarsiz qatnashadi.</li>
+          <li>Belgi faqat «$\leqslant$» (qat’iy bo‘lmagan). Bu cheklov emas: $\beta x \geqslant \gamma$ tengsizlik $(-\beta)x \leqslant -\gamma$ ga teng kuchli, tenglik esa — $\leqslant$ va $\geqslant$ tengsizliklar juftiga. Bu nazariyada qat’iy «$&lt;$» tengsizliklar yo‘q: ular bilan yechimlar to‘plami yopiq bo‘lmay qoladi va teoremalarning o‘zi ham o‘zgaradi.</li>
+          <li>Barcha sonlar — haqiqiy: istalgan maydon ustida yechilgan tenglamalar sistemalaridan (<a data-lesson="7.27"></a>) farqli ravishda, tengsizliklar tartibni talab qiladi, shuning uchun bu yerda maydon — $\mathscr{R}$.</li>
+        </ul>
+        <div class="env example" data-name="chiziqli tengsizliklar sistemalari">
+          <p><b>(a) Sonlarda.</b> $m = 3$, $n = 2$:</p>
+          <div class="eq nonum plain">$$x_1 + x_2 \leqslant 4,\quad x_1 - x_2 \leqslant 2,\quad -x_1 \leqslant 0.$$</div>
+          <p>Bu yerda $\alpha_{11} = \alpha_{12} = 1$, $\gamma_1 = 4$; $\alpha_{21} = 1$, $\alpha_{22} = -1$, $\gamma_2 = 2$; $\alpha_{31} = -1$, $\alpha_{32} = 0$, $\gamma_3 = 0$. $(1, 1)$ nuqta uchala tengsizlikni qanoatlantiradi ($2 \leqslant 4$, $0 \leqslant 2$, $-1 \leqslant 0$), $(5, 0)$ nuqta esa — yo‘q ($5 &gt; 4$).</p>
+          <p><b>(b) Hayotdan.</b> $x_1$ kg yorma va $x_2$ kg sabzavotdan iborat ratsion: «narxi 500 so‘mdan oshmaydi» — $80x_1 + 120x_2 \leqslant 500$; «oqsil kamida 60 g» — $-100x_1 - 20x_2 \leqslant -60$; «miqdorlar nomanfiy» — $-x_1 \leqslant 0$, $-x_2 \leqslant 0$.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Agar barcha $k$ uchun $-y_k(\boldsymbol{w}\cdot\boldsymbol{x}_k + b) \leqslant -1$ bo‘lsa, $\boldsymbol{w}\cdot\boldsymbol{x} + b$ chiziqli klassifikator o‘quv nuqtalarini 1 ga teng zaxira bilan to‘g‘ri ajratadi — bu $w_1, \ldots, w_d, b$ noma’lumlarga nisbatan chiziqli tengsizliklar sistemasi ($y_k = \pm 1$ belgilar va $\boldsymbol{x}_k$ nuqtalar ma’lum).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x_1x_2 \leqslant 1$ va $x_1^2 + x_2^2 \leqslant 1$ — tengsizliklar, ammo chiziqli emas (o‘zgaruvchilarning ko‘paytmasi va kvadratlari bor). $x_1 + x_2 &lt; 1$ — chiziqli, lekin qat’iy; bu ta’rif ma’nosida uni sistemaga kiritib bo‘lmaydi. $|x_1| \leqslant 1$ — chiziqli emas, lekin ikkita chiziqli tengsizlik sistemasiga teng kuchli: $x_1 \leqslant 1$, $-x_1 \leqslant 1$.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Bitta indeks bilan «$\alpha_i \in \mathbf{R}$» deb bosilgan, sistemaning koeffitsiyentlari esa ikki indeksli — $\alpha_{ij}$. «$\alpha_{ij} \in \mathbf{R}$» bo‘lishi kerak (barcha koeffitsiyentlar — haqiqiy sonlar).</p>
+        </div>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kulikovda (1) formula raqami chapda, satr boshida turadi. Kitobda ruscha «neravenstv» («tengsizliklar») so‘zi satrdan satrga ko‘chirilgan («nera-venstv»).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="317">Quyidagicha belgilaymiz: $$\boldsymbol{a}_i = (\alpha_{i1}, \ldots, \alpha_{in}) \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>Belgilash: koeffitsiyentlarning $i$-satri $\boldsymbol{a}_i \in \mathbf{R}^n$ vektorga aylanadi. Endi $m$ ta tengsizlikdan iborat sistemani $m$ ta $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektor va $m$ ta $\gamma_1, \ldots, \gamma_m$ son beradi. <a href="#s1">№&nbsp;1</a> ning (a) misolidagi sistema uchun: $\boldsymbol{a}_1 = (1, 1)$, $\boldsymbol{a}_2 = (1, -1)$, $\boldsymbol{a}_3 = (-1, 0)$.</p>
+        <p>Geometrik jihatdan $\boldsymbol{a}_i$ — $\boldsymbol{a}_i\boldsymbol{x} = \gamma_i$ to‘g‘ri chiziqqa (tekislikka, gipertekislikka) <em>normal vektor</em> bo‘lib, u tengsizlik <em>buziladigan</em> tomonga yo‘nalgan: $\boldsymbol{a}_i$ bo‘ylab harakatlanganda chap tomon o‘sadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="317" data-role="Ta’rif (vektor shakl)">(1) sistemani <em>vektor shaklda</em> yozish mumkin: $$(2)\quad \boldsymbol{a}_i\boldsymbol{x} \leqslant \gamma_i \quad (i = 1, \ldots, m),$$ bu yerda $$\boldsymbol{x} = \begin{bmatrix} x_1\\ \vdots\\ x_m \end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\boldsymbol{x}$ — o‘zgaruvchilar ustuni, $\boldsymbol{a}_i$ — koeffitsiyentlar satri, $\boldsymbol{a}_i\boldsymbol{x}$ — satrning ustunga ko‘paytmasi, ya’ni $\alpha_{i1}x_1 + \ldots + \alpha_{in}x_n$ son (<a data-lesson="7.29"></a>). Vektor shakl — o‘sha sistemaning o‘zi, faqat har bir tengsizlik bitta ko‘paytma bilan yozilgan.</p>
+        <div class="env example" data-name="vektor shakl">
+          <p><b>(a) Sonlarda.</b> <a href="#s1">№&nbsp;1</a> dagi sistema uchun: $(1, 1)\boldsymbol{x} \leqslant 4$, $(1, -1)\boldsymbol{x} \leqslant 2$, $(-1, 0)\boldsymbol{x} \leqslant 0$. $\boldsymbol{x} = {}^t(1, 1)$ bo‘lganda: $2 \leqslant 4$, $0 \leqslant 2$, $-1 \leqslant 0$.</p>
+          <p><b>(b) Hayotdan.</b> $\boldsymbol{a}_1$ — narxlar vektori, $\boldsymbol{x}$ — tovarlar savati: $\boldsymbol{a}_1\boldsymbol{x} \leqslant \gamma_1$ — «savat hamyonbop».</p>
+          <p><b>(c) Dasturlashda.</b> NumPy’da har bir tengsizlik — <code>a[i] @ x &lt;= g[i]</code>, bu yerda <code>a[i]</code> — bir o‘lchamli massiv; hammasi birdaniga — <code>A @ x &lt;= g</code> (keyingi shakl).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$\boldsymbol{x}$ ustun va $\boldsymbol{a}_i$ satr bo‘lganda $\boldsymbol{x}\boldsymbol{a}_i$ yozuv — son emas, $n \times n$ matritsa (ustunni satrga); vektor shaklda ko‘paytuvchilar tartibi muhim.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ustunning oxirgi koordinatasi «$x_m$» deb bosilgan, o‘zgaruvchilar esa $n$ ta: $\boldsymbol{x} = {}^t(x_1, \ldots, x_n)$ bo‘lishi kerak. Bu kichik paragrafda $m$ (tengsizliklar soni) va $n$ (o‘zgaruvchilar soni) harflari yana ikki marta almashtirib yuborilgan (<a href="#s5">№&nbsp;5</a>, <a href="#s7">№&nbsp;7</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="317" data-role="Ta’rif (matritsa shakli)">(1) sistemaning koeffitsiyentlaridan tuzilgan matritsani $A$ bilan belgilaymiz: $$A = \begin{bmatrix} \alpha_{11} \ldots \alpha_{1n}\\ \alpha_{m1} \ldots \alpha_{mn} \end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>$A$ — $m \times n$ matritsa: uning $i$-satri — $\boldsymbol{a}_i$ vektor, $j$-ustuni — barcha tengsizliklardagi $x_j$ oldidagi koeffitsiyentlar. Bu tenglamalar sistemasidagi «asosiy matritsa»ning o‘zi (<a data-lesson="7.27"></a>). Jumla — matritsa shakli ta’rifining (<a href="#s5">№&nbsp;5</a>) dastlabki sharti: $A$ belgilash faqat shu ta’rif uchun kiritilgan. <a href="#s1">№&nbsp;1</a> dagi sistema uchun</p>
+          <div class="eq nonum plain">$$A = \begin{bmatrix} 1 &amp; 1\\ 1 &amp; -1\\ -1 &amp; 0 \end{bmatrix}.$$</div>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Matritsa ikkita satr — birinchi va oxirgi satr bilan, ular orasida nuqtalar satrisiz bosilgan; barcha $m$ ta satr nazarda tutiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="317" data-role="Ta’rif (matritsa shakli)">(1) sistemani <em>matritsa shaklida</em> yozish mumkin: $$(3)\quad A\boldsymbol{x} \leqslant \boldsymbol{c},\quad \text{bu yerda}\quad \boldsymbol{c} = \begin{bmatrix} \gamma_1\\ \vdots\\ \gamma_n \end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $A\boldsymbol{x}$ — balandligi $m$ bo‘lgan ustun, uning $i$-koordinatasi $\boldsymbol{a}_i\boldsymbol{x}$ ga teng. $\boldsymbol{c}$ — o‘ng tomonlar ustuni. Ustunlar orasidagi $\leqslant$ belgisi tengsizlik <em>har bir</em> koordinatada bajarilishini bildiradi. Shunday qilib $m$ ta tengsizlik bittaga aylanadi.</p>
+        <div class="env example" data-name="matritsa shakli">
+          <p><b>(a) Sonlarda.</b> <a href="#s1">№&nbsp;1</a> dagi sistema: $\begin{bmatrix} 1 &amp; 1\\ 1 &amp; -1\\ -1 &amp; 0 \end{bmatrix}\boldsymbol{x} \leqslant \begin{bmatrix} 4\\ 2\\ 0 \end{bmatrix}$; $\boldsymbol{x} = {}^t(1, 1)$ uchun chapda ${}^t(2, 0, -1)$ — koordinatalar bo‘yicha ${}^t(4, 2, 0)$ dan katta emas.</p>
+          <p><b>(b) Hayotdan.</b> Ombor: $A$ ning satrlari — resurslar (metall, dastgoh soatlari), ustunlari — mahsulotlar, $\boldsymbol{x}$ — ishlab chiqarish rejasi, $\boldsymbol{c}$ — resurslar zaxirasi; $A\boldsymbol{x} \leqslant \boldsymbol{c}$ — «rejaga hamma narsa yetadi».</p>
+          <p><b>(c) Dasturlashda.</b> <code>np.all(A @ x &lt;= c)</code> — <code>x</code> yechim ekanini tekshirish; <code>scipy.optimize.linprog</code> ga cheklovlar xuddi shunday uzatiladi: <code>A_ub=A, b_ub=c</code>.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Koordinatalar bo‘yicha tartib chiziqli emas: ${}^t(1, 0)$ va ${}^t(0, 1)$ ustunlar uchun na ${}^t(1, 0) \leqslant {}^t(0, 1)$, na unga teskari munosabat bajariladi. Shuning uchun «$A\boldsymbol{x} \leqslant \boldsymbol{c}$ noto‘g‘ri» degani barcha koordinatalar emas, <em>kamida bitta</em> koordinata buzilganini bildiradi, xolos.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>$\boldsymbol{c}$ ning oxirgi koordinatasi «$\gamma_n$» deb bosilgan, tengsizliklar esa $m$ ta: $\boldsymbol{c} = {}^t(\gamma_1, \ldots, \gamma_m)$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="317">$\mathscr{R}^n$ — $\mathscr{R}$ haqiqiy sonlar maydoni ustidagi $n$ o‘lchamli arifmetik fazo, $\mathbf{R}^n$ esa uning asosiy to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning keyingi barcha ta’riflari uchun dastlabki shart. $\mathbf{R}^n$ — haqiqiy sonlarning $(\xi_1, \ldots, \xi_n)$ satrlari to‘plami; $\mathscr{R}^n$ — xuddi shu to‘plam koordinatalar bo‘yicha qo‘shish va songa ko‘paytirish bilan, ya’ni vektor fazo (<a data-lesson="7.26"></a>). Sistemaning yechimlari $\mathbf{R}^n$ vektorlari orasidan, chiziqli kombinatsiyalar esa $\mathscr{R}^n$ fazoda izlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="317" data-role="Ta’rif (sistemaning yechimi)">$\mathbf{R}^n$ dan olingan, koordinatalari $\xi_1, \ldots, \xi_n$ bo‘lgan vektor (1) <em>sistemaning yechimi</em> deb ataladi, agar quyidagi bajarilsa: $$\alpha_{i1}\xi_1 + \ldots + \alpha_{in}\xi_n \leqslant \gamma_i \quad (i = 1, \ldots, n).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $x_j$ lar o‘rniga $\xi_j$ sonlarni qo‘yib, $m$ ta sonli tengsizlik hosil qilamiz; agar ularning <em>barchasi</em> to‘g‘ri bo‘lsa, $(\xi_1, \ldots, \xi_n)$ vektor — yechim. Yechim — «javob formulasi» emas, $\mathbf{R}^n$ ning bitta nuqtasi: tengsizliklar sistemasining odatda cheksiz ko‘p yechimi bo‘ladi va ularning butun to‘plami qiziq.</p>
+        <div class="env example" data-name="yechimlar">
+          <p><b>(a) Sonlarda.</b> <a href="#s1">№&nbsp;1</a> dagi sistema uchun yechimlar — $(1, 1)$, $(0, 0)$, $(3, 1)$ (bu yerda $3 - 1 = 2 \leqslant 2$ — tenglikka ruxsat bor); yechim emaslar — $(5, 0)$ va $(-1, 0)$ ($-x_1 \leqslant 0$ buzilgan). Barcha yechimlar to‘plami — uchlari $(0, 4)$, $(0, -2)$, $(3, 1)$ bo‘lgan uchburchak.</p>
+          <p><b>(b) Hayotdan.</b> <a href="#s1">№&nbsp;1</a> dagi «ratsion» sistemasining yechimi — byudjetga va oqsil me’yoriga mos keladigan aniq xarid.</p>
+          <p><b>(c) Dasturlashda.</b> Yechimni tekshirish — <code>np.all(A @ xi &lt;= c + 1e-12)</code>; joiz xatolik suzuvchi nuqtali sonlar xatoligi tufayli kerak: chegaradagi nuqta $10^{-16}$ ga «adashishi» mumkin.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bittasidan tashqari barcha tengsizliklarni qanoatlantiradigan nuqta yechim bo‘lmaydi: <a href="#s1">№&nbsp;1</a> dagi sistema uchun $(0, 5)$ — $-0 \leqslant 0$ va $0 - 5 \leqslant 2$ to‘g‘ri, ammo $0 + 5 \leqslant 4$ — yo‘q.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$(i = 1, \ldots, n)$» deb bosilgan, tengsizliklar esa $m$ ta: $(i = 1, \ldots, m)$ bo‘lishi kerak — sistemaning barcha $m$ ta tengsizligi tekshiriladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="Ta’rif (birgalikdagi sistema)">(1) sistema <em>birgalikda</em> deb ataladi, agar u kamida bitta yechimga ega bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Kamida bitta» — mavjudlik kvantori: $\exists\,\xi\ (A\xi \leqslant \boldsymbol{c})$. Atama tenglamalar sistemalaridagi (<a data-lesson="7.27"></a>) bilan bir xil, ammo boshqacha tekshiriladi: tengsizliklarning birgalikdaligini Kroneker — Kapellining rangli mezoni bilan aniqlab bo‘lmaydi, 1.8-teorema (<a href="#s92">№&nbsp;92</a>) kerak.</p>
+        <div class="env example" data-name="birgalikdagi sistemalar">
+          <p><b>(a) Sonlarda.</b> <a href="#s1">№&nbsp;1</a> dagi sistema birgalikda: $(0, 0)$ — yechim. $x \leqslant 3$, $-x \leqslant -1$ sistema ($1 \leqslant x \leqslant 3$) birgalikda: $x = 2$ — yechim.</p>
+          <p><b>(b) Hayotdan.</b> «Kuniga ko‘pi bilan 8 soat», «har bir fanga kamida 2 soat» cheklovlari bo‘lgan dars jadvali, agar fanlar ko‘pi bilan to‘rtta bo‘lsa, birgalikda.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> <a href="#s1">№&nbsp;1</a> dagi SVM tengsizliklari sistemasi birgalikda bo‘ladi shunda va faqat shunda, qachonki sinflar chiziqli ajraladigan bo‘lsa.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bir jinsli $\boldsymbol{a}_i\boldsymbol{x} \leqslant 0$ sistema <em>doimo</em> birgalikda — uning $\mathbf{0}$ yechimi bor; u uchun mazmunli savol — <em>nolmas</em> yechimlar bormi (1-mashq).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="Ta’rif (birgalikda bo‘lmagan sistema)">(1) sistema <em>birgalikda emas</em> deb ataladi, agar u yechimga ega bo‘lmasa.</summary>
+      <div class="sent-body">
+        <p>Oldingi ta’rifning inkori: $\rceil\exists\,\xi\ (A\xi \leqslant \boldsymbol{c})$, ya’ni har bir $\xi \in \mathbf{R}^n$ uchun kamida bitta tengsizlik buzilgan.</p>
+        <div class="env example" data-name="birgalikda bo‘lmagan sistemalar">
+          <p><b>(a) Sonlarda.</b> $x \leqslant 1$, $-x \leqslant -2$ ($x \geqslant 2$): birgalikda emas. Tengsizliklarni qo‘shsak, $0 \cdot x \leqslant -1$ — birorta son ham qanoatlantirmaydigan tengsizlik hosil bo‘ladi. 1.8-mezonning g‘oyasi ham shu: $\lambda_1 = \lambda_2 = 1$ ko‘paytuvchilar — birgalikda emaslik «sertifikati».</p>
+          <p><b>(b) Hayotdan.</b> «Ko‘pi bilan 100 so‘m sarflash» va «40 so‘mlik daftardan kamida uchta sotib olish» — birgalikda emas.</p>
+          <p><b>(c) Dasturlashda.</b> <code>linprog(..., A_ub=A, b_ub=c)</code> birgalikda bo‘lmagan sistema uchun <code>status == 2</code> ni qaytaradi («problem is infeasible»).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Birgalikda emaslik tengsizliklar juftlari bo‘yicha aniqlanmaydi: $x_1 \geqslant 1$, $x_2 \geqslant 1$, $x_1 + x_2 \leqslant 1$ sistemada istalgan ikkita tengsizlik birgalikda (masalan, $(1, 0)$, $(0, 1)$, $(1, 1)$), uchalasi esa — yo‘q: ularning yig‘indisi $0 \leqslant -1$ ni beradi. 1-rasmdagi «birgalikda emas» sistemasi shunday tuzilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="Ta’rif (nomanfiy vektor)">Agar $i = 1, \ldots, n$ uchun $\xi_i \geqslant 0$ bo‘lsa, $(\xi_1, \ldots, \xi_n) \in \mathbf{R}^n$ vektor <em>nomanfiy</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Barcha koordinatalar $\geqslant 0$; qisqacha — $\xi \geqslant \mathbf{0}$ (koordinatalar bo‘yicha). Nomanfiy vektorlar «musbat ortant»ni hosil qiladi: $\mathbf{R}^2$ da — o‘qlari bilan birinchi chorak, $\mathbf{R}^3$ da — birinchi oktant.</p>
+        <div class="env example" data-name="nomanfiy vektorlar">
+          <p><b>(a) Sonlarda.</b> $(0, 0)$, $(2, 0)$, $(1, 3)$ — nomanfiy; $(1, -0{,}01)$ — yo‘q.</p>
+          <p><b>(b) Hayotdan.</b> Tovarlar miqdorlari, massalar, ehtimolliklar — ma’nosiga ko‘ra nomanfiy vektorlar.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> ReLU chiqishi, gistogrammalar, NMF dagi vaznlar — nomanfiy vektorlar; <code>linprog</code> da sukut bo‘yicha <code>bounds=(0, None)</code>, ya’ni o‘zgaruvchilar nomanfiy.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>«Nomanfiy» degani «yig‘indisi noldan katta» degani emas: $(3, -1)$ koordinatalarining yig‘indisi $2 &gt; 0$, ammo vektor nomanfiy emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="Ta’rif (musbat vektor)">$(\xi_i, \ldots, \xi_n)$ nomanfiy vektor <em>musbat</em> deb ataladi, agar uning kamida bitta koordinatasi musbat bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Kulikov bo‘yicha musbat = nomanfiy va nolmas: barcha $\xi_i \geqslant 0$ va kamida bitta $\xi_k &gt; 0$. Zamonaviy adabiyotda bu $\xi \geqslant \mathbf{0}$, $\xi \ne \mathbf{0}$ deb yoziladi («semipositive»), «musbat» ($\xi &gt; \mathbf{0}$) deb esa odatda <em>barcha</em> koordinatalari $&gt; 0$ bo‘lgan vektorga aytiladi — adashtirmang.</p>
+        <div class="env example" data-name="musbat vektorlar">
+          <p><b>(a) Sonlarda.</b> $(0, 2, 0)$ — Kulikov bo‘yicha musbat; $(0, 0, 0)$ — nomanfiy, ammo musbat emas; $(1, 1, 1)$ — ikkala ma’noda ham musbat.</p>
+          <p><b>(b) Hayotdan.</b> Hech bo‘lmaganda biror narsa buyurtma qilingan buyurtma — miqdorlarning musbat vektori.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> ReLU qatlamining nolmas chiqishi — Kulikov ma’nosida musbat vektor, garchi uning deyarli barcha koordinatalari nol bo‘lishi mumkin bo‘lsa ham.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$(2, -1)$ musbat emas, garchi uning musbat koordinatasi bo‘lsa ham: ta’rif faqat nomanfiy vektorlarga qo‘llanadi.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Birinchi koordinata «$\xi_1$» o‘rniga «$\xi_i$» deb bosilgan — oldingi jumladagi kabi $(\xi_1, \ldots, \xi_n)$ bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="Ta’rif (sistemaning natijasi)">Ushbu $$(4)\quad \beta_1x_1 + \ldots + \beta_nx_n \leqslant \gamma$$ tengsizlik (1) <em>sistemaning natijasi</em> deb ataladi, agar (1) sistemaning har bir yechimi (4) tengsizlikning yechimi bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> (1) ning yechimlari to‘plamini $M$, (4) ning yechimlari to‘plamini $N$ deb belgilaymiz. Agar $M \subset N$ bo‘lsa, (4) tengsizlik — sistemaning natijasi: «har gal sistema to‘g‘ri bo‘lganda (4) ham to‘g‘ri». Bu birinchi bobdagi mantiqiy natija (<a data-lesson="7.3"></a>) va tenglamalar sistemalaridagi natija (<a data-lesson="7.27"></a>) tushunchasining o‘zi.</p>
+        <div class="env example" data-name="natijalar">
+          <p><b>(a) Sonlarda.</b> $x_1 \leqslant 1$, $x_2 \leqslant 2$ dan $x_1 + x_2 \leqslant 3$ (qo‘shdik) va $x_1 + x_2 \leqslant 5$ (yanada kuchsizroq) kelib chiqadi. $x_1 - x_2 \leqslant 0$ tengsizlik — natija emas: $(1, 0)$ — sistemaning yechimi, ammo $1 - 0 = 1 &gt; 0$.</p>
+          <p><b>(b) Hayotdan.</b> «Har bir paket ko‘pi bilan 2 kg, paketlar ko‘pi bilan uchta» ekanidan «hammasi birgalikda ko‘pi bilan 6 kg» kelib chiqadi.</p>
+          <p><b>(c) Dasturlashda.</b> Chiziqli dasturlash masalasidan <em>ortiqcha</em> cheklovlarni olib tashlash (presolve): qolganlarining natijasi bo‘lgan cheklovni joiz nuqtalar to‘plamini o‘zgartirmasdan tashlab yuborish mumkin.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Birgalikda bo‘lmagan sistema uchun <em>istalgan</em> tengsizlik natija bo‘ladi («har bir yechim…» sharti bo‘sh bajariladi), hatto $0 \cdot x \leqslant -1$ ham. 1.8-teoremaning isbotida (<a href="#s103">№&nbsp;103</a>–<a href="#s104">104</a>) ziddiyat aynan shunday hosil bo‘ladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="Ta’rif (tengsizliklarning nomanfiy chiziqli kombinatsiyasi)">$$(5)\quad (\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m)\boldsymbol{x} \leqslant \lambda_1\gamma_1 + \ldots + \lambda_m\gamma_m,$$ ko‘rinishdagi tengsizlik, bu yerda $\lambda_1 \geqslant 0, \ldots, \lambda_m \geqslant 0$, (2) <em>sistema tengsizliklarining nomanfiy chiziqli kombinatsiyasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $i$-tengsizlikni $\lambda_i \geqslant 0$ songa ko‘paytiramiz (bunda ishora saqlanadi) va hammasini qo‘shamiz: chapda vektorlarning $\sum\lambda_i\boldsymbol{a}_i$ kombinatsiyasi, o‘ngda — o‘ng tomonlarning xuddi shunday $\sum\lambda_i\gamma_i$ kombinatsiyasi hosil bo‘ladi. Matritsa shaklida: ${}^t\boldsymbol{\lambda} = (\lambda_1, \ldots, \lambda_m) \geqslant \mathbf{0}$ satr uchun (5) tengsizlik — bu ${}^t\boldsymbol{\lambda}A\boldsymbol{x} \leqslant {}^t\boldsymbol{\lambda}\boldsymbol{c}$.</p>
+        <div class="env example" data-name="tengsizliklarning nomanfiy kombinatsiyalari">
+          <p><b>(a) Sonlarda.</b> $2 \cdot (x_1 \leqslant 1) + 3 \cdot (x_2 \leqslant 2)$: $2x_1 + 3x_2 \leqslant 8$. $-x_1 \leqslant -1$, $-x_2 \leqslant -1$, $x_1 + x_2 \leqslant 1$ tengsizliklarning $\lambda = (1, 1, 1)$ bilan kombinatsiyasi: $0x_1 + 0x_2 \leqslant -1$.</p>
+          <p><b>(b) Hayotdan.</b> Ikki brigada: «birinchisi kuniga ko‘pi bilan 3 m devor teradi», «ikkinchisi — ko‘pi bilan 2 m». $5 \cdot$ birinchi $+\ 5 \cdot$ ikkinchi kombinatsiya: «5 kunda ikkalasi birga ko‘pi bilan 25 m teradi».</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Cheklovlar oldidagi $\lambda_i \geqslant 0$ ko‘paytuvchilar — bular Lagranj ko‘paytuvchilari (ikkilanma o‘zgaruvchilar): chiziqli dasturlashning ikkilanma masalasi (<a data-lesson="7.47"></a>) cheklovlarning eng yaxshi nomanfiy kombinatsiyasini izlaydi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Manfiy ko‘paytuvchida tengsizlik belgisi teskarisiga o‘zgaradi va «kombinatsiya» natija bo‘lmay qoladi: $(-1) \cdot (x \leqslant 1)$ rasman $-x \leqslant -1$ ni, ya’ni $x \geqslant 1$ ni beradi, $x = 0$ esa $x \leqslant 1$ ni qanoatlantiradi, ammo $x \geqslant 1$ ni qanoatlantirmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="1.1-tasdiq">1.1-TASDIQ. (2) <em>sistema tengsizliklarining istalgan nomanfiy chiziqli kombinatsiyasi</em> <em>shu sistemaning natijasidir.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Istalgan» — $\lambda_1, \ldots, \lambda_m \geqslant 0$ qanday tanlanmasin. «Natija» — <a href="#s12">№&nbsp;12</a> ma’nosida: sistemaning har bir yechimi kombinatsiyani qanoatlantiradi. Bu oson yo‘nalish; paragrafning bosh teoremalari (bir jinsli sistemalar uchun Minkovskiyning 1.7-teoremasi va 1.8-teorema) muhim hollarda <em>boshqa</em> natijalar yo‘qligini tasdiqlaydi.</p>
+        <div class="env example" data-name="1.1-tasdiq">
+          <p><b>(a) Sonlarda.</b> <a href="#s1">№&nbsp;1</a> dagi sistemadan $\lambda = (1, 1, 0)$ bilan: $2x_1 \leqslant 6$, ya’ni $x_1 \leqslant 3$. $(3, 1)$ yechimda tekshirish: $3 \leqslant 3$ — to‘g‘ri.</p>
+          <p><b>(b) Hayotdan.</b> «Oziq-ovqat xarajati $\leqslant 300$» va «transport xarajati $\leqslant 100$» dan «umumiy xarajat $\leqslant 400$» kelib chiqadi — yig‘indi, koeffitsiyentlar $1, 1$.</p>
+          <p><b>(c) Dasturlashda.</b> Yechuvchi dastur «birgalikda emas» javobida adashmaganini tekshirish: taqdim etilgan ko‘paytuvchilarni <code>A</code> va <code>c</code> satrlariga ko‘paytirish: <code>lam @ A</code> nol vektorni, <code>lam @ c</code> esa manfiy sonni berishi kerak.</p>
+        </div>
+        <div class="env warn" data-label="Teskari tasdiqqa kontrmisol">
+          <p><em>Bir jinsli bo‘lmagan</em> sistema uchun har bir natija ham nomanfiy kombinatsiya bo‘lavermaydi: $x \leqslant 0$ dan $x \leqslant 1$ kelib chiqadi, ammo $\lambda \geqslant 0$ bo‘lganda $\lambda x \leqslant 0 \cdot \lambda$ faqat $\lambda x \leqslant 0$ ni beradi; kombinatsiyaga o‘ng tomonni «bo‘shashtirish»ni ham qo‘shish kerak. Bir jinsli sistemalar uchun teskari tasdiq to‘g‘ri — bu Minkovskiy teoremasi (<a href="#s59">№&nbsp;59</a>–<a href="#s60">60</a>).</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «PREDLOJENIYE» («tasdiq») so‘zida ikkinchi «E» harfi o‘rta chizig‘isiz bosilgan (yuqori va pastki chiziqlari joyida) va ruscha «S» ga («C» shaklidagi harfga) o‘xshab qolgan; iqtibosda — to‘g‘ri so‘z.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="1.1-tasdiqning isboti"><span class="sp">Isbot</span>. (5) tengsizlik (2) sistema tengsizliklarining nomanfiy chiziqli kombinatsiyasi bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Ixtiyoriy $\lambda_1, \ldots, \lambda_m \geqslant 0$ sonlarni va ular bilan yozilgan (5) tengsizlikni tayinlaymiz. Natija ta’rifini (<a href="#s12">№&nbsp;12</a>) tekshirish kerak: sistemaning har bir yechimi (5) ni qanoatlantiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="1.1-tasdiqning isboti">$\xi \in \mathbf{R}^n$ — (2) sistemaning istalgan yechimi bo‘lsin, $$(6)\quad \boldsymbol{a}_i\xi \leqslant \gamma_i \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p><em>Istalgan</em> yechimni olamiz — shunda xulosa hammasi uchun to‘g‘ri bo‘ladi. (6) formula — yechim ta’rifining (<a href="#s7">№&nbsp;7</a>) vektor shakldagi yozuvi, xolos: $\boldsymbol{x}$ o‘rniga $\xi$ qo‘yilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="1.1-tasdiqning isboti">(6) ning $i$-tengsizligini $i = 1, \ldots, m$ uchun $\lambda_i$ ga ko‘paytirib va bu tengsizliklarning hammasini qo‘shib, quyidagini hosil qilamiz: $$(\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m)\xi \leqslant \lambda_1\gamma_1 + \ldots + \lambda_m\gamma_m.$$</summary>
+      <div class="sent-body">
+        <p>Haqiqiy sonlarning ikkita xossasi. <b>(1)</b> $\lambda_i \geqslant 0$ ga ko‘paytirish qat’iy bo‘lmagan tengsizlikni saqlaydi: $\boldsymbol{a}_i\xi \leqslant \gamma_i \Rightarrow \lambda_i(\boldsymbol{a}_i\xi) \leqslant \lambda_i\gamma_i$ ($\lambda_i = 0$ bo‘lganda — $0 \leqslant 0$ tenglik). Nomanfiylik aynan shu yerda kerak. <b>(2)</b> Bir xil belgili tengsizliklarni qo‘shish mumkin. Nihoyat, $\sum\lambda_i(\boldsymbol{a}_i\xi) = (\sum\lambda_i\boldsymbol{a}_i)\xi$ — satrni ustunga ko‘paytirishning distributivligi.</p>
+        <p>Misol: <a href="#s1">№&nbsp;1</a> dagi sistema uchun $\xi = (3, 1)$, $\lambda = (1, 1, 0)$: $1 \cdot 4 + 1 \cdot 2 = 6$ va $(2, 0)\xi = 6 \leqslant 6$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="1.1-tasdiqning isboti">Shunday qilib, (5) tengsizlik (2) sistemaning natijasidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Hosil bo‘lgan tengsizlik — $\boldsymbol{x}$ o‘rniga $\xi$ qo‘yilgan (5), ya’ni $\xi$ — (5) ning yechimi. $\xi$ sistemaning istalgan yechimi bo‘lgani uchun (5) ta’rifga ko‘ra (<a href="#s12">№&nbsp;12</a>) uning natijasi. $\square$ — isbot oxiri belgisi.</p>
+      </div>
+    </details>
+
+    <div data-widget="ineq-plane" data-config='{"fig": 1}'>
+      <p class="figcaption">Tekislikdagi uchta $\boldsymbol{a}_i\boldsymbol{x} \leqslant \gamma_i$ chiziqli tengsizlik sistemasi. Har bir $\boldsymbol{a}_i\boldsymbol{x} = \gamma_i$ to‘g‘ri chiziq ikkita nuqta-tutqich bilan berilgan; ruxsat etilgan yarim tekislik «birinchi tutqich → ikkinchi» yo‘nalishidan chapda yotadi, to‘g‘ri chiziq yonidagi kalta strelka — $\boldsymbol{a}_i$ vektor, u taqiqlangan tomonga qaraydi. Sistemaning yechimlari to‘plami bo‘yalgan. «uchburchak», «chegaralanmagan», «birgalikda emas» tugmalari tayyor sistemalarni yuklaydi, «1 ni teskarilash», «2 ni teskarilash», «3 ni teskarilash» tugmalari tegishli tengsizlikning belgisini o‘zgartiradi. $\xi$ nuqtani sudrash mumkin: tablo u qaysi tengsizliklarni qanoatlantirishini ko‘rsatadi. Agar sistema birgalikda bo‘lmasa, tablo 1.8-teoremadagi $\lambda_i \geqslant 0$ ko‘paytuvchilarni ko‘rsatadi: $\sum\lambda_i\boldsymbol{a}_i = \mathbf{0}$ va $\sum\lambda_i\gamma_i &lt; 0$.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cones">
+  <h2>Bir jinsli chiziqli tengsizliklar sistemalari va qavariq konuslar</h2>
+  <div class="reader">
+    <p class="reader-h">Bir jinsli chiziqli tengsizliklar sistemalari va qavariq konuslar.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318">$\mathscr{V}$ — $\mathscr{R}$ haqiqiy sonlar maydoni ustidagi arifmetik vektor fazo, $\mathscr{V} = \mathscr{R}^n$, va $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ — $\mathscr{V}$ fazoning vektorlari bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Kichik paragrafning umumiy dastlabki sharti: $\mathscr{V} = \mathscr{R}^n$ fazo va $m$ ta tayinlangan vektor — koeffitsiyentlar satrlari. Formula raqamlari qaytadan boshlanadi: bu kichik paragrafda (1) — <a href="#s1">№&nbsp;1</a> dagi sistema emas, bir jinsli sistema.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="Ta’rif (bir jinsli chiziqli tengsizliklar sistemasi)">Ushbu $$(1)\quad \boldsymbol{a}_i\boldsymbol{x} \leqslant 0 \quad (i = 1, \ldots, m)$$ sistema <em>bir jinsli chiziqli tengsizliklar sistemasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Bir jinsli» — barcha o‘ng tomonlar nolga teng ($\gamma_i = 0$). Asosiy oqibati: agar $\xi$ yechim bo‘lsa, istalgan $t \geqslant 0$ da $t\xi$ ham yechim ($\boldsymbol{a}_i(t\xi) = t(\boldsymbol{a}_i\xi) \leqslant 0$), yechimlarning yig‘indisi ham yechim. Shuning uchun yechimlar to‘plami — uchi koordinatalar boshida bo‘lgan «burchak» (qavariq konus, <a href="#s21">№&nbsp;21</a>, <a href="#s32">№&nbsp;32</a>).</p>
+        <div class="env example" data-name="bir jinsli sistemalar">
+          <p><b>(a) Sonlarda.</b> $-x_1 \leqslant 0$, $-x_2 \leqslant 0$: yechimlar — birinchi chorak. $x_1 - x_2 \leqslant 0$, $-x_1 \leqslant 0$: yechimlar — $x_2 = x_1 \geqslant 0$ nur va musbat $x_2$ yarim o‘qi orasidagi burchak.</p>
+          <p><b>(b) Hayotdan.</b> Masshtabsiz nisbatlar: «oqsil yog‘dan kam emas» — $x_{\text{yog‘}} - x_{\text{oqsil}} \leqslant 0$; bunday shartlarni qanoatlantiradigan retseptni istalgan $t \geqslant 0$ ga ko‘paytirish mumkin.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Nuqtalarni aynan «ishorasiga ko‘ra» ajratadigan siljishsiz ($b = 0$) klassifikator: $-y_k\,\boldsymbol{w}\cdot\boldsymbol{x}_k \leqslant 0$ — $\boldsymbol{w}$ ga nisbatan bir jinsli sistema; uning yechimlarini masshtablash mumkin, shuning uchun SVM da $1$ ga teng zaxira kiritiladi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x_1 + x_2 \leqslant 1$ — bir jinsli emas: $(1, 0)$ yechim, $2 \cdot (1, 0)$ esa — yo‘q. Hech bo‘lmaganda bitta o‘ng tomoni nolmas bo‘lgan sistema ham bir jinsli emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="318" data-role="Ta’rif (qavariq konus)">TA’RIF. $\mathscr{V}$ vektor fazo vektorlarining qo‘shishga va nomanfiy skalyarlarga (nomanfiy haqiqiy sonlarga) ko‘paytirishga nisbatan yopiq bo‘lgan bo‘sh bo‘lmagan to‘plami $\mathscr{V}$ <em>fazoning qavariq konusi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $K \subset \mathbf{R}^n$ to‘plam — qavariq konus, agar:</p>
+        <ul>
+          <li>$K \ne \varnothing$;</li>
+          <li>$\boldsymbol{x}, \boldsymbol{y} \in K \Rightarrow \boldsymbol{x} + \boldsymbol{y} \in K$ (qo‘shishga nisbatan yopiqlik);</li>
+          <li>$\boldsymbol{x} \in K$, $t \geqslant 0 \Rightarrow t\boldsymbol{x} \in K$ (nomanfiy skalyarlarga ko‘paytirishga nisbatan yopiqlik).</li>
+        </ul>
+        <p>Qism fazo bilan solishtiring (<a data-lesson="7.36"></a>): u yerda <em>istalgan</em> skalyarlarga ko‘paytirish mumkin. Shuning uchun har bir qism fazo — qavariq konus, ammo aksincha emas. Ikkinchi va uchinchi shartlardan: $\mathbf{0} = 0 \cdot \boldsymbol{x} \in K$ (konusning uchi — koordinatalar boshi) va $t, s \geqslant 0$ bo‘lganda $t\boldsymbol{x} + s\boldsymbol{y} \in K$; $t + s = 1$ bo‘lganda bu $\boldsymbol{x}$ va $\boldsymbol{y}$ orasidagi kesma — «qavariq» so‘zi shundan.</p>
+        <div class="env example" data-name="qavariq konuslar">
+          <p><b>(a) Sonlarda.</b> Birinchi chorak $\{(x_1, x_2) \mid x_1 \geqslant 0, x_2 \geqslant 0\}$; nur $\{t(1, 2) \mid t \geqslant 0\}$; yarim tekislik $x_2 \geqslant 0$; butun tekislik; $\{\mathbf{0}\}$.</p>
+          <p><b>(b) Hayotdan.</b> Uchta bo‘yoqning «aralashmalari» to‘plami: har biridan xohlagancha olish mumkin, ammo manfiy miqdorda emas; ikki aralashmaning aralashmasi — aralashma, ikkilantirilgan aralashma — aralashma.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Musbat yarim aniqlangan matritsalar (kovariatsion matritsalar) qavariq konus hosil qiladi: bunday matritsalarning yig‘indisi va nomanfiy karralisi yana shunday matritsa. Nomanfiy vektorlar (<a href="#s10">№&nbsp;10</a>) ham — konus.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisollar">
+          <p>Ikki o‘qning $\{x_1 = 0\} \cup \{x_2 = 0\}$ birlashmasi sonlarga ko‘paytirishga nisbatan yopiq, ammo qo‘shishga nisbatan emas: $(1, 0) + (0, 1) = (1, 1)$ — o‘qlarda yotmaydi; bu «konus», lekin qavariq emas. $x_1^2 + x_2^2 \leqslant 1$ doira qavariq, lekin konus emas: $3 \cdot (1, 0)$ unda yo‘q. Koordinatalar boshidan chiqmaydigan $\{(1, t) \mid t \geqslant 0\}$ nur — konus emas: $0 \cdot (1, 0) = (0, 0)$ unga tegishli emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="1-misol"><span class="sp">Misollar</span>. 1. $\boldsymbol{a} \in \mathbf{R}^n$ va $\boldsymbol{a} \ne 0$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Birinchi misolning dastlabki sharti: nolmas $\boldsymbol{a}$ vektor tayinlangan. Uning nolmas olinishiga sabab: keyingi to‘plam $\{\mathbf{0}\}$ nuqta emas (u ham konus, ammo aynigan), nur bo‘lishi kerak.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$\boldsymbol{a} \ne 0$» dagi nol son kabi oddiy harf bilan bosilgan; gap nol vektor $\mathbf{0}$ haqida (5-misolda xuddi shunday bosilgan, <a href="#s29">№&nbsp;29</a>).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="1-misol">Ushbu $$\{\lambda\boldsymbol{a} \mid \lambda \geqslant 0,\quad \lambda \in \mathbf{R}\}$$ to‘plam $\mathscr{R}^n$ fazoning qavariq konusidir.</summary>
+      <div class="sent-body">
+        <p><b>Tekshirish.</b> Bo‘sh emas: $\boldsymbol{a} = 1 \cdot \boldsymbol{a}$. Qo‘shish: $\lambda\boldsymbol{a} + \mu\boldsymbol{a} = (\lambda + \mu)\boldsymbol{a}$ va $\lambda + \mu \geqslant 0$. $t \geqslant 0$ ga ko‘paytirish: $t(\lambda\boldsymbol{a}) = (t\lambda)\boldsymbol{a}$, $t\lambda \geqslant 0$. <a href="#s21">№&nbsp;21</a> dagi uchala shart bajarilgan.</p>
+        <p>Misol: $\boldsymbol{a} = (1, 2)$ — koordinatalar boshidan chiqib $(1, 2)$ nuqta orqali o‘tadigan nur: $(0, 0)$, $(0{,}5; 1)$, $(3, 6)$ nuqtalar; $(-1, -2)$ nuqta kirmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="Ta’rif (yarim to‘g‘ri chiziq)">Bu konus $\boldsymbol{a}$ <em>vektor yasagan</em> <em>yarim to‘g‘ri chiziq</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Yarim to‘g‘ri chiziq = $\mathbf{0}$ dan boshlanib $\boldsymbol{a}$ yo‘nalishida ketadigan nur. Keyingi misolning belgilashida bu $L^+(\boldsymbol{a})$. $2\boldsymbol{a}$ vektor o‘sha yarim to‘g‘ri chiziqning o‘zini, $-\boldsymbol{a}$ — qarama-qarshisini yasaydi.</p>
+        <div class="env example" data-name="yarim to‘g‘ri chiziqlar">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{a} = (1, 0)$: nomanfiy $x_1$ yarim o‘qi. $\mathbf{R}^3$ dagi $\boldsymbol{a} = (1, 1, 1)$: $\{(t, t, t) \mid t \geqslant 0\}$ nur.</p>
+          <p><b>(b) Hayotdan.</b> Bitta mahsulotlar to‘plamining turli porsiyalar sonidagi narxlari — yarim to‘g‘ri chiziq: $t$ porsiya $t\boldsymbol{a}$ turadi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Gradiyent yo‘nalishi: tushishda nuqta $\boldsymbol{x} - t\nabla f$, $t \geqslant 0$ yarim to‘g‘ri chiziq bo‘ylab harakatlanadi (boshi $\boldsymbol{x}$ da; $\mathbf{0}$ dan chiqqan nurning siljitilgani).</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Butun $\{\lambda\boldsymbol{a} \mid \lambda \in \mathbf{R}\}$ to‘g‘ri chiziq — yarim to‘g‘ri chiziq emas (bu $L(\boldsymbol{a})$ qism fazo, $\boldsymbol{a}$ va $-\boldsymbol{a}$ yasagan ikkita yarim to‘g‘ri chiziqning birlashmasi).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="2-misol">2. $\mathscr{R}^n$ fazo vektorlari $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ sistemasining barcha nomanfiy kombinatsiyalari to‘plami shu fazoning qavariq konusidir; uni $L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m) = \{\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m \mid \lambda_1, \ldots, \lambda_m \geqslant 0\}$ — «vektorlar yasagan konus» (conic hull). Belgidagi plyus — nomanfiy koeffitsiyentlardan; plyussiz $L$ — istalgan koeffitsiyentli chiziqli qobiq (<a data-lesson="7.36"></a>). Doimo $L^+ \subset L$.</p>
+        <p><b>Konus ekanini tekshirish.</b> $\mathbf{0}$ (barcha $\lambda_i = 0$) $L^+$ da yotadi. Yig‘indi: $\sum\lambda_i\boldsymbol{a}_i + \sum\mu_i\boldsymbol{a}_i = \sum(\lambda_i + \mu_i)\boldsymbol{a}_i$, koeffitsiyentlar $\geqslant 0$. $t\sum\lambda_i\boldsymbol{a}_i = \sum(t\lambda_i)\boldsymbol{a}_i$, $t \geqslant 0$ bo‘lganda $t\lambda_i \geqslant 0$.</p>
+        <div class="env example" data-name="L⁺ konuslar">
+          <p><b>(a) Sonlarda.</b> $L^+((1, 0), (0, 1))$ — birinchi chorak. $L^+((1, 0), (1, 1))$ — $0 \leqslant x_2 \leqslant x_1$ burchak: masalan, $(3, 1) = 2(1, 0) + 1(1, 1)$, $(1, 2)$ esa kirmaydi ($\lambda_2 = 2$, $\lambda_1 = -1$ kerak bo‘lar edi). $L^+((1, 0), (-1, 0), (0, 1))$ — yuqori yarim tekislik; $L^+((1, 0), (0, 1), (-1, -1))$ — butun tekislik ($(x_1, x_2) = (x_1 + t)(1, 0) + (x_2 + t)(0, 1) + t(-1, -1)$, bunda $t$ katta).</p>
+          <p><b>(b) Hayotdan.</b> Uchta mahsulotni faqat qo‘shish mumkin, «ayirish» mumkin emas bo‘lsa, ulardan vitaminlarning qanday majmualarini olish mumkin: aynan mahsulotlar tarkibi vektorlarining $L^+$ konusi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> NMF ma’lumotlarni «qismlar»ning nomanfiy kombinatsiyalari bilan ifodalaydi: har bir obyekt $L^+(\boldsymbol{h}_1, \ldots, \boldsymbol{h}_k)$ da yotadi.</p>
+        </div>
+        <p>2-rasm (Minkovskiy teoremasidan keyin) tekislikda $L^+(\boldsymbol{a}_1, \boldsymbol{a}_2, \boldsymbol{a}_3)$ ni chizadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="3-misol">3. $\mathscr{V} = \mathscr{R}^n$, $\mathscr{L}$ — $\mathscr{V}$ fazoning qism fazosi va $L$ — uning asosiy to‘plami bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Uchinchi misolning dastlabki sharti. $\mathscr{L}$ — qism fazo (qo‘shishga va <em>istalgan</em> sonlarga ko‘paytirishga nisbatan yopiq, <a data-lesson="7.36"></a>), $L$ — uning vektorlari to‘plami.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="3-misol">U holda $L$ to‘plam $\mathscr{V}$ fazoning qavariq konusidir.</summary>
+      <div class="sent-body">
+        <p>Qism fazo bo‘sh emas ($\mathbf{0} \in L$), qo‘shishga va istalgan skalyarlarga, xususan, nomanfiylariga ko‘paytirishga nisbatan yopiq. Demak, har bir qism fazo — qavariq konus: $\mathbf{0}$ orqali o‘tuvchi to‘g‘ri chiziq, $\mathbf{0}$ orqali o‘tuvchi tekislik, $\{\mathbf{0}\}$, butun $\mathbf{R}^n$. Teskarisi noto‘g‘ri: <a href="#s24">№&nbsp;24</a> dagi yarim to‘g‘ri chiziq — konus, ammo qism fazo emas ($-\boldsymbol{a}$ unda yo‘q).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="4-misol">4. Bir jinsli chiziqli (1) tengsizliklar sistemasining barcha nomanfiy yechimlari to‘plami $\mathscr{V}$ fazoning qavariq konusidir.</summary>
+      <div class="sent-body">
+        <p><b>Tekshirish.</b> $\mathbf{0}$ — nomanfiy yechim. Agar $\xi, \eta \geqslant \mathbf{0}$ va $\boldsymbol{a}_i\xi \leqslant 0$, $\boldsymbol{a}_i\eta \leqslant 0$ bo‘lsa, u holda $\xi + \eta \geqslant \mathbf{0}$ va $\boldsymbol{a}_i(\xi + \eta) = \boldsymbol{a}_i\xi + \boldsymbol{a}_i\eta \leqslant 0$. $t \geqslant 0$ bo‘lganda: $t\xi \geqslant \mathbf{0}$, $\boldsymbol{a}_i(t\xi) = t\,\boldsymbol{a}_i\xi \leqslant 0$.</p>
+        <p>Misol: $\boldsymbol{x} \geqslant \mathbf{0}$ shart bilan $x_1 - 2x_2 \leqslant 0$ — $x_2 = x_1/2$ nur va musbat $x_2$ yarim o‘qi orasidagi burchak; $(2, 1)$ va $(0, 5)$ unda yotadi, $(3, 1)$ — yo‘q ($3 - 2 = 1 &gt; 0$).</p>
+        <p>Bu <a href="#s32">№&nbsp;32</a> ning xususiy holi: $\boldsymbol{x} \geqslant \mathbf{0}$ shart ham — bir jinsli $-x_j \leqslant 0$ tengsizliklar, 4-misol esa — kengaytirilgan bir jinsli sistemaning yechimlari to‘plami.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="5-misol">5. $\boldsymbol{a} \in \mathbf{R}^n$ va $\boldsymbol{a} \ne \mathbf{0}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Beshinchi misolning dastlabki sharti; bu yerda, <a href="#s22">№&nbsp;22</a> dan farqli ravishda, nol yarim qalin bosilgan — nol vektor. Nolmas $\boldsymbol{a}$ kerak bo‘lishiga sabab: keyingi to‘plam butun $\mathbf{R}^n$ emas, yarim fazo bo‘lishi lozim ($\boldsymbol{a} = \mathbf{0}$ bo‘lganda $\mathbf{0}\boldsymbol{x} \leqslant 0$ tengsizlik barcha $\boldsymbol{x}$ uchun to‘g‘ri).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="5-misol">$\boldsymbol{a}\boldsymbol{x} \leqslant 0$ tengsizlikning barcha yechimlari to‘plami $\mathscr{V}$ fazoning qavariq konusidir.</summary>
+      <div class="sent-body">
+        <p>Bu bitta tengsizlikdan iborat (1) sistema; tekshirish — nomanfiylik shartisiz 4-misoldagi kabi. Geometrik jihatdan: $\boldsymbol{a}\boldsymbol{x} = 0$ to‘g‘ri chiziq (gipertekislik) $\mathbf{0}$ orqali $\boldsymbol{a}$ ga perpendikulyar o‘tadi, yechimlar esa — $\boldsymbol{a}$ <em>qaramaydigan</em> tomon. Misol: $\boldsymbol{a} = (1, 1)$, yechimlar — $x_1 + x_2 \leqslant 0$ yarim tekislik ($x_2 = -x_1$ to‘g‘ri chiziqdan pastda), $(1, -2)$ unda yotadi, $(1, 0)$ — yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="Ta’rif (yarim fazo)">Bu konus $\mathscr{V}$ <em>fazoning</em> $\boldsymbol{a}$ <em>vektor aniqlaydigan yarim fazosi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\{\boldsymbol{x} \mid \boldsymbol{a}\boldsymbol{x} \leqslant 0\}$ yarim fazo — $\mathbf{R}^n$ ning $\boldsymbol{a}\boldsymbol{x} = 0$ gipertekislik (koordinatalar boshi orqali) bilan chegaralangan yopiq «yarmi»; $\boldsymbol{a}$ — tashqi normal. Diqqat: Kulikovda yarim fazo doimo $\mathbf{0}$ orqali o‘tadi (u konus); $\gamma \ne 0$ bo‘lgan $\boldsymbol{a}\boldsymbol{x} \leqslant \gamma$ to‘plam ham umumiy adabiyotda yarim fazo («affin») deb ataladi, ammo bu yerda — yo‘q.</p>
+        <div class="env example" data-name="yarim fazolar">
+          <p><b>(a) Sonlarda.</b> $\mathbf{R}^2$ da $\boldsymbol{a} = (0, 1)$: pastki yarim tekislik $x_2 \leqslant 0$. $\mathbf{R}^3$ da $\boldsymbol{a} = (1, 1, 1)$: $x_1 + x_2 + x_3 \leqslant 0$ yarim fazo.</p>
+          <p><b>(b) Hayotdan.</b> «Xarajatlar daromadlardan oshmaydi»: $x_{\text{xarajat}} - x_{\text{daromad}} \leqslant 0$, $\boldsymbol{a} = (1, -1)$.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Siljishsiz chiziqli klassifikator $\boldsymbol{w}$ vaznlar vektori aniqlaydigan $\boldsymbol{w}\cdot\boldsymbol{x} \leqslant 0$ yarim fazoni «−» sinfiga kiritadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>$x_1 + x_2 \leqslant 1$ — Kulikov ma’nosida yarim fazo emas (chegarasi $\mathbf{0}$ orqali o‘tmaydi va u konus emas: $(1, 0)$ unda yotadi, $(2, 0)$ — yo‘q). Ochiq $x_1 &lt; 0$ yarim tekislik — konus emas: unda $\mathbf{0}$ yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="1.2-tasdiq">1.2-TASDIQ. <em>Bir jinsli chiziqli</em> (1) <em>sistemaning barcha yechimlari to‘plami $\mathscr{V}$ vektor fazoning qavariq konusidir</em>.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $M = \{\boldsymbol{x} \in \mathbf{R}^n \mid \boldsymbol{a}_i\boldsymbol{x} \leqslant 0,\ i = 1, \ldots, m\}$ deb belgilaymiz. Tasdiq: $M$ bo‘sh emas hamda qo‘shishga va $t \geqslant 0$ ga ko‘paytirishga nisbatan yopiq. Chekli tengsizliklar sistemasi bilan berilgan bunday konus <em>ko‘p yoqli</em> (polyhedral cone) deb ataladi.</p>
+        <div class="env example" data-name="yechimlar konusi">
+          <p><b>(a) Sonlarda.</b> $-x_1 \leqslant 0$, $x_1 - x_2 \leqslant 0$: $M$ — $0 \leqslant x_1 \leqslant x_2$ burchak; $(1, 2) + (0, 1) = (1, 3) \in M$, $5(1, 2) = (5, 10) \in M$.</p>
+          <p><b>(b) Hayotdan.</b> Aralashmaning mutlaq miqdorlarsiz «… dan kam emas» me’yorlarini qanoatlantiradigan barcha nisbatlarini qo‘shish va masshtablash mumkin.</p>
+          <p><b>(c) Dasturlashda.</b> Agar <code>x</code> nuqta <code>A @ x &lt;= 0</code> ni qanoatlantirsa, <code>t &gt;= 0</code> bo‘lganda <code>t * x</code> ham qanoatlantiradi: chiziqli dasturlashda «cheksiz yaxshilash» yo‘nalishi (maqsad funksiyasi cheksiz o‘sadigan nur) aynan shunday konusda izlanadi.</p>
+        </div>
+        <div class="env warn" data-label="Kontrmisol">
+          <p>Bir jinsli bo‘lmagan sistema uchun tasdiq noto‘g‘ri: $x \leqslant 1$ ning yechimlari — konus emas ($1$ — yechim, $2 \cdot 1$ — yo‘q).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="1.2-tasdiqning isboti">Bu tasdiqning isboti o‘quvchiga havola etiladi.</summary>
+      <div class="sent-body">
+        <p><b>Isbot.</b> $\mathbf{0} \in M$: $\boldsymbol{a}_i\mathbf{0} = 0 \leqslant 0$, demak, $M \ne \varnothing$. Agar $\xi, \eta \in M$ bo‘lsa, har bir $i$ uchun $\boldsymbol{a}_i(\xi + \eta) = \boldsymbol{a}_i\xi + \boldsymbol{a}_i\eta \leqslant 0 + 0 = 0$, ya’ni $\xi + \eta \in M$. Agar $\xi \in M$ va $t \geqslant 0$ bo‘lsa, u holda $\boldsymbol{a}_i(t\xi) = t(\boldsymbol{a}_i\xi) \leqslant 0$ (nomusbat sonning nomanfiy songa ko‘paytmasi nomusbat), ya’ni $t\xi \in M$. <a href="#s21">№&nbsp;21</a> dagi ta’rifga ko‘ra $M$ — qavariq konus. $\square$</p>
+        <p>Boshqa yo‘l: $M$ — $m$ ta yarim fazoning kesishmasi (1.3-natija, <a href="#s34">№&nbsp;34</a>), qavariq konuslarning kesishmasi esa — qavariq konus (uchala shart kesishmaga o‘tadi, $\mathbf{0}$ hammasida yotadi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="1.3-natija">1.3-NATIJA. <em>Agar</em> $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ <em>nolmas vektorlar bo‘lsa, u holda bir jinsli chiziqli</em> (1) <em>sistemaning barcha yechimlari konusi</em> $\mathscr{V}$ <em>fazoning</em> $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$<em> vektorlar aniqlaydigan</em> $m$ <em>ta yarim fazosining kesishmasidir</em>.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $M = H_1 \cap \ldots \cap H_m$, bu yerda $H_i = \{\boldsymbol{x} \mid \boldsymbol{a}_i\boldsymbol{x} \leqslant 0\}$ — <a href="#s31">№&nbsp;31</a> dagi yarim fazo. Bu bevosita yechim ta’rifining o‘zi: $\boldsymbol{x}$ — sistemaning yechimi $\Leftrightarrow$ $\boldsymbol{x}$ har bir tengsizlikni qanoatlantiradi $\Leftrightarrow$ barcha $i$ uchun $\boldsymbol{x} \in H_i$. «Nolmas» sharti faqat har bir $H_i$ ta’rifga ko‘ra (<a href="#s29">№&nbsp;29</a>–<a href="#s31">31</a>) yarim fazo bo‘lishi uchun kerak; nol $\boldsymbol{a}_i$ vektor $H_i = \mathbf{R}^n$ ni beradi va kesishmaga ta’sir qilmaydi.</p>
+        <div class="env example" data-name="yarim fazolar kesishmasi">
+          <p><b>(a) Sonlarda.</b> $-x_1 \leqslant 0$ (o‘ng yarim tekislik), $-x_2 \leqslant 0$ (yuqori yarim tekislik): kesishma — birinchi chorak.</p>
+          <p><b>(b) Hayotdan.</b> Har bir qoida — «ruxsat etilganlar yarim fazosi»; barcha qoidalar bir vaqtda ruxsat bergan narsagina ruxsat etilgan.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> ReLU li neyron tarmoqda (siljishlar nol bo‘lganda) faol neyronlar majmuasi tayinlangan soha — $\pm\boldsymbol{w}_j\cdot\boldsymbol{x} \leqslant 0$ yarim fazolarning kesishmasi.</p>
+        </div>
+        <p>Kitobda isbot keltirilmagan: yuqorida keltirilgan teng kuchlilikning o‘zi isbotdir.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="consequences">
+  <h2>Bir jinsli chiziqli tengsizliklar sistemasining natijalari</h2>
+  <div class="reader">
+    <p class="reader-h">Bir jinsli chiziqli tengsizliklar sistemasining natijalari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319">Minkovskiy teoremasini isbotlash uchun quyidagi ikki lemma zarur.</summary>
+      <div class="sent-body">
+        <p>Reja. Minkovskiy teoremasi (<a href="#s59">№&nbsp;59</a>–<a href="#s60">60</a>) quyidagini tasdiqlaydi: agar $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ bir jinsli sistemaning natijasi bo‘lsa, u holda $\boldsymbol{b} \in L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$. 1.4-lemma kuchsizroq $\boldsymbol{b} \in L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ xulosani beradi (istalgan koeffitsiyentlar), 1.6-lemma esa vektorning ifodasiga nomusbat koeffitsiyent bilan kiradigan tengsizlikni sistemadan tashlab yuborishga imkon beradi. Formula raqamlari yana (1) dan boshlanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="1.4-lemma">1.4-LEMMA. <em>Agar</em> $$(3)\quad \boldsymbol{b} \notin L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m),$$ <em>bo‘lsa, u holda</em> $$(2)\quad \boldsymbol{b}\boldsymbol{x} \leqslant 0$$ <em>tengsizlik quyidagi sistemaning natijasi emas:</em> $$(1)\quad \boldsymbol{a}_i\boldsymbol{x} \leqslant 0 \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ — chiziqli qobiq (<a data-lesson="7.36"></a>). Agar $\boldsymbol{b}$ vektor $\boldsymbol{a}_i$ orqali hatto <em>ixtiyoriy</em> koeffitsiyentlar bilan ham ifodalanmasa, (1) sistemaning $\boldsymbol{b}\xi &gt; 0$ bo‘ladigan $\xi$ yechimi topiladi. Bundan ham ortiq: isbot barcha $i$ uchun $\boldsymbol{a}_i\xi = 0$ va $\boldsymbol{b}\xi = 1$ bo‘ladigan $\xi$ ni topadi.</p>
+        <div class="env example" data-name="1.4-lemma">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{a}_1 = (1, 0, 0)$, $\boldsymbol{a}_2 = (0, 1, 0)$, $\boldsymbol{b} = (0, 0, 1) \notin L(\boldsymbol{a}_1, \boldsymbol{a}_2)$ (kombinatsiyalarning uchinchi koordinatasi $0$). $\xi = (0, 0, 1)$ vektor: $\boldsymbol{a}_1\xi = \boldsymbol{a}_2\xi = 0 \leqslant 0$, ammo $\boldsymbol{b}\xi = 1 &gt; 0$.</p>
+          <p><b>(b) Hayotdan.</b> Agar tovarning narxi berilgan tarkibiy qismlarning narxlari orqali ifodalanmasa, «tarkibiy qismlar qiymati oshmaydi» qoidasi uning narxi haqida hech narsa aytmaydi.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Allaqachon qo‘yilgan cheklovlarning chiziqli qobig‘ida yotmaydigan belgini, ularni buzmasdan, «yadro bo‘ylab» siljitish mumkin: $\xi$ barcha $\boldsymbol{a}_i$ ga ortogonal.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="1.4-lemmaning isboti"><span class="sp">Isbot</span>. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlar sistemasining rangini $r$ bilan belgilaymiz.</summary>
+      <div class="sent-body">
+        <p>Vektorlar sistemasining rangi — uning bazisidagi (maksimal chiziqli erkli qism sistemasidagi) vektorlar soni, <a data-lesson="7.37"></a>; bu $\boldsymbol{a}_i$ satrli matritsaning ham rangi (<a data-lesson="7.27"></a>).</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Ko‘p nuqta «$\ldots$» kitobda satr ko‘chirilgan joyda takrorlangan («$\boldsymbol{a}_1, \ldots$ / $\ldots, \boldsymbol{a}_m$»); iqtibosda bir marta berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="319" data-role="1.4-lemmaning isboti">(3) shart bajariladi deb faraz qilaylik, u holda $$(4)\quad \text{rang}\,\{\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m, \boldsymbol{b}\} = \text{rang}\,\{\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m\} + 1 = r + 1.$$</summary>
+      <div class="sent-body">
+        <p>Nega. $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ sistemaning $\boldsymbol{a}_{i_1}, \ldots, \boldsymbol{a}_{i_r}$ bazisi $L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ ni yasaydi. $\boldsymbol{b}$ bu qobiqda yotmagani uchun $\boldsymbol{a}_{i_1}, \ldots, \boldsymbol{a}_{i_r}, \boldsymbol{b}$ sistema chiziqli erkli (aks holda $\boldsymbol{b}$ bazis orqali ifodalanar edi) va kengaytirilgan sistemaning barcha vektorlari u orqali ifodalanadi. Demak, uning rangi $r + 1$. Agar $\boldsymbol{b} \in L$ bo‘lganida, rang $r$ bo‘lib qolar edi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.4-lemmaning isboti">Quyidagicha bo‘lsin: $$\boldsymbol{a}_i = (\alpha_{i1}, \ldots, \alpha_{in}) \quad (i = 1, \ldots, m);$$ $$\boldsymbol{b} = (\beta_1, \ldots, \beta_n).$$</summary>
+      <div class="sent-body">
+        <p>Koordinatalarga o‘tish: hozir Kroneker — Kapelli teoremasini qo‘llash mumkin bo‘lgan chiziqli <em>tenglamalar</em> sistemasi tuziladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.4-lemmaning isboti">Quyidagi chiziqli tenglamalar sistemasini qaraymiz: $$\begin{array}{ll} &amp; \alpha_{11}x_1 + \ldots + \alpha_{1n}x_n = 0,\\ &amp; \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ (5) &amp; \alpha_{m1}x_1 + \ldots + \alpha_{mn}x_n = 0,\\ &amp; \beta_1x_1 + \ldots + \beta_nx_n = 1. \end{array}$$</summary>
+      <div class="sent-body">
+        <p>G‘oya: barcha $\boldsymbol{a}_i\boldsymbol{x}$ ni nolga aylantiradigan (shunda u (1) tengsizliklar sistemasining yechimi) va $\boldsymbol{b}\boldsymbol{x}$ ni musbat ($1$ ga teng) qiladigan $\xi$ vektorni izlaymiz — shunda u (2) ni buzadi. Bu $n$ noma’lumli $m + 1$ ta tenglama.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.4-lemmaning isboti">(4) ga asoslanib, (5) sistemaning asosiy va kengaytirilgan matritsalari ranglari $r + 1$ ga teng degan xulosaga kelamiz.</summary>
+      <div class="sent-body">
+        <p>(5) ning asosiy matritsasi satrlari $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m, \boldsymbol{b}$ — (4) ga ko‘ra uning rangi $r + 1$. Kengaytirilgan matritsa ${}^t(0, \ldots, 0, 1)$ o‘ng tomonlar ustunini yozib qo‘yish bilan hosil bo‘ladi; uning rangi asosiy matritsaning rangidan kichik emas va $r + 1$ sonidan katta emas: uning $(\boldsymbol{a}_i, 0)$ satrlari $r$ rangga ega (yozib qo‘yilgan nol bog‘liqliklarni o‘zgartirmaydi), bitta $(\boldsymbol{b}, 1)$ satrning qo‘shilishi esa rangni ko‘pi bilan $1$ ga oshiradi. Demak, bu ham $r + 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.4-lemmaning isboti">Demak, (5) sistema birgalikda.</summary>
+      <div class="sent-body">
+        <p>Kroneker — Kapelli teoremasi (2.13-teorema, <a data-lesson="7.27"></a>): chiziqli tenglamalar sistemasi birgalikda bo‘ladi shunda va faqat shunda, qachonki asosiy va kengaytirilgan matritsalarning ranglari teng bo‘lsa.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.4-lemmaning isboti">Shuning uchun shunday $\xi$ vektor mavjudki, $$\begin{array}{l} \boldsymbol{a}_i\xi = 0\\ \boldsymbol{b}\xi = 1 \end{array} \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>(5) sistemaning vektor shaklda yozilgan $\xi$ yechimi. Lemma tahlilidagi misol (<a href="#s36">№&nbsp;36</a>): $x_1 = 0$, $x_2 = 0$, $x_3 = 1$ sistema $\xi = (0, 0, 1)$ ni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.4-lemmaning isboti">$\xi$ vektor (1) sistemaning (2) ni qanoatlantirmaydigan yechimidir.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{a}_i\xi = 0 \leqslant 0$ — (1) ning barcha tengsizliklari bajarilgan; $\boldsymbol{b}\xi = 1 &gt; 0$ — (2) tengsizlik buzilgan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.4-lemmaning isboti">Shunday qilib, (2) tengsizlik (1) sistemaning natijasi emas. $\square$</summary>
+      <div class="sent-body">
+        <p>Natija ta’rifiga ko‘ra (<a href="#s12">№&nbsp;12</a>) (1) ning <em>har bir</em> yechimi (2) ni qanoatlantirishi kerak; qanoatlantirmaydigan yechim topildi. Bitta kontrmisol «har bir»ni rad etadi. $\square$</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.5-natija">1.5-NATIJA. <em>Agar</em> (2) <em>tengsizlik</em> (1) <em>sistemaning natijasi bo‘lsa, u holda</em> $$\boldsymbol{b} \in L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Natija bo‘lishning zaruriy sharti: $\boldsymbol{b}$ — $\boldsymbol{a}_i$ larning chiziqli kombinatsiyasi (hozircha koeffitsiyentlarining ishorasi <em>istalgancha</em>). Bu bir jinsli <em>tenglamalar</em> sistemasining natijalari haqidagi 2.20-teoremaning o‘xshashi (<a data-lesson="7.27"></a>); Minkovskiy teoremasi aniqlashtiradi: koeffitsiyentlarni nomanfiy qilib olish mumkin.</p>
+        <div class="env example" data-name="1.5-natija">
+          <p><b>(a) Sonlarda.</b> $x_1 \leqslant 0$, $x_2 \leqslant 0$ dan $x_1 + 2x_2 \leqslant 0$ kelib chiqadi; haqiqatan ham, $(1, 2) = 1 \cdot (1, 0) + 2 \cdot (0, 1)$. $\mathbf{R}^3$ dagi $x_3 \leqslant 0$ tengsizlik bu sistemadan kelib chiqmaydi: $(0, 0, 1)$ vektor $(1, 0, 0)$, $(0, 1, 0)$ larning kombinatsiyasi emas.</p>
+          <p><b>(b) Hayotdan.</b> Yangi ko‘rsatkich haqida xulosa chiqarish, u allaqachon cheklangan ko‘rsatkichlardan tashkil topgandagina mumkin.</p>
+          <p><b>(c) Dasturlashda.</b> Tez saralash: agar <code>matrix_rank(vstack([A, b])) &gt; matrix_rank(A)</code> bo‘lsa, <code>b @ x &lt;= 0</code> shubhasiz <code>A @ x &lt;= 0</code> ning natijasi emas.</p>
+        </div>
+        <div class="env warn" data-label="Teskarisi noto‘g‘ri">
+          <p>$\boldsymbol{b} \in L$ hali «natija» degani emas: $-1 \in L(1)$ bo‘lsa ham, $x \leqslant 0$ dan $-x \leqslant 0$ kelib chiqmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.5-natijaning isboti">Kontrapozitsiya qonuniga ko‘ra bu tasdiq 1.4-lemmaga teng kuchli.</summary>
+      <div class="sent-body">
+        <p>Kontrapozitsiya qonuni: $(P \to Q) \leftrightarrow (\rceil Q \to \rceil P)$ (<a data-lesson="7.2"></a>). 1.4-lemma: «$\boldsymbol{b} \notin L$ $\to$ (2) natija emas». Kontrapozitsiya: «(2) natija $\to$ $\boldsymbol{b} \in L$» — bu 1.5-natija.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.6-lemma">1.6-LEMMA. <em>Quyidagilar berilgan bo‘lsin:</em> $$(2)\quad \boldsymbol{c}\boldsymbol{x} \leqslant 0$$ <em>tengsizlik ushbu sistemaning natijasi:</em> $$(1)\quad \boldsymbol{a}_i\boldsymbol{x} \leqslant 0 \quad (i = 1, \ldots, m)$$ va $$(3)\quad \boldsymbol{c} = \lambda_1\boldsymbol{a}_1 + \ldots + \lambda_{m-1}\boldsymbol{a}_{m-1} + \lambda_m\boldsymbol{a}_m,\quad \lambda_1, \ldots, \lambda_{m-1} \geqslant 0,\quad \lambda_m \leqslant 0.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Ikkita shart: (2) — sistemaning natijasi, va $\boldsymbol{c}$ vektorning (3) ifodasi bor, unda dastlabki $m - 1$ ta koeffitsiyent nomanfiy, oxirgi $\lambda_m$ esa <em>nomusbat</em>. Xulosa — keyingi jumlada: bu holda (2) ni hosil qilish uchun sistemaning oxirgi tengsizligi kerak emas.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>(3) dagi koeffitsiyentlar shartlari formulaning ikkinchi satrida, o‘ngda bosilgan; iqtibosda formula bitta satrda berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.6-lemma"><em>U holda</em> (2) <em>tengsizlik quyidagi sistemaning natijasidir:</em> $$(4)\quad \boldsymbol{a}_i\boldsymbol{x} \leqslant 0 \quad (i = 1, \ldots, m - 1).$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> (4) sistema — oxirgi tengsizligi olib tashlangan (1); uning yechimlari ko‘proq, shuning uchun uning natijasi bo‘lish — kuchliroq tasdiq. Intuitsiya: (3) ga $\boldsymbol{a}_m$ vektor $\leqslant 0$ koeffitsiyent bilan kiradi, ya’ni xulosaga «qarshi ishlaydi», — demak, usiz ham xulosa chiqarish mumkin.</p>
+        <div class="env example" data-name="1.6-lemma">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{a}_1 = (1, 0)$, $\boldsymbol{a}_2 = (0, 1)$, $\boldsymbol{a}_3 = (1, 1)$; $x_1 \leqslant 0$, $x_2 \leqslant 0$, $x_1 + x_2 \leqslant 0$ sistema. $\boldsymbol{c} = 2\boldsymbol{a}_1 + 2\boldsymbol{a}_2 - 1 \cdot \boldsymbol{a}_3 = (1, 1)$ vektor: $\lambda_1 = \lambda_2 = 2 \geqslant 0$, $\lambda_3 = -1 \leqslant 0$. $x_1 + x_2 \leqslant 0$ tengsizlik — butun sistemaning natijasi; lemma u dastlabki ikki tengsizlikning ham natijasi ekanini aytadi, — va haqiqatan ham, u $x_1 \leqslant 0$ va $x_2 \leqslant 0$ ning yig‘indisi.</p>
+          <p><b>(b) Hayotdan.</b> Agar xulosa qoidalardan «yig‘ilsa» va bitta qoida unga «minus bilan» kirsa, bu qoida xulosa uchun ortiqcha.</p>
+          <p><b>(c) Dasturlashda.</b> Cheklovlar majmuasini qisqartirish: chiziqli dasturlash yechuvchilarining presolve bosqichida ortiqcha cheklovlarni olib tashlash ortida shunday mulohazalar turadi.</p>
+        </div>
+        <div class="env warn" data-label="Birinchi shartsiz noto‘g‘ri">
+          <p>O‘sha $\boldsymbol{a}_1 = (1, 0)$, $\boldsymbol{a}_2 = (0, 1)$ va $\boldsymbol{c} = 1 \cdot \boldsymbol{a}_1 - 1 \cdot \boldsymbol{a}_2 = (1, -1)$ bilan (bu yerda $m = 2$, $\lambda_2 = -1$): $x_1 - x_2 \leqslant 0$ tengsizlik $x_1 \leqslant 0$, $x_2 \leqslant 0$ sistemaning ham ($(0, -1)$ yechim $1 &gt; 0$ ni beradi), bitta $x_1 \leqslant 0$ ning ham (bunisi yanada ravshan) natijasi emas. Lemma (2) dastlabki sistemaning natijasi bo‘lishini talab qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="320" data-role="1.6-lemmaning isboti"><span class="sp">Isbot</span>. Quyidagi sistemani qaraymiz: $$(\mathrm{I})\quad \boldsymbol{a}_1\boldsymbol{x} \leqslant 0, \ldots, \boldsymbol{a}_{m-1}\boldsymbol{x} \leqslant 0,\quad (-\boldsymbol{a}_m)\boldsymbol{x} \leqslant 0.$$</summary>
+      <div class="sent-body">
+        <p>Yordamchi sistema: (1) da oxirgi tengsizlik qarama-qarshisi bilan almashtirilgan: $-\boldsymbol{a}_m\boldsymbol{x} \leqslant 0$, ya’ni $\boldsymbol{a}_m\boldsymbol{x} \geqslant 0$. (4) ning yechimlari ikki xil: $\boldsymbol{a}_m\xi \leqslant 0$ bo‘ladiganlari ((1) ning yechimlari) va $\boldsymbol{a}_m\xi \geqslant 0$ bo‘ladiganlari ((I) ning yechimlari). Agar (2) ikkala xilda ham to‘g‘ri bo‘lsa, u (4) ning barcha yechimlarida to‘g‘ri.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Sistema rim raqami bilan «(I)» deb belgilangan (harfning ikkala tomonida kertiklari bor — «(II)» dagi «I» kabi, «1» raqamining bayroqchasi emas), keyin esa 321-betda u «(II)» (ikki marta, <a href="#s52">№&nbsp;52</a>) va «(1′)» (<a href="#s56">№&nbsp;56</a>) deb atalgan. Bular — bitta sistemaning o‘zi; ma’nosiga ko‘ra, belgi, ehtimol, «(1′)» — o‘zgartirilgan (1) sifatida mo‘ljallangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.6-lemmaning isboti">$\boldsymbol{c}$ vektor (3) ga ko‘ra $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_{m-1}, (-\boldsymbol{a}_m)$ vektorlarning nomanfiy chiziqli kombinatsiyasidir, $$\boldsymbol{c} = \lambda_1\boldsymbol{a}_1 + \ldots + \lambda_{m-1}\boldsymbol{a}_{m-1} + (-\lambda_m)(-\boldsymbol{a}_m).$$</summary>
+      <div class="sent-body">
+        <p>Oxirgi hadni qayta yozamiz: $\lambda_m\boldsymbol{a}_m = (-\lambda_m)(-\boldsymbol{a}_m)$. $\lambda_m \leqslant 0$ bo‘lgani uchun $-\lambda_m \geqslant 0$ koeffitsiyent. Qolgan koeffitsiyentlar (3) ga ko‘ra nomanfiy. <a href="#s49">№&nbsp;49</a> dagi misolda: $(1, 1) = 2(1, 0) + 2(0, 1) + 1 \cdot (-(1, 1))$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.6-lemmaning isboti">1.1-tasdiqqa ko‘ra bundan (2) ning (II) sistema natijasi ekani kelib chiqadi: $$(5)\quad (\mathrm{II}) \to (2).$$</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{c}\boldsymbol{x} \leqslant 0$ tengsizlik — (I) sistema tengsizliklarining nomanfiy chiziqli kombinatsiyasi (o‘ng tomonlar nol, demak, o‘ngda ham $0$). 1.1-tasdiqqa ko‘ra (<a href="#s14">№&nbsp;14</a>) bunday kombinatsiya — sistemaning natijasi. (5) dagi «(II) $\to$ (2)» yozuvi «(2) — (II) sistemaning natijasi» demakdir.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(II)» (matnda va (5) formulada) — <a href="#s50">№&nbsp;50</a> da «(I)» deb belgilangan sistemaning o‘zi; o‘sha yerdagi izohga qarang.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.6-lemmaning isboti">(4) sistemaning istalgan $\xi$ yechimi (2) tengsizlikning yechimi ekanini isbotlash kerak.</summary>
+      <div class="sent-body">
+        <p>Bu (2) ning (4) sistema natijasi ekani ta’rifi (<a href="#s12">№&nbsp;12</a>). (4) sistemaning ixtiyoriy $\xi$ yechimini olamiz: $i = 1, \ldots, m - 1$ uchun $\boldsymbol{a}_i\xi \leqslant 0$; $\boldsymbol{a}_m\xi$ haqida hech narsa ma’lum emas.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.6-lemmaning isboti">Ikki hol bo‘lishi mumkin: $\boldsymbol{a}_m\xi \leqslant 0$ yoki $(-\boldsymbol{a}_m)\xi \leqslant 0$.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{a}_m\xi$ soni yo $\leqslant 0$, yo $\geqslant 0$ (bu holda $(-\boldsymbol{a}_m)\xi \leqslant 0$) — haqiqiy sonlar chiziqli tartiblangan. Hollar kesishishi mumkin ($\boldsymbol{a}_m\xi = 0$ bo‘lganda), bu xalaqit bermaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.6-lemmaning isboti">Agar $\boldsymbol{a}_m\xi \leqslant 0$ bo‘lsa, $\xi$ (1) sistemaning yechimi va, demak, shartga ko‘ra $\xi$ (2) tengsizlikning yechimidir.</summary>
+      <div class="sent-body">
+        <p>Dastlabki $m - 1$ ta tengsizlik bajarilgan (chunki $\xi$ — (4) ning yechimi), $m$-tengsizlik — hol shartiga ko‘ra. Demak, $\xi$ — butun (1) ning yechimi, (2) esa lemmaning birinchi shartiga ko‘ra — (1) ning natijasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.6-lemmaning isboti">Agar $-\boldsymbol{a}_m\xi \leqslant 0$ bo‘lsa, $\xi$ (1′) sistemaning yechimidir; demak, (4) ga ko‘ra u (2) tengsizlikning ham yechimidir.</summary>
+      <div class="sent-body">
+        <p>Dastlabki $m - 1$ ta tengsizlik bajarilgan, $(-\boldsymbol{a}_m)\xi \leqslant 0$ esa — hol shartiga ko‘ra. Demak, $\xi$ — <a href="#s50">№&nbsp;50</a> dagi yordamchi (I) sistemaning yechimi va (5) ga ko‘ra (<a href="#s52">№&nbsp;52</a>) — (2) ning yechimi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ikkita noto‘g‘ri havola. «(1′) sistema» — bu <a href="#s50">№&nbsp;50</a> da «(I)» (<a href="#s52">№&nbsp;52</a> da esa «(II)») deb belgilangan sistema. «(4) ga ko‘ra» — «(5) ga ko‘ra» bo‘lishi kerak: xulosa (5) formulaga — «(II) $\to$ (2)» ga tayanadi, (4) esa — oxirgi tengsizligi olib tashlangan sistema.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.6-lemmaning isboti">Shunday qilib, (4) sistemaning istalgan yechimi (2) tengsizlikning yechimidir. $\square$</summary>
+      <div class="sent-body">
+        <p>Ikkala holda ham $\boldsymbol{c}\xi \leqslant 0$; bu hollar (4) ning barcha yechimlarini qamrab oladi. Ta’rifga ko‘ra (<a href="#s12">№&nbsp;12</a>) (2) — (4) ning natijasi. $\square$</p>
+        <p><a href="#s49">№&nbsp;49</a> dagi misolda tekshirish: (4) $x_1 \leqslant 0$, $x_2 \leqslant 0$ sistemaning yechimi — aytaylik, $\xi = (-1, -3)$: $\boldsymbol{c}\xi = -4 \leqslant 0$.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="minkowski">
+  <h2>Minkovskiy teoremasi</h2>
+  <div class="reader">
+    <p class="reader-h">Minkovskiy teoremasi.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321">Chiziqli tengsizliklar nazariyasida asosiy teoremalardan biri quyidagi teoremadir.</summary>
+      <div class="sent-body">
+        <p>German Minkovskiy (1864–1909) unga qavariq jismlarni o‘rganish jarayonida kelgan; Dyula (Yulius) Farkash teng kuchli tasdiqni 1902-yilda isbotlagan, shuning uchun G‘arbda u ko‘proq <em>Farkash lemmasi</em> deb ataladi. Chiziqli dasturlashning ikkilanganlik teoremalari (<a data-lesson="7.47"></a>) va qavariq optimallashtirishdagi optimallik shartlari shunga tayanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teorema">1.7-TEOREMA. <em>Ushbu</em> $$(2)\quad \boldsymbol{b}\boldsymbol{x} \leqslant 0$$ <em>tengsizlik quyidagi sistemaning natijasi bo‘lsin:</em> $$(1)\quad \boldsymbol{a}_i\boldsymbol{x} \leqslant 0 \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>Teoremaning sharti: bir jinsli (2) tengsizlik (1) sistema yechimlarining butun $M$ konusida bajariladi. Geometrik jihatdan: butun $M$ konus $\{\boldsymbol{x} \mid \boldsymbol{b}\boldsymbol{x} \leqslant 0\}$ yarim fazoda yotadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teorema"><em>U holda</em> $\boldsymbol{b} \in L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> $\boldsymbol{b} = \lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m$ bo‘ladigan $\lambda_1, \ldots, \lambda_m \geqslant 0$ sonlar mavjud. 1.1-tasdiq bilan birga <em>mezon</em> hosil bo‘ladi: $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ tengsizlik $\boldsymbol{a}_i\boldsymbol{x} \leqslant 0$ sistemaning natijasi bo‘ladi shunda va faqat shunda, qachonki $\boldsymbol{b} \in L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ bo‘lsa. Boshqacha aytganda: bir jinsli sistemaning «ayyor» natijalari yo‘q — har bir natija tengsizliklarni nomanfiy sonlarga ko‘paytirish va qo‘shish bilan hosil bo‘ladi. Muqobil shakli (Farkash lemmasi): yo $\boldsymbol{b} \in L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$, yo barcha $i$ uchun $\boldsymbol{a}_i\xi \leqslant 0$ va $\boldsymbol{b}\xi &gt; 0$ bo‘ladigan $\xi$ mavjud — va ikkisidan aynan bittasi.</p>
+        <div class="env example" data-name="Minkovskiy teoremasi">
+          <p><b>(a) Sonlarda.</b> $\boldsymbol{a}_1 = (1, 0)$, $\boldsymbol{a}_2 = (0, 1)$: $x_1 \leqslant 0$, $x_2 \leqslant 0$ yechimlar — uchinchi chorak. $\boldsymbol{b} = (1, 2)$: uchinchi chorakda $x_1 + 2x_2 \leqslant 0$ to‘g‘ri va $\boldsymbol{b} = 1\boldsymbol{a}_1 + 2\boldsymbol{a}_2$. $\boldsymbol{b} = (1, -1)$: $\xi = (0, -1)$ yechimda $\boldsymbol{b}\xi = 1 &gt; 0$ ni olamiz — natija emas, va $\boldsymbol{b} \notin L^+$ ($\boldsymbol{a}_2$ oldidagi koeffitsiyent manfiy).</p>
+          <p><b>(b) Hayotdan.</b> Agar barcha joiz rejalarda biror kattalik nomusbat bo‘lsa, bu «qoidalarni nomanfiy vaznlar bilan qo‘shish orqali isbotlanadi» — xulosaning doimo qisqa tushuntirishi, ya’ni sertifikati bor.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> Karush — Kun — Takker shartlari: optimal nuqtada maqsad funksiyasining gradiyenti — faol cheklovlar normallarining nomanfiy kombinatsiyasi; bu chiziqlilashtirilgan cheklovlarga qo‘llangan Minkovskiy teoremasidir.</p>
+        </div>
+        <div class="env warn" data-label="Shartsiz noto‘g‘ri">
+          <p>«Natija» shartini tashlab bo‘lmaydi: $\boldsymbol{a}_1 = (1, 0)$ va $\boldsymbol{b} = (-1, 0)$ uchun $\boldsymbol{b} \in L(\boldsymbol{a}_1)$ vektor, ammo $\notin L^+(\boldsymbol{a}_1)$; va $-x_1 \leqslant 0$ haqiqatan ham $x_1 \leqslant 0$ ning natijasi emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti"><span class="sp">Isbot</span><sup>*)</sup> ($m$ bo‘yicha induksiya bilan olib boriladi).</summary>
+      <div class="sent-body">
+        <p>Tengsizliklar soni $m$ bo‘yicha induksiya: avval $m = 1$ baza, so‘ng $m - 1$ dan $m$ ga o‘tish. Yulduzcha — 321-bet pastidagi izohga havola (darsning keyingi jumlasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321"><sup>*)</sup> Isbot S. N. Chernikovning «Chiziqli tengsizliklar nazariyasining asosiy teoremalari haqida» ishida berilgan, Sibirsk, matem, j., 1964, № 5.</summary>
+      <div class="sent-body">
+        <p>Kitobning sahifa osti izohi. Sergey Nikolayevich Chernikov (1912–1987) — sovet matematigi, «Chiziqli tengsizliklar» (1968) monografiyasi muallifi; «nomanfiy koeffitsiyentlari soni eng katta» ifodani tanlab, induksiya bilan isbotlash — uniki. «Sibirsk. matem. j.» — «Sibirskiy matematicheskiy jurnal» («Sibir matematika jurnali»), 1964-yilgi son.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Jurnal nomidagi «Sibirsk» va «matem» qisqartmalaridan keyin nuqta o‘rniga vergul turibdi; «Sibirsk. matem. j.» bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">Teorema $m = 1$ bo‘lganda to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>Induksiya bazasi: bitta $\boldsymbol{a}_1\boldsymbol{x} \leqslant 0$ tengsizlikdan iborat sistema. Kerak: agar $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ uning natijasi bo‘lsa, u holda $\lambda \geqslant 0$ bo‘ladigan $\boldsymbol{b} = \lambda\boldsymbol{a}_1$. Tahlil — ikki hol: $\boldsymbol{b} \ne \mathbf{0}$ (<a href="#s64">№&nbsp;64</a>–<a href="#s69">69</a>) va $\boldsymbol{b} = \mathbf{0}$ (<a href="#s70">№&nbsp;70</a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">Haqiqatan ham, $\boldsymbol{b} \ne \mathbf{0}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Bazaning birinchi holi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">Shartga ko‘ra $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ tengsizlik $a_1x \leqslant 0$ tengsizlikning natijasidir.</summary>
+      <div class="sent-body">
+        <p>$m = 1$ bo‘lgandagi teorema sharti.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«$a_1x \leqslant 0$» da $a$ va $x$ harflari oddiy kursiv bilan bosilgan, bular esa $\boldsymbol{a}_1$ va $\boldsymbol{x}$ vektorlar (o‘sha satrdagi «$\boldsymbol{b}\boldsymbol{x} \leqslant 0$» kabi yarim qalin bo‘lishi kerak).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">1.5-natijaga ko‘ra $\boldsymbol{b} = \lambda\boldsymbol{a}_1$, bu yerda $\lambda \in \mathbf{R}$.</summary>
+      <div class="sent-body">
+        <p>$m = 1$ bo‘lganda 1.5-natija (<a href="#s46">№&nbsp;46</a>): $\boldsymbol{b} \in L(\boldsymbol{a}_1)$, ya’ni $\boldsymbol{b}$ qandaydir haqiqiy koeffitsiyent bilan $\boldsymbol{a}_1$ ga karrali. $\lambda &gt; 0$ ekanini (xususan, $\geqslant 0$) isbotlash qoldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">$\boldsymbol{b} \ne \mathbf{0}$ bo‘lgani uchun $\lambda \ne 0$, $\boldsymbol{a}_1 \ne \mathbf{0}$ va $\boldsymbol{a}_1\boldsymbol{a}_1 &gt; 0$.</summary>
+      <div class="sent-body">
+        <p>Agar $\lambda = 0$ yoki $\boldsymbol{a}_1 = \mathbf{0}$ bo‘lganida, $\boldsymbol{b} = \lambda\boldsymbol{a}_1 = \mathbf{0}$ bo‘lar edi. $\boldsymbol{a}_1\boldsymbol{a}_1 = \alpha_{11}^2 + \ldots + \alpha_{1n}^2$ — kvadratlar yig‘indisi, nolmas vektor uchun musbat (skalyar kvadrat, <a data-lesson="7.39"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">Shuning uchun $(-\boldsymbol{a}_1)$ vektor $\boldsymbol{a}_1\boldsymbol{x} \leqslant 0$ tengsizlikning yechimi va, shartga ko‘ra, (2) tengsizlikning yechimidir, ya’ni $\lambda\boldsymbol{a}_1(-\boldsymbol{a}_1) \leqslant 0$.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{a}_1(-\boldsymbol{a}_1) = -\boldsymbol{a}_1\boldsymbol{a}_1 &lt; 0 \leqslant 0$ — yechim. Shartga ko‘ra (2) — natija, demak, $\boldsymbol{b}(-\boldsymbol{a}_1) \leqslant 0$, bunda $\boldsymbol{b} = \lambda\boldsymbol{a}_1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">Demak, $\lambda &gt; 0$.</summary>
+      <div class="sent-body">
+        <p>$\lambda\boldsymbol{a}_1(-\boldsymbol{a}_1) = -\lambda(\boldsymbol{a}_1\boldsymbol{a}_1) \leqslant 0$ va $\boldsymbol{a}_1\boldsymbol{a}_1 &gt; 0$, shuning uchun $\lambda \geqslant 0$; $\lambda \ne 0$ bilan birga (<a href="#s67">№&nbsp;67</a>) — $\lambda &gt; 0$. Shunday qilib, $\boldsymbol{b} = \lambda\boldsymbol{a}_1 \in L^+(\boldsymbol{a}_1)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">Ravshanki, teorema $\boldsymbol{b} = \mathbf{0}$ bo‘lganda ham to‘g‘ri.</summary>
+      <div class="sent-body">
+        <p>$\mathbf{0} = 0 \cdot \boldsymbol{a}_1 \in L^+(\boldsymbol{a}_1)$ — istalgan sistemada. Induksiya bazasi isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">Sistema $m - 1$ ta tengsizlikdan iborat bo‘lganda teorema to‘g‘ri deb faraz qilaylik.</summary>
+      <div class="sent-body">
+        <p>Induksiya farazi ($m - 1$ ta tengsizlikdan iborat istalgan sistemalar va ularning istalgan natijalari uchun). U <a href="#s84">№&nbsp;84</a> da $\boldsymbol{c}$ vektorga va dastlabki $m - 1$ ta tengsizlikdan iborat sistemaga qo‘llanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">(1) $\to$ (2) bo‘lgani uchun, 1.5-natijaga ko‘ra, $\boldsymbol{b} \in L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$.</summary>
+      <div class="sent-body">
+        <p>Birinchi qadam — istalgan koeffitsiyentlar bilan chiziqli ifodalanish (<a href="#s46">№&nbsp;46</a>). Masala ishoralarni tanlashga keltiriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">$\boldsymbol{b}$ vektorning ifodalari orasida nomanfiy koeffitsiyentlari soni eng katta bo‘lgan ifoda mavjud.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{b} = \sum\lambda_i\boldsymbol{a}_i$ ifodalar cheksiz ko‘p bo‘lishi mumkin (agar $\boldsymbol{a}_i$ lar bog‘liq bo‘lsa), ammo nomanfiy koeffitsiyentlar soni — $0$ dan $m$ gacha bo‘lgan butun son, shuning uchun maksimumga erishiladi. Misol: $\boldsymbol{a}_1 = (1, 0)$, $\boldsymbol{a}_2 = (0, 1)$, $\boldsymbol{a}_3 = (1, 1)$ bo‘lganda $\boldsymbol{b} = (1, 1)$ vektor $2\boldsymbol{a}_1 + 2\boldsymbol{a}_2 - \boldsymbol{a}_3$ ko‘rinishida ham (ikkita nomanfiy koeffitsiyent), $0\boldsymbol{a}_1 + 0\boldsymbol{a}_2 + 1\boldsymbol{a}_3$ ko‘rinishida ham (uchta) ifodalanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321" data-role="1.7-teoremaning isboti">$$(3)\quad \boldsymbol{b} = \lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m$$ — shunday ifodalardan biri bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>Nomanfiy koeffitsiyentlari soni maksimal bo‘lgan ifodani tayinlaymiz. Maqsad — barcha $m$ ta koeffitsiyent nomanfiy ekanini ko‘rsatish; shunda (3) kerakli ifodaning o‘zi bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="321–322" data-role="1.7-teoremaning isboti">$s$ — (3) dagi nomanfiy koeffitsiyentlar soni bo‘lsin, $s \leqslant m$.</summary>
+      <div class="sent-body">
+        <p>$s$ — $\lambda_1, \ldots, \lambda_m$ lardan nechtasi nomanfiy ekani; ravshanki, $s \leqslant m$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">$s = m$ ekanini isbotlash kerak.</summary>
+      <div class="sent-body">
+        <p>$s = m$ degani: (3) ning barcha koeffitsiyentlari nomanfiy, ya’ni $\boldsymbol{b} \in L^+$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">Quyidagicha deb faraz qilaylik: $$(4)\quad s &lt; m.$$</summary>
+      <div class="sent-body">
+        <p>Teskarisini faraz qilish yo‘li bilan isbot: kamida bitta koeffitsiyent manfiy deb faraz qilamiz va nomanfiy koeffitsiyentlari soni ko‘proq bo‘lgan ifodani quramiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">Biz $\lambda_1, \ldots, \lambda_s$ koeffitsiyentlarni nomanfiy deb hisoblaymiz.</summary>
+      <div class="sent-body">
+        <p>Tengsizliklarni qayta raqamlash (sistemadagi tengsizliklar tartibiga hech narsa bog‘liq emas): nomanfiy koeffitsiyentlar — dastlabki $s$ tasi, $\lambda_{s+1}, \ldots, \lambda_m$ lar esa manfiy. Xususan, $s &lt; m$ bo‘lgani uchun $\lambda_m &lt; 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">Quyidagi vektorni qaraymiz: $$\boldsymbol{c} = \sum_{1 \leqslant i \leqslant s} \lambda_i\boldsymbol{a}_i + \lambda_m\boldsymbol{a}_m;$$ u holda $$(5)\quad \boldsymbol{b} - \boldsymbol{c} = \sum_{s &lt; k &lt; m} \lambda_k\boldsymbol{a}_k.$$</summary>
+      <div class="sent-body">
+        <p>(3) ni ikki qismga ajratamiz: $\boldsymbol{c}$ — nomanfiy hadlar va oxirgi (manfiy) had; $\boldsymbol{b} - \boldsymbol{c}$ — raqamlari $s + 1$ dan $m - 1$ gacha bo‘lgan qolgan manfiy hadlar. $\boldsymbol{c}$ vektor xuddi 1.6-lemmadagidek tuzilgan: $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_{m-1}$ oldidagi koeffitsiyentlar nomanfiy ($i \leqslant s$ da $\lambda_i$ va $s &lt; i &lt; m$ da $0$), $\boldsymbol{a}_m$ oldidagisi — manfiy. Agar $s = m - 1$ bo‘lsa, (5) dagi yig‘indi bo‘sh va $\boldsymbol{b} = \boldsymbol{c}$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">$M$ — (1) sistemaning barcha yechimlari to‘plami va $\xi$ — $M$ dan olingan istalgan vektor bo‘lsin, u holda, agar $s &lt; k &lt; m$ bo‘lsa, $\boldsymbol{a}_k\xi \leqslant 0$ va $\lambda_k(\boldsymbol{a}_k\xi) \geqslant 0$; demak, $$(6)\quad (\boldsymbol{b} - \boldsymbol{c})\xi = \sum_{s &lt; k &lt; m} \lambda_k\boldsymbol{a}_k\xi \geqslant 0.$$</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{a}_k\xi \leqslant 0$ — chunki $\xi$ yechim; $s &lt; k$ bo‘lganda $\lambda_k &lt; 0$; ikki nomusbat sonning ko‘paytmasi nomanfiy. Nomanfiy sonlarning yig‘indisi nomanfiy (bo‘sh yig‘indi $0$ ga teng).</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>«$\lambda_k(\boldsymbol{a}_k\xi)$» da $\boldsymbol{a}_k$ harfi ustiga bo‘yoq surkalib, uni chizib qo‘ygan; iqtibosda — to‘g‘ri harf.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">Bundan tashqari, shartga ko‘ra $\boldsymbol{b}\xi \leqslant 0$; shuning uchun $$(7)\quad \boldsymbol{c}\xi + (\boldsymbol{b} - \boldsymbol{c})\xi \leqslant 0.$$</summary>
+      <div class="sent-body">
+        <p>(2) — (1) ning natijasi, $\xi$ — (1) ning yechimi, demak, $\boldsymbol{b}\xi \leqslant 0$. (7) ning chap tomoni — distributivlik bo‘yicha yoyib yozilgan $\boldsymbol{b}\xi$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">(6) va (7) ga asoslanib, $M$ dagi istalgan $\xi$ uchun $\boldsymbol{c}\xi \leqslant 0$, ya’ni $\boldsymbol{c}\boldsymbol{x} \leqslant 0$ tengsizlik (1) sistemaning natijasi degan xulosaga kelamiz.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{c}\xi \leqslant -(\boldsymbol{b} - \boldsymbol{c})\xi \leqslant 0$: (7) dan ikkinchi qo‘shiluvchini o‘tkazamiz, (6) ga ko‘ra esa u nomanfiy.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">1.6-lemmaga ko‘ra bundan $\boldsymbol{c}\boldsymbol{x} \leqslant 0$ tengsizlik $m - 1$ ta tengsizlikdan iborat $$\boldsymbol{a}_i\boldsymbol{x} \leqslant 0 \quad (i = 1, \ldots, m - 1),$$ sistemaning natijasi ekani kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p>1.6-lemmaning (<a href="#s48">№&nbsp;48</a>) ikkala sharti ham bajarilgan: $\boldsymbol{c}\boldsymbol{x} \leqslant 0$ — (1) ning natijasi (<a href="#s82">№&nbsp;82</a>) va $\boldsymbol{c}$ ning ifodasida $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_{m-1}$ oldidagi koeffitsiyentlar nomanfiy, $\boldsymbol{a}_m$ oldidagisi — $\lambda_m &lt; 0$ (<a href="#s79">№&nbsp;79</a>). Lemma aynan shu qadam uchun isbotlangan edi: oxirgi tengsizlik tashlab yuboriladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">Induksiya faraziga ko‘ra $\boldsymbol{c} \in L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_{m-1})$, ya’ni $\boldsymbol{c}$ ni quyidagi ko‘rinishda ifodalash mumkin: $$(8)\quad \boldsymbol{c} = \gamma_1\boldsymbol{a}_1 + \ldots + \gamma_{m-1}\boldsymbol{a}_{m-1},\quad \text{bu yerda}\quad \gamma_1, \ldots, \gamma_{m-1} \geqslant 0.$$</summary>
+      <div class="sent-body">
+        <p>$m - 1$ ta tengsizlikdan iborat sistema va uning $\boldsymbol{c}\boldsymbol{x} \leqslant 0$ natijasi uchun induksiya farazi (<a href="#s71">№&nbsp;71</a>). Bu yerda $\gamma_i$ harflari — o‘ng tomonlar emas (bir jinsli sistemada o‘ng tomonlar yo‘q), yangi koeffitsiyentlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">(5) va (8) ga ko‘ra $$\boldsymbol{b} = \sum_{1 \leqslant i \leqslant s} \gamma_i\boldsymbol{a}_i + \sum_{s &lt; k &lt; m} (\gamma_k + \lambda_k)\boldsymbol{a}_k + 0 \cdot \boldsymbol{a}_m.$$</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{b} = \boldsymbol{c} + (\boldsymbol{b} - \boldsymbol{c})$: $\boldsymbol{c}$ o‘rniga (8) ni, $\boldsymbol{b} - \boldsymbol{c}$ o‘rniga (5) ni qo‘yib, har bir $\boldsymbol{a}_k$ oldidagi koeffitsiyentlarni yig‘dik. $\boldsymbol{a}_m$ oldidagi koeffitsiyent — $0$: (8) da $\boldsymbol{a}_m$ vektor yo‘q, (5) da ham.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">$\boldsymbol{b}$ vektorning bu ifodasida nomanfiy koeffitsiyentlar soni $s$ dan katta.</summary>
+      <div class="sent-body">
+        <p>$\gamma_1, \ldots, \gamma_s \geqslant 0$ koeffitsiyentlar — $s$ ta, yana $\boldsymbol{a}_m$ oldidagi $0$ koeffitsiyent — nomanfiy. Jami kamida $s + 1$ ta. ($s &lt; k &lt; m$ bo‘lganda $\gamma_k + \lambda_k$ koeffitsiyentlarning ishorasi istalgancha bo‘lishi mumkin — ulardan hech narsa talab qilinmaydi.) Manfiy $\lambda_m$ bor edi — $0$ bo‘ldi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">Bu $\boldsymbol{b}$ vektorning (3) ifodasi nomanfiy koeffitsiyentlarning eng katta soniga ega degan farazga zid.</summary>
+      <div class="sent-body">
+        <p><a href="#s73">№&nbsp;73</a>–<a href="#s74">74</a> da (3) ifoda nomanfiy koeffitsiyentlari soni maksimal qilib tanlangan, ammo bu soni ko‘proq bo‘lgan ifoda topildi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">$s &lt; m$ deb faraz qilib, ziddiyatga keldik.</summary>
+      <div class="sent-body">
+        <p>Ziddiyat (4) farazdan kelib chiqdi — demak, u yolg‘on.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">Shunday qilib, bu hol bo‘lishi mumkin emas.</summary>
+      <div class="sent-body">
+        <p>$s &lt; m$ holi istisno qilindi; $s = m$ qoladi (chunki $s \leqslant m$).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="322" data-role="1.7-teoremaning isboti">Demak, $s = m$, ya’ni (3) — $\boldsymbol{b}$ vektorning $\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m$ vektorlar nomanfiy kombinatsiyasi ko‘rinishidagi izlangan ifodasidir. $\square$</summary>
+      <div class="sent-body">
+        <p>(3) ning barcha $m$ ta koeffitsiyenti nomanfiy: $\boldsymbol{b} \in L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$. Induksiya qadami isbotlandi va teorema barcha $m$ uchun to‘g‘ri. $\square$</p>
+        <p><b>Misolda tekshirish.</b> $\boldsymbol{a}_1 = (1, 0)$, $\boldsymbol{a}_2 = (0, 1)$, $\boldsymbol{a}_3 = (1, 1)$, $\boldsymbol{b} = (1, 1)$; $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ — natija. Agar «yomon» $2\boldsymbol{a}_1 + 2\boldsymbol{a}_2 - \boldsymbol{a}_3$ ifodadan ($s = 2$) boshlasak, u holda $\boldsymbol{c} = \boldsymbol{b}$, (5) yig‘indi bo‘sh, induksiyaga ko‘ra $\boldsymbol{c} = 1\boldsymbol{a}_1 + 1\boldsymbol{a}_2$ va yangi $\boldsymbol{b} = 1\boldsymbol{a}_1 + 1\boldsymbol{a}_2 + 0\boldsymbol{a}_3$ ifoda uchta nomanfiy koeffitsiyentga ega.</p>
+        <details class="deeper">
+          <summary>Geometrik ma’nosi va boshqa yo‘l</summary>
+          <div class="deeper-body">
+            <p>Teorema ajraluvchanlik haqidagi tasdiqqa teng kuchli: agar $\boldsymbol{b}$ yopiq qavariq $K = L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ konusdan tashqarida yotsa, $\mathbf{0}$ orqali o‘tib, $\boldsymbol{b}$ ni $K$ dan ajratadigan gipertekislik bor: barcha $\boldsymbol{k} \in K$ uchun $\boldsymbol{k}\xi \leqslant 0$ va $\boldsymbol{b}\xi &gt; 0$ bo‘ladigan $\xi$ vektor. Ko‘pincha uni shunday isbotlaydilar ham: $\xi = \boldsymbol{b} - \boldsymbol{p}$, bu yerda $\boldsymbol{p}$ — konusning $\boldsymbol{b}$ ga eng yaqin nuqtasi. Bu yo‘lning nozik joyi — $K$ ning yopiqligi (chekli sondagi vektorlar yasagan konus yopiq, ammo buni isbotlash kerak). Chernikov isboti analizni chetlab o‘tadi: faqat chiziqli algebra va induksiya. 2-rasm ikkala muqobil holni ko‘rsatadi.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <div data-widget="cone-farkas" data-config='{"fig": 2}'>
+      <p class="figcaption">Tekislikdagi Minkovskiy teoremasi. $\boldsymbol{a}_1$, $\boldsymbol{a}_2$, $\boldsymbol{a}_3$ (ko‘k) va $\boldsymbol{b}$ (to‘q sariq) vektorlar uchlaridan sudraladi; «uchinchi $\boldsymbol{a}_3$ vektor» bayroqchasi $\boldsymbol{a}_3$ ni yoqadi va o‘chiradi. Ko‘k bo‘yalgan soha — $L^+(\boldsymbol{a}_1, \boldsymbol{a}_2, \boldsymbol{a}_3)$ konus, to‘q sariq soha — bir jinsli $\boldsymbol{a}_i\boldsymbol{x} \leqslant 0$ sistemaning $M$ yechimlar konusi. Agar $\boldsymbol{b}$ ko‘k konusda yotsa, tablo $\boldsymbol{b} = \sum\lambda_i\boldsymbol{a}_i$ bo‘ladigan nomanfiy $\lambda_i$ koeffitsiyentlarni ko‘rsatadi — va $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ tengsizlik sistemaning natijasi bo‘ladi. Aks holda $M$ konusdan olingan, $\boldsymbol{b}\xi &gt; 0$ bo‘ladigan $\xi$ vektor (firuza rang) va $\boldsymbol{b}$ ni ko‘k konusdan ajratadigan $\xi\boldsymbol{x} = 0$ shtrix chiziq chiziladi: $\xi$ — sistemaning $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ ni buzadigan yechimi. Uchinchi hol bo‘lmaydi.</p>
+    </div>
+  </div>
+</section>
+
+<section id="criterion">
+  <h2>Chiziqli tengsizliklar sistemasining birgalikda emaslik mezoni</h2>
+  <div class="reader">
+    <p class="reader-h">Chiziqli tengsizliklar sistemasining birgalikda emaslik mezoni.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="323">Bir jinsli bo‘lmagan chiziqli tengsizliklar sistemalarini qarashga o‘tamiz.</summary>
+      <div class="sent-body">
+        <p>Shu paytgacha o‘ng tomonlar nol edi. Endi ixtiyoriy $\gamma_i$ bo‘lgan $\boldsymbol{a}_i\boldsymbol{x} \leqslant \gamma_i$ sistema; usul — «bir jinslilashtirish»: $x_{n+1}$ o‘zgaruvchini qo‘shib, masalani Minkovskiy teoremasiga keltirish.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Ruscha paragraf matnida kichik sarlavha — «Kriteriy nesovmestnosti…», kitob mundarijasida esa (dars bo‘limi shunga ko‘ra nomlangan) — «Kriteriy nesovmestimosti…»; tarjimada ikkalasi ham — «birgalikda emaslik mezoni». Ma’nosi bitta: sistemaning yechimi yo‘qligi mezoni.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="323" data-role="1.8-teorema">1.8-TEOREMA. <em>Ushbu</em> $$(1)\quad \boldsymbol{a}_i\boldsymbol{x} \leqslant \gamma_i \quad (i = 1, \ldots, m)$$ <em>tengsizliklar sistemasi birgalikda bo‘lmaydi shunda va faqat shunda, qachonki</em> $$(2)\quad \begin{array}{l} \lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m = \mathbf{0}\\ \lambda_1\gamma_1 + \ldots + \lambda_m\gamma_m &lt; 0 \end{array} \quad (\lambda_1 \geqslant 0, \ldots, \lambda_m \geqslant 0).$$ <em>shartlarni qanoatlantiradigan</em> $\lambda_1, \ldots, \lambda_m$ <em>haqiqiy sonlar mavjud bo‘lsa.</em></summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> (2) shartlar shuni aytadi: sistema tengsizliklarining $\lambda_i$ ko‘paytuvchilar bilan olingan nomanfiy kombinatsiyasining chap tomoni nol, o‘ng tomoni manfiy, ya’ni bu $\mathbf{0} \cdot \boldsymbol{x} \leqslant (\text{manfiy son})$ tengsizlik — shubhasiz yolg‘on. Teorema: sistema shunday «bema’nilik»ni hosil qilish mumkin bo‘lgan <em>holda va faqat shu holda</em> birgalikda emas. $(\lambda_1, \ldots, \lambda_m)$ majmua — <em>birgalikda emaslik sertifikati</em>: uni tekshirish oson (bitta ko‘paytirish), topish esa — chiziqli dasturlash masalasi. Bu Farkash lemmasining bir jinsli bo‘lmagan shakli.</p>
+        <div class="env example" data-name="1.8-teorema">
+          <p><b>(a) Sonlarda.</b> $x_1 \geqslant 1$, $x_2 \geqslant 1$, $x_1 + x_2 \leqslant 1$, ya’ni $\boldsymbol{a}_1 = (-1, 0)$, $\gamma_1 = -1$; $\boldsymbol{a}_2 = (0, -1)$, $\gamma_2 = -1$; $\boldsymbol{a}_3 = (1, 1)$, $\gamma_3 = 1$. $\lambda = (1, 1, 1)$: $\sum\lambda_i\boldsymbol{a}_i = (0, 0)$, $\sum\lambda_i\gamma_i = -1 &lt; 0$ — birgalikda emas. $x_1 \geqslant 1$, $x_1 + x_2 \leqslant 1$ sistema esa birgalikda ($(1, 0)$) va uning sertifikati yo‘q: $\lambda_1(-1, 0) + \lambda_3(1, 1) = \mathbf{0}$ dan $\lambda_3 = 0$, $\lambda_1 = 0$ va $\sum\lambda_i\gamma_i = 0$ kelib chiqadi.</p>
+          <p><b>(b) Hayotdan.</b> Buxgalter reja bajarilmasligini isbotlaydi: «byudjet cheklovini va ikki karra olingan xarid cheklovini qo‘shing — $0 \leqslant -5$ chiqadi». Reja imkonsiz bo‘lsa, imkonsizlikning qisqa isboti doimo mavjud.</p>
+          <p><b>(c) Dasturlashda.</b> Chiziqli dasturlash yechuvchilari (HiGHS, Gurobi) sistema birgalikda bo‘lmaganda «Farkash nuri»ni (Farkas ray, dual ray) — aynan (2) dagi $\lambda$ ni qaytaradi; tekshirish: <code>np.allclose(lam @ A, 0) and lam @ c &lt; 0 and (lam &gt;= 0).all()</code>.</p>
+        </div>
+        <div class="env warn" data-label="Ko‘paytuvchilar nomanfiy bo‘lishi kerak">
+          <p>Istalgan ishoralarga ruxsat berilsa, mezon buziladi: birgalikdagi $x \leqslant 1$, $x \leqslant 2$ sistemada $\lambda = (1, -1)$ ko‘paytuvchilar $0 \cdot x$ va $1 - 2 = -1 &lt; 0$ ni — yechimlari bor sistema uchun «sertifikat»ni beradi. Manfiy songa ko‘paytirish tengsizlikni teskarisiga o‘zgartiradi, shuning uchun bunday kombinatsiya — natija emas.</p>
+        </div>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «deystvitelniye» («haqiqiy») so‘zida birinchi ruscha «e» harfi to‘liq bosilmagan (ko‘ndalang chizig‘i yo‘q va ruscha «g» harfiga o‘xshaydi); iqtibosda — to‘g‘ri so‘z.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="323" data-role="1.8-teoremaning isboti"><span class="sp">Isbot</span>. (1) sistema birgalikda emas deb faraz qilaylik va (2) shartlarni qanoatlantiradigan haqiqiy sonlar mavjudligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Qiyin qismi — zarurlik: birgalikda emaslikdan sertifikatni hosil qilish. Yetarlilik (<a href="#s100">№&nbsp;100</a>–<a href="#s104">104</a>) deyarli ravshan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="323" data-role="1.8-teoremaning isboti">Quyidagicha bo‘lsin: $$(3)\quad \boldsymbol{a}_i = (\alpha_{i1}, \ldots, \alpha_{in}) \quad (i = 1, \ldots, m).$$</summary>
+      <div class="sent-body">
+        <p>Bir jinslilashtirish uchun kerak bo‘ladigan koordinatali yozuv: har bir $\boldsymbol{a}_i$ ga yana bitta $-\gamma_i$ koordinata yozib qo‘yiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="323" data-role="1.8-teoremaning isboti">$x_1, \ldots, x_n, x_{n+1}$ o‘zgaruvchili bir jinsli $$(4)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n - \gamma_ix_{n+1} \leqslant 0 \quad (i = 1, \ldots, m)$$ tengsizliklar sistemasini qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Bir jinslilashtirish (homogenization): $\gamma_i$ o‘ng tomon $-\gamma_i$ koeffitsiyentlarning yangi ustuniga «yashirinadi». $x_{n+1} = 1$ bo‘lganda (4) sistema — aynan (1). Uning koeffitsiyentlar vektorlari — $(\boldsymbol{a}_i, -\gamma_i) = (\alpha_{i1}, \ldots, \alpha_{in}, -\gamma_i) \in \mathbf{R}^{n+1}$. <a href="#s92">№&nbsp;92</a> dagi misol uchun: $-x_1 + x_3 \leqslant 0$, $-x_2 + x_3 \leqslant 0$, $x_1 + x_2 - x_3 \leqslant 0$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="323" data-role="1.8-teoremaning isboti">Ushbu $$(5)\quad 0 \cdot x_1 + \ldots + 0 \cdot x_n + x_{n+1} \leqslant 0$$ tengsizlik (4) sistemaning natijasidir.</summary>
+      <div class="sent-body">
+        <p>Tasdiq: (4) ning barcha yechimlarida oxirgi koordinata nomusbat. (5) ning koeffitsiyentlar vektori — $(0, \ldots, 0, 1)$. Isbot — keyingi jumla; (1) ning birgalikda emasligi aynan shu yerda ishlatiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="323" data-role="1.8-teoremaning isboti">Haqiqatan ham, agar $(\xi_1, \ldots, \xi_n, \xi_{n+1})$ — (4) sistemaning ixtiyoriy yechimi bo‘lsa, u holda $$(6)\quad \xi_{n+1} \leqslant 0,$$ chunki $\xi_{n+1} &gt; 0$ bo‘lganda $(\xi_1\xi_{n+1}^{-1}, \ldots, \xi_n\xi_{n+1}^{-1}, 1)$ vektor (4) sistemaning yechimi, $(\xi_1\xi_{n+1}^{-1}, \ldots, \xi_n\xi_{n+1}^{-1})$ vektor esa dastlabki (1) sistemaning yechimi bo‘lar edi, bu esa shu sistema birgalikda emas degan farazga zid bo‘lar edi.</summary>
+      <div class="sent-body">
+        <p>Qadamlar. <b>(1)</b> Bir jinsli (4) sistemaning yechimlari to‘plami — konus (<a href="#s32">№&nbsp;32</a>), shuning uchun $\xi$ yechim bilan birga $\xi_{n+1}^{-1}\xi$ ham yechim bo‘ladi ($\xi_{n+1} &gt; 0$ bo‘lganda ko‘paytuvchi musbat). <b>(2)</b> Bu vektorning oxirgi koordinatasi — $1$. <b>(3)</b> $x_{n+1} = 1$ ni o‘rniga qo‘yish (4) ning $i$-tengsizligini $\alpha_{i1}x_1 + \ldots + \alpha_{in}x_n \leqslant \gamma_i$ ga aylantiradi, ya’ni dastlabki $n$ ta koordinata — (1) ning yechimi. <b>(4)</b> Ammo (1) birgalikda emas. Demak, $\xi_{n+1} &gt; 0$ bo‘lishi mumkin emas va $\xi_{n+1} \leqslant 0$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Kitobda $-1$ ko‘rsatkich indeksdagi $n$ harfi ustida bosilgan, «$+1$» esa o‘ngroqda indeksni davom ettiradi: $\xi_n^{-1}{}_{+1}$. $\xi_{n+1}^{-1}$ nazarda tutilgan; iqtibosda ham shunday terilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="323–324" data-role="1.8-teoremaning isboti">(5) tengsizlik (4) sistemaning natijasi bo‘lgani uchun, Minkovskiy teoremasiga ko‘ra, $(0, \ldots, 0, 1)$ vektorni $$\begin{array}{l} (\alpha_{11}, \ldots, \alpha_{1n}, -\gamma_1),\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ (\alpha_{m1}, \ldots, \alpha_{mn}, -\gamma_m), \end{array}$$ vektorlarning nomanfiy chiziqli kombinatsiyasi ko‘rinishida ifodalash mumkin, ya’ni shunday $\lambda_1, \ldots, \lambda_m$ haqiqiy sonlar mavjudki, $$\begin{array}{l} \lambda_1\alpha_{11} + \ldots + \lambda_m\alpha_{m1} = 0,\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \lambda_1\alpha_{1n} + \ldots + \lambda_m\alpha_{mn} = 0,\\ \lambda_1(-\gamma_1) + \ldots + \lambda_m(-\gamma_m) = 1. \end{array} \quad \lambda_1 \geqslant 0, \ldots, \lambda_m \geqslant 0,$$</summary>
+      <div class="sent-body">
+        <p>$\mathscr{R}^{n+1}$ fazodagi Minkovskiy teoremasi (<a href="#s59">№&nbsp;59</a>–<a href="#s60">60</a>): bir jinsli (4) sistemaning $(0, \ldots, 0, 1)\boldsymbol{x} \leqslant 0$ natijasi $(0, \ldots, 0, 1) \in L^+((\boldsymbol{a}_1, -\gamma_1), \ldots, (\boldsymbol{a}_m, -\gamma_m))$ ni beradi. Koordinatalar bo‘yicha: kombinatsiyaning dastlabki $n$ ta koordinatasi — nol, oxirgisi — bir.</p>
+        <p><a href="#s92">№&nbsp;92</a> dagi misol: $(0, 0, 1) = 1 \cdot (-1, 0, 1) + 1 \cdot (0, -1, 1) + 1 \cdot (1, 1, -1)$ — tekshirildi: $-1 + 0 + 1 = 0$, $0 - 1 + 1 = 0$, $1 + 1 - 1 = 1$.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Jumla 323-betdan 324-betga o‘tadi. $\lambda_i \geqslant 0$ shartlar tengliklar sistemasining o‘ng tomonida bosilgan, iqtibosda — undan keyin; sistemaning oxirgi satri nuqta bilan, shartlar satri esa vergul bilan tugaydi; keyingi «(3) ga ko‘ra…» jumlasi bosh harf bilan boshlanadi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324" data-role="1.8-teoremaning isboti">(3) ga ko‘ra bundan $$\begin{array}{l} \lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m = \mathbf{0},\\ \lambda_1\gamma_1 + \ldots + \lambda_m\gamma_m &lt; 0, \end{array} \quad \lambda_1 \geqslant 0, \ldots, \lambda_m \geqslant 0,$$ kelib chiqadi, ya’ni (2) shartlar bajariladi.</summary>
+      <div class="sent-body">
+        <p>Dastlabki $n$ ta tenglik — $\sum\lambda_i\boldsymbol{a}_i = \mathbf{0}$ ning koordinatalar bo‘yicha yozuvi ((3) ga ko‘ra $\boldsymbol{a}_i$ ning $j$-koordinatasi $\alpha_{ij}$). Oxirgisi: $-\sum\lambda_i\gamma_i = 1$, ya’ni $\sum\lambda_i\gamma_i = -1 &lt; 0$. Zarurlik isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324" data-role="1.8-teoremaning isboti">Endi (2) shartlarni qanoatlantiradigan $\lambda_1, \ldots, \lambda_m$ haqiqiy sonlar mavjud deb faraz qilaylik va (1) sistema birgalikda emasligini isbotlaymiz.</summary>
+      <div class="sent-body">
+        <p>Yetarlilik: sertifikatdan birgalikda emaslik kelib chiqadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324" data-role="1.8-teoremaning isboti">(1) sistema tengsizliklarining nomanfiy chiziqli kombinatsiyasi bo‘lgan $$(7)\quad (\lambda_1\boldsymbol{a}_1 + \ldots + \lambda_m\boldsymbol{a}_m)\boldsymbol{x} \leqslant \lambda_1\gamma_1 + \ldots + \lambda_m\gamma_m,$$ tengsizlikni qaraymiz.</summary>
+      <div class="sent-body">
+        <p><a href="#s13">№&nbsp;13</a> dagi ta’rif, ko‘paytuvchilar — (2) dagilar (ular nomanfiy).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324" data-role="1.8-teoremaning isboti">1.1-tasdiqqa ko‘ra bu tengsizlik (1) sistemaning natijasidir.</summary>
+      <div class="sent-body">
+        <p>1.1-tasdiq (<a href="#s14">№&nbsp;14</a>): (1) ning har bir yechimi, agar u bo‘lsa, (7) ni qanoatlantiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324" data-role="1.8-teoremaning isboti">(2) ga ko‘ra (7) tengsizlikni quyidagi ko‘rinishda yozish mumkin: $$\mathbf{0} \cdot \boldsymbol{x} &lt; 0.$$</summary>
+      <div class="sent-body">
+        <p>Chap tomon: $\sum\lambda_i\boldsymbol{a}_i = \mathbf{0}$, o‘ng tomon: $\sum\lambda_i\gamma_i &lt; 0$. Qat’iy aytganda, (7) $\delta &lt; 0$ bo‘lgan $\mathbf{0} \cdot \boldsymbol{x} \leqslant \delta$ ga aylanadi; $\mathbf{0} \cdot \boldsymbol{x} = 0$ bo‘lgani uchun bu $0 \leqslant \delta &lt; 0$ ni bildiradi — Kulikov darhol yakuniy «$\mathbf{0} \cdot \boldsymbol{x} &lt; 0$» ni yozadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324" data-role="1.8-teoremaning isboti">Bu tengsizlik yechimga ega emas va (1) sistemaning natijasidir, shuning uchun (1) sistema birgalikda emas. $\square$</summary>
+      <div class="sent-body">
+        <p>Agar (1) ning $\xi$ yechimi bo‘lganida, u natijani qanoatlantirar edi: $0 = \mathbf{0}\cdot\xi &lt; 0$ — yolg‘on. Demak, yechimlar yo‘q. $\square$</p>
+        <p>Teoremaning yakuni: ikkisidan aynan bittasi — yo sistemaning $\xi$ yechimi bor, yo $\lambda$ sertifikat bor (ikkalasi birga bo‘lmaydi: $\xi$ yechim va $\lambda$ sertifikat birgalikda $0 = (\sum\lambda_i\boldsymbol{a}_i)\xi = \sum\lambda_i(\boldsymbol{a}_i\xi) \leqslant \sum\lambda_i\gamma_i &lt; 0$ ni bergan bo‘lar edi). 1-rasm buni tekislikda ko‘rsatadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324">$i = 1, \ldots, m$ uchun $\boldsymbol{a}_i = (\alpha_{i1}, \ldots, \alpha_{in})$ bo‘lsin, $$A = \begin{bmatrix} \alpha_{11} \ldots \alpha_{1n}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{m1} \ldots \alpha_{mn} \end{bmatrix},\quad {}^tA = \begin{bmatrix} \alpha_{11} \ldots \alpha_{m1}\\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\ \cdot\\ \alpha_{1n} \ldots \alpha_{mn} \end{bmatrix}.$$</summary>
+      <div class="sent-body">
+        <p>Matritsali ta’riflar uchun belgilashlar: $A$ ning satrlari — $\boldsymbol{a}_i$ vektorlar; ${}^tA$ — transponirlangan matritsa (satrlar ustunlarga aylanadi, <a data-lesson="7.29"></a>). $\boldsymbol{y} = {}^t(y_1, \ldots, y_m)$ ustun uchun ${}^tA\boldsymbol{y}$ ko‘paytma — $y_1{}^t\boldsymbol{a}_1 + \ldots + y_m{}^t\boldsymbol{a}_m$ ga teng ustun: $\boldsymbol{a}_i$ vektorlarning $y_i$ koeffitsiyentli kombinatsiyasi. Shunday qilib, $\boldsymbol{b} \in L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$ shart ${}^tA\boldsymbol{y} = \boldsymbol{b}$, $\boldsymbol{y} \geqslant \mathbf{0}$ ko‘rinishida yoziladi.</p>
+        <p>Misol: $A = \begin{bmatrix} 1 &amp; 0\\ 0 &amp; 1\\ 1 &amp; 1 \end{bmatrix}$, ${}^tA = \begin{bmatrix} 1 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; 1 \end{bmatrix}$, ${}^tA\,{}^t(2, 2, -1) = {}^t(1, 1) = 2\boldsymbol{a}_1 + 2\boldsymbol{a}_2 - \boldsymbol{a}_3$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324" data-role="1.9-teorema">1.9-TEOREMA. <em>Ushbu</em> $$(2)\quad \boldsymbol{b}\boldsymbol{x} \leqslant 0$$ <em>tengsizlik</em> $$(1)\quad A\boldsymbol{x} \leqslant 0$$ <em>tengsizlikning natijasi bo‘ladi shunda va faqat shunda, qachonki quyidagi sistema birgalikda bo‘lsa:</em> $$(3)\quad {}^tA\boldsymbol{y} = \boldsymbol{b},\ \boldsymbol{y} \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Minkovskiy teoremasining teskari tasdiq bilan birgalikdagi matritsali yozuvi: «(2) (1) dan kelib chiqadi» $\Leftrightarrow$ «$\boldsymbol{b}$ — $A$ satrlarining nomanfiy kombinatsiyasi». Bu yerda (1) — bitta matritsali tengsizlik ($\boldsymbol{a}_i\boldsymbol{x} \leqslant 0$ sistema), (3) dagi $\boldsymbol{b}$ ustun deb tushuniladi, $\boldsymbol{y} \in \mathbf{R}^m$ — ko‘paytuvchilar ustuni.</p>
+        <div class="env example" data-name="1.9-teorema">
+          <p><b>(a) Sonlarda.</b> $A = \begin{bmatrix} 1 &amp; 0\\ 0 &amp; 1 \end{bmatrix}$, $\boldsymbol{b} = (1, 2)$: ${}^tA\boldsymbol{y} = \boldsymbol{b}$ dan $\boldsymbol{y} = {}^t(1, 2) \geqslant \mathbf{0}$ kelib chiqadi — sistema birgalikda va $x_1 + 2x_2 \leqslant 0$ tengsizlik $x_1 \leqslant 0$, $x_2 \leqslant 0$ dan kelib chiqadi. $\boldsymbol{b} = (1, -1)$ uchun: yagona yechim $\boldsymbol{y} = {}^t(1, -1) \not\geqslant \mathbf{0}$ — (3) birgalikda emas, natija yo‘q.</p>
+          <p><b>(b) Hayotdan.</b> «Xulosa o‘rinli bo‘ladi shunda va faqat shunda, qachonki uni qoidalardan nomanfiy vaznlar bilan yig‘ish mumkin bo‘lsa».</p>
+          <p><b>(c) Dasturlashda.</b> Natijani tekshirish chiziqli dasturlashga keltiriladi: <code>linprog(np.zeros(m), A_eq=A.T, b_eq=b, bounds=(0, None)).status == 0</code>.</p>
+        </div>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>O‘ngda $\mathbf{0}$ nol ustun bo‘lsa-da, «$A\boldsymbol{x} \leqslant 0$» dagi nol oddiy harf bilan bosilgan (2-mashqda o‘sha tengsizlik yarim qalin $\mathbf{0}$ bilan terilgan).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324" data-role="1.9-teoremaning isboti">1.9-teorema bevosita 1.1-tasdiq va 1.8-teoremadan kelib chiqadi.</summary>
+      <div class="sent-body">
+        <p><b>Yetarlilik</b> (agar (3) birgalikda bo‘lsa, (1) $\to$ (2)): $y_i \geqslant 0$ bilan $\boldsymbol{b} = \sum y_i\boldsymbol{a}_i$, demak, $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ — (1) tengsizliklarining nomanfiy kombinatsiyasi; 1.1-tasdiqqa ko‘ra — natija.</p>
+        <p><b>Zarurlik</b> 1.8-teorema orqali. (1) $\to$ (2) bo‘lsin. U holda $A\boldsymbol{x} \leqslant \mathbf{0}$, $-\boldsymbol{b}\boldsymbol{x} \leqslant -1$ sistema birgalikda emas: uning $\xi$ yechimi $A\xi \leqslant \mathbf{0}$ bo‘lganda $\boldsymbol{b}\xi \geqslant 1 &gt; 0$ ni bergan bo‘lar edi. 1.8-teoremaga ko‘ra $\sum\lambda_i\boldsymbol{a}_i - \mu\boldsymbol{b} = \mathbf{0}$ va $\sum\lambda_i \cdot 0 + \mu \cdot (-1) &lt; 0$ bo‘ladigan $\lambda_1, \ldots, \lambda_m, \mu \geqslant 0$ mavjud. Ikkinchisidan $\mu &gt; 0$, birinchisidan $\boldsymbol{b} = \sum(\lambda_i/\mu)\boldsymbol{a}_i$ kelib chiqadi; $\boldsymbol{y} = {}^t(\lambda_1/\mu, \ldots, \lambda_m/\mu) \geqslant \mathbf{0}$ ustun — (3) ning yechimi.</p>
+        <p>Qisqaroq ham aytish mumkin: zarurlik — matritsali yozuvdagi Minkovskiyning 1.7-teoremasi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="324–325" data-role="1.10-teorema">1.10-TEOREMA. <em>Ushbu</em> $$A\boldsymbol{x} + \boldsymbol{b} = \mathbf{0},\ \boldsymbol{x} \geqslant \mathbf{0}$$ <em>sistema (bu yerda</em> $\boldsymbol{b}$ <em>— ustun) birgalikda bo‘ladi shunda va faqat shunda, qachonki har qanday</em> $\boldsymbol{y}$ uchun ${}^tA\boldsymbol{y} \geqslant \mathbf{0} \to {}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0$ o‘rinli bo‘lsa.</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> Savol: $A\boldsymbol{x} = -\boldsymbol{b}$ <em>tenglamalar</em> sistemasining nomanfiy yechimi bormi? Javob: ha $\Leftrightarrow$ ${}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0$ tengsizlik ${}^tA\boldsymbol{y} \geqslant \mathbf{0}$ sistemaning natijasi. Bu yerda $A$ — $m \times n$ matritsa, $\boldsymbol{x} \in \mathbf{R}^n$, $\boldsymbol{y} \in \mathbf{R}^m$; «$\to$» — implikatsiya: har bir $\boldsymbol{y}$ uchun, agar ${}^tA\boldsymbol{y} \geqslant \mathbf{0}$ bo‘lsa, u holda ${}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0$.</p>
+        <div class="env example" data-name="1.10-teorema">
+          <p><b>(a) Sonlarda.</b> $A = (1\ \ 1)$, $\boldsymbol{b} = (-2)$: $x_1 + x_2 = 2$, $\boldsymbol{x} \geqslant \mathbf{0}$ — birgalikda ($\boldsymbol{x} = (1, 1)$). Shartni tekshirish: ${}^tA y = (y, y) \geqslant \mathbf{0}$ $y \geqslant 0$ ni bildiradi, bu holda ${}^t\boldsymbol{b}y = -2y \leqslant 0$ — to‘g‘ri. $\boldsymbol{b} = (2)$ bo‘lganda: $x_1 + x_2 = -2$ ning nomanfiy yechimlari yo‘q va shart $y = 1$ da buzilgan: $(1, 1) \geqslant \mathbf{0}$, ammo $2 \cdot 1 &gt; 0$.</p>
+          <p><b>(b) Hayotdan.</b> Kerakli tarkibni hosil qilish uchun qotishmalarni nomanfiy miqdorlarda aralashtirish mumkinmi? Aynan har bir qotishmaning narxi nomanfiy, kerakli tarkibniki esa «manfiy» (noldan arzon) bo‘ladigan $\boldsymbol{y}$ «narxlar sistemasi» mavjud bo‘lgandagina buning iloji yo‘q.</p>
+          <p><b>(c) Dasturlashda.</b> «Vektor — ustunlarning nomanfiy kombinatsiyasi» masalasi (nol xatolikli non-negative least squares, <code>scipy.optimize.nnls</code>) aniq yechimga ega bo‘ladi shunda va faqat shunda, qachonki ajratuvchi $\boldsymbol{y}$ mavjud bo‘lmasa.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325" data-role="1.10-teoremaning isboti">1.9-teoremada $A$, ${}^tA$, $\boldsymbol{b}$, ${}^t\boldsymbol{b}$, $\boldsymbol{x}$, $\boldsymbol{y}$ ni mos ravishda $-{}^tA$, $-A$, ${}^t\boldsymbol{b}$, $\boldsymbol{b}$, $\boldsymbol{y}$, $\boldsymbol{x}$ bilan almashtirib, 1.10-teorema 1.9-teoremaning boshqacha ta’riflanishi ekaniga ishonch hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p><b>Almashtirishni tekshirish.</b> 1.9-teoremada ($m \times n$ o‘lchamli) $A$ matritsa o‘rniga ($n \times m$ o‘lchamli) $-{}^tA$ ni, $\boldsymbol{b}$ satr o‘rniga ${}^t\boldsymbol{b}$ satrni olamiz, o‘zgaruvchilarni qayta nomlaymiz: $\boldsymbol{x} \leftrightarrow \boldsymbol{y}$. Quyidagini hosil qilamiz: «${}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0$ tengsizlik $-{}^tA\boldsymbol{y} \leqslant \mathbf{0}$ ning (ya’ni ${}^tA\boldsymbol{y} \geqslant \mathbf{0}$ ning) natijasi bo‘ladi shunda va faqat shunda, qachonki ${}^t(-{}^tA)\boldsymbol{x} = \boldsymbol{b}$, $\boldsymbol{x} \geqslant \mathbf{0}$ sistema birgalikda bo‘lsa». ${}^t(-{}^tA) = -A$ bo‘lgani uchun oxirgi sistema — $-A\boldsymbol{x} = \boldsymbol{b}$, $\boldsymbol{x} \geqslant \mathbf{0}$, ya’ni $A\boldsymbol{x} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{x} \geqslant \mathbf{0}$. «Natija» esa aynan «har qanday $\boldsymbol{y}$ uchun: ${}^tA\boldsymbol{y} \geqslant \mathbf{0} \to {}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0$» demakdir. Bu 1.10-teorema.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «teoreme» so‘zida birinchi «e» harfini bo‘yoq qoplagan va o‘rtasidan chizib qo‘ygan, u «θ» ga o‘xshaydi; iqtibosda — to‘g‘ri so‘z.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="nonneg">
+  <h2>Chiziqli tenglamalar sistemasi va chiziqli tengsizliklar sistemasining nomanfiy yechimlari</h2>
+  <div class="reader">
+    <p class="reader-h">Chiziqli tenglamalar sistemasi va chiziqli tengsizliklar sistemasining nomanfiy yechimlari.</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325">Chiziqli tenglamalarning $$(1^*)\quad \alpha_{i1}x_1 + \ldots + \alpha_{in}x_n + \beta_i = 0 \quad (i = 1, \ldots, m)$$ sistemasini $$A\boldsymbol{x} + \boldsymbol{b} = \mathbf{0},$$ matritsa shaklida yozish mumkin, bu yerda $A = \|\alpha_{ik}\|$ — $m \times n$-matritsa va $\boldsymbol{b} = \begin{bmatrix} \beta_1\\ \vdots\\ \beta_m \end{bmatrix}$.</summary>
+      <div class="sent-body">
+        <p>Belgilashlar: $\beta_i$ ozod hadlar chap tomonga o‘tkazilgan, $\|\alpha_{ik}\|$ — $\alpha_{ik}$ elementli matritsaning qisqartirilgan yozuvi ($i$ — satr, $k$ — ustun). Misol: $x_1 + x_2 - 2 = 0$ — bu $A = (1\ \ 1)$, $\boldsymbol{b} = (-2)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325">Chiziqli dasturlash masalalarini qarashda (1*) sistema kamida bitta nomanfiy yechimga ega bo‘ladigan shartlar haqida savol tug‘iladi.</summary>
+      <div class="sent-body">
+        <p>Asoslash: chiziqli dasturlash masalalarida (<a data-lesson="7.47"></a>) o‘zgaruvchilar — miqdorlar, ular nomanfiy, cheklovlar esa ko‘pincha — tenglamalar («balans»). Kanonik ko‘rinishda chiziqli dasturlash masalasi $\{A\boldsymbol{x} = \boldsymbol{c},\ \boldsymbol{x} \geqslant \mathbf{0}\}$ to‘plamda qo‘yiladi va optimallashtirishdan oldin uning bo‘sh emasligini bilish kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325">Bu savol quyidagi sistemaning birgalikdaligi haqidagi savolga teng kuchli: $$(1)\quad A\boldsymbol{x} + \boldsymbol{b} = \mathbf{0},\ \boldsymbol{x} \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>(1*) ning nomanfiy yechimi — $m$ ta tenglama va $n$ ta $x_j \geqslant 0$ tengsizlikdan iborat (1) sistemaning yechimi. Kroneker — Kapelli teoremasi faqat <em>qandaydir</em> yechim haqidagi savolga javob beradi; misol: $x_1 + x_2 + 2 = 0$ birgalikda ($(-1, -1)$), ammo nomanfiy yechimlari yo‘q (nomanfiy sonlarning yig‘indisi $-2$ ga teng emas).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325" data-role="1.11-teorema">1.11-TEOREMA. (1) <em>sistema</em> <em>birgalikda bo‘ladi shunda va faqat shunda, qachonki quyidagi sistema birgalikda bo‘lmasa:</em> $$(2)\quad {}^tA\boldsymbol{y} \geqslant \mathbf{0},\ {}^t\boldsymbol{b}\boldsymbol{y} &gt; 0.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> «Alternativalar haqidagi teorema»: ikki sistemadan aynan bittasi birgalikda. (1) — nomanfiy $\boldsymbol{x} \in \mathbf{R}^n$ noma’lumli tenglamalar; (2) — $\boldsymbol{y} \in \mathbf{R}^m$ ga nisbatan tengsizliklar, ulardan biri qat’iy. (2) ning yechimi — (1) ning nomanfiy yechimlari yo‘qligining «guvohi». Bu Farkash lemmasining eng ko‘p ishlatiladigan shakli: $A\boldsymbol{x} = \boldsymbol{c}$, $\boldsymbol{x} \geqslant \mathbf{0}$ yechimga ega $\Leftrightarrow$ ${}^tA\boldsymbol{y} \geqslant \mathbf{0}$, ${}^t\boldsymbol{c}\boldsymbol{y} &lt; 0$ bo‘ladigan $\boldsymbol{y}$ yo‘q ($\boldsymbol{c} = -\boldsymbol{b}$ bo‘lganda).</p>
+        <div class="env example" data-name="1.11-teorema">
+          <p><b>(a) Sonlarda.</b> $x_1 + x_2 + 2 = 0$, $\boldsymbol{x} \geqslant \mathbf{0}$ — birgalikda emas; (2): $(y, y) \geqslant \mathbf{0}$, $2y &gt; 0$ — $y = 1$ yechim. $x_1 + x_2 - 2 = 0$ uchun: (1) birgalikda, (2) esa: $y \geqslant 0$ va $-2y &gt; 0$ — birgalikda emas.</p>
+          <p><b>(b) Hayotdan.</b> Ikkita o‘g‘itdan kerakli tarkibli aralashma yo mavjud, yo shunday «tekshiruv narxi» borki, unda ikkala o‘g‘it noldan arzon emas, kerakli aralashma esa noldan arzon turgan bo‘lar edi.</p>
+          <p><b>(c) Dasturlashda.</b> Simpleks usulning I fazasi (<a data-lesson="7.48"></a>) yo $A\boldsymbol{x} = \boldsymbol{c}$ ning nomanfiy yechimini topadi, yo ikkilanma vektorni — (2) ko‘rinishidagi sistemaning yechimini beradi.</p>
+        </div>
+        <div class="env warn" data-label="Qat’iylik muhim">
+          <p>Agar (2) da ${}^t\boldsymbol{b}\boldsymbol{y} &gt; 0$ ni $\geqslant 0$ ga almashtirsak, alternativa yo‘qoladi: $\boldsymbol{y} = \mathbf{0}$ doimo yechim va (2) har doim birgalikda bo‘lar edi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325" data-role="1.11-teoremaning isboti"><span class="sp">Isbot</span>. 1.10-teoremaga ko‘ra (1) sistema birgalikda bo‘ladi shunda va faqat shunda, qachonki $$(3)\quad {}^t\forall\boldsymbol{y}\,({}^tA\boldsymbol{y} \geqslant \mathbf{0} \to {}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0).$$</summary>
+      <div class="sent-body">
+        <p>1.10-teoremaning sharti umumiylik kvantorli formula bilan yozilgan (<a data-lesson="7.5"></a>): har bir $\boldsymbol{y} \in \mathbf{R}^m$ uchun implikatsiya to‘g‘ri.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kvantor oldida ortiqcha «${}^t$» indeksi bosilgan: «${}^t\forall\boldsymbol{y}$». Kvantorni transponirlab bo‘lmaydi; keyingi formuladagi kabi «$\forall\boldsymbol{y}\,({}^tA\boldsymbol{y} \geqslant \mathbf{0} \to {}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0)$» bo‘lishi kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325" data-role="1.11-teoremaning isboti">Ko‘rish qiyin emaski, $$\forall\boldsymbol{y}\,({}^tA\boldsymbol{y} \geqslant \mathbf{0} \to {}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0) \leftrightarrow \forall\boldsymbol{y}\,(\rceil({}^tA\boldsymbol{y} \geqslant \mathbf{0}) \vee ({}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0)), \leftrightarrow \forall\boldsymbol{y} \rceil({}^tA(\boldsymbol{y}) \geqslant \mathbf{0} \wedge {}^t\boldsymbol{b}\boldsymbol{y} &gt; 0).$$</summary>
+      <div class="sent-body">
+        <p>Kvantor ostidagi mulohazalar mantiqining ikkita qonuni (<a data-lesson="7.2"></a>, <a data-lesson="7.6"></a>). <b>(1)</b> $P \to Q \leftrightarrow \rceil P \vee Q$. <b>(2)</b> De Morgan qonuni va qo‘sh inkor: $\rceil P \vee Q \leftrightarrow \rceil(P \wedge \rceil Q)$; bu yerda $\rceil({}^t\boldsymbol{b}\boldsymbol{y} \leqslant 0)$ — bu ${}^t\boldsymbol{b}\boldsymbol{y} &gt; 0$ (haqiqiy sonlar chiziqli tartiblangan). Teng kuchlilik $\forall\boldsymbol{y}$ kvantori ostida saqlanadi.</p>
+        <div class="env note" data-label="Terish xususiyati">
+          <p>Formula ikki satrda bosilgan: birinchisi vergul bilan tugaydi, ikkinchisi $\leftrightarrow$ belgisidan boshlanadi; iqtibosda — o‘sha vergul bilan bitta satrda. Ikkinchi satrda argument qavsga olingan: «${}^tA(\boldsymbol{y})$» — ${}^tA\boldsymbol{y}$ ning o‘zi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325" data-role="1.11-teoremaning isboti">Shunday qilib, (1) sistema birgalikda bo‘ladi shunda va faqat shunda, qachonki har bir $\boldsymbol{y}$ uchun $$\rceil({}^tA\boldsymbol{y} \geqslant \mathbf{0} \wedge {}^t\boldsymbol{b}\boldsymbol{y} &gt; 0).$$</summary>
+      <div class="sent-body">
+        <p>(3) ni hozirgina isbotlangan teng kuchlilik bilan birlashtirdik: birorta ham $\boldsymbol{y}$ bir vaqtda ${}^tA\boldsymbol{y} \geqslant \mathbf{0}$ va ${}^t\boldsymbol{b}\boldsymbol{y} &gt; 0$ ni qanoatlantirmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325" data-role="1.11-teoremaning isboti">Demak, (1) sistema birgalikda bo‘ladi shunda va faqat shunda, qachonki (2) sistema birgalikda bo‘lmasa. $\square$</summary>
+      <div class="sent-body">
+        <p>«Har bir $\boldsymbol{y}$ uchun $\boldsymbol{y}$ (2) ning yechimi ekani noto‘g‘ri» — bu (2) ning birgalikda emasligi ta’rifi (<a href="#s9">№&nbsp;9</a>). $\square$</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="325–326" data-role="1.12-teorema">1.12-TEOREMA. <em>Ushbu</em> $$(1)\quad A\boldsymbol{x} + \boldsymbol{b} \leqslant \mathbf{0},\ \boldsymbol{x} \geqslant \mathbf{0},$$ <em>sistema birgalikda bo‘ladi shunda va faqat shunda, qachonki quyidagi sistema birgalikda bo‘lmasa:</em> $$(2)\quad {}^tA\boldsymbol{y} \geqslant \mathbf{0},\ {}^t\boldsymbol{b}\boldsymbol{y} &gt; 0,\ \boldsymbol{y} \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p><strong>Mayda detallarigacha.</strong> 1.11 ning o‘zi, ammo tenglamalar o‘rniga — nomanfiy noma’lumli $A\boldsymbol{x} \leqslant -\boldsymbol{b}$ tengsizliklar (chiziqli dasturlashning «standart» masalasi shunday beriladi, <a data-lesson="7.47"></a>). «$=$» ni «$\leqslant$» ga almashtirishning bahosi: alternativ sistemaga $\boldsymbol{y} \geqslant \mathbf{0}$ sharti qo‘shiladi.</p>
+        <div class="env example" data-name="1.12-teorema">
+          <p><b>(a) Sonlarda.</b> $x_1 + x_2 + 1 \leqslant 0$, $\boldsymbol{x} \geqslant \mathbf{0}$ — birgalikda emas; (2): $(y, y) \geqslant \mathbf{0}$, $y &gt; 0$, $y \geqslant 0$ — $y = 1$ yechim. $x_1 - x_2 + 1 \leqslant 0$, $\boldsymbol{x} \geqslant \mathbf{0}$ uchun — $(0, 1)$ yechim, (2) esa: $y \geqslant 0$, $-y \geqslant 0$, $y &gt; 0$ — birgalikda emas.</p>
+          <p><b>(b) Hayotdan.</b> «Resurslar doirasida nomanfiy miqdorlarda mahsulot ishlab chiqarish mumkinmi» — yo reja bor, yo buning iloji yo‘qligini isbotlaydigan resurslarning nomanfiy «soya narxlari» mavjud.</p>
+          <p><b>(c) Mashinaviy o‘qitishda.</b> $W\boldsymbol{x} \leqslant \boldsymbol{c}$, $\boldsymbol{x} \geqslant \mathbf{0}$ ko‘rinishidagi cheklovlarning birgalikdaligi (masalan, byudjet cheklovlari bo‘lgan ansamblning nomanfiy vaznlari) shu alternativa bilan tekshiriladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="1.12-teoremaning isboti"><span class="sp">Isbot</span>. $A$ — $m \times n$-matritsa va $\boldsymbol{z} = \begin{bmatrix} z_1\\ \vdots\\ z_m \end{bmatrix}$ bo‘lsin.</summary>
+      <div class="sent-body">
+        <p>$\boldsymbol{z}$ — yangi, «qo‘shimcha» o‘zgaruvchilar (slack variables) ustuni: har bir tengsizlikka bittadan.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="1.12-teoremaning isboti">Ko‘rish qiyin emaski, (1) sistema birgalikda bo‘ladi shunda va faqat shunda, qachonki quyidagi sistema birgalikda bo‘lsa: $$(1')\quad A\boldsymbol{x} + \boldsymbol{z} + \boldsymbol{b} = \mathbf{0},\ \boldsymbol{x} \geqslant \mathbf{0},\ \boldsymbol{z} \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>Agar $\xi$ — (1) ning yechimi bo‘lsa, u holda $\boldsymbol{z} = -(A\xi + \boldsymbol{b}) \geqslant \mathbf{0}$ va $(\xi, \boldsymbol{z})$ — (1′) ning yechimi. Aksincha, agar $(\xi, \boldsymbol{z})$ — (1′) ning yechimi bo‘lsa, u holda $A\xi + \boldsymbol{b} = -\boldsymbol{z} \leqslant \mathbf{0}$ va $\xi$ — (1) ning yechimi. Qo‘shimcha $z_i$ o‘zgaruvchi — $i$-resursning «ishlatilmay qolgan qoldig‘i». Misol: $x_1 - x_2 + 1 \leqslant 0$ va $\boldsymbol{x} = (0, 2)$: $z = 1$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="1.12-teoremaning isboti">$E$ — birlik $m \times m$-matritsa bo‘lsin, u holda $$A\boldsymbol{x} + \boldsymbol{z} + \boldsymbol{b} = A\boldsymbol{x} + E\boldsymbol{z} + \boldsymbol{b} = [A \mid E]\begin{bmatrix} \boldsymbol{x}\\ \boldsymbol{z} \end{bmatrix} + \boldsymbol{b}.$$</summary>
+      <div class="sent-body">
+        <p>$E\boldsymbol{z} = \boldsymbol{z}$. $m \times (n + m)$ o‘lchamli $[A \mid E]$ blok matritsa ($A$ ga o‘ngdan $E$ yozib qo‘yilgan) balandligi $n + m$ bo‘lgan $\begin{bmatrix} \boldsymbol{x}\\ \boldsymbol{z} \end{bmatrix}$ ustunga ko‘paytirilganda $A\boldsymbol{x} + E\boldsymbol{z}$ ni beradi — blok matritsalarni ko‘paytirish qoidasi (<a data-lesson="7.29"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="1.12-teoremaning isboti">Shuning uchun (1) sistemani quyidagi ko‘rinishda yozish mumkin: $$[A \mid E]\begin{bmatrix} \boldsymbol{x}\\ \boldsymbol{z} \end{bmatrix} + \boldsymbol{b} = \mathbf{0},\ \begin{bmatrix} \boldsymbol{x}\\ \boldsymbol{z} \end{bmatrix} \geqslant \mathbf{0}.$$</summary>
+      <div class="sent-body">
+        <p>Bu 1.11-teoremadagi (1) ko‘rinishidagi sistema bo‘lib, unda $A$ o‘rnida $[A \mid E]$ matritsa, noma’lumlar esa $\begin{bmatrix} \boldsymbol{x}\\ \boldsymbol{z} \end{bmatrix}$.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>«(1) sistemani» deb bosilgan, bu yerda esa (1′) sistema — $\boldsymbol{z}$ o‘zgaruvchilari bilan — yozilgan; «(1′) sistemani» bo‘lishi kerak (keyingi jumlada shunday).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="1.12-teoremaning isboti">1.11-teoremaga ko‘ra (1′) sistema birgalikda bo‘ladi shunda va faqat shunda, qachonki $$\begin{bmatrix} {}^tA\\ E \end{bmatrix}\boldsymbol{y} \geqslant \mathbf{0},\ {}^t\boldsymbol{b}\boldsymbol{y} &gt; 0,$$ sistema birgalikda bo‘lmasa, ya’ni quyidagi sistema birgalikda bo‘lmasa: $${}^tA\boldsymbol{y} \geqslant \mathbf{0},\ \boldsymbol{y} \geqslant \mathbf{0},\ {}^t\boldsymbol{b}\boldsymbol{y} &gt; 0.$$</summary>
+      <div class="sent-body">
+        <p>Blok matritsani transponirlash: ${}^t[A \mid E] = \begin{bmatrix} {}^tA\\ {}^tE \end{bmatrix} = \begin{bmatrix} {}^tA\\ E \end{bmatrix}$. $\begin{bmatrix} {}^tA\\ E \end{bmatrix}\boldsymbol{y} \geqslant \mathbf{0}$ tengsizlik ikki blokka ajraladi: ${}^tA\boldsymbol{y} \geqslant \mathbf{0}$ (dastlabki $n$ ta koordinata) va $E\boldsymbol{y} = \boldsymbol{y} \geqslant \mathbf{0}$ (oxirgi $m$ tasi). (2) dagi $\boldsymbol{y} \geqslant \mathbf{0}$ mana shu yerdan paydo bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="1.12-teoremaning isboti">Demak, (1) sistema birgalikda bo‘ladi shunda va faqat shunda, qachonki (2) sistema birgalikda bo‘lmasa. $\square$</summary>
+      <div class="sent-body">
+        <p>Zanjir: (1) birgalikda $\Leftrightarrow$ (1′) birgalikda (<a href="#s120">№&nbsp;120</a>) $\Leftrightarrow$ oxirgi sistema birgalikda emas (<a href="#s123">№&nbsp;123</a>), bu esa (2) ning o‘zi. $\square$</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="1-mashq"><strong>1.</strong> $n$ o‘zgaruvchili $n$ ta bir jinsli chiziqli tengsizlikdan iborat istalgan sistema nolmas yechimlarga ega ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A\boldsymbol{x} \leqslant \mathbf{0}$ sistema, bu yerda $A$ — $n \times n$ kvadrat matritsa. Ikki hol.</p>
+        <p><b>(a) $|A| = 0$.</b> Bu holda bir jinsli $A\boldsymbol{x} = \mathbf{0}$ tenglamalar sistemasi nolmas $\xi$ yechimga ega (6.5-teorema, <a data-lesson="7.34"></a>; yoki: rang $n$ dan kichik, <a data-lesson="7.27"></a>). Uning uchun $A\xi = \mathbf{0} \leqslant \mathbf{0}$.</p>
+        <p><b>(b) $|A| \ne 0$.</b> Bu holda $A$ teskarilanuvchi (<a data-lesson="7.30"></a>). $\xi = -A^{-1}\boldsymbol{e}$ deb olamiz, bu yerda $\boldsymbol{e} = {}^t(1, \ldots, 1)$. U holda $A\xi = -\boldsymbol{e} \leqslant \mathbf{0}$ (barcha tengsizliklar, hatto qat’iy ravishda, bajarilgan) va $A\mathbf{0} = \mathbf{0} \ne -\boldsymbol{e}$ bo‘lgani uchun $\xi \ne \mathbf{0}$.</p>
+        <p><b>Misol.</b> $x_1 + x_2 \leqslant 0$, $x_1 - x_2 \leqslant 0$: $|A| = -2 \ne 0$, $A^{-1} = \frac12\begin{bmatrix} 1 &amp; 1\\ 1 &amp; -1 \end{bmatrix}$, $A^{-1}\boldsymbol{e} = {}^t(1, 0)$, $\xi = (-1, 0)$: $-1 \leqslant 0$, $-1 \leqslant 0$ ✓.</p>
+        <p><b>Izoh.</b> Bundan ko‘prog‘i ham to‘g‘ri: $m \leqslant n$ ta tengsizlikda nolmas yechim doimo bor ($m &lt; n$ bo‘lganda — $A\boldsymbol{x} = \mathbf{0}$ tenglamalar sistemasining o‘zidayoq; $m = n$ bo‘lganda — isbotlanganga ko‘ra). $m &gt; n$ bo‘lganda — yo‘q: $x \leqslant 0$, $-x \leqslant 0$ ($m = 2$, $n = 1$) faqat $x = 0$ yechimga ega.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha shart matnida bir nechta harf («lyubaya» — «istalgan», «odnorodnix» — «bir jinsli», «imeyet» — «ega», «resheniya» — «yechimlar» so‘zlarida bittadan) ustiga bo‘yoq sachragan; matn bir ma’noda o‘qiladi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="2-mashq"><strong>2.</strong> $A\boldsymbol{x} \leqslant \mathbf{0}$ tengsizlik nolmas yechimlarga ega bo‘ladi shunda va faqat shunda, qachonki ${}^tA\boldsymbol{y} \leqslant \mathbf{0}$ tengsizlik nolmas yechimlarga ega bo‘lsa; shuni isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Yechim.</strong> $A$ kvadrat matritsa uchun tasdiq to‘g‘ri — va trivial: 1-mashqqa ko‘ra ikkala sistema ham ($n$ o‘zgaruvchili $n$ tadan tengsizlik) nolmas yechimlarga ega. Kvadrat bo‘lmagan matritsa uchun tasdiq <em>noto‘g‘ri</em>.</p>
+        <p><b>Kontrmisol.</b> $A = \begin{bmatrix} 1\\ -1 \end{bmatrix}$ ($m = 2$, $n = 1$). $A\boldsymbol{x} \leqslant \mathbf{0}$: $x \leqslant 0$ va $-x \leqslant 0$, ya’ni faqat $x = 0$. ${}^tA\boldsymbol{y} = y_1 - y_2 \leqslant 0$: nolmas yechim — $\boldsymbol{y} = {}^t(0, 1)$. $A$ o‘rniga ${}^tA$ olinsa — vaziyat teskari: $x_1 - x_2 \leqslant 0$ ning $(0, 1)$ yechimi bor, $y \leqslant 0$, $-y \leqslant 0$ da esa — faqat $y = 0$. (Elementlari $-1$, $0$, $1$ bo‘lgan, $1 \times 1$ dan $3 \times 3$ gacha o‘lchamli barcha 21&nbsp;297 ta matritsani to‘liq tekshirib chiqish: teng kuchlilik 124 tasida — 2 ta $1 \times 2$, 12 ta $1 \times 3$, 48 ta $2 \times 3$ matritsada va transponirlangan o‘lchamli xuddi shuncha matritsada — buziladi, kvadrat matritsalarda esa biror marta ham buzilmaydi.)</p>
+        <p><b>To‘g‘ri ta’riflanishi</b> (Gordan — Shtimke turidagi teorema, 1.9-teorema bilan isbotlanadi). <em>$A\boldsymbol{x} \leqslant \mathbf{0}$ tengsizlik ($A$ — $m \times n$) faqat nol yechimga ega bo‘ladi shunda va faqat shunda, qachonki $A$ ning rangi $n$ ga teng bo‘lib, barcha koordinatalari $y_i &gt; 0$ bo‘lgan va ${}^tA\boldsymbol{y} = \mathbf{0}$ ni qanoatlantiradigan $\boldsymbol{y}$ ustun mavjud bo‘lsa.</em></p>
+        <p><i>Isbot.</i> $\Leftarrow$: $A\xi \leqslant \mathbf{0}$ bo‘lsin. U holda ${}^t\boldsymbol{y}A\xi = {}^t({}^tA\boldsymbol{y})\xi = 0$, ya’ni $\sum y_i(\boldsymbol{a}_i\xi) = 0$ — $y_i &gt; 0$ bo‘lgan nomusbat $y_i(\boldsymbol{a}_i\xi)$ sonlarning yig‘indisi faqat barcha $\boldsymbol{a}_i\xi = 0$ bo‘lgandagina nolga teng; demak, $A\xi = \mathbf{0}$ va rang $n$ bo‘lganda $\xi = \mathbf{0}$. $\Rightarrow$: agar $A$ ning rangi $n$ dan kichik bo‘lsa, $A\boldsymbol{x} = \mathbf{0}$ ning nolmas yechimi bor; demak, rang $n$ ga teng. So‘ngra, yechim faqat nol bo‘lgani uchun, <em>istalgan</em> $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ tengsizlik — $A\boldsymbol{x} \leqslant \mathbf{0}$ ning natijasi va 1.9-teoremaga ko‘ra $\boldsymbol{b} \in L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$. $\boldsymbol{b} = -(\boldsymbol{a}_1 + \ldots + \boldsymbol{a}_m) = \sum\mu_i\boldsymbol{a}_i$, $\mu_i \geqslant 0$ ni olamiz; u holda $\sum(1 + \mu_i)\boldsymbol{a}_i = \mathbf{0}$ va $y_i = 1 + \mu_i &gt; 0$. $\square$ (Yuqoridagi kontrmisol: rang $1 = n$, $\boldsymbol{y} = {}^t(1, 1)$, ${}^tA\boldsymbol{y} = 1 - 1 = 0$.) Mezon o‘sha 21&nbsp;297 ta matritsada chiziqli dasturlash masalalarining bevosita yechimi bilan solishtirildi — farq yo‘q.</p>
+        <div class="env note" data-label="Kitobdagi noaniqlik">
+          <p>Mashq sharti faqat kvadrat matritsalar uchun to‘g‘ri (bu holda esa u trivial); $m \ne n$ bo‘lgan $m \times n$ matritsalar uchun u yolg‘on — kontrmisolga qarang. Ehtimol, boshqa alternativa (Gordanniki: $A\boldsymbol{x} &lt; \mathbf{0}$ yechimga ega $\Leftrightarrow$ ${}^tA\boldsymbol{y} = \mathbf{0}$ ning <a href="#s11">№&nbsp;11</a> ma’nosida musbat $\boldsymbol{y}$ yechimi yo‘q) nazarda tutilgan; yuqorida $A\boldsymbol{x} \leqslant \mathbf{0}$ tengsizlik uchun to‘g‘ri ta’rif berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="3-mashq"><strong>3.</strong> Istalgan qavariq ko‘pyoq biror chiziqli tengsizliklar sistemasining barcha yechimlari to‘plami ekanini isbotlang.</summary>
+      <div class="sent-body">
+        <p><strong>Qavariq ko‘pyoq nima.</strong> Bu paragrafda atama ta’riflanmagan; 4-mashqdagi kabi, uni <em>nuqtalar chekli to‘plamining qavariq qobig‘i</em> deb tushunamiz: $P = \{\mu_1\boldsymbol{v}_1 + \ldots + \mu_k\boldsymbol{v}_k \mid \mu_j \geqslant 0,\ \mu_1 + \ldots + \mu_k = 1\}$ (uchburchak, kesma, kub, ko‘pburchak). Isbotlash kerak: biror $C$, $\boldsymbol{d}$ uchun $P = \{\boldsymbol{x} \mid C\boldsymbol{x} \leqslant \boldsymbol{d}\}$.</p>
+        <p><strong>Lemma (Furye — Motskin yo‘qotishi).</strong> <em>$S \subset \mathbf{R}^{n+1}$ — $(\boldsymbol{x}, t)$ ga nisbatan chekli chiziqli tengsizliklar sistemasining yechimlari to‘plami bo‘lsin. U holda uning $S' = \{\boldsymbol{x} \mid \exists t\ (\boldsymbol{x}, t) \in S\}$ proyeksiyasi — $\boldsymbol{x}$ ga nisbatan chekli chiziqli tengsizliklar sistemasining yechimlari to‘plami.</em></p>
+        <p><i>Isbot.</i> Har bir tengsizlikni $t$ oldidagi koeffitsiyentning moduliga (agar u nol bo‘lmasa) bo‘lamiz. Uch guruh hosil bo‘ladi: $t \leqslant u_p(\boldsymbol{x})$ (koeffitsiyent musbat edi), $t \geqslant l_q(\boldsymbol{x})$ (manfiy), $g_r(\boldsymbol{x}) \leqslant 0$ (nol); $u_p$, $l_q$, $g_r$ — chiziqli funksiyalar plyus o‘zgarmaslar. $t$ soni mavjud $\Leftrightarrow$ $\max_q l_q(\boldsymbol{x}) \leqslant \min_p u_p(\boldsymbol{x})$ va barcha $g_r(\boldsymbol{x}) \leqslant 0$ $\Leftrightarrow$ barcha $p, q$ juftlar uchun $l_q(\boldsymbol{x}) \leqslant u_p(\boldsymbol{x})$ va $g_r(\boldsymbol{x}) \leqslant 0$ ($t$ sifatida $\max_q l_q$ yaraydi, quyi chegaralar bo‘lmasa — $\min_p u_p$, hech qanday chegara bo‘lmasa — $0$). Bu $\boldsymbol{x}$ ga nisbatan chekli chiziqli tengsizliklar sistemasi. $\square$</p>
+        <p><strong>Yechim.</strong> $\boldsymbol{x} \in P$ $\Leftrightarrow$ $-\mu_j \leqslant 0$, $\sum\mu_j \leqslant 1$, $-\sum\mu_j \leqslant -1$ va $\boldsymbol{x} - \sum\mu_j\boldsymbol{v}_j \leqslant \mathbf{0}$, $-\boldsymbol{x} + \sum\mu_j\boldsymbol{v}_j \leqslant \mathbf{0}$ (tenglik — ikkita tengsizlik bilan) bo‘ladigan $\mu_1, \ldots, \mu_k$ mavjud. Bu $(\boldsymbol{x}, \mu_1, \ldots, \mu_k)$ ga nisbatan chekli tengsizliklar sistemasi; lemmaga ko‘ra $\mu_k$ ni, so‘ng $\mu_{k-1}$ ni, …, $\mu_1$ ni yo‘qotib, yechimlari to‘plami o‘sha $P$ bo‘lgan, faqat $\boldsymbol{x}$ ga nisbatan chekli sistemani hosil qilamiz. $\square$</p>
+        <p><b>Misol.</b> Uchlari $(0, 0)$, $(1, 0)$, $(0, 1)$ bo‘lgan uchburchak: $\boldsymbol{x} = \mu_2(1, 0) + \mu_3(0, 1)$, $\mu_1 = 1 - \mu_2 - \mu_3$. Demak, $\mu_2 = x_1$, $\mu_3 = x_2$ va $\mu_j \geqslant 0$ shartlar $-x_1 \leqslant 0$, $-x_2 \leqslant 0$, $x_1 + x_2 \leqslant 1$ sistemaga aylanadi.</p>
+        <details class="deeper">
+          <summary>Minkovskiy teoremasi orqali yechim</summary>
+          <div class="deeper-body">
+            <p>$\mathbf{R}^{n+1}$ da $\boldsymbol{w}_j = (\boldsymbol{v}_j, 1)$ vektorlarni va $\boldsymbol{z} = (\boldsymbol{c}, \delta)$ ga nisbatan bir jinsli $\boldsymbol{w}_j\boldsymbol{z} \leqslant 0$ sistemani ($j = 1, \ldots, k$) qaraymiz. Uning yechimlar konusi $D$ ni Veyl lemmasiga ko‘ra (4-mashqqa qarang) chekli sondagi $(\boldsymbol{c}_1, \delta_1), \ldots, (\boldsymbol{c}_p, \delta_p)$ vektorlar yasaydi. U holda $P = \{\boldsymbol{x} \mid \boldsymbol{c}_l\boldsymbol{x} \leqslant -\delta_l,\ l = 1, \ldots, p\}$: $\subset$ kirish munosabati — chunki har bir tengsizlik uchlarda to‘g‘ri va qavariq kombinatsiyalarda saqlanadi; teskarisi — Minkovskiy teoremasiga ko‘ra: agar $\boldsymbol{x}$ barcha tengsizliklarni qanoatlantirsa, u holda $(\boldsymbol{x}, 1)\boldsymbol{z} \leqslant 0$ — $\boldsymbol{w}_j\boldsymbol{z} \leqslant 0$ sistemaning natijasi, ya’ni $\mu_j \geqslant 0$ bilan $(\boldsymbol{x}, 1) = \sum\mu_j(\boldsymbol{v}_j, 1)$, bundan $\sum\mu_j = 1$ va $\boldsymbol{x} \in P$.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="326" data-role="4-mashq"><strong>4.</strong> Birgalikdagi chiziqli tengsizliklar sistemasining barcha yechimlari to‘plamini qavariq ko‘pyoq va vektorlarning chekli to‘plami yasagan qavariq konusning yig‘indisi ko‘rinishida ifodalash mumkinligini ko‘rsating,</summary>
+      <div class="sent-body">
+        <p><strong>Nimani isbotlash kerak.</strong> Birgalikdagi $A\boldsymbol{x} \leqslant \boldsymbol{c}$ sistema uchun shunday $\boldsymbol{p}_1, \ldots, \boldsymbol{p}_k$ nuqtalar va $\boldsymbol{d}_1, \ldots, \boldsymbol{d}_l$ vektorlar topiladiki,</p>
+          <div class="eq nonum plain">$$\begin{gathered}\{\boldsymbol{x} \mid A\boldsymbol{x} \leqslant \boldsymbol{c}\} = P + K,\\ P = \mathrm{conv}(\boldsymbol{p}_1, \ldots, \boldsymbol{p}_k),\quad K = L^+(\boldsymbol{d}_1, \ldots, \boldsymbol{d}_l),\end{gathered}$$</div>
+          <p>bu yerda $P + K = \{\boldsymbol{p} + \boldsymbol{d} \mid \boldsymbol{p} \in P, \boldsymbol{d} \in K\}$ (ko‘p yoqli to‘plamning tuzilishi haqidagi Minkovskiy — Veyl teoremasi).</p>
+        <p><strong>Veyl lemmasi.</strong> <em>Bir jinsli $B\boldsymbol{z} \leqslant \mathbf{0}$ sistemaning yechimlari to‘plami — vektorlarning chekli majmuasining $L^+$ konusi.</em> Isbot. $B$ satrlarining $D = L^+(\boldsymbol{b}_1, \ldots, \boldsymbol{b}_q)$ konusi — $\boldsymbol{w} = {}^tB\boldsymbol{u}$, $\boldsymbol{u} \geqslant \mathbf{0}$ sistema yechimlari to‘plamining $\boldsymbol{w}$ koordinatalarga proyeksiyasi; Furye — Motskin lemmasiga ko‘ra (3-mashq) $D = \{\boldsymbol{w} \mid G\boldsymbol{w} \leqslant \boldsymbol{h}\}$, va $D$ — $\mathbf{0}$ ni va barcha $t\boldsymbol{w}$ ni o‘z ichiga olgan konus bo‘lgani uchun, $\boldsymbol{h} = \mathbf{0}$ deb olish mumkin (konusda to‘g‘ri bo‘lgan $\boldsymbol{g}\boldsymbol{w} \leqslant h$ tengsizlikdan konusda $h \geqslant 0$ va $\boldsymbol{g}\boldsymbol{w} \leqslant 0$ kelib chiqadi; $\boldsymbol{g}\boldsymbol{w} \leqslant 0$ esa kuchliroq). $\boldsymbol{g}_1, \ldots, \boldsymbol{g}_p$ — $G$ ning satrlari bo‘lsin. Tasdiq: $\{\boldsymbol{z} \mid B\boldsymbol{z} \leqslant \mathbf{0}\} = L^+(\boldsymbol{g}_1, \ldots, \boldsymbol{g}_p)$. Haqiqatan ham, $B\boldsymbol{z} \leqslant \mathbf{0}$ $\Leftrightarrow$ barcha $\boldsymbol{w} \in D$ uchun $\boldsymbol{z}\boldsymbol{w} \leqslant 0$ (chunki $\boldsymbol{z} \cdot {}^tB\boldsymbol{u} = (B\boldsymbol{z}) \cdot \boldsymbol{u}$) $\Leftrightarrow$ $\boldsymbol{z}\boldsymbol{w} \leqslant 0$ — $G\boldsymbol{w} \leqslant \mathbf{0}$ sistemaning natijasi $\Leftrightarrow$ (1.7-teorema va 1.1-tasdiq) $\boldsymbol{z} \in L^+(\boldsymbol{g}_1, \ldots, \boldsymbol{g}_p)$. $\square$</p>
+        <p><strong>Yechim.</strong> Bir jinslilashtiramiz: $C = \{(\boldsymbol{x}, t) \mid A\boldsymbol{x} - t\boldsymbol{c} \leqslant \mathbf{0},\ -t \leqslant 0\} \subset \mathbf{R}^{n+1}$. Veyl lemmasiga ko‘ra $C = L^+(\boldsymbol{w}_1, \ldots, \boldsymbol{w}_r)$, $\boldsymbol{w}_s = (\boldsymbol{u}_s, \tau_s)$, $\tau_s \geqslant 0$. $\tau_s &gt; 0$ bo‘lgan yasovchilarni $1/\tau_s$ ga ko‘paytirib, $\tau_s \in \{0, 1\}$ deb hisoblaymiz. $\boldsymbol{p}_j$ — $\tau_s = 1$ bo‘lgan $\boldsymbol{u}_s$ lar, $\boldsymbol{d}_i$ esa — $\tau_s = 0$ bo‘lganlari bo‘lsin. U holda:</p>
+        <ul>
+          <li>$\boldsymbol{x}$ — yechim $\Leftrightarrow$ $(\boldsymbol{x}, 1) \in C$ $\Leftrightarrow$ $(\boldsymbol{x}, 1) = \sum\mu_j(\boldsymbol{p}_j, 1) + \sum\nu_i(\boldsymbol{d}_i, 0)$, $\mu, \nu \geqslant 0$; oxirgi koordinata $\sum\mu_j = 1$ ni beradi, ya’ni $\boldsymbol{x} = \sum\mu_j\boldsymbol{p}_j + \sum\nu_i\boldsymbol{d}_i \in P + K$;</li>
+          <li>aksincha, $P + K$ ning har bir nuqtasi — yechim: $A\boldsymbol{p}_j \leqslant \boldsymbol{c}$, $A\boldsymbol{d}_i \leqslant \mathbf{0}$ (chunki $(\boldsymbol{p}_j, 1), (\boldsymbol{d}_i, 0) \in C$), shuning uchun $A(\sum\mu_j\boldsymbol{p}_j + \sum\nu_i\boldsymbol{d}_i) \leqslant \sum\mu_j\boldsymbol{c} = \boldsymbol{c}$;</li>
+          <li>$\boldsymbol{p}_j$ nuqtalar mavjud: sistema birgalikda, demak, biror $(\boldsymbol{x}, 1) \in C$, $\tau = 0$ bo‘lgan vektorlar kombinatsiyasining oxirgi koordinatasi esa $0$.</li>
+        </ul>
+        <p><b>Misol.</b> $x_1 + x_2 \geqslant 1$, $x_1 \geqslant 0$, $x_2 \geqslant 0$: yechimlar to‘plami $= \mathrm{conv}((1, 0), (0, 1)) + L^+((1, 0), (0, 1))$. $(3, 1)$ nuqta: $s = x_1 + x_2 = 4$, $\boldsymbol{p} = \boldsymbol{x}/s = (0{,}75; 0{,}25)$ kesmada yotadi, $\boldsymbol{d} = \boldsymbol{x} - \boldsymbol{p} = (2{,}25; 0{,}75) \geqslant \mathbf{0}$. $K$ konus — bu bir jinsli $A\boldsymbol{x} \leqslant \mathbf{0}$ sistemaning yechimlari («chegaralanmaganlik yo‘nalishlari»); yechimlar to‘plami chegaralangan bo‘lsa, $K = \{\mathbf{0}\}$ va faqat ko‘pyoq qoladi — 3-mashqning teskarisi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Shart nuqta o‘rniga vergul bilan tugaydi (kitobda oxirgi so‘z — «vektorov,»).</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Tengsizliklarni manfiy ko‘paytuvchilar bilan qo‘shish">
+    <p>$\leqslant$ tengsizlikni faqat $\lambda \geqslant 0$ ga ko‘paytirish mumkin. Manfiy ko‘paytuvchili «sertifikat» hech narsani isbotlamaydi: $x \leqslant 1$ va $x \leqslant 2$ birgalikda, garchi $1 \cdot (x \leqslant 1) - 1 \cdot (x \leqslant 2)$ rasman $0 \leqslant -1$ ni bersa ham.</p>
+  </div>
+  <div class="env warn" data-label="$\boldsymbol{b} \in L$ — demak, natija">
+    <p>Chiziqli ifodalanishning o‘zi kam (bu faqat zaruriy shart, 1.5-natija): $-x \leqslant 0$ $x \leqslant 0$ dan kelib chiqmaydi. Nomanfiy kombinatsiya kerak — $\boldsymbol{b} \in L^+$ (Minkovskiy teoremasi).</p>
+  </div>
+  <div class="env warn" data-label="Nomanfiy yechim = Kroneker — Kapelli bo‘yicha yechim">
+    <p>Kroneker — Kapelli teoremasi umuman yechim bor-yo‘qligini aytadi; <em>nomanfiy</em> yechim bor-yo‘qligini esa — 1.10–1.11-teoremalar: $x_1 + x_2 = -2$ birgalikda, ammo nomanfiy sonlarda emas.</p>
+  </div>
+  <div class="env warn" data-label="«Musbat vektor» — barcha koordinatalari noldan katta">
+    <p>Kulikovda «musbat» = nomanfiy va nolmas: $(0, 3, 0)$ musbat. Barcha koordinatalari $&gt; 0$ bo‘lgan vektor zamonaviy adabiyotda qat’iy musbat deb ataladi.</p>
+  </div>
+  <div class="env warn" data-label="Yarim fazo — istalgan $\boldsymbol{a}\boldsymbol{x} \leqslant \gamma$">
+    <p>Bu paragrafda yarim fazo — faqat $\boldsymbol{a}\boldsymbol{x} \leqslant 0$ (chegarasi $\mathbf{0}$ orqali o‘tadi, bu konus). $\boldsymbol{a}\boldsymbol{x} \leqslant 1$ to‘plam — konus emas.</p>
+  </div>
+  <div class="env warn" data-label="Birgalikda emaslik tengsizliklar juftlaridan ko‘rinadi">
+    <p>Yo‘q: $x_1 \geqslant 1$, $x_2 \geqslant 1$, $x_1 + x_2 \leqslant 1$ juft-jufti bilan birgalikda, hammasi birga esa — yo‘q ($\lambda = (1, 1, 1)$ sertifikat, 1-rasm).</p>
+  </div>
+  <div class="env warn" data-label="Kitobning shu paragrafidagi bosma xatolar va noaniqliklar">
+    <p>$\alpha_{ij}$ o‘rniga «$\alpha_i \in \mathbf{R}$» hamda $\boldsymbol{x} = {}^t(x_1, \ldots, x_m)$, $\boldsymbol{c} = {}^t(\gamma_1, \ldots, \gamma_n)$ va «$(i = 1, \ldots, n)$» da almashtirib yuborilgan $m$ va $n$ (<a href="#s1">№&nbsp;1</a>, <a href="#s3">№&nbsp;3</a>, <a href="#s5">№&nbsp;5</a>, <a href="#s7">№&nbsp;7</a>); $\xi_1$ o‘rniga «$\xi_i$» (<a href="#s11">№&nbsp;11</a>); $\mathbf{0}$ o‘rniga oddiy $0$ (<a href="#s22">№&nbsp;22</a>, <a href="#s106">№&nbsp;106</a>) va oddiy harflar bilan $a_1x$ (<a href="#s65">№&nbsp;65</a>); bitta yordamchi sistema «(I)», «(II)» va «(1′)» deb atalgan, (5) o‘rniga «(4) ga ko‘ra» havolasi (<a href="#s50">№&nbsp;50</a>–<a href="#s56">56</a>); «Sibirsk, matem, j.» dagi vergullar (<a href="#s62">№&nbsp;62</a>); «${}^t\forall\boldsymbol{y}$» dagi ortiqcha indeks (<a href="#s114">№&nbsp;114</a>); (1′) o‘rniga «(1) sistemani» (<a href="#s122">№&nbsp;122</a>); 2-mashq kvadrat bo‘lmagan matritsalar uchun noto‘g‘ri; 4-mashq oxiridagi vergul. Bosma nuqsonlari: «PREDLOJENIYE» (<a href="#s14">№&nbsp;14</a>), «deystvitelniye» (<a href="#s92">№&nbsp;92</a>), «teoreme» (<a href="#s109">№&nbsp;109</a>), chizilib qolgan $\boldsymbol{a}_k$ (<a href="#s80">№&nbsp;80</a>), 1-mashqdagi dog‘lar.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Chiziqli tengsizliklar sistemasi</strong> $\boldsymbol{a}_i\boldsymbol{x} \leqslant \gamma_i$ ($i = 1, \ldots, m$), matritsa shaklida $A\boldsymbol{x} \leqslant \boldsymbol{c}$; yechim — barcha tengsizliklarni qanoatlantiradigan vektor; <strong>birgalikda</strong> — yechimi bor. <strong>Natija</strong> — barcha yechimlarda to‘g‘ri bo‘lgan tengsizlik; tengsizliklarning <strong>nomanfiy kombinatsiyasi</strong> ($\lambda_i \geqslant 0$) — doimo natija (1.1-tasdiq).</li>
+      <li><strong>Qavariq konus</strong> — qo‘shishga va $t \geqslant 0$ ga ko‘paytirishga nisbatan yopiq bo‘lgan bo‘sh bo‘lmagan to‘plam. Misollar: yarim to‘g‘ri chiziq, $L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$, qism fazo, $\boldsymbol{a}\boldsymbol{x} \leqslant 0$ yarim fazo. Bir jinsli $\boldsymbol{a}_i\boldsymbol{x} \leqslant 0$ sistemaning yechimlari — konus, $m$ ta yarim fazoning kesishmasi (1.2-tasdiq, 1.3-natija).</li>
+      <li><strong>1.4-lemma / 1.5-natija:</strong> agar $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ — bir jinsli sistemaning natijasi bo‘lsa, u holda $\boldsymbol{b} \in L(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$. <strong>1.6-lemma:</strong> ifodaga $\leqslant 0$ koeffitsiyent bilan kiradigan tengsizlikni tashlab yuborish mumkin.</li>
+      <li><strong>Minkovskiyning 1.7-teoremasi</strong> (Farkash lemmasi): $\boldsymbol{b}\boldsymbol{x} \leqslant 0$ — $\boldsymbol{a}_i\boldsymbol{x} \leqslant 0$ sistemaning natijasi $\Leftrightarrow$ $\boldsymbol{b} \in L^+(\boldsymbol{a}_1, \ldots, \boldsymbol{a}_m)$; matritsa shaklida — 1.9-teorema: ${}^tA\boldsymbol{y} = \boldsymbol{b}$, $\boldsymbol{y} \geqslant \mathbf{0}$ birgalikda.</li>
+      <li><strong>1.8-teorema:</strong> $A\boldsymbol{x} \leqslant \boldsymbol{c}$ birgalikda emas $\Leftrightarrow$ $\sum\lambda_i\boldsymbol{a}_i = \mathbf{0}$, $\sum\lambda_i\gamma_i &lt; 0$ bo‘ladigan $\lambda \geqslant \mathbf{0}$ mavjud (birgalikda emaslik sertifikati). Isbot — $x_{n+1}$ o‘zgaruvchi bilan bir jinslilashtirish va Minkovskiy teoremasi.</li>
+      <li><strong>1.10–1.12-teoremalar</strong> (alternativalar): $A\boldsymbol{x} + \boldsymbol{b} = \mathbf{0}$, $\boldsymbol{x} \geqslant \mathbf{0}$ birgalikda $\Leftrightarrow$ ${}^tA\boldsymbol{y} \geqslant \mathbf{0}$, ${}^t\boldsymbol{b}\boldsymbol{y} &gt; 0$ birgalikda emas; $A\boldsymbol{x} + \boldsymbol{b} \leqslant \mathbf{0}$, $\boldsymbol{x} \geqslant \mathbf{0}$ uchun alternativaga $\boldsymbol{y} \geqslant \mathbf{0}$ qo‘shiladi (qo‘shimcha $\boldsymbol{z}$ o‘zgaruvchilar).</li>
+      <li><strong>Mashqlar:</strong> $n$ o‘zgaruvchili $n$ ta bir jinsli tengsizlik doimo nolmas yechimga ega; 2-mashq faqat kvadrat matritsalar uchun to‘g‘ri (to‘g‘ri shakli — rang hamda ${}^tA\boldsymbol{y} = \mathbf{0}$, $\boldsymbol{y} &gt; \mathbf{0}$ orqali mezon); ko‘pyoq — tengsizliklar sistemasining yechimlari to‘plami (Furye — Motskin yo‘qotishi); yechimlar to‘plami = ko‘pyoq + chekli yasalgan konus.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi nuqta — $x_1 + x_2 \\leqslant 4$, $x_1 - x_2 \\leqslant 2$, $-x_1 \\leqslant 0$ sistemaning yechimi?", "options": ["$(5, 0)$", "$(3, 1)$", "$(-1, 0)$", "$(0, 5)$"], "answer": 1, "explain": "$3 + 1 = 4 \\leqslant 4$, $3 - 1 = 2 \\leqslant 2$, $-3 \\leqslant 0$ — tengliklarga ruxsat bor. $(5, 0)$ da birinchisi, $(-1, 0)$ da — uchinchisi, $(0, 5)$ da — birinchisi buzilgan."},
+      {"q": "Kulikov ma’nosida qaysi vektor musbat?", "options": ["$(0, 0, 0)$", "$(2, -1, 0)$", "$(0, 3, 0)$", "$(-1, -1, -1)$"], "answer": 2, "explain": "Musbat = nomanfiy va kamida bitta koordinatasi noldan katta. $(0, 0, 0)$ nomanfiy, ammo musbat emas; $(2, -1, 0)$ ning manfiy koordinatasi bor."},
+      {"q": "Qaysi to‘plam tekislikning qavariq konusi EMAS?", "options": ["birinchi chorak", "$x_2 = 2x_1$ to‘g‘ri chiziq", "koordinata o‘qlarining birlashmasi", "$x_1 + x_2 \\leqslant 0$ yarim tekislik"], "answer": 2, "explain": "$(1, 0) + (0, 1) = (1, 1)$ o‘qlarda yotmaydi — qo‘shishga nisbatan yopiqlik yo‘q. $\\mathbf{0}$ orqali o‘tuvchi to‘g‘ri chiziq — qism fazo, demak, konus."},
+      {"q": "$x_1 \\leqslant 0$, $x_2 \\leqslant 0$ sistemadan qaysi tengsizlik kelib chiqadi?", "options": ["$x_1 - x_2 \\leqslant 0$", "$2x_1 + 3x_2 \\leqslant 0$", "$-x_1 \\leqslant 0$", "$x_1 + x_2 \\leqslant -1$"], "answer": 1, "explain": "Minkovskiy teoremasiga ko‘ra $\\boldsymbol{b} \\in L^+((1, 0), (0, 1))$ kerak: $(2, 3)$ — ha. $(1, -1)$ va $(-1, 0)$ — yo‘q; $x_1 + x_2 \\leqslant -1$ tengsizlik $\\mathbf{0}$ nuqtada buziladi."},
+      {"q": "Qaysi ko‘paytuvchilar $-x_1 \\leqslant -1$, $-x_2 \\leqslant -1$, $x_1 + x_2 \\leqslant 1$ sistemaning birgalikda emasligini isbotlaydi?", "options": ["$(1, 1, 0)$", "$(1, -1, 1)$", "$(1, 1, 1)$", "$(0, 0, 1)$"], "answer": 2, "explain": "$(1, 1, 1)$: $\\sum\\lambda_i\\boldsymbol{a}_i = (-1, 0) + (0, -1) + (1, 1) = \\mathbf{0}$, $\\sum\\lambda_i\\gamma_i = -1 - 1 + 1 = -1 &lt; 0$. $-1$ ko‘paytuvchiga yo‘l qo‘yilmaydi."},
+      {"q": "1.4-lemma tasdiqlaydi: agar $\\boldsymbol{b} \\notin L(\\boldsymbol{a}_1, \\ldots, \\boldsymbol{a}_m)$ bo‘lsa, u holda…", "options": ["$\\boldsymbol{b}\\boldsymbol{x} \\leqslant 0$ — $\\boldsymbol{a}_i\\boldsymbol{x} \\leqslant 0$ sistemaning natijasi", "$\\boldsymbol{b}\\boldsymbol{x} \\leqslant 0$ natija emas: $\\boldsymbol{a}_i\\xi = 0$, $\\boldsymbol{b}\\xi = 1$ bo‘ladigan $\\xi$ bor", "$\\boldsymbol{a}_i\\boldsymbol{x} \\leqslant 0$ sistema birgalikda emas", "$\\boldsymbol{b} = \\mathbf{0}$"], "answer": 1, "explain": "Rang $1$ ga oshadi, $\\boldsymbol{a}_i\\boldsymbol{x} = 0$, $\\boldsymbol{b}\\boldsymbol{x} = 1$ tenglamalar sistemasi Kroneker — Kapelli bo‘yicha birgalikda. Bir jinsli sistema doimo birgalikda ($\\mathbf{0}$)."},
+      {"q": "1.8-teorema isbotida $x_{n+1}$ o‘zgaruvchi nima uchun kiritiladi?", "options": ["kvadrat matritsa hosil qilish uchun", "sistemani bir jinsli qilish va Minkovskiy teoremasini qo‘llash uchun", "optimumni topish uchun", "manfiy koeffitsiyentlardan qutulish uchun"], "answer": 1, "explain": "Bir jinslilashtirish: $\\boldsymbol{a}_i\\boldsymbol{x} - \\gamma_ix_{n+1} \\leqslant 0$; (1) ning birgalikda emasligi $x_{n+1} \\leqslant 0$ — natija ekanini bildiradi va Minkovskiy teoremasi ko‘paytuvchilarni beradi."},
+      {"q": "$x_1 + x_2 + 2 = 0$, $\\boldsymbol{x} \\geqslant \\mathbf{0}$ sistema birgalikda emas. Alternativ ${}^tA y \\geqslant \\mathbf{0}$, ${}^t\\boldsymbol{b}y &gt; 0$ sistemani qaysi $y$ yechadi (1.11-teorema)?", "options": ["$y = -1$", "$y = 0$", "$y = 1$", "bundayi yo‘q"], "answer": 2, "explain": "$A = (1\\ \\ 1)$, $\\boldsymbol{b} = (2)$: ${}^tA \\cdot 1 = (1, 1) \\geqslant \\mathbf{0}$ va $2 \\cdot 1 = 2 &gt; 0$. $y = 0$ bo‘lganda qat’iy tengsizlik buzilgan."},
+      {"q": "1.12-teorema 1.11-teoremadan nimasi bilan farq qiladi?", "options": ["hech nimasi bilan", "alternativ sistemaga $\\boldsymbol{y} \\geqslant \\mathbf{0}$ qo‘shilgan", "alternativada ${}^t\\boldsymbol{b}\\boldsymbol{y} &gt; 0$ tengsizlik $&lt; 0$ ga almashtirilgan", "$A$ matritsa kvadrat bo‘lishi kerak"], "answer": 1, "explain": "$A\\boldsymbol{x} + \\boldsymbol{b} \\leqslant \\mathbf{0}$ tengsizliklar $\\boldsymbol{z} \\geqslant \\mathbf{0}$ qo‘shimcha o‘zgaruvchilar bilan tenglamalarga aylantiriladi; $[A \\mid E]$ matritsa transponirlangandan keyin ${}^tA\\boldsymbol{y} \\geqslant \\mathbf{0}$ va $E\\boldsymbol{y} \\geqslant \\mathbf{0}$ ni beradi."},
+      {"q": "2-mashq tasdig‘i $A = \\begin{bmatrix} 1\\\\ -1 \\end{bmatrix}$ uchun to‘g‘rimi?", "options": ["ha, ikkala sistema ham faqat nol yechimga ega", "ha, ikkalasi ham nolmas yechimlarga ega", "yo‘q: $A\\boldsymbol{x} \\leqslant \\mathbf{0}$ faqat $x = 0$ yechimga ega, ${}^tA\\boldsymbol{y} \\leqslant \\mathbf{0}$ esa — nolmas $\\boldsymbol{y} = {}^t(0, 1)$ yechimga", "yo‘q: aksincha"], "answer": 2, "explain": "$x \\leqslant 0$ va $-x \\leqslant 0$ dan $x = 0$ kelib chiqadi; $y_1 - y_2 \\leqslant 0$ esa $(0, 1)$ da bajariladi. Kvadrat bo‘lmagan matritsalar uchun kitobning tasdig‘i noto‘g‘ri."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

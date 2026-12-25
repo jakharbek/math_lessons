@@ -78,10 +78,10 @@
       good: (v) => 'Qoida bo‘yicha tanlov: yangi jadval satrlar bo‘yicha joiz, v = ' + v + '.',
       badA: '(α) buzilgan: γₛ < 0 bo‘lgan ustun va musbat yetakchi element kerak — aks holda v oshishi, joizlik yo‘qolishi mumkin.',
       badB: '(β) buzilgan: bu ustunda βᵢ/αᵢₛ nisbati kattaroq satr bor — to‘q sariq ozod hadlar musbat bo‘lib qoldi.',
-      opt: 'Pastki satr manfiymas: jadval satrlar va ustunlar bo‘yicha joiz — optimum topildi.',
+      opt: 'Pastki satr nomanfiy: jadval satrlar va ustunlar bo‘yicha joiz — optimum topildi.',
       start: 'Boshlang‘ich jadval: erkin o‘zgaruvchilar y₁ = y₂ = 0, uch (0; 0). «Qadam»ni bosing.',
       did: (p, v) => 'Yetakchi element ' + p + '; v ning yangi qiymati ' + v + '.',
-      optS: (v) => 'Optimum: pastki satr manfiymas, min v = ' + v + ' (max u ham shunday).',
+      optS: (v) => 'Optimum: pastki satr nomanfiy, min v = ' + v + ' (max u ham shunday).',
       unb: 'Manfiy ustun: chiziq ustida musbat son yo‘q — K* masala joiz emas, v forma quyidan chegaralanmagan.',
     },
   });

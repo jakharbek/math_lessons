@@ -66,7 +66,7 @@
       prod: 'ko‘paytma (1)',
       cls: (m, n) => '[' + m + ', ' + n + ']',
       val: (v) => U.fmt(v, 0),
-      note1: (am, an, bm, bn, d1, d2) => 'A sinf — m − n = ' + U.fmt(d1, 0) + ' bo‘lgan barcha juftlar (ko‘k diagonal), B sinf — m − n = ' + U.fmt(d2, 0) + ' bo‘lgan juftlar (to‘q sariq). Yig‘indi [' + (am + bm) + ', ' + (an + bn) + '] m − n = ' + U.fmt(d1 + d2, 0) + ' diagonalida yotadi (punktir). Juftni tanlash uchun to‘r nuqtasini bosing.',
+      note1: (am, an, bm, bn, d1, d2) => 'A sinf — m − n = ' + U.fmt(d1, 0) + ' bo‘lgan barcha juftlar (ko‘k diagonal), B sinf — m − n = ' + U.fmt(d2, 0) + ' bo‘lgan juftlar (to‘q sariq). Yig‘indi [' + (am + bm) + ', ' + (an + bn) + '] esa m − n = ' + U.fmt(d1 + d2, 0) + ' diagonalida yotadi (punktir). Juftni tanlash uchun to‘r nuqtasini bosing.',
       aLab: 'a',
       bLab: 'b',
       q: '$q$ to‘liqsiz bo‘linma',
