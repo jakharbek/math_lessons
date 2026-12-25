@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="uz" data-lesson="7.6">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7.6 Predikat formulalar. Mantiq qonunlari — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="L. Ya. Kulikovning «Algebra va sonlar nazariyasi» darsligi birinchi bobining 5-§ «Predikat formulalar. Mantiq qonunlari» paragrafi jumlama-jumla: elementar va predikat formulalar, kvantorning ta’sir sohasi, umumqiymatli va teng kuchli formulalar, kvantorlar uchun De Morgan qonunlari, kvantorlarning distributivligi, barcha mashqlarning yechimlari.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_7_6/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Oldingi paragraflarda predikatlar — o‘zgaruvchili mulohazalar — hamda «barcha … uchun» va «mavjud» kvantorlari paydo bo‘ldi. Endi ulardan <span class="term">til</span> quriladi: qanday simvollar satri <span class="term">predikatlar mantiqi formulasi</span> (predicate formulas, first-order formulas) hisoblanishi va qaysi formulalar «nima qo‘yilmasin, doim» rost — <span class="term">umumqiymatli</span> (valid) ekani haqidagi aniq qoidalar. Ular orasida <span class="term">mantiq qonunlari</span> ham bor: inkor kvantordan qanday o‘tadi, qaysi kvantorlarni $\wedge$ va $\vee$ bo‘yicha «taqsimlash» mumkin, qaysilarini — yo‘q.</p>
+  <p>Dars L.&nbsp;Ya.&nbsp;Kulikovning «Algebra va sonlar nazariyasi» darsligi (Moskva: Visshaya shkola, 1979; rus tilida) birinchi bobi «Mantiq elementlari»ning 5-§ «Predikat formulalar. Mantiq qonunlari» paragrafi bo‘yicha boradi, 33–38-betlar. Paragrafning har bir jumlasi to‘liq va aniq tarjimada berilgan («Iqtibos (tarjima)» belgisi va bet raqami), manbasi ko‘rsatilgan — o‘quv maqsadida, jumlama-jumla tahlil qilish uchun. Jumlani bosing — uning tahlili ochiladi: har bir so‘z va belgining ma’nosi, sonlar va to‘plamlardan, hayotdan va dasturlashdan misollar, har bir ta’rifga — kontrmisol, har bir mashqqa — to‘liq yechim.</p>
+  <p>Bu — birinchi bobning oxirgi paragrafi. Birinchi bob kitobni ochadi, kursimizda uning darslari 7.2–7.6 raqamlari ostida, kitob tartibida — ikkinchi bobdan oldin keladi. Bobning borishi: mulohazalar va mulohazalar mantiqi qonunlari (<a data-lesson="7.2"></a>), mantiqiy natija va isbotlash sxemalari (<a data-lesson="7.3"></a>), predikatlar (<a data-lesson="7.4"></a>), kvantorlar (<a data-lesson="7.5"></a>) va, nihoyat, shu dars. Keyinchalik to‘plamlar (<a data-lesson="7.7"></a>), munosabatlar (<a data-lesson="7.8"></a>), funksiyalar (<a data-lesson="7.9"></a>), ekvivalentliklar (<a data-lesson="7.10"></a>) va tartiblar (<a data-lesson="7.11"></a>) haqida isbotlanadigan hamma narsa shu paragraf qonunlariga tayanadi: masalan, «$A \not\subset B$» — bu ${\rceil}\forall x(x \in A \rightarrow x \in B)$ bo‘lib, (1) qonunga ko‘ra u «$B$ da yotmaydigan $x \in A$ mavjud»ga aylanadi.</p>
+  <p>Bu darslikdan tashqarida qayerda uchraydi:</p>
+  <ul>
+    <li><strong>dasturlash:</strong> <code>not all(p(x) for x in xs)</code> ifodasi <code>any(not p(x) for x in xs)</code> ga teng — bu (1) qonun; <code>all(p) and all(q)</code> ifodasi <code>all(p and q)</code> ga teng — (6) qonun, <code>any(p) and any(q)</code> esa <code>any(p and q)</code> ga teng <em>emas</em>;</li>
+    <li><strong>ma’lumotlar bazalari:</strong> SQL optimizatori <code>NOT EXISTS (…)</code> ni «barcha satrlar uchun … emas» ko‘rinishiga va aksincha aynan (1)–(4) qonunlar bo‘yicha qayta yozadi;</li>
+    <li><strong>mashinaviy o‘qitish:</strong> «istalgan $x$ kirish uchun $\delta$ hujum topiladi» ($\forall x\exists\delta$) va «barcha kirishlar uchun bitta $\delta$ hujum topiladi» ($\exists\delta\forall x$, universal hujum) — har xil tasdiqlar: har xil nomli kvantorlarning o‘rnini almashtirish ma’noni o‘zgartiradi (1 (e) mashq);</li>
+    <li><strong>dasturlarni tekshirish:</strong> SMT yechuvchilar (Z3) kvantorli formulalarning umumqiymatliligini isbotlaydi; barcha formulalar uchun umumiy algoritm yo‘q — paragrafning oxirgi jumlalari shu haqda.</li>
+  </ul>
+  <div class="env note" data-label="Kulikov belgilashlari">
+    <p>Kulikovda inkor — ${\rceil}$ belgisi (zamonaviy kitoblarda ko‘proq $\neg$): ${\rceil}A$ — «$A$ emas». Bundan keyin $\wedge$ — «va», $\vee$ — «yoki», $\rightarrow$ — «agar … bo‘lsa, …», $\leftrightarrow$ — «shunda va faqat shunda», $\forall x$ — «har qanday $x$ uchun», $\exists x$ — «$x$ mavjud». $\equiv$ belgisi — teng kuchlilik: u formulaga <em>kirmaydi</em>, balki ikki formula haqida gapiradi. Rostlik qiymatlari — R (rost) va Y (yolg‘on). Mulohazalar mantiqida (1-§) oddiy $A$, $B$ harflar — mulohazalar; bu paragrafda <strong>qalin</strong> $\boldsymbol{A}$, $\boldsymbol{B}$, $\boldsymbol{P}$, $\boldsymbol{Q}$ — <em>predikat formulalar</em>; (1)–(6) qonunlardagi oddiy $A(x)$, $B(x)$ — $x$ o‘zgaruvchili predikatlar (yoki formulalar). Ruscha asl matnda «yo» harfi ustidagi ikki nuqta bosilmaydi — bu imlo xususiyati, tarjimaga ta’siri yo‘q.</p>
+  </div>
+</section>
+
+<section id="elementary">
+  <h2>Elementar formulalar</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="33" data-role="Ta’rif (predmet o‘zgaruvchi)">Ixtiyorimizda ushbu o‘zgaruvchilar ro‘yxati bor bo‘lsin: $$x, y, z, u, w, \ldots, x_1, y_1, z_1, u_1, w_1, \ldots,$$ ular ko‘pincha <em>predmet o‘zgaruvchilar</em> deb ataladi, chunki ularning o‘rniga ma’lum predmetlarning nomlari qo‘yiladi: $$a, b, c, a_1, b_1, c_1, \ldots$$</summary>
+      <div class="sent-body">
+        <p>Paragraf predikatlar mantiqi <strong>tili</strong>ni «noldan», dasturlash tili qurilgani kabi qura boshlaydi: avval alifbo, keyin qaysi satrlar formula ekani haqidagi qoidalar. Simvollarning birinchi turi — o‘zgaruvchilar.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«o‘zgaruvchilar ro‘yxati $x, y, z, \ldots, x_1, y_1, \ldots$» — zaxira tugamaydi</summary><div class="bone-body">
+            <p>Ko‘p nuqta va indekslar o‘zgaruvchilar cheksiz ko‘p bo‘lishi uchun kerak: formula har qancha uzun bo‘lmasin, uning uchun doim «yangi» o‘zgaruvchi topiladi. Bu, masalan, bog‘langan o‘zgaruvchini qayta nomlashda (2 (n), 2 (o) mashqlar) kerak bo‘ladi.</p>
+          </div></details>
+          <details class="bone" open><summary>«predmet» — ularning o‘rniga predmetlar qo‘yiladi</summary><div class="bone-body">
+            <p>$x$ o‘zgaruvchi <em>predmetlarni</em> — gap borayotgan to‘plamning elementlarini (sonlar, odamlar, nuqtalar) bosib o‘tadi. Bu uni 1-§ dagi, o‘rniga mulohazalar qo‘yiladigan mulohazalar mantiqi o‘zgaruvchilaridan farqlaydi. «Predmet» so‘zi shuni ta’kidlaydi: $\forall x$, $\exists x$ kvantorlar mulohazalarni ham, predikatlarni ham emas, faqat predmetlarni «bosib o‘tadi» (shuning uchun bunday mantiq <em>birinchi tartibli</em> mantiq deb ataladi).</p>
+          </div></details>
+          <details class="bone" open><summary>«ma’lum predmetlarning nomlari $a, b, c, \ldots$» — konstantalar</summary><div class="bone-body">
+            <p>$a, b, c$ harflar — o‘zgaruvchilar emas, aniq predmetlarning nomlari: «$3$», «Moskva», «Suqrot». $x$ o‘rniga $a$ nomni qo‘yib, aniq predmet haqidagi tasdiqni hosil qilamiz.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="predmet o‘zgaruvchilar">
+          <p><b>(a) Sonlarda.</b> «$x + y = y + x$» dagi $x, y$ o‘zgaruvchilar — predmet o‘zgaruvchilar: ularning o‘rniga $2$, $5$ sonlar (predmetlarning nomlari) qo‘yilib, $2 + 5 = 5 + 2$ hosil qilinadi.</p>
+          <p><b>(b) Hayotdan.</b> «$x$ — 101-guruh talabasi»: $x$ o‘rniga odamlarning ismlari qo‘yiladi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>def is_even(x)</code> funksiyaning parametri — predmet o‘zgaruvchi; <code>is_even(4)</code> chaqiruvining argumenti — predmetning nomi. SQL dagi <code>SELECT … FROM users u WHERE u.age &gt; 18</code> so‘rovida <code>u</code> o‘zgaruvchi jadval satrlarini bosib o‘tadi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>Mulohazalar mantiqining $p \vee {\rceil}p$ formulasidagi $p$ harfi — predmet o‘zgaruvchi <em>emas</em>: uning o‘rniga predmetlar emas, mulohazalar qo‘yiladi. $a$ konstanta ham o‘zgaruvchi emas: u bitta ma’lum predmetni bildiradi va $\forall a$ kvantori yozilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="33" data-role="Ta’rif (predikat simvoli)">Bundan tashqari, har bir natural $n$ uchun $n$ o‘rinli <em>predikat simvollari</em> deb ataladigan ushbu ifodalarning biror majmuasi bor deb hisoblaymiz: $$P(x_1, x_2, \ldots, x_n), Q(x, y, \ldots, t), R(y_1, \ldots, y_n), \ldots,$$</summary>
+      <div class="sent-body">
+        <p>Simvollarning ikkinchi turi — <span class="term">predikat simvollari</span> (predicate symbols): predikatlarning «xomashyosi», ularda faqat nomi ($P$, $Q$, $R$) va o‘rinlar soni $n$ ko‘rsatilgan, ma’nosi esa — yo‘q.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«$n$ o‘rinli» — argumentlar soni</summary><div class="bone-body">
+            <p>$P(x_1, \ldots, x_n)$ simvoli $n$ ta predmetni kutadi. 3-§ dagi (<a data-lesson="7.4"></a>) $n$ o‘rinli predikatlar bilan solishtiring: u yerda $P(x_1, \ldots, x_n)$ — R yoki Y beradigan aniq qoida. Bu yerda esa — faqat <em>simvol</em>, uni keyin kerakli o‘rinlilikdagi «istalgan» predikat bilan almashtirishadi.</p>
+          </div></details>
+          <details class="bone" open><summary>«har bir natural $n$ uchun» — istalgan o‘rinlilikdagi simvollar</summary><div class="bone-body">
+            <p>Simvollar zaxirasi har bir o‘rinlar soni uchun bor. Keyingi jumlada ularga nol o‘rinlilari (argumentsizlari) ham qo‘shiladi — Kulikovda $n$ bu yerda amalda $0$ ni ham qabul qiladi.</p>
+          </div></details>
+          <details class="bone" open><summary>«ifodalarning biror majmuasi» — simvol o‘zgaruvchilari bilan birga yozilgan</summary><div class="bone-body">
+            <p>Simvol darhol o‘zgaruvchilar ro‘yxati bilan yoziladi: $Q(x, y, \ldots, t)$. Qavslar ichidagi o‘zgaruvchilar bu yerda — faqat o‘rinlar sonini ko‘rsatuvchi «uyachalar»; elementar formulada (ta’rifi quyida) ular istalgan predmet o‘zgaruvchilar bilan almashtiriladi.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="predikat simvollari">
+          <p><b>(a) Sonlarda.</b> Ikki o‘rinli $L(x, y)$ simvolni keyin $\mathbb{R}$ dagi «$x &lt; y$» yoki $\mathbb{N}$ dagi «$x$ soni $y$ ni bo‘ladi» yoki «$x = y$» predikati bilan almashtirish mumkin — simvol bitta, ma’no ko‘p.</p>
+          <p><b>(b) Hayotdan.</b> «$x$ — $y$ ning ota yoki onasi», «$x$ odam $y$ shahrida yashaydi» — ikki o‘rinli; «$x$ ning bo‘yi $y$ va $z$ nikidan baland» — uch o‘rinli.</p>
+          <p><b>(c) Dasturlashda.</b> Tanasi yo‘q <code>def edge(x, y) -&gt; bool: ...</code> e’loni — predikat simvolining o‘zi: nomi va o‘rinliligi (arity) ma’lum, amalga oshirilishi (interpretatsiyasi) esa keyin qo‘yiladi. Prolog da «<code>parent/2</code> predikati» aynan o‘rinliligi bilan yoziladi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$x + y$ — predikat simvoli emas: sonlarni qo‘yib, R/Y emas, son hosil qilamiz (bu funksiya). $\mathbb{R}$ da ma’nosi oldindan berilgan «$x &lt; y$» — simvol emas, aniq predikat.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="33">Masalan, $P(x)$, $Q(y)$ — bir o‘rinli predikat simvollari, $P(x, y)$, $Q(x_1, x_2)$ — ikki o‘rinli, $P(x, y, z)$, $R(x_1, x_2, x_3)$ — uch o‘rinli, $A$, $B$, $\ldots$, $P$, $Q$ — nol o‘rinli predikat simvollaridir.</summary>
+      <div class="sent-body">
+        <p>O‘rinlilik harf bilan emas, qavslar ichidagi o‘rinlar soni bilan aniqlanadi: bitta $P$ harfi bir o‘rinli ham, ikki va uch o‘rinli ham bo‘lib uchraydi — bular <em>har xil</em> simvollar. <strong>Nol o‘rinli</strong> simvol — argumentsiz: uni predikat bilan almashtirib, shunchaki mulohaza (R yoki Y) hosil qilamiz. Shunday qilib, 1-§ dagi mulohazalar mantiqi predikatlar mantiqining qismi bo‘lib chiqadi: uning $A$, $B$ o‘zgaruvchilari — nol o‘rinli predikat simvollari.</p>
+        <p>Misol: agar $P(x)$ ni $\mathbb{N}$ dagi «$x$ — tub son» bilan, nol o‘rinli $A$ ni esa «$2 + 2 = 4$» bilan almashtirsak, $P(x) \wedge A$ — $x = 7$ da rost va $x = 8$ da yolg‘on bo‘ladigan «$x$ tub va $2 + 2 = 4$» predikati bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="33">Predikat simvollarining shu majmuasidan kelib chiqib, predikatlar mantiqining elementar formulalari yoki atomlari deb ataladigan ifodalarni tuzamiz.</summary>
+      <div class="sent-body">
+        <p>E’lon-bog‘lovchi jumla: keyingi qadamda simvollardan formulalarning «g‘ishtchalari» — <span class="term">atomlar</span> (atomic formulas) hosil bo‘ladi. Ta’rifning o‘zi — keyingi jumlada. «Atom» so‘zi «bo‘linmas» degani: atom ichida bog‘lovchi ham, kvantor ham yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="33" data-role="Ta’rif (elementar formula)">TA’RIF. Predikat simvoliga kiruvchi $(x, y, \ldots)$ o‘zgaruvchilar o‘rniga har xil bo‘lishi shart bo‘lmagan biror predmet o‘zgaruvchilarni qo‘yish natijasida shu simvoldan hosil bo‘ladigan ifoda <em>elementar formula</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«shu simvoldan» — bitta simvol olamiz</summary><div class="bone-body">
+            <p>Atomda doim aynan bitta predikat simvoli bor: $Q(u, v)$ — atom, $Q(u, v) \wedge P(u)$ esa — endi yo‘q.</p>
+          </div></details>
+          <details class="bone" open><summary>«kiruvchi o‘zgaruvchilar o‘rniga … qo‘yish» — uyachalarni to‘ldiramiz</summary><div class="bone-body">
+            <p>$Q(x, y)$ simvolda $x$ va $y$ o‘rniga biror predmet o‘zgaruvchilarni qo‘yamiz. Bunda o‘rinlilik o‘zgarmaydi: ikki o‘rinli simvolga aynan ikkita o‘zgaruvchi qo‘yiladi.</p>
+          </div></details>
+          <details class="bone" open><summary>«har xil bo‘lishi shart bo‘lmagan» — takrorlash mumkin</summary><div class="bone-body">
+            <p>$Q(x, y)$ dan $Q(x, x)$ ham hosil bo‘ladi: ikkala o‘rinni bitta o‘zgaruvchi egallagan. Bu muhim: agar $Q$ — «$x &lt; y$» bo‘lsa, $Q(x, x)$ — «$x &lt; x$», istalgan $x$ da yolg‘on bo‘ladigan bir o‘zgaruvchili predikat.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="elementar formulalar">
+          <p><b>(a) Sonlarda.</b> $D(x, y)$ simvoldan («$x$ soni $y$ ni bo‘ladi») $D(x, y)$, $D(y, x)$, $D(z, z)$ atomlarni hosil qilamiz; oxirgisi almashtirishdan keyin — «$z$ soni $z$ ni bo‘ladi», barcha $z \ne 0$ da rost.</p>
+          <p><b>(b) Hayotdan.</b> «$x$ — $y$ ning ota yoki onasi» dan «$y$ — $x$ ning ota yoki onasi», «$u$ — $w$ ning ota yoki onasi», «$x$ — $x$ ning ota yoki onasi» (hech qachon rost emas) hosil bo‘ladi.</p>
+          <p><b>(c) Dasturlashda.</b> Atom — predikatni o‘zgaruvchilarda chaqirish: <code>edge(u, v)</code>, <code>edge(v, u)</code>, <code>edge(u, u)</code> (grafdagi halqa). SQL da — <code>AND</code>/<code>OR</code>/<code>NOT</code> siz bitta <code>a.manager_id = b.id</code> sharti.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>${\rceil}P(x)$, $P(x) \wedge Q(y)$, $\forall xP(x)$ — elementar emas: bog‘lovchi yoki kvantor bor. Ikki o‘rinli $Q(x, y)$ dan $Q(x)$ — elementar formula emas: o‘rinlar soni o‘zgargan (bitta uyacha bo‘sh qolgan). $a$ konstantali $P(a)$ ham Kulikov ta’rifiga ko‘ra atom emas: faqat predmet o‘zgaruvchilarni qo‘yishga ruxsat berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="33">Masalan, bir o‘rinli $P(x)$ predikat simvolidan kelib chiqib, $P(x)$, $P(y)$, $P(u)$ va hokazo elementar formulalarni (atomlarni); ikki o‘rinli $Q(x, y)$ predikat simvolidan kelib chiqib esa $Q(x, y)$, $Q(y, z)$, $Q(u, v)$, $Q(x, x)$ va hokazo elementar formulalarni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Ta’rif bo‘yicha tekshiramiz. $P(x)$ simvolning o‘zi ham atom: $x$ o‘rniga $x$ ni «qo‘yish»ga ruxsat bor. $Q(x, y)$ dan: $Q(y, z)$ — $x$ o‘rniga $y$, $y$ o‘rniga $z$ qo‘yilgan; $Q(x, x)$ — ikkala o‘rin bitta o‘zgaruvchi bilan band, «har xil bo‘lishi shart bo‘lmagan» degani shu.</p>
+        <p>Faqat $x, y, z$ o‘zgaruvchilar olinsa, ikki o‘rinli simvol nechta har xil atom beradi? Ikki o‘rinning har biriga — uchtadan istalgani, jami $3 \cdot 3 = 9$: $Q(x, x)$, $Q(x, y)$, $Q(x, z)$, $Q(y, x)$, …, $Q(z, z)$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="33–34">$R(x, y, z)$ predikat simvolidan kelib chiqib — $R(x, y, z)$, $R(y, z, x)$, $R(u, v, w)$, $R(x, x, x)$, $R(x, y, x)$ va hokazo elementar formulalarni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Uch o‘rinli simvol uch o‘rinli atomlarni beradi: $R(y, z, x)$ o‘rin almashtirish, butunlay yangi $R(u, v, w)$ o‘zgaruvchilar, hammasi bir xil $R(x, x, x)$ va qisman bir xil $R(x, y, x)$. Agar $R(x, y, z)$ ni $\mathbb{Z}$ dagi «$x + y = z$» bilan almashtirsak, $R(x, x, x)$ — faqat $x = 0$ da rost bo‘ladigan «$x + x = x$», $R(x, y, x)$ esa — aynan $y = 0$ bo‘lganda rost bo‘ladigan «$x + y = x$».</p>
+        <p>Jumla 33-betda boshlanib, 34-betda tugaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34">Dastlabki nol o‘rinli predikat simvollari ham elementar formulalar majmuasiga kiradi.</summary>
+      <div class="sent-body">
+        <p>Nol o‘rinli $A$ simvolda qo‘yish uchun o‘rin yo‘q, shuning uchun uning o‘zi — atom. Demak, mulohazalar mantiqining (1-§) har qanday formulasi, masalan, $A \rightarrow (B \rightarrow A)$, predikat formula ham bo‘ladi. Bu — quyida mulohazalar mantiqi qonunlari predikatlar mantiqiga «ko‘chib o‘tadigan» ko‘prik.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34">Elementar formulalar predikat simvollarining dastlabki majmuasidan kengroq majmuani tashkil etadi, chunki elementar formulalarga kiruvchi predmet o‘zgaruvchilar har xil bo‘lishi shart emas.</summary>
+      <div class="sent-body">
+        <p>Simvol va atomni nima uchun farqlash kerakligining izohi. Predikat simvoli <em>har xil</em> «uyachalar» bilan yoziladi ($Q(x, y)$), atomlar esa ko‘proq: ular orasida $Q(x, x)$, $R(x, y, x)$ kabi takrorlilari ham bor. Takrorlash ma’noni o‘zgartiradi: «$x &lt; y$» dan aynan yolg‘on «$x &lt; x$», «$x$ soni $y$ ni bo‘ladi» dan esa $\mathbb{N}^*$ da aynan rost «$x$ soni $x$ ni bo‘ladi» hosil bo‘ladi.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="formulas">
+  <h2>Predikat formulalar</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (predikat formula)"><em>Predikat formulalar</em> (predikatlar mantiqi formulalari) quyidagicha kiritiladi:</summary>
+      <div class="sent-body">
+        <p>Paragrafning bosh ta’rifi boshlanadi. U <strong>induktiv</strong> (rekursiv): (a) dastlabki formulalarni beradi, (b) — formulalardan yangilarini qanday hosil qilish qoidalari, (c) — boshqa hech narsa formula emasligi. Dasturlashda til grammatikasi ham shunday beriladi: «ifoda — bu son yoki ifoda + ifoda».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (predikat formula)">(a) har qanday elementar formula predikat formuladir;</summary>
+      <div class="sent-body">
+        <p><strong>Induksiya bazasi.</strong> $P(x)$, $Q(x, x)$, $R(u, v, w)$ atomlar, nol o‘rinli $A$, $B$ — allaqachon formulalar.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Kitobda (a) band ikki nuqta bilan tugaydi, garchi ro‘yxat bandlari nuqtali vergul bilan ajratilsa ham ((b) band «;» bilan tugaydi). Ma’nosiga ko‘ra: «…predikat formuladir;» — tarjima shunday berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (predikat formula)">(b) agar $\boldsymbol{A}$ va $\boldsymbol{B}$ — predikat formulalar bo‘lsa, $({\rceil}\boldsymbol{A})$, $(\boldsymbol{A} \wedge \boldsymbol{B})$, $(\boldsymbol{A} \vee \boldsymbol{B})$, $(\boldsymbol{A} \rightarrow \boldsymbol{B})$ va $(\boldsymbol{A} \leftrightarrow \boldsymbol{B})$ ham predikat formulalardir.</summary>
+      <div class="sent-body">
+        <p><strong>Induksiya qadami, 1-qism: bog‘lovchilar.</strong> Qalin $\boldsymbol{A}$, $\boldsymbol{B}$ — aniq formulalar emas, balki allaqachon tuzilgan istalgan formulalarning <em>belgilanishi</em> (metao‘zgaruvchilar). Qoida besh marta bir xil narsani aytadi: formulalarni bog‘lovchi bilan birlashtirdik va <strong>albatta qavsga oldik</strong>. Qavslar formulani bir qiymatli o‘qishni ta’minlaydi; ularni tushirib qoldirish haqidagi kelishuvlar quyida paydo bo‘ladi.</p>
+        <p>Tuzishga misol: $P(x)$ va $Q(x, y)$ — (a) bo‘yicha formulalar; demak, $({\rceil}P(x))$ — formula; demak, $(({\rceil}P(x)) \rightarrow Q(x, y))$ — formula.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (predikat formula)">Agar $\boldsymbol{A}$ — predikat formula va $x$ — predmet o‘zgaruvchi bo‘lsa, $(\forall x\boldsymbol{A})$ va $(\exists x\boldsymbol{A})$ ham predikat formulalardir;</summary>
+      <div class="sent-body">
+        <p><strong>Induksiya qadami, 2-qism: kvantorlar</strong> (<a data-lesson="7.5"></a>). Kvantorni istalgan formulaga va istalgan o‘zgaruvchi bo‘yicha qo‘yish mumkin. Ta’rif $x$ ning $\boldsymbol{A}$ ga kirishini talab qilmaydi: $(\forall xP(y))$ ham — formula (kvantor «bo‘sh», u hech narsani o‘zgartirmaydi). Allaqachon bog‘langan o‘zgaruvchi bo‘yicha ham kvantor qo‘yish mumkin: $(\forall x(\exists xP(x)))$ — rasman formula, garchi hech kim bunday yozmasa ham.</p>
+        <p>Misol: $Q(x, y)$ dan $(\exists yQ(x, y))$ ni, keyin $(\forall x(\exists yQ(x, y)))$ ni hosil qilamiz — «har bir $x$ uchun u bilan $Q$ bajariladigan $y$ bor».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (predikat formula)">(c) ifoda elementar formula bo‘lgan yoki elementar formulalardan a) va b) qoidalarni ketma-ket qo‘llash bilan tuzilgan holda predikat formuladir.</summary>
+      <div class="sent-body">
+        <p><strong>Yopilish:</strong> formulalar — <em>faqat</em> atomlardan qoidalar bo‘yicha chekli sondagi qadamda hosil bo‘ladigan narsalar. «Formulaning tuzilishi bo‘yicha induksiya» isbotlash usuli shundan kelib chiqadi: barcha formulalarning xossasini isbotlash uchun u atomlarda tekshiriladi va (b) ning har bir qoidasida saqlanishi ko‘rsatiladi.</p>
+        <div class="env example" data-name="predikat formulalar">
+          <p><b>(a) Sonlarda.</b> $(\forall x(\exists y L(x, y)))$ — «har bir son uchun undan kattasi bor», bu yerda $L$ keyinroq «$x &lt; y$» ga aylanadi.</p>
+          <p><b>(b) Hayotdan.</b> $(\forall x(S(x) \rightarrow (\exists y T(y, x))))$ — «har bir talabaning o‘qituvchisi bor».</p>
+          <p><b>(c) Dasturlashda.</b> Formulaning sintaktik daraxti (AST): barglari — atomlar, ichki tugunlari — bog‘lovchilar va kvantorlar; parser — (a)–(c) bandlarni tekshirishning o‘zi. SQL dagi <code>WHERE NOT EXISTS (SELECT … WHERE …)</code> sharti — inkor va kvantorli formula.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$P(x) \wedge$ — formula emas: (b) qoidaga ikkita formula kerak. $\forall P(x)$ — formula emas: $\forall$ dan keyin predmet o‘zgaruvchi turishi kerak. $\forall P\, P(x)$ — predikat simvoli bo‘yicha kvantor; bu paragrafdagi (birinchi tartibli) predikatlar mantiqida bunday qoida yo‘q. $x \wedge y$ — formula emas: $x$, $y$ — formulalar emas, predmet o‘zgaruvchilar. (b) ga qat’iy amal qilinsa, qavssiz $P(x) \wedge Q(y)$ ham formula emas — unga faqat quyidagi kelishuvlar ruxsat beradi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (murakkab predikat formula)">Elementar formula bo‘lmagan predikat formulalar <em>murakkab predikat formulalar</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Murakkab formulada kamida bitta bog‘lovchi yoki kvantor bor: ${\rceil}P(x)$, $\forall xP(x)$, $P(x) \vee Q(x)$. Masalan, $Q(x, x)$ — elementar (o‘zgaruvchining takrorlanishi bog‘lovchi emas), $(\forall xQ(x, x))$ esa — murakkab.</p>
+        <p>Hayotdan: «yomg‘ir yog‘yapti» — sodda (atom), «yomg‘ir yog‘yapti va shamol esyapti» — murakkab. Kodda: <code>x &gt; 0</code> — atom, <code>x &gt; 0 and y &gt; 0</code> — murakkab shart.</p>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$R(x, y, x)$ — «murakkab» ko‘rinsa ham, murakkab formula emas: unda bitta predikat simvoli bor va birorta ham bog‘lovchi yo‘q.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34">Predikatlar mantiqi formulalarini belgilash uchun lotin alifbosining qalin shriftda bosilgan bosh harflaridan foydalanamiz: $\boldsymbol{A}, \boldsymbol{B}, \boldsymbol{C}, \ldots, \boldsymbol{R}, \boldsymbol{P}, \boldsymbol{Q}$ va hokazo.</summary>
+      <div class="sent-body">
+        <p>Shrift haqidagi kelishuv: qalin harf — <em>istalgan formula</em> (atom bo‘lishi shart emas), argumentli oddiy $P(x)$ — predikat simvoli yoki atom. Masalan, $\boldsymbol{A} \vee {\rceil}\boldsymbol{A}$ qonunida $\boldsymbol{A}$ o‘rniga $P(x)$ ni ham, $\forall y Q(x, y) \rightarrow R(x)$ ni ham qo‘yish mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (kvantorning ta’sir sohasi)">$(\forall x\boldsymbol{A})$ va $(\exists x\boldsymbol{A})$ formulalarda $A$ formula mos ravishda $\forall x$ va $\exists x$ <em>kvantorlarning ta’sir sohasi</em> deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«ta’sir sohasi» — kvantor qayergacha «yetadi»</summary><div class="bone-body">
+            <p>$\forall x$ kvantor $x$ o‘zgaruvchini faqat o‘z sohasi — undan keyin turgan $\boldsymbol{A}$ formula ichida bog‘laydi. $x$ ning sohadan tashqaridagi kirishlari <em>erkin</em> bo‘lib qoladi (erkin va bog‘langan o‘zgaruvchilar — <a data-lesson="7.5"></a>).</p>
+          </div></details>
+          <details class="bone" open><summary>qavslar chegarani ko‘rsatadi</summary><div class="bone-body">
+            <p>$(\forall x(P(x) \rightarrow Q(x)))$ da soha — butun implikatsiya; $((\forall xP(x)) \rightarrow Q(x))$ da — faqat $P(x)$, $Q(x)$ dagi $x$ esa erkin.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="kvantorning ta’sir sohasi">
+          <p><b>(a) Sonlarda.</b> $\exists y(x = 2y) \wedge x &gt; 0$ da $\exists y$ ning sohasi — faqat «$x = 2y$»: bu erkin $x$ ga bog‘liq «$x$ juft va musbat» predikati.</p>
+          <p><b>(b) Hayotdan.</b> «Har bir talaba imtihonni topshirdi va u a’lochi» — ikki ma’noli: «u» «har bir»ning sohasi ichidami yoki tashqarisidami? Qavslar bu ikki ma’nolilikni yo‘qotadi.</p>
+          <p><b>(c) Dasturlashda.</b> Kvantorning ta’sir sohasi sikl o‘zgaruvchisining ko‘rinish sohasiga o‘xshaydi: <code>all(p(x) for x in xs) and q(x)</code> da <code>q(x)</code> dagi <code>x</code> o‘zgaruvchi — endi boshqa, tashqi o‘zgaruvchi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\forall xP(x) \rightarrow R(x, y)$ da (quyidagi kelishuvga ko‘ra) $R(x, y)$ formula $\forall x$ ning sohasiga <em>kirmaydi</em> — $x$ harfi bir xil bo‘lishiga qaramay.</p>
+        </div>
+        <div class="env note" data-label="Terish tafsiloti">
+          <p>Kitobda bu yerda «$A$ formula» oddiy kursiv bilan terilgan, garchi gap qavslar ichidagi qalin $\boldsymbol{A}$ bilan belgilangan formulaning o‘zi haqida bo‘lsa ham; iqtibosda — bosilganidek.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34">Odatda qavslarni tushirib qoldirish haqida kelishuvlar qabul qilinadi.</summary>
+      <div class="sent-body">
+        <p>(b) bo‘yicha qat’iy yozilgan formulalar qavslarga to‘lib ketadi: $(((({\rceil}P(x)) \wedge Q(x)) \vee R(x)) \rightarrow S(x))$. Shuning uchun arifmetikadagi kabi («ko‘paytirish qo‘shishdan oldin») amallarning ustuvorligi kiritiladi. Odatdagi kelishuvlar mulohazalar mantiqidagidek (<a data-lesson="7.2"></a>): tashqi qavslar tushirib qoldiriladi; ${\rceil}$ belgisi $\wedge$ dan kuchliroq, $\wedge$ esa $\vee$ dan kuchliroq bog‘laydi, keyin $\rightarrow$ va hammasidan kuchsizi — $\leftrightarrow$ keladi. U holda o‘sha formula ${\rceil}P(x) \wedge Q(x) \vee R(x) \rightarrow S(x)$ deb yoziladi. Mashqlardagi formulalar ham aynan shunday o‘qiladi: 1 (i) dagi $\exists x\boldsymbol{P}(x) \wedge \exists x\boldsymbol{Q}(x) \rightarrow \ldots$ da — avval $\wedge$, keyin $\rightarrow$.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34">Bundan tashqari, kvantorlar qolgan amallardan kuchliroq bog‘laydi deb hisoblanadi.</summary>
+      <div class="sent-body">
+        <p>Kvantor, inkor kabi, eng yaqin formulaga ta’sir qiladi: $\forall xP(x) \vee Q(x)$ yozuvi $\forall x(P(x) \vee Q(x))$ deb emas, $(\forall xP(x)) \vee Q(x)$ deb o‘qiladi. Agar kengroq soha kerak bo‘lsa, u qavsga olinadi: $\forall x(P(x) \vee Q(x))$. Farq jiddiy — bu quyidagi <a href="#s48">№&nbsp;48</a> jumladagi teng kuchli bo‘lmagan formulalar orasidagi farqning aynan o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34">Shuning uchun $(\forall xP(x)) \rightarrow R(x, y)$ formulani bunday yozish mumkin: $\forall xP(x) \rightarrow R(x, y)$.</summary>
+      <div class="sent-body">
+        <p>$\forall xP(x)$ atrofidagi tashqi qavslar ortiqcha: kvantor shundoq ham $\rightarrow$ dan kuchliroq. Hosil bo‘lgan formulada $P(x)$ dagi $x$ bog‘langan, $R(x, y)$ dagisi esa $y$ kabi erkin. Masalan, $\mathbb{Z}$ da $P(x)$ — «$x \geqslant 0$», $R(x, y)$ — «$x \leqslant y$» bo‘lsa, formula — $x, y$ ga bog‘liq predikat: $\forall xP(x)$ asos yolg‘on, shuning uchun butun implikatsiya istalgan $x, y$ da rost.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (umumqiymatli formula)">TA’RIF. Agar predikat formulaga kiruvchi elementar formulalar istalgan predikatlar bilan almashtirilgandan keyin aynan rost predikat hosil bo‘lsa, bu formula <em>umumqiymatli</em> formula deb ataladi.</summary>
+      <div class="sent-body">
+        <p>Bu mulohazalar mantiqidagi tavtologiyaning o‘xshashi (<a data-lesson="7.2"></a>): simvollari nimani bildirmasin, formula «shakli bo‘yicha» to‘g‘ri. Inglizchada — valid formula.</p>
+        <div class="bones">
+          <details class="bone" open><summary>«istalgan predikatlar bilan almashtirilgandan keyin»</summary><div class="bone-body">
+            <p>Formula — bo‘sh shakl; unga predikat simvollari o‘rniga (biror predmetlar to‘plamidagi) aniq predikatlarni qo‘yib ma’no beriladi. «Istalgan» — ya’ni <em>istalgan</em> bo‘sh bo‘lmagan to‘plamda va kerakli o‘rinlilikdagi <em>istalgan</em> predikatlar bilan. Bunda muvofiqlik nazarda tutiladi: bitta simvolning o‘zi bitta predikat bilan almashtiriladi, shuning uchun $P(x)$ va $P(y)$ bitta $P$ predikatni oladi, faqat o‘zgaruvchilari har xil.</p>
+          </div></details>
+          <details class="bone" open><summary>«aynan rost predikat»</summary><div class="bone-body">
+            <p>O‘zining (erkin) o‘zgaruvchilarining <em>barcha</em> joiz qiymatlarida rost predikat (<a data-lesson="7.4"></a>). Agar erkin o‘zgaruvchilar bo‘lmasa, mulohaza hosil bo‘ladi — u rost bo‘lishi kerak.</p>
+          </div></details>
+          <details class="bone" open><summary>qanday rad etiladi</summary><div class="bone-body">
+            <p>Y hosil bo‘ladigan <strong>bitta</strong> to‘plam, predikatlarning bitta almashtirilishi va erkin o‘zgaruvchilar qiymatlarining bitta majmuasi yetarli. 1-mashq aynan shuni talab qiladi: «agar bo‘lmasa, buni misollar bilan tasdiqlang».</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="umumqiymatli formulalar">
+          <p><b>(a) Sonlarda.</b> $\forall xP(x) \rightarrow P(y)$ umumqiymatli: agar $P$ barcha sonlar uchun to‘g‘ri bo‘lsa, $y$ son uchun ham to‘g‘ri. Tekshirish: $\mathbb{R}$ da $P(x)$ — «$x^2 \geqslant 0$», $y = -3$: $9 \geqslant 0$ — R.</p>
+          <p><b>(b) Hayotdan.</b> «Agar barcha oqqushlar oq bo‘lsa, bu oqqush ham oq» — «oqqush» va «oq» nimani bildirmasin, to‘g‘ri.</p>
+          <p><b>(c) Dasturlashda.</b> Agar <code>all(ok(x) for x in xs)</code> rost bo‘lsa, istalgan joiz <code>i</code> uchun <code>ok(xs[i])</code> rost — optimizator bunday tekshiruvni olib tashlashga haqli. Z3 SMT yechuvchisi umumqiymatlilikni formulaning inkorini qanoatlantiruvchi misol — kontrmisol izlab tekshiradi: «unsat» degani «umumqiymatli».</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\exists xP(x) \rightarrow \forall xP(x)$ (1 (a) mashq) umumqiymatli emas, garchi ba’zi almashtirishlarda rost bo‘lsa ham: $\{1, 2\}$ to‘plamda $P$ — «$x = 1$» bo‘lganda asos R, xulosa Y. $P(x)$ formula ham umumqiymatli emas ($P$ ni aynan yolg‘on predikat bilan almashtiring). U faqat <em>bitta aniq</em> almashtirishda, masalan, «$x = x$» da aynan rost bo‘ladi, bu esa kam: barcha almashtirishlarda kerak.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (teng kuchli formulalar)">TA’RIF. Agar predikat formulalarga kiruvchi elementar formulalar istalgan predikatlar bilan almashtirilgandan keyin teng kuchli predikatlar hosil bo‘lsa, bu formulalar <em>teng kuchli</em> formulalar deb ataladi.</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«teng kuchli predikatlar» — 3-§ dan</summary><div class="bone-body">
+            <p>O‘zgaruvchilarning istalgan qiymatlarida bir xil qiymat qabul qiladigan ikki predikat teng kuchli (<a data-lesson="7.4"></a>). Demak, simvollarni predikatlar bilan <em>istalgan</em> (muvofiqlashtirilgan, ikkala formula uchun bir xil) almashtirishda va erkin o‘zgaruvchilarning istalgan qiymatlarida rostlik qiymatlari bir xil bo‘lgan formulalar teng kuchli.</p>
+          </div></details>
+          <details class="bone" open><summary>«istalgan … bilan almashtirilgandan keyin» — yana «shakl bo‘yicha»</summary><div class="bone-body">
+            <p>Bitta misolda ustma-ust tushish kam. $\exists x(P(x) \wedge Q(x))$ va $\exists xP(x) \wedge \exists xQ(x)$ formulalar $P = Q$ bo‘lsa, ustma-ust tushadi, lekin umumiy holda — yo‘q (quyidagi <a href="#s45">№&nbsp;45</a> jumla).</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="teng kuchli formulalar">
+          <p><b>(a) Sonlarda.</b> $\mathbb{R}$ da ${\rceil}\forall x(x^2 &gt; 0)$ va $\exists x\,{\rceil}(x^2 &gt; 0)$ — ikkalasi ham R (guvoh $x = 0$); (1) formulalarning teng kuchliligi istalgan predikatda ustma-ust tushishni kafolatlaydi.</p>
+          <p><b>(b) Hayotdan.</b> «Hamma ham topshirgani yo‘q» va «kimdir topshirmagan» — bitta tasdiqning o‘zi.</p>
+          <p><b>(c) Dasturlashda.</b> <code>not all(p(x) for x in xs)</code> → <code>any(not p(x) for x in xs)</code> refaktoringi istalgan <code>p</code> va istalgan ro‘yxat uchun aynan formulalar teng kuchli bo‘lgani uchun xavfsiz; so‘rovlar optimizatori bunday almashtirishlarni jadvallar mazmunini bilmasdan qo‘llaydi.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>$\forall x\exists yQ(x, y)$ va $\exists y\forall xQ(x, y)$ teng kuchli emas: $\{1, 2\}$ da $Q$ — «$x = y$» bo‘lganda birinchisi R, ikkinchisi Y (1 (e) mashq, 2-rasm).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34" data-role="Ta’rif (teng kuchli formulalar)">$\boldsymbol{A}$ va $\boldsymbol{B}$ formulalarning teng kuchliligini bunday yozamiz: $\boldsymbol{A} \equiv \boldsymbol{B}$.</summary>
+      <div class="sent-body">
+        <p>Belgilash. $\equiv$ va $\leftrightarrow$ ni farqlash muhim: $\boldsymbol{A} \leftrightarrow \boldsymbol{B}$ — tilning <em>formulasi</em> (uning qiymati almashtirishga bog‘liq), $\boldsymbol{A} \equiv \boldsymbol{B}$ esa — tildan tashqarida turgan, <em>formulalar haqidagi tasdiq</em> («istalgan almashtirishda ustma-ust tushadi»). Ular orasidagi bog‘lanish — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="34">Isbotlash osonki, $\boldsymbol{A} \leftrightarrow \boldsymbol{B}$ predikat formula umumqiymatli bo‘ladi shunda va faqat shunda, qachonki $\boldsymbol{A}$ va $\boldsymbol{B}$ — teng kuchli predikat formulalar bo‘lsa.</summary>
+      <div class="sent-body">
+        <p>Isbotlaymiz. Simvollarni predikatlar bilan istalgan almashtirishni va erkin o‘zgaruvchilarning istalgan qiymatlarini belgilab qo‘yamiz. $\boldsymbol{A} \leftrightarrow \boldsymbol{B}$ predikat aynan $\boldsymbol{A}$ va $\boldsymbol{B}$ bir xil qiymat qabul qilganda R qiymatni qabul qiladi (ekvivalensiya jadvali, 1-§).</p>
+        <p>$\Rightarrow$: agar $\boldsymbol{A} \leftrightarrow \boldsymbol{B}$ umumqiymatli bo‘lsa, har bir almashtirishda va har qanday qiymatlarda u R, demak, $\boldsymbol{A}$ va $\boldsymbol{B}$ ustma-ust tushadi — teng kuchlilik shuning o‘zi. $\Leftarrow$: agar $\boldsymbol{A} \equiv \boldsymbol{B}$ bo‘lsa, ular doim ustma-ust tushadi va $\boldsymbol{A} \leftrightarrow \boldsymbol{B}$ doim R. Shunday qilib, har bir teng kuchlilikdan umumqiymatli formula hosil bo‘ladi — Kulikov 37-betda mantiq qonunlarini $\leftrightarrow$ belgisi bilan yozib chiqqanda shundan foydalanadi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Predikatlar mantiqining qator teng kuchliliklarini mulohazalar mantiqining teng kuchliliklaridan hosil qilish mumkin.</summary>
+      <div class="sent-body">
+        <p>Qonunlarning birinchi manbasi e’lon qilinadi: agar mulohaza-harflar o‘rniga istalgan predikat formulalar qo‘yilsa, 1-§ dagi ma’lum teng kuchliliklar (<a data-lesson="7.2"></a>) predikatlar mantiqiga «ko‘tariladi». Misol — keyingi jumlada.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Masalan, mulohazalar mantiqining ushbu $$\begin{array}{l} A \wedge B \equiv B \wedge A;\\ {\rceil}{\rceil}A \equiv \boldsymbol{A};\\ {\rceil}(A \vee B) \equiv {\rceil}A \wedge {\rceil}B;\\ {\rceil}(A \wedge B) \equiv {\rceil}A \vee {\rceil}B \end{array}$$ teng kuchliliklariga predikatlar mantiqining quyidagi teng kuchliliklari mos keladi: $$\begin{array}{l} \boldsymbol{A} \wedge \boldsymbol{B} \equiv \boldsymbol{B} \wedge \boldsymbol{A};\\ {\rceil}{\rceil}\boldsymbol{A} \equiv \boldsymbol{A};\\ {\rceil}(\boldsymbol{A} \vee \boldsymbol{B}) \equiv {\rceil}\boldsymbol{A} \wedge {\rceil}\boldsymbol{B};\\ {\rceil}(\boldsymbol{A} \wedge \boldsymbol{B}) \equiv {\rceil}\boldsymbol{A} \vee {\rceil}\boldsymbol{B}. \end{array}$$</summary>
+      <div class="sent-body">
+        <p>Chapda — mulohazalar uchun konyunksiyaning kommutativligi, qo‘sh inkor qonuni va ikkita De Morgan qonuni; o‘ngda — <em>ixtiyoriy</em> predikat formulalar uchun o‘sha qonunlar (qalin harflar). Ular nega to‘g‘ri: almashtirish va o‘zgaruvchilarning qiymatlari belgilab qo‘yilganda har bir $\boldsymbol{A}$, $\boldsymbol{B}$ formula R yoki Y beradi, keyin esa 1-§ dagi rostlik jadvali ishlaydi.</p>
+        <div class="env note" data-label="Terish tafsiloti">
+          <p>Chap ustunning (mulohazalar mantiqi) ikkinchi satrida, ${\rceil}{\rceil}A \equiv \boldsymbol{A}$ da o‘ngdagi $\boldsymbol{A}$ harfi qalin terilgan, garchi ma’nosiga ko‘ra u chapdagi $A$ mulohazaning o‘zi bo‘lsa ham; iqtibosda — bosilganidek.</p>
+        </div>
+        <p>Misol: $\boldsymbol{A} = \forall xP(x)$, $\boldsymbol{B} = Q(y)$. U holda ${\rceil}(\forall xP(x) \vee Q(y)) \equiv {\rceil}\forall xP(x) \wedge {\rceil}Q(y)$. Kodda: istalgan <code>a</code>, <code>b</code> bul ifodalari, jumladan, <code>a = all(...)</code> uchun <code>not (a or b) == (not a) and (not b)</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Xuddi shunga o‘xshash, mulohazalar mantiqining aynan rost formulalari predikatlar mantiqining umumqiymatli formulalarini hosil qilish uchun manba bo‘lib xizmat qiladi.</summary>
+      <div class="sent-body">
+        <p>Alohida formulalar uchun ham shunday: 1-§ dagi tavtologiya harflar o‘rniga predikat formulalar qo‘yilgandan keyin umumqiymatli bo‘ladi. Masalan, $A \rightarrow (B \rightarrow A)$ dan umumqiymatli $\forall xP(x) \rightarrow (Q(y) \rightarrow \forall xP(x))$ ni hosil qilamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Masalan, $A \vee {\rceil}A$ tavtologiyaga predikatlar mantiqining umumqiymatli $\boldsymbol{A} \vee {\rceil}\boldsymbol{A}$ formulasi mos keladi.</summary>
+      <div class="sent-body">
+        <p>Uchinchisi istisno qonuni: oddiy $A$ — mulohaza, qalin $\boldsymbol{A}$ — istalgan predikat formula. Masalan, $Q$ qanday bo‘lmasin, $\exists x\forall yQ(x, y) \vee {\rceil}\exists x\forall yQ(x, y)$ umumqiymatli. Kodda: <code>cond or not cond</code> doim <code>True</code> (bul qiymatlar uchun).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Haqiqatan ham, istalgan aniq $\boldsymbol{A}$ formulaga kiruvchi predikat simvollari o‘rniga ixtiyoriy predikatlarni qo‘yib, biror $P(x_1, \ldots, x_n)$ predikatni hosil qilamiz.</summary>
+      <div class="sent-body">
+        <p>Asoslashning boshlanishi. 1-qadam: istalgan formula almashtirishdan keyin — o‘zining erkin $x_1, \ldots, x_n$ o‘zgaruvchilariga bog‘liq predikat (ularning soni chekli, $n$ soni $0$ ga teng bo‘lishi ham mumkin). Bu yerdagi $P$ harfi — predikat simvoli emas, hosil bo‘lgan predikatning nomi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Bunda $\boldsymbol{A} \vee {\rceil}\boldsymbol{A}$ formula $P(x_1, \ldots, x_n) \vee {\rceil}P(x_1, \ldots, x_n)$ predikatga aylanadi, bu predikat esa (mulohazalar mantiqidagi uchinchisi istisno qonuniga ko‘ra) o‘zgaruvchilarning istalgan joiz qiymatlarida R qiymatni qabul qiladi.</summary>
+      <div class="sent-body">
+        <p>2-qadam: istalgan $a_1, \ldots, a_n$ qiymatlarni qo‘yamiz. $P(a_1, \ldots, a_n) \vee {\rceil}P(a_1, \ldots, a_n)$ mulohaza hosil bo‘ladi — u $p \vee {\rceil}p$ ko‘rinishida, bu esa dizyunksiya jadvaliga ko‘ra rost: yo $p$ — R, yo ${\rceil}p$ — R. Barcha qiymatlarda shunday ekan, predikat aynan rost, barcha almashtirishlarda shunday ekan, formula umumqiymatli. Bu — to‘liq isbot va u istalgan tavtologiya uchun yaraydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Xuddi shunday mushohada yuritib, predikatlar mantiqining mulohazalar mantiqidan ko‘chirilgan qolgan umumqiymatli formulalari va teng kuchliliklarini asoslash mumkin.</summary>
+      <div class="sent-body">
+        <p>Umumiy prinsip (darsliklarda — «tavtologiyaga qo‘yish»): agar mulohazalar mantiqining tavtologiyasida yoki teng kuchliligida har bir harf o‘rniga predikat formula (bir xil harflar o‘rniga bitta formulaning o‘zi) qo‘yilsa, predikatlar mantiqining umumqiymatli formulasi yoki teng kuchliligi hosil bo‘ladi. Isbot — o‘sha 2-qadam: qiymatlar belgilab qo‘yilganda hammasi rostlik jadvaliga keladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Predikatlar mantiqining shu tarzda hosil qilinadigan umumqiymatli formulalari va teng kuchliliklaridan tashqari, kvantorlarni qo‘llash bilan bog‘liq maxsus umumqiymatli formulalar va teng kuchliliklar ham mavjud.</summary>
+      <div class="sent-body">
+        <p>Qonunlarning ikkinchi manbasi. Ko‘chirilgan qonunlar kvantorlarni «ko‘rmaydi»: $\forall xP(x)$ ular uchun — shunchaki mulohaza. ${\rceil}\forall xA(x) \equiv \exists x{\rceil}A(x)$ kabi qonunlar esa kvantorlar bog‘lovchilar bilan qanday o‘zaro ta’sirlashishini aytadi — ularni 1-§ dagi rostlik jadvallaridan olib bo‘lmaydi: to‘plamning <em>barcha</em> elementlari haqida mushohada yuritish kerak.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Ulardan ba’zilarini qarab chiqamiz.</summary>
+      <div class="sent-body">
+        <p>Keyingi kichik paragraf — «Predikatlar mantiqi qonunlari»ga o‘tish.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="laws">
+  <h2>Predikatlar mantiqi qonunlari</h2>
+  <div class="reader">
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Predikatlar mantiqida katta rol o‘ynaydigan qator teng kuchliliklarni qaraymiz.</summary>
+      <div class="sent-body">
+        <p>Oltita teng kuchlilik bo‘ladi: (1)–(4) — inkor kvantorlardan qanday o‘tadi, (5)–(6) — kvantorlar $\vee$ va $\wedge$ bo‘yicha qanday taqsimlanadi. (1)–(6) formulalarda $A(x)$, $B(x)$ — $x$ va, ehtimol, boshqa erkin o‘zgaruvchilar kirishi mumkin bo‘lgan istalgan formulalar (yoki predikatlar).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">Ularning qat’iy isbotini keltirmaymiz.</summary>
+      <div class="sent-body">
+        <p>Kulikov mazmuniy mushohadalar bilan cheklanadi. Har bir teng kuchlilikning qat’iy isboti qiyin emas: istalgan $M$ to‘plam, istalgan predikatlar va erkin o‘zgaruvchilarning qiymatlari belgilab qo‘yiladi va ikkala qism bitta qiymat qabul qilishi tekshiriladi. Quyidagi tahlillarda (1), (2), (5), (6) uchun shunday isbotlar berilgan.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Ruscha «provodit» («keltirmoq») so‘zidagi bitta harf to‘liq bosilmagan va boshqa harfga o‘xshab qolgan; tarjima nazarda tutilgan so‘z bo‘yicha berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35">$$(1)\quad {\rceil}(\forall xA(x)) \equiv \exists x({\rceil}A(x))$$ teng kuchlilik kvantorlar ma’nosining odatdagi tushunilishiga mos keladi.</summary>
+      <div class="sent-body">
+        <p><strong>Kvantorlar uchun De Morgan qonuni</strong> (umumiylikning inkori). Isbot: $x$ o‘zgaruvchi $M$ to‘plamni bosib o‘tsin. Chap qism — R $\iff$ $\forall xA(x)$ yolg‘on $\iff$ $A(a)$ barcha $a \in M$ uchun ham to‘g‘ri emas $\iff$ $A(a)$ yolg‘on bo‘ladigan $a \in M$ topiladi $\iff$ ${\rceil}A(a)$ rost bo‘ladigan $a$ topiladi $\iff$ o‘ng qism — R.</p>
+        <div class="env example" data-name="(1) qonun">
+          <p><b>(a) Sonlarda.</b> «Barcha tub sonlar toq, degani noto‘g‘ri» $\equiv$ «juft tub son mavjud» (guvoh — $2$).</p>
+          <p><b>(b) Hayotdan.</b> «Hamma ham kelgani yo‘q» $\equiv$ «kimdir kelmagan».</p>
+          <p><b>(c) Dasturlashda.</b> <code>not all(t.passed for t in tests) == any(not t.passed for t in tests)</code>; «model barcha misollarda to‘g‘ri»ni rad etish uchun xato bo‘lgan bitta misolni ko‘rsatish yetarli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="35–36">«Har qanday $x$ obyekt $A(x)$ shartni qanoatlantiradi, degani noto‘g‘ri» va «$A(x)$ shartni qanoatlantirmaydigan $x$ obyekt mavjud» mulohazalari bir xil ma’noga ega, (1) teng kuchlilik ana shuni aks ettiradi.</summary>
+      <div class="sent-body">
+        <p>(1) qonunning so‘z bilan ifodalanishi: chap qism — birinchi ibora, o‘ng qism — ikkinchisi. Amaliy qoida shundan: «barcha … uchun»ni rad etish uchun <em>bitta</em> kontrmisol kerak. Jumla 35-betda boshlanib, 36-betda tugaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">$$(2)\quad {\rceil}(\exists xA(x)) \equiv \forall x({\rceil}A(x))$$ teng kuchlilik shunga mos keladiki, «$A(x)$ shartni qanoatlantiruvchi $x$ obyekt mavjud, degani noto‘g‘ri» mulohazasi odatda «Birorta ham $x$ obyekt $A(x)$ shartni qanoatlantirmaydi» mulohazasi bilan bir xil ma’noda tushuniladi.</summary>
+      <div class="sent-body">
+        <p><strong>Mavjudlikning inkori.</strong> Isbot: chap qism — R $\iff$ $A(a)$ rost bo‘ladigan $a \in M$ yo‘q $\iff$ har bir $a$ uchun $A(a)$ ning qiymati — Y $\iff$ har bir $a$ uchun ${\rceil}A(a)$ to‘g‘ri $\iff$ o‘ng qism — R.</p>
+        <p>Misollar: «eng katta natural son mavjud emas» $\equiv$ «birorta ham natural son eng katta emas»; «ro‘yxatda manfiylar yo‘q» — <code>not any(v &lt; 0 for v in xs) == all(v &gt;= 0 for v in xs)</code>; SQL da <code>NOT EXISTS (SELECT … WHERE cond)</code> — «birorta ham satr <code>cond</code> ni qanoatlantirmaydi».</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Ruscha asl matnda $x$ obyekt va $A(x)$ shart haqidagi bu iborada sifatdosh oborotdan oldingi vergul tushib qolgan: $x$ dan keyin vergul bo‘lishi kerak ((1) qonun haqidagi jumlada u bor). Tarjimaga bu ta’sir qilmaydi.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">(1) va (2) ning ikkala qismiga inkorni qo‘llab va qo‘sh inkor qonunini hisobga olib, yana ikkita teng kuchlilikni hosil qilamiz: $$\begin{array}{ll} (3) & \forall xA(x) \equiv {\rceil}(\exists x{\rceil}A(x));\\ (4) & \exists xA(x) \equiv {\rceil}(\forall x{\rceil}A(x)); \end{array}$$ ular mavjudlik kvantorini umumiylik kvantori orqali va aksincha ifodalash mumkinligini ko‘rsatadi.</summary>
+      <div class="sent-body">
+        <p>(3) ni keltirib chiqaramiz. (2) ni $A(x)$ o‘rniga ${\rceil}A(x)$ formulaga qo‘llaymiz: ${\rceil}\exists x{\rceil}A(x) \equiv \forall x{\rceil}{\rceil}A(x)$. Qo‘sh inkor qonuniga ko‘ra ${\rceil}{\rceil}A(x) \equiv A(x)$ (kvantor ostidagi qismni esa teng kuchlisi bilan almashtirish mumkin), ${\rceil}\exists x{\rceil}A(x) \equiv \forall xA(x)$ hosil bo‘ladi — bu (3). Shunga o‘xshash, (4) — ${\rceil}A(x)$ uchun (1) dan.</p>
+        <p>Ma’nosi: «hamma $A$ ni qanoatlantiradi» = «$A$ ni qanoatlantirmaydigan hech kim yo‘q»; «kimdir $A$ ni qanoatlantiradi» = «hamma $A$ ni qanoatlantirmaydi, degani noto‘g‘ri». Shuning uchun tilda bitta kvantorni qoldirib, ikkinchisini qisqartma deb hisoblash mumkin — mantiq darsliklarida ko‘pincha shunday qilinadi. Python da: <code>any(p) == (not all(not x for x in p))</code>.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">Quyidagi ikki teng kuchlilik umumiylik kvantorining konyunksiyaga nisbatan va mavjudlik kvantorining dizyunksiyaga nisbatan distributivlik xossalarini ifodalaydi: $$\begin{array}{ll} (5) & \exists xA(x) \vee \exists xB(x) \equiv \exists x(A(x) \vee B(x));\\ (6) & \forall xA(x) \wedge \forall xB(x) \equiv \forall x(A(x) \wedge B(x)). \end{array}$$</summary>
+      <div class="sent-body">
+        <p>«Distributivlik» bu yerda shuni bildiradi: kvantorni bog‘lovchi ichiga «kiritish» yoki undan «chiqarish» mumkin. Juftlar bejiz tanlanmagan: $\forall$ — «katta $\wedge$» ($\{1, \ldots, n\}$ da $\forall xA(x)$ — bu $A(1) \wedge \ldots \wedge A(n)$), $\exists$ — «katta $\vee$». Shuning uchun (6) — uzun konyunksiyada, (5) esa — uzun dizyunksiyada hadlarning o‘rnini almashtirishning o‘zi.</p>
+        <p>(6) ning isboti: ikkala qism — R $\iff$ har bir $a \in M$ uchun ham $A(a)$, ham $B(a)$ to‘g‘ri. (5) ning isboti — kitobning keyingi jumlalarida.</p>
+        <div class="env example" data-name="(5) va (6) qonunlar">
+          <p><b>(a) Sonlarda.</b> «Ro‘yxatdagi barcha sonlar musbat va barchasi juft» $\equiv$ «ro‘yxatdagi barcha sonlar musbat va juft» (6).</p>
+          <p><b>(b) Hayotdan.</b> «Kimdir non olib kelgan yoki kimdir pishloq olib kelgan» $\equiv$ «kimdir non yoki pishloq olib kelgan» (5).</p>
+          <p><b>(c) Dasturlashda.</b> <code>all(p(x) for x in xs) and all(q(x) for x in xs) == all(p(x) and q(x) for x in xs)</code> — ma’lumotlar bo‘yicha ikki o‘tishni bittaga birlashtirish mumkin; <code>any</code> va <code>or</code> uchun ham shunday.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">Bu teng kuchliliklarning rostligiga quyidagi mazmuniy mushohadalar muvofiq keladi.</summary>
+      <div class="sent-body">
+        <p>(5) ning «so‘z bilan» isboti e’lon qilinadi. Agar «bajariluvchi» 3-§ dagidek tushunilsa, u qat’iy: o‘zgaruvchining kamida bitta joiz qiymatida rost bo‘lgan predikat <span class="term">bajariluvchi</span> (<a data-lesson="7.4"></a>).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">(5) ning chap qismi R qiymatni shu va faqat shu holda qabul qiladiki, unda yo $A(x)$, yo $B(x)$ kamida bitta joiz $x$ qiymat uchun R qiymatni qabul qiladi, ya’ni $A(x)$ va $B(x)$ predikatlardan hech bo‘lmaganda bittasi bajariluvchi bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>1-qadam. Chap qism — ikki $\exists xA(x)$ va $\exists xB(x)$ mulohazaning dizyunksiyasi; ulardan kamida bittasi R bo‘lganda u R ($\vee$ jadvali). $\exists xA(x)$ esa aynan $A(x)$ bajariluvchi bo‘lganda R. Shunday qilib: chap qism R $\iff$ $A$ bajariluvchi yoki $B$ bajariluvchi. (Bu yerdagi «yo …, yo …» bir-birini istisno qilmaydi: ikkalasi ham bajariluvchi bo‘lishi mumkin.)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">Lekin xuddi shu va faqat shu holda $A(x) \vee B(x)$ predikat bajariluvchi, ya’ni $\exists x(A(x) \vee B(x))$ mulohaza rost bo‘ladi.</summary>
+      <div class="sent-body">
+        <p>2-qadam. $A(x) \vee B(x)$ bajariluvchi $\iff$ $A(a)$ yoki $B(a)$ R bo‘ladigan $a$ bor $\iff$ $A(a)$ rost bo‘ladigan $a$ bor yoki $B(a)$ rost bo‘ladigan $a$ bor (bir tomonga — o‘sha $a$ ning o‘zini olamiz; ikkinchi tomonga — topilgan $a$ dizyunksiya uchun yaraydi). Demak, (5) ning chap va o‘ng qismlari aynan bir xil hollarda rost — teng kuchlilik isbotlandi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">(6) teng kuchlilikka nisbatan ham shunga o‘xshash mushohada yuritish mumkin.</summary>
+      <div class="sent-body">
+        <p>Yuritamiz: (6) ning chap qismi — R $\iff$ $A(x)$ va $B(x)$ ning ikkalasi ham aynan rost $\iff$ har bir $a$ da $A(a)$ va $B(a)$ rost $\iff$ $A(x) \wedge B(x)$ aynan rost $\iff$ $\forall x(A(x) \wedge B(x))$ — R. Nozik joyga e’tibor bering: (5) da «$a$ bor»ni $A$ va $B$ orasida taqsimlash mumkin, (6) da «barcha $a$»ni ham. Keyingi jumlada — bunday qilib bo‘lmaydigan juftlar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">Mavjudlik kvantori konyunksiyaga nisbatan distributiv emas, ya’ni $\exists x(A(x) \wedge B(x))$ va $\exists xA(x) \wedge \exists xB(x)$ formulalar teng kuchli emas.</summary>
+      <div class="sent-body">
+        <p>O‘ngda $A$ uchun va $B$ uchun guvohlar <em>har xil</em> elementlar bo‘lishi mumkin, chapda esa ikkalasiga ham yaraydigan <em>bitta</em> element kerak. Bir tomonga implikatsiya to‘g‘ri: $\exists x(A(x) \wedge B(x)) \rightarrow \exists xA(x) \wedge \exists xB(x)$ umumqiymatli (2 (b) mashq), teskarisi esa — yo‘q (1 (i) mashq).</p>
+        <div class="env note" data-label="Terish tafsiloti">
+          <p>Kitobda $\exists xA(x) \wedge \exists xB(x)$ formula $\wedge$ dan keyin satr ko‘chirilib uzilgan va $\wedge$ belgisi tipografik qoidaga ko‘ra keyingi satr boshida takrorlangan. Iqtibosda belgi bir marta yozilgan — takror formulaga emas, sahifalashga tegishli.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">Konyunksiyasi bajarilmaydigan ikkita bajariluvchi predikatga misol tanlash qiyin emas.</summary>
+      <div class="sent-body">
+        <p>Tanlaymiz: $\mathbb{Z}$ da $A(x)$ — «$x$ juft», $B(x)$ — «$x$ toq». Ikkalasi ham bajariluvchi ($A(2)$, $B(3)$ — R), lekin $A(x) \wedge B(x)$ — «$x$ juft va toq» — barcha $x$ da yolg‘on. Hayotdan: «$x$ — yoz oyi» va «$x$ — qish oyi». Eng kichik misol: $\{1, 2\}$ da $A$ — «$x = 1$», $B$ — «$x = 2$». Bir elementli to‘plamda bunday misol yo‘q: u yerda ikkala bajariluvchi predikat yagona elementda rost. 1-rasm buni ko‘rsatadi: $n = 1$ da birma-bir tekshirish farq topmaydi, $n = 2$ da 16 juftdan 2 tasida, $n = 3$ da esa 64 tadan 12 tasida qismlar farq qiladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">Bunday predikatlar uchun birinchi formula Y qiymatni, ikkinchisi esa R qiymatni qabul qiladi.</summary>
+      <div class="sent-body">
+        <p>«Juft/toq»da tekshirish: $\exists x(A(x) \wedge B(x))$ — «bir vaqtda juft va toq bo‘lgan son bor» — Y; $\exists xA(x) \wedge \exists xB(x)$ — «juft son bor va toq son bor» — R $\wedge$ R = R. Demak, formulalar teng kuchli emas (ta’rifga ko‘ra qiymatlar har xil bo‘ladigan bitta almashtirish yetarli).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="36">$\forall x(A(x) \vee B(x))$ va $\forall xA(x) \vee \forall xB(x)$ formulalar ham teng kuchli emas, ya’ni umumiylik kvantori dizyunksiyaga nisbatan distributiv emas.</summary>
+      <div class="sent-body">
+        <p>$\mathbb{Z}$ dagi o‘sha «juft» va «toq» predikatlari: $\forall x(A(x) \vee B(x))$ — «har bir son juft yoki toq» — R; $\forall xA(x) \vee \forall xB(x)$ — «hammasi juft yoki hammasi toq» — Y $\vee$ Y = Y. Bir tomonga implikatsiya to‘g‘ri: $\forall xA(x) \vee \forall xB(x) \rightarrow \forall x(A(x) \vee B(x))$ umumqiymatli (2 (a) mashq); teskarisi — yo‘q (1 (j) mashq).</p>
+        <p>Kodda: <code>all(x % 2 == 0 or x % 2 == 1 for x in xs)</code> — <code>True</code>, <code>xs = [1, 2]</code> uchun <code>all(x % 2 == 0 for x in xs) or all(x % 2 == 1 for x in xs)</code> esa — <code>False</code>.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobda ruscha «distributiven» («distributiv») so‘zining oxirgi harflari ustida ortiqcha chiziqcha ko‘rinadi; tarjima nazarda tutilgan so‘z bo‘yicha berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <div data-widget="quant-laws" data-config='{"fig": 1, "law": "n1", "n": 3}'>
+      <p class="figcaption">$\{1, \ldots, n\}$ to‘plamdagi $A(x)$ va $B(x)$ predikatlar: qiymatni R (ko‘k) yoki Y qilish uchun kataklarni bosing. «(1)», «(2)», «(5)», «(6)» tugmalari kitobdagi teng kuchliliklarni, «$\exists$, $\wedge$» va «$\forall$, $\vee$» — teng kuchli bo‘lmagan ikki juft formulani tanlaydi. Tablo chap va o‘ng qismlarning qiymatlarini ko‘rsatadi. «Hammasini tekshirish» predikatlarning barcha $4^n$ juftini tekshiradi va nechtasida qismlar farq qilishini sanaydi; «Kontrmisol» shunday juftlardan birini qo‘yadi, «Tozalash» ikkala predikatni aynan yolg‘on qiladi. (1), (2), (5), (6) qonunlar uchun hech bir $n$ da farq yo‘q; teng kuchli bo‘lmagan juftlar uchun ham $n = 1$ da farq yo‘q — kontrmisol uchun kamida ikkita element kerak.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37">Predikatlar mantiqining har bir teng kuchliligiga umumqiymatli formula mos keladi.</summary>
+      <div class="sent-body">
+        <p>Bu — 34-betdagi jumlaning (<a href="#s24">№&nbsp;24</a>) qo‘llanilishi: $\boldsymbol{A} \equiv \boldsymbol{B}$ bo‘ladi shunda va faqat shunda, qachonki $\boldsymbol{A} \leftrightarrow \boldsymbol{B}$ umumqiymatli bo‘lsa. (1)–(6) da $\equiv$ belgisini $\leftrightarrow$ bilan almashtirib, tilning formulalari — qonunlarni hosil qilamiz.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="Ta’rif (mantiq qonuni)">Masalan, quyidagi formulalar umumqiymatli bo‘ladi (ular ko‘pincha <em>mantiq qonunlari</em> deb ataladi): $$\begin{array}{ll} (1) & {\rceil}(\forall x\boldsymbol{A}(x)) \leftrightarrow \exists x({\rceil}\boldsymbol{A}(x));\\ (2) & {\rceil}(\exists x\boldsymbol{A}(x)) \leftrightarrow \forall x({\rceil}\boldsymbol{A}(x));\\ (3) & \forall x\boldsymbol{A}(x) \leftrightarrow {\rceil}(\exists x{\rceil}\boldsymbol{A}(x));\\ (4) & \exists x\boldsymbol{A}(x) \leftrightarrow {\rceil}(\forall x{\rceil}\boldsymbol{A}(x));\\ (5) & \exists x\boldsymbol{A}(x) \vee \exists x\boldsymbol{B}(x) \leftrightarrow \exists x(\boldsymbol{A}(x) \vee \boldsymbol{B}(x));\\ (6) & \forall x\boldsymbol{A}(x) \wedge \forall x\boldsymbol{B}(x) \leftrightarrow \forall x(\boldsymbol{A}(x) \wedge \boldsymbol{B}(x)). \end{array}$$</summary>
+      <div class="sent-body">
+        <div class="bones">
+          <details class="bone" open><summary>«mantiq qonunlari» — mushohadalarda qo‘llaniladigan umumqiymatli formulalar</summary><div class="bone-body">
+            <p>Mantiq qonuni — umumqiymatli formula, ya’ni simvollarning istalgan ma’nosida to‘g‘ri bo‘ladigan mushohada shabloni. Bu yerda qonunlar $\leftrightarrow$ belgisi bilan (til ichida) yozilgan, 35–36-betlarda esa o‘sha faktlar — $\equiv$ belgili teng kuchliliklar (formulalar haqida).</p>
+          </div></details>
+          <details class="bone" open><summary>$\boldsymbol{A}(x)$ — istalgan formula, qalin</summary><div class="bone-body">
+            <p>Endi harflar qalin: $\boldsymbol{A}(x)$ o‘rniga istalgan formulani, jumladan, boshqa erkin o‘zgaruvchilari va kvantorlari bor formulani — masalan, $\exists yQ(x, y)$ ni qo‘yish mumkin.</p>
+          </div></details>
+        </div>
+        <div class="env example" data-name="mantiq qonunlari">
+          <p><b>(a) Sonlarda.</b> (1) ga ko‘ra: «har qanday natural son ham kvadrat emas» $\leftrightarrow$ «kvadrat bo‘lmagan natural son bor» (masalan, $2$).</p>
+          <p><b>(b) Hayotdan.</b> (2) ga ko‘ra: «kimdir kechikdi, degani noto‘g‘ri» $\leftrightarrow$ «hech kim kechikmadi».</p>
+          <p><b>(c) Dasturlash va ML da.</b> Tarmoq atrofning barcha kirishlarida turg‘un ekanini (∀) isbotlash uchun verifikatorlar (1) qonun bo‘yicha <em>bitta</em> kontrmisol-kirishni (∃) izlaydi; «unsat» degani kontrmisol yo‘q va xossa bajarilgan.</p>
+        </div>
+        <div class="env note" data-label="Kontrmisol">
+          <p>${\rceil}\forall x\boldsymbol{A}(x) \leftrightarrow \forall x{\rceil}\boldsymbol{A}(x)$ — qonun emas: $\{1, 2\}$ da $A$ — «$x = 1$» bo‘lganda chapda R («hammasi ham 1 ga teng emas»), o‘ngda Y («hech biri 1 ga teng emas» — $1$ uchun noto‘g‘ri). «Hammasi ham … emas» «hech biri … emas» degani emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37">Mulohazalar mantiqida istalgan propozitsional formula uchun uning aynan rost yoki rost emasligini chekli sondagi qadamda aniqlashga imkon beradigan umumiy metod (rostlik jadvallari metodi) mavjud.</summary>
+      <div class="sent-body">
+        <p>Propozitsional formula — mulohazalar mantiqi formulasi. Unda $k$ ta har xil harf bor, demak, rostlik jadvalida $2^k$ ta satr; ularning hammasini ko‘rib chiqib, formula tavtologiyami-yo‘qmi, chekli vaqtda bilib olamiz (<a data-lesson="7.2"></a>). Masalan, $A \rightarrow (B \rightarrow A)$ uchun — $2^2 = 4$ ta satr, hammasida R.</p>
+        <div class="env note" data-label="Bosma nuqsoni">
+          <p>Kitobda ruscha «istinnostnix» («rostlik») so‘zining birinchi harfi ustida ortiqcha chiziqcha ko‘rinadi va u boshqa harfga o‘xshab qolgan; tarjima nazarda tutilgan so‘z bo‘yicha berilgan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37">Predikatlar mantiqida istalgan predikat formula uchun uning umumqiymatli yoki umumqiymatli emasligini chekli sondagi qadamda hal qilish mumkin bo‘lgan bunday umumiy metod mavjud emas.</summary>
+      <div class="sent-body">
+        <p>Bu — mashhur <strong>Chyorch (Church) teoremasi (1936)</strong>: (birinchi tartibli) predikatlar mantiqi uchun umumqiymatlilik muammosi algoritmik yechilmaydi. Sababi intuitiv tushunarli: predmetlar to‘plami cheksiz bo‘lishi mumkin va undagi barcha predikatlar bo‘yicha «jadval»ni birma-bir ko‘rib chiqib bo‘lmaydi. 1-rasm faqat chekli to‘plamlarni ko‘rib chiqadi — bu umumqiymatlilikning isboti emas, tekshiruvi.</p>
+        <details class="deeper"><summary>Baribir nima qilish mumkin</summary><div class="deeper-body">
+          <p>Yechilmaslik «hech narsa qilib bo‘lmaydi» degani emas: Gyodelning to‘liqlik haqidagi teoremasiga (1929) ko‘ra barcha umumqiymatli formulalarni <em>sanab chiqish</em> (hisobda keltirib chiqarish) mumkin, shuning uchun formula umumqiymatli bo‘lsa, keltirib chiqarishni izlash qachondir tugaydi. Lekin umumqiymatli bo‘lmasa, izlash abadiy davom etishi mumkin. Avtomatik isbotlovchilar va SMT yechuvchilar shunga asoslangan: amalda ular ko‘pincha ulguradi, lekin kafolat yo‘q.</p>
+        </div></details>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37">Formulalarning ba’zi turlari uchun bunday metodlar mavjud.</summary>
+      <div class="sent-body">
+        <p>Yechiladigan sinfga misol — barcha predikat simvollari bir o‘rinli bo‘lgan formulalar ((1)–(6) qonunlar va 1 (a)–(d), (g)–(j) mashqlardagi kabi): ular uchun ko‘pi bilan $2^k$ elementli to‘plamlarni tekshirish yetarli, bu yerda $k$ — predikat simvollari soni (Lyovengeym teoremasi). Masalan, $P$ va $Q$ li formulalar uchun $4$ tagacha elementli to‘plamlar yetadi — elementning faqat $(P, Q)$ qiymatlari «majmuasi» muhim, majmualar esa to‘rtta. Shuning uchun 1-rasmda $n \leqslant 4$ bo‘lgandagi birma-bir tekshirish — ikkita bir o‘rinli simvolli va erkin o‘zgaruvchisiz formulalar uchun — masalani haqiqatan ham hal qiladi.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>Mashqlar</h2>
+  <div class="reader">
+    <p class="reader-h">Mashqlar</p>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq"><strong>1.</strong> Quyidagi formulalar umumqiymatlimi, aniqlang (agar bo‘lmasa, buni misollar bilan tasdiqlang):</summary>
+      <div class="sent-body">
+        <p><strong>Reja.</strong> Umumqiymatli formula uchun — ixtiyoriy $M$ to‘plam, ixtiyoriy predikatlar va erkin o‘zgaruvchilar qiymatlari uchun mushohada. Umumqiymatli bo‘lmagani uchun — <em>bitta</em> misol: formula yolg‘on bo‘ladigan to‘plam, predikatlar va qiymatlar. Implikatsiya faqat «asos R, xulosa Y» holida yolg‘on — shu holni izlaymiz. Javoblar 1–3 elementli to‘plamlarda barcha predikatlarni birma-bir ko‘rib tekshirilgan. Xulosa: (b) va (h) (qavsi tuzatilgan holda) umumqiymatli, qolganlari — yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (a)">(a)&nbsp;&nbsp;$\exists xP(x) \rightarrow \forall x\boldsymbol{P}(x)$;</summary>
+      <div class="sent-body">
+        <p><strong>Umumqiymatli emas.</strong> $M = \{1, 2\}$, $P(x)$ — «$x = 1$»: $\exists xP(x)$ — R (guvoh $1$), $\forall xP(x)$ — Y ($P(2)$ yolg‘on). R $\rightarrow$ Y implikatsiya — Y. Hayotdan: «agar kimdir imtihonni topshirgan bo‘lsa, hamma topshirgan» — noto‘g‘ri. ML da: «model bitta misolda to‘g‘ri, demak, hammasida to‘g‘ri» — xulosa chiqarishdagi odatiy xato.</p>
+        <div class="env note" data-label="Terish tafsiloti">
+          <p>Kitobda birinchi $P$ harfi ($\exists xP(x)$ dagi) oddiy kursiv bilan, ikkinchisi esa mashqlarning qolgan harflari kabi qalin terilgan; iqtibosda — bosilganidek. Gap bitta $\boldsymbol{P}$ formula haqida.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (b)">(b)&nbsp;&nbsp;$\forall x\boldsymbol{P}(x) \rightarrow \boldsymbol{P}(y)$;</summary>
+      <div class="sent-body">
+        <p><strong>Umumqiymatli.</strong> Istalgan $M$, $P$ va erkin $y$ o‘zgaruvchining $b \in M$ qiymatini olamiz. Agar $\forall xP(x)$ — Y bo‘lsa, implikatsiya R. Agar $\forall xP(x)$ — R bo‘lsa, har bir $a \in M$ uchun $P(a)$ rost, xususan $P(b)$ — R va implikatsiya R. Bu — «umumiydan xususiyga» qonuni (mantiqda — umumiylik kvantorini yo‘qotish).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (c)">(c)&nbsp;&nbsp;$\boldsymbol{P}(y) \rightarrow \forall xP(x)$;</summary>
+      <div class="sent-body">
+        <p><strong>Umumqiymatli emas.</strong> $M = \{1, 2\}$, $P(x)$ — «$x = 1$», $y = 1$: $P(1)$ — R, $\forall xP(x)$ — Y. (b) ga teskari «xususiydan umumiyga» implikatsiyasi noto‘g‘ri: «bu oqqush oq, demak, barcha oqqushlar oq».</p>
+        <div class="env note" data-label="Terish tafsiloti">
+          <p>Kitobda ikkinchi $P$ harfi ($\forall xP(x)$ dagi) oddiy kursiv bilan, birinchisi qalin terilgan; iqtibosda — bosilganidek. Gap bitta $\boldsymbol{P}$ formula haqida.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (d)">(d)&nbsp;&nbsp;$\exists x\boldsymbol{Q}(x) \rightarrow \boldsymbol{Q}(y)$;</summary>
+      <div class="sent-body">
+        <p><strong>Umumqiymatli emas.</strong> $M = \{1, 2\}$, $Q(x)$ — «$x = 2$», $y = 1$: $\exists xQ(x)$ — R, $Q(1)$ — Y. «Kimdir lotereyada yutgan, demak, $y$ yutgan» — noto‘g‘ri. Umumqiymatli teskari implikatsiya — 2 (h) bilan solishtiring.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (e)">(e)&nbsp;&nbsp;$\forall x\exists y\boldsymbol{Q}(x, y) \rightarrow \exists y\forall x\boldsymbol{Q}(x, y)$;</summary>
+      <div class="sent-body">
+        <p><strong>Umumqiymatli emas.</strong> $M = \{1, 2\}$, $Q(x, y)$ — «$x = y$»: har bir $x$ uchun $y$ bor ($x$ ning o‘zi), shuning uchun asos R; lekin birdaniga ham $1$ ga, ham $2$ ga teng $y$ yo‘q — xulosa Y. Yana misollar: «har bir odamning onasi bor» «barcha odamlarning onasi bo‘lgan ayol bor» degani emas; $\mathbb{N}$ da «har bir $x$ uchun $y &gt; x$ bor» — R, «barcha $x$ lardan katta $y$ bor» — Y. Teskari $\exists y\forall xQ \rightarrow \forall x\exists yQ$ implikatsiya umumqiymatli: topilgan $y$ har bir $x$ uchun yaraydi. 2-rasmda sinab ko‘ring («x = y» tugmasi).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (f)">(f)&nbsp;&nbsp;$\forall x\forall y\forall z(\boldsymbol{P}(x, y) \wedge \boldsymbol{P}(y, z) \rightarrow \boldsymbol{P}(x, z))$;</summary>
+      <div class="sent-body">
+        <p><strong>Umumqiymatli emas</strong> — bu «$P$ tranzitiv» degan tasdiq, munosabatlarning esa hammasi ham tranzitiv emas (<a data-lesson="7.8"></a>). $M = \{1, 2\}$, $P(x, y)$ — «$x \ne y$»: $P(1, 2)$ va $P(2, 1)$ — R, $P(1, 1)$ esa — Y ($x = z = 1$, $y = 2$ bo‘lganda). Hayotdan: «$x$ odam $y$ bilan tanish» tranzitiv emas. Tranzitiv misollar ($\leqslant$, $=$, «$x$ soni $y$ ni bo‘ladi») formulani bajaradi, lekin umumqiymatlilik <em>barcha</em> munosabatlarni talab qiladi.</p>
+      </div>
+    </details>
+
+    <div data-widget="pred-grid" data-config='{"fig": 2, "n": 3, "mode": "ae", "preset": "eq"}'>
+      <p class="figcaption">$\{1, \ldots, n\}$ dagi ikki o‘rinli $Q(x, y)$ predikat: satr — $x$, ustun — $y$; ko‘k katak — R. Kataklarni bosing yoki tayyor predikatlarni «x = y», «x ≤ y», «x ≠ y», «hammasi R» tugmalari bilan tanlang. Tablo $\forall x\exists yQ(x, y)$ ni (har bir satrda ko‘k katak bor), $\exists y\forall xQ(x, y)$ ni (to‘liq ko‘k ustun bor), 1 (e) mashqdagi implikatsiyaning qiymatini hisoblaydi va tranzitivlikni tekshiradi — 1 (f) mashq. «∀x∃y → ∃y∀x», «∀x∀y ↔ ∀y∀x», «∃x∃y ↔ ∃y∃x», «tranzitivlik» o‘chirib-yoqgichi rasm ostida nimani tushuntirishni tanlaydi. «x = y» uchun implikatsiya yolg‘on, «x ≠ y» uchun tranzitivlik buzilgan.</p>
+    </div>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (g)">(g)&nbsp;&nbsp;$\forall x\boldsymbol{P}(x) \vee \forall x\boldsymbol{Q}(x) \leftrightarrow \exists x(\boldsymbol{P}(x) \wedge \boldsymbol{Q}(x))$;</summary>
+      <div class="sent-body">
+        <p><strong>Umumqiymatli emas</strong>, ikki implikatsiyaning birortasi ham umumqiymatli emas. (Kelishuvga ko‘ra $\vee$ belgisi $\leftrightarrow$ dan kuchliroq: chapda dizyunksiya, o‘ngda kvantor.) $M = \{1\}$, $P$ — aynan Y, $Q$ — aynan R: chapda Y $\vee$ R = R, o‘ngda Y — ekvivalensiya yolg‘on. Ikkinchi tomoni: $M = \{1, 2\}$, $P = Q$ — «$x = 1$»: chapda Y $\vee$ Y = Y, o‘ngda R.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (h)">(h)&nbsp;&nbsp;$\forall x(\boldsymbol{P}(x) \leftrightarrow \boldsymbol{Q}(x)) \rightarrow (\exists x\boldsymbol{P}(x) \leftrightarrow \exists x\boldsymbol{Q}(x)$;</summary>
+      <div class="sent-body">
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Yopuvchi qavs yo‘q: «(» qavslar to‘rtta, «)» — uchta. Ma’nosiga ko‘ra (2 (d) mashq bilan solishtiring): $\forall x(\boldsymbol{P}(x) \leftrightarrow \boldsymbol{Q}(x)) \rightarrow (\exists x\boldsymbol{P}(x) \leftrightarrow \exists x\boldsymbol{Q}(x))$.</p>
+        </div>
+        <p><strong>Umumqiymatli</strong> (tuzatilgan ko‘rinishda). Agar asos R bo‘lsa, har bir $a$ da $P(a)$ va $Q(a)$ ning qiymatlari ustma-ust tushadi, ya’ni $P$ va $Q$ aynan bir xil elementlarda rost. U holda $\exists xP(x)$ uchun guvoh $\exists xQ(x)$ uchun ham yaraydi va aksincha — ekvivalensiyaning ikkala qismi bir xil, u R. Agar asos Y bo‘lsa, implikatsiya R. Ma’nosi: teng kuchli predikatlar bir vaqtda bajariluvchi yoki bajarilmaydigan bo‘ladi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (i)">(i)&nbsp;&nbsp;$\exists x\boldsymbol{P}(x) \wedge \exists x\boldsymbol{Q}(x) \rightarrow \exists x(\boldsymbol{P}(x) \wedge \boldsymbol{Q}(x))$;</summary>
+      <div class="sent-body">
+        <p><strong>Umumqiymatli emas</strong> — bu $\exists$ ning $\wedge$ ga nisbatan «distributivligi»ning noto‘g‘ri yarmi (<a href="#s45">№&nbsp;45</a> jumla). $M = \{1, 2\}$, $P$ — «$x = 1$», $Q$ — «$x = 2$»: asos R $\wedge$ R, xulosa Y. Teskari implikatsiya umumqiymatli — 2 (b) mashq. 1-rasm, «$\exists$, $\wedge$» tugmasi, «Kontrmisol».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="1-mashq (j)">(j)&nbsp;&nbsp;$\forall x(\boldsymbol{P}(x) \vee \boldsymbol{Q}(x)) \rightarrow \forall x\boldsymbol{P}(x) \vee \forall x\boldsymbol{Q}(x)$.</summary>
+      <div class="sent-body">
+        <p><strong>Umumqiymatli emas</strong> (<a href="#s48">№&nbsp;48</a> jumla). O‘sha $M = \{1, 2\}$, $P$ — «$x = 1$», $Q$ — «$x = 2$»: har bir element $1$ ga yoki $2$ ga teng — asos R; lekin hammasi ham $1$ ga teng emas va hammasi ham $2$ ga teng emas — xulosa Y. Hayotdan: «har bir talaba ingliz yoki nemis tilini biladi» «hamma ingliz tilini biladi yoki hamma nemis tilini biladi» degani emas. Teskari implikatsiya — 2 (a).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="2-mashq"><strong>2.</strong> Quyidagi formulalarning umumqiymatliligini asoslang:</summary>
+      <div class="sent-body">
+        <p><strong>Reja.</strong> Har bir formula uchun ixtiyoriy bo‘sh bo‘lmagan $M$ to‘plamni, ixtiyoriy predikatlarni va erkin o‘zgaruvchilarning qiymatlarini olamiz va R hosil bo‘lishini ko‘rsatamiz. Ekvivalensiyalar uchun — ikkita implikatsiya yoki allaqachon ma’lum teng kuchliliklar zanjiri. Barcha bandlar 1–3 elementli to‘plamlarda birma-bir tekshirilgan; (m) band bosilgan ko‘rinishida umumqiymatli <em>emas</em> — bu bosma xato (tahlili quyida).</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="2-mashq (a)">(a)&nbsp;&nbsp;$\forall x\boldsymbol{P}(x) \vee \forall x\boldsymbol{Q}(x) \rightarrow \forall x(\boldsymbol{P}(x) \vee \boldsymbol{Q}(x))$;</summary>
+      <div class="sent-body">
+        <p>Asos R bo‘lsin. Agar $\forall xP(x)$ R bo‘lsa, har bir $a$ uchun $P(a)$, demak, $P(a) \vee Q(a)$ ham to‘g‘ri; xulosa R. $\forall xQ(x)$ holi — simmetrik. Agar asos Y bo‘lsa, implikatsiya R. (Teskari implikatsiya noto‘g‘ri — 1 (j).)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="2-mashq (b)">(b)&nbsp;&nbsp;$\exists x(\boldsymbol{P}(x) \wedge \boldsymbol{Q}(x)) \rightarrow \exists x\boldsymbol{P}(x) \wedge \exists x\boldsymbol{Q}(x)$;</summary>
+      <div class="sent-body">
+        <p>Asos R bo‘lsin: $P(a)$ va $Q(a)$ rost bo‘ladigan $a$ bor. U holda $a$ — $\exists xP(x)$ uchun ham, $\exists xQ(x)$ uchun ham guvoh; xulosa R. (Teskarisi noto‘g‘ri — 1 (i).)</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="2-mashq (c)">(c)&nbsp;&nbsp;$\forall x(\boldsymbol{P}(x) \rightarrow \boldsymbol{Q}(x)) \rightarrow (\forall x\boldsymbol{P}(x) \rightarrow \forall x\boldsymbol{Q}(x))$;]</summary>
+      <div class="sent-body">
+        <p>$\forall x(P(x) \rightarrow Q(x))$ — R bo‘lsin (aks holda butun implikatsiya R). Ichki implikatsiyani isbotlaymiz: $\forall xP(x)$ — R bo‘lsin. Istalgan $a$ uchun: $P(a)$ — R va $P(a) \rightarrow Q(a)$ — R, demak, $Q(a)$ — R (modus ponens, <a data-lesson="7.3"></a>). Shunday qilib, $\forall xQ(x)$ — R. Misol: «barcha kvadratlar — to‘g‘ri to‘rtburchaklar» va «varaqdagi barcha shakllar — kvadratlar» «varaqdagi barcha shakllar — to‘g‘ri to‘rtburchaklar»ni beradi.</p>
+        <div class="env note" data-label="Kitobdagi bosma xato">
+          <p>Satr oxirida nuqtali verguldan keyin ortiqcha «]» kvadrat qavsi bosilgan. U formulaga tegishli emas.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="2-mashq (d)">(d)&nbsp;&nbsp;$\forall x(\boldsymbol{P}(x) \leftrightarrow \boldsymbol{Q}(x)) \rightarrow (\forall x\boldsymbol{P}(x) \leftrightarrow \forall x\boldsymbol{Q}(x))$;</summary>
+      <div class="sent-body">
+        <p>Asos R bo‘lsin. U holda har bir $a$ da $P(a) \rightarrow Q(a)$ va $Q(a) \rightarrow P(a)$ to‘g‘ri, ya’ni $\forall x(P(x) \rightarrow Q(x))$ va $\forall x(Q(x) \rightarrow P(x))$ R. (c) ga ko‘ra bundan $\forall xP(x) \rightarrow \forall xQ(x)$ va $\forall xQ(x) \rightarrow \forall xP(x)$ kelib chiqadi — bu $\forall xP(x) \leftrightarrow \forall xQ(x)$ ning o‘zi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="37" data-role="2-mashq (e)">(e)&nbsp;&nbsp;$\forall x(\boldsymbol{P}(x) \rightarrow \boldsymbol{Q}(x)) \rightarrow (\exists x\boldsymbol{P}(x) \rightarrow \exists x\boldsymbol{Q}(x))$;</summary>
+      <div class="sent-body">
+        <p>$\forall x(P(x) \rightarrow Q(x))$ va $\exists xP(x)$ — R bo‘lsin; $a$ — guvoh: $P(a)$ — R. U holda $P(a) \rightarrow Q(a)$ — R, demak, $Q(a)$ — R va $a$ — $\exists xQ(x)$ uchun guvoh. Misol: «isitmasi bor har bir kishi kasal» va «kimningdir isitmasi bor» «kimdir kasal»ni beradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (f)">(f)&nbsp;&nbsp;$\forall x\boldsymbol{Q}(x) \rightarrow \exists x\boldsymbol{Q}(x)$;</summary>
+      <div class="sent-body">
+        <p>$\forall xQ(x)$ — R bo‘lsin. $M$ to‘plam bo‘sh emas — istalgan $a \in M$ ni olamiz: $Q(a)$ — R, demak, $\exists xQ(x)$ — R.</p>
+        <div class="env warn" data-label="Bo‘sh emaslik qayerda kerak">
+          <p>Bu — $M \ne \varnothing$ ekani muhim bo‘lgan yagona band: bo‘sh to‘plamda $\forall xQ(x)$ rost («kontrmisollar yo‘q»), $\exists xQ(x)$ esa yolg‘on. Predikatlar mantiqida predmetlar to‘plami doim bo‘sh emas deb hisoblanadi. Python da <code>all([])</code> — <code>True</code>, <code>any([])</code> — <code>False</code>: bo‘sh ro‘yxat uchun implikatsiya yolg‘on.</p>
+        </div>
+        <div class="env note" data-label="Skanni o‘qish">
+          <p>38-betning birinchi satri (shu band) skanerlangan nusxaning suv belgisi bilan yopilgan; u kattalashtirilgan parcha bo‘yicha o‘qilgan: band harfi, $\forall$ belgisi va $\boldsymbol{Q}(x)$ dagi $x$ qisman ko‘rinadi, ular bandlar tartibi va belgilar shakli bo‘yicha tiklangan.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (g)">(g)&nbsp;&nbsp;$\forall x\boldsymbol{P}(x) \rightarrow \boldsymbol{P}(y)$;</summary>
+      <div class="sent-body">
+        <p>1 (b) dagi formulaning o‘zi; isboti o‘sha yerda: agar $P$ barcha elementlarda rost bo‘lsa, $y$ ning qiymatida ham rost.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (h)">(h)&nbsp;&nbsp;$\boldsymbol{Q}(y) \rightarrow \exists x\boldsymbol{Q}(x)$;</summary>
+      <div class="sent-body">
+        <p>$y$ o‘zgaruvchi $b$ qiymatni qabul qilsin va $Q(b)$ — R bo‘lsin. U holda $b$ — $\exists xQ(x)$ uchun guvoh. «Bu oqqush qora, demak, qora oqqushlar mavjud». Bu — «mavjudlik kvantorini kiritish» qonuni; umumqiymatli bo‘lmagan 1 (d) bilan solishtiring.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (i)">(i)&nbsp;&nbsp;${\rceil}{\rceil}\forall x\boldsymbol{P}(x, y) \rightarrow \forall x\boldsymbol{P}(x, y)$;</summary>
+      <div class="sent-body">
+        <p>Kvantor inkordan kuchliroq, shuning uchun formula — $\boldsymbol{B} = \forall xP(x, y)$ bo‘lgandagi ${\rceil}{\rceil}\boldsymbol{B} \rightarrow \boldsymbol{B}$. ${\rceil}{\rceil}A \rightarrow A$ tavtologiya predikat formula qo‘yilgandan keyin ham umumqiymatli bo‘lib qoladi (<a href="#s27">№&nbsp;27</a>–<a href="#s31">№&nbsp;31</a> jumlalar). $y$ o‘zgaruvchi erkin va uning har bir qiymatida $\boldsymbol{B}$ — R yoki Y, ${\rceil}{\rceil}$ esa qiymatni o‘zgartirmaydi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (j)">(j)&nbsp;&nbsp;$\forall x\forall y\boldsymbol{P}(x, y) \leftrightarrow \forall y\forall x\boldsymbol{P}(x, y)$;</summary>
+      <div class="sent-body">
+        <p>Ikkala qism ham rost bo‘ladi shunda va faqat shunda, qachonki <em>barcha juftlar</em> — $\langle a, b\rangle \in M \times M$ — uchun $P(a, b)$ — R bo‘lsa: juftlarni ko‘rib chiqish tartibi muhim emas. Bir xil nomli kvantorlarning o‘rnini almashtirish mumkin (1 (e) dan farqli ravishda). Kodda: ichma-ich ikkita <code>all</code> sikli istalgan tartibda bitta jadvalning o‘zini tekshiradi.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (k)">(k)&nbsp;&nbsp;$\exists x\exists y\boldsymbol{R}(x, y) \leftrightarrow \exists y\exists x\boldsymbol{R}(x, y)$;</summary>
+      <div class="sent-body">
+        <p>Ikkala qism ham rost bo‘ladi shunda va faqat shunda, qachonki $R(a, b)$ rost bo‘ladigan kamida bitta $\langle a, b\rangle$ juft bo‘lsa. 2-rasmda: «hech bo‘lmaganda bitta ko‘k katak bor» — satrlar bo‘yicha izlaymizmi yoki ustunlar bo‘yichami, farqi yo‘q.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (l)">(l)&nbsp;&nbsp;$\exists x\boldsymbol{P}(x) \wedge \exists x\boldsymbol{Q}(x) \leftrightarrow \exists x\exists y(\boldsymbol{P}(x) \wedge \boldsymbol{Q}(y))$;</summary>
+      <div class="sent-body">
+        <p>$\rightarrow$: $P$ uchun $a$ va $Q$ uchun $b$ guvohlar $x = a$, $y = b$ juftni beradi. $\leftarrow$: agar $P(a) \wedge Q(b)$ — R bo‘lsa, $a$ va $b$ — konyunksiyaning ikki qismi uchun guvohlar. 1 (i) bilan solishtiring: u yerda o‘ngda ikkala predikat uchun bitta $x$, bu yerda esa ikkita <em>har xil</em> o‘zgaruvchi, shuning uchun guvohlar har xil bo‘lishi mumkin — va teng kuchlilik to‘g‘ri.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (m)">(m)&nbsp;&nbsp;$\forall x\boldsymbol{R}(x) \vee \forall x\boldsymbol{Q}(x) \leftrightarrow \forall x\forall y(\boldsymbol{P}(x) \vee \boldsymbol{Q}(y))$;</summary>
+      <div class="sent-body">
+        <div class="env warn" data-label="Kitobdagi bosma xato">
+          <p>Chapda $\boldsymbol{R}(x)$, o‘ngda $\boldsymbol{P}(x)$. Bosilgan ko‘rinishida formula <strong>umumqiymatli emas</strong>: $M = \{1\}$, $R$ va $Q$ — aynan Y, $P$ — aynan R: chapda Y $\vee$ Y = Y, o‘ngda $P(1) \vee Q(1)$ = R. Ma’nosiga ko‘ra (2 (l) ning jufti) bitta harfning o‘zi turishi kerak: $\forall x\boldsymbol{P}(x) \vee \forall x\boldsymbol{Q}(x) \leftrightarrow \forall x\forall y(\boldsymbol{P}(x) \vee \boldsymbol{Q}(y))$.</p>
+        </div>
+        <p><strong>Tuzatilgan formula umumqiymatli.</strong> $\rightarrow$: agar $\forall xP(x)$ R bo‘lsa, barcha juftlar uchun $P(a) \vee Q(b)$; $\forall xQ(x)$ uchun ham shunday. $\leftarrow$: o‘ng qism R, lekin $\forall xP(x)$ — Y bo‘lsin; $P(a)$ yolg‘on bo‘ladigan $a$ ni olamiz. Istalgan $b$ uchun $P(a) \vee Q(b)$ to‘g‘ri, demak, $Q(b)$ — R; shunday qilib, $\forall xQ(x)$ — R va chap qism R. 1 (j) bilan solishtiring: har xil $x$, $y$ o‘zgaruvchilar teng kuchlilikni yana «qutqaradi».</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (n)">(n)&nbsp;&nbsp;$\forall x\boldsymbol{Q}(x, z) \leftrightarrow \forall y\boldsymbol{Q}(y, z)$;</summary>
+      <div class="sent-body">
+        <p><strong>Bog‘langan o‘zgaruvchini qayta nomlash.</strong> Erkin $z$ ning istalgan $c$ qiymatida ikkala qism «barcha $a \in M$ uchun $Q(a, c)$ — R»ni bildiradi: bog‘langan o‘zgaruvchining nomi sikl o‘zgaruvchisining nomi kabi rol o‘ynamaydi. Yangi $y$ o‘zgaruvchi erkin $z$ bilan ustma-ust tushmasligi muhim: $\forall xQ(x, z)$ va $\forall zQ(z, z)$ — endi har xil formulalar.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (o)">(o)&nbsp;&nbsp;$\exists x\boldsymbol{P}(x, z) \leftrightarrow \exists y\boldsymbol{P}(y, z)$;</summary>
+      <div class="sent-body">
+        <p>Mavjudlik kvantori uchun ham shunday: $z$ o‘zgaruvchining istalgan $c$ qiymatida ikkala qism — «$P(a, c)$ rost bo‘ladigan $a$ bor». SQL da <code>EXISTS (SELECT … FROM t AS x …)</code> ichki so‘rovining aliasini, agar nom band bo‘lmasa, <code>y</code> ga qayta nomlash mumkin.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (p)">(p)&nbsp;&nbsp;$\forall x{\rceil}\boldsymbol{P}(x) \vee \forall x\boldsymbol{Q}(x) \leftrightarrow \exists x\boldsymbol{P}(x) \rightarrow \forall x\boldsymbol{Q}(x)$;</summary>
+      <div class="sent-body">
+        <p>Kelishuvlarga ko‘ra: $\leftrightarrow$ hammasidan kuchsiz, undan keyin $\rightarrow$; formula — $(\forall x{\rceil}P(x) \vee \forall xQ(x)) \leftrightarrow (\exists xP(x) \rightarrow \forall xQ(x))$. Teng kuchliliklar zanjiri: $\exists xP(x) \rightarrow \forall xQ(x) \equiv {\rceil}\exists xP(x) \vee \forall xQ(x)$ (1-§ qonuni: $A \rightarrow B \equiv {\rceil}A \vee B$) $\equiv \forall x{\rceil}P(x) \vee \forall xQ(x)$ ((2) qonun). Ikkala qism teng kuchli, demak, ekvivalensiya umumqiymatli.</p>
+      </div>
+    </details>
+
+    <details class="sent">
+      <summary data-kind="quote" data-page="38" data-role="2-mashq (r)">(r)&nbsp;&nbsp;$\exists x(\boldsymbol{P}(x) \rightarrow \boldsymbol{Q}(x)) \leftrightarrow \forall x\boldsymbol{P}(x) \rightarrow \exists x\boldsymbol{Q}(x)$.</summary>
+      <div class="sent-body">
+        <p>Zanjir: $\exists x(P(x) \rightarrow Q(x)) \equiv \exists x({\rceil}P(x) \vee Q(x))$ (kvantor ostida 1-§ qonuni) $\equiv \exists x{\rceil}P(x) \vee \exists xQ(x)$ ((5) qonun) $\equiv {\rceil}\forall xP(x) \vee \exists xQ(x)$ ((1) qonun) $\equiv \forall xP(x) \rightarrow \exists xQ(x)$. Kitobda (q) band yo‘q: (p) dan keyin darhol (r) keladi.</p>
+        <p>Qiziq natija: $\exists x(P(x) \rightarrow Q(x))$ — juda kuchsiz tasdiq. «Shunday odam borki, agar u ichsa, hamma ichadi» (mashhur «ichuvchi paradoksi») umumqiymatli: 2 (r) da $Q(x)$ sifatida «hamma ichadi»ni oling.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Hammasi ham … emas» = «hech biri … emas»">
+    <p>${\rceil}\forall xA(x)$ — «hammasi ham … emas», $\forall x{\rceil}A(x)$ esa — «hech biri». Inkor kvantordan uni <em>o‘zgartirib</em> o‘tadi: ${\rceil}\forall \equiv \exists{\rceil}$, ${\rceil}\exists \equiv \forall{\rceil}$ — (1) va (2) qonunlar.</p>
+  </div>
+  <div class="env warn" data-label="$\exists$ ni $\wedge$ bo‘yicha va $\forall$ ni $\vee$ bo‘yicha taqsimlash">
+    <p>$\forall$ $\wedge$ bilan, $\exists$ esa $\vee$ bilan «do‘st» ((5), (6) qonunlar). Lekin $\exists x(A \wedge B) \not\equiv \exists xA \wedge \exists xB$ va $\forall x(A \vee B) \not\equiv \forall xA \vee \forall xB$: faqat bitta implikatsiya to‘g‘ri (2 (a), 2 (b) mashqlar).</p>
+  </div>
+  <div class="env warn" data-label="$\forall$ va $\exists$ ning o‘rnini almashtirish">
+    <p>$\forall x\exists y$ va $\exists y\forall x$ — har xil tasdiqlar («har kimning o‘z onasi bor» va «umumiy ona bor»). Bir xil nomli kvantorlarning o‘rnini almashtirish mumkin (2 (j), (k)), har xil nomlilarinikini — yo‘q (1 (e)).</p>
+  </div>
+  <div class="env warn" data-label="$\equiv$ va $\leftrightarrow$ ni chalkashtirish">
+    <p>$\boldsymbol{A} \leftrightarrow \boldsymbol{B}$ — formula, uning qiymati almashtirishga bog‘liq; $\boldsymbol{A} \equiv \boldsymbol{B}$ — formulalar haqidagi tasdiq. Bog‘lanish: $\boldsymbol{A} \equiv \boldsymbol{B}$ bo‘ladi shunda va faqat shunda, qachonki $\boldsymbol{A} \leftrightarrow \boldsymbol{B}$ umumqiymatli bo‘lsa.</p>
+  </div>
+  <div class="env warn" data-label="Bitta misolda tekshirib, umumqiymatli deb e’lon qilish">
+    <p>Bitta (hatto ko‘p) almashtirishda rost bo‘lgan formula umumqiymatli bo‘lishi shart emas: «istalgan to‘plamda istalgan predikatlar bilan» kerak. Rad etish uchun esa bitta misol yetarli. Kichik to‘plamlarni birma-bir ko‘rish (1-rasm) — isbot emas, tekshiruv: bir elementli to‘plamda $\exists x(A \wedge B)$ va $\exists xA \wedge \exists xB$ doim ustma-ust tushadi.</p>
+  </div>
+  <div class="env warn" data-label="Kvantor kuchliroq bog‘lashini unutish">
+    <p>$\forall xP(x) \rightarrow Q(x)$ — bu $(\forall xP(x)) \rightarrow Q(x)$ va $Q(x)$ dagi $x$ erkin. Agar kvantor butun implikatsiyaga kerak bo‘lsa — qavslar: $\forall x(P(x) \rightarrow Q(x))$.</p>
+  </div>
+  <div class="env warn" data-label="Bog‘langan o‘zgaruvchini band nom bilan qayta nomlash">
+    <p>$\forall xQ(x, z) \equiv \forall yQ(y, z)$ (2 (n)), lekin $\forall xQ(x, z) \not\equiv \forall zQ(z, z)$: yangi nom erkin o‘zgaruvchi bilan ustma-ust tushmasligi kerak.</p>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li><strong>Predikatlar mantiqi tili:</strong> $x, y, \ldots$ predmet o‘zgaruvchilar; $n$ o‘rinli $P(x_1, \ldots, x_n)$ predikat simvollari (nol o‘rinlilari — mulohazalar); <strong>atom</strong> — har xil bo‘lishi shart bo‘lmagan predmet o‘zgaruvchilar qo‘yilgan simvol: $Q(x, x)$.</li>
+      <li><strong>Predikat formulalar</strong> — atomlar va ulardan ${\rceil}, \wedge, \vee, \rightarrow, \leftrightarrow$ bog‘lovchilar hamda $\forall x$, $\exists x$ kvantorlar bilan tuziladigan hamma narsa; murakkablari — atom bo‘lmaganlari. $(\forall x\boldsymbol{A})$ da $\boldsymbol{A}$ formula — kvantorning ta’sir sohasi; kvantorlar bog‘lovchilardan kuchliroq bog‘laydi.</li>
+      <li><strong>Umumqiymatli</strong> formula istalgan almashtirishda aynan rost predikat beradi; <strong>teng kuchli</strong> $\boldsymbol{A} \equiv \boldsymbol{B}$ formulalar — istalgan almashtirishda teng kuchli predikatlar; $\boldsymbol{A} \equiv \boldsymbol{B}$ $\iff$ $\boldsymbol{A} \leftrightarrow \boldsymbol{B}$ umumqiymatli.</li>
+      <li>Mulohazalar mantiqi qonunlari harflar o‘rniga formulalar qo‘yish bilan ko‘chiriladi. Kvantorlarning maxsus qonunlari: ${\rceil}\forall xA \equiv \exists x{\rceil}A$, ${\rceil}\exists xA \equiv \forall x{\rceil}A$, $\forall xA \equiv {\rceil}\exists x{\rceil}A$, $\exists xA \equiv {\rceil}\forall x{\rceil}A$, $\exists xA \vee \exists xB \equiv \exists x(A \vee B)$, $\forall xA \wedge \forall xB \equiv \forall x(A \wedge B)$.</li>
+      <li>Teng kuchli emas: $\exists x(A \wedge B)$ va $\exists xA \wedge \exists xB$; $\forall x(A \vee B)$ va $\forall xA \vee \forall xB$; $\forall x\exists y$ va $\exists y\forall x$.</li>
+      <li>Mulohazalar mantiqi uchun umumqiymatlilik jadvallar bilan hal qilinadi; predikatlar mantiqi uchun umumiy algoritm yo‘q (Chyorch teoremasi), lekin formulalarning alohida sinflari uchun bor.</li>
+      <li>Mashqlardagi kitob xatolari: 1 (h) — qavs tushib qolgan; 2 (c) — ortiqcha «]»; 2 (m) — $\boldsymbol{P}$ o‘rniga $\boldsymbol{R}$ (bosilgan ko‘rinishida formula umumqiymatli emas).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "Qaysi ifoda — ikki o‘rinli $Q(x, y)$ simvoldan hosil qilingan elementar formula?", "options": ["$Q(x)$", "$Q(x, x)$", "${\\rceil}Q(x, y)$", "$\\forall xQ(x, y)$"], "answer": 1, "explain": "Atomda ikkala o‘rin har xil bo‘lishi shart bo‘lmagan predmet o‘zgaruvchilar bilan to‘ldirilgan. $Q(x)$ — o‘rinlar soni boshqa; qolgan ikkitasida inkor yoki kvantor bor — bular murakkab formulalar."},
+      {"q": "Kulikov kelishuvlariga ko‘ra $\\forall xP(x) \\rightarrow R(x, y)$ qanday o‘qiladi?", "options": ["$\\forall x(P(x) \\rightarrow R(x, y))$", "$(\\forall xP(x)) \\rightarrow R(x, y)$", "bu formula emas", "$\\forall x\\forall y(P(x) \\rightarrow R(x, y))$"], "answer": 1, "explain": "Kvantorlar qolgan amallardan kuchliroq bog‘laydi, shuning uchun $\\forall x$ ning ta’sir sohasi — faqat $P(x)$; $R(x, y)$ dagi $x$ erkin."},
+      {"q": "${\\rceil}\\forall xA(x)$ formula qaysi formulaga teng kuchli?", "options": ["$\\forall x{\\rceil}A(x)$", "$\\exists x{\\rceil}A(x)$", "${\\rceil}\\exists xA(x)$", "$\\exists xA(x)$"], "answer": 1, "explain": "(1) qonun: «hammasi ham $A$ ni qanoatlantirmaydi» — «kimdir $A$ ni qanoatlantirmaydi»."},
+      {"q": "Istalgan $A(x)$, $B(x)$ uchun qaysi teng kuchlilik to‘g‘ri?", "options": ["$\\exists x(A(x) \\wedge B(x)) \\equiv \\exists xA(x) \\wedge \\exists xB(x)$", "$\\forall x(A(x) \\vee B(x)) \\equiv \\forall xA(x) \\vee \\forall xB(x)$", "$\\forall x(A(x) \\wedge B(x)) \\equiv \\forall xA(x) \\wedge \\forall xB(x)$", "$\\forall x\\exists yQ(x, y) \\equiv \\exists y\\forall xQ(x, y)$"], "answer": 2, "explain": "Bu — (6) qonun. Qolganlari teng kuchlilik emas: kontrmisollar — «juft/toq» va «$x = y$»."},
+      {"q": "$\\boldsymbol{A}$ va $\\boldsymbol{B}$ formulalar teng kuchli bo‘ladi shunda va faqat shunda, qachonki…", "options": ["$\\boldsymbol{A} \\rightarrow \\boldsymbol{B}$ umumqiymatli bo‘lsa", "$\\boldsymbol{A} \\leftrightarrow \\boldsymbol{B}$ umumqiymatli bo‘lsa", "$\\boldsymbol{A} \\leftrightarrow \\boldsymbol{B}$ kamida bitta almashtirishda rost bo‘lsa", "$\\boldsymbol{A}$ va $\\boldsymbol{B}$ ning ikkalasi ham umumqiymatli bo‘lsa"], "answer": 1, "explain": "34-betdagi jumla: $\\boldsymbol{A} \\leftrightarrow \\boldsymbol{B}$ aynan qiymatlar ustma-ust tushganda R; ular esa istalgan almashtirishda ustma-ust tushishi kerak."},
+      {"q": "Qaysi formula umumqiymatli?", "options": ["$\\exists xP(x) \\rightarrow \\forall xP(x)$", "$P(y) \\rightarrow \\forall xP(x)$", "$\\forall xP(x) \\rightarrow P(y)$", "$\\exists xQ(x) \\rightarrow Q(y)$"], "answer": 2, "explain": "Hammasi uchun to‘g‘ri bo‘lgan narsa $y$ ning qiymati uchun ham to‘g‘ri (1 (b) mashq). Qolganlari $\\{1, 2\\}$ da «$x = 1$» yoki «$x = 2$» predikati bilan rad etiladi."},
+      {"q": "$\\{1, 2\\}$ to‘plamda $Q(x, y)$ — «$x = y$» berilgan. $\\forall x\\exists yQ(x, y)$ va $\\exists y\\forall xQ(x, y)$ ning qiymatlari qanday?", "options": ["R va R", "R va Y", "Y va R", "Y va Y"], "answer": 1, "explain": "Har bir $x$ uchun $y = x$ to‘g‘ri keladi; lekin birdaniga ham $1$ ga, ham $2$ ga teng $y$ yo‘q. Bu — 1 (e) mashqqa kontrmisol."},
+      {"q": "$\\exists xA(x) \\wedge \\exists xB(x) \\rightarrow \\exists x(A(x) \\wedge B(x))$ ni rad etish uchun nechta element kerak?", "options": ["bitta yetarli", "kamida ikkita kerak", "cheksiz to‘plam kerak", "rad etib bo‘lmaydi — formula umumqiymatli"], "answer": 1, "explain": "Bir elementli to‘plamda bajariluvchi $A$ va $B$ bitta elementning o‘zida rost. $\\{1, 2\\}$ da $A$ — «$x = 1$», $B$ — «$x = 2$» bo‘lganda asos R, xulosa Y."},
+      {"q": "2-mashqning qaysi bandi predmetlar to‘plamining bo‘sh emasligiga tayanadi?", "options": ["(a) $\\forall xP(x) \\vee \\forall xQ(x) \\rightarrow \\forall x(P(x) \\vee Q(x))$", "(f) $\\forall xQ(x) \\rightarrow \\exists xQ(x)$", "(j) $\\forall x\\forall yP(x, y) \\leftrightarrow \\forall y\\forall xP(x, y)$", "(n) $\\forall xQ(x, z) \\leftrightarrow \\forall yQ(y, z)$"], "answer": 1, "explain": "Bo‘sh to‘plamda $\\forall xQ(x)$ rost, $\\exists xQ(x)$ esa yolg‘on — Python dagi all([]) va any([]) kabi."},
+      {"q": "Predikatlar mantiqidagi umumqiymatlilik haqida nima to‘g‘ri?", "options": ["uni doim rostlik jadvali bilan tekshirish mumkin", "barcha formulalar uchun umumiy algoritm mavjud emas", "istalgan formula umumqiymatli yoki ziddiyatli", "ikki elementli to‘plamlarni tekshirish yetarli"], "answer": 1, "explain": "Chyorch teoremasi: umumqiymatlilik muammosi yechilmaydi. Alohida sinflar (masalan, faqat bir o‘rinli simvollar) uchun algoritmlar bor."}
+    ]</script>
+  </div>
+</section>
+</main>
+</body>
+</html>

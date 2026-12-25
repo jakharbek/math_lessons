@@ -6,7 +6,7 @@
   const H = MC.h;
   const S = MC.svg;
 
-  /* Строки интерфейса (пока только ru; en и uz добавят вместе с переводом урока). */
+  /* Строки интерфейса: русский и узбекский (en добавится словарём). */
   const T = MC.i18n.pick({
     ru: {
       fig: 'Рисунок 1',
@@ -34,6 +34,33 @@
       wit: (x, y, z, first, second) => 'Например, ⟨' + x + ', ' + y + '⟩: ' + x + ' ' + first + ' ' + z + ' и ' + z + ' ' + second + ' ' + y + ' — переход через z = ' + z + '.',
       noWit: 'Композиция пуста: ни одна стрелка первого шага не «стыкуется» со стрелкой второго.',
       invNote: 'Каждая стрелка развёрнута; правая матрица — левая, отражённая относительно диагонали. По предложению 2.1 Dom R⌣ = Im R и Im R⌣ = Dom R.',
+    },
+    uz: {
+      fig: '1-rasm',
+      title: 'Munosabat juftlar to‘plami, matritsa va graf sifatida',
+      aria: 'R munosabat matritsasi, natija matritsasi va yo‘naltirilgan graf',
+      show: 'Ko‘rsatish',
+      sWord: '$S$ =',
+      views: { R: '$R$', inv: '$R^{\\smile}$', RS: '$R \\cdot S$', SR: '$S \\cdot R$' },
+      sNames: { shift: 'siljish', id: '$i_A$', lt: 'oldinroq', R: '$R$' },
+      sLong: { shift: 'a→b→c→d→e→a siljishi', id: 'i_A tengligi', lt: '«alifbo bo‘yicha oldinroq»', R: 'R ning o‘zi' },
+      fig11: '11-rasm',
+      clear: 'Tozalash',
+      matR: 'R — bosing',
+      res: { inv: 'R⌣', RS: 'R · S', SR: 'S · R' },
+      graphOf: { R: 'R grafi', inv: 'R⌣ grafi', RS: 'R · S grafi', SR: 'S · R grafi' },
+      cellAria: (x, y, on) => '⟨' + x + ', ' + y + '⟩ juft: ' + (on ? 'R ga kiradi, olib tashlash uchun bosing' : 'R ga kirmaydi, qo‘shish uchun bosing'),
+      pairs: '$R$ dagi juftlar soni',
+      dom: '$\\mathrm{Dom}\\,R$',
+      im: '$\\mathrm{Im}\\,R$',
+      field: '$R$ ning sohasi',
+      setR: 'R = ',
+      setS: 'S = ',
+      setRes: { inv: 'R⌣ = ', RS: 'R · S = ', SR: 'S · R = ' },
+      emptyR: 'R bo‘sh: birorta ham juft yo‘q, shuning uchun Dom R = Im R = ∅.',
+      wit: (x, y, z, first, second) => 'Masalan, ⟨' + x + ', ' + y + '⟩: ' + x + ' ' + first + ' ' + z + ' va ' + z + ' ' + second + ' ' + y + ' — z = ' + z + ' orqali o‘tish.',
+      noWit: 'Kompozitsiya bo‘sh: birinchi qadamning birorta strelkasi ikkinchi qadam strelkasi bilan «tutashmaydi».',
+      invNote: 'Har bir strelka teskariga burilgan; o‘ng matritsa — chap matritsaning diagonalga nisbatan akslantirilgani. 2.1-tasdiqqa ko‘ra Dom R⌣ = Im R va Im R⌣ = Dom R.',
     },
   });
 

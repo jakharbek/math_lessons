@@ -118,10 +118,13 @@ function list(html, lang) {
 }
 
 /* ---------- проверки сегмента ---------- */
-const tags = (t) => (t.match(/<[^>]+>/g) || []).map((x) => x.replace(/\s(?:title|aria-label|data-label|data-title|data-name|alt)="[^"]*"/g, '')).sort().join('');
+const tags = (t) => (t.replace(/\$(?:\\.|[^$\\])*\$/g, '').match(/<[^>]+>/g) || []).map((x) => x.replace(/\s(?:title|aria-label|data-label|data-title|data-name|alt)="[^"]*"/g, '')).sort().join('');
 /** Формула без слов: содержимое \text{…}, \mbox{…}, \textit{…}, \mathrm{…} с кириллицей не сравнивается. */
 const bare = (t) => t.replace(/\\(text|textit|textbf|mbox|mathrm|operatorname|textrm)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g, '\\$1{}').replace(/\s+/g, '');
-const math = (t) => (t.match(/\$\$[\s\S]*?\$\$|\$(?:\\.|[^$\\])*\$/g) || []).map(bare).sort().join('\n');
+/** Формула со словами: порядок частей в переводе может быть другим («x делит y» → «x soni y ni bo‘ladi»), поэтому
+ *  сравниваются знаки формулы без слов, пробелов и порядка. */
+const loose = (t) => bare(t).replace(/\\(text|textit|textbf|mbox|mathrm|operatorname|textrm)\{\}|\\q?quad|\\[ ,;:!]|~/g, '').split('').sort().join('');
+const math = (t) => (t.match(/\$\$[\s\S]*?\$\$|\$(?:\\.|[^$\\])*\$/g) || []).map((x) => (/\\(text|mbox)/.test(x) ? loose(x) : bare(x))).sort().join('\n');
 function problems(src, tr, kind) {
   const bad = [];
   const a = mask(src);

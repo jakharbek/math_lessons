@@ -5,7 +5,7 @@
   const F = MC.fig;
   const S = MC.svg;
 
-  /* Строки интерфейса (переводы en и uz добавятся позже). */
+  /* Строки интерфейса (перевод en добавится позже). */
   const T = MC.i18n.pick({
     ru: {
       fig1: 'Рисунок 1',
@@ -29,6 +29,7 @@
       yes: 'да',
       no: 'нет',
       dash: '—',
+      and: ' и $1',
       elA: (x) => 'Элемент ' + x + ' множества A',
       elB: (x) => 'Элемент ' + x + ' множества B',
       picked: (x) => 'Выбран элемент «' + x + '» из A. Теперь нажмите на элемент B — стрелка из «' + x + '» в него появится или исчезнет.',
@@ -64,6 +65,65 @@
       fGlueHidden: (y1, y2) => 'f склеивает ' + y1 + ' и ' + y2 + ', но одно из них не значение g — склейка не видна, f · g инъективна. Из инъективности f · g следует инъективность g (упражнение 15(a)), но не f.',
       gGlue: (x1, x2) => 'g склеивает «' + x1 + '» и «' + x2 + '» — и f · g их склеит, какой бы ни была f: (f · g)(' + x1 + ') = (f · g)(' + x2 + ').',
       fGlue: (x1, x2) => 'g различает «' + x1 + '» и «' + x2 + '», но f склеивает их образы: (f · g)(' + x1 + ') = (f · g)(' + x2 + ').',
+    },
+    uz: {
+      fig1: '1-rasm',
+      title1: 'Strelkali sxema: funksiya, «ga», «ustiga», inyeksiya, inversiya',
+      plot1: 'A va B to‘plamlar orasidagi munosabatning strelkali sxemasi',
+      sizeA: '$A$ dagi elementlar',
+      sizeB: '$B$ dagi elementlar',
+      presets: 'Misollar',
+      pFunc: 'funksiya',
+      pNot: 'funksiya emas',
+      pInj: 'inyeksiya',
+      pOnto: '$B$ ning ustiga',
+      pBij: 'biyeksiya',
+      pEmpty: 'bo‘sh',
+      showInv: '$f^{\\smile}$ inversiyani ko‘rsatish',
+      rFunc: 'funksiyami?',
+      rMap: '$A$ ni $B$ ga akslantirishmi?',
+      rInj: 'inyektivmi?',
+      rOnto: '$A$ ni $B$ ning ustiga akslantirishmi?',
+      rInv: '$f^{\\smile}$ — funksiyami?',
+      yes: 'ha',
+      no: 'yo‘q',
+      dash: '—',
+      and: ' va $1',
+      elA: (x) => 'A to‘plamning ' + x + ' elementi',
+      elB: (x) => 'B to‘plamning ' + x + ' elementi',
+      picked: (x) => 'A dan «' + x + '» elementi tanlandi. Endi B ning elementini bosing — «' + x + '» dan unga strelka paydo bo‘ladi yoki yo‘qoladi.',
+      empty: 'Strelkalar yo‘q: bo‘sh munosabat — funksiya (bo‘sh funksiya), lekin A to‘plamni akslantirish emas: Dom f = ∅ ≠ A. A ning elementini, keyin B ning elementini bosing.',
+      fork: (x, ys) => '«' + x + '» dan ' + ys + ' ga strelkalar chiqadi — tarmoqlanish: y ≠ z bo‘lganda ⟨' + x + ', y⟩ ∈ f va ⟨' + x + ', z⟩ ∈ f. Bu funksiya emas. ',
+      merge: (y, xs) => '«' + y + '» ga ' + xs + ' dan strelkalar kiradi',
+      missing: (xs) => 'f — funksiya, lekin ' + xs + ' dan strelka chiqmaydi: Dom f ≠ A. Bu — A dan B ga akslantirish, lekin A to‘plamni B ga akslantirish emas.',
+      bij: 'f — A ni B ning ustiga inyektiv akslantirish (biyeksiya). f ning inversiyasi — funksiya va f ga teskari (3.17-natija).',
+      injOnly: (ys) => 'f — A ni B ga inyektiv akslantirish, lekin B ning ustiga emas: ' + ys + ' ga birorta ham strelka kirmaydi. Inversiya — funksiya, lekin faqat Im f da aniqlangan.',
+      ontoOnly: (m) => 'f — A ni B ning ustiga akslantirish, lekin inyektiv emas: ' + m + '. Inversiyada bu — tarmoqlanish, u funksiya emas (3.13-teorema), garchi f ning inversiya bilan kompozitsiyasi (avval inversiya, keyin f) i_B ayniy akslantirish bo‘lsa ham (3.6-teorema).',
+      neither: (m, ys) => 'f — A ni B ga akslantirish, inyektiv emas (' + m + ') va B ning ustiga emas (' + ys + ' ga strelka kirmaydi).',
+      invTail: ' Hozir strelkalar teskari o‘girilgan: inversiya ko‘rsatilgan.',
+      notFuncInv: (ok) => (ok ? 'Bunda inversiya — funksiya: B ning har bir nuqtasiga ko‘pi bilan bitta strelka kiradi.' : 'Inversiya ham funksiya emas.'),
+      fig2: '2-rasm',
+      title2: '$f \\cdot g$ kompozitsiya: avval $g$, keyin $f$',
+      plot2: 'A dan B ga g strelkalari, B dan C ga f strelkalari va A dan C ga kompozitsiya yoylari',
+      cBoth: 'ikkalasi inyektiv',
+      cG: '$g$ yopishtiradi',
+      cF: '$f$ yopishtiradi',
+      cHole: '$\\mathrm{Dom}\\,f$ da teshik',
+      showComp: '$f \\cdot g$ ni ko‘rsatish',
+      rDom: '$\\mathrm{Dom}\\,(f \\cdot g)$',
+      rgInj: '$g$ inyektiv',
+      rfInj: '$f$ inyektiv',
+      rfgInj: '$f \\cdot g$ inyektiv',
+      rfgOnto: '$f \\cdot g$ — $C$ ning ustiga',
+      elC: (x) => 'C to‘plamning ' + x + ' elementi',
+      pickA: (x) => 'A da «' + x + '» tanlandi: g(' + x + ') ni berish uchun B ning elementini bosing (qayta bosish strelkani olib tashlaydi).',
+      pickB: (x) => 'B da «' + x + '» tanlandi: f(' + x + ') ni berish uchun C ning elementini yoki g ni berish uchun A ning elementini bosing.',
+      gUndef: (x) => '«' + x + '» Dom(f · g) dan tushib qoladi: g(' + x + ') aniqlanmagan.',
+      fUndef: (x, y) => '«' + x + '» Dom(f · g) dan tushib qoladi: g(' + x + ') = ' + y + ', f esa ' + y + ' da aniqlanmagan (3.1-teorema: Dom(f · g) = {x | g(x) ∈ Dom f}).',
+      both: 'g va f inyektiv — demak, f · g ham inyektiv (3.9-teorema).',
+      fGlueHidden: (y1, y2) => 'f ' + y1 + ' va ' + y2 + ' ni yopishtiradi, lekin ulardan biri g ning qiymati emas — yopishish ko‘rinmaydi, f · g inyektiv. f · g ning inyektivligidan g ning inyektivligi kelib chiqadi (15(a) mashq), lekin f niki emas.',
+      gGlue: (x1, x2) => 'g «' + x1 + '» va «' + x2 + '» ni yopishtiradi — f qanday bo‘lmasin, f · g ham ularni yopishtiradi: (f · g)(' + x1 + ') = (f · g)(' + x2 + ').',
+      fGlue: (x1, x2) => 'g «' + x1 + '» va «' + x2 + '» ni farqlaydi, lekin f ularning obrazlarini yopishtiradi: (f · g)(' + x1 + ') = (f · g)(' + x2 + ').',
     },
   });
 
@@ -110,7 +170,7 @@
     p.arrow(x1 + dx * cut, y1 + dy * cut, x2 - dx * cut, y2 - dy * cut, cls, 'main');
   }
 
-  const listWords = (xs) => xs.map((x) => '«' + x + '»').join(', ').replace(/, ([^,]*)$/, ' и $1');
+  const listWords = (xs) => xs.map((x) => '«' + x + '»').join(', ').replace(/, ([^,]*)$/, T.and);
 
   /* =================================================================================
    * Рисунок 1. Стрелочная схема отношения f ⊂ A × B. Читатель рисует стрелки, рисунок
