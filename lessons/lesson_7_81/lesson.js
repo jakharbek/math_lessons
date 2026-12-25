@@ -55,7 +55,7 @@
       t1: 'Maydonlar minorasi va $B = \\{\\alpha_i\\beta_k\\}$ bazis',
       t2: 'Primitiv element $\\gamma = \\alpha + c\\beta$',
       ex: 'misol',
-      cols: ['maydon', 'biriktiramiz', 'oldingi maydon ustida minimal polinom', 'oldingi maydon ustida bazis', 'qavat darajasi'],
+      cols: ['maydon', 'biriktiramiz', 'oldingi maydon ustidagi minimal polinom', 'oldingi maydon ustidagi bazis', 'qavat darajasi'],
       grid: '$\\mathscr{F}$ maydonning $\\mathscr{Q}$ ustidagi $B$ bazisi (3.3-teorema): satrlar — quyi maydonning $\\alpha_i$ bazisi, ustunlar — yuqori qavatning $\\beta_k$ bazisi, katakda — $\\alpha_i\\beta_k$ ko‘paytma.',
       prim: 'primitiv elementni ko‘rsatish',
       deg: '$[\\mathscr{F} : \\mathscr{Q}]$ daraja', nb: '$B$ dagi elementlar',

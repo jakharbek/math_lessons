@@ -196,7 +196,7 @@
       topicInfo: (name, k) => name + ': ' + k + ' ta kitob nashr yillari bo‘yicha.',
       tr: 'tarjima', pb: 'masalalar to‘plami',
       toQuote: (n) => n + '-iqtibos',
-      chs: (list) => list.join(', ') + '-boblarga',
+      chs: (list) => list.join(', ') + (list.length > 1 ? '-boblarga' : '-bobga'),
       bookAria: (b, topic) => b.n + '-raqam, ' + b.au + ', ' + b.y + ', ' + topic,
       chLabel: 'bob',
       aria2: 'Ustunlar: Kulikovning 1–17-boblari uchun ro‘yxatdagi kitoblar soni',

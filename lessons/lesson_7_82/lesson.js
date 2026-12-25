@@ -63,7 +63,7 @@
       checked: 'tekshirilgan nomzodlar', verdict: '4.1-teorema bo‘yicha',
       yes: 'yechiladi', no: 'yechilmaydi', wait: '—',
       cand: 'nomzod', val: 'qiymat',
-      aria1: 'Kubik ko‘phad grafigi, uning ildizlari va ratsional ildizga nomzodlar',
+      aria1: 'Kubik polinom grafigi, uning ildizlari va ratsional ildizga nomzodlar',
       aria2: 'Birlik aylanaga ichki chizilgan muntazam ko‘pburchak',
       s0: (list) => 'Ratsional ildizga nomzodlar: $' + list + '$. «Qadam» tugmasini bosing.',
       sNo: (c, v) => '$' + c + '$ dagi qiymat $' + v + ' \\neq 0$ — ildiz emas.',
