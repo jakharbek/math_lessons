@@ -108,7 +108,9 @@ test('уроки en/ и uz/: есть для каждого готового у�
       const cr = cfg(ru);
       assert.deepEqual(cfg(html).map((o, i) => o.map(([k, v], j) => (cr[i] && cr[i][j] && cr[i][j][1] === 'text' ? [k, 'text'] : [k, v]))), cr, where + 'data-config');
       for (const a of ['id', 'data-widget', 'data-lesson', 'data-stars', 'data-page', 'data-kind']) assert.deepEqual(attrs(html, a), attrs(ru, a), where + a);
-      if (l.book) assert.deepEqual(attrs(html, 'href').map((x) => x.replace(/^\.\.\/\.\.\/\.\.\/assets/, '../../assets')), attrs(ru, 'href'), where + 'ссылки');
+      // порядок ссылок внутри фразы в переводе может быть другим
+      const links = (h) => attrs(h, 'href').map((x) => x.replace(/^(\.\.\/)+assets/, 'assets')).sort();
+      if (l.book) assert.deepEqual(links(html), links(ru), where + 'ссылки');
       assert.equal(dollars(html), dollars(ru), where + 'число $ (формулы)');
       const qa = quizzes(html);
       const qr = quizzes(ru);
