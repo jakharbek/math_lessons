@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en" data-lesson="1.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>1.3 Transforming graphs — Math, bone by bone</title>
+  <meta name="description" content="Transforming graphs bone by bone: shifts, stretches and reflections, why everything is reversed inside the parentheses, the order of transformations, absolute value, the vertex of a parabola and completing the square, feature standardization, the weight and bias of a neuron.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_1_1/kit.js,../../../lessons/lesson_1_3/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why this matters</h2>
+  <p class="lead">The parabola $y = 2x^2 - 12x + 13$ has the same shape as $y = x^2$: it was stretched, moved and lowered. Once you learn to see these actions in a formula, you can draw the graph without a table of values and find the minimum without a derivative. In machine learning the same actions occur at every step: features are shifted and compressed before training, and the weight and bias of a neuron stretch and shift one and the same curve.</p>
+  <p>Let us start with what usually confuses people. Compare $x^2$ and $(x - 3)^2$:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$x$</th><th>$-1$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th></tr></thead>
+    <tbody>
+      <tr><td>$x^2$</td><td>$1$</td><td>$0$</td><td>$1$</td><td>$4$</td><td>$9$</td><td>$16$</td><td>$25$</td></tr>
+      <tr><td>$(x - 3)^2$</td><td>$16$</td><td>$9$</td><td>$4$</td><td>$1$</td><td>$0$</td><td>$1$</td><td>$4$</td></tr>
+    </tbody>
+  </table></div>
+  <p>We subtracted $3$ from $x$, yet the graph moved <em>right</em>: the zero now stands under $x = 3$. Why does a minus sign move things toward plus? The answer to this question is the main point of the lesson; the rest follows from it.</p>
+  <p>We will need the notions of function, domain and composition, see <a data-lesson="1.2"></a>.</p>
+</section>
+
+<section id="outside">
+  <h2>Actions outside: the answer changes</h2>
+  <p>Suppose the graph of a function $f$ is known. The simplest thing is to do something with the ready answer $f(x)$.</p>
+  <div class="env def" data-name="transformations of the answer">
+    <p>$f(x) + c$ is a <strong>vertical shift</strong> by $c$. $A f(x)$ with $A \ne 0$ is a <strong>vertical stretch</strong> with the factor $A$: the distance from every point of the graph to the horizontal axis is multiplied by $|A|$, and for $A &lt; 0$ the point also moves to the other side of the axis.</p>
+  </div>
+  <p>Everything here is as expected. The point $(x, y)$ of the graph of $f$ goes to $(x, y + c)$ or to $(x, Ay)$: the abscissa is the same, the height changes. For $|A| &lt; 1$ the graph is pressed toward the axis; a stretch with the factor $\frac12$ is called a compression by a factor of $2$. Points on the axis itself do not move under multiplication: $A \cdot 0 = 0$, so the zeros of the function stay in place.</p>
+  <div class="env example" data-name="shift and stretch">
+    <p>The point $(2, 5)$ lies on the graph of $f$. On the graph of $f(x) - 3$ it corresponds to $(2, 2)$, on the graph of $3f(x)$ to $(2, 15)$, on the graph of $-\frac12 f(x)$ to $(2, -2.5)$.</p>
+  </div>
+</section>
+
+<section id="inside">
+  <h2>Actions inside: the input changes</h2>
+  <div class="env intuition">
+    <p>A film started $3$ minutes late. At the moment $x$ by the clock the screen shows minute $x - 3$ of the film. The time is reduced by subtraction, while everything on the screen happens later, that is, further to the right on the time axis.</p>
+  </div>
+  <p>Let us say the same precisely. The function $g(x) = f(x - 3)$ at the point $x$ gives what $f$ gave at the point $x - 3$, which is $3$ to the left. So every old answer now stands $3$ further to the right. For the old number $x_0$ to appear inside the parentheses again, the new input must be larger: $x - 3 = x_0$, that is, $x = x_0 + 3$.</p>
+  <div class="env def" data-name="transformations of the input">
+    <p>$f(x - a)$ is a <strong>horizontal shift</strong> by $a$ (right for $a &gt; 0$, left for $a &lt; 0$). $f(kx)$ with $k \ne 0$ is a <strong>horizontal compression</strong>: the distance from every point to the vertical axis is divided by $|k|$, and for $k &lt; 0$ the point also moves to the other side.</p>
+  </div>
+  <p>For $f(kx)$ the reasoning is the same: the old input $x_0$ appears inside if $kx = x_0$, that is, $x = \frac{x_0}{k}$. For $k = 2$ everything happens twice as early, so the graph is compressed. For a voice recording this is playback at double speed.</p>
+  <div class="env thm" data-name="where a point goes">
+    <p>Let $A \ne 0$, $k \ne 0$. The point $(x_0, y_0)$ lies on the graph of $f$ if and only if the point</p>
+    <div class="eq" id="eq-point">$$\left(\frac{x_0}{k} + a,\ A y_0 + c\right)$$</div>
+    <p>lies on the graph of the function</p>
+    <div class="eq" id="eq-general">$$g(x) = A\, f\big(k(x - a)\big) + c.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Take $x = \frac{x_0}{k} + a$. Then $k(x - a) = x_0$, so $x_0 \in D(f)$ is equivalent to $x \in D(g)$, and $g(x) = A f(x_0) + c$. If $y_0 = f(x_0)$, then $g(x) = A y_0 + c$, and the point lies on the graph of $g$. Conversely, if $g(x) = Ay_0 + c$, then $A f(x_0) = A y_0$, and dividing by $A \ne 0$ we get $f(x_0) = y_0$.</p>
+    </div>
+  </details>
+  <p>This single theorem shows everything at once: outside, the actions go “as written”, multiply by $A$ and add $c$; inside, they are inverted: divide by $k$ and add $a$ where the formula subtracted it.</p>
+  <dl class="legend"><dt>$k$</dt><dd>horizontal compression; for $k &lt; 0$ also a reflection left to right</dd><dt>$a$</dt><dd>horizontal shift</dd><dt>$A$</dt><dd>vertical stretch; for $A &lt; 0$ also a reflection top to bottom</dd><dt>$c$</dt><dd>vertical shift</dd></dl>
+
+  <div data-widget="construct">
+    <p class="figcaption">The pale curve is $f$, the blue one is $A f(k(x - a)) + c$. The orange arrow leads from a point of $f$ to its image. The blue point, the image of the origin, can be dragged: its coordinates are $(a, c)$. Check the root: for $k = -1$ it faces left, because the domain $x \ge 0$ was reflected. The “Back to f(x)” button resets the sliders.</p>
+  </div>
+</section>
+
+<section id="order">
+  <h2>The order of actions: factor out k first</h2>
+  <p>In the form $k(x - a)$ the shift is read off at once. But $f(2x - 6)$ is more common. By how much is the graph shifted, by $6$ or by $3$?</p>
+  <p>The old input $x_0$ appears inside if $2x - 6 = x_0$, that is, $x = \frac{x_0 + 6}{2} = \frac{x_0}{2} + 3$. Two orders are possible, and both are correct:</p>
+  <ul>
+    <li>add $6$ to $x_0$, then divide by $2$: first a shift by $6$, then a compression, and everything is compressed together with the shift;</li>
+    <li>divide $x_0$ by $2$, then add $3$: first a compression, then a shift by $3$.</li>
+  </ul>
+  <p>The mistake is to mix them: to compress and then shift by $6$.</p>
+  <div class="env thm" data-name="order of inner transformations">
+    <p>For $k \ne 0$ we have $f(kx - m) = f\!\left(k\left(x - \frac mk\right)\right)$. The graph of this function is obtained from the graph of $f$ by a compression with the factor $k$ followed by a shift by $\frac mk$, and also by a shift by $m$ followed by the compression. The compression followed by a shift by $m$ gives $f(kx - km)$, a different formula when $k \ne 1$ and $m \ne 0$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>To shift a ready graph $h$ by $s$ means to replace every $x$ in the formula $h(x)$ with $x - s$; to compress it means to replace every $x$ with $kx$.</p>
+      <p>Compression, then a shift by $\frac mk$: $f(x) \to f(kx) \to f\!\left(k\left(x - \frac mk\right)\right) = f(kx - m)$. Shift by $m$, then compression: $f(x) \to f(x - m) \to f(kx - m)$. Compression, then a shift by $m$: $f(x) \to f(kx) \to f(k(x - m)) = f(kx - km)$.</p>
+    </div>
+  </details>
+
+  <div data-widget="order">
+    <p class="figcaption">The polyline $f$ is defined on $[0, 4]$, its peak is $(1, 3)$. Choose a route and go through the steps. Pale lines are the previous steps, the orange point is the peak. Two routes lead to the target, the third misses it by $3$.</p>
+  </div>
+  <p>Outside it is the same story: $A f(x) + c$ means stretch first, then raise. The other way round gives $A(f(x) + c) = Af(x) + Ac$. But an inner action and an outer one may be swapped: one touches only abscissas, the other only ordinates.</p>
+  <p>A rule to remember: <strong>first factor out $k$, then read the shift</strong>. For example, $\sqrt{6 - 2x} = \sqrt{-2(x - 3)}$: compress the root by a factor of two, reflect it left to right, shift it right by $3$. The domain $[0, +\infty)$ turns into $(-\infty, 3]$.</p>
+</section>
+
+<section id="mirror">
+  <h2>Reflections and absolute value</h2>
+  <p>The factor $-1$ is a useful special case. By the theorem about a point, $-f(x)$ takes $(x_0, y_0)$ to $(x_0, -y_0)$, a reflection in the horizontal axis, and $f(-x)$ takes it to $(-x_0, y_0)$, a reflection in the vertical axis.</p>
+  <div class="env thm" data-name="absolute value outside and inside">
+    <p>1) The graph of $|f(x)|$ is obtained by reflecting upwards the part of the graph of $f$ below the horizontal axis and leaving the rest. 2) The graph of $f(|x|)$ is obtained by discarding everything to the left of the vertical axis and reflecting the right part there instead. The function $f(|x|)$ is even.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>1) By the definition of absolute value (<a data-lesson="1.1"></a>) $|f(x)| = f(x)$ where $f(x) \ge 0$, and $|f(x)| = -f(x)$ where $f(x) &lt; 0$.</p>
+      <p>2) For $x \ge 0$ we have $f(|x|) = f(x)$, for $x &lt; 0$ we have $f(|x|) = f(-x)$: at the point $x$ stands the answer for the symmetric point $-x &gt; 0$. Evenness: $f(|-x|) = f(|x|)$.</p>
+    </div>
+  </details>
+
+  <div data-widget="mirror">
+    <p class="figcaption">The pale curve is $f(x) = x^2 - 2x - 1$, the blue one is the result. Move the point $x$: the arrow shows how the answer changed. Compare $|f(x)|$ and $f(|x|)$: in the first case the lower part is reflected, in the second the right half.</p>
+  </div>
+  <div class="env thm" data-name="vertical axis of symmetry">
+    <p>The graph of the function $f(2a - x)$ is the reflection of the graph of $f$ in the line $x = a$. Hence the graph of $f$ is symmetric about this line if and only if $f(2a - x) = f(x)$ for all $x \in D(f)$ (and the domain is then symmetric too).</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>$f(2a - x) = f(-(x - 2a))$, that is, $k = -1$ and the shift is $2a$. The point $(x_0, y_0)$ goes to $(2a - x_0, y_0)$. The midpoint between $x_0$ and $2a - x_0$ is $a$, and the height is the same, so this is the reflection in $x = a$. A graph is symmetric if it coincides with its reflection, and graphs coincide exactly when the functions are equal.</p>
+    </div>
+  </details>
+  <p>For $a = 0$ we get the definition of an even function.</p>
+</section>
+
+<section id="parabola">
+  <h2>The parabola: a minimum without a derivative</h2>
+  <p>Back to $y = 2x^2 - 12x + 13$. Let us bring it to the form <a class="eq-ref" href="#eq-general"></a> with $f(x) = x^2$. To do this we complete the square: $x^2 - 6x$ is $(x - 3)^2$ without the nine.</p>
+  <div class="eq" id="eq-square">$$2x^2 - 12x + 13 = 2(x^2 - 6x) + 13 = 2\big((x - 3)^2 - 9\big) + 13 = 2(x - 3)^2 - 5.$$</div>
+  <p>We read: the parabola $x^2$ was stretched by a factor of two, shifted right by $3$ and lowered by $5$. A square is never negative, so the smallest value $-5$ is attained at $x = 3$ and only there. The roots: $(x - 3)^2 = 2.5$, $x = 3 \pm \sqrt{2.5}$, that is, $\approx 1.42$ and $\approx 4.58$. They are equally far from $3$.</p>
+  <div class="env thm" data-name="vertex of a parabola">
+    <p>For $\alpha \ne 0$</p>
+    <div class="eq" id="eq-vertex">$$\alpha x^2 + \beta x + \gamma = \alpha\left(x + \frac{\beta}{2\alpha}\right)^2 + \gamma - \frac{\beta^2}{4\alpha}.$$</div>
+    <p>Hence the graph is a shifted and stretched graph of $x^2$ with the vertex at the point $x^* = -\frac{\beta}{2\alpha}$ and the axis of symmetry $x = x^*$. For $\alpha &gt; 0$ the vertex gives the smallest value, for $\alpha &lt; 0$ the largest.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Expand the right-hand side: $\alpha x^2 + 2\alpha \cdot \frac{\beta}{2\alpha} x + \alpha \cdot \frac{\beta^2}{4\alpha^2} + \gamma - \frac{\beta^2}{4\alpha} = \alpha x^2 + \beta x + \gamma$. Next, $\left(x - x^*\right)^2 \ge 0$, with equality only at $x = x^*$; multiplication by $\alpha &gt; 0$ keeps the sign of the inequality, by $\alpha &lt; 0$ reverses it. Symmetry: $\big((2x^* - x) - x^*\big)^2 = (x^* - x)^2$.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="loss of a model with one weight">
+    <p>The model is $\hat y = wx$, the data are $(1, 3)$, $(2, 2)$, $(3, 7)$. The mean squared error is a function of $w$:</p>
+    <div class="eq" id="eq-lossw">$$L(w) = \frac{(w - 3)^2 + (2w - 2)^2 + (3w - 7)^2}{3} = \frac{14w^2 - 56w + 62}{3} = \frac{14}{3}(w - 2)^2 + 2.$$</div>
+    <p>This is a parabola: the best weight is $w^* = 2$, the smallest loss is $2$. It is not zero, since no line through the origin passes through all three points.</p>
+  </div>
+  <p>The same reasoning works for any data in which not all $x_i$ are zero: the coefficient of $w^2$ is $\frac1n\sum x_i^2 &gt; 0$, the coefficient of $w$ is $-\frac2n\sum x_i y_i$, so $w^* = \dfrac{\sum x_i y_i}{\sum x_i^2}$. Check: $\frac{3 + 4 + 21}{14} = 2$. When there are many weights, the vertex is found with the gradient (<a data-lesson="6.1"></a>).</p>
+</section>
+
+<section id="scaling">
+  <h2>Standardizing a feature: shifting and compressing data</h2>
+  <p>The area of an apartment is measured in tens, the number of rooms in units. To bring features to the same order of magnitude, each of them is shifted and compressed. What is transformed now is the numbers on the axis themselves, not a graph.</p>
+  <div class="env def" data-name="standardization">
+    <p>For numbers $x_1, \ldots, x_n$ the <strong>mean</strong> is $m = \frac1n\sum x_i$, and the <strong>standard deviation</strong> $s = \sqrt{\frac1n\sum (x_i - m)^2}$ is a typical distance to the mean. For $s &gt; 0$ <strong>standardization</strong> is the replacement</p>
+    <div class="eq" id="eq-std">$$z_i = \frac{x_i - m}{s}.$$</div>
+  </div>
+  <div class="env example" data-name="apartment areas">
+    <p>Areas in m²: $30, 50, 50, 50, 60, 60, 80, 100$. The sum is $480$, the mean is $m = 60$. The squared deviations are $900, 100, 100, 100, 0, 0, 400, 1600$, their mean is $\frac{3200}{8} = 400$, so $s = 20$. The new values are $-1.5,\ -0.5,\ -0.5,\ -0.5,\ 0,\ 0,\ 1,\ 2$.</p>
+    <p>The number $2$ reads “two standard deviations above the mean”. The values $z$ have no units.</p>
+  </div>
+  <div class="env thm" data-name="what standardization gives">
+    <p>The mean of the numbers $z_i$ is $0$, the standard deviation is $1$. The order and the ratios of distances are preserved: $z_i - z_j = \frac{x_i - x_j}{s}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>$\frac1n\sum z_i = \frac{1}{s}\left(\frac1n\sum x_i - m\right) = 0$. Since the mean is zero, the square of the standard deviation is $\frac1n\sum z_i^2 = \frac{1}{s^2} \cdot \frac1n\sum (x_i - m)^2 = \frac{s^2}{s^2} = 1$. The last formula is a subtraction in which $m$ cancels. Since $s &gt; 0$, the sign of a difference does not change.</p>
+    </div>
+  </details>
+  <p>The shape of the distribution does not change: the histogram is shifted and compressed, but it does not become symmetric or bell-shaped. A model trained on $z$ is expressed through the original feature by substitution:</p>
+  <div class="eq" id="eq-unscale">$$wz + b = w \cdot \frac{x - m}{s} + b = \frac{w}{s}\, x + \left(b - \frac{wm}{s}\right).$$</div>
+  <p>The set of possible functions is the same; only the convenience of the search changes: descent on the loss is usually faster when the features have the same scale (<a data-lesson="6.3"></a>).</p>
+</section>
+
+<section id="neuron">
+  <h2>A neuron: the weight compresses, the bias moves</h2>
+  <p>Take the sigmoid $\sigma(z) = \dfrac{1}{1 + e^{-z}}$, a smooth “step” from $0$ to $1$ with $\sigma(0) = 0.5$. It is discussed in detail in <a data-lesson="1.4" data-case="prep"></a>; only the shape matters here. A neuron with one input computes $\sigma(wx + b)$. Factor out $w$:</p>
+  <div class="eq" id="eq-neuron">$$\sigma(wx + b) = \sigma\!\left(w\left(x + \frac bw\right)\right), \qquad w \ne 0.$$</div>
+  <p>The weight $w$ compresses the sigmoid horizontally, and the shift moves its middle to the point $-\frac bw$, neither to $b$ nor to $-b$. This is the same “shift before or after the compression” trap as with $f(2x - 6)$.</p>
+  <div class="env thm" data-name="middle and width of the transition">
+    <p>For $w \ne 0$: 1) $\sigma(wx + b) = 0.5$ exactly at the point $x = -\frac bw$; 2) the segment of the $x$ axis on which the answer goes from $0.1$ to $0.9$ (or back) has the length $\dfrac{2\ln 9}{|w|} \approx \dfrac{4.39}{|w|}$; 3) $\sigma(-z) = 1 - \sigma(z)$, so changing the signs of $w$ and $b$ swaps the classes “yes” and “no”.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Let us solve $\sigma(z) = q$ for $0 &lt; q &lt; 1$: $1 + e^{-z} = \frac1q$, $e^{-z} = \frac{1 - q}{q}$, $z = \ln\frac{q}{1 - q}$. There is one solution.</p>
+      <p>1) For $q = 0.5$ we get $z = \ln 1 = 0$, that is, $wx + b = 0$. 2) For $q = 0.9$ and $q = 0.1$ we get $z = \ln 9$ and $z = -\ln 9$: the distance on the $z$ axis is $2\ln 9 \approx 4.39$. The substitution $z = wx + b$ compresses distances by a factor of $|w|$. 3) $\sigma(-z) = \frac{1}{1 + e^{z}} = \frac{e^{-z}}{e^{-z} + 1} = 1 - \frac{1}{1 + e^{-z}}$.</p>
+    </div>
+  </details>
+
+  <div data-widget="neuron">
+    <p class="figcaption">The pale curve is $\sigma(x)$, the blue one is $\sigma(wx + b)$, the orange band is the transition from $0.1$ to $0.9$. Change only $w$: the band will not just get narrower, it will also move, because the middle is $-\frac bw$. The orange point can be dragged, which changes the bias $b$ of the neuron.</p>
+  </div>
+  <p>Now the meaning of the weights is visible in the picture: $|w|$ is how sharply the neuron switches, the sign of $w$ is the direction, $-\frac bw$ is the threshold. The same holds for ReLU: $\max(0, wx + b)$ is the graph of $\max(0, x)$ with the kink at the point $-\frac bw$.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="f(x + 3) is “right by 3”">
+    <p>It is left. The old input $0$ appears inside when $x + 3 = 0$, that is, $x = -3$. A reliable check is to ask where the thing that used to be at zero is now.</p>
+  </div>
+  <div class="env warn" data-label="f(2x − 6) is “a shift by 6 after the compression”">
+    <p>The shift after the compression is $\frac62 = 3$: $f(2x - 6) = f(2(x - 3))$. The shift by $6$ is only made before the compression.</p>
+  </div>
+  <div class="env warn" data-label="f(2x) is “stretch by a factor of two”">
+    <p>Multiplication inside compresses: $\sin 2x$ oscillates twice as often. A horizontal stretch by a factor of two is $f\!\left(\frac x2\right)$.</p>
+  </div>
+  <div class="env warn" data-label="Confusing |f(x)| and f(|x|)">
+    <p>$|f(x)|$ has no negative answers; $f(|x|)$ may have them, but the function is even. For $f(x) = x - 2$: $|x - 2|$ is a corner with the vertex $(2, 0)$, and $|x| - 2$ is a corner with the vertex $(0, -2)$.</p>
+  </div>
+  <div class="env warn" data-label="Recomputing the mean and deviation on test data">
+    <p>The numbers $m$ and $s$ are part of the function the model applies. New data use the same $m$ and $s$ as in training; otherwise identical apartments would get different $z$.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="image of a point">
+    <p>The point $(2, 5)$ lies on the graph of $f$. Which point certainly lies on the graph of: a) $3f(x) - 2$; b) $f(x + 4)$; c) $f(-x) + 1$; d) $f(2x - 6)$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>a) $(2, 13)$: $3 \cdot 5 - 2$. b) $x + 4 = 2$, $x = -2$: $(-2, 5)$. c) $-x = 2$: $(-2, 6)$. d) $2x - 6 = 2$, $x = 4$: $(4, 5)$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="from words to a formula">
+    <p>The graph of $\sqrt x$ was shifted left by $2$, reflected in the horizontal axis and raised by $3$. Write down the function, its domain and its zero.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\sqrt{x + 2} \to -\sqrt{x + 2} \to 3 - \sqrt{x + 2}$. Domain: $x \ge -2$. Zero: $\sqrt{x + 2} = 3$, $x = 7$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="largest and smallest on a segment">
+    <p>Complete the square in $f(x) = -x^2 + 4x + 1$, find the roots and also the largest and smallest values on $[0, 5]$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$f(x) = -(x^2 - 4x) + 1 = -(x - 2)^2 + 5$. The roots are $x = 2 \pm \sqrt5$. The parabola opens downwards and the vertex $x = 2$ lies in $[0, 5]$, so the largest value is $5$. The smallest is where $(x - 2)^2$ is greatest, that is, at the point of the segment farthest from $2$: $f(5) = -9 + 5 = -4$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="domain and order">
+    <p>$D(f) = [0, 4]$. Find the domain of $f(6 - 2x)$ and describe the transformations that give its graph.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$0 \le 6 - 2x \le 4$ gives $1 \le x \le 3$, that is, $[1, 3]$. Factor out the coefficient: $6 - 2x = -2(x - 3)$. Compress by a factor of two toward the vertical axis: $[0, 2]$. Reflect left to right: $[-2, 0]$. Shift right by $3$: $[1, 3]$, the same result.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="returning a model to the original units">
+    <p>In training, the feature “travel time, min” took the values $12, 12, 20, 20$. It was standardized, and the model $\hat y = 8z + 40$ was trained. a) Find $m$ and $s$. b) Write the model in terms of $x$. c) What does the model answer for $x = 26$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>a) $m = 16$; the deviations are $\pm4$, so $s = 4$. b) $\hat y = 8 \cdot \frac{x - 16}{4} + 40 = 2x + 8$. c) $2 \cdot 26 + 8 = 60$; the same through $z$: $z = 2.5$, $8 \cdot 2.5 + 40 = 60$.</p>
+      <p>The weight $8$ is the increment per standard deviation, the weight $2$ is the increment per minute. Weights at standardized features are easier to compare with each other: different units of measurement do not interfere.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="building a neuron from a threshold">
+    <p>Choose $w$ and $b$ so that $\sigma(wx + b)$ equals $0.1$ at $x = 4$ and $0.9$ at $x = 6$. How should $w$ and $b$ be changed so that the answers swap places?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\sigma(z) = 0.9$ for $z = \ln 9$, $\sigma(z) = 0.1$ for $z = -\ln 9$. The system is $4w + b = -\ln 9$, $6w + b = \ln 9$. Subtract: $2w = 2\ln 9$, $w = \ln 9 \approx 2.197$, $b = -5\ln 9 \approx -10.986$. Check by the theorem: the middle is $-\frac bw = 5$, the width is $\frac{2\ln 9}{w} = 2$.</p>
+      <p>To swap the answers we need $1 - \sigma(wx + b) = \sigma(-wx - b)$: change the signs of both numbers.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="two axes of symmetry">
+    <p>A function $f$ is defined on $\mathbb{R}$, and its graph is symmetric about two lines $x = a$ and $x = b$, where $a &lt; b$. Prove that $f$ is periodic with the period $2(b - a)$, that is, $f(x + 2(b - a)) = f(x)$ for all $x$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>By the symmetry theorem $f(2a - x) = f(x)$ and $f(2b - x) = f(x)$ for all $x$. Substitute $2a - x$ for $x$ in the second equality: $f(2b - 2a + x) = f(2a - x)$. By the first equality the right-hand side is $f(x)$.</p>
+      <p>The meaning: two reflections in a row give a shift by twice the distance between the axes. For $\cos x$ the axes are $x = 0$ and $x = \pi$, the period is $2\pi$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Outside, “as written”: $f(x) + c$ raises by $c$, $Af(x)$ stretches vertically.</li>
+      <li>Inside, the other way round: $f(x - a)$ shifts right by $a$, $f(kx)$ compresses horizontally by a factor of $|k|$.</li>
+      <li>The point $(x_0, y_0)$ of the graph of $f$ goes to $\left(\frac{x_0}{k} + a,\ Ay_0 + c\right)$ on the graph of $Af(k(x - a)) + c$.</li>
+      <li>Factor out $k$ first: $f(kx - m) = f\!\left(k\left(x - \frac mk\right)\right)$.</li>
+      <li>$-f(x)$ and $f(-x)$ are reflections; $|f(x)|$ reflects the lower part upwards, $f(|x|)$ reflects the right half to the left.</li>
+      <li>Completing the square shows the vertex of a parabola: $x^* = -\frac{\beta}{2\alpha}$. The mean squared error of the model $wx$ is a parabola in $w$.</li>
+      <li>Standardization $z = \frac{x - m}{s}$ shifts and compresses data: mean $0$, deviation $1$, the same shape.</li>
+      <li>For the neuron $\sigma(wx + b)$ the threshold is $-\frac bw$, and the width of the transition is inversely proportional to $|w|$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "How do you get the graph of $f(x + 5)$ from the graph of $f$?", "options": ["shift right by $5$", "shift up by $5$", "shift left by $5$", "compress by a factor of $5$"], "answer": 2, "explain": "What was at zero now stands where $x + 5 = 0$, that is, at $-5$."},
+  {"q": "The graph of $f(x)$ passes through $(6, 2)$. Through which point does $f(3x)$ pass?", "options": ["$(2, 2)$", "$(18, 2)$", "$(6, 6)$", "$(3, 2)$"], "answer": 0, "explain": "We need $3x = 6$, that is, $x = 2$; the height does not change. The point $(18, 2)$ lies on the graph of $f\\left(\\frac x3\\right)$, and $(6, 6)$ on the graph of $3f(x)$."},
+  {"q": "Which shift must be made AFTER the compression to get $f(4x - 8)$ from $f(4x)$?", "options": ["right by $8$", "left by $2$", "right by $4$", "right by $2$"], "answer": 3, "explain": "$4x - 8 = 4(x - 2)$. The shift by $8$ is used when the shift is made before the compression."},
+  {"q": "What is the vertex of the parabola $y = 3x^2 + 6x - 1$?", "options": ["$(1, 8)$", "$(-1, -4)$", "$(-1, -1)$", "$(-2, -1)$"], "answer": 1, "explain": "$3(x^2 + 2x) - 1 = 3\\big((x + 1)^2 - 1\\big) - 1 = 3(x + 1)^2 - 4$. A common slip is to forget to multiply the subtracted one by $3$."},
+  {"q": "$f(x) = x^2 - 4$. How many common points does the graph of $|f(x)|$ have with the line $y = 3$?", "options": ["$2$", "$4$", "$3$", "$0$"], "answer": 1, "explain": "$x^2 - 4 = 3$ gives $x = \\pm\\sqrt7$, $x^2 - 4 = -3$ gives $x = \\pm1$. The last two points appeared after the lower part was reflected."},
+  {"q": "The neuron $\\sigma(2x - 6)$ answers $0.5$ at", "options": ["$x = 6$", "$x = -3$", "$x = 0$", "$x = 3$"], "answer": 3, "explain": "$2x - 6 = 0$. The middle is at $-\\frac bw = 3$; the number $b = -6$ itself is not the threshold."},
+  {"q": "A feature was standardized with $m = 50$, $s = 10$. An apartment got $z = -1.2$. What is the original feature?", "options": ["$38$", "$48.8$", "$62$", "$-12$"], "answer": 0, "explain": "The inverse transformation is $x = m + sz = 50 - 12 = 38$. First multiply by $s$, then add $m$: the order is reversed."},
+  {"q": "The weight of a neuron was doubled while the bias $b$ was kept. What happened to the transition ($b \\ne 0$)?", "options": ["it became twice as narrow, the middle stayed", "it became twice as wide, the middle stayed", "it became twice as narrow, the middle came twice as close to zero", "the width is the same, the middle moved"], "answer": 2, "explain": "$f(2x)$ compresses everything toward the vertical axis, the middle included: $-\\frac{b}{2w}$. To keep the middle in place, $b$ must be doubled too."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

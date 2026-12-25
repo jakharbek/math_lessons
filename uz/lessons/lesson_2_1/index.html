@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="uz" data-lesson="2.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2.1 Limit — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Limit mayda detallarigacha: ε va δ orqali ta’rif, bir tomonlama va cheksiz limitlar, ketma-ketlik limiti, limitlar arifmetikasi isbotlari bilan, birinchi ajoyib limit, uzluksizlik va oraliq qiymat haqidagi teorema.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_2_1/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Ayni paytdagi tezlik — nol vaqtda bosilgan yo‘lni nolga bo‘lish demak. Nolni qo‘yib bo‘lmaydi, tezlik esa bor. Limit ana shunday sonlarni topadi: u nuqta yaqinidagi qiymatlar qayoqqa borayotganiga qaraydi va nuqtaning o‘zidagi qiymatni talab qilmaydi.</p>
+  <p>Butun dars bitta funksiyaga tayanadi:</p>
+  <div class="eq" id="eq-f">$$f(x) = \frac{x^3 - 1}{x - 1}.$$</div>
+  <p>$x = 1$ nuqtada $\frac00$ hosil bo‘ladi va qiymat yo‘q. Lekin $x = 1{,}001$ da u $3{,}003001$ ga, $x = 0{,}999$ da esa $2{,}997001$ ga teng. $3$ soni o‘z-o‘zidan ko‘zga tashlanadi. «Funksiya $3$ ga intiladi» deganda aniq nimani tasdiqlaymiz va buni qanday isbotlaymiz?</p>
+  <p>Keyingi hamma narsa limitga tayanadi: hosila limit sifatida ta’riflanadi (<a data-lesson="2.2"></a>), «o‘qitish yaqinlashdi» degan so‘z yo‘qotish qiymatlari ketma-ketligining limiti borligini bildiradi, «kichik qadamda yo‘qotish kamayadi» degan va’da esa yetarlicha kichik atroflar haqidagi tasdiqdir.</p>
+</section>
+
+<section id="idea">
+  <h2>Intuitsiya: qiymatlar qayoqqa boradi</h2>
+  <p>$1$ nuqtaga ikki tomondan yaqinlashamiz va $f$ ning qiymatlarini yozamiz.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Chapdan: $x$</th><th>$f(x)$</th><th>O‘ngdan: $x$</th><th>$f(x)$</th></tr></thead>
+      <tbody>
+        <tr><td>$0{,}5$</td><td>$1{,}75$</td><td>$1{,}5$</td><td>$4{,}75$</td></tr>
+        <tr><td>$0{,}9$</td><td>$2{,}71$</td><td>$1{,}1$</td><td>$3{,}31$</td></tr>
+        <tr><td>$0{,}99$</td><td>$2{,}9701$</td><td>$1{,}01$</td><td>$3{,}0301$</td></tr>
+        <tr><td>$0{,}999$</td><td>$2{,}997001$</td><td>$1{,}001$</td><td>$3{,}003001$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ikkala ustun ham $3$ ga yaqinlashadi. Sababi qisqa ko‘paytirish formulasidan ko‘rinadi: $x^3 - 1 = (x-1)(x^2 + x + 1)$, shuning uchun $x \ne 1$ da</p>
+  <div class="eq" id="eq-cancel">$$f(x) = x^2 + x + 1.$$</div>
+  <p>Grafik — $(1;\, 3)$ nuqtasi olib tashlangan parabola. $x - 1$ ga qisqartirish mumkin, chunki $x = 1$ nuqtaning o‘zi qaralmaydi.</p>
+  <div class="env intuition">
+    <p>Limit — aniqlik haqidagi kelishuv. Siz $3$ soni atrofida istalgancha kichik ruxsatni aytasiz. Men qiymatlar shu ruxsatga tushishi uchun $1$ nuqtaga qanchalik yaqin borish kerakligini javob beraman. Istalgan ruxsatingizga javob bera olsam, limit $3$ ga teng.</p>
+  </div>
+  <p>Jadval javobni sezdiradi, lekin isbotlamaydi: unda chekli sondagi satr bor, $1$ nuqta yaqinida esa cheksiz ko‘p son bor. Shuning uchun ta’rif kerak.</p>
+</section>
+
+<section id="definition">
+  <h2>$\varepsilon$ va $\delta$ orqali ta’rif</h2>
+  <p>Eslatamiz: $|x - a|$ — sonlar orasidagi masofa, $0 &lt; |x - a| &lt; \delta$ shart esa $a$ nuqtaning o‘yilgan atrofini beradi: $a$ ning o‘zidan tashqari $\delta$ dan yaqin nuqtalar (<a data-lesson="1.1"></a>).</p>
+  <div class="env def" data-name="funksiyaning nuqtadagi limiti">
+    <p>$f$ funksiya $a$ nuqtaning biror o‘yilgan atrofida aniqlangan bo‘lsin. Agar har bir $\varepsilon &gt; 0$ uchun shunday $\delta &gt; 0$ topilsaki,</p>
+    <div class="eq" id="eq-def">$$0 &lt; |x - a| &lt; \delta \implies |f(x) - L| &lt; \varepsilon,$$</div>
+    <p>$L$ soni $f$ funksiyaning $a$ nuqtadagi <strong>limiti</strong> (limit) deyiladi. $\lim\limits_{x \to a} f(x) = L$ yoki $x \to a$ da $f(x) \to L$ deb yoziladi.</p>
+  </div>
+  <dl class="legend">
+    <dt>$\varepsilon$</dt><dd>qiymatga beriladigan ruxsat: balandlik bo‘yicha $(L - \varepsilon;\, L + \varepsilon)$ yo‘lak</dd>
+    <dt>$\delta$</dt><dd>shu ruxsatga javob: $x$ ni qanchalik yaqin olish kerak; $\delta$ soni $\varepsilon$ ga bog‘liq</dd>
+    <dt>$0 &lt; |x - a|$</dt><dd>nuqtaning o‘zi chiqarib tashlangan: $f(a)$ qiymat limitga ta’sir qilmaydi, u umuman bo‘lmasligi ham mumkin</dd>
+  </dl>
+  <h3>Mayda detallarigacha: limit $3$ ga tengligini isbotlaymiz</h3>
+  <div class="bones">
+    <details class="bone" open><summary>Chetlanishni yozib, $|x - 1|$ ni ajratamiz</summary><div class="bone-body">
+      <p>$x \ne 1$ da <a class="eq-ref" href="#eq-cancel"></a> formulaga ko‘ra</p>
+      <div class="eq nonum">$$|f(x) - 3| = |x^2 + x - 2| = |x - 1| \cdot |x + 2|.$$</div>
+      <p>Birinchi ko‘paytuvchi nazoratimizda: u $\delta$ dan kichik. Ikkinchisini chegaralash qoldi.</p>
+    </div></details>
+    <details class="bone"><summary>Ikkinchi ko‘paytuvchini chegaralaymiz</summary><div class="bone-body">
+      <p>Darhol $\delta \le 1$ deb kelishamiz. U holda $0 &lt; x &lt; 2$ va $|x + 2| &lt; 4$. Demak, $|f(x) - 3| &lt; 4\,|x - 1|$.</p>
+      <details class="bone"><summary>Nega $\delta \le 1$ ni talab qilish mumkin?</summary><div class="bone-body"><p>Mos $\delta$ ni doim kichraytirish mumkin: $0 &lt; |x - a| &lt; \delta$ shart qat’iyroq bo‘ladi, xulosa esa saqlanadi. Shuning uchun yuqoridan chegaralash hech narsani buzmaydi.</p></div></details>
+    </div></details>
+    <details class="bone"><summary>$\varepsilon$ bo‘yicha $\delta$ ni tanlaymiz</summary><div class="bone-body">
+      <p>$4\,|x - 1| \le \varepsilon$, ya’ni $|x - 1| \le \frac{\varepsilon}{4}$ bo‘lishini xohlaymiz. Olamiz:</p>
+      <div class="eq" id="eq-delta">$$\delta = \min\left(1,\ \frac{\varepsilon}{4}\right).$$</div>
+    </div></details>
+    <details class="bone"><summary>Boshidan oxirigacha tekshiramiz</summary><div class="bone-body">
+      <p>$\varepsilon &gt; 0$ istalgan, $\delta$ — <a class="eq-ref" href="#eq-delta"></a> dan va $0 &lt; |x - 1| &lt; \delta$ bo‘lsin. U holda $|x + 2| &lt; 4$ va</p>
+      <div class="eq nonum">$$|f(x) - 3| = |x-1| \cdot |x+2| &lt; \frac{\varepsilon}{4} \cdot 4 = \varepsilon.$$</div>
+      <p>Ta’rif bajarildi: $\lim\limits_{x \to 1} \frac{x^3 - 1}{x - 1} = 3$. $\varepsilon = 0{,}1$ uchun javob — $\delta = 0{,}025$.</p>
+    </div></details>
+  </div>
+  <p>Eng katta $\delta$ ni izlash shart emas: istalgan mos kelgani yetarli. $\varepsilon = 0{,}1$ uchun eng kattasi taxminan $0{,}033$ ga teng, bizning $0{,}025$ esa qo‘pol bahodan chiqdi, lekin kvadrat tengsizlik yechishga to‘g‘ri kelmadi.</p>
+  <div data-widget="eps-delta"><p class="figcaption">«Aniqlik $\varepsilon$» ni bering va «Atrof $\delta$» ni shunday tanlangki, grafikning biror bo‘lagi ham to‘q sariq bo‘lmasin. «δ = ε/4 ni olish» tugmasi isbotdagi $\delta$ ni qo‘yadi. Yo‘lak torayganda «Masshtab» ni kattalashtiring. So‘ng «Funksiya» ni almashtiring: «sakrash» va $\sin\frac{1}{x-1}$ uchun kichik $\varepsilon$ da mos $\delta$ yo‘q.</p></div>
+  <p>Rasm ta’rifning inkorini ham ko‘rsatadi. Hech bo‘lmaganda bitta «yomon» ruxsat $\varepsilon$ bo‘lsa, $L$ soni limit <strong>emas</strong>: qanday $\delta$ olmaylik, o‘yilgan $\delta$-atrofda $|f(x) - L| \ge \varepsilon$ bo‘lgan $x$ topiladi. $\sin\frac{1}{x-1}$ va istalgan $L$ uchun $\varepsilon = 1$ yomon bo‘ladi: $1$ nuqtaga istalgancha yaqin joyda $1$ va $-1$ qiymatlar uchraydi, ular orasidagi masofa $2$, ikkalasi ham bitta songa $1$ dan yaqin bo‘la olmaydi.</p>
+  <div class="env thm" data-name="limitning yagonaligi">
+    <p>Funksiya bir nuqtada ikkita turli limitga ega bo‘la olmaydi.</p>
+  </div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p>$x \to a$ da $f(x) \to L$ va $f(x) \to M$, bunda $L \ne M$ bo‘lsin. $\varepsilon = \frac{|L - M|}{2} &gt; 0$ ni olamiz. Bu ruxsat uchun $\delta_1$ ($L$ uchun) va $\delta_2$ ($M$ uchun) topiladi. $0 &lt; |x - a| &lt; \min(\delta_1, \delta_2)$ bo‘lgan $x$ ni tanlaymiz. Uchburchak tengsizligiga ko‘ra</p>
+    <div class="eq nonum">$$|L - M| \le |L - f(x)| + |f(x) - M| &lt; 2\varepsilon = |L - M|.$$</div>
+    <p>Son o‘zidan kichik bo‘lib chiqdi — ziddiyat.</p>
+  </div></details>
+</section>
+
+<section id="sides">
+  <h2>Bir tomondan va cheksizlikkacha</h2>
+  <p>Ba’zan funksiya nuqtaning chap va o‘ng tomonida o‘zini turlicha tutadi va tomonlarni alohida qarash kerak bo‘ladi.</p>
+  <div class="env def" data-name="bir tomonlama limitlar">
+    <p>Har bir $\varepsilon &gt; 0$ uchun shunday $\delta &gt; 0$ topilsaki, $a &lt; x &lt; a + \delta$ da $|f(x) - L| &lt; \varepsilon$ bo‘lsa, $L$ soni <strong>o‘ng limit</strong> (right-hand limit) deyiladi: $\lim\limits_{x \to a^+} f(x) = L$. <strong>Chap limit</strong> $\lim\limits_{x \to a^-} f(x)$ xuddi shunday, lekin $a - \delta &lt; x &lt; a$ uchun ta’riflanadi.</p>
+  </div>
+  <div class="env thm" data-name="limit va ikki tomon">
+    <p>$\lim\limits_{x \to a} f(x)$ limit mavjud va $L$ ga teng bo‘lishi uchun ikkala bir tomonlama limit mavjud va $L$ ga teng bo‘lishi zarur va yetarli.</p>
+  </div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p>Limit $L$ ga teng bo‘lsa, ta’rifdagi $\delta$ har bir tomon uchun yaraydi: tomon o‘yilgan atrofning qismidir. Aksincha, $\varepsilon$ uchun o‘ngda $\delta_1$, chapda $\delta_2$ yarasin. $\delta = \min(\delta_1, \delta_2)$ ni olamiz. $0 &lt; |x - a| &lt; \delta$ bo‘lgan nuqta $a$ ning yo o‘ngida, yo chapida yotadi va ikkala holda ham $|f(x) - L| &lt; \varepsilon$.</p>
+  </div></details>
+  <div class="env example" data-name="zinapoya">
+    <p>$x &lt; 0$ da $H(x) = 0$ va $x \ge 0$ da $H(x) = 1$ bo‘lsin. Chegara (porog) shunday ishlaydi: «ishladi — ishlamadi». Bu yerda $\lim\limits_{x \to 0^-} H(x) = 0$, $\lim\limits_{x \to 0^+} H(x) = 1$. Tomonlar mos kelmadi, nolda limit yo‘q, garchi $H(0) = 1$ qiymat bor bo‘lsa ham.</p>
+  </div>
+  <p>«Istalgancha uzoq» va «istalgancha katta» so‘zlari tengsizliklar tiliga xuddi shunday o‘giriladi.</p>
+  <div class="env def" data-name="limitlar va cheksizlik">
+    <p>$\lim\limits_{x \to +\infty} f(x) = L$: har bir $\varepsilon &gt; 0$ uchun shunday $A$ soni topiladiki, barcha $x &gt; A$ da $|f(x) - L| &lt; \varepsilon$.</p>
+    <p>$\lim\limits_{x \to a} f(x) = +\infty$: har bir $M$ soni uchun shunday $\delta &gt; 0$ topiladiki, $0 &lt; |x - a| &lt; \delta$ da $f(x) &gt; M$.</p>
+    <p>$x \to -\infty$ uchun $x &gt; A$ shart $x &lt; A$ ga, $-\infty$ limit uchun $f(x) &gt; M$ shart $f(x) &lt; M$ ga almashtiriladi.</p>
+  </div>
+  <div class="env example" data-name="gorizontal chiziqqa yaqinlashish">
+    <p>$\lim\limits_{x \to +\infty} \frac{2x+1}{x+3} = 2$ ekanini ko‘rsatamiz. $x &gt; 0$ da chetlanish:</p>
+    <div class="eq nonum">$$\left|\frac{2x+1}{x+3} - 2\right| = \frac{5}{x+3} &lt; \frac5x.$$</div>
+    <p>$x \ge \frac5\varepsilon$ da o‘ng tomon $\varepsilon$ dan katta emas, shuning uchun $A = \frac5\varepsilon$ yaraydi. Sonlarda: $x = 10$ da kasr $1{,}615$ ga, $x = 100$ da $1{,}951$ ga, $x = 1000$ da $1{,}995$ ga teng.</p>
+  </div>
+  <div class="env note">
+    <p>$\lim f(x) = +\infty$ yozuvi xatti-harakatni tasvirlaydi: qiymatlar istalgan sondan oshib ketadi. Bunday funksiyaning son ko‘rinishidagi limiti yo‘q va limitlar arifmetikasi teoremalari unga qo‘llanmaydi: $\infty$ belgisi bilan son kabi ishlash mumkin emas.</p>
+  </div>
+</section>
+
+<section id="sequences">
+  <h2>Ketma-ketlik limiti</h2>
+  <p>$x_1, x_2, x_3, \dots$ ketma-ketlik — $n$ nomerning funksiyasi. «Oxirgi» nomerga yaqinlashib bo‘lmaydi, nomer faqat o‘sishi mumkin. <a data-lesson="1.4"></a> darsida $e$ soni shunday paydo bo‘lgan edi; endi aniq ta’rif beramiz.</p>
+  <div class="env def" data-name="ketma-ketlik limiti">
+    <p>Agar har bir $\varepsilon &gt; 0$ uchun shunday $N$ nomer topilsaki,</p>
+    <div class="eq" id="eq-seq">$$n \ge N \implies |x_n - L| &lt; \varepsilon,$$</div>
+    <p>$L$ soni $(x_n)$ ketma-ketlikning limiti deyiladi: $\lim\limits_{n \to \infty} x_n = L$. Limiti son bo‘lgan ketma-ketlik <strong>yaqinlashuvchi</strong> (convergent) deyiladi.</p>
+  </div>
+  <p>Boshqacha aytganda, $L$ atrofidagi istalgan yo‘lakdan tashqarida faqat chekli sondagi had yotadi. Eng sodda misol — $\frac1n \to 0$: $\varepsilon &gt; 0$ uchun istalgan $N &gt; \frac1\varepsilon$ nomer yaraydi.</p>
+  <div data-widget="seq-limit"><p class="figcaption">Nuqtalar — ketma-ketlik hadlari, yo‘lak — ruxsat. «Aniqlik $\varepsilon$» ni kamaytiring: $N$ nomer o‘sadi, lekin har safar topiladi. «Ketma-ketlik» ni $(-1)^n$ yoki $\sqrt n$ ga o‘tkazing: ularning limiti yo‘q.</p></div>
+  <p>Rasmdagi $\sqrt n$ ketma-ketlik — ogohlantirish. Qo‘shni hadlar yaqinlashadi, $\sqrt{n+1} - \sqrt n \to 0$, ketma-ketlikning o‘zi esa istalgan chegaradan oshib ketadi. Kichik qadamlar hali yaqinlashishni bildirmaydi.</p>
+  <p>Funksiya limitini to‘liq ketma-ketliklar orqali tasvirlash mumkin.</p>
+  <div class="env thm" data-name="Geyne">
+    <p>$f$ funksiya $a$ nuqtaning $U$ o‘yilgan atrofida aniqlangan bo‘lsin. $\lim\limits_{x \to a} f(x) = L$ tenglik faqat va faqat $x_n \to a$ bo‘lgan <strong>har bir</strong> $x_n \in U$ nuqtalar ketma-ketligi uchun $f(x_n) \to L$ bo‘lganda to‘g‘ri.</p>
+  </div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p><strong>Zarurligi.</strong> Limit $L$ ga teng va $x_n \to a$, $x_n \ne a$ bo‘lsin. $\varepsilon &gt; 0$ bo‘yicha funksiya limiti ta’rifidan $\delta$ ni topamiz. Bu $\delta$ uchun shunday $N$ nomer topiladiki, $n \ge N$ da $0 &lt; |x_n - a| &lt; \delta$ bajariladi. Demak, $n \ge N$ da $|f(x_n) - L| &lt; \varepsilon$.</p>
+    <p><strong>Yetarliligi.</strong> $L$ funksiyaning limiti emas deb faraz qilaylik. U holda shunday $\varepsilon &gt; 0$ borki, unga hech qanday $\delta$, jumladan $\delta = \frac1n$ ham yaramaydi. Shuning uchun har bir $n$ uchun $0 &lt; |x_n - a| &lt; \frac1n$ va $|f(x_n) - L| \ge \varepsilon$ bo‘lgan $x_n \in U$ nuqtani tanlash mumkin. Qurilgan ketma-ketlik $a$ ga yaqinlashadi, $f(x_n)$ esa $L$ ga yaqinlashmaydi. Bu shartga zid.</p>
+  </div></details>
+  <p>Teorema ikki tomonga ham qulay. Limit <em>yo‘qligini</em> isbotlash uchun javobi har xil ikkita ketma-ketlik yetarli. Nolda $\sin\frac1x$ uchun $x_n = \frac{1}{2\pi n}$ va $x'_n = \frac{1}{2\pi n + \pi/2}$ ni olamiz: ikkalasi ham nolga intiladi, lekin birinchisida qiymatlar $0$ ga, ikkinchisida $1$ ga teng. Funksiyalar limiti haqidagi barcha teoremalar esa ketma-ketliklar uchun ham to‘g‘ri: isbotlar o‘sha, faqat «$0 &lt; |x - a| &lt; \delta$» o‘rnida «$n \ge N$», ikkita $\delta$ ning kichigi o‘rnida ikkita nomerning kattasi turadi.</p>
+</section>
+
+<section id="arithmetic">
+  <h2>Limitlar arifmetikasi</h2>
+  <p>Har safar $\delta$ tanlash zerikarli. Buni bir marta — isbotda qilamiz, keyin esa qoidalar bo‘yicha hisoblaymiz.</p>
+  <div class="env thm" data-name="limitlar arifmetikasi">
+    <p>$\lim\limits_{x \to a} f(x) = L$ va $\lim\limits_{x \to a} g(x) = M$ sonlar bo‘lsin. U holda</p>
+    <div class="eq" id="eq-arith">$$\begin{gathered} \lim_{x \to a} \bigl(f(x) + g(x)\bigr) = L + M, \\[4pt] \lim_{x \to a} f(x)\,g(x) = LM, \\[4pt] \lim_{x \to a} \frac{f(x)}{g(x)} = \frac LM \quad (M \ne 0). \end{gathered}$$</div>
+  </div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p><strong>Yig‘indi.</strong> $\varepsilon &gt; 0$ bo‘yicha har bir funksiyaga $\frac\varepsilon2$ ruxsat va ikkita $\delta$ ning kichigini olamiz. Bu atrofda</p>
+    <div class="eq nonum">$$|f + g - L - M| \le |f - L| + |g - M| &lt; \frac\varepsilon2 + \frac\varepsilon2 = \varepsilon.$$</div>
+    <p><strong>Ko‘paytma.</strong> $L\,g(x)$ ni qo‘shib ayiramiz:</p>
+    <div class="eq nonum">$$|fg - LM| \le |f - L| \cdot |g| + |L| \cdot |g - M|.$$</div>
+    <p>$a$ yaqinida $g$ funksiya chegaralangan: $1$ ruxsat uchun $|g| &lt; |M| + 1$ bo‘lgan atrof topiladi. Yana ham kichikroq $\delta$ da o‘sha yerda $|f - L| &lt; \frac{\varepsilon}{2(|M| + 1)}$ va $|g - M| &lt; \frac{\varepsilon}{2(|L| + 1)}$ bajarilsin. U holda birinchi qo‘shiluvchi $\frac\varepsilon2$ dan kichik, ikkinchisi ham, yig‘indi esa $\varepsilon$ dan kichik.</p>
+    <p><strong>Bo‘linma.</strong> $\frac1g \to \frac1M$ ekanini isbotlash yetarli: qolganini ko‘paytma qoidasi bajaradi. $\frac{|M|}{2}$ ruxsat uchun $|g - M| &lt; \frac{|M|}{2}$, demak, $|g| &gt; \frac{|M|}{2} &gt; 0$ bo‘lgan atrof topiladi va bo‘lish mumkin. Unda</p>
+    <div class="eq nonum">$$\left|\frac1g - \frac1M\right| = \frac{|g - M|}{|g| \cdot |M|} \le \frac{2}{M^2}\,|g - M|.$$</div>
+    <p>Atrofni $|g - M| &lt; \frac{M^2 \varepsilon}{2}$ bo‘ladigan qilib kichraytiramiz va o‘ng tomon $\varepsilon$ dan kichik bo‘ladi.</p>
+  </div></details>
+  <p>Ta’rifdan darhol ko‘rinadiki, $\lim\limits_{x \to a} c = c$ va $\lim\limits_{x \to a} x = a$. Bu 4-teorema bilan birga barcha ko‘phadlar va maxraji noldan farqli kasrlarning limitini oddiy qo‘yish bilan beradi. Bizning funksiya: $\lim\limits_{x \to 1}(x^2 + x + 1) = 1 + 1 + 1 = 3$ — bitta ham $\delta$ siz.</p>
+  <h3>$\frac00$ bilan nima qilish kerak</h3>
+  <p>$M = 0$ bo‘lsa, bo‘linma qoidasi jim turadi. $L \ne 0$ da kasr aniqlangan joyida moduli bo‘yicha cheksiz o‘sadi, $L = 0$ da esa hammasi bo‘lishi mumkin:</p>
+  <div class="eq nonum">$$\lim_{x \to 0} \frac{3x}{x} = 3, \qquad \lim_{x \to 0} \frac{x^2}{x} = 0, \qquad \lim_{x \to 0} \frac{x}{x^3} = +\infty.$$</div>
+  <p>Shuning uchun $\frac00$ <strong>aniqmaslik</strong> (indeterminate form) deyiladi: bu yozuv faqat qo‘yishning o‘zi yetmasligini bildiradi. Ifodani <a class="eq-ref" href="#eq-cancel"></a> da qilganimizdek almashtirish kerak: ko‘paytuvchilarga ajratish, qisqartirish, qo‘shmasiga ko‘paytirish. $\frac\infty\infty$, $\infty - \infty$, $0 \cdot \infty$, $1^\infty$ ham aniqmasliklardir. Qiyin hollar uchun hosilalar bor: Lopital qoidasi <a data-lesson="2.3"></a> darsida ko‘rilgan.</p>
+  <p>Har bir usulni <a href="../../trainers/limit/index.html">«Limit» trenajyorida</a> alohida mashq qilish mumkin: u har bir qadamni tekshiradi.</p>
+  <h3>Ikki tomondan siqish</h3>
+  <div class="env thm" data-name="ikki militsioner haqida">
+    <p>$a$ nuqtaning o‘yilgan atrofida $g(x) \le f(x) \le h(x)$ bajarilsin.</p>
+    <p>a) Agar $\lim\limits_{x \to a} g(x) = \lim\limits_{x \to a} h(x) = L$ bo‘lsa, $\lim\limits_{x \to a} f(x) = L$ ham bo‘ladi.</p>
+    <p>b) Agar o‘yilgan atrofda $f(x) \le M$ va $f(x) \to L$ bo‘lsa, $L \le M$. Xuddi shu narsa $\ge$ tengsizlik uchun ham to‘g‘ri.</p>
+  </div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p>a) $\varepsilon &gt; 0$ bo‘yicha $g(x) &gt; L - \varepsilon$ va $h(x) &lt; L + \varepsilon$ bo‘lgan atrofni topamiz. U holda $L - \varepsilon &lt; g(x) \le f(x) \le h(x) &lt; L + \varepsilon$, ya’ni $|f(x) - L| &lt; \varepsilon$.</p>
+    <p>b) $L &gt; M$ bo‘lsin. $\varepsilon = L - M$ uchun $f(x) &gt; L - \varepsilon = M$ bo‘lgan atrof topiladi. Bu $f(x) \le M$ shartga zid.</p>
+  </div></details>
+  <p>Qat’iy tengsizlik limitda noqat’iy bo‘lib qolishi mumkin: barcha $n$ da $\frac1n &gt; 0$, limit esa $0$ ga teng.</p>
+</section>
+
+<section id="sine">
+  <h2>$\frac{\sin x}{x}$ ning limiti</h2>
+  <p>Bu yerda ham $\frac00$, lekin qisqartiradigan narsa yo‘q. Geometriya va siqish yordam beradi.</p>
+  <div class="env thm" data-name="birinchi ajoyib limit">
+    <p>Agar $x$ burchak radianlarda o‘lchangan bo‘lsa,</p>
+    <div class="eq" id="eq-sin">$$\lim_{x \to 0} \frac{\sin x}{x} = 1.$$</div>
+  </div>
+  <div data-widget="sin-arc"><p class="figcaption">Birlik aylana. To‘q sariq kesma — sinus, uzunligi $x$ bo‘lgan ko‘k yoy — radianlardagi burchak, feruza rangli kesma — tangens. Nuqtani aylana bo‘ylab torting yoki «$x$ burchak, radian» ni nolga suring va $\frac{\sin x}{x}$ nisbatni kuzating.</p></div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p>$0 &lt; x &lt; \frac\pi2$ bo‘lsin. Rasmda bir-birining ichida yotgan uchta shakl bor: balandligi $\sin x$ bo‘lgan uchburchak, sektor va kateti $\operatorname{tg} x$ bo‘lgan to‘g‘ri burchakli uchburchak. Uchburchaklarning asosi — $1$ ga teng radius, sektor esa yuzi $\pi$ bo‘lgan doiraning $\frac{x}{2\pi}$ qismini tashkil qiladi, shuning uchun yuzlar $\frac{\sin x}{2}$, $\frac x2$ va $\frac{\operatorname{tg} x}{2}$ ga teng. Bundan</p>
+    <div class="eq" id="eq-chain">$$\sin x &lt; x &lt; \operatorname{tg} x = \frac{\sin x}{\cos x}.$$</div>
+    <p>Chap tengsizlikdan $\frac{\sin x}{x} &lt; 1$, o‘ngidan $\frac{\sin x}{x} &gt; \cos x$. Demak, $\cos x &lt; \frac{\sin x}{x} &lt; 1$. Ikkala funksiya ham juft, shuning uchun tengsizlik $-\frac\pi2 &lt; x &lt; 0$ da ham to‘g‘ri.</p>
+    <p>$\cos x \to 1$ ekanini ko‘rsatish qoldi. <a class="eq-ref" href="#eq-chain"></a> dan $|\sin x| \le |x|$ kelib chiqadi, bundan</p>
+    <div class="eq nonum">$$0 \le 1 - \cos x = 2\sin^2\frac x2 \le 2 \cdot \frac{x^2}{4} = \frac{x^2}{2} \to 0.$$</div>
+    <p>5-teoremaga ko‘ra $\cos x$ va $1$ orasida siqilgan kasr $1$ ga intiladi.</p>
+  </div></details>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>$x$</th><th>$\cos x$</th><th>$\frac{\sin x}{x}$</th></tr></thead>
+      <tbody>
+        <tr><td>$1$</td><td>$0{,}54030$</td><td>$0{,}84147$</td></tr>
+        <tr><td>$0{,}5$</td><td>$0{,}87758$</td><td>$0{,}95885$</td></tr>
+        <tr><td>$0{,}1$</td><td>$0{,}99500$</td><td>$0{,}99833$</td></tr>
+        <tr><td>$0{,}01$</td><td>$0{,}99995$</td><td>$0{,}99998$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ma’nosi: kichik burchaklarda $\sin x \approx x$. Bu yerda radianlar muhim. Agar $t$ burchak graduslarda bo‘lsa, $\sin t^\circ = \sin\frac{\pi t}{180}$ va $\frac{\sin t^\circ}{t}$ ning limiti $\frac{\pi}{180} \approx 0{,}01745$ ga teng.</p>
+</section>
+
+<section id="continuity">
+  <h2>Uzluksizlik</h2>
+  <p>Yaxshi funksiyalarda limit qo‘yish bilan topiladi. Bu xossaning o‘z nomi bor.</p>
+  <div class="env def" data-name="uzluksizlik">
+    <p>$a$ nuqta atrofida aniqlangan $f$ funksiya uchun</p>
+    <div class="eq" id="eq-cont">$$\lim_{x \to a} f(x) = f(a)$$</div>
+    <p>bo‘lsa, u shu nuqtada <strong>uzluksiz</strong> (continuous) deyiladi. Funksiya har bir ichki nuqtada uzluksiz bo‘lsa, uchlarda esa qiymatlari bir tomonlama limitlar bilan mos kelsa ($a$ da o‘ngdan, $b$ da chapdan), u $[a;\, b]$ kesmada uzluksiz bo‘ladi.</p>
+  </div>
+  <p>Tenglikda uchta talab bor: $f(a)$ qiymat bor, limit bor, ular teng. Hech bo‘lmaganda bittasi buzilsa, nuqtada <strong>uzilish</strong> bor.</p>
+  <ul>
+    <li><strong>Bartaraf qilinadigan:</strong> limit bor, qiymat esa yo‘q yoki boshqa. <a class="eq-ref" href="#eq-f"></a> funksiya shunday; $f(1) = 3$ deb olsak, uzilish yo‘qoladi.</li>
+    <li><strong>Sakrash:</strong> bir tomonlama limitlar bor, lekin ular har xil. $H$ zinapoya shunday.</li>
+    <li><strong>Ikkinchi tur:</strong> chekli bir tomonlama limitlardan hech bo‘lmaganda bittasi yo‘q, masalan, nolda $\frac{1}{x^2}$ va $\sin\frac1x$.</li>
+  </ul>
+  <div class="env thm" data-name="uzluksiz funksiyalar qanday yig‘iladi">
+    <p>a) $f$ va $g$ funksiyalar $a$ nuqtada uzluksiz bo‘lsa, $f + g$, $fg$ va $g(a) \ne 0$ da $\frac fg$ ham uzluksiz.</p>
+    <p>b) $x \to a$ da $g(x) \to b$, $f$ esa $b$ nuqtada uzluksiz bo‘lsa, $f(g(x)) \to f(b)$. Xususan, uzluksiz funksiyalarning kompozitsiyasi uzluksiz.</p>
+    <p>c) Ko‘phadlar, $\sin x$, $\cos x$, $e^x$ barcha $x$ da, $\ln x$ esa $x &gt; 0$ da uzluksiz.</p>
+  </div>
+  <details class="proof"><summary>Isbot</summary><div class="proof-body">
+    <p>a) Bu $L = f(a)$, $M = g(a)$ bo‘lgandagi 4-teorema.</p>
+    <p>b) $\varepsilon$ bo‘yicha $\eta &gt; 0$ ni topamiz: $|y - b| &lt; \eta$ dan $|f(y) - f(b)| &lt; \varepsilon$ kelib chiqadi. $y = b$ da ham bu to‘g‘ri: uzluksizlik ta’rifida nuqtaning o‘zini chiqarib tashlamasa ham bo‘ladi. $\eta$ bo‘yicha $\delta$ ni topamiz: $0 &lt; |x - a| &lt; \delta$ dan $|g(x) - b| &lt; \eta$ kelib chiqadi. Birlashtiramiz: $|f(g(x)) - f(b)| &lt; \varepsilon$.</p>
+    <p>c) Ko‘phadlar o‘zgarmaslar va $x$ dan qo‘shish va ko‘paytirish bilan yig‘ilgan. Sinus uchun $|\cos t| \le 1$ va $|\sin t| \le |t|$ ni qo‘llaymiz:</p>
+    <div class="eq nonum">$$|\sin x - \sin a| = 2\left|\sin\frac{x-a}{2} \cos\frac{x+a}{2}\right| \le |x - a|.$$</div>
+    <p>Kosinus — kompozitsiya: $\cos x = \sin\left(\frac\pi2 - x\right)$. Eksponenta uchun <a data-lesson="1.4"></a> darsidagi $e^t \ge 1 + t$ tengsizlikni olamiz. $t$ ni $-t$ ga almashtirib, $e^{-t} \ge 1 - t$ ni, $t &lt; 1$ da esa $e^t \le \frac{1}{1-t}$ ni hosil qilamiz. Demak, $1 + t \le e^t \le \frac{1}{1-t}$ va 5-teoremaga ko‘ra $t \to 0$ da $e^t \to 1$. U holda $e^x = e^a e^{x-a} \to e^a$. Logarifm uchun o‘sha darsda $u &gt; -1$ da $\frac{u}{1+u} \le \ln(1+u) \le u$ isbotlangan, bundan $u \to 0$ da $\ln(1+u) \to 0$. $\ln x = \ln a + \ln\left(1 + \frac{x-a}{a}\right) \to \ln a$ deb yozish qoldi.</p>
+  </div></details>
+  <p>Demak, shu funksiyalardan yig‘ilgan istalgan formulaning limiti u aniqlangan nuqtada qo‘yish bilan topiladi. Ish qo‘yib bo‘lmaydigan joyda boshlanadi.</p>
+</section>
+
+<section id="ivt">
+  <h2>Oraliq qiymat haqidagi teorema</h2>
+  <p>Ertalab $-5^\circ$, kunduzi $+3^\circ$ bo‘lgan bo‘lsa, qaysidir paytda aynan nol bo‘lgan. Chunki harorat uzluksiz o‘zgaradi.</p>
+  <div class="env thm" data-name="oraliq qiymat haqida">
+    <p>$f$ funksiya $[a;\, b]$ kesmada uzluksiz, $y$ soni esa $f(a)$ va $f(b)$ orasida yotsin. U holda $f(c) = y$ bo‘ladigan $c \in [a;\, b]$ topiladi. Xususan, kesma uchlarida qiymatlar har xil ishorali bo‘lsa, ichida ildiz bor.</p>
+  </div>
+  <details class="proof"><summary>Teng ikkiga bo‘lish bilan isbot</summary><div class="proof-body">
+    <p>$f$ ni $f - y$ ga almashtirib, kerak bo‘lsa ishorasini o‘zgartirib, hammasini $f(a) \le 0 \le f(b)$ holga keltiramiz va ildiz izlaymiz. $a_0 = a$, $b_0 = b$ deb olamiz. Har qadamda $m = \frac{a_k + b_k}{2}$ o‘rtani olamiz. $f(m) &lt; 0$ bo‘lsa, keyingi kesma — $[m;\, b_k]$, aks holda — $[a_k;\, m]$. Doim $f(a_k) \le 0 \le f(b_k)$, uzunlik esa</p>
+    <div class="eq" id="eq-half">$$b_k - a_k = \frac{b - a}{2^k}.$$</div>
+    <p>$a_k$ sonlar kamaymaydi va $b$ dan oshmaydi. To‘g‘ri chiziqning to‘laligiga ko‘ra (<a data-lesson="1.1"></a>) ularning aniq yuqori chegarasi $c$ bor. Har bir $b_k$ barcha $a_n$ lardan kichik emas, shuning uchun $a_k \le c \le b_k$. Bundan $|a_k - c|$ va $|b_k - c|$ sonlar $\frac{b-a}{2^k}$ dan katta emas. $2^k \ge 1 + k$ bo‘lgani uchun bu miqdor nolga intiladi va $a_k \to c$, $b_k \to c$.</p>
+    <p>Uzluksizlikka ko‘ra $f(a_k) \to f(c)$ va $f(b_k) \to f(c)$. 5-teoremaning b) bandiga ko‘ra $f(a_k) \le 0$ dan $f(c) \le 0$, $f(b_k) \ge 0$ dan esa $f(c) \ge 0$ kelib chiqadi. Demak, $f(c) = 0$.</p>
+  </div></details>
+  <p>Isbot tayyor algoritmni beradi — <strong>teng ikkiga bo‘lish</strong> (bisection). U bilan $\sqrt[3]{2}$ ni, ya’ni $x^3 - 2$ funksiyaning $[1;\, 2]$ dagi ildizini topamiz.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Qadam</th><th>O‘rtasi $m$</th><th>$m^3 - 2$</th><th>Yangi kesma</th></tr></thead>
+      <tbody>
+        <tr><td>$1$</td><td>$1{,}5$</td><td>$1{,}375$</td><td>$[1;\, 1{,}5]$</td></tr>
+        <tr><td>$2$</td><td>$1{,}25$</td><td>$-0{,}0469$</td><td>$[1{,}25;\, 1{,}5]$</td></tr>
+        <tr><td>$3$</td><td>$1{,}375$</td><td>$0{,}5996$</td><td>$[1{,}25;\, 1{,}375]$</td></tr>
+        <tr><td>$4$</td><td>$1{,}3125$</td><td>$0{,}2610$</td><td>$[1{,}25;\, 1{,}3125]$</td></tr>
+        <tr><td>$5$</td><td>$1{,}28125$</td><td>$0{,}1033$</td><td>$[1{,}25;\, 1{,}28125]$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Har bir qadam noaniqlikni ikki baravar kamaytiradi. O‘n qadamda u $2^{10} = 1024$ marta kamayadi. Aniq qiymat $\sqrt[3]2 = 1{,}259921\ldots$ kesmalarning har birida yotadi.</p>
+  <div data-widget="bisect"><p class="figcaption">«Keyingi qadam» ni bosing: grafik ostida ichma-ich kesmalar yig‘iladi, ildiz har birining ichida qoladi. «Boshidan» dastlabki kesmani qaytaradi. «Funksiya: zinapoya» ni tanlang: uchlarda ishoralar har xil, ildiz esa yo‘q, chunki funksiya uzilishga ega.</p></div>
+</section>
+
+<section id="ml">
+  <h2>Mashinaviy o‘qitishda</h2>
+  <h3>Formuladagi limit va kompyuterdagi limit</h3>
+  <p>$x = 1 + h$ da <a class="eq-ref" href="#eq-f"></a> ning limiti — $\lim\limits_{h \to 0} \frac{(1+h)^3 - 1}{h}$, ya’ni $x^3$ ning $1$ nuqtadagi hosilasi. Ta’rifga ko‘ra $h$ qancha kichik bo‘lsa, $3$ ga shuncha yaqin. Buni ikkilangan aniqlikdagi sonlarda tekshiramiz.</p>
+<pre><code class="language-python">for k in (1, 3, 5, 8, 11, 13, 15, 16):
+    h = 10.0 ** -k
+    print(k, ((1 + h) ** 3 - 1) / h)
+
+# 1 3.310000000000004
+# 3 3.0030009999997276
+# 5 3.000030000110953
+# 8 3.0000000039720476
+# 11 3.000000248221113
+# 13 2.9976021664879227
+# 15 3.330669073875469
+# 16 0.0</code></pre>
+  <p>$h = 10^{-8}$ gacha aniqlik oshadi, keyin pasayadi, $h = 10^{-16}$ da esa nol chiqadi: $1 + h$ soni $1$ ga yaxlitlandi. Surat — deyarli teng sonlar ayirmasi, juda kichik $h$ ga bo‘lgandan keyin yaxlitlash xatosi ulkan bo‘lib ketadi. Limit — haqiqiy sonlarning xossasi; kompyuterda esa haddan tashqari kichik bo‘lmagan $h$ ni tanlashga to‘g‘ri keladi. Gradiyentlarni tekshirishda bu qanday qilinishi <a data-lesson="8.4"></a> darsida aytilgan.</p>
+  <h3>Harorat: silliq funksiyadan chegaraga</h3>
+  <p>$T &gt; 0$ haroratli sigmoida — bu $\sigma\left(\frac zT\right) = \frac{1}{1 + e^{-z/T}}$. $z$ ni qayd etib, $T$ ni nolga o‘ngdan intiltiramiz.</p>
+  <div class="eq" id="eq-temp">$$\lim_{T \to 0^+} \sigma\left(\frac zT\right) = \begin{cases} 1, &amp; z &gt; 0, \\ \frac12, &amp; z = 0, \\ 0, &amp; z &lt; 0. \end{cases}$$</div>
+  <p>$z = 1$ da: $T = 1$ uchun $\sigma = 0{,}7311$ va $T = 0{,}1$ uchun $0{,}99995$. Ikkinchi tomondan, $T \to +\infty$ da $\frac zT \to 0$ va istalgan $z$ da $\sigma \to \frac12$: model kirishlarni farqlamay qo‘yadi. Har bir $\sigma\left(\frac zT\right)$ funksiya $z$ bo‘yicha uzluksiz, limiti esa nolda uzilishga ega. Chegara qaror qabul qilish uchun qulay, lekin uning hosilasi noldan boshqa hamma joyda nolga teng; shuning uchun silliq sigmoida o‘qitiladi.</p>
+  <h3>«O‘qitish yaqinlashdi»</h3>
+  <p>Qat’iy aytganda, bu limit haqidagi tasdiq: $t \to \infty$ da $L_t$ yo‘qotish yoki $w_t$ parametrlar limitga ega. Biz faqat chekli sondagi qadamni ko‘ramiz va bir qadamdagi kichik $|L_{t+1} - L_t|$ o‘zgarish yaqinlashishni isbotlamaydi — $\sqrt n$ ni eslang. Uni $0 &lt; q &lt; 1$ bo‘lgan $|w_t - w^*| \le C q^t$ ko‘rinishidagi baho bilan isbotlash mumkin: o‘ng tomon nolga intiladi va 5-teorema ishlaydi. Bunday baholar <a data-lesson="6.3"></a> darsida keltirib chiqarilgan.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Limit nuqtadagi qiymatga teng"><p>Bu faqat uzluksiz funksiyalar uchun to‘g‘ri. $\frac{x^3-1}{x-1}$ ning $1$ nuqtada qiymati yo‘q, limiti esa bor. $f(1) = 100$ deb to‘ldirsak ham, limit $3$ ga tengligicha qoladi.</p></div>
+  <div class="env warn" data-label="Nol bo‘lingan nol — limit yo‘q"><p>$\frac00$ — ifodani almashtirish kerakligi haqidagi signal. Javob istalgan son, cheksizlik yoki limitning yo‘qligi bo‘lishi mumkin.</p></div>
+  <div class="env warn" data-label="Avval delta, keyin epsilon"><p>Tartib muhim: avval $\varepsilon$ aytiladi, keyin unga $\delta$ topiladi. Barcha $\varepsilon$ ga bitta $\delta$ talab qilinsa, shartni faqat nuqta yaqinida o‘zgarmas funksiyalar bajaradi.</p></div>
+  <div class="env warn" data-label="Yig‘indi qoidasini tekshirmasdan qo‘llash"><p>Qo‘shiluvchilarning limitlari son sifatida mavjud bo‘lishi kerak. $\lim\limits_{x \to +\infty}\bigl((x + 1) - x\bigr) = 1$, garchi «$\infty - \infty$» yozuvini nol deb o‘qigingiz kelsa ham.</p></div>
+  <div class="env warn" data-label="Bitta ketma-ketlik yetarli"><p>$\sin\frac1x$ uchun $x_n = \frac{1}{2\pi n}$ ketma-ketlik $0$ limitni beradi, lekin funksiyaning limiti yo‘q. Geyne teoremasida <em>barcha</em> ketma-ketliklar kerak. Bittasi faqat rad etishga yaraydi.</p></div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="qo‘yish yoki almashtirish">
+    <p>Limitlarni toping: a) $\lim\limits_{x \to 3} \frac{x^2 - 2x}{x + 1}$; b) $\lim\limits_{x \to 2} \frac{x^2 - 5x + 6}{x^2 - 4}$; c) $\lim\limits_{x \to +\infty} \frac{3x^2 - 5}{2x^2 + x + 1}$.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>a) $3$ nuqtada maxraj $4 \ne 0$ ga teng, shuning uchun qo‘yamiz: $\frac{9 - 6}{4} = \frac34$.</p>
+      <p>b) Qo‘yish $\frac00$ beradi. Ko‘paytuvchilarga ajratamiz: $x \ne 2$ da $\frac{(x-2)(x-3)}{(x-2)(x+2)} = \frac{x-3}{x+2}$. Limit $-\frac14$ ga teng.</p>
+      <p>c) Surat va maxrajni $x^2$ ga bo‘lamiz: $\frac{3 - 5/x^2}{2 + 1/x + 1/x^2} \to \frac32$, chunki $\frac1x \to 0$ va $\frac{1}{x^2} \to 0$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ta’rif bo‘yicha isbotlash">
+    <p>$\lim\limits_{x \to 3}(x^2 - 2x) = 3$ ekanini ta’rif bo‘yicha isbotlang. Isbotingiz $\varepsilon = 0{,}1$ uchun qanday $\delta$ beradi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Chetlanish: $|x^2 - 2x - 3| = |x - 3| \cdot |x + 1|$. $\delta \le 1$ bo‘lsin, u holda $2 &lt; x &lt; 4$ va $|x + 1| &lt; 5$. $\delta = \min\left(1, \frac\varepsilon5\right)$ ni olamiz. $0 &lt; |x - 3| &lt; \delta$ da chetlanish $\frac\varepsilon5 \cdot 5 = \varepsilon$ dan kichik. $\varepsilon = 0{,}1$ uchun $\delta = 0{,}02$ chiqadi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="ikki tomon">
+    <p>a) $\frac{x^2 - 4}{|x - 2|}$ ning $2$ nuqtada limiti bormi? b) $x &lt; 2$ da $g(x) = kx + 1$, $x \ge 2$ da $g(x) = x^2 - k$ bo‘lgan funksiya qaysi $k$ da $2$ nuqtada uzluksiz?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>a) $x &gt; 2$ da kasr $x + 2 \to 4$ ga teng. $x &lt; 2$ da modul $-(x - 2)$ ga, kasr esa $-(x + 2) \to -4$ ga teng. Bir tomonlama limitlar har xil, limit yo‘q.</p>
+      <p>b) Chap limit $2k + 1$, o‘ng limit va qiymat $4 - k$. $2k + 1 = 4 - k$ shart $k = 1$ ni beradi; u holda ikkala tomon ham $3$ ga teng.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="birinchi ajoyib limit">
+    <p>$\lim\limits_{x \to 0} \frac{\sin 5x}{3x}$ va $\lim\limits_{x \to 0} \frac{1 - \cos x}{x^2}$ ni toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Qayta yozamiz: $\frac{\sin 5x}{3x} = \frac53 \cdot \frac{\sin 5x}{5x}$. $x \to 0$ da $t = 5x \to 0$ ham bo‘ladi, bunda $t \ne 0$, shuning uchun ikkinchi ko‘paytuvchi $1$ ga intiladi. Javob $\frac53$.</p>
+      <p>Ikkinchi limitda $1 - \cos x = 2\sin^2\frac x2$, shuning uchun kasr $\frac12\left(\frac{\sin(x/2)}{x/2}\right)^2 \to \frac12$ ga teng. Tekshirish: $x = 0{,}1$ da $0{,}49958$ chiqadi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="haroratli softmax">
+    <p>Model uchta sinfga $2$, $1$, $1$ baho berdi. $T &gt; 0$ haroratda birinchi sinf ehtimolligi $p_1 = \frac{e^{2/T}}{e^{2/T} + e^{1/T} + e^{1/T}}$ ga teng. $T = 1$ va $T = 0{,}5$ da $p_1$ ni, shuningdek, $T \to 0^+$ va $T \to +\infty$ dagi limitlarni toping. Baholar $2$, $2$, $1$ bo‘lsa, noldagi limit qanday o‘zgaradi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Surat va maxrajni $e^{2/T}$ ga bo‘lamiz: $p_1 = \frac{1}{1 + 2e^{-1/T}}$. $T = 1$ da bu $0{,}576$, $T = 0{,}5$ da $0{,}787$.</p>
+      <p>$T \to 0^+$ da $\frac1T \to +\infty$, $e^{-1/T} \to 0$ va $p_1 \to 1$: softmax eng katta bahoni tanlashga aylanadi. $T \to +\infty$ da $e^{-1/T} \to 1$ va $p_1 \to \frac13$: barcha sinflar teng ehtimolli.</p>
+      <p>$2, 2, 1$ baholar uchun: $p_1 = \frac{1}{2 + e^{-1/T}} \to \frac12$. Ikki yetakchi ehtimollikni teng bo‘lib oladi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="eksponentaning noldagi qiyaligi">
+    <p>$e^x \ge 1 + x$ tengsizlikdan $\lim\limits_{x \to 0} \frac{e^x - 1}{x} = 1$ ekanini keltirib chiqaring.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>7-teorema isbotida $x &lt; 1$ da $1 + x \le e^x \le \frac{1}{1 - x}$ hosil qilingan. $1$ ni ayiramiz: $x \le e^x - 1 \le \frac{x}{1-x}$.</p>
+      <p>$0 &lt; x &lt; 1$ da $x$ ga bo‘lamiz: $1 \le \frac{e^x - 1}{x} \le \frac{1}{1-x}$. $x &lt; 0$ da bo‘lish tengsizlik belgilarini o‘zgartiradi: $\frac{1}{1-x} \le \frac{e^x - 1}{x} \le 1$. Ikkala holda ham kasr $1$ va $\frac{1}{1-x} \to 1$ orasida siqilgan. 5-teoremaga ko‘ra bir tomonlama limitlar $1$ ga teng, demak, limit ham $1$ ga teng.</p>
+      <p>Bu $e^x$ ning noldagi hosilasi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="qo‘zg‘almas nuqta">
+    <p>$f$ funksiya $[0;\, 1]$ da uzluksiz va uning barcha qiymatlari $[0;\, 1]$ da yotadi. $f(c) = c$ bo‘lgan $c$ topilishini isbotlang. $\cos x = x$ tenglama ildizi yotgan kesma uzunligi $10^{-6}$ dan oshmasligi uchun necha marta teng ikkiga bo‘lish kerak?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$g(x) = f(x) - x$ funksiya uzluksiz, $g(0) = f(0) \ge 0$, $g(1) = f(1) - 1 \le 0$. $0$ soni $g(1)$ va $g(0)$ orasida yotadi va 8-teoremaga ko‘ra $g(c) = 0$, ya’ni $f(c) = c$ bo‘lgan $c$ bor.</p>
+      <p>Kosinus $[0;\, 1]$ da $\cos 1 \approx 0{,}540$ dan $1$ gacha qiymat qabul qiladi, shuning uchun teorema qo‘llanadi. <a class="eq-ref" href="#eq-half"></a> formulaga ko‘ra $2^{-k} \le 10^{-6}$, ya’ni $k \ge \log_2 10^6 \approx 19{,}93$ kerak. $20$ qadam yetarli. Ildiz — $c \approx 0{,}739085$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\lim\limits_{x \to a} f(x) = L$: har bir $\varepsilon &gt; 0$ uchun shunday $\delta &gt; 0$ borki, $0 &lt; |x - a| &lt; \delta$ dan $|f(x) - L| &lt; \varepsilon$ kelib chiqadi. Nuqtaning o‘zidagi qiymat rol o‘ynamaydi.</li>
+      <li>Limit yagona. U chap va o‘ng limitlar mos kelgandagina mavjud.</li>
+      <li>Ketma-ketlikda $\delta$ o‘rnida $N$ nomer turadi. Barcha $x_n \to a$, $x_n \ne a$ ketma-ketliklar uchun $f(x_n) \to L$ bo‘lsa, funksiya limiti $L$ ga teng.</li>
+      <li>Qismlarning limiti son bo‘lsa va maxraj nolga intilmasa, yig‘indi, ko‘paytma va bo‘linma limiti qismlab hisoblanadi.</li>
+      <li>$\frac00$ — almashtirish kerakligi haqidagi signal: ajratish, qisqartirish, siqish. $\frac{\sin x}{x} \to 1$ shunday hosil bo‘ladi.</li>
+      <li>Uzluksizlik: limit qiymatga teng. Kesmada uzluksiz funksiya barcha oraliq qiymatlarni qabul qiladi va ildiz teng ikkiga bo‘lish bilan topiladi.</li>
+    </ul>
+  </div>
+  <p>Endi o‘zgarish tezligini qat’iy ta’riflash uchun hamma narsa bor: <a data-lesson="2.2"></a>.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Limit ta’rifida $0 &lt; |x - a|$ shart bor. Uni olib tashlasak, nima o‘zgaradi?", "options": ["Hech narsa, shart bezak uchun turibdi", "Ta’rif $f(a)$ qiymat mavjud va $L$ ga teng bo‘lishini talab qiladigan bo‘ladi", "Limit yagona bo‘lmay qoladi", "Limit bir tomonlama bo‘lib qoladi"], "answer": 1, "explain": "Bu shartsiz $|f(x) - L| &lt; \\varepsilon$ tengsizlikka $x = a$ ham tushadi. U har bir $\\varepsilon$ da bajarilishi kerak, shuning uchun $f(a) = L$. Uzluksizlik ta’rifi hosil bo‘ladi."},
+  {"q": "$\\varepsilon = 0{,}1$ uchun $\\delta = 0{,}02$ yaraydi. Shu $\\varepsilon$ uchun qaysi $\\delta$ ham albatta yaraydi?", "options": ["$\\delta = 0{,}04$", "Faqat $0{,}02$", "$\\delta = 0{,}01$", "$\\delta = 0{,}1$"], "answer": 2, "explain": "Kichikroq $\\delta$ kamroq nuqta qoldiradi va ular uchun shart allaqachon tekshirilgan. Kattaroq $\\delta$ haqida hech narsa deb bo‘lmaydi."},
+  {"q": "$\\lim\\limits_{x \\to 3} \\frac{x^2 - 9}{x - 3}$ nimaga teng?", "options": ["$6$", "$0$", "Mavjud emas, chunki $\\frac00$ chiqadi", "$3$"], "answer": 0, "explain": "$x \\ne 3$ da kasr $x + 3$ ga, limit esa $6$ ga teng."},
+  {"q": "$\\lim\\limits_{x \\to 0^-} f(x) = 2$, $\\lim\\limits_{x \\to 0^+} f(x) = 2$, $f(0) = 5$. Qaysi biri to‘g‘ri?", "options": ["Limit $5$ ga teng", "Limit yo‘q, chunki $f(0) \\ne 2$", "Funksiya nolda uzluksiz", "Limit $2$ ga teng, uzilish bartaraf qilinadigan"], "answer": 3, "explain": "Tomonlar mos keldi, limit $2$ ga teng. U qiymatga teng emas, shuning uchun funksiya uzilishga ega; $f(0) = 2$ deb olsak, uzilish yo‘qoladi."},
+  {"q": "Yo‘qotish bir qadamda borgan sari kam o‘zgaradi: $|L_{t+1} - L_t| \\to 0$. Bundan $L_t$ yaqinlashishi kelib chiqadimi?", "options": ["Ha, bu yaqinlashish ta’rifi", "Ha, agar yo‘qotish musbat bo‘lsa", "Yo‘q: $\\sqrt t$ ham shu xossaga ega va cheksizlikka ketadi", "Yo‘q, lekin $L_t$ aniq chegaralangan"], "answer": 2, "explain": "$\\sqrt{t+1} - \\sqrt t \\to 0$, garchi $\\sqrt t \\to +\\infty$. Kichik qadam na yaqinlashishni, na chegaralanganlikni kafolatlaydi."},
+  {"q": "Bitta $x_n \\to a$, $x_n \\ne a$ ketma-ketlik uchun $f(x_n) \\to 4$. Qanday xulosa chiqarish mumkin?", "options": ["$f$ ning $a$ nuqtada limiti bo‘lsa, u $4$ ga teng", "$f$ ning $a$ nuqtadagi limiti $4$ ga teng", "$f(a) = 4$", "$f$ ning limiti yo‘q"], "answer": 0, "explain": "Geyne teoremasiga ko‘ra limit mavjud bo‘lsa, barcha ketma-ketliklar uning qiymatini beradi. Lekin mavjudlikning o‘zini bitta ketma-ketlik bilan isbotlab bo‘lmaydi."},
+  {"q": "$\\lim\\limits_{x \\to 0} \\frac{\\sin 2x}{x}$ nimaga teng?", "options": ["$1$", "$2$", "$\\frac12$", "$0$"], "answer": 1, "explain": "$\\frac{\\sin 2x}{x} = 2 \\cdot \\frac{\\sin 2x}{2x} \\to 2$."},
+  {"q": "$f(0) = -1$, $f(1) = 1$. Qachon $[0;\\, 1]$ da albatta ildiz bor?", "options": ["Doim", "$f$ o‘suvchi bo‘lganda", "$f$ kesmaning barcha nuqtalarida aniqlanganda", "$f$ kesmada uzluksiz bo‘lganda"], "answer": 3, "explain": "Oraliq qiymat haqidagi teorema uzluksizlikni talab qiladi. Sakrashli o‘suvchi funksiya noldan sakrab o‘tishi mumkin."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en" data-lesson="5.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5.1 Probability — Math, bone by bone</title>
+  <meta name="description" content="Probability bone by bone: outcomes and events, Kolmogorov’s axioms and their consequences, conditional probability, total probability and Bayes’ formula, the medical test, Monty Hall, independence, frequency and the law of large numbers, the naive Bayes spam filter.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_5_1/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+<h2>Why it matters</h2>
+<p class="lead">A classifier says: “spam, 0.75”. The message already either is spam or is not. So what is the number 0.75 about, where did it come from, and how will it change if one more suspicious word turns up? Probability theory answers these questions.</p>
+<p>The whole lesson rests on one table. A mailbox holds $1000$ messages, $200$ of them spam. The word “prize” occurs in $120$ spam messages and in $40$ ordinary ones.</p>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th></th><th>has “prize”</th><th>no “prize”</th><th>total</th></tr></thead>
+  <tbody>
+    <tr><td>spam</td><td>$120$</td><td>$80$</td><td>$200$</td></tr>
+    <tr><td>ordinary</td><td>$40$</td><td>$760$</td><td>$800$</td></tr>
+    <tr><td>total</td><td>$160$</td><td>$840$</td><td>$1000$</td></tr>
+  </tbody>
+</table></div>
+<p>A message picked at random is spam with probability $0.2$. But once we know that it contains the word “prize”, we are choosing only among the $160$ messages of the first column, and $120/160 = 0.75$ of them are spam. Information narrowed the range of possibilities, and the probability changed. By the end of the lesson we will do this recalculation for any number of words and build a real spam filter out of it.</p>
+</section>
+
+<section id="intuition">
+<h2>Intuition: frequency in a long run</h2>
+<p>Toss a coin $10$ times. You may get $5$ heads, or $3$, or $8$. Toss it $10\,000$ times, and the share of heads will almost certainly lie between $0.48$ and $0.52$. A single toss is unpredictable, while the share in a long run is stable. The number it settles around is what we would like to call probability.</p>
+<div class="env def" data-name="frequency">
+<p>If an event happened $k$ times in $n$ trials, the number $k/n$ is called its <strong>relative frequency</strong> in this run.</p>
+</div>
+
+<div data-widget="freq">
+<p class="figcaption">The blue line is the frequency in one run, the grey ones are four more runs of the same experiment. The scale of trials is logarithmic: each mark means $10$ times more trials. The teal line is the probability $p$, the band around it is $p \pm 2\sqrt{p(1-p)/n}$: for large $n$ the frequency falls into it in about $95\%$ of runs. Lessons 5.2 and 5.3 explain where the band comes from. Move $n$ and compare two numbers of the readout: how far off the count $k$ is and how far off the frequency $k/n$ is.</p>
+</div>
+<p>Defining probability as “the limit of the frequency” does not work: a frequency is the result of a random experiment, and we cannot say in what sense it tends to a number without probability itself. So in 1933 Andrey Kolmogorov did what is done in geometry: he listed the properties that probability must have and derived everything else. The stability of frequencies becomes a theorem.</p>
+<p>Frequencies themselves suggest the properties. A frequency is never negative; the frequency of an event that always happens is $1$; if two events cannot happen together, their frequencies add up: “$1$ or $2$” came up as many times as $1$ did plus as many times as $2$ did.</p>
+</section>
+
+<section id="events">
+<h2>Outcomes and events</h2>
+<div class="env def" data-name="sample space, event">
+<p>The <strong>sample space</strong> $\Omega$ is the set of all possible outcomes of an experiment; exactly one outcome $\omega \in \Omega$ occurs in each experiment. An <strong>event</strong> is a subset $A \subset \Omega$. We say that the event $A$ <em>happened</em> if $\omega \in A$.</p>
+</div>
+<div class="env example" data-name="two dice">
+<p>We roll a red die and a blue one. An outcome is a pair $(i, j)$, where $i, j \in \{1, \ldots, 6\}$, so $\Omega$ has exactly $6 \cdot 6 = 36$ outcomes. The event “the sum is $8$” is the set $\{(2, 6), (3, 5), (4, 4), (5, 3), (6, 2)\}$ of five outcomes. The outcomes $(3, 5)$ and $(5, 3)$ are different: in the first one the three is on the red die, in the second on the blue one.</p>
+</div>
+<p>Since events are sets, the operations on them are already known from <a data-lesson="1.1"></a>:</p>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>Notation</th><th>In terms of sets</th><th>In terms of events</th></tr></thead>
+  <tbody>
+    <tr><td>$A \cup B$</td><td>union</td><td>$A$ or $B$ happened (or both)</td></tr>
+    <tr><td>$A \cap B$</td><td>intersection</td><td>both $A$ and $B$ happened</td></tr>
+    <tr><td>$\overline{A} = \Omega \setminus A$</td><td>complement</td><td>$A$ did not happen</td></tr>
+    <tr><td>$A \cap B = \varnothing$</td><td>disjoint sets</td><td>disjoint (mutually exclusive): never together</td></tr>
+  </tbody>
+</table></div>
+<div class="env note">
+<p>If $\Omega$ is finite or its elements can be numbered, every subset is considered an event. When an outcome is a point of a segment, a sensible probability cannot be assigned to all subsets at once, and events are not all sets but those obtained from intervals by complements and countable unions (such a collection is called a $\sigma$-algebra). Every set we meet in this course is an event in this sense.</p>
+</div>
+</section>
+
+<section id="axioms">
+<h2>Definition: Kolmogorov’s axioms</h2>
+<div class="env def" data-name="probability">
+<p><strong>Probability</strong> is a function $P$ that assigns a number $P(A)$ to every event $A \subset \Omega$ so that three axioms hold:</p>
+  <ol>
+<li><strong>non-negativity:</strong> $P(A) \ge 0$ for every event $A$;</li>
+<li><strong>normalisation:</strong> $P(\Omega) = 1$;</li>
+<li><strong>countable additivity:</strong> if the events $A_1, A_2, \ldots$ are pairwise disjoint, then</li>
+  </ol>
+  <div class="eq" id="eq-additive">$$P(A_1 \cup A_2 \cup \ldots) = P(A_1) + P(A_2) + \ldots$$</div>
+</div>
+<p>On a finite space such a function is easy to build. Give each outcome $\omega$ a non-negative weight $p_\omega$ so that all the weights sum to $1$, and let $P(A)$ be the sum of the weights of the outcomes in $A$. The axioms hold: the weights are non-negative, their total is $1$, and when disjoint sets are united the weights add up. If all $|\Omega|$ outcomes are equally likely, each weight is $1/|\Omega|$, and we get the <span class="term">classical formula</span></p>
+<div class="eq" id="eq-classic">$$P(A) = \frac{|A|}{|\Omega|}.$$</div>
+<dl class="legend">
+  <dt>$|A|$</dt><dd>the number of outcomes in the event $A$</dd>
+  <dt>$|\Omega|$</dt><dd>the number of all outcomes; the formula holds only when they are all equally likely</dd>
+</dl>
+<p>For two dice $P(\text{sum } 8) = 5/36 \approx 0.139$. For a message picked at random from the mailbox $P(S) = 200/1000 = 0.2$ (the event $S$ is “spam”) and $P(W) = 160/1000 = 0.16$ (the event $W$ is “the word ‘prize’ is present”).</p>
+<div class="env warn" data-label="Equally likely is an assumption">
+<p>The sum of two dice takes $11$ values, from $2$ to $12$, but $P(\text{sum } 8) \ne 1/11$: the sums are not equally likely. The pairs are, and it is the pairs that have to be counted.</p>
+</div>
+</section>
+
+<section id="consequences">
+<h2>What follows from the axioms</h2>
+<p>The axioms mention neither $P(\varnothing) = 0$ nor $P(A) \le 1$. There is no need to: all of this can be proved.</p>
+<div class="env thm" data-name="properties of probability">
+<p>For any events $A$ and $B$:</p>
+  <ol>
+<li>$P(\varnothing) = 0$, and for finitely many pairwise disjoint events $P(A_1 \cup \ldots \cup A_n) = P(A_1) + \ldots + P(A_n)$;</li>
+<li>$P(\overline{A}) = 1 - P(A)$;</li>
+<li>if $A \subset B$, then $P(B \setminus A) = P(B) - P(A)$ and therefore $P(A) \le P(B)$; in particular, $P(A) \le 1$;</li>
+<li>$P(A \cup B) = P(A) + P(B) - P(A \cap B)$, hence $P(A \cup B) \le P(A) + P(B)$.</li>
+  </ol>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p><strong>1.</strong> The events $\varnothing, \varnothing, \ldots$ are pairwise disjoint, and their union is $\varnothing$. By the third axiom $P(\varnothing) = P(\varnothing) + P(\varnothing) + \ldots$ A sum of infinitely many equal non-negative terms is finite only if each of them is zero. So $P(\varnothing) = 0$. Now extend a finite collection $A_1, \ldots, A_n$ by empty events $A_{n+1} = A_{n+2} = \ldots = \varnothing$: the third axiom gives the sum $P(A_1) + \ldots + P(A_n) + 0 + 0 + \ldots$</p>
+<p><strong>2.</strong> $A$ and $\overline{A}$ are disjoint and their union is $\Omega$. By item 1 and the second axiom $P(A) + P(\overline{A}) = P(\Omega) = 1$.</p>
+<p><strong>3.</strong> When $A \subset B$, the event $B$ splits into the disjoint parts $A$ and $B \setminus A$, so $P(B) = P(A) + P(B \setminus A)$. The last term is non-negative, hence $P(B) \ge P(A)$. For $B = \Omega$ we get $P(A) \le 1$.</p>
+<p><strong>4.</strong> The union splits into the disjoint parts $A$ and $B \setminus (A \cap B)$. By items 1 and 3 $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. The inequality follows from $P(A \cap B) \ge 0$.</p>
+  </div>
+</details>
+<div class="env example" data-name="at least one six">
+<p>What is the probability of at least one six on two dice? Let $A$ be a six on the red die and $B$ a six on the blue one: $P(A) = P(B) = 6/36$, $P(A \cap B) = 1/36$. By item 4 $P(A \cup B) = \frac{6 + 6 - 1}{36} = \frac{11}{36} \approx 0.306$. Check through the complement: “no sixes” is $5 \cdot 5 = 25$ outcomes, $1 - \frac{25}{36} = \frac{11}{36}$. Adding $\frac16 + \frac16 = \frac13$ is wrong: the outcome $(6, 6)$ is counted twice.</p>
+</div>
+<details class="deeper">
+<summary>Deeper: continuity of probability and events of probability zero</summary>
+  <div class="deeper-body">
+<p>Why <em>countable</em> additivity rather than finite? It allows passing to a limit. Let $A_1 \subset A_2 \subset A_3 \subset \ldots$ and let $A$ be the union of all $A_n$. Then $P(A_n) \to P(A)$. Indeed, split $A$ into disjoint “rings” $B_1 = A_1$, $B_k = A_k \setminus A_{k-1}$. By the third axiom $P(A)$ is the sum of the series $P(B_1) + P(B_2) + \ldots$, and its $n$-th partial sum is $P(B_1) + \ldots + P(B_n) = P(A_n)$.</p>
+<p>The same holds for decreasing events $A_1 \supset A_2 \supset \ldots$ with intersection $A$: pass to the complements, which increase.</p>
+<p>Pick a point on the segment $[0, 1]$ so that the probability of landing in an interval equals its length. The probability of hitting exactly the point $0.5$ is at most $P([0.5 - \varepsilon,\ 0.5 + \varepsilon]) = 2\varepsilon$ for every small $\varepsilon \gt 0$, that is, zero. Yet some point does come up every time. So “probability zero” and “impossible” are different statements: $A = \varnothing$ implies $P(A) = 0$, but not the other way round.</p>
+  </div>
+</details>
+</section>
+
+<section id="counting">
+<h2>How to count outcomes</h2>
+<p>The classical formula <a class="eq-ref" href="#eq-classic"></a> reduces probability to counting. Three techniques are almost always enough.</p>
+<ul>
+<li><strong>The product rule.</strong> If the first choice can be made in $m$ ways and, after any of them, the second in $k$ ways, there are $mk$ pairs. Five coin tosses have $2^5 = 32$ outcomes.</li>
+<li><strong>Permutations.</strong> $n$ different objects can be put in order in $n! = n(n-1)\cdots 2 \cdot 1$ ways: $n$ options for the first place, $n - 1$ for the second, and so on.</li>
+<li><strong>Combinations.</strong> The number of ways to choose $k$ objects out of $n$, regardless of order, is</li>
+</ul>
+<div class="eq" id="eq-comb">$$C_n^k = \frac{n!}{k!\,(n-k)!}$$</div>
+<p>(read “$n$ choose $k$”; another notation is $\binom{n}{k}$). The reason: there are $n(n-1)\cdots(n-k+1) = \frac{n!}{(n-k)!}$ ordered selections, and each set of $k$ objects occurs among them $k!$ times — once for every order.</p>
+<div class="env example" data-name="exactly two heads">
+<p>A coin was tossed $5$ times. An outcome is a string such as “HTTHT”, and all $32$ strings are equally likely. There are as many strings with two heads as there are ways to choose two places out of five: $C_5^2 = \frac{5 \cdot 4}{2} = 10$. So $P(\text{exactly two heads}) = \frac{10}{32} = 0.3125$.</p>
+</div>
+</section>
+
+<section id="conditional">
+<h2>Conditional probability</h2>
+<p>Back to the mailbox. Having learned that the message contains “prize”, we discarded the $840$ messages of the second column and recalculated the share of spam among the remaining $160$. Divide the numerator and the denominator of $\frac{120}{160}$ by $1000$: we get $\frac{P(S \cap W)}{P(W)} = \frac{0.12}{0.16}$. This expression can serve as a definition: it needs neither equally likely outcomes nor a table.</p>
+<div class="env def" data-name="conditional probability">
+<p>Let $P(B) \gt 0$. The <strong>conditional probability</strong> of the event $A$ given $B$ is the number</p>
+  <div class="eq" id="eq-cond">$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$</div>
+</div>
+<p>The event $B$ becomes the new sample space: what remains of $A$ is its part inside $B$, and dividing by $P(B)$ makes the total probability one again. For a fixed $B$ the function $A \mapsto P(A \mid B)$ satisfies all three axioms, so all the properties of Theorem 1 apply to it, for example $P(\overline{A} \mid B) = 1 - P(A \mid B)$.</p>
+<p>Multiplying <a class="eq-ref" href="#eq-cond"></a> by $P(B)$ gives the <span class="term">multiplication rule</span>: for both events to happen, $B$ has to happen, and then $A$ given $B$.</p>
+<div class="eq" id="eq-mult">$$P(A \cap B) = P(B)\, P(A \mid B).$$</div>
+<p>The table shows at once that the order matters: $P(S \mid W) = \frac{120}{160} = 0.75$ is the share of spam among the messages with “prize”, and $P(W \mid S) = \frac{120}{200} = 0.6$ is the share of messages with “prize” among spam. The numerator is the same, the denominators differ.</p>
+</section>
+
+<section id="bayes">
+<h2>Total probability and Bayes’ formula</h2>
+<p>What we usually know is the “direct” probability: how often the word occurs in spam, how often the test comes out positive for a sick person. What we need is the inverse one: the probability of the cause once the effect has been observed. Two theorems turn the condition around.</p>
+<div class="env thm" data-name="law of total probability">
+<p>Let the events $H_1, \ldots, H_n$ be pairwise disjoint, let their union be $\Omega$, and let all $P(H_i) \gt 0$. Then for any event $E$</p>
+  <div class="eq" id="eq-total">$$P(E) = P(H_1)P(E \mid H_1) + \ldots + P(H_n)P(E \mid H_n).$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p>The events $E \cap H_1, \ldots, E \cap H_n$ are pairwise disjoint and their union is $E$, because every outcome lies in exactly one $H_i$. By additivity $P(E) = P(E \cap H_1) + \ldots + P(E \cap H_n)$. Apply the multiplication rule <a class="eq-ref" href="#eq-mult"></a> to each term.</p>
+  </div>
+</details>
+<div class="env thm" data-name="Bayes’ formula">
+<p>Under the conditions of the previous theorem, if $P(E) \gt 0$, then</p>
+  <div class="eq" id="eq-bayes">$$P(H_i \mid E) = \frac{P(H_i)\, P(E \mid H_i)}{\sum_{j=1}^{n} P(H_j)P(E \mid H_j)}.$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p>By definition $P(H_i \mid E) = \frac{P(H_i \cap E)}{P(E)}$. By the multiplication rule the numerator equals $P(H_i)P(E \mid H_i)$, and the denominator is the law of total probability <a class="eq-ref" href="#eq-total"></a>.</p>
+  </div>
+</details>
+<dl class="legend">
+  <dt>$H_i$</dt><dd>hypotheses — possible causes: “spam” and “ordinary message”</dd>
+  <dt>$P(H_i)$</dt><dd>the prior probability — before the observation</dd>
+  <dt>$P(E \mid H_i)$</dt><dd>the likelihood — how well the hypothesis explains the observation $E$; more in <a data-lesson="5.4"></a></dd>
+  <dt>$P(H_i \mid E)$</dt><dd>the posterior probability — after the observation</dd>
+</dl>
+<p>For the mailbox: $P(W) = 0.2 \cdot 0.6 + 0.8 \cdot 0.05 = 0.12 + 0.04 = 0.16$ and $P(S \mid W) = 0.12/0.16 = 0.75$ — the same as in the table. Three numbers were enough: the share of spam and the two frequencies of the word.</p>
+
+<div data-widget="bayes-square">
+<p class="figcaption">The square is the whole sample space, its area is $1$. The left column of width $P(H)$ holds the cases where the hypothesis is true; the shaded part of each column holds the cases where the event $E$ happened. The total probability $P(E)$ is the whole shaded area, and $P(H \mid E)$ is the blue share of it. Drag the three points on the sides of the square or the sliders. Choose “Medical test”: the blue column is shaded almost to the top, but it is so narrow that there is more shading on the right.</p>
+</div>
+
+<div class="env example" data-name="the medical test">
+<p>A disease affects $1\%$ of people. The test is positive for $95\%$ of the sick and, by mistake, for $5\%$ of the healthy. A randomly chosen person tests positive. What is the probability that the person is sick?</p>
+<p>Imagine $10\,000$ people. $100$ are sick, and $95$ of them test positive. $9900$ are healthy, and $5\%$ of them — $495$ — test positive too. There are $590$ positives in all, $95$ of them sick:</p>
+  <div class="eq nonum">$$P(\text{sick} \mid +) = \frac{0.01 \cdot 0.95}{0.01 \cdot 0.95 + 0.99 \cdot 0.05} = \frac{95}{590} \approx 0.161.$$</div>
+<p>The test is not useless: it raised the probability from $1\%$ to $16\%$. But there are $99$ times more healthy people, and even rare errors on them produce more positives than the whole disease.</p>
+</div>
+</section>
+
+<section id="bones">
+<h2>Bone by bone: updating through odds</h2>
+<p>Bayes’ formula looks bulky because of the denominator. Let us take it apart and see that the update is a single multiplication.</p>
+<div class="bones">
+  <details class="bone" open>
+<summary>The denominator is the same for all hypotheses</summary>
+    <div class="bone-body">
+<p>$P(E)$ does not depend on $i$. So after the observation the probabilities of the hypotheses are proportional to the products $P(H_i)P(E \mid H_i)$, and dividing by $P(E)$ only makes them sum to one. For a message with the word “prize” the products are $0.12$ (spam) and $0.04$ (ordinary): the ratio is $3 : 1$, the probabilities are $0.75$ and $0.25$.</p>
+    </div>
+  </details>
+  <details class="bone">
+<summary>Odds instead of probability</summary>
+    <div class="bone-body">
+<p>The <span class="term">odds</span> of an event with probability $p$ are the ratio $\frac{p}{1-p}$. Odds of $3$ mean “three to one”, that is, $p = \frac{3}{3+1} = 0.75$. Conversely, $p = \frac{\text{odds}}{1 + \text{odds}}$.</p>
+      <details class="bone">
+<summary>The denominator cancels</summary>
+        <div class="bone-body">
+<p>Divide Bayes’ formula for $H$ by the same formula for $\overline{H}$. The common denominator $P(E)$ disappears:</p>
+          <div class="eq" id="eq-odds">$$\underbrace{\frac{P(H \mid E)}{P(\overline{H} \mid E)}}_{\text{odds after}} = \underbrace{\frac{P(H)}{P(\overline{H})}}_{\text{odds before}} \cdot \underbrace{\frac{P(E \mid H)}{P(E \mid \overline{H})}}_{\text{strength of evidence}}.$$</div>
+        </div>
+      </details>
+    </div>
+  </details>
+  <details class="bone">
+<summary>The strength of evidence is the likelihood ratio</summary>
+    <div class="bone-body">
+<p>The word “prize” is $0.6/0.05 = 12$ times more frequent in spam than in ordinary mail. The odds of spam before the word are $0.2/0.8 = 0.25$, after it $0.25 \cdot 12 = 3$, that is, probability $0.75$. If the ratio were $1$, the word would change nothing, however often it occurred.</p>
+    </div>
+  </details>
+  <details class="bone">
+<summary>A second observation multiplies again</summary>
+    <div class="bone-body">
+<p>The medical test has strength $0.95/0.05 = 19$. The odds of the disease are $1/99$ before the test and $19/99 \approx 0.19$ after one positive result (probability $0.161$). Suppose a repeated test errs independently of the first. Then after the second positive the odds are $19 \cdot 19/99 \approx 3.65$ and the probability is $\approx 0.785$. The answer after the first test became the prior for the second.</p>
+    </div>
+  </details>
+</div>
+</section>
+
+<section id="monty">
+<h2>Example: the Monty Hall problem</h2>
+<p>There is a prize behind one of three doors, the other two are empty. You picked door 1. The host, who <em>knows</em> where the prize is, opens another door, which is empty — say, door 3 — and offers you to switch to door 2. Should you?</p>
+<p>It seems that two doors are left and the chances are equal. Let us check with Bayes. The hypothesis $C_i$ is that the prize is behind door $i$, $P(C_i) = \frac13$. The observation $E$ is that the host opened door 3.</p>
+<ul>
+<li>The prize is behind door 1: both door 2 and door 3 suit the host, he picks at random, $P(E \mid C_1) = \frac12$.</li>
+<li>The prize is behind door 2: only door 3 can be opened, $P(E \mid C_2) = 1$.</li>
+<li>The prize is behind door 3: it cannot be opened, $P(E \mid C_3) = 0$.</li>
+</ul>
+<div class="eq nonum">$$P(C_2 \mid E) = \frac{\frac13 \cdot 1}{\frac13 \cdot \frac12 + \frac13 \cdot 1 + \frac13 \cdot 0} = \frac23, \qquad P(C_1 \mid E) = \frac13.$$</div>
+<p>Switching doubles your chances. The plain reason: the first pick is right in a third of the games, and only in those games does switching lose.</p>
+<p>Now suppose the host forgot where the prize is, opened door 3 at random, and it <em>turned out</em> to be empty. Then $P(E \mid C_1) = P(E \mid C_2) = \frac12$, $P(E \mid C_3) = 0$, and the two remaining doors are equally good: $\frac12$ each. We see the same picture, but the probabilities differ. The condition includes not only what was observed, but also how the observation came about.</p>
+
+<div data-widget="monty">
+<p class="figcaption">Pick a door, wait for the host’s hint and decide: “Stay” or “Switch”. Then press “Play 1000 times” — the plot shows the share of wins of both strategies as the run goes on, with the theoretical $\frac13$ and $\frac23$ dashed. Set the host to “opens at random”: the games where he happens to open the prize do not count, and in the rest the strategies become equal.</p>
+</div>
+</section>
+
+<section id="independence">
+<h2>Independence</h2>
+<p>Sometimes a condition changes nothing: the red die says nothing about the blue one. Then $P(A \mid B) = P(A)$, and the multiplication rule simplifies to $P(A \cap B) = P(A)P(B)$. This equality is taken as the definition: it is symmetric and does not need $P(B) \gt 0$.</p>
+<div class="env def" data-name="independent events">
+<p>Events $A$ and $B$ are <strong>independent</strong> if $P(A \cap B) = P(A)\,P(B)$. Events $A_1, \ldots, A_n$ are <strong>mutually independent</strong> if for any two or more of them the probability of the intersection equals the product of the probabilities.</p>
+</div>
+<div class="env thm" data-name="independence and complements">
+<p>If $A$ and $B$ are independent, then so are the pairs $A$ and $\overline{B}$, $\overline{A}$ and $B$, $\overline{A}$ and $\overline{B}$.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+  <div class="proof-body">
+<p>The event $A$ splits into the disjoint parts $A \cap B$ and $A \cap \overline{B}$, so</p>
+    <div class="eq nonum">$$\begin{aligned} P(A \cap \overline{B}) &= P(A) - P(A \cap B) = P(A) - P(A)P(B) \\ &= P(A)\big(1 - P(B)\big) = P(A)P(\overline{B}). \end{aligned}$$</div>
+<p>So $A$ and $\overline{B}$ are independent. The definition is symmetric, so the same holds for $\overline{A}$ and $B$. Applying what we have proved to the independent pair $\overline{A}$ and $B$, we replace $B$ with $\overline{B}$ and get the last pair.</p>
+  </div>
+</details>
+<div class="env example" data-name="pairwise but not mutually">
+<p>We toss two coins. $A$ is heads on the first, $B$ is heads on the second, $C$ is that the coins agree. Each event has probability $\frac12$, and any two of them together are exactly one outcome of four (“both heads”), $\frac14 = \frac12 \cdot \frac12$. The events are pairwise independent. But $P(A \cap B \cap C) = \frac14 \ne \frac18$: knowing $A$ and $B$, we know $C$ for certain. So mutual independence is a stronger condition, and all the collections have to be checked.</p>
+</div>
+<p>In the mailbox spam and the word “prize” are dependent: $P(S \cap W) = 0.12$, while the product is $0.2 \cdot 0.16 = 0.032$. For a filter this is good news: an independent word would carry no information.</p>
+</section>
+
+<section id="lln">
+<h2>The law of large numbers</h2>
+<p>Now we can say precisely what Figure 1 showed. We repeat an experiment $n$ times independently, the event happens in each with the same probability $p$; $k$ is how many times it happened.</p>
+<div class="env thm" data-name="Bernoulli’s law of large numbers">
+<p>For any $\varepsilon \gt 0$</p>
+  <div class="eq" id="eq-lln">$$P\left(\left|\frac{k}{n} - p\right| \ge \varepsilon\right) \le \frac{p(1-p)}{n\varepsilon^2} \to 0 \quad (n \to \infty).$$</div>
+</div>
+<p>The proof is short but uses variance, so it is given in <a data-lesson="5.2"></a>. For now, let us see what the theorem promises. For a coin and $\varepsilon = 0.05$ with $n = 10\,000$ the bound on the right is $\frac{0.25}{10\,000 \cdot 0.0025} = 0.01$: the frequency will deviate from $0.5$ by $0.05$ or more in at most one run out of a hundred. In fact it happens far less often — the bound is crude, but it always holds.</p>
+<div class="env note">
+<p>The law does not say that deviations are <em>compensated</em>. After five heads in a row the probability of tails is still $\frac12$: a coin has no memory. A past imbalance is not corrected, it is diluted by new tosses. The readout of Figure 1 shows this: as $n$ grows, the difference $k - np$ usually grows, while $k/n - p$ shrinks.</p>
+</div>
+<p>The law justifies what we have been doing from the start: using frequencies over $1000$ messages in place of unknown probabilities. It also lets us check answers by simulation. The medical test in NumPy:</p>
+<pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(0)
+n = 1_000_000
+sick = rng.random(n) &lt; 0.01
+positive = rng.random(n) &lt; np.where(sick, 0.95, 0.05)
+print(positive.mean(), sick[positive].mean())
+# 0.059086 0.16039332498392175</code></pre>
+<p>The exact answers are $0.059$ and $0.161$. Conditional probability in code is literally a selection: <code>sick[positive]</code> keeps only the people who tested positive.</p>
+</section>
+
+<section id="ml">
+<h2>The naive Bayes classifier</h2>
+<p>Let us build the promised filter. We check the words $w_1, \ldots, w_m$; the event $E_j$ is what we learned about the word $w_j$: whether it is in the message or not. Formula <a class="eq-ref" href="#eq-odds"></a> needs the probability $P(E_1 \cap \ldots \cap E_m \mid S)$ and the same for ordinary mail. They cannot be estimated directly: for $30$ words there are more than a billion combinations, and almost all of them never occur.</p>
+<p>The naive assumption: <em>within each class</em> the words are mutually independent, that is, the conditional probability of the intersection equals the product of the conditional probabilities. This is <span class="term">conditional independence</span>. It turns the formula into a chain of multiplications:</p>
+<div class="eq" id="eq-nb">$$\frac{P(S \mid E_1 \cap \ldots \cap E_m)}{P(\overline{S} \mid E_1 \cap \ldots \cap E_m)} = \frac{P(S)}{P(\overline{S})} \cdot \frac{P(E_1 \mid S)}{P(E_1 \mid \overline{S})} \cdots \frac{P(E_m \mid S)}{P(E_m \mid \overline{S})}.$$</div>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>Word</th><th>$P(E \mid S)$</th><th>$P(E \mid \overline{S})$</th><th>word present</th><th>word absent</th></tr></thead>
+  <tbody>
+    <tr><td>“prize”</td><td>$0.6$</td><td>$0.05$</td><td>$\times 12$</td><td>$\times \frac{0.4}{0.95} \approx 0.421$</td></tr>
+    <tr><td>“free”</td><td>$0.4$</td><td>$0.1$</td><td>$\times 4$</td><td>$\times \frac{0.6}{0.9} \approx 0.667$</td></tr>
+    <tr><td>“meeting”</td><td>$0.04$</td><td>$0.2$</td><td>$\times 0.2$</td><td>$\times \frac{0.96}{0.8} = 1.2$</td></tr>
+  </tbody>
+</table></div>
+<div class="env example" data-name="three words">
+<p>The message contains “prize” and “free” but not “meeting”. The odds of spam are $0.25 \cdot 12 \cdot 4 \cdot 1.2 = 14.4$, the probability is $\frac{14.4}{15.4} \approx 0.935$. If “meeting” is present as well: $0.25 \cdot 12 \cdot 4 \cdot 0.2 = 2.4$, the probability is $\frac{2.4}{3.4} \approx 0.706$. The absence of a word is an observation too.</p>
+</div>
+<p>Multiplying hundreds of factors on a computer is dangerous: the product becomes smaller than the smallest number the processor can store. So the logarithm is taken (<a data-lesson="1.4"></a>), and the product becomes a sum</p>
+<div class="eq" id="eq-logodds">$$\begin{gathered} z = \ln\frac{P(S)}{P(\overline{S})} + \sum_{j=1}^{m} \ln\frac{P(E_j \mid S)}{P(E_j \mid \overline{S})}, \\[6pt] P(S \mid E_1 \cap \ldots \cap E_m) = \frac{e^z}{1 + e^z} = \sigma(z). \end{gathered}$$</div>
+<p>Each word adds its own term to $z$, and the sigmoid $\sigma$ turns the sum back into a probability. Logistic regression is built the same way — a sum of contributions of the features and a sigmoid — but it finds the weights by training instead of computing them from frequencies; see <a data-lesson="5.4"></a>.</p>
+
+<div data-widget="naive-bayes">
+<p class="figcaption">The arrows are the terms of the sum $z$ from top to bottom: first the log-odds before the words, $\ln 0.25 \approx -1.39$, then the contribution of each word. Blue ones pull towards spam, orange ones towards an ordinary message. For each word choose “present”, “absent” or “not checked”. Leave only “prize” and set the others to “not checked”: you get the $0.75$ from the start of the lesson.</p>
+</div>
+<p>What does the naivety cost? Suppose the word “prize” was by mistake recorded as two features. The second copy says nothing new, but the filter multiplies the odds by $12$ once more: $0.25 \cdot 144 = 36$, probability $0.973$ instead of $0.75$. Words that go in pairs act the same way. That is why the numbers of naive Bayes are often overconfident, although the decision “above or below $\frac12$” is usually right.</p>
+<div class="env note" data-label="Zero frequency">
+<p>The word “loan” occurred in $3$ spam messages out of $200$ and in none of the $800$ ordinary ones. The estimate $P(E \mid \overline{S}) = 0$ makes a message with it spam whatever the other words are: a single zero destroys the whole product. But $800$ messages do not prove impossibility. <span class="term">Laplace smoothing</span> helps: take $\frac{k + 1}{n + 2}$ instead of $\frac{k}{n}$. The estimates become $\frac{4}{202} \approx 0.0198$ and $\frac{1}{802} \approx 0.00125$, and the word gives a factor of about $15.9$ — strong, but not infinite.</p>
+</div>
+</section>
+
+<section id="mistakes">
+<h2>Common mistakes</h2>
+<div class="env warn" data-label="Confusing P(A | B) with P(B | A)">
+<p>“The test finds $95\%$ of the sick” is $P(+ \mid \text{sick})$. The probability of the disease given a positive test, $P(\text{sick} \mid +)$, is $16\%$ in our example. Before using a percentage, ask: a percentage of whom?</p>
+</div>
+<div class="env warn" data-label="Adding the probabilities of overlapping events">
+<p>$P(A \cup B) = P(A) + P(B)$ holds only for disjoint events. Otherwise the intersection is counted twice, and the sum may even exceed $1$: for six rolls of a die the probabilities of a six add up to $6 \cdot \frac16 = 1$, while at least one six comes up with probability $1 - \left(\frac56\right)^6 \approx 0.665$.</p>
+</div>
+<div class="env warn" data-label="Taking disjoint events for independent ones">
+<p>It is the other way round. If $A$ and $B$ are disjoint and both have positive probability, then $P(A \cap B) = 0 \ne P(A)P(B)$. Once we learn that $A$ happened, we know for certain that $B$ did not — there is no stronger dependence.</p>
+</div>
+<div class="env warn" data-label="Ignoring the base rate">
+<p>A model was trained and tested on a sample where half of the messages are spam. For a word of strength $12$ the probability of spam there is $\frac{12}{13} \approx 0.92$, and in a mailbox with $20\%$ of spam it is $0.75$. The word frequencies within the classes are the same, the prior has changed, and the model’s answers have to be recalculated.</p>
+</div>
+<div class="env warn" data-label="Expecting a run to “even out”">
+<p>After ten blacks on a roulette wheel, red does not become more likely. The law of large numbers is about the frequency in a long run, not about the next trial.</p>
+</div>
+</section>
+
+<section id="tasks">
+<h2>Problems</h2>
+<div class="exercise" data-stars="1" data-name="the sum of dice">
+<p>Two dice are rolled. Find the probability that the sum is at least $10$. How does it change if we know that the red die shows $5$?</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>The sum $10$ has three outcomes, $11$ has two, $12$ has one: $P = \frac{6}{36} = \frac16 \approx 0.167$.</p>
+<p>Given “the red die shows $5$” there remain $6$ outcomes, of which $(5, 5)$ and $(5, 6)$ fit: $\frac{2}{6} = \frac13$. The condition doubled the probability, so the events are dependent.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="1" data-name="two servers">
+<p>The first server handles $70\%$ of requests and fails in $1\%$ of cases, the second handles $30\%$ and fails in $4\%$. What is the share of failures among all requests? What is the probability that a failed request went to the second server?</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>Total probability: $P(E) = 0.7 \cdot 0.01 + 0.3 \cdot 0.04 = 0.007 + 0.012 = 0.019$.</p>
+<p>Bayes: $P(H_2 \mid E) = \frac{0.012}{0.019} \approx 0.632$. The second server gets less than a third of the requests but causes more than half of the failures.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="at least one error">
+<p>A model reads a code of $20$ characters and recognises each character correctly with probability $0.95$, independently of the others. What is the probability that the code is read without errors? What accuracy per character is needed for this probability to be at least $0.9$?</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>All $20$ events are mutually independent: $0.95^{20} \approx 0.358$. Almost two codes out of three will contain at least one error: $1 - 0.358 = 0.642$.</p>
+<p>We need $q^{20} \ge 0.9$, that is, $q \ge 0.9^{1/20} \approx 0.9947$: at most one error per about $190$ characters.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="precision and recall">
+<p>A classifier was tested on $1000$ objects: $80$ true positives, $20$ false positives, $40$ missed positives, $860$ true negatives. Write precision (the share of correct ones among the flagged) and recall (the share of the found ones among the positives) as conditional probabilities and compute them. What will precision be if the stream contains $1.2\%$ of positives instead of $12\%$?</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>$H$ means the object is positive, $+$ means the classifier flagged it. Precision is $P(H \mid +) = \frac{80}{100} = 0.8$, recall is $P(+ \mid H) = \frac{80}{120} \approx 0.667$. The false positive rate is $P(+ \mid \overline{H}) = \frac{20}{880} \approx 0.0227$.</p>
+<p>Recall and the false positive rate describe the classifier within the classes, so they have not changed. By Bayes with $P(H) = 0.012$</p>
+      <div class="eq nonum">$$P(H \mid +) = \frac{0.012 \cdot \frac{80}{120}}{0.012 \cdot \frac{80}{120} + 0.988 \cdot \frac{20}{880}} \approx \frac{0.008}{0.03045} \approx 0.263.$$</div>
+<p>The classifier is the same, yet three alarms out of four are now false.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="an event and itself">
+<p>The event $A$ is independent of itself. Find $P(A)$.</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>By definition $P(A \cap A) = P(A)P(A)$, and $A \cap A = A$. So $p = p^2$, that is, $p(1 - p) = 0$: $P(A) = 0$ or $P(A) = 1$. Learning whether $A$ happened adds nothing only when the answer was settled beforehand (up to probability zero).</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="birthdays and hashes">
+<p>There are $n$ people in a group, birthdays are independent and equally likely among $N = 365$ days. Find the probability that at least two people share a birthday. What is the smallest $n$ for which it exceeds $\frac12$? Estimate how many random $32$-bit hashes ($N = 2^{32}$) are needed for a collision to become more likely than no collision.</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>Count the complement. All the days are different: the second person has $N - 1$ options out of $N$, the third $N - 2$, and so on, so</p>
+      <div class="eq nonum">$$P(\text{a match}) = 1 - \frac{N-1}{N} \cdot \frac{N-2}{N} \cdots \frac{N-n+1}{N}.$$</div>
+<p>For $n = 22$ this is $0.476$, for $n = 23$ it is $0.507$. $23$ people are enough: any of the $C_{23}^2 = 253$ pairs may match.</p>
+<p>For small $x$ we have $1 - x \approx e^{-x}$, so the product of the factors $1 - \frac{i}{N}$ is approximately $e^{-(1 + 2 + \ldots + (n-1))/N} = e^{-n(n-1)/(2N)}$. It equals $\frac12$ for $n \approx \sqrt{2N\ln 2} \approx 1.18\sqrt{N}$. For $N = 2^{32}$ this is $1.1774 \cdot 65\,536 \approx 77\,163$: a collision is likely already with $77$ thousand hashes, although there are more than four billion values.</p>
+  </div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="Monty Hall with n doors">
+<p>There are $n \ge 3$ doors and one prize. You picked a door, and the host, who knows where the prize is, opened one of the others, an empty one. Find the probability of winning if you stay and if you move to another closed door chosen at random. When does switching pay?</p>
+  <details><summary>Solution</summary><div class="sol">
+<p>The first pick is right with probability $\frac1n$. The host can always open an empty door, so the fact that he did says nothing about this pick: staying wins with probability $\frac1n$.</p>
+<p>Switching wins if the first pick was wrong (probability $\frac{n-1}{n}$) and the right door is guessed among the $n - 2$ remaining closed ones (conditional probability $\frac{1}{n-2}$). By the multiplication rule</p>
+      <div class="eq nonum">$$P(\text{switch}) = \frac{n-1}{n(n-2)} \gt \frac{n-2}{n(n-2)} = \frac1n.$$</div>
+<p>Switching pays for any $n \ge 3$. For $n = 3$ we get $\frac23$, for $n = 4$ it is $\frac38$ against $\frac14$; as $n$ grows, the advantage fades.</p>
+  </div></details>
+</div>
+</section>
+
+<section id="summary" class="unnumbered">
+<h2>Summary</h2>
+<div class="takeaway">
+  <ul>
+<li>An event is a set of outcomes. Probability is a function of events with $P(A) \ge 0$, $P(\Omega) = 1$ and additivity over disjoint events; the other properties follow from these three.</li>
+<li>$P(A \cup B) = P(A) + P(B) - P(A \cap B)$. “At least one” is best counted through the complement.</li>
+<li>The conditional probability $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ is the share of $A$ inside $B$; $P(A \mid B)$ and $P(B \mid A)$ are different numbers.</li>
+<li>Bayes’ formula in odds: odds after = odds before × likelihood ratio. For a rare disease a positive test with $95\%$ accuracy gives only $16\%$.</li>
+<li>Independence: $P(A \cap B) = P(A)P(B)$. Disjoint events with positive probabilities are dependent.</li>
+<li>In independent trials the frequency $k/n$ is ever more likely to be close to $p$ as $n$ grows: a deviation is not corrected but divided by $n$.</li>
+<li>Naive Bayes adds the logarithms of the likelihood ratios of the words, and the sigmoid turns the sum into a probability.</li>
+  </ul>
+</div>
+</section>
+
+<section id="quiz" class="unnumbered">
+<h2>Check yourself</h2>
+<div class="quiz"><script type="application/json">
+[
+{"q": "$P(A) = 0.5$, $P(B) = 0.4$, $P(A \\cap B) = 0.2$. What is $P(A \\cup B)$?", "options": ["$0.9$", "$0.7$", "$0.2$", "$0.5$"], "answer": 1, "explain": "$0.5 + 0.4 - 0.2 = 0.7$: the intersection entered the sum twice, so we subtract it once."},
+{"q": "The events $A$ and $B$ from the previous question ($0.5$, $0.4$, intersection $0.2$) are", "options": ["disjoint and independent", "disjoint but dependent", "not disjoint and independent", "not disjoint and dependent"], "answer": 2, "explain": "$P(A \\cap B) = 0.2 \\gt 0$, so they can happen together; $0.5 \\cdot 0.4 = 0.2$ — the equality from the definition of independence holds."},
+{"q": "A word occurs in $30\\%$ of spam messages and in $3\\%$ of ordinary ones. The odds of spam before the word were $1 : 5$. What do they become once the word is found?", "options": ["$2 : 1$", "$10 : 1$", "$3 : 10$", "$1 : 50$"], "answer": 0, "explain": "The likelihood ratio is $0.3/0.03 = 10$; $\\frac15 \\cdot 10 = 2$. The probability of spam is $\\frac23$."},
+{"q": "A test is positive for $95\\%$ of the sick and for $5\\%$ of the healthy. What else do we need to find the probability of the disease given a positive test?", "options": ["Nothing: the answer is $95\\%$", "The share of negative tests among the sick", "The number of people who took the test", "The share of the sick among those tested"], "answer": 3, "explain": "Bayes’ formula needs the prior. With $1\\%$ of the sick the answer is $0.161$, with $10\\%$ it is already $0.679$. The share of negatives among the sick is known: $5\\%$."},
+{"q": "A coin came up heads $8$ times in a row. The coin is fair and the tosses are independent. The probability of heads on the ninth toss is", "options": ["less than $\\frac12$: tails has to “catch up”", "$\\left(\\frac12\\right)^9$", "$\\frac12$", "more than $\\frac12$: the run has momentum"], "answer": 2, "explain": "The tosses are independent, so the condition “eight heads” changes nothing. $\\left(\\frac12\\right)^9$ is the probability of the whole run of nine heads, before it starts."},
+{"q": "The Monty Hall host opened an empty door at random, without knowing where the prize is. What does switching give?", "options": ["A winning probability of $\\frac23$, as always", "A probability of $\\frac12$ — the same as staying", "A probability of $\\frac13$", "A certain win"], "answer": 1, "explain": "$P(E \\mid C_1) = P(E \\mid C_2) = \\frac12$, so the remaining doors are equally good. The advantage of switching comes from the host’s knowledge."},
+{"q": "Naive Bayes assumes that the words are independent", "options": ["given the class of the message", "in the whole mail, unconditionally", "of the class of the message", "pairwise, while triples may depend"], "answer": 0, "explain": "What is needed is conditional independence within spam and within ordinary mail. In the whole mail spam words are in fact dependent: one raises the probability of another. And a word independent of the class is useless."}
+]
+</script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -177,7 +177,9 @@
       const inner = [H('span', { class: 'ln' }, l.id), H('span', { class: 'lt' }, H('b', null, highlight(l.title, query)), H('span', null, highlight(l.summary, query))), meta];
       // дополнительные страницы-презентации к теме (пока только на русском) — отдельными строками под основной;
       // у подраздела (например, 1.2.1) вместо «+» показываем его номер
-      const extras = MC.lang === 'ru' ? (l.extras || []).map((x) => H('a', { class: 'lrow ready extra', href: MC.page.rootPath() + x.href },
+      // у готового урока презентация по той же теме (l.presentation) — первой из этих строк
+      const own = ready && l.presentation ? [{ href: l.presentation, title: l.title, summary: T.presentationOf }] : [];
+      const extras = MC.lang === 'ru' ? own.concat(l.extras || []).map((x) => H('a', { class: 'lrow ready extra', href: MC.page.rootPath() + x.href },
         H('span', { class: 'ln' }, x.id || '+'), H('span', { class: 'lt' }, H('b', null, highlight(x.title, query)), H('span', null, highlight(x.summary, query))),
         H('span', { class: 'lm' }, H('span', { class: 'tag' }, T.presentation), MC.ui.icon('arrow', 'go')))) : [];
       // статьи к теме — на всех трёх языках, с отметкой «пройдено»

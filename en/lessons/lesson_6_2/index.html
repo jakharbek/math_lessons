@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en" data-lesson="6.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>6.2 Convexity — Math, bone by bone</title>
+  <meta name="description" content="Convexity bone by bone: convex sets, the chord above the graph, the tangent below it, the condition on the second derivative and the Hessian, strong convexity, why a local minimum is global, Jensen’s inequality, the subgradient; MSE and log-loss are convex, the loss of a neural network is not.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_6_2/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">Gradient descent sees only the slope under its feet. It stops where the slope is zero and does not know whether there is a lower place somewhere else. Convex functions are the functions for which this question never arises: if you have stopped, you have found the lowest point.</p>
+  <p>In <a data-lesson="6.1" data-case="prep"></a> the “two wells” function $x^4 - 3x^2 + x$ sent the descent to different minima from different starting points. The same lesson promised that the losses of linear and logistic regression are simpler: every local minimum there is global. Here we prove it, and also find out why neural networks have no such guarantee.</p>
+  <p>The whole lesson keeps returning to one example. There are two objects: $x = 1$ with answer $y = 1$ and $x = 2$ with answer $y = 4$. The model $\hat y = wx$ with a single parameter has the mean squared error</p>
+  <div class="eq" id="eq-loss">$$L(w) = \frac12\Big((w - 1)^2 + (2w - 4)^2\Big) = 2.5\,w^2 - 9w + 8.5.$$</div>
+  <p>This is a parabola with the minimum $w^* = 1.8$ and the smallest error $L(1.8) = 0.4$. One minimum, one answer. Near the end of the lesson we will write the same model a little differently, $\hat y = u v x$, with two factors instead of one, as in the simplest two-layer network. The predictions stay the same, but the minimum is no longer unique.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: a bowl, a rope and a ruler</h2>
+  <div class="env intuition">
+    <p>Picture a bowl. Stretch a rope between two points of its walls: it passes through the air above the bottom. Press a ruler against it from below: it touches the bowl at one place and never goes inside. Release a ball from any point: it rolls to the bottom, there is nowhere to get stuck.</p>
+  </div>
+  <p>The rope, the ruler and the ball are the three main properties of a convex function:</p>
+  <ul>
+    <li><strong>the chord lies above the graph</strong> — this will be the definition;</li>
+    <li><strong>the tangent lies below the graph</strong> — the first criterion, for differentiable functions;</li>
+    <li><strong>a local minimum is global</strong> — the reason for the whole story.</li>
+  </ul>
+  <p>A chord joins two points, so we must begin with the set on which the function is defined: together with two points it must contain the whole segment between them.</p>
+</section>
+
+<section id="sets">
+  <h2>A convex set</h2>
+  <p>The point that has covered a fraction $t$ of the way from $x$ to $y$ is $x + t(y - x) = (1 - t)x + ty$. At $t = 0$ it is at $x$, at $t = 1$ at $y$, at $t = \frac12$ halfway. Here $x$ and $y$ are numbers or vectors from $\mathbb{R}^n$ (<a data-lesson="3.1"></a>); $\|v\|$, as in <a data-lesson="6.3" data-case="prep"></a>, is the length of a vector.</p>
+  <div class="env def" data-name="convex set">
+    <p>A set $C \subset \mathbb{R}^n$ is called <strong>convex</strong> if together with any two points it contains the segment between them:</p>
+    <div class="eq" id="eq-set">$$x, y \in C,\; t \in [0,\, 1] \;\Rightarrow\; (1 - t)x + ty \in C.$$</div>
+  </div>
+  <div class="env example" data-name="which sets are convex">
+    <ul>
+      <li><strong>All of $\mathbb{R}^n$, a segment, a ray, a line</strong> are convex. On the number line the convex sets are exactly the intervals (and the empty set).</li>
+      <li><strong>A half-plane</strong> $\{x : a\cdot x \le b\}$ is convex: $a\cdot\big((1 - t)x + ty\big) = (1 - t)\,a\cdot x + t\,a\cdot y \le (1 - t)b + tb = b$.</li>
+      <li><strong>A ball</strong> $\{x : \|x\| \le r\}$ is convex: by the triangle inequality $\|(1 - t)x + ty\| \le (1 - t)\|x\| + t\|y\| \le r$.</li>
+      <li><strong>A circle</strong> $\|x\| = 1$ in the plane is not convex: the points $(1, 0)$ and $(-1, 0)$ belong to it, their midpoint $(0, 0)$ does not. The union of two disjoint discs is not convex either.</li>
+    </ul>
+  </div>
+  <p>The intersection of any convex sets is convex: if both points lie in each of the sets, so does the segment. Hence any set given by a system of linear inequalities is convex. This fails for unions, as the example with two discs shows.</p>
+</section>
+
+<section id="definition">
+  <h2>A convex function</h2>
+  <div class="env def" data-name="convex function">
+    <p>A function $f$ defined on a convex set $C$ is called <strong>convex</strong> if for all $x, y \in C$ and $t \in [0,\, 1]$</p>
+    <div class="eq" id="eq-chord">$$f\big((1 - t)x + ty\big) \le (1 - t)f(x) + t f(y).$$</div>
+    <p>If for $x \ne y$ and $t \in (0,\, 1)$ the inequality is always strict, the function is <strong>strictly convex</strong>. A function $f$ is <strong>concave</strong> if $-f$ is convex.</p>
+  </div>
+  <dl class="legend">
+    <dt>on the left</dt><dd>the value of the function at a point of the segment between $x$ and $y$</dd>
+    <dt>on the right</dt><dd>the height of the chord — the segment joining the points $\big(x,\, f(x)\big)$ and $\big(y,\, f(y)\big)$ of the graph — above the same point</dd>
+  </dl>
+  <div class="env example" data-name="a chord for the loss L(w)">
+    <p>Take the points $w = 1$ and $w = 3$ for <a class="eq-ref" href="#eq-loss"></a>. There $L(1) = 2$ and $L(3) = 4$, and above the midpoint $w = 2$ the chord passes at the height $\frac{2 + 4}{2} = 3$. The function itself at the midpoint is $L(2) = 10 - 18 + 8.5 = 0.5$. The chord is higher by $2.5$.</p>
+    <p>One pair is not enough for the definition, all of them are needed. For a quadratic function a single computation settles it. For $g(w) = w^2$ the difference “chord minus function” is</p>
+    <div class="eq" id="eq-square">$$(1 - t)x^2 + ty^2 - \big((1 - t)x + ty\big)^2 = t(1 - t)(x - y)^2 \ge 0,$$</div>
+    <p>and linear terms cancel in the difference. So for $L$ it equals $2.5\,t(1 - t)(x - y)^2$; with $t = \frac12$, $x = 1$, $y = 3$ we get $2.5\cdot\frac14\cdot 4 = 2.5$, just as computed.</p>
+  </div>
+  <div data-widget="cvx-chord">
+    <p class="figcaption">The blue segment is the chord, drag its ends. The “Fraction $t$” slider moves a point of the segment: the blue dot is the height of the chord, the teal one the value of the function. For the loss $L(w)$, $|x|$ and $\ln(1 + e^{-x})$ the chord never goes below the graph, whatever the ends. For the “two wells” function the chord between the wells passes under the hump: the orange part of the graph violates the definition.</p>
+  </div>
+  <p>Three remarks on the definition.</p>
+  <ul>
+    <li><strong>No derivative is needed.</strong> The absolute value $|x|$ is convex by the triangle inequality: $|(1 - t)x + ty| \le (1 - t)|x| + t|y|$, although it has a corner at zero. In the same way the length of a vector $\|x\|$ is convex.</li>
+    <li><strong>A linear function</strong> $a\cdot x + b$ is convex and concave at once: <a class="eq-ref" href="#eq-chord"></a> is always an equality. It is convex, but not strictly.</li>
+    <li><strong>One pair of points is enough to disprove convexity.</strong> To prove it, all pairs are needed. That is why we need criteria: it is impossible to try every chord.</li>
+  </ul>
+  <div class="env note" data-label="The words “convex down” and “convex up”">
+    <p>School textbooks often call the convex function of our definition “concave up” or “convex down”, and the concave one “concave down” or “convex up”. Analysis, optimization and machine learning use the short words: convex is a bowl, concave is a dome.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: how to check convexity</h2>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>By definition: the chord</summary>
+      <div class="bone-body">
+        <p>Always works, even for functions with corners, but requires an inequality for all pairs of points. It is convenient when a suitable inequality is already known: that is how we obtained the convexity of $|x|$ and $\|x\|$.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>By the tangent (Theorem 1)</summary>
+      <div class="bone-body">
+        <p>A differentiable function is convex exactly when its graph never goes below a tangent. This is the form used by the proofs in <a data-lesson="6.3" data-case="prep"></a>: it relates the value at the current point to the value at the minimum.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>By the second derivative (Theorem 2)</summary>
+      <div class="bone-body">
+        <p>The fastest way for formulas.</p>
+        <details class="bone"><summary>One variable: $f'' \ge 0$</summary><div class="bone-body"><p>For $L(w)$: $L'' = 5 &gt; 0$. For the “two wells”: $f'' = 12x^2 - 6$, at $x = 0$ it is $-6$ — not convex. For $\ln(1 + e^{-x})$: $f'' = \sigma(x)\big(1 - \sigma(x)\big) &gt; 0$, where $\sigma$ is the sigmoid.</p></div></details>
+        <details class="bone"><summary>Many variables: the Hessian</summary><div class="bone-body"><p>The second derivative along every direction $d$ must be nonnegative: $d^\top \nabla^2 f(x)\,d \ge 0$.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Assemble from ready-made parts (Theorem 6)</summary>
+      <div class="bone-body">
+        <p>Sums, maxima and substitution of a linear expression preserve convexity. Loss functions are almost always checked this way: one term is one object, and inside there is a linear model.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="first-order">
+  <h2>The first-order criterion: the tangent below</h2>
+  <p>Let $f$ be differentiable on the whole of $\mathbb{R}^n$, and let $\nabla f$ be its gradient (<a data-lesson="2.5"></a>). The tangent plane at $x$ is the graph of the linear function $y \mapsto f(x) + \nabla f(x)\cdot(y - x)$.</p>
+  <div class="env thm" data-name="first-order criterion">
+    <p>For a function $f$ differentiable on $\mathbb{R}^n$ three conditions are equivalent:</p>
+    <p>(a) $f$ is convex, that is, <a class="eq-ref" href="#eq-chord"></a> holds;</p>
+    <p>(b) the graph lies nowhere below any tangent plane:</p>
+    <div class="eq" id="eq-tangent">$$f(y) \ge f(x) + \nabla f(x)\cdot(y - x) \quad\text{for all } x, y;$$</div>
+    <p>(c) the gradient is monotone: $\big(\nabla f(y) - \nabla f(x)\big)\cdot(y - x) \ge 0$ for all $x, y$. For one variable this means that $f'$ is nondecreasing.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><b>(a) ⇒ (b).</b> Write <a class="eq-ref" href="#eq-chord"></a> as $f\big(x + t(y - x)\big) \le f(x) + t\big(f(y) - f(x)\big)$. For $t \in (0,\, 1]$ move $f(x)$ to the left and divide by $t$:</p>
+      <div class="eq nonum">$$\frac{f\big(x + t(y - x)\big) - f(x)}{t} \le f(y) - f(x).$$</div>
+      <p>As $t \to 0$, the left side becomes the derivative along the vector $y - x$, that is, $\nabla f(x)\cdot(y - x)$. The inequality survives the limit, and this is (b).</p>
+      <p><b>(b) ⇒ (a).</b> Let $z = (1 - t)x + ty$. Write (b) with the tangent at $z$ twice: $f(x) \ge f(z) + \nabla f(z)\cdot(x - z)$ and $f(y) \ge f(z) + \nabla f(z)\cdot(y - z)$. Multiply the first by $1 - t \ge 0$, the second by $t \ge 0$ and add. On the right, $\nabla f(z)$ is multiplied by $(1 - t)(x - z) + t(y - z) = z - z = 0$, so $(1 - t)f(x) + tf(y) \ge f(z)$.</p>
+      <p><b>(b) ⇒ (c).</b> Add (b) for the pair $x, y$ and for the pair $y, x$: $0 \ge \nabla f(x)\cdot(y - x) + \nabla f(y)\cdot(x - y)$. This is (c).</p>
+      <p><b>(c) ⇒ (b).</b> Put $d = y - x$ and $g(s) = f(x + sd)$ on $[0,\, 1]$; then $g'(s) = \nabla f(x + sd)\cdot d$. By (c) for the points $x + sd$ and $x$ with $s &gt; 0$ we have $s\big(g'(s) - g'(0)\big) \ge 0$, that is, $g'(s) \ge g'(0)$. By Lagrange’s mean value theorem (<a data-lesson="2.3"></a>) $f(y) - f(x) = g(1) - g(0) = g'(\xi)$ for some $\xi \in (0,\, 1)$, and $g'(\xi) \ge g'(0) = \nabla f(x)\cdot(y - x)$.</p>
+    </div>
+  </details>
+  <p>In <a data-lesson="6.3" data-case="prep"></a> convexity is defined directly by the inequality <a class="eq-ref" href="#eq-tangent"></a>. The theorem shows that it is the same notion as long as the function is differentiable.</p>
+  <div class="env example" data-name="a tangent to L(w)">
+    <p>At $w = 1$: $L(1) = 2$, $L'(1) = 5 - 9 = -4$, the tangent is $2 - 4(w - 1)$. At $w = 3$ it equals $-6$, while $L(3) = 4$. The difference $L(w) - 2 + 4(w - 1) = 2.5(w - 1)^2$ is nonnegative everywhere, at $w = 3$ it is $10$.</p>
+  </div>
+  <p>The inequality <a class="eq-ref" href="#eq-tangent"></a> is stronger than it looks. The derivative is a local quantity, it knows only the immediate neighbourhood of a point. For a convex function local knowledge becomes global: a single tangent gives a lower bound for all $y$ at once.</p>
+</section>
+
+<section id="second-order">
+  <h2>The second-order criterion: curvature is not negative</h2>
+  <p>A function of $n$ variables has $n^2$ second derivatives: each partial derivative can be differentiated once more in each variable. They are collected into a matrix.</p>
+  <div class="env def" data-name="Hessian">
+    <p>The <strong>Hessian</strong> (Hessian matrix) of a twice continuously differentiable function $f$ is the matrix $\nabla^2 f(x)$ with the entries $\frac{\partial^2 f}{\partial x_i\,\partial x_j}(x)$. It is symmetric: the order of differentiation does not matter when the second derivatives are continuous.</p>
+  </div>
+  <p>We need the Hessian to compute the second derivative along any line. If $g(s) = f(x + sd)$, then $g'(s) = \nabla f(x + sd)\cdot d$ and $g''(s) = d^\top\nabla^2 f(x + sd)\,d$. A matrix $H$ with $d^\top H d \ge 0$ for all $d$ is called <span class="term">positive semidefinite</span>, written $H \succeq 0$. For a symmetric $H$ this means that all its eigenvalues are nonnegative (<a data-lesson="3.5"></a>).</p>
+  <div class="env thm" data-name="second-order criterion">
+    <p>Let $f$ be twice continuously differentiable on $\mathbb{R}^n$. Then $f$ is convex if and only if $\nabla^2 f(x) \succeq 0$ at every point $x$. For one variable: $f''(x) \ge 0$ for all $x$.</p>
+    <p>If $f''(x) &gt; 0$ for all $x$ (or $d^\top\nabla^2 f(x)\,d &gt; 0$ for all $x$ and $d \ne 0$), the function is strictly convex.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><b>One variable.</b> By Theorem 1 convexity is equivalent to $f'$ being nondecreasing. If $f'' \ge 0$, then $f'(y) - f'(x) = f''(\xi)(y - x) \ge 0$ for $y &gt; x$ by the mean value theorem. Conversely, if $f'$ is nondecreasing, then $f''(x) = \lim_{h\to 0}\frac{f'(x + h) - f'(x)}{h} \ge 0$: the numerator and the denominator have the same sign.</p>
+      <p><b>Many variables.</b> The definition <a class="eq-ref" href="#eq-chord"></a> speaks only about points of one segment. So $f$ is convex if and only if every function of one variable $g(s) = f(x + sd)$ is convex. By what has been proved this is equivalent to $g''(s) = d^\top\nabla^2 f(x + sd)\,d \ge 0$ for all $x$, $d$ and $s$, that is, $\nabla^2 f \succeq 0$ everywhere.</p>
+      <p><b>Strict convexity.</b> Let $f'' &gt; 0$. By the mean value theorem $f(y) - f(x) - f'(x)(y - x) = \big(f'(\xi) - f'(x)\big)(y - x)$, where $\xi$ lies strictly between $x$ and $y$. The derivative $f'$ is strictly increasing, so for $y \ne x$ the expression is positive: the tangent lies strictly below the graph. Then in the proof of (b) ⇒ (a) with $t \in (0,\, 1)$ both inequalities are strict, and so is their sum. For many variables apply this to $g(s)$.</p>
+    </div>
+  </details>
+  <div class="env warn" data-label="The converse for strict convexity is false">
+    <p>The function $x^4$ is strictly convex, but $f''(0) = 0$. The condition $f'' &gt; 0$ is sufficient for strict convexity, not necessary.</p>
+  </div>
+  <div class="env example" data-name="a model with a bias">
+    <p>Add a bias to the model: $\hat y = wx + b$. On the same two objects</p>
+    <div class="eq" id="eq-loss2">$$\begin{aligned} L(w, b) &amp;= \frac12\Big((w + b - 1)^2 + (2w + b - 4)^2\Big), \\[6pt] \nabla^2 L &amp;= \begin{pmatrix} 5 &amp; 3 \\ 3 &amp; 2 \end{pmatrix}. \end{aligned}$$</div>
+    <p>For a direction $d = (d_1,\, d_2)$ we get $d^\top\nabla^2 L\,d = 5d_1^2 + 6d_1d_2 + 2d_2^2 = (d_1 + d_2)^2 + (2d_1 + d_2)^2 \ge 0$, and zero is possible only for $d = 0$. The loss is strictly convex. Its minimum is where both errors vanish: $w = 3$, $b = -2$.</p>
+  </div>
+  <p>For a $2\times 2$ matrix there is a short test: $\begin{pmatrix} a &amp; b \\ b &amp; c \end{pmatrix} \succeq 0$ if and only if $a \ge 0$, $c \ge 0$ and $ac - b^2 \ge 0$ (the proof is Problem 3). The conditions $a \ge 0$, $c \ge 0$ alone, that is, convexity in each variable separately, are not enough.</p>
+</section>
+
+<section id="strong">
+  <h2>Strong convexity</h2>
+  <p>Convexity allows a function to be almost flat: $f'' \ge 0$ admits zero as well. For the speed of gradient descent it is important that the curvature stay away from zero. In <a data-lesson="6.3" data-case="prep"></a> this property is written through a parabola below the graph.</p>
+  <div class="env def" data-name="strong convexity">
+    <p>A differentiable function $f$ is called <strong>strongly convex with constant $\mu$</strong> ($\mu$-strongly convex), $\mu &gt; 0$, if</p>
+    <div class="eq" id="eq-strong">$$f(y) \ge f(x) + \nabla f(x)\cdot(y - x) + \frac{\mu}{2}\,\|y - x\|^2 \quad\text{for all } x, y.$$</div>
+  </div>
+  <div class="env thm" data-name="four forms of strong convexity">
+    <p>Let $f$ be differentiable on $\mathbb{R}^n$ and $\mu &gt; 0$. The following conditions are equivalent:</p>
+    <p>(a) $f$ is $\mu$-strongly convex, that is, <a class="eq-ref" href="#eq-strong"></a> holds;</p>
+    <p>(b) the function $h(x) = f(x) - \frac{\mu}{2}\|x\|^2$ is convex;</p>
+    <p>(c) the chord passes above the graph with a margin, for all $t \in [0,\, 1]$:</p>
+    <div class="eq" id="eq-strong-chord">$$\begin{aligned} f\big((1 - t)x + ty\big) \le{} &amp;(1 - t)f(x) + tf(y) \\ &amp;- \frac{\mu}{2}\,t(1 - t)\,\|x - y\|^2. \end{aligned}$$</div>
+    <p>If $f$ is twice continuously differentiable, they are also equivalent to the condition</p>
+    <p>(d) $f''(x) \ge \mu$ for all $x$; for many variables, $d^\top\nabla^2 f(x)\,d \ge \mu\|d\|^2$ for all $x$ and $d$, that is, all eigenvalues of the Hessian are at least $\mu$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><b>(a) ⇔ (b).</b> The gradient of $h$ is $\nabla f(x) - \mu x$. Let us compute how far the graph of $h$ is from its tangent:</p>
+      <div class="eq nonum">$$\begin{aligned} h(y) - h(x) - \nabla h(x)\cdot(y - x) ={} &amp;f(y) - f(x) - \nabla f(x)\cdot(y - x) \\ &amp;- \frac{\mu}{2}\Big(\|y\|^2 - \|x\|^2 - 2x\cdot(y - x)\Big). \end{aligned}$$</div>
+      <p>The bracket on the right is $\|y\|^2 - 2x\cdot y + \|x\|^2 = \|y - x\|^2$. So the left side is nonnegative exactly when <a class="eq-ref" href="#eq-strong"></a> holds. By Theorem 1, item (b), nonnegativity of the left side for all $x, y$ is the convexity of $h$.</p>
+      <p><b>(b) ⇔ (c).</b> The squared length satisfies the same identity as <a class="eq-ref" href="#eq-square"></a>: $(1 - t)\|x\|^2 + t\|y\|^2 - \|(1 - t)x + ty\|^2 = t(1 - t)\|x - y\|^2$ (just add it over the coordinates). Write <a class="eq-ref" href="#eq-chord"></a> for $h$, substitute $h = f - \frac\mu2\|\cdot\|^2$ and move the squares to the right: the result is exactly <a class="eq-ref" href="#eq-strong-chord"></a>.</p>
+      <p><b>(b) ⇔ (d).</b> The second derivative of $h$ along $d$ is $d^\top\nabla^2 f\,d - \mu\|d\|^2$. By Theorem 2 the function $h$ is convex exactly when this number is nonnegative for all $x$ and $d$.</p>
+    </div>
+  </details>
+  <p>Item (d) is the very fact referred to by <a data-lesson="6.3"></a>. That lesson also has a matching property, smoothness with a constant $L$ (a number, not to be confused with the loss $L(w)$). The pair $\mu \le f'' \le L$ squeezes the graph between two parabolas, and the ratio $\kappa = L/\mu$ determines how many steps the descent will need.</p>
+  <div class="env example" data-name="μ for two models">
+    <ul>
+      <li>$L(w) = 2.5w^2 - 9w + 8.5$: $L'' = 5$, so $\mu = 5$, the smoothness constant is the same, $\kappa = 1$.</li>
+      <li>$L(w, b)$ from <a class="eq-ref" href="#eq-loss2"></a>: the eigenvalues of the Hessian are $\frac{7 \pm \sqrt{45}}{2}$, so $\mu \approx 0.146$, the smoothness constant is $\approx 6.854$, $\kappa \approx 47$. One extra parameter has turned the bowl into a long ravine.</li>
+      <li>$\ln(1 + e^{-x})$: $f'' &gt; 0$, but $f'' \to 0$ as $x \to \infty$. The function is strictly convex, but not strongly for any $\mu &gt; 0$.</li>
+    </ul>
+  </div>
+  <div data-widget="cvx-support">
+    <p class="figcaption">The main curve is the function, the teal line is the tangent at $x$, the blue curve is the tangent parabola with curvature $\mu$. For $\frac{x^4}{12} + \frac{x^2}{4}$ the second derivative $x^2 + \frac12$ is at least $\frac12$. Set $\mu = 1$: from the point $x = 1.5$ the parabola still fits under the graph, from $x = 0.5$ it no longer does. Only $\mu \le \frac12$ works for all points at once.</p>
+  </div>
+</section>
+
+<section id="minimum">
+  <h2>Why a local minimum is global</h2>
+  <p>A point $x^*$ is a <span class="term">local minimum</span> if $f(x) \ge f(x^*)$ for all $x$ in some ball around $x^*$, and a <span class="term">global</span> one if this holds for all $x$ in the domain.</p>
+  <div class="env thm" data-name="minima of a convex function">
+    <p>Let $f$ be convex on a convex set $C$. Then:</p>
+    <ol>
+      <li>every local minimum of $f$ is global;</li>
+      <li>the set of all minimum points is convex (it may be empty);</li>
+      <li>if $f$ is strictly convex, there is at most one minimum point;</li>
+      <li>if $f$ is differentiable on $C = \mathbb{R}^n$, then $x^*$ is a minimum point if and only if $\nabla f(x^*) = 0$.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><b>1.</b> Let $x^*$ be a local minimum, and suppose there is a point $y$ with $f(y) &lt; f(x^*)$. Walk from $x^*$ to $y$: at the point $z_t = (1 - t)x^* + ty$ with $t \in (0,\, 1]$</p>
+      <div class="eq nonum">$$f(z_t) \le (1 - t)f(x^*) + tf(y) &lt; (1 - t)f(x^*) + tf(x^*) = f(x^*).$$</div>
+      <p>For small $t$ the point $z_t$ is arbitrarily close to $x^*$, yet the value there is below $f(x^*)$. This contradicts the local minimum.</p>
+      <p><b>2.</b> If $f(x) = f(y) = f^*$ is the smallest value, then at any point of the segment $f\big((1 - t)x + ty\big) \le (1 - t)f^* + tf^* = f^*$. It cannot be below $f^*$, so it is a minimum there too.</p>
+      <p><b>3.</b> If there were two minimum points, the strict inequality at the midpoint of the segment between them would give a value below the smallest one.</p>
+      <p><b>4.</b> At a minimum point of a function differentiable on $\mathbb{R}^n$ the gradient is zero (<a data-lesson="2.5"></a>). Conversely, if $\nabla f(x^*) = 0$, the inequality <a class="eq-ref" href="#eq-tangent"></a> with $x = x^*$ becomes $f(y) \ge f(x^*)$ for all $y$.</p>
+    </div>
+  </details>
+  <p>Item 4 is the reason why convex problems are considered solvable: the equation $\nabla f = 0$ is necessary and sufficient. For an arbitrary function it is only necessary.</p>
+  <div class="env warn" data-label="There may be no minimum">
+    <p>The theorem does not promise that a minimum exists. The functions $e^x$ and $\ln(1 + e^{-x})$ are strictly convex, approach zero and never reach it. A minimum is guaranteed by strong convexity.</p>
+  </div>
+  <div class="env thm" data-name="a strongly convex function has exactly one minimum">
+    <p>Let $f$ be differentiable on $\mathbb{R}^n$ and $\mu$-strongly convex. Then it has a minimum point $x^*$, this point is unique, and for all $x$</p>
+    <div class="eq" id="eq-growth">$$f(x) - f(x^*) \ge \frac{\mu}{2}\,\|x - x^*\|^2, \qquad \|x - x^*\| \le \frac{1}{\mu}\,\|\nabla f(x)\|.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><b>Existence.</b> Take $x = 0$ in <a class="eq-ref" href="#eq-strong"></a> and denote $g = \nabla f(0)$. By the Cauchy–Schwarz inequality $g\cdot y \ge -\|g\|\,\|y\|$, so</p>
+      <div class="eq nonum">$$f(y) \ge f(0) + \|y\|\Big(\frac{\mu}{2}\|y\| - \|g\|\Big).$$</div>
+      <p>For $\|y\| &gt; R = \frac{2\|g\|}{\mu}$ the right side exceeds $f(0)$. In the closed ball $\|y\| \le R$ the continuous function $f$ attains its smallest value — this is the Weierstrass theorem, which we use without proof. This value is at most $f(0)$, while outside the ball all values exceed $f(0)$. So the minimum over the ball is the minimum over the whole space.</p>
+      <p><b>Uniqueness and the first bound.</b> $\nabla f(x^*) = 0$, and <a class="eq-ref" href="#eq-strong"></a> with the tangent at $x^*$ gives $f(x) \ge f(x^*) + \frac\mu2\|x - x^*\|^2$. For $x \ne x^*$ this is strictly greater than $f(x^*)$.</p>
+      <p><b>The second bound.</b> Add <a class="eq-ref" href="#eq-strong"></a> for the pair $x, x^*$ and for the pair $x^*, x$: $0 \ge \nabla f(x)\cdot(x^* - x) + \mu\|x - x^*\|^2$. Hence $\mu\|x - x^*\|^2 \le \nabla f(x)\cdot(x - x^*) \le \|\nabla f(x)\|\,\|x - x^*\|$. Divide by $\mu\|x - x^*\|$ (for $x = x^*$ there is nothing to prove).</p>
+    </div>
+  </details>
+  <p>The second bound is handy in practice: $x^*$ is unknown, but the gradient can be computed. For our $L(w)$ at $w = 1$: $|L'(1)|/\mu = 4/5 = 0.8$, and the distance to the minimum is indeed $|1 - 1.8| = 0.8$. For a parabola the bound is exact, for other functions it is an upper bound.</p>
+</section>
+
+<section id="operations">
+  <h2>What preserves convexity</h2>
+  <div class="env thm" data-name="operations with convex functions">
+    <ol>
+      <li><strong>A sum with nonnegative coefficients.</strong> If $f$ and $g$ are convex and $\alpha, \beta \ge 0$, then $\alpha f + \beta g$ is convex. If moreover $g$ is $\mu$-strongly convex and $f$ is differentiable, then $f + g$ is $\mu$-strongly convex.</li>
+      <li><strong>A linear substitution.</strong> If $f$ is convex, then $x \mapsto f(Ax + b)$ is convex for any matrix $A$ and vector $b$.</li>
+      <li><strong>A maximum.</strong> If $f$ and $g$ are convex, then $\max(f, g)$ is convex.</li>
+      <li><strong>A nondecreasing convex outer function.</strong> If $f$ is convex and $\varphi\colon \mathbb{R} \to \mathbb{R}$ is convex and nondecreasing, then $\varphi\big(f(x)\big)$ is convex.</li>
+      <li><strong>Sublevel sets.</strong> If $f$ is convex, then the set $\{x : f(x) \le c\}$ is convex for any $c$.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Everywhere $z = (1 - t)x + ty$.</p>
+      <p><b>1.</b> Multiply the inequalities <a class="eq-ref" href="#eq-chord"></a> for $f$ and $g$ by $\alpha$ and $\beta$ and add. For strong convexity add <a class="eq-ref" href="#eq-tangent"></a> for $f$ and <a class="eq-ref" href="#eq-strong"></a> for $g$.</p>
+      <p><b>2.</b> $Az + b = (1 - t)(Ax + b) + t(Ay + b)$: a linear substitution sends a point of a segment to a point of a segment with the same fraction $t$. It remains to apply <a class="eq-ref" href="#eq-chord"></a> to $f$.</p>
+      <p><b>3.</b> Each of the numbers $f(z)$, $g(z)$ is at most $(1 - t)\max(f, g)(x) + t\max(f, g)(y)$, hence so is the larger of them.</p>
+      <p><b>4.</b> $f(z) \le (1 - t)f(x) + tf(y)$. The function $\varphi$ is nondecreasing, so $\varphi\big(f(z)\big) \le \varphi\big((1 - t)f(x) + tf(y)\big)$, and by the convexity of $\varphi$ this is at most $(1 - t)\varphi\big(f(x)\big) + t\varphi\big(f(y)\big)$.</p>
+      <p><b>5.</b> If $f(x) \le c$ and $f(y) \le c$, then $f(z) \le (1 - t)c + tc = c$.</p>
+    </div>
+  </details>
+  <p>The conditions matter here, and each has a counterexample.</p>
+  <ul>
+    <li><strong>A difference</strong> of convex functions can be anything: the “two wells” are $x^4 + x$ minus $3x^2$.</li>
+    <li><strong>A product</strong> too: $x$ and $x^2$ are convex, but $x^3$ is not, for $x &lt; 0$ it has $f'' = 6x &lt; 0$.</li>
+    <li><strong>Monotonicity of $\varphi$ is needed.</strong> $\varphi(u) = u^2$ and $f(x) = x^2 - 1$ are convex, but $(x^2 - 1)^2$ has two minima $x = \pm 1$ and a hump between them: $\varphi$ decreases for $u &lt; 0$.</li>
+  </ul>
+</section>
+
+<section id="jensen">
+  <h2>Jensen’s inequality</h2>
+  <p>A chord is an average of two points of the graph. The definition of convexity says: the function of an average is at most the average of the function. The same holds for any number of points.</p>
+  <div class="env thm" data-name="Jensen’s inequality">
+    <p>Let $f$ be convex on $C$, let the points $x_1, \ldots, x_k$ lie in $C$, let the weights satisfy $p_i \ge 0$ and $p_1 + \ldots + p_k = 1$. Then</p>
+    <div class="eq" id="eq-jensen">$$f\Big(\sum_{i=1}^k p_i x_i\Big) \le \sum_{i=1}^k p_i f(x_i).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Induction on $k$. For $k = 1$ it is an equality, for $k = 2$ it is <a class="eq-ref" href="#eq-chord"></a> with $t = p_2$. Let the inequality hold for $k - 1$ points. If $p_k = 1$, the other weights are zero and there is nothing to prove. Otherwise put $q_i = \frac{p_i}{1 - p_k}$ for $i &lt; k$; these are nonnegative weights with sum $1$. The point $m = \sum_{i &lt; k} q_i x_i$ lies in $C$ because $C$ is convex (the same induction), and $\sum_{i \le k} p_i x_i = (1 - p_k)m + p_k x_k$. Therefore</p>
+      <div class="eq nonum">$$\begin{aligned} f\Big(\sum_{i \le k} p_i x_i\Big) &amp;\le (1 - p_k)f(m) + p_k f(x_k) \\ &amp;\le (1 - p_k)\sum_{i &lt; k} q_i f(x_i) + p_k f(x_k) = \sum_{i \le k} p_i f(x_i). \end{aligned}$$</div>
+      <p>The first inequality is the definition of convexity, the second is the induction hypothesis.</p>
+    </div>
+  </details>
+  <p>The weights $p_i$ are the probabilities of the values $x_i$ of a random variable $X$ (<a data-lesson="5.2"></a>), so <a class="eq-ref" href="#eq-jensen"></a> reads $f\big(\mathbb{E}[X]\big) \le \mathbb{E}\big[f(X)\big]$. For a differentiable $f$ and any random variable with finite means it is even easier to see: take the tangent at $m = \mathbb{E}[X]$, $f(X) \ge f(m) + f'(m)(X - m)$, and average. The mean of $X - m$ is zero.</p>
+  <div class="env example" data-name="three consequences">
+    <ul>
+      <li><strong>Variance is nonnegative.</strong> $f(x) = x^2$ gives $\big(\mathbb{E}[X]\big)^2 \le \mathbb{E}[X^2]$.</li>
+      <li><strong>The geometric mean is at most the arithmetic mean.</strong> The function $-\ln x$ is convex on $(0,\, \infty)$: its second derivative is $\frac{1}{x^2} &gt; 0$. Jensen with the weights $\frac1k$ gives $-\ln\frac{x_1 + \ldots + x_k}{k} \le -\frac{\ln x_1 + \ldots + \ln x_k}{k}$, that is, $\sqrt[k]{x_1\cdots x_k} \le \frac{x_1 + \ldots + x_k}{k}$. For the numbers $1$, $4$, $16$: $4 \le 7$.</li>
+      <li><strong>An ensemble is no worse than its models on average.</strong> The loss $(\hat y - y)^2$ is convex in $\hat y$, so the error of the averaged prediction is at most the average error. Two models answered $2$ and $5$, the correct answer is $3$. Their errors are $1$ and $4$, on average $2.5$; the averaged answer $3.5$ has the error $0.25$.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ml">
+  <h2>Which losses are convex</h2>
+  <p>Let $x_1, \ldots, x_m$ be feature vectors, $X$ the matrix whose rows are these vectors, and let the model be linear in the parameters: $z_i = w\cdot x_i$ (a bias is covered by a feature that is always $1$).</p>
+  <div class="env thm" data-name="convexity of the losses of linear models">
+    <ol>
+      <li>The mean squared error $L(w) = \frac1m\|Xw - y\|^2$ is convex in $w$, its Hessian is $\frac2m X^\top X$. It is strongly convex if and only if the columns of $X$ are linearly independent.</li>
+      <li>The mean log-loss of logistic regression is convex in $w$, its Hessian is $\frac1m\sum_i \sigma(z_i)\big(1 - \sigma(z_i)\big)\,x_i x_i^\top$.</li>
+      <li>With the term $\frac\lambda2\|w\|^2$, $\lambda &gt; 0$, added, both losses are $\lambda$-strongly convex and have exactly one minimum point.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><b>1.</b> The term $(w\cdot x_i - y_i)^2$ is the convex function $u^2$ of a linear expression; items 1 and 2 of Theorem 6 give the convexity of the sum. The gradient is $\frac2m X^\top(Xw - y)$, the Hessian is $\frac2m X^\top X$, it does not depend on $w$. Along a direction $d$ we get $\frac2m d^\top X^\top X d = \frac2m\|Xd\|^2 \ge 0$. If the columns are independent, $Xd \ne 0$ for $d \ne 0$; then all eigenvalues of the symmetric matrix $\frac2m X^\top X$ are positive, and $\mu$ is the smallest of them. If the columns are dependent, there is $d \ne 0$ with $Xd = 0$: along $d$ the loss is constant, there is no strong convexity.</p>
+      <p><b>2.</b> Let the class be $y_i \in \{0,\, 1\}$, $p_i = \sigma(z_i)$. The loss on an object $-y_i\ln p_i - (1 - y_i)\ln(1 - p_i)$ equals $\ln(1 + e^{-z_i})$ for $y_i = 1$ and $\ln(1 + e^{z_i})$ for $y_i = 0$. Both functions are convex in $z_i$ with the same second derivative $\sigma(z_i)\big(1 - \sigma(z_i)\big)$, and $z_i$ is linear in $w$. The second derivative along $d$ is $\sigma(z_i)\big(1 - \sigma(z_i)\big)(d\cdot x_i)^2$, which is $d^\top$ times the matrix of the term times $d$.</p>
+      <p><b>3.</b> The Hessian of $\frac\lambda2\|w\|^2$ is $\lambda I$, so it is $\lambda$-strongly convex. Then apply Theorem 6, item 1, and Theorem 5.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="separable classes">
+    <p>Two objects: $x = -1$ of class $0$ and $x = 1$ of class $1$. The model $p = \sigma(wx)$ has the loss $\ln(1 + e^{-w})$ on both. It is strictly convex, but there is no minimum: the larger $w$, the smaller the error, and descent carries the weight off to infinity. With the term $\frac\lambda2w^2$ a minimum appears: for $\lambda = 0.1$ it is at $w^* \approx 1.634$, for $\lambda = 0.01$ at $w^* \approx 3.359$.</p>
+  </div>
+  <h3>A neural network: convexity is lost</h3>
+  <p>Replace the single factor of the original model by two: $\hat y = u v x$. This is a network of two linear neurons in a row. The loss on the same objects is <a class="eq-ref" href="#eq-loss"></a> with $w = uv$:</p>
+  <div class="eq" id="eq-net">$$L(u, v) = 2.5\,(uv)^2 - 9uv + 8.5.$$</div>
+  <p>The points $P = (-a,\, -a)$ and $Q = (a,\, a)$ with $a = \sqrt{1.8} \approx 1.342$ give $uv = 1.8$ and the smallest loss $0.4$. The midpoint of the segment between them is $(0,\, 0)$, where the model always answers zero and $L = 8.5$. By Theorem 4 the set of minima of a convex function is convex, but here the midpoint of two minima is far from a minimum. So the loss is not convex.</p>
+  <div data-widget="cvx-segment">
+    <p class="figcaption">On the left, the level curves of the loss in parameter space and the segment $PQ$; on the right, the loss along this segment (main curve) and the chord (blue). Drag $P$ and $Q$. For the model $\hat y = uvx$ a hump of height $8.5$ rises between the two minima. For the linear and logistic models the curve never rises above the chord, wherever the points are.</p>
+  </div>
+  <p>The same argument works for any network with a hidden layer. Renumber two neurons together with their weights: the predictions do not change, but the point in parameter space becomes different. If the loss were convex, the midpoint between two such best sets would also be best. But at the midpoint these neurons have equal weights, they do the same thing: the layer works as if it had one neuron fewer. If this makes the error larger, the loss is not convex.</p>
+  <div class="env example" data-name="the absolute value from two neurons">
+    <p>The network $\hat y = \operatorname{ReLU}(w_1x) + \operatorname{ReLU}(w_2x)$ with $(w_1,\, w_2) = (1,\, -1)$ equals $|x|$. On the objects $x = \pm 1$ with answers $y = 1$ the loss is zero. With $(w_1,\, w_2) = (-1,\, 1)$ too: the neurons have swapped places. At the midpoint, $(0,\, 0)$, the network answers zero, and the mean squared error is $1$. A convex function does not allow this.</p>
+  </div>
+  <p>Nonconvexity does not mean that training is hopeless. For $L(u, v)$ all local minima are global, and at zero there is a saddle (Problem 6). For large networks there are no guarantees of this kind in general; that descent finds good solutions in practice is an observation, not a theorem.</p>
+</section>
+
+<section id="subgradient">
+  <h2>Corners: the subgradient and L1</h2>
+  <p>At zero $|x|$ has no tangent, but there are many lines that pass through $(0,\, 0)$ and lie below the graph. Each of them can play the role of the tangent in the inequality <a class="eq-ref" href="#eq-tangent"></a>.</p>
+  <div class="env def" data-name="subgradient">
+    <p>A vector $g$ is called a <strong>subgradient</strong> of a convex function $f$ at a point $x$ if $f(y) \ge f(x) + g\cdot(y - x)$ for all $y$. The set of all subgradients is denoted $\partial f(x)$.</p>
+  </div>
+  <p>A differentiable convex function on $\mathbb{R}^n$ has a single subgradient, $\nabla f(x)$. For $f(x) = |x|$ at zero the condition $|y| \ge gy$ for all $y$ holds exactly when $-1 \le g \le 1$, so $\partial f(0) = [-1,\, 1]$. The test for a minimum keeps its form: <strong>$x^*$ is a minimum point if and only if $0 \in \partial f(x^*)$</strong>. This is just the definition read with $g = 0$.</p>
+  <p>It shows why L1 regularization sets weights to zero and L2 does not. Add a penalty of either kind to our loss $L(w) = 2.5(w - 1.8)^2 + 0.4$.</p>
+  <ul>
+    <li><strong>L2, $\frac\lambda2w^2$:</strong> from $5(w - 1.8) + \lambda w = 0$ we get $w = \frac{9}{5 + \lambda}$. The weight shrinks but never becomes zero.</li>
+    <li><strong>L1, $\lambda|w|$:</strong> for $w &gt; 0$ the derivative $5(w - 1.8) + \lambda$ is zero at $w = 1.8 - \frac\lambda5$, which is positive for $\lambda &lt; 9$. For $\lambda \ge 9$ the minimum is at zero: $2.5(w - 1.8)^2 + \lambda|w| - 2.5\cdot 1.8^2 = 2.5w^2 - 9w + \lambda|w| \ge 2.5w^2 \ge 0$.</li>
+  </ul>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>$\lambda$</th><th class="num">$0$</th><th class="num">$1$</th><th class="num">$4$</th><th class="num">$9$</th><th class="num">$20$</th></tr></thead>
+    <tbody>
+      <tr><td>weight with L2</td><td class="num">$1.8$</td><td class="num">$1.5$</td><td class="num">$1$</td><td class="num">$0.643$</td><td class="num">$0.36$</td></tr>
+      <tr><td>weight with L1</td><td class="num">$1.8$</td><td class="num">$1.6$</td><td class="num">$1$</td><td class="num">$0$</td><td class="num">$0$</td></tr>
+    </tbody>
+  </table></div>
+  <p>The corner of the absolute value holds the minimum at zero: to move it, the slope of the loss $|L'(0)| = 9$ must exceed $\lambda$. Both regularized functions are convex as sums of convex ones.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="“Convex in each variable, therefore convex”">
+    <p>$f(x, y) = x^2 + 4xy + y^2$ with $y$ fixed is a parabola opening upwards, with $x$ fixed too. But along the line $y = -x$ it is $-2x^2$. All directions must be checked, that is, the whole Hessian together with the mixed derivatives.</p>
+  </div>
+  <div class="env warn" data-label="“One minimum, therefore convex”">
+    <p>The function $\frac{x^2}{1 + x^2}$ has a single minimum at zero, but for large $|x|$ it bends towards the horizontal line $1$ and is not convex: for example, $f''(1) = -\frac12$. Convexity implies that minima are global, the converse is false.</p>
+  </div>
+  <div class="env warn" data-label="“A convex function has a minimum”">
+    <p>$e^x$ and $\ln(1 + e^{-x})$ are convex and have no minimum. On separable data logistic regression without regularization behaves exactly like this.</p>
+  </div>
+  <div class="env warn" data-label="Confusing strict and strong convexity">
+    <p>Strong implies strict, strict implies plain; not the other way round. $x^4$ is strictly convex, but not strongly: $f''(0) = 0$. So Theorem 3 of lesson 6.3 on the linear rate of descent does not apply to it.</p>
+  </div>
+  <div class="env warn" data-label="Saying “the loss is convex” without saying in what">
+    <p>$(\hat y - y)^2$ is always convex in the prediction $\hat y$. In the parameters of a network it is not, because $\hat y$ depends on them nonlinearly. Convexity is a property of a function together with the chosen variables.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="where the function is convex">
+    <p>On which intervals is the function $f(x) = x^4 - 3x^2 + x$ convex? Do they contain its local minima $x \approx -1.30$ and $x \approx 1.13$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$f'' = 12x^2 - 6 \ge 0$ for $x^2 \ge \frac12$, that is, for $|x| \ge \frac{1}{\sqrt2} \approx 0.707$. The function is convex on $(-\infty,\, -0.707]$ and on $[0.707,\, \infty)$ separately, but not on the whole line.</p>
+      <p>Both minima lie in these intervals. In each interval the minimum is unique, and between them there is a concave part with a hump.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="convex sets">
+    <p>Which sets in the plane are convex: a) $x^2 + y^2 \le 4$, $y \ge x$; b) $xy \ge 1$, $x &gt; 0$; c) $xy \ge 1$ with no other conditions?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>a) Yes: the intersection of a disc and a half-plane. b) Yes: it is $y \ge \frac1x$ for $x &gt; 0$. The function $\frac1x$ is convex on $(0,\, \infty)$, because $\big(\frac1x\big)'' = \frac{2}{x^3} &gt; 0$. If $y_1 \ge \frac{1}{x_1}$ and $y_2 \ge \frac{1}{x_2}$, a point of the segment has the ordinate $(1 - t)y_1 + ty_2 \ge \frac{1 - t}{x_1} + \frac{t}{x_2} \ge \frac{1}{(1 - t)x_1 + tx_2}$. c) No: the points $(1,\, 1)$ and $(-1,\, -1)$ belong to it, the midpoint $(0,\, 0)$ does not.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a two-by-two Hessian">
+    <p>Prove that $q(d) = ad_1^2 + 2bd_1d_2 + cd_2^2 \ge 0$ for all $d$ if and only if $a \ge 0$, $c \ge 0$, $ac \ge b^2$. Are $x^2 + 4xy + y^2$ and $x^2 + 2xy + 3y^2$ convex? If so, find $\mu$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p><b>Necessity.</b> $q(1,\, 0) = a \ge 0$, $q(0,\, 1) = c \ge 0$. Next, $q(-b,\, a) = ab^2 - 2ab^2 + ca^2 = a(ac - b^2) \ge 0$: for $a &gt; 0$ this gives $ac \ge b^2$. For $a = 0$ we have $q(s,\, 1) = 2bs + c \ge 0$ for all $s$, which is possible only if $b = 0$, and again $ac = b^2 = 0$.</p>
+      <p><b>Sufficiency.</b> For $a &gt; 0$: $q = a\big(d_1 + \frac{b}{a}d_2\big)^2 + \frac{ac - b^2}{a}d_2^2 \ge 0$. For $a = 0$ the condition $ac \ge b^2$ gives $b = 0$, and $q = cd_2^2 \ge 0$.</p>
+      <p>The Hessian of the first function is $\begin{pmatrix} 2 &amp; 4 \\ 4 &amp; 2 \end{pmatrix}$: $4 - 16 &lt; 0$, not convex. The Hessian of the second is $\begin{pmatrix} 2 &amp; 2 \\ 2 &amp; 6 \end{pmatrix}$: $12 - 4 &gt; 0$, convex. The eigenvalues are the roots of $\lambda^2 - 8\lambda + 8 = 0$, that is, $4 \pm 2\sqrt2$; $\mu = 4 - 2\sqrt2 \approx 1.172$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="one object and ridge regression">
+    <p>The model $\hat y = wx + b$ is trained on a single object $x = 2$, $y = 4$: $L(w, b) = (2w + b - 4)^2$. Describe the set of minima. What changes if we add $\frac\lambda2(w^2 + b^2)$? What does the solution tend to as $\lambda \to 0$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The minima form the whole line $2w + b = 4$: a convex set, as Theorem 4 promises, but not a single point. The Hessian $\begin{pmatrix} 8 &amp; 4 \\ 4 &amp; 2 \end{pmatrix}$ has zero determinant: along $d = (1,\, -2)$ the loss is constant.</p>
+      <p>With the added term the function is $\lambda$-strongly convex, there is one minimum. Set the gradient to zero, $e = 2w + b - 4$: $4e + \lambda w = 0$ and $2e + \lambda b = 0$, hence $w = 2b$. Substitute: $2(5b - 4) + \lambda b = 0$, $b = \frac{8}{10 + \lambda}$, $w = \frac{16}{10 + \lambda}$. As $\lambda \to 0$ we get $(1.6,\, 0.8)$ — the point of the line closest to the origin.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="averaging weights and averaging answers">
+    <p>Two linear models $\hat y = w\cdot x$ are trained independently, their weights are $w_1$ and $w_2$. Prove that the MSE of the model with the weights $\frac{w_1 + w_2}{2}$ is at most the average of the two MSEs. Why does the argument not carry over to two neural networks?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The MSE of a linear model is convex in $w$ (Theorem 8), so $L\big(\frac{w_1 + w_2}{2}\big) \le \frac{L(w_1) + L(w_2)}{2}$ — this is the definition with $t = \frac12$.</p>
+      <p>The loss of a neural network is not convex in the weights: the midpoint between two good sets of weights may be bad, like the point $(0,\, 0)$ for $\hat y = uvx$. Answers can be averaged: the loss is convex in the prediction $\hat y$, and Jensen’s inequality works. That is why an ensemble of neural networks averages predictions.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="the landscape of a two-layer network">
+    <p>Find all points with zero gradient for $L(u, v) = 2.5(uv)^2 - 9uv + 8.5$ and determine their type. Prove that all local minima are global.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\frac{\partial L}{\partial u} = v(5uv - 9)$, $\frac{\partial L}{\partial v} = u(5uv - 9)$. Both derivatives vanish either when $uv = 1.8$ or when $u = v = 0$.</p>
+      <p>On the hyperbola $uv = 1.8$ the loss is $0.4$. This is the smallest value, because $2.5p^2 - 9p + 8.5 \ge 0.4$ for any $p = uv$: global minima, infinitely many of them.</p>
+      <p>At $(0,\, 0)$ the loss is $8.5$. For $u = v = s$ it equals $8.5 - 9s^2 + 2.5s^4$, which is below $8.5$ for small $s \ne 0$; for $u = s$, $v = -s$ it equals $8.5 + 9s^2 + 2.5s^4 &gt; 8.5$. This is a saddle. A local minimum of a differentiable function must have zero gradient, and there are no other such points, so all local minima lie on the hyperbola and are global, although the function is not convex.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a bounded convex function">
+    <p>Prove that a convex function on the whole line that is bounded above is constant. Is this true for the ray $[0,\, \infty)$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Let $f \le M$ and suppose there are points with $f(a) \ne f(b)$. Name them so that $f(b) &gt; f(a)$, and walk from $a$ through $b$ further on: $y_s = a + s(b - a)$, $s &gt; 1$. The point $b$ lies on the segment between $a$ and $y_s$ with the fraction $t = \frac1s$, so $f(b) \le \big(1 - \frac1s\big)f(a) + \frac1s f(y_s)$, hence $f(y_s) \ge f(a) + s\big(f(b) - f(a)\big)$. As $s \to \infty$ the right side grows without bound — a contradiction with $f \le M$.</p>
+      <p>For a ray it is false: $e^{-x}$ on $[0,\, \infty)$ is convex and at most $1$. The proof breaks where one has to walk from the larger $a$ through the smaller $b$ beyond the end of the ray.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>A function is convex if no chord passes below the graph <a class="eq-ref" href="#eq-chord"></a>; its domain must then be a convex set.</li>
+      <li>For a differentiable function this is equivalent to the tangent lying below the graph and to the gradient being monotone; for a twice differentiable one, to $f'' \ge 0$, or $\nabla^2 f \succeq 0$.</li>
+      <li>Strong convexity: a parabola with curvature $\mu &gt; 0$ fits under the graph; equivalently, $f'' \ge \mu$. It guarantees that a minimum exists and is unique.</li>
+      <li>A local minimum of a convex function is global, and the condition $\nabla f = 0$ is necessary and sufficient. The existence of a minimum is not guaranteed by itself.</li>
+      <li>Sums, maxima and linear substitutions preserve convexity; differences and products do not. Jensen’s inequality: $f\big(\mathbb{E}[X]\big) \le \mathbb{E}\big[f(X)\big]$.</li>
+      <li>The MSE and log-loss of linear models are convex, an L2 term makes them strongly convex. The loss of a network with a hidden layer is not convex in the weights: already $\hat y = uvx$ gives a hump between two minima.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "$f$ is convex, $f(0) = 4$, $f(4) = 0$. What can be said about $f(1)$?", "options": ["$f(1) = 3$", "$f(1) \\ge 3$", "$f(1) \\le 3$", "nothing: the function is unknown"], "answer": 2, "explain": "The point $1$ is the fraction $t = \\frac14$ of the segment $[0, 4]$, the height of the chord is $\\frac34\\cdot 4 + \\frac14\\cdot 0 = 3$. The graph of a convex function is not above the chord."},
+  {"q": "$f$ is convex and differentiable, $f(2) = 5$, $f'(2) = -1$. Which value of $f(6)$ is impossible?", "options": ["$0$", "$1$", "$5$", "$100$"], "answer": 0, "explain": "The tangent gives $f(6) \\ge 5 - 1\\cdot(6 - 2) = 1$. Zero is below this bound, the other values are allowed."},
+  {"q": "Which function is convex on the whole line, but not strictly?", "options": ["$x^4$", "$\\ln(1 + e^{-x})$", "$x^3$", "$\\max(0,\\, x)$"], "answer": 3, "explain": "$\\max(0, x)$ (this is ReLU) is the maximum of two linear functions. It is linear on rays, so it is not strictly convex. $x^4$ and $\\ln(1 + e^{-x})$ are strictly convex, $x^3$ is not convex."},
+  {"q": "The Hessian of a twice differentiable function has the eigenvalues $0.5$ and $8$ at every point. What are $\\mu$ and $\\kappa$?", "options": ["$\\mu = 8$, $\\kappa = 16$", "$\\mu = 0.5$, $\\kappa = 16$", "$\\mu = 0.5$, $\\kappa = 4$", "$\\mu = 4.25$, $\\kappa = 8$"], "answer": 1, "explain": "$\\mu$ is the smallest eigenvalue, the smoothness constant is the largest, $\\kappa = 8/0.5 = 16$."},
+  {"q": "What does strict convexity of a function on $\\mathbb{R}^n$ guarantee?", "options": ["a minimum exists and is unique", "a minimum exists, but there may be several", "there is at most one minimum point, but there may be none", "the second derivative is positive everywhere"], "answer": 2, "explain": "$e^x$ is strictly convex and has no minimum. Existence comes from strong convexity. The second derivative may vanish: $x^4$ at the point $0$."},
+  {"q": "$f$ and $g$ are convex. Which function may fail to be convex?", "options": ["$f(x) + g(x)$", "$f(x)\\,g(x)$", "$\\max\\big(f(x),\\, g(x)\\big)$", "$f(3x - 1)$"], "answer": 1, "explain": "The product $x\\cdot x^2 = x^3$ is not convex. The other operations preserve convexity (Theorem 6)."},
+  {"q": "Why can the loss of a network with a hidden layer not be convex in the weights?", "options": ["Because the squared error is not convex in $\\hat y$", "Because the gradient of such a loss is never zero", "Because there are very many weights", "Permuting neurons gives another set of weights with the same loss, and halfway between them the network can be much worse"], "answer": 3, "explain": "The set of minima of a convex function is convex. For a network the midpoint of two equivalent minima is a network with identical neurons. The squared error is convex in $\\hat y$, and the number of parameters is irrelevant: two are already enough."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-lesson="3.5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3.5 Eigenvectors — Math, bone by bone</title>
+  <meta name="description" content="Eigenvectors and eigenvalues: the characteristic equation, diagonalization and matrix powers, symmetric matrices and the spectral theorem with a proof, the power method, quadratic forms and rotation of axes, principal component analysis.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_3_5/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">A matrix both stretches and turns almost every vector. But many matrices have directions along which they only stretch. If we look at the transformation along these directions, the matrix becomes a set of ordinary numbers.</p>
+  <p>Take the matrix $A = \begin{pmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{pmatrix}$ from <a data-lesson="3.4" data-case="gen"></a> and apply it to three vectors:</p>
+  <div class="eq" id="eq-three">$$A\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 4 \\ 2 \end{pmatrix}, \qquad A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 5 \\ 5 \end{pmatrix}, \qquad A\begin{pmatrix} 1 \\ -2 \end{pmatrix} = \begin{pmatrix} 2 \\ -4 \end{pmatrix}.$$</div>
+  <p>The first vector turned. The second became $5$ times longer and stayed on its line; the third became $2$ times longer and also stayed on its own. Two directions and two numbers, $5$ and $2$, describe the matrix completely: everything else it does is made up of these two stretches.</p>
+  <p>Machine learning needs such directions all the time. For a cloud of data they show where it is elongated, and this is the basis of principal component analysis (PCA). For a loss function they show the steepest and the flattest slope, and their ratio determines the speed of gradient descent (<a data-lesson="6.3"></a>). By the end of the lesson we will work through both applications with numbers.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: a direction that does not turn</h2>
+  <div class="env intuition">
+    <p>Stretch a rubber sheet with a drawing horizontally. Horizontal segments became longer, vertical ones stayed as they were, and all slanted ones turned. The horizontal and the vertical are the eigendirections of this stretch, and the numbers that go with them are the horizontal stretch and $1$. If the sheet was stretched at an angle, the eigendirections are slanted too, and we have to look for them.</p>
+  </div>
+  <p>Look for them yourself: in the figure the vector $\mathbf{v}$ of length $1$ moves around a circle, and its image $A\mathbf{v}$ moves around an ellipse. We need the positions in which both arrows lie on one line.</p>
+
+  <div data-widget="eigen-find">
+    <p class="figcaption">The blue arrow is the vector $\mathbf{v}$, the orange one is its image $A\mathbf{v}$. Drag the blue arrow or move “angle”. When the arrows are on one line, $\mathbf{v}$ is an eigenvector and the ratio of the lengths is the eigenvalue. “Example” has two such lines, in “Symmetric” they are perpendicular, “Rotation 30°” has none, and “Shear” has only one. The checkbox “show the eigenlines” reveals the answer.</p>
+  </div>
+</section>
+
+<section id="definition">
+  <h2>Definition</h2>
+  <div class="env def" data-name="eigenvector and eigenvalue">
+    <p>Let $A$ be a square matrix. A <strong>nonzero</strong> vector $\mathbf{v}$ is called an <strong>eigenvector</strong> of $A$ if for some number $\lambda$</p>
+    <div class="eq" id="eq-def">$$A\mathbf{v} = \lambda\mathbf{v}.$$</div>
+    <p>The number $\lambda$ is called the <strong>eigenvalue</strong> corresponding to the vector $\mathbf{v}$.</p>
+  </div>
+  <p>The zero vector is excluded because $A\mathbf{0} = \lambda\mathbf{0}$ holds for any matrix and any number and says nothing about them. An eigenvalue may be zero: $A\mathbf{v} = \mathbf{0}$ with $\mathbf{v} \ne \mathbf{0}$ means that the matrix is singular.</p>
+  <p>If $\mathbf{v}$ is an eigenvector, then $c\,\mathbf{v}$ with $c \ne 0$ is an eigenvector with the same $\lambda$: $A(c\mathbf{v}) = cA\mathbf{v} = \lambda(c\mathbf{v})$. So what matters is the line, not the length or the sign of the vector. The number $\lambda$ reads like this: $\lambda &gt; 1$ is a stretch, $0 &lt; \lambda &lt; 1$ is a shrink, $\lambda &lt; 0$ also reverses the direction.</p>
+</section>
+
+<section id="char">
+  <h2>How to find them: the characteristic equation</h2>
+  <p>In <a class="eq-ref" href="#eq-def"></a> both the vector and the number are unknown. Move everything to the left: $A\mathbf{v} - \lambda\mathbf{v} = (A - \lambda I)\mathbf{v} = \mathbf{0}$. The matrix $A - \lambda I$ must send a nonzero vector to zero, that is, it must be singular. In this way the vector leaves the equation, and only one number remains.</p>
+  <div class="env thm" data-name="the characteristic equation">
+    <p>A number $\lambda$ is an eigenvalue of a matrix $A$ if and only if</p>
+    <div class="eq" id="eq-char">$$\det(A - \lambda I) = 0.$$</div>
+    <p>For a matrix $A = \begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}$ this is the quadratic equation</p>
+    <div class="eq" id="eq-char2">$$\lambda^2 - (a + d)\lambda + (ad - bc) = 0.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>A number $\lambda$ is an eigenvalue if the system $(A - \lambda I)\mathbf{v} = \mathbf{0}$ has a nonzero solution. By the theorem on equivalent conditions for invertibility from <a data-lesson="3.4" data-case="gen"></a> this happens if and only if $\det(A - \lambda I) = 0$. For $2 \times 2$: $(a - \lambda)(d - \lambda) - bc = \lambda^2 - (a + d)\lambda + ad - bc$.</p>
+  </div>
+  </details>
+  <p>The sum of the diagonal entries $a + d$ is called the <span class="term">trace</span> of the matrix and is written $\operatorname{tr}A$. By Vieta’s formulas $\lambda_1 + \lambda_2 = \operatorname{tr}A$ and $\lambda_1\lambda_2 = \det A$, which is a quick check of the answer.</p>
+  <p>For an $n \times n$ matrix the left side of <a class="eq-ref" href="#eq-char"></a> is a polynomial of degree $n$ in $\lambda$, so there are at most $n$ eigenvalues. For large $n$ nobody looks for the roots of the polynomial, there are more reliable ways; one of them comes below.</p>
+
+  <h3 id="bones">Bone by bone: the matrix of the example</h3>
+  <div class="bones">
+    <details class="bone" open><summary>Write the equation</summary><div class="bone-body">
+      <p>$A = \begin{pmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{pmatrix}$: the trace is $4 + 3 = 7$, the determinant is $4 \cdot 3 - 1 \cdot 2 = 10$. The equation is $\lambda^2 - 7\lambda + 10 = 0$.</p>
+    </div></details>
+    <details class="bone"><summary>Find the numbers</summary><div class="bone-body">
+      <p>$(\lambda - 5)(\lambda - 2) = 0$, so $\lambda_1 = 5$ and $\lambda_2 = 2$. Check: $5 + 2 = 7$, $5 \cdot 2 = 10$.</p>
+    </div></details>
+    <details class="bone"><summary>The vector for $\lambda_1 = 5$</summary><div class="bone-body">
+      <p>$A - 5I = \begin{pmatrix} -1 &amp; 1 \\ 2 &amp; -2 \end{pmatrix}$. Both rows say the same thing: $v_1 = v_2$. Take $\mathbf{v}_1 = (1, 1)$.</p>
+      <details class="bone"><summary>Why the rows must be proportional</summary><div class="bone-body">
+        <p>The determinant of $A - \lambda I$ is zero by the choice of $\lambda$, so the rows of the $2 \times 2$ matrix are dependent and the second one requires nothing new. If you get a system with only the zero solution, $\lambda$ is wrong.</p>
+      </div></details>
+    </div></details>
+    <details class="bone"><summary>The vector for $\lambda_2 = 2$</summary><div class="bone-body">
+      <p>$A - 2I = \begin{pmatrix} 2 &amp; 1 \\ 2 &amp; 1 \end{pmatrix}$, that is $2v_1 + v_2 = 0$. Take $\mathbf{v}_2 = (1, -2)$.</p>
+    </div></details>
+    <details class="bone"><summary>Check by the definition</summary><div class="bone-body">
+      <p>$A\mathbf{v}_1 = (5, 5) = 5\mathbf{v}_1$ and $A\mathbf{v}_2 = (2, -4) = 2\mathbf{v}_2$, as in <a class="eq-ref" href="#eq-three"></a>.</p>
+    </div></details>
+  </div>
+
+  <div class="env example" data-name="three matrices that behave differently">
+    <p><strong>A rotation by $90^\circ$:</strong> $\begin{pmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{pmatrix}$, the equation is $\lambda^2 + 1 = 0$. There are no real roots: under a rotation no line stays in place. There are complex roots $\pm i$, and they encode the angle, but there are no eigenvectors in the plane.</p>
+    <p><strong>A shear:</strong> $\begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{pmatrix}$, the equation is $(\lambda - 1)^2 = 0$, with a single root $\lambda = 1$. From $(A - I)\mathbf{v} = (v_2, 0) = \mathbf{0}$ we get $v_2 = 0$. The eigenvectors lie only on the $x$-axis; there is no second independent one.</p>
+    <p><strong>A stretch in all directions:</strong> $3I$, the equation is $(\lambda - 3)^2 = 0$. There is also a single root, but every nonzero vector is an eigenvector. A repeated root alone does not tell whether there are enough vectors.</p>
+  </div>
+</section>
+
+<section id="diag">
+  <h2>Diagonalization and matrix powers</h2>
+  <p>Suppose an $n \times n$ matrix has $n$ independent eigenvectors. Then every vector can be decomposed over them, and the matrix simply multiplies each part by its own number. First let us find out when independence comes for free.</p>
+  <div class="env thm" data-name="distinct eigenvalues give independent vectors">
+    <p>Eigenvectors corresponding to pairwise distinct eigenvalues are linearly independent.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>Suppose not. Among the dependent sets of such vectors take the shortest one, $\mathbf{v}_1, \ldots, \mathbf{v}_m$, and write $c_1\mathbf{v}_1 + \ldots + c_m\mathbf{v}_m = \mathbf{0}$. The set is the shortest, so all $c_i \ne 0$, and $m \ge 2$ because an eigenvector is not zero. Apply the matrix $A$, then subtract the original equality multiplied by $\lambda_m$:</p>
+    <div class="eq nonum">$$c_1(\lambda_1 - \lambda_m)\mathbf{v}_1 + \ldots + c_{m-1}(\lambda_{m-1} - \lambda_m)\mathbf{v}_{m-1} = \mathbf{0}.$$</div>
+    <p>All coefficients here are nonzero, so a set of $m - 1$ vectors is dependent. It is shorter than the shortest one, a contradiction.</p>
+  </div>
+  </details>
+  <div class="env thm" data-name="diagonalization">
+    <p>Let the columns of a matrix $V$ be the vectors $\mathbf{v}_1, \ldots, \mathbf{v}_n$, and let $\Lambda$ be the diagonal matrix with the numbers $\lambda_1, \ldots, \lambda_n$. If $\mathbf{v}_i$ are linearly independent eigenvectors of $A$ with eigenvalues $\lambda_i$, then</p>
+    <div class="eq" id="eq-diag">$$A = V\Lambda V^{-1}, \qquad A^k = V\Lambda^k V^{-1}.$$</div>
+    <p>Conversely, if $A = V\Lambda V^{-1}$, then the columns of $V$ are eigenvectors of $A$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>The columns of $AV$ are $A\mathbf{v}_i$, and the columns of $V\Lambda$ are $\lambda_i\mathbf{v}_i$ (<a data-lesson="3.3"></a>). So $AV = V\Lambda$ is all the equalities $A\mathbf{v}_i = \lambda_i\mathbf{v}_i$ at once. If the vectors are independent, $V$ is invertible, and multiplying by $V^{-1}$ on the right gives $A = V\Lambda V^{-1}$. Conversely, this equality implies $AV = V\Lambda$, and the columns of an invertible matrix are not zero.</p>
+    <p>In the product $A^2 = V\Lambda V^{-1}\,V\Lambda V^{-1}$ the middle cancels: $A^2 = V\Lambda^2V^{-1}$. The same happens with every further factor.</p>
+  </div>
+  </details>
+  <p>Read it from right to left: $V^{-1}$ decomposes a vector over the eigenvectors, $\Lambda$ multiplies each part by its number, $V$ puts it back together. A power of a diagonal matrix is computed mentally: raise each number on the diagonal to that power.</p>
+  <div class="env example" data-name="$A^k$ for any $k$">
+    <p>For the matrix of the lesson $V = \begin{pmatrix} 1 &amp; 1 \\ 1 &amp; -2 \end{pmatrix}$, $V^{-1} = \frac13\begin{pmatrix} 2 &amp; 1 \\ 1 &amp; -1 \end{pmatrix}$, and</p>
+    <div class="eq nonum">$$\begin{aligned}A^k &= \begin{pmatrix} 1 &amp; 1 \\ 1 &amp; -2 \end{pmatrix}\begin{pmatrix} 5^k &amp; 0 \\ 0 &amp; 2^k \end{pmatrix}\cdot\frac13\begin{pmatrix} 2 &amp; 1 \\ 1 &amp; -1 \end{pmatrix} \\[4pt] &= \frac13\begin{pmatrix} 2\cdot5^k+2^k &amp; 5^k-2^k \\ 2\cdot5^k-2\cdot2^k &amp; 5^k+2\cdot2^k \end{pmatrix}.\end{aligned}$$</div>
+    <p>For $k = 1$ we get $A$ itself. For $k = 5$: $5^5 = 3125$, $2^5 = 32$, and $A^5 = \begin{pmatrix} 2094 &amp; 1031 \\ 2062 &amp; 1063 \end{pmatrix}$ without five matrix multiplications.</p>
+  </div>
+  <p>Diagonalization does not always exist: a rotation has no real eigenvectors, a shear does not have enough of them. But for one important class of matrices it always exists, and with perpendicular vectors at that.</p>
+</section>
+
+<section id="symmetric">
+  <h2>Symmetric matrices</h2>
+  <p>A matrix $S$ is <span class="term">symmetric</span> if $S^\top = S$. Such matrices appear for a reason: the matrix of dot products $X^\top X$, a covariance matrix and a matrix of second derivatives are symmetric. For a symmetric matrix and any vectors</p>
+  <div class="eq" id="eq-sym">$$(S\mathbf{x}) \cdot \mathbf{y} = \mathbf{x}^\top S^\top\mathbf{y} = \mathbf{x}^\top S\mathbf{y} = \mathbf{x} \cdot (S\mathbf{y}).$$</div>
+  <div class="env thm" data-name="eigenvalues and eigenvectors of a symmetric matrix">
+    <p>Let $S$ be a symmetric matrix with real entries. Then</p>
+    <ol>
+      <li>all its eigenvalues are real;</li>
+      <li>eigenvectors corresponding to different eigenvalues are perpendicular.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p><strong>Perpendicularity.</strong> Let $S\mathbf{u} = \lambda\mathbf{u}$, $S\mathbf{v} = \mu\mathbf{v}$ and $\lambda \ne \mu$. By <a class="eq-ref" href="#eq-sym"></a> $\lambda\,(\mathbf{u} \cdot \mathbf{v}) = (S\mathbf{u}) \cdot \mathbf{v} = \mathbf{u} \cdot (S\mathbf{v}) = \mu\,(\mathbf{u} \cdot \mathbf{v})$. Hence $(\lambda - \mu)(\mathbf{u} \cdot \mathbf{v}) = 0$ and $\mathbf{u} \cdot \mathbf{v} = 0$.</p>
+    <p><strong>Real eigenvalues, $n = 2$.</strong> For $S = \begin{pmatrix} a &amp; b \\ b &amp; c \end{pmatrix}$ the discriminant of equation <a class="eq-ref" href="#eq-char2"></a> is $(a + c)^2 - 4(ac - b^2) = (a - c)^2 + 4b^2 \ge 0$, and both roots are real.</p>
+    <p><strong>Real eigenvalues, any $n$.</strong> Let $S\mathbf{z} = \lambda\mathbf{z}$, where $\lambda$ and the coordinates of $\mathbf{z} \ne \mathbf{0}$ may be complex; a bar denotes complex conjugation. The number $q = \bar{\mathbf{z}}^\top S\mathbf{z}$ equals its own conjugate: $\bar q = \mathbf{z}^\top S\bar{\mathbf{z}}$, and a number does not change under transposition, so $\bar q = \bar{\mathbf{z}}^\top S^\top\mathbf{z} = q$. Hence $q$ is real. On the other hand, $q = \lambda\,\bar{\mathbf{z}}^\top\mathbf{z} = \lambda\,(|z_1|^2 + \ldots + |z_n|^2)$, and $\lambda$ is a ratio of real numbers.</p>
+  </div>
+  </details>
+  <p>A matrix $Q$ whose columns have length $1$ and are pairwise perpendicular is called <span class="term">orthogonal</span>. The entries of $Q^\top Q$ are the dot products of the columns, so $Q^\top Q = I$ and $Q^{-1} = Q^\top$: there is no need to look for the inverse, it is enough to transpose. An orthogonal matrix preserves lengths, $|Q\mathbf{x}|^2 = \mathbf{x}^\top Q^\top Q\mathbf{x} = |\mathbf{x}|^2$; in the plane it is a rotation or a reflection.</p>
+  <div class="env thm" data-name="the spectral theorem">
+    <p>Every symmetric matrix $S$ with real entries can be written as</p>
+    <div class="eq" id="eq-spec">$$S = Q\Lambda Q^\top, \qquad Q^\top Q = I,$$</div>
+    <p>where $\Lambda$ is the diagonal matrix of eigenvalues, and the columns of $Q$ are eigenvectors of unit length. In other words, there is an orthonormal basis of eigenvectors.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof <small>for 2×2 matrices</small></summary>
+    <div class="proof-body">
+    <p>The discriminant is $(a - c)^2 + 4b^2$. If it is zero, then $a = c$ and $b = 0$, that is $S = aI$, and any pair of perpendicular vectors of length $1$ will do. If it is positive, there are two different eigenvalues. By the previous theorem their vectors are perpendicular; divide each by its length to get the columns of $Q$. They are independent, so by the diagonalization theorem $S = Q\Lambda Q^{-1} = Q\Lambda Q^\top$.</p>
+  </div>
+  </details>
+  <details class="deeper">
+    <summary>Proof for any size</summary>
+    <div class="deeper-body">
+    <p>The function $\mathbf{x}^\top S\mathbf{x}$ is continuous and attains its largest value on the unit sphere; let this happen at the point $\mathbf{q}_1$, and let the value be $\lambda_1$. We show that $\mathbf{q}_1$ is an eigenvector. Take any unit $\mathbf{u} \perp \mathbf{q}_1$ and move along the arc $\mathbf{x}(t) = \mathbf{q}_1\cos t + \mathbf{u}\sin t$. Along it</p>
+    <div class="eq nonum">$$\mathbf{x}^\top S\mathbf{x} = \lambda_1\cos^2t + 2\,(\mathbf{u} \cdot S\mathbf{q}_1)\sin t\cos t + (\mathbf{u} \cdot S\mathbf{u})\sin^2t.$$</div>
+    <p>At $t = 0$ this has a maximum, so the derivative is zero: $2\,(\mathbf{u} \cdot S\mathbf{q}_1) = 0$. The vector $S\mathbf{q}_1$ is perpendicular to every $\mathbf{u}$ perpendicular to $\mathbf{q}_1$, so it lies on the line of $\mathbf{q}_1$: $S\mathbf{q}_1 = c\,\mathbf{q}_1$, and $c = \mathbf{q}_1 \cdot S\mathbf{q}_1 = \lambda_1$.</p>
+    <p>If $\mathbf{w} \perp \mathbf{q}_1$, then $\mathbf{q}_1 \cdot S\mathbf{w} = (S\mathbf{q}_1) \cdot \mathbf{w} = \lambda_1\,(\mathbf{q}_1 \cdot \mathbf{w}) = 0$: the transformation $S$ does not lead out of the set of vectors perpendicular to $\mathbf{q}_1$. Repeat the argument in this set, whose dimension is one less, to get $\mathbf{q}_2$, then $\mathbf{q}_3$, and so on up to $\mathbf{q}_n$.</p>
+  </div>
+  </details>
+  <div class="env example" data-name="a symmetric matrix">
+    <p>$S = \begin{pmatrix} 5 &amp; 2 \\ 2 &amp; 2 \end{pmatrix}$: the trace is $7$, the determinant is $6$, $\lambda^2 - 7\lambda + 6 = 0$, the eigenvalues are $6$ and $1$. The vectors: $S - 6I = \begin{pmatrix} -1 &amp; 2 \\ 2 &amp; -4 \end{pmatrix}$ gives $(2, 1)$, $S - I = \begin{pmatrix} 4 &amp; 2 \\ 2 &amp; 1 \end{pmatrix}$ gives $(-1, 2)$. The dot product is $2 \cdot (-1) + 1 \cdot 2 = 0$. Both have length $\sqrt5$, so</p>
+    <div class="eq" id="eq-s">$$S = \begin{pmatrix} 5 &amp; 2 \\ 2 &amp; 2 \end{pmatrix} = Q\begin{pmatrix} 6 &amp; 0 \\ 0 &amp; 1 \end{pmatrix}Q^\top, \qquad Q = \frac{1}{\sqrt5}\begin{pmatrix} 2 &amp; -1 \\ 1 &amp; 2 \end{pmatrix}.$$</div>
+  </div>
+</section>
+
+<section id="power">
+  <h2>The power method: how the dominant vector is found</h2>
+  <p>Apply the matrix many times in a row. The part of the vector that corresponds to the eigenvalue of largest absolute value grows faster than the rest, and the direction gradually turns towards it. To keep the numbers from growing, at each step we divide the vector by its length:</p>
+  <div class="eq" id="eq-power">$$\mathbf{x}_{k+1} = \frac{A\mathbf{x}_k}{|A\mathbf{x}_k|}.$$</div>
+  <div class="env thm" data-name="convergence of the power method">
+    <p>Let $A$ have a basis of eigenvectors $\mathbf{v}_1, \ldots, \mathbf{v}_n$ with $|\lambda_1| &gt; |\lambda_2| \ge \ldots \ge |\lambda_n|$, and let $\mathbf{x}_0 = c_1\mathbf{v}_1 + \ldots + c_n\mathbf{v}_n$ with $c_1 \ne 0$. Then</p>
+    <div class="eq" id="eq-power-lim">$$\frac{1}{\lambda_1^k}A^k\mathbf{x}_0 \to c_1\mathbf{v}_1 \quad (k \to \infty),$$</div>
+    <p>that is, the line of the vector $\mathbf{x}_k$ tends to the line of $\mathbf{v}_1$, and the deviation decreases at least as fast as $C\left|\lambda_2/\lambda_1\right|^k$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>$A^k\mathbf{x}_0 = c_1\lambda_1^k\mathbf{v}_1 + \ldots + c_n\lambda_n^k\mathbf{v}_n$. Divide by $\lambda_1^k$: the first term becomes $c_1\mathbf{v}_1$, the others become $c_i(\lambda_i/\lambda_1)^k\mathbf{v}_i$. For $i \ge 2$ the absolute value of the fraction is at most $|\lambda_2/\lambda_1| &lt; 1$, so the length of their sum does not exceed $C|\lambda_2/\lambda_1|^k$, where $C = |c_2||\mathbf{v}_2| + \ldots + |c_n||\mathbf{v}_n|$, and tends to zero. Dividing by the length changes only the length and possibly the sign, so $\mathbf{x}_k$ and $A^k\mathbf{x}_0$ have the same line.</p>
+  </div>
+  </details>
+  <p>The eigenvalue is obtained from the direction found. If $\mathbf{x}$ is close to an eigenvector, then $A\mathbf{x} \approx \lambda\mathbf{x}$, and taking the dot product with $\mathbf{x}$ gives</p>
+  <div class="eq" id="eq-ray">$$\lambda \approx \frac{\mathbf{x} \cdot A\mathbf{x}}{\mathbf{x} \cdot \mathbf{x}}.$$</div>
+  <p>This fraction is called the <span class="term">Rayleigh quotient</span>. For the matrix of the lesson and the start $\mathbf{x}_0 = (1, 0)$:</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>$k$</th><th>direction of $A^k\mathbf{x}_0$</th><th>angle to $(1, 1)$</th><th>estimate of $\lambda$</th></tr></thead>
+      <tbody>
+        <tr><td>$0$</td><td>$(1, 0)$</td><td>$45^\circ$</td><td>$4$</td></tr>
+        <tr><td>$1$</td><td>$(4, 2)$</td><td>$18.4^\circ$</td><td>$5$</td></tr>
+        <tr><td>$2$</td><td>$(18, 14)$</td><td>$7.1^\circ$</td><td>$5.077$</td></tr>
+        <tr><td>$3$</td><td>$(86, 78)$</td><td>$2.8^\circ$</td><td>$5.042$</td></tr>
+        <tr><td>$4$</td><td>$(422, 406)$</td><td>$1.1^\circ$</td><td>$5.018$</td></tr>
+        <tr><td>$5$</td><td>$(2094, 2062)$</td><td>$0.44^\circ$</td><td>$5.008$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The angle decreases about $2.5$ times per step, that is, it is multiplied by $\lambda_2/\lambda_1 = 0.4$. The original PageRank algorithm worked on this principle: the vector of page importance is the dominant eigenvector of the matrix of transitions along links.</p>
+
+  <div data-widget="power">
+    <p class="figcaption">The button “Step” multiplies the vector by the matrix and brings its length back to $1$; the previous positions fade. The dashed lines are the eigenlines, the teal one is dominant. “Example” converges fast, the ratio is $\lambda_2/\lambda_1 = 0.4$. For “Close λ” it is $0.8$, and more steps are needed. For “Negative λ₂” the vector approaches the line from the two sides in turn. Put the start on the second eigenline: the vector has no dominant part and never leaves it.</p>
+  </div>
+</section>
+
+<section id="quad">
+  <h2>The quadratic form and rotation of axes</h2>
+  <p>A symmetric matrix defines not only a transformation but also a function. The expression $\mathbf{x}^\top S\mathbf{x}$ is called a <span class="term">quadratic form</span>. For the matrix in <a class="eq-ref" href="#eq-s"></a></p>
+  <div class="eq nonum">$$\mathbf{x}^\top S\mathbf{x} = 5x_1^2 + 4x_1x_2 + 2x_2^2.$$</div>
+  <p>The diagonal entries stand at the squares, and the coefficient of $x_1x_2$ is twice the off-diagonal entry. The mixed term $4x_1x_2$ is in the way: because of it we cannot see what the bowl looks like and where it is steeper. A rotation of the axes removes it.</p>
+  <div class="env thm" data-name="reduction to principal axes">
+    <p>Let $S = Q\Lambda Q^\top$ be the decomposition from the spectral theorem, and let $\mathbf{y} = Q^\top\mathbf{x}$ be the coordinates of the point $\mathbf{x}$ in the basis of eigenvectors. Then</p>
+    <div class="eq" id="eq-main-axes">$$\mathbf{x}^\top S\mathbf{x} = \lambda_1y_1^2 + \ldots + \lambda_ny_n^2.$$</div>
+    <p>In particular, for every $\mathbf{x}$ we have $\lambda_{\min}|\mathbf{x}|^2 \le \mathbf{x}^\top S\mathbf{x} \le \lambda_{\max}|\mathbf{x}|^2$, and the bounds are attained at the corresponding eigenvectors.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>$\mathbf{x}^\top S\mathbf{x} = \mathbf{x}^\top Q\Lambda Q^\top\mathbf{x} = (Q^\top\mathbf{x})^\top\Lambda(Q^\top\mathbf{x}) = \mathbf{y}^\top\Lambda\mathbf{y}$, which is the sum of $\lambda_iy_i^2$. Replace every $\lambda_i$ by the largest one: the sum does not decrease and becomes $\lambda_{\max}(y_1^2 + \ldots + y_n^2) = \lambda_{\max}|\mathbf{y}|^2 = \lambda_{\max}|\mathbf{x}|^2$, because $Q^\top$ preserves length. The lower bound is similar. If $\mathbf{x}$ is an eigenvector with number $\lambda$, then $\mathbf{x}^\top S\mathbf{x} = \lambda|\mathbf{x}|^2$.</p>
+  </div>
+  </details>
+  <div class="env example" data-name="a bowl without the mixed term">
+    <p>For $S$ in <a class="eq-ref" href="#eq-s"></a> the new coordinates are $y_1 = \frac{2x_1 + x_2}{\sqrt5}$ and $y_2 = \frac{-x_1 + 2x_2}{\sqrt5}$, and</p>
+    <div class="eq nonum">$$5x_1^2 + 4x_1x_2 + 2x_2^2 = 6y_1^2 + y_2^2.$$</div>
+    <p>Check at the point $(1, 1)$: the left side is $5 + 4 + 2 = 11$, the right side is $6 \cdot \frac95 + \frac15 = \frac{55}{5} = 11$. The level curves $6y_1^2 + y_2^2 = c$ are ellipses. Along $(2, 1)$ the semi-axis is $\sqrt{c/6}$, along $(-1, 2)$ it is $\sqrt c$: the larger $\lambda$, the steeper the bowl and the shorter the axis.</p>
+  </div>
+  <p>The signs of the eigenvalues determine the shape of the surface. All $\lambda_i &gt; 0$ is a bowl, and such a matrix is called <strong>positive definite</strong>: $\mathbf{x}^\top S\mathbf{x} &gt; 0$ for all $\mathbf{x} \ne \mathbf{0}$. All $\lambda_i &lt; 0$ is an upside-down bowl. Both signs give a saddle. If a zero $\lambda$ stands next to positive ones, we get a trough with a flat bottom.</p>
+
+  <div data-widget="quad-form">
+    <p class="figcaption">The level curves of the form $ax^2 + 2bxy + cy^2$: blue where it is positive, orange where it is negative; the dashed lines are the eigenlines. Increase $b$: the bowl gets longer, at $b^2 = ac$ it becomes a trough, and then a saddle. The button “Rotate the axes” brings the eigenlines onto the coordinate axes, and the mixed term disappears.</p>
+  </div>
+
+  <h3 id="gd">What this gives to gradient descent</h3>
+  <p>Let $f(\mathbf{x}) = \frac12\mathbf{x}^\top S\mathbf{x} - \mathbf{b}^\top\mathbf{x}$, where $S$ is positive definite, and let $\mathbf{x}^*$ be the solution of $S\mathbf{x} = \mathbf{b}$. Expanding the brackets gives $f(\mathbf{x}) - f(\mathbf{x}^*) = \frac12(\mathbf{x} - \mathbf{x}^*)^\top S(\mathbf{x} - \mathbf{x}^*)$. So after moving the origin to the minimum and rotating the axes the function splits into independent parabolas $\frac12\lambda_iy_i^2$. This is exactly the change of variables used in <a data-lesson="6.3"></a>: there $L = \lambda_{\max}$ is the steepest slope, $\mu = \lambda_{\min}$ is the flattest one, and $\kappa = L/\mu$.</p>
+  <p>The number $\kappa$ here is the same condition number as in <a data-lesson="3.4" data-case="prep"></a>. Indeed, $|S\mathbf{x}|^2 = |\Lambda\mathbf{y}|^2 = \sum\lambda_i^2y_i^2$, so the largest stretch of a symmetric matrix is $\max|\lambda_i|$, the smallest is $\min|\lambda_i|$, and for an invertible $S$</p>
+  <div class="eq" id="eq-kappa">$$\kappa(S) = \frac{\max|\lambda_i|}{\min|\lambda_i|}.$$</div>
+  <p>For $S$ in the example $\kappa = 6$. For nonsymmetric matrices this formula is wrong: for $A$ of the lesson the ratio of the eigenvalues is $2.5$, while $\kappa(A) \approx 2.62$.</p>
+</section>
+
+<section id="pca">
+  <h2>Principal component analysis</h2>
+  <p>Objects have many features, and we would like to keep one or two and lose as little as possible. Principal component analysis (PCA) looks for the direction along which the data are spread most: the projection onto it distinguishes the objects best.</p>
+  <p>Let $\mathbf{x}_1, \ldots, \mathbf{x}_m$ be objects from which the mean has already been subtracted, so that their sum is zero. The projection of an object onto a unit vector $\mathbf{u}$ is the number $\mathbf{u} \cdot \mathbf{x}_i$ (<a data-lesson="3.1"></a>), the mean of the projections is also zero, and their variance is the mean square. Put the objects into the rows of a matrix $X$ and introduce the <span class="term">covariance matrix</span> $C = \frac1mX^\top X$: its diagonal holds the variances of the features, and off the diagonal are the covariances.</p>
+  <div class="env thm" data-name="the first principal component">
+    <p>The variance of the projections of centered data onto a unit vector $\mathbf{u}$ equals</p>
+    <div class="eq" id="eq-var">$$\frac1m\sum_{i=1}^m(\mathbf{u} \cdot \mathbf{x}_i)^2 = \mathbf{u}^\top C\mathbf{u}.$$</div>
+    <p>It is largest when $\mathbf{u}$ is an eigenvector of $C$ with the largest eigenvalue, and it equals this value $\lambda_{\max}$. The sum of all eigenvalues equals the sum of the variances of the features.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>The numbers $\mathbf{u} \cdot \mathbf{x}_i$ are the coordinates of the vector $X\mathbf{u}$, so the sum of their squares is $|X\mathbf{u}|^2 = \mathbf{u}^\top X^\top X\mathbf{u}$. Dividing by $m$ gives <a class="eq-ref" href="#eq-var"></a>. The matrix $C$ is symmetric, and by the theorem on principal axes $\mathbf{u}^\top C\mathbf{u} \le \lambda_{\max}|\mathbf{u}|^2 = \lambda_{\max}$, with equality at the eigenvector.</p>
+    <p>Let $\mathbf{q}_1, \ldots, \mathbf{q}_n$ be the basis of eigenvectors. The number $\lambda_j$ is the variance of the projections onto $\mathbf{q}_j$, and $\sum_j(\mathbf{q}_j \cdot \mathbf{x}_i)^2 = |\mathbf{x}_i|^2$. Averaging over $i$, we see that $\sum\lambda_j$ equals the mean of $|\mathbf{x}_i|^2$, that is, the sum of the variances of the coordinates.</p>
+  </div>
+  </details>
+  <div class="env example" data-name="four objects, two features">
+    <p>The points $(2, 2)$, $(4, 4)$, $(6, 6)$, $(8, 4)$ have the mean $(5, 4)$. After centering: $(-3, -2)$, $(-1, 0)$, $(1, 2)$, $(3, 0)$. Compute:</p>
+    <div class="eq nonum">$$C = \frac14\begin{pmatrix} 9+1+1+9 &amp; 6+0+2+0 \\ 6+0+2+0 &amp; 4+0+4+0 \end{pmatrix} = \begin{pmatrix} 5 &amp; 2 \\ 2 &amp; 2 \end{pmatrix}.$$</div>
+    <p>This is the matrix in <a class="eq-ref" href="#eq-s"></a>: the eigenvalues are $6$ and $1$, the first component is $\mathbf{q}_1 = \frac{1}{\sqrt5}(2, 1)$. The projections onto it are $\frac{1}{\sqrt5}(-8,\; -2,\; 4,\; 6)$, and their variance is $\frac14 \cdot \frac{64 + 4 + 16 + 36}{5} = 6$. One number instead of two keeps $\frac{6}{6 + 1} \approx 86\,\%$ of the spread. No single original feature gives that much: $\frac57 \approx 71\,\%$ and $\frac27 \approx 29\,\%$.</p>
+  </div>
+
+  <div data-widget="pca">
+    <p class="figcaption">Turn the line: the segments lead from the points to their projections. The lower graph shows the variance of the projections as a function of the angle of the line. It is largest at the first principal component and smallest at the second one, perpendicular to it. The button “To the first component” takes the line to the maximum.</p>
+  </div>
+
+  <p>In code the covariance matrix is decomposed by <code>eigh</code>, a function for symmetric matrices. It returns the eigenvalues in ascending order:</p>
+  <pre><code class="language-python">import numpy as np
+
+X = np.array([[2, 2], [4, 4], [6, 6], [8, 4]], dtype=float)
+Z = X - X.mean(axis=0)          # center the data
+C = Z.T @ Z / len(Z)
+lam, Q = np.linalg.eigh(C)      # eigenvectors are the columns of Q
+q1 = Q[:, -1] * np.sign(Q[0, -1])
+
+print("C =", C.tolist())
+print("lambda =", lam.round(6))
+print("q1 =", q1.round(4), " share =", round(lam[-1] / lam.sum(), 3))
+print("scores =", (Z @ q1).round(3))
+
+# C = [[5.0, 2.0], [2.0, 2.0]]
+# lambda = [1. 6.]
+# q1 = [0.8944 0.4472]  share = 0.857
+# scores = [-3.578 -0.894  1.789  2.683]</code></pre>
+  <p>The sign of an eigenvector is not determined: $\mathbf{q}_1$ and $-\mathbf{q}_1$ are equally good, and different libraries return different ones. The line with <code>np.sign</code> chooses the one whose first coordinate is positive.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Counting the zero vector as an eigenvector">
+    <p>The equality $A\mathbf{0} = \lambda\mathbf{0}$ holds for every $\lambda$, so the definition excludes the zero vector. If solving $(A - \lambda I)\mathbf{v} = \mathbf{0}$ gives only zero, the mistake is in $\lambda$.</p>
+  </div>
+  <div class="env warn" data-label="Transposing $V$ instead of inverting it">
+    <p>$V^{-1} = V^\top$ holds only when the columns are perpendicular and have length $1$. For the matrix $A$ of the lesson the vectors $(1, 1)$ and $(1, -2)$ are not perpendicular, and the true inverse is needed. For a symmetric matrix do not forget to divide the vectors by their length.</p>
+  </div>
+  <div class="env warn" data-label="Adding eigenvalues of different matrices">
+    <p>The eigenvalues of $A + B$ and $AB$ are in general not the sums and products of eigenvalues. Example: all eigenvalues of $\begin{pmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}$ and $\begin{pmatrix} 0 &amp; 0 \\ 1 &amp; 0 \end{pmatrix}$ are zero, while their sum $\begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}$ has $1$ and $-1$. For powers and for the shift $A + cI$ of a single matrix the rule is true.</p>
+  </div>
+  <div class="env warn" data-label="A repeated root means there is no diagonalization">
+    <p>The matrix $3I$ has a repeated root, yet it is already diagonal. A repeated root is only a warning: check how many independent vectors $(A - \lambda I)\mathbf{v} = \mathbf{0}$ gives.</p>
+  </div>
+  <div class="env warn" data-label="Forgetting to subtract the mean in PCA">
+    <p>Without centering, $\frac1mX^\top X$ measures the distance from the origin. For the points of the example we would get the matrix $\begin{pmatrix} 30 &amp; 22 \\ 22 &amp; 18 \end{pmatrix}$, and its dominant vector is about $(0.79, 0.61)$: it points to the mean $(5, 4)$ and not along the cloud. Features in different units are also divided by their standard deviation, otherwise the feature with large numbers wins.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+  <div class="exercise" data-stars="1" data-name="eigenvectors without computation">
+    <p>Find the eigenvalues and eigenvectors from the meaning of the transformation: a) projection onto the $x$-axis; b) reflection in the line $y = x$; c) rotation by $180^\circ$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>a) The $x$-axis does not change: $\lambda = 1$, vector $(1, 0)$. The $y$-axis goes to zero: $\lambda = 0$, vector $(0, 1)$.</p>
+      <p>b) The line $y = x$ stays in place: $\lambda = 1$, vector $(1, 1)$. The perpendicular line is reversed: $\lambda = -1$, vector $(1, -1)$.</p>
+      <p>c) Every vector goes to its opposite: $\lambda = -1$, and every nonzero vector is an eigenvector. This is an exception among rotations: the matrix is $-I$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="a triangular matrix">
+    <p>Find the eigenvalues and eigenvectors of $A = \begin{pmatrix} 3 &amp; 1 \\ 0 &amp; 2 \end{pmatrix}$. What are the eigenvalues of $A^2$, $A^{-1}$ and $A + 4I$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$(3 - \lambda)(2 - \lambda) = 0$: a triangular matrix has its eigenvalues on the diagonal. For $\lambda = 3$: $v_2 = 0$, vector $(1, 0)$. For $\lambda = 2$: $v_1 + v_2 = 0$, vector $(1, -1)$.</p>
+      <p>All three matrices have the same vectors: $A^2\mathbf{v} = \lambda^2\mathbf{v}$, $A^{-1}\mathbf{v} = \lambda^{-1}\mathbf{v}$ (divide $A\mathbf{v} = \lambda\mathbf{v}$ by $\lambda$ and apply $A^{-1}$), $(A + 4I)\mathbf{v} = (\lambda + 4)\mathbf{v}$. The values: $9$ and $4$; $\frac13$ and $\frac12$; $7$ and $6$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="subscribers in the long run">
+    <p>Every month $10\,\%$ of the subscribers of plan A move to plan B, and $20\,\%$ of the subscribers of B move to A. At first all $300$ people are on plan B. How many people are on each plan after $k$ months, and what do these numbers tend to?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\mathbf{x}_{k+1} = P\mathbf{x}_k$, where $P = \begin{pmatrix} 0.9 &amp; 0.2 \\ 0.1 &amp; 0.8 \end{pmatrix}$. The trace is $1.7$, the determinant is $0.7$: the eigenvalues are $1$ and $0.7$. The vectors: for $1$ it is $(2, 1)$, for $0.7$ it is $(1, -1)$.</p>
+      <p>Decompose the start: $(0, 300) = 100\,(2, 1) - 200\,(1, -1)$. So $\mathbf{x}_k = (200 - 200\cdot0.7^k,\; 100 + 200\cdot0.7^k)$. Check for $k = 1$: $(60, 240)$, that is, $20\,\%$ of $300$ have left.</p>
+      <p>The numbers tend to $200$ and $100$ for any initial distribution of the $300$ people: the term with $0.7^k$ disappears. The stable distribution is an eigenvector with $\lambda = 1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="what surface is this">
+    <p>Reduce the form $x^2 + 4xy + y^2$ to principal axes and decide whether it is a bowl or a saddle. Find a point where the form is negative.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The matrix is $\begin{pmatrix} 1 &amp; 2 \\ 2 &amp; 1 \end{pmatrix}$: the trace is $2$, the determinant is $-3$, the eigenvalues are $3$ and $-1$ with vectors $\frac{1}{\sqrt2}(1, 1)$ and $\frac{1}{\sqrt2}(-1, 1)$. In the new coordinates $u = \frac{x + y}{\sqrt2}$, $v = \frac{y - x}{\sqrt2}$ the form is $3u^2 - v^2$, a saddle.</p>
+      <p>It is negative along the second vector: at the point $(1, -1)$ we get $1 - 4 + 1 = -2 = -1 \cdot |(1, -1)|^2$. Positive coefficients of $x^2$ and $y^2$ do not yet mean a bowl.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="the gradient descent step">
+    <p>Gradient descent minimizes $f(\mathbf{x}) = \frac12\mathbf{x}^\top S\mathbf{x}$ with $S = \begin{pmatrix} 5 &amp; 2 \\ 2 &amp; 2 \end{pmatrix}$; the gradient is $S\mathbf{x}$. For which $\eta &gt; 0$ does the point go to the minimum from any start? For which $\eta$ does the worst component decrease fastest, and how many steps are then enough to make the distance to the minimum $1000$ times smaller?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The step: $\mathbf{x}_{t+1} = \mathbf{x}_t - \eta S\mathbf{x}_t = (I - \eta S)\mathbf{x}_t$. The matrix $I - \eta S$ has the same eigenvectors as $S$, and its eigenvalues are $1 - 6\eta$ and $1 - \eta$. Each component is multiplied by its own number, so we need $|1 - 6\eta| &lt; 1$ and $|1 - \eta| &lt; 1$: $0 &lt; \eta &lt; \frac13$.</p>
+      <p>The larger of the absolute values is smallest when they are equal: $6\eta - 1 = 1 - \eta$, $\eta = \frac27$. Then both are $q = \frac57$. The vectors are perpendicular, so $|\mathbf{x}_t| = q^t|\mathbf{x}_0|$ exactly. We need $\left(\frac57\right)^t \le 10^{-3}$, that is $t \ge \frac{\ln 1000}{\ln 1.4} \approx 20.5$, so $21$ steps are enough.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="PCA with more features than objects">
+    <p>Let $X$ be an $m \times n$ matrix. Prove that the eigenvalues of $X^\top X$ are nonnegative and that the nonzero eigenvalues of $X^\top X$ and $XX^\top$ are the same. How does this help if there are $100$ images with $10\,000$ pixels each?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>If $X^\top X\mathbf{v} = \lambda\mathbf{v}$, then $\lambda|\mathbf{v}|^2 = \mathbf{v}^\top X^\top X\mathbf{v} = |X\mathbf{v}|^2 \ge 0$.</p>
+      <p>Let $\lambda \ne 0$. Multiply $X^\top X\mathbf{v} = \lambda\mathbf{v}$ by $X$ on the left: $XX^\top(X\mathbf{v}) = \lambda(X\mathbf{v})$. The vector $X\mathbf{v}$ is not zero, otherwise $\lambda\mathbf{v} = \mathbf{0}$. So $\lambda$ is an eigenvalue of $XX^\top$ with the vector $X\mathbf{v}$. The converse is the same argument with $X$ replaced by $X^\top$.</p>
+      <p>The matrix $X^\top X$ has size $10\,000 \times 10\,000$, while $XX^\top$ is only $100 \times 100$. We decompose the small one, find its vectors $\mathbf{w}$, and obtain the principal components as $X^\top\mathbf{w}$ divided by the length.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>An eigenvector is nonzero and stays on its line: $A\mathbf{v} = \lambda\mathbf{v}$. The numbers are found from $\det(A - \lambda I) = 0$; their sum is the trace, their product is the determinant.</li>
+      <li>If there are enough eigenvectors for a basis, $A = V\Lambda V^{-1}$ and $A^k = V\Lambda^kV^{-1}$. A rotation and a shear do not have enough.</li>
+      <li>A symmetric matrix has real eigenvalues, and its eigenvectors form an orthonormal basis: $S = Q\Lambda Q^\top$.</li>
+      <li>The power method finds the dominant vector; the error is multiplied by about $|\lambda_2/\lambda_1|$ per step.</li>
+      <li>A rotation of axes turns $\mathbf{x}^\top S\mathbf{x}$ into $\sum\lambda_iy_i^2$. The signs of $\lambda_i$ tell whether it is a bowl or a saddle, and the ratio of the extreme $\lambda$ tells how elongated it is.</li>
+      <li>The principal components are the eigenvectors of the covariance matrix; the eigenvalues are the variances along them.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "The matrix $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ acts on $\\mathbf{v} = (1, -1)$. Which statement is true?", "options": ["$\\mathbf{v}$ is not an eigenvector: it has a negative coordinate", "$\\mathbf{v}$ is an eigenvector, $\\lambda = 1$", "$\\mathbf{v}$ is an eigenvector, $\\lambda = 3$", "$\\mathbf{v}$ is an eigenvector, $\\lambda = -1$"], "answer": 1, "explain": "$A\\mathbf{v} = (2 - 1,\\; 1 - 2) = (1, -1) = 1 \\cdot \\mathbf{v}$. The number $3$ corresponds to the vector $(1, 1)$."},
+      {"q": "A $2 \\times 2$ matrix has trace $5$ and determinant $6$. What are its eigenvalues?", "options": ["$5$ and $6$", "$1$ and $6$", "This cannot be known without the matrix itself", "$2$ and $3$"], "answer": 3, "explain": "$\\lambda^2 - 5\\lambda + 6 = 0$. For a $2 \\times 2$ matrix the trace and the determinant are enough to find the numbers, but not the vectors."},
+      {"q": "$\\lambda = 0$ is an eigenvalue of a matrix $A$. What does this mean?", "options": ["$A$ is singular", "$A$ is the zero matrix", "$A$ has no eigenvectors", "This is impossible: an eigenvalue cannot be zero"], "answer": 0, "explain": "There is a nonzero $\\mathbf{v}$ with $A\\mathbf{v} = 0 \\cdot \\mathbf{v} = \\mathbf{0}$, so $\\det A = 0$. It is the eigenvector that cannot be zero, not the eigenvalue."},
+      {"q": "Why can the shear $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ not be brought to diagonal form?", "options": ["Its determinant is $1$", "It has no real eigenvalues", "All its eigenvectors lie on one line", "It is not invertible"], "answer": 2, "explain": "The only eigenvalue is $\\lambda = 1$, and $(A - I)\\mathbf{v} = \\mathbf{0}$ gives only the $x$-axis. A basis of the plane needs a second independent vector."},
+      {"q": "The eigenvalues of a matrix are $10$ and $9$. By what factor, roughly, does the deviation of the power method decrease in one step?", "options": ["$10$ times", "$\\frac{10}{9}$ times", "$9$ times", "The method does not converge, the numbers are too close"], "answer": 1, "explain": "The deviation is multiplied by $\\lambda_2/\\lambda_1 = 0.9$. The method converges, but slowly: a decrease by a factor of $10$ takes about $22$ steps."},
+      {"q": "The form $\\mathbf{x}^\\top S\\mathbf{x}$ has eigenvalues $4$ and $1$. What is the level curve $\\mathbf{x}^\\top S\\mathbf{x} = 4$?", "options": ["A circle of radius $2$", "An ellipse whose semi-axis along the vector with $\\lambda = 4$ is $4$", "A hyperbola", "An ellipse whose semi-axis along the vector with $\\lambda = 4$ is $1$"], "answer": 3, "explain": "$4y_1^2 + y_2^2 = 4$: for $y_2 = 0$ we get $y_1 = \\pm1$, for $y_1 = 0$ we get $y_2 = \\pm2$. The larger $\\lambda$ corresponds to the shorter axis."},
+      {"q": "The eigenvalues of a covariance matrix are $8$, $1.5$ and $0.5$. What share of the spread will one principal component keep?", "options": ["$80\\,\\%$", "$8\\,\\%$", "$33\\,\\%$", "$94\\,\\%$"], "answer": 0, "explain": "$\\frac{8}{8 + 1.5 + 0.5} = 0.8$. The answer $33\\,\\%$ would be right if all directions were equal, and $8$ is a variance, not a share."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

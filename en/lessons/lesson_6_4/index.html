@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en" data-lesson="6.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>6.4 Stochastic gradient descent — Math, bone by bone</title>
+  <meta name="description" content="Stochastic gradient descent bone by bone: mini-batches, unbiasedness and the variance σ²/B, the epoch, the noise level of a constant step, decreasing steps and the Robbins–Monro conditions, convergence theorems with proofs, the cost of an epoch, momentum, Adam, shuffling and reading a learning curve.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_6_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">The full gradient of the loss is an average over all objects. If there are a million objects, a single step means processing a million objects. Stochastic descent takes a step using a few random objects: the direction is inexact, but in the same time there will be thousands of such steps.</p>
+  <p>In <a data-lesson="6.3" data-case="prep"></a> the gradient was exact, and we counted steps. In training one counts the objects looked at: that is where the time goes. By this measure inexact descent almost always wins at the start. Near the minimum the noise gets in the way, and the rates of the previous lesson no longer hold there.</p>
+  <p>In this lesson we will find out how inexact a batch gradient is, why with a constant step the error stops falling at a quite definite level, how to decrease the step so as to reach the minimum, and what SGD with momentum and Adam make of all this.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: a poll instead of a census</h2>
+  <div class="env intuition">
+    <p>To learn the average opinion of a million people, there is no need to ask everyone: a hundred random answers will already show which way the majority leans. A poll has an error, but its size is known in advance and depends on the number of people asked, not on the population.</p>
+  </div>
+  <p>A gradient is an average too, only over objects. While we are far from the minimum, almost all objects “vote” for the same direction, and a small sample is enough. Near the minimum the votes split evenly, and a small poll may point the wrong way.</p>
+  <div data-widget="sgd-path">
+    <p class="figcaption">Linear regression on $64$ objects. The orange path is full descent, the blue one is stochastic descent, the dot at the centre of the level curves is the minimum. Both methods have looked at the same number of objects: “Epochs” is how many times all the data have been passed. With a batch of $4$ over $3$ epochs full descent has made $3$ steps, SGD $48$. Raise the number of epochs to $12$ and the step to $0.5$: now SGD with a batch of $1$ shuffles around the minimum, while full descent approaches it smoothly. “Another run” changes the order of the objects.</p>
+  </div>
+</section>
+
+<section id="definition">
+  <h2>Stochastic descent and the batch</h2>
+  <p>The training loss is an average over $n$ objects, each with its own loss function $f_i$:</p>
+  <div class="eq" id="eq-sum">$$f(x) = \frac1n\sum_{i=1}^n f_i(x), \qquad \nabla f(x) = \frac1n\sum_{i=1}^n \nabla f_i(x).$$</div>
+  <p>Here $x \in \mathbb{R}^d$ are the parameters of the model, as in <a data-lesson="6.3" data-case="prep"></a>. The features of the objects are hidden inside $f_i$.</p>
+  <div class="env def" data-name="stochastic gradient descent">
+    <p>A <strong>batch</strong> (mini-batch) is a random collection $S$ of $B$ objects. <strong>Stochastic gradient descent</strong> (SGD) takes a new batch $S_t$ at every step and moves the parameters against the batch gradient:</p>
+    <div class="eq" id="eq-sgd">$$g_t = \frac1B\sum_{i\in S_t}\nabla f_i(x_t), \qquad x_{t+1} = x_t - \eta_t\, g_t.$$</div>
+    <p>An <strong>epoch</strong> is one pass over all the data, that is, $n/B$ steps.</p>
+  </div>
+  <dl class="legend">
+    <dt>$g_t$</dt><dd>the stochastic gradient, a random variable whose mean is $\nabla f(x_t)$</dd>
+    <dt>$\eta_t$</dt><dd>the step, or learning rate; it may change from step to step</dd>
+    <dt>$B$</dt><dd>the batch size: $B = n$ without repetitions is full descent, $B = 1$ is descent on one object at a time</dd>
+  </dl>
+  <div class="env note">
+    <p>Strictly speaking, SGD means descent with $B = 1$. In practice the name is used for descent with a batch of any size. We do the same in this lesson.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: one step</h2>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Choose a batch</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>With replacement</summary><div class="bone-body"><p>Each of the $B$ objects is chosen from all $n$ independently, repetitions are possible. This is easier for proofs.</p></div></details>
+        <details class="bone"><summary>Without replacement</summary><div class="bone-body"><p>The batch has $B$ different objects. In practice the data are shuffled once per epoch and cut into consecutive batches.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Compute the batch gradient</summary>
+      <div class="bone-body"><p>The average of the gradients of $B$ objects. Dividing by $B$ is necessary: with a sum the step would grow $B$ times and depend on the batch size.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Make a step</summary>
+      <div class="bone-body"><p>$x_{t+1} = x_t - \eta_t g_t$. The minus sign is the same as in full descent. The function may still increase: $-g_t$ is a direction of decrease for the batch, not for all the data.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Update the step size $\eta_t$</summary>
+      <div class="bone-body"><p>Keep it, decrease it by a schedule, or decrease it when the validation loss stops falling.</p></div>
+    </details>
+  </div>
+</section>
+
+<section id="example">
+  <h2>A running example: eight deliveries</h2>
+  <p>The times of eight deliveries in hours are $1, 1, 2, 3, 3, 4, 5, 5$. We predict the time by a single number $w$. The loss on an object is $f_i(w) = \frac12(w - y_i)^2$, the gradient is $f_i'(w) = w - y_i$. Then</p>
+  <div class="eq" id="eq-toy">$$\begin{gathered} f(w) = \frac18\sum_{i=1}^8 \frac12(w - y_i)^2, \\[2pt] f'(w) = w - 3, \qquad w^* = 3, \qquad f(w) - f^* = \frac12(w - 3)^2. \end{gathered}$$</div>
+  <p>The minimum is the average of the answers. The second derivative is $1$, so both constants of <a data-lesson="6.3" data-case="gen"></a> are $L = \mu = 1$ and $\kappa = 1$: full descent with the step $\eta = 1$ would reach the minimum at once. All the difficulty here is in the noise.</p>
+  <div class="env example" data-name="three steps by hand">
+    <p>Start at $w_0 = 0$, step $\eta = 0.5$, a batch of one object. The answers drawn are $4$, $1$, $5$.</p>
+    <ul>
+      <li>$g_0 = 0 - 4 = -4$, $w_1 = 0 + 2 = 2$. The full gradient was $-3$.</li>
+      <li>$g_1 = 2 - 1 = 1$, $w_2 = 2 - 0.5 = 1.5$. The full gradient is $-1$: the step went the wrong way.</li>
+      <li>$g_2 = 1.5 - 5 = -3.5$, $w_3 = 1.5 + 1.75 = 3.25$.</li>
+    </ul>
+    <p>The second step increased the loss: $f(w) - f^*$ was $0.5$ and became $1.125$. For SGD this is ordinary; the descent lemma promises a decrease only for the full gradient.</p>
+  </div>
+</section>
+
+<section id="batch">
+  <h2>How inexact a batch gradient is</h2>
+  <p>The spread of the gradients of single objects at a point $x$ is measured by the number</p>
+  <div class="eq" id="eq-var">$$\sigma^2(x) = \frac1n\sum_{i=1}^n \|\nabla f_i(x) - \nabla f(x)\|^2.$$</div>
+  <p>In the example $\nabla f_i - \nabla f = 3 - y_i$ for any $w$, so $\sigma^2 = \frac{4 + 4 + 1 + 0 + 0 + 1 + 4 + 4}{8} = 2.25$ — simply the variance of the answers.</p>
+  <div class="env thm" data-name="mean and variance of a batch gradient">
+    <p>Let $g$ be the gradient of a random batch of $B$ objects at the point $x$. Then $\mathbb{E}[g] = \nabla f(x)$, and the mean squared error is</p>
+    <div class="eq" id="eq-batch">$$\mathbb{E}\|g - \nabla f\|^2 = \begin{cases} \frac{\sigma^2}{B}, &amp; \text{with replacement,}\\[8pt] \frac{\sigma^2}{B}\cdot\frac{n - B}{n - 1}, &amp; \text{without replacement.}\end{cases}$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Let $\xi_k$ be the deviation $\nabla f_i(x) - \nabla f(x)$ for the object that landed in the $k$-th place of the batch. In each place any of the $n$ objects is equally likely, so $\mathbb{E}[\xi_k] = 0$ and $\mathbb{E}\|\xi_k\|^2 = \sigma^2(x)$. Hence $\mathbb{E}[g] - \nabla f(x) = \frac1B\sum_k \mathbb{E}[\xi_k] = 0$. Independence is not needed for this.</p>
+      <p>Expand the squared error: $\mathbb{E}\|g - \nabla f(x)\|^2 = \frac{1}{B^2}\Big(\sum_k \mathbb{E}\|\xi_k\|^2 + \sum_{k \ne l}\mathbb{E}[\xi_k\cdot\xi_l]\Big)$.</p>
+      <p><b>With replacement.</b> The places are filled independently, $\mathbb{E}[\xi_k\cdot\xi_l] = \mathbb{E}[\xi_k]\cdot\mathbb{E}[\xi_l] = 0$. What remains is $\frac{1}{B^2}\cdot B\sigma^2 = \frac{\sigma^2}{B}$.</p>
+      <p><b>Without replacement.</b> All pairs of places are on an equal footing, denote $c = \mathbb{E}[\xi_k\cdot\xi_l]$. Take a batch of all $n$ objects: the sum of the deviations is zero, so $0 = \mathbb{E}\big\|\sum_k \xi_k\big\|^2 = n\sigma^2 + n(n - 1)c$ and $c = -\frac{\sigma^2}{n - 1}$. For a batch of size $B$ we get $\frac{1}{B^2}\big(B\sigma^2 + B(B - 1)c\big) = \frac{\sigma^2}{B}\Big(1 - \frac{B - 1}{n - 1}\Big) = \frac{\sigma^2}{B}\cdot\frac{n - B}{n - 1}$.</p>
+    </div>
+  </details>
+  <p>The first statement is called <span class="term">unbiasedness</span>: on average a batch points correctly. The second is the rule $\sigma^2/n$ for the mean from <a data-lesson="5.2" data-case="gen"></a>. The standard deviation falls like $\frac{1}{\sqrt B}$: to make the error $10$ times smaller, a batch $100$ times larger is needed. The accuracy hardly depends on the number of objects $n$.</p>
+  <div data-widget="sgd-batch">
+    <p class="figcaption">All possible batch gradients for the eight deliveries with their exact probabilities. The blue line is the full gradient, the green band is one standard deviation around the mean, the orange bars are batches that lead away from the minimum or leave $w$ in place. For $B = 2$ at the point $w = 1.5$ they make up $12.5\,\%$. Move $w$ towards $3$: the share grows. Set $B = 8$ and “without replacement”: a single bar remains.</p>
+  </div>
+</section>
+
+<section id="constant">
+  <h2>A constant step: down to the noise level and no further</h2>
+  <p>Let us collect the conditions. The function $f$ is $L$-smooth and $\mu$-strongly convex, as defined in <a data-lesson="6.3" data-case="gen"></a>. We assume two properties of the gradient $g_t$: for a known $x_t$ its mean over the choice of the batch is $\nabla f(x_t)$, and the mean squared error is at most $\sigma^2$, the same number for all points:</p>
+  <div class="eq" id="eq-noise">$$\mathbb{E}[g_t \mid x_t] = \nabla f(x_t), \qquad \mathbb{E}\big[\|g_t - \nabla f(x_t)\|^2 \mid x_t\big] \le \sigma^2.$$</div>
+  <p>If $\sigma^2$ is the bound for a single object, then for a batch with replacement, by Theorem 1, $\sigma^2$ is replaced by $\sigma^2/B$ everywhere below.</p>
+  <div class="env thm" data-name="SGD with a constant step">
+    <p>Let $f$ be $L$-smooth and $\mu$-strongly convex, let <a class="eq-ref" href="#eq-noise"></a> hold and $0 &lt; \eta \le \frac1L$. Then for all $t$</p>
+    <div class="eq" id="eq-const">$$\mathbb{E}\big[f(x_t)\big] - f^* \le (1 - \eta\mu)^t\,\big(f(x_0) - f^*\big) + \frac{\eta L\sigma^2}{2\mu}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><b>One step.</b> The descent lemma of lesson 6.3 for the shift $-\eta g_t$ gives</p>
+      <div class="eq nonum">$$f(x_{t+1}) \le f(x_t) - \eta\,\nabla f(x_t)\cdot g_t + \frac{L\eta^2}{2}\|g_t\|^2.$$</div>
+      <p>Average over the choice of the batch for a known $x_t$. From <a class="eq-ref" href="#eq-noise"></a> it follows that $\mathbb{E}[\nabla f(x_t)\cdot g_t] = \|\nabla f(x_t)\|^2$ and $\mathbb{E}\|g_t\|^2 = \|\nabla f(x_t)\|^2 + \mathbb{E}\|g_t - \nabla f(x_t)\|^2 \le \|\nabla f(x_t)\|^2 + \sigma^2$: the cross term is zero because the mean error is zero. Therefore</p>
+      <div class="eq" id="eq-step">$$\mathbb{E}\big[f(x_{t+1}) \mid x_t\big] \le f(x_t) - \eta\Big(1 - \frac{L\eta}{2}\Big)\|\nabla f(x_t)\|^2 + \frac{L\eta^2\sigma^2}{2}.$$</div>
+      <p>For $\eta \le \frac1L$ the bracket is at least $\frac12$. For a $\mu$-strongly convex function $\|\nabla f(x)\|^2 \ge 2\mu\big(f(x) - f^*\big)$ — this is the Polyak–Łojasiewicz inequality from lesson 6.3. Substitute it, subtract $f^*$ and average over all previous steps. For $\Delta_t = \mathbb{E}[f(x_t)] - f^*$ we get</p>
+      <div class="eq" id="eq-rec">$$\Delta_{t+1} \le (1 - \eta\mu)\,\Delta_t + \frac{L\eta^2\sigma^2}{2}.$$</div>
+      <p><b>All steps.</b> Unroll <a class="eq-ref" href="#eq-rec"></a> from $t$ down to zero: $\Delta_t \le (1 - \eta\mu)^t\Delta_0 + \frac{L\eta^2\sigma^2}{2}\sum_{k=0}^{t-1}(1 - \eta\mu)^k$. Since $\mu \le L$, the number $1 - \eta\mu$ lies in $[0,\, 1)$, and the geometric sum is at most $\frac{1}{\eta\mu}$. The second term is at most $\frac{L\eta\sigma^2}{2\mu}$.</p>
+    </div>
+  </details>
+  <p>The bound has two parts. The first is the memory of the start; it decreases linearly, as in full descent. The second does not depend on $t$: it is the <span class="term">noise level</span>, proportional to the step. A large step forgets the start quickly but stops higher. Strong convexity turns the bound into a distance: $\mathbb{E}\|x_t - x^*\|^2 \le \frac2\mu\Delta_t$, that is, SGD wanders in a ball around the minimum whose squared radius is of order $\frac{\eta L\sigma^2}{\mu^2}$.</p>
+  <div class="env example" data-name="the exact level for eight deliveries">
+    <p>In the example everything is computed without inequalities. A step is $w_{t+1} - 3 = (1 - \eta)(w_t - 3) + \eta\,\xi_t$, where $\xi_t$ is the average deviation of the answers in the batch, $\mathbb{E}[\xi_t] = 0$, $\mathbb{E}[\xi_t^2] = \frac{2.25}{B}$. Square and average:</p>
+    <div class="eq" id="eq-toyrec">$$\mathbb{E}(w_{t+1} - 3)^2 = (1 - \eta)^2\,\mathbb{E}(w_t - 3)^2 + \frac{2.25\,\eta^2}{B}.$$</div>
+    <p>The limit $E$ as $t \to \infty$ is found from $E = (1 - \eta)^2E + \frac{2.25\eta^2}{B}$ and equals $E = \frac{2.25\,\eta}{B(2 - \eta)}$.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>step $\eta$, $B = 1$</th><th class="num">$0.5$</th><th class="num">$0.1$</th><th class="num">$0.01$</th></tr></thead>
+      <tbody>
+        <tr><td>exact limit of $\mathbb{E}(w_t - 3)^2$</td><td class="num">$0.75$</td><td class="num">$0.1184$</td><td class="num">$0.0113$</td></tr>
+        <tr><td>the bound of Theorem 2, $2\Delta_t$</td><td class="num">$1.125$</td><td class="num">$0.225$</td><td class="num">$0.0225$</td></tr>
+        <tr><td>steps for the start’s contribution to fall $100$ times</td><td class="num">$4$</td><td class="num">$22$</td><td class="num">$230$</td></tr>
+      </tbody>
+    </table></div>
+    <p>The bound of the theorem is at most twice too large. The step $0.01$ gives a level $66$ times lower than the step $0.5$, but takes tens of times longer to get there.</p>
+  </div>
+  <div class="env warn" data-label="The noise condition is a simplification">
+    <p>A single number $\sigma^2$ for all points is a strong requirement. For linear regression the spread of the gradients grows far from the minimum, and the condition holds only in a bounded region. There are theorems with the weaker condition $\mathbb{E}\|g_t - \nabla f(x_t)\|^2 \le \sigma^2 + M\|\nabla f(x_t)\|^2$; the conclusion is the same, but the admissible step is smaller.</p>
+  </div>
+</section>
+
+<section id="decreasing">
+  <h2>A decreasing step: reaching the minimum</h2>
+  <p>The noise level is proportional to $\eta$, so the step must be decreased. But if it decreases too fast, descent stops before it arrives.</p>
+  <div class="env thm" data-name="when the noise disappears">
+    <p>Let the conditions of Theorem 2 hold, but with varying steps: $0 &lt; \eta_t \le \frac1L$. If</p>
+    <div class="eq" id="eq-rm">$$\eta_t \to 0 \quad\text{and}\quad \sum_{t=0}^\infty \eta_t = \infty,$$</div>
+    <p>then $\mathbb{E}[f(x_t)] \to f^*$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The inequality <a class="eq-ref" href="#eq-rec"></a> was proved for a single step, so it also holds with $\eta_t$ in place of $\eta$. Take any $\varepsilon &gt; 0$. Since $\eta_t \to 0$, from some index $T$ on we have $\frac{L\eta_t\sigma^2}{2} \le \mu\varepsilon$. Then for $t \ge T$</p>
+      <div class="eq nonum">$$\Delta_{t+1} - \varepsilon \le (1 - \eta_t\mu)\Delta_t + \eta_t\mu\varepsilon - \varepsilon = (1 - \eta_t\mu)(\Delta_t - \varepsilon).$$</div>
+      <p>The factor is nonnegative, so $\Delta_t - \varepsilon \le \prod_{k=T}^{t-1}(1 - \eta_k\mu)\cdot\max(\Delta_T - \varepsilon,\, 0)$. By the inequality $1 - s \le e^{-s}$ the product is at most $\exp\big(-\mu\sum_{k=T}^{t-1}\eta_k\big)$ and tends to zero: the sum of the steps is infinite. So from some moment on $\Delta_t \le 2\varepsilon$. The number $\varepsilon$ is arbitrary, and $\Delta_t \ge 0$.</p>
+    </div>
+  </details>
+  <p>The <span class="term">Robbins–Monro</span> conditions (1951) are $\sum\eta_t = \infty$ and $\sum\eta_t^2 &lt; \infty$. The second is stronger than $\eta_t \to 0$ and is needed for a stronger conclusion: not only the averages converge, but almost every single trajectory does. We do not prove this fact here. The conditions are satisfied by steps of the form $\frac{c}{t + 1}$: the series $\sum\frac1t$ diverges, the series $\sum\frac{1}{t^2}$ converges.</p>
+  <div class="env thm" data-name="the rate with a step of order 1/t">
+    <p>Under the conditions of Theorem 2 take $\eta_t = \frac{2}{\mu(t + 2\kappa)}$, where $\kappa = \frac L\mu$. Then for all $t$</p>
+    <div class="eq" id="eq-rate">$$\begin{gathered} \mathbb{E}\big[f(x_t)\big] - f^* \le \frac{\nu}{t + 2\kappa}, \\[4pt] \nu = \max\Big(\frac{2L\sigma^2}{\mu^2},\; 2\kappa\big(f(x_0) - f^*\big)\Big). \end{gathered}$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The steps are admissible: $\eta_t \le \eta_0 = \frac{2}{2\kappa\mu} = \frac1L$. Induction on $t$. For $t = 0$ the inequality holds by the choice of $\nu$. Let $s = t + 2\kappa \ge 2$ and $\Delta_t \le \frac\nu s$. Substitute $\eta_t\mu = \frac2s$ into <a class="eq-ref" href="#eq-rec"></a>:</p>
+      <div class="eq nonum">$$\begin{aligned} \Delta_{t+1} &amp;\le \Big(1 - \frac2s\Big)\frac\nu s + \frac{L\sigma^2}{2}\cdot\frac{4}{\mu^2s^2} \\ &amp;\le \Big(1 - \frac2s\Big)\frac\nu s + \frac{\nu}{s^2} = \nu\,\frac{s - 1}{s^2} \le \frac{\nu}{s + 1}. \end{aligned}$$</div>
+      <p>The second inequality uses $\frac{2L\sigma^2}{\mu^2} \le \nu$, the last one uses $(s - 1)(s + 1) = s^2 - 1 &lt; s^2$.</p>
+    </div>
+  </details>
+  <p>The rate $\frac1t$ is much worse than the linear $(1 - \frac1\kappa)^t$ from <a data-lesson="6.3" data-case="gen"></a>. This is not a weakness of the proof, as the eight deliveries show.</p>
+  <div class="env example" data-name="the step 1/(t + 1) is an average">
+    <p>Take $B = 1$ and $\eta_t = \frac{1}{t + 1}$. Then $w_{t+1} = \frac{t\,w_t + y_{(t)}}{t + 1}$, where $y_{(t)}$ is the answer drawn at step $t$. The first step erases the start, and from then on $w_t$ is the average of the first $t$ answers. For the answers $4$, $1$, $5$: $4$; $2.5$; $3.33$. Hence $\mathbb{E}(w_t - 3)^2 = \frac{2.25}{t}$ exactly.</p>
+    <p>The accuracy of an average of $t$ random observations is $\frac{\sigma^2}{t}$, and the order $\frac1t$ here is dictated by the data, not by the algorithm.</p>
+  </div>
+  <div data-widget="sgd-ball">
+    <p class="figcaption">Eight deliveries, start $w_0 = 0$, $400$ steps. The vertical axis is the decimal logarithm of the squared distance to the minimum: one division down is $10$ times closer. The blue curve is the exact average over all runs, the grey one is a single run, the teal dashed line is the noise level for the last step size. With a constant step the average settles on the dashed line. Decrease the step or take a batch of $16$: the dashed line goes down. “Another run” changes the grey curve.</p>
+  </div>
+</section>
+
+<section id="cost">
+  <h2>What accuracy costs</h2>
+  <p>We measure the cost in gradients of single objects. Full descent with $\eta = \frac1L$ reaches the accuracy $\varepsilon$ in at most $\frac{\ln(\Delta_0/\varepsilon)}{-\ln(1 - 1/\kappa)}$ steps, each costing $n$ gradients. SGD with $B = 1$ needs about $\frac\nu\varepsilon$ gradients by Theorem 4, and the number of objects does not appear in this formula.</p>
+  <div class="env example" data-name="a million objects">
+    <p>Let $n = 10^6$, $L = 1$, $\mu = 0.01$, $\sigma^2 = 1$, $f(x_0) - f^* = 1$. Then $\kappa = 100$, $\nu = 20\,000$.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>accuracy $\varepsilon$</th><th class="num">$10^{-2}$</th><th class="num">$10^{-4}$</th><th class="num">$10^{-6}$</th></tr></thead>
+      <tbody>
+        <tr><td>full descent, steps</td><td class="num">$459$</td><td class="num">$917$</td><td class="num">$1375$</td></tr>
+        <tr><td>full descent, gradients</td><td class="num">$4.6\cdot 10^8$</td><td class="num">$9.2\cdot 10^8$</td><td class="num">$1.4\cdot 10^9$</td></tr>
+        <tr><td>SGD, gradients</td><td class="num">$2\cdot 10^6$</td><td class="num">$2\cdot 10^8$</td><td class="num">$2\cdot 10^{10}$</td></tr>
+      </tbody>
+    </table></div>
+    <p>SGD gets a rough accuracy in two epochs, full descent in $459$. For $\varepsilon = 10^{-6}$ the order is reversed.</p>
+  </div>
+  <p>For training models this is a good bargain. The training loss itself differs from the loss on new data, and there is usually no point in driving the former down to $10^{-6}$.</p>
+  <p><strong>Batch size.</strong> By the formula for the level, $\frac{\eta\sigma^2}{B}$, doubling the batch and doubling the step is roughly the same thing, while an epoch has half as many steps. Hence the rule: if you increase $B$ by a factor of $k$, increase $\eta$ by a factor of $k$. It works until $\eta$ runs into the smoothness threshold, of order $\frac1L$. Beyond that a large batch only wastes objects: the direction is more accurate, but the step cannot be made longer. On the other hand, a graphics card processes a batch of $64$ objects in almost the same time as one object, so $B = 1$ is unprofitable in practice.</p>
+</section>
+
+<section id="momentum">
+  <h2>Momentum and Adam</h2>
+  <p>In <a data-lesson="6.3" data-case="prep"></a> momentum reduced the number of steps from order $\kappa$ to order $\sqrt\kappa$. Those theorems are proved for an exact gradient. With noise the heavy ball accumulates both the gradients and their errors.</p>
+  <div class="eq" id="eq-mom">$$x_{t+1} = x_t - \eta\,g_t + \beta\,(x_t - x_{t-1}).$$</div>
+  <p>If the gradient hardly changes, the shift per step tends to $-\frac{\eta}{1 - \beta}g$: from $d = -\eta g + \beta d$ it follows that $d = -\frac{\eta}{1-\beta}g$. For $\beta = 0.9$ this is $10$ times the ordinary step. On the eight deliveries with $\eta = 0.01$, $\beta = 0.9$ the steady $\mathbb{E}(w - 3)^2$ is $0.1128$, almost the same as for SGD without momentum with the step $0.1$, that is, $0.1184$. Momentum does not remove the noise level. It helps in ravines, where the oscillations across cancel out and the shifts along add up.</p>
+  <p><strong>Adam</strong> (Kingma, Ba, 2015) keeps two moving averages, of the gradient and of its square, separately for each coordinate:</p>
+  <div class="eq" id="eq-adam">$$\begin{aligned} m_t &amp;= \beta_1 m_{t-1} + (1 - \beta_1)g_t, &amp; v_t &amp;= \beta_2 v_{t-1} + (1 - \beta_2)g_t^2, \\[4pt] \hat m_t &amp;= \frac{m_t}{1 - \beta_1^t}, &amp; \hat v_t &amp;= \frac{v_t}{1 - \beta_2^t}, \\[4pt] x_t &amp;= x_{t-1} - \eta\,\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon}. \end{aligned}$$</div>
+  <p>Here steps are numbered from $t = 1$, $m_0 = v_0 = 0$, the usual values are $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$; the square and the division are coordinatewise. Division by $1 - \beta^t$ corrects the start from zero: if the gradient is constant and equal to $g$, then $m_t = (1 - \beta_1^t)g$, and $\hat m_t = g$ exactly (Problem 6).</p>
+  <div class="env example" data-name="the first step of Adam">
+    <p>Let the gradient in two coordinates be $(100,\, 0.01)$ and $\eta = 0.001$. SGD will shift them by $-0.1$ and $-0.00001$, a difference of $10\,000$ times. For Adam $\hat m_1 = g$, $\sqrt{\hat v_1} = |g|$, and both coordinates shift by almost $-\eta = -0.001$. The scale of the gradient cancelled, the sign remained.</p>
+  </div>
+  <p>So Adam is convenient when the gradients of the parameters have very different scales, and it depends less on a lucky $\eta$. The price is guarantees: there are known convex problems on which Adam with constant $\beta_1$, $\beta_2$ does not converge to the minimum (Reddi, Kale, Kumar, 2018). It has a noise level too, so the step is decreased here as well.</p>
+</section>
+
+<section id="shuffle">
+  <h2>Shuffling</h2>
+  <p>In the theorems the batch is chosen independently at every step. In practice the data are shuffled at the start of an epoch and passed in order. Theorem 1 describes the first batch of the epoch. It does not fit the next ones: they depend on the objects already used, and the unbiasedness condition <a class="eq-ref" href="#eq-noise"></a> is violated. There are separate theorems for this order (random reshuffling), we do not prove them. The meaning is seen in the example: with the step $\frac{1}{t+1}$, after one epoch without repetitions $w_8$ is the average of all eight answers, that is, exactly $3$. Drawing with replacement would leave a mean squared error of $\frac{2.25}{8} \approx 0.28$.</p>
+  <div class="env example" data-name="what happens without shuffling">
+    <p>The answers are in increasing order: $1, 1, 2, 3, 3, 4, 5, 5$. Start at the very minimum $w = 3$ and go through an epoch with $\eta = 0.5$ and $B = 1$. At the end $w \approx 4.59$. Passing the same data in reverse order gives $w \approx 1.41$. The last objects weigh more than the first: in $w$ the last one has the weight $\frac12$, the one before it $\frac14$, and so on.</p>
+  </div>
+  <p>Sorted data are common: first all of class $0$, then all of class $1$, or records ordered by time. Shuffling is cheap and removes the problem.</p>
+</section>
+
+<section id="code">
+  <h2>In code</h2>
+  <p>Linear regression, $10\,000$ objects, five parameters. The budget is always the same: one epoch.</p>
+  <pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(0)
+n = 10_000
+X = np.c_[np.ones(n), rng.normal(size=(n, 4))]      # the column of ones is the bias
+y = X @ np.array([1, 2, -1, 0.5, 0]) + rng.normal(size=n)
+f = lambda w: 0.5 * np.mean((X @ w - y) ** 2)
+best = f(np.linalg.lstsq(X, y, rcond=None)[0])      # the smallest loss
+
+def sgd(B, eta, epochs):
+    w = np.zeros(5)
+    for _ in range(epochs):
+        order = rng.permutation(n)                  # a new permutation in every epoch
+        for i in range(0, n, B):
+            j = order[i:i + B]
+            w -= eta * X[j].T @ (X[j] @ w - y[j]) / B
+    return f(w) - best
+
+print(f"{f(np.zeros(5)) - best:.4f}")   # 3.1733 — before training
+print(f"{sgd(n, 0.1, 1):.4f}")          # 2.5601 — full descent: one step
+print(f"{sgd(10, 0.1, 1):.4f}")         # 0.0077 — 1000 steps, reached the noise level
+print(f"{sgd(100, 0.1, 1):.4f}")        # 0.0016 — 100 steps, less noise
+print(f"{sgd(1000, 0.1, 1):.4f}")       # 0.3713 — 10 steps, not enough to arrive
+print(f"{sgd(10, 0.01, 1):.4f}")        # 0.0002 — a step 10 times smaller, a lower level</code></pre>
+  <p>All three effects of the lesson are here: full descent made its only step, a small batch ran into the noise, a large one did not have time to arrive. The numbers on the right come from one run with seed $0$; with another seed they will change, their orders of magnitude will stay.</p>
+</section>
+
+<section id="curve">
+  <h2>How to read a learning curve</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>What you see</th><th>Likely cause</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>The batch loss jitters, but the smoothed curve falls</td><td>ordinary batch noise</td><td>nothing; average over many steps before judging</td></tr>
+      <tr><td>The smoothed curve has reached a plateau</td><td>the noise level for this $\eta$</td><td>decrease $\eta$ by a factor of $3$–$10$: if the plateau was due to noise, the loss will start falling again</td></tr>
+      <tr><td>The plateau stays after the step is decreased</td><td>a minimum, a saddle, or the model can do no better</td><td>change the model or the features, not the step</td></tr>
+      <tr><td>The loss grows or becomes NaN</td><td>$\eta$ is above the smoothness threshold</td><td>decrease $\eta$; use a small step for the first hundreds of steps (warmup)</td></tr>
+      <tr><td>It falls very slowly and almost without jitter</td><td>$\eta$ is too small</td><td>increase $\eta$</td></tr>
+      <tr><td>It falls on training data and rises on validation data</td><td>overfitting, the step is not to blame</td><td>regularization, early stopping, more data</td></tr>
+    </tbody>
+  </table></div>
+  <p>The fall after a decrease of the step is also shown by Figure 3 in the mode “10 times smaller from halfway”: the memory of the start is long gone, and the average goes down to a new, lower level. Deep networks are not convex, and Theorems 2–4 do not apply to them directly. For smooth nonconvex functions a weaker result holds: averaged over the steps, the gradient becomes small, again down to the level $\eta L\sigma^2$ (Problem 7).</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="“Unbiased means accurate”">
+    <p>Unbiasedness speaks about the average over all batches. A single gradient may point the opposite way: in the example with $w = 1.5$ and $B = 1$ a quarter of the objects do so.</p>
+  </div>
+  <div class="env warn" data-label="A sum instead of an average">
+    <p>If the batch gradient is not divided by $B$, the real step is $\eta B$. On moving from $B = 32$ to $B = 256$ training suddenly diverges, although nobody touched $\eta$.</p>
+  </div>
+  <div class="env warn" data-label="Decreasing the step too early or too fast">
+    <p>If the sum of the steps is finite, descent may fail to reach the minimum even without noise (Problem 4). A decrease right after the start looks like a success: the curve becomes smooth. It has simply almost stopped moving.</p>
+  </div>
+  <div class="env warn" data-label="Comparing methods by the number of steps">
+    <p>A step with $B = 1024$ and a step with $B = 16$ cost different amounts. Compare by the objects looked at or by time.</p>
+  </div>
+  <div class="env warn" data-label="Judging by the loss of one batch">
+    <p>The loss on a batch is a random variable. Its growth at one step proves nothing, and neither does a fall. Look at the average over an epoch or at validation data.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="an epoch in numbers">
+    <p>The data have $50\,000$ objects, the batch is $B = 100$. How many steps are in an epoch? How many times smaller is the standard deviation of the batch gradient than that of one object (drawing with replacement)? What $B$ is needed to halve it once more?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>There are $50\,000/100 = 500$ steps. The mean squared error is $B = 100$ times smaller, the standard deviation $\sqrt{100} = 10$ times. To halve it, the batch must be $4$ times larger: $B = 400$, and an epoch will have $125$ steps.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="three steps">
+    <p>Eight deliveries, $w_0 = 1$, $\eta = 0.5$, the answers drawn are $5$, $1$, $3$. Find $w_1$, $w_2$, $w_3$. At which steps did $f(w) - f^*$ not decrease?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$w_1 = 1 - 0.5(1 - 5) = 3$; $w_2 = 3 - 0.5(3 - 1) = 2$; $w_3 = 2 - 0.5(2 - 3) = 2.5$.</p>
+      <p>The values of $\frac12(w - 3)^2$ are $2$; $0$; $0.5$; $0.125$. The second step led away from the very minimum: $f'(3) = 0$, but the gradient of the object with answer $1$ is $2$. At the minimum of a sum the gradients of single objects need not be zero.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a step for a given accuracy">
+    <p>Eight deliveries. What is the largest constant step for which the limit of $\mathbb{E}(w_t - 3)^2$ is at most $0.01$, if $B = 1$? And if $B = 32$ with replacement?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The limit is $\frac{s\eta}{2 - \eta}$, where $s = \frac{2.25}{B}$. From $s\eta \le 0.01(2 - \eta)$ we get $\eta \le \frac{0.02}{s + 0.01}$.</p>
+      <p>For $B = 1$: $\eta \le \frac{0.02}{2.26} \approx 0.00885$. For $B = 32$: $s \approx 0.0703$, $\eta \le 0.249$. The step has grown $28$ times, almost as much as the batch.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="decreasing too fast">
+    <p>Eight deliveries, the step is $\eta_t = \frac{1}{(t + 2)^2}$, $t = 0, 1, 2, \ldots$ What does $\mathbb{E}[w_t] - 3$ tend to if $w_0 = 0$? Which condition of Theorem 3 is violated?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Average a step: $\mathbb{E}[w_{t+1}] - 3 = (1 - \eta_t)(\mathbb{E}[w_t] - 3)$. So $\mathbb{E}[w_t] - 3 = -3\prod_{k=2}^{t+1}\big(1 - \frac{1}{k^2}\big)$.</p>
+      <p>The factor is $1 - \frac{1}{k^2} = \frac{(k - 1)(k + 1)}{k^2}$, and the product telescopes: $\prod_{k=2}^{K}\frac{(k-1)(k+1)}{k^2} = \frac1K\cdot\frac{K + 1}{2} \to \frac12$. Hence $\mathbb{E}[w_t] \to 3 - 1.5 = 1.5$: half of the way. The steps tend to zero, but their sum is finite, so the second condition in <a class="eq-ref" href="#eq-rm"></a> is violated.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="when there is no noise level">
+    <p>The model is $\hat y = wx$, the objects are $x = 1$, $y = 2$ and $x = 2$, $y = 4$, the losses are $f_i(w) = \frac12(wx_i - y_i)^2$, $B = 1$, the step is constant. Prove that for $0 &lt; \eta &lt; \frac12$ SGD converges to the minimum for any choice of objects. Why does this not contradict <a class="eq-ref" href="#eq-toyrec"></a>?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Both points lie on the line $y = 2x$, the gradient of an object is $x_i(wx_i - 2x_i) = x_i^2(w - 2)$. A step is $w_{t+1} - 2 = (1 - \eta x_i^2)(w_t - 2)$ with the factor $1 - \eta$ or $1 - 4\eta$. For $0 &lt; \eta &lt; \frac12$ both are less than $1$ in absolute value, so $|w_t - 2| \le q^t|w_0 - 2|$, where $q = \max(1 - \eta,\, |1 - 4\eta|) &lt; 1$.</p>
+      <p>At the point $w^* = 2$ the gradients of all objects are zero, and the spread <a class="eq-ref" href="#eq-var"></a> is zero there. This happens when the model can answer exactly on all objects; large networks are often in this position. The eight deliveries have different answers for the same prediction, and the noise does not vanish anywhere.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="Adam’s correction">
+    <p>The gradient is constant: $g_t = g \ne 0$. Prove that $m_t = (1 - \beta_1^t)g$ and find Adam’s shift at every step for $\epsilon = 0$. What would the first shift be without the division by $1 - \beta^t$ for $\beta_1 = 0.9$, $\beta_2 = 0.999$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Induction: $m_0 = 0$ fits. If $m_{t-1} = (1 - \beta_1^{t-1})g$, then $m_t = \beta_1(1 - \beta_1^{t-1})g + (1 - \beta_1)g = (1 - \beta_1^t)g$. In the same way $v_t = (1 - \beta_2^t)g^2$. So $\hat m_t = g$, $\hat v_t = g^2$, the shift is $-\eta\frac{g}{|g|}$: its length is always $\eta$, its direction is against the sign of the gradient.</p>
+      <p>Without the correction $m_1 = 0.1g$, $\sqrt{v_1} = \sqrt{0.001}\,|g| \approx 0.0316|g|$, the shift is $\approx 3.16\,\eta$ in absolute value. The first steps would be three times longer than intended.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a nonconvex function">
+    <p>Let $f$ be $L$-smooth and bounded below: $f(x) \ge f_{\inf}$. There is no convexity. Prove that under <a class="eq-ref" href="#eq-noise"></a> and $0 &lt; \eta \le \frac1L$</p>
+    <div class="eq nonum">$$\frac1T\sum_{t=0}^{T-1}\mathbb{E}\|\nabla f(x_t)\|^2 \le \frac{2\big(f(x_0) - f_{\inf}\big)}{\eta T} + \eta L\sigma^2.$$</div>
+    <p>Which step gives the smallest right-hand side, and what is its order in $T$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The inequality <a class="eq-ref" href="#eq-step"></a> was derived without convexity. For $\eta \le \frac1L$ it implies $\frac\eta2\mathbb{E}\|\nabla f(x_t)\|^2 \le \mathbb{E}[f(x_t)] - \mathbb{E}[f(x_{t+1})] + \frac{L\eta^2\sigma^2}{2}$. Sum over $t = 0, \ldots, T - 1$: the differences telescope and leave at most $f(x_0) - f_{\inf}$. Multiply by $\frac{2}{\eta T}$.</p>
+      <p>The right-hand side has the form $\frac{a}{\eta} + b\eta$ with $a = \frac{2(f(x_0) - f_{\inf})}{T}$, $b = L\sigma^2$. Its minimum is $2\sqrt{ab}$ at $\eta = \sqrt{a/b}$; for large $T$ this step is below $\frac1L$. The order is $\frac{1}{\sqrt T}$: for the mean squared gradient to fall $10$ times, $100$ times more steps are needed. The theorem says nothing about a minimum: only the gradient is small.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>SGD <a class="eq-ref" href="#eq-sgd"></a> replaces the full gradient by an average over a batch of $B$ random objects. An epoch is $n/B$ steps.</li>
+      <li>A batch gradient is unbiased, its mean squared error is $\frac{\sigma^2}{B}$; without replacement there is one more factor $\frac{n - B}{n - 1}$.</li>
+      <li>With a constant step $\eta \le \frac1L$ the contribution of the start decreases like $(1 - \eta\mu)^t$, and the error settles at a level of at most $\frac{\eta L\sigma^2}{2\mu}$.</li>
+      <li>A step that tends to zero with an infinite sum leads to the minimum; for $\eta_t \sim \frac1t$ the rate is $O(\frac1t)$.</li>
+      <li>The cost of accuracy for SGD does not depend on the number of objects. It gives a rough answer far more cheaply than full descent, a very accurate one at a higher price.</li>
+      <li>Momentum multiplies the effective step by $\frac{1}{1 - \beta}$, Adam evens out the scales of the coordinates. The noise level remains, so the step is decreased towards the end.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "The batch was increased from $B = 25$ to $B = 100$ (drawing with replacement). What happened to the standard deviation of the batch gradient?", "options": ["it became $4$ times smaller", "it became $2$ times smaller", "nothing: the estimate is unbiased anyway", "it became $16$ times smaller"], "answer": 1, "explain": "The mean squared error $\\sigma^2/B$ fell $4$ times, the standard deviation $\\sqrt4 = 2$ times."},
+  {"q": "SGD with a constant step has reached a plateau because of noise. What happens if we simply train $10$ times longer?", "options": ["the error falls about $10$ times", "the error falls $\\sqrt{10}$ times", "the error starts to grow", "on average the error stays at the same level"], "answer": 3, "explain": "The level $\\frac{\\eta L\\sigma^2}{2\\mu}$ does not depend on the number of steps. It is lowered by a smaller step or a larger batch."},
+  {"q": "Which step schedule satisfies the condition “$\\eta_t \\to 0$ and $\\sum\\eta_t = \\infty$”?", "options": ["$\\eta_t = \\frac{0.1}{\\sqrt{t + 1}}$", "$\\eta_t = 0.1$", "$\\eta_t = 0.1\\cdot 0.99^t$", "$\\eta_t = \\frac{0.1}{(t + 1)^2}$"], "answer": 0, "explain": "The sum $\\sum\\frac{1}{\\sqrt{t+1}}$ is infinite. A geometric progression and $\\frac{1}{(t+1)^2}$ have finite sums, and a constant step does not tend to zero."},
+  {"q": "At one step of SGD the loss over all the data increased. What does it mean?", "options": ["the step $\\eta$ is greater than $\\frac2L$", "a sign is wrong in the code", "by itself nothing: the batch gradient is random", "descent has passed the minimum"], "answer": 2, "explain": "On average, with a small step far from the minimum, the loss falls, but a single batch may lead aside. Causes are judged over many steps."},
+  {"q": "The batch was made $4$ times larger, and the noise level should stay the same. How should the step change?", "options": ["decrease $4$ times", "increase $4$ times, as long as $\\eta \\le \\frac1L$", "increase $2$ times", "keep it"], "answer": 1, "explain": "The level is proportional to $\\eta\\sigma^2/B$, the ratio $\\eta/B$ must be preserved. The smoothness threshold does not depend on the batch."},
+  {"q": "Why are the data shuffled before every epoch?", "options": ["otherwise the last objects of the epoch influence the parameters more, and the order may be related to the answer", "otherwise the variance of the gradient is infinite", "to have more steps in an epoch", "so that each object occurs several times in an epoch"], "answer": 0, "explain": "In the example a pass in increasing order led $w$ from the minimum $3$ to $4.59$. The number of steps and the variance do not depend on the order."},
+  {"q": "The gradient is $50$ in the first coordinate and $0.5$ in the second. What are Adam’s first shifts (for $\\epsilon \\approx 0$)?", "options": ["they differ $100$ times", "they differ $10$ times", "both are zero: the averages have not accumulated yet", "they are equal in absolute value, both $\\eta$"], "answer": 3, "explain": "$\\hat m_1 = g$, $\\sqrt{\\hat v_1} = |g|$, the shift is $-\\eta\\,\\mathrm{sign}(g)$ in each coordinate."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="uz" data-lesson="6.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>6.4 Stoxastik gradiyent tushish — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Stoxastik gradiyent tushish mayda detallarigacha: to‘plamchalar, siljimaganlik va σ²/B dispersiya, epoxa, o‘zgarmas qadamdagi shovqin sathi, kamayuvchi qadam va Robbins — Monro shartlari, isbotli yaqinlashish teoremalari, epoxa narxi, inersiya, Adam, aralashtirish va o‘qitish egri chizig‘ini o‘qish.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_6_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead">Yo‘qotishning to‘liq gradiyenti — barcha obyektlar bo‘yicha o‘rtacha. Obyektlar million bo‘lsa, bitta qadam uchun million obyektni qayta ishlash kerak. Stoxastik tushish qadamni bir necha tasodifiy obyekt bo‘yicha qo‘yadi: yo‘nalish aniq emas, lekin o‘sha vaqt ichida bunday qadamlar minglab bo‘ladi.</p>
+  <p>Yaqinlashish tezligi darsida (<a data-lesson="6.3" data-case="prep"></a>) gradiyent aniq edi va biz qadamlarni sanadik. O‘qitishda esa ko‘rilgan obyektlar sanaladi: vaqt aynan ularga ketadi. Bu o‘lchov bilan aniq bo‘lmagan tushish boshida deyarli doim yutadi. Minimum yonida shovqin xalaqit beradi va oldingi darsdagi tezliklar u yerda endi ishlamaydi.</p>
+  <p>Bu darsda to‘plamcha gradiyenti qanchalik noaniq ekanini, o‘zgarmas qadamda xato nega aniq bir sathda kamayishdan to‘xtashini, minimumga yetish uchun qadamni qanday kichraytirishni va inersiyali SGD hamda Adam bulardan nimani olishini bilib olamiz.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuitsiya: ro‘yxatga olish o‘rniga so‘rov</h2>
+  <div class="env intuition">
+    <p>Million kishining o‘rtacha fikrini bilish uchun hammadan so‘rash shart emas: yuzta tasodifiy javobning o‘ziyoq ko‘pchilik qaysi tomonga og‘ishini ko‘rsatadi. So‘rovda xato bor, lekin uning kattaligi oldindan ma’lum va aholi soniga emas, so‘ralganlar soniga bog‘liq.</p>
+  </div>
+  <p>Gradiyent ham o‘rtacha, faqat obyektlar bo‘yicha. Minimumdan uzoqda deyarli hamma obyektlar bir yo‘nalish uchun «ovoz beradi» va kichik tanlanma yetarli. Minimum yonida ovozlar teng bo‘linadi, kichik so‘rov noto‘g‘ri tomonni ko‘rsatishi mumkin.</p>
+  <div data-widget="sgd-path">
+    <p class="figcaption">$64$ obyektdagi chiziqli regressiya. To‘q sariq yo‘l — to‘liq tushish, ko‘k — stoxastik, sath chiziqlari markazidagi nuqta — minimum. Ikkala usul bir xil sondagi obyektni ko‘rgan: «Epoxalar» — barcha ma’lumotlar necha marta o‘tilgani. $4$ talik to‘plamcha bilan $3$ epoxada to‘liq tushish $3$ qadam, SGD esa $48$ qadam qo‘ydi. Epoxalar sonini $12$ ga, qadamni $0{,}5$ ga oshiring: endi $1$ talik to‘plamchali SGD minimum atrofida aylanib yuradi, to‘liq tushish esa unga silliq yaqinlashadi. «Boshqa yugurish» obyektlar tartibini o‘zgartiradi.</p>
+  </div>
+</section>
+
+<section id="definition">
+  <h2>Stoxastik tushish va to‘plamcha</h2>
+  <p>O‘qitish yo‘qotishi — $n$ ta obyekt bo‘yicha o‘rtacha, har birining o‘z yo‘qotish funksiyasi $f_i$ bor:</p>
+  <div class="eq" id="eq-sum">$$f(x) = \frac1n\sum_{i=1}^n f_i(x), \qquad \nabla f(x) = \frac1n\sum_{i=1}^n \nabla f_i(x).$$</div>
+  <p>Bu yerda $x \in \mathbb{R}^d$ — model parametrlari, xuddi yaqinlashish tezligi darsidagidek (<a data-lesson="6.3" data-case="prep"></a>). Obyektlarning belgilari $f_i$ ichida yashiringan.</p>
+  <div class="env def" data-name="stoxastik gradiyent tushish">
+    <p><strong>To‘plamcha</strong> (mini-batch) — $B$ ta obyektdan iborat tasodifiy $S$ to‘plam. <strong>Stoxastik gradiyent tushish</strong> (stochastic gradient descent, SGD) har qadamda yangi $S_t$ to‘plamchani oladi va parametrlarni to‘plamcha gradiyentiga qarshi suradi:</p>
+    <div class="eq" id="eq-sgd">$$g_t = \frac1B\sum_{i\in S_t}\nabla f_i(x_t), \qquad x_{t+1} = x_t - \eta_t\, g_t.$$</div>
+    <p><strong>Epoxa</strong> (epoch) — barcha ma’lumotlarni bir marta ko‘rib chiqish, ya’ni $n/B$ qadam.</p>
+  </div>
+  <dl class="legend">
+    <dt>$g_t$</dt><dd>stoxastik gradiyent — tasodifiy miqdor, uning o‘rtachasi $\nabla f(x_t)$ ga teng</dd>
+    <dt>$\eta_t$</dt><dd>qadam, ya’ni o‘rganish tezligi (learning rate); qadamdan qadamga o‘zgarishi mumkin</dd>
+    <dt>$B$</dt><dd>to‘plamcha hajmi: takrorsiz $B = n$ — to‘liq tushish, $B = 1$ — bitta obyekt bo‘yicha tushish</dd>
+  </dl>
+  <div class="env note">
+    <p>SGD so‘zining aniq ma’nosi — $B = 1$ li tushish. Amalda istalgan hajmdagi to‘plamchali tushish ham shunday ataladi. Darsda ham shunday.</p>
+  </div>
+</section>
+
+<section id="bones">
+  <h2>Mayda detallarigacha: bitta qadam</h2>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>To‘plamchani tanlash</summary>
+      <div class="bone-body">
+        <details class="bone"><summary>Qaytarib</summary><div class="bone-body"><p>$B$ obyektning har biri barcha $n$ tadan mustaqil tanlanadi, takrorlar mumkin. Isbotlash uchun shunday qulay.</p></div></details>
+        <details class="bone"><summary>Qaytarmasdan</summary><div class="bone-body"><p>To‘plamchada $B$ ta turli obyekt. Amalda ma’lumotlar epoxada bir marta aralashtiriladi va ketma-ket to‘plamchalarga bo‘linadi.</p></div></details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>To‘plamcha gradiyentini hisoblash</summary>
+      <div class="bone-body"><p>$B$ ta obyekt gradiyentlarining o‘rtachasi. $B$ ga bo‘lish shart: yig‘indi olinsa, qadam $B$ marta o‘sadi va to‘plamcha hajmiga bog‘liq bo‘lib qoladi.</p></div>
+    </details>
+    <details class="bone">
+      <summary>Qadam qo‘yish</summary>
+      <div class="bone-body"><p>$x_{t+1} = x_t - \eta_t g_t$. Minus ishorasi to‘liq tushishdagidek. Funksiya bunda o‘sishi ham mumkin: $-g_t$ — hamma ma’lumotlar uchun emas, to‘plamcha uchun kamayish yo‘nalishi.</p></div>
+    </details>
+    <details class="bone">
+      <summary>$\eta_t$ qadamni yangilash</summary>
+      <div class="bone-body"><p>O‘zgarishsiz qoldirish, jadval bo‘yicha yoki tekshiruv ma’lumotlaridagi yo‘qotish to‘xtaganda kichraytirish.</p></div>
+    </details>
+  </div>
+</section>
+
+<section id="example">
+  <h2>Yetakchi misol: sakkizta yetkazib berish</h2>
+  <p>Sakkizta yetkazib berish vaqti, soatlarda: $1, 1, 2, 3, 3, 4, 5, 5$. Uni bitta $w$ son bilan bashorat qilamiz. Obyektdagi yo‘qotish — $f_i(w) = \frac12(w - y_i)^2$, gradiyent — $f_i'(w) = w - y_i$. U holda</p>
+  <div class="eq" id="eq-toy">$$\begin{gathered} f(w) = \frac18\sum_{i=1}^8 \frac12(w - y_i)^2, \\[2pt] f'(w) = w - 3, \qquad w^* = 3, \qquad f(w) - f^* = \frac12(w - 3)^2. \end{gathered}$$</div>
+  <p>Minimum — javoblar o‘rtachasi. Ikkinchi hosila $1$ ga teng, shuning uchun yaqinlashish tezligi darsidagi (<a data-lesson="6.3" data-case="gen"></a>) ikkala doimiy $L = \mu = 1$ va $\kappa = 1$: $\eta = 1$ qadamli to‘liq tushish minimumga darhol yetib borardi. Bu yerda butun qiyinchilik — shovqinda.</p>
+  <div class="env example" data-name="qo‘lda uch qadam">
+    <p>Boshlanish $w_0 = 0$, qadam $\eta = 0{,}5$, to‘plamcha bitta obyektdan. $4$, $1$, $5$ javoblari chiqdi.</p>
+    <ul>
+      <li>$g_0 = 0 - 4 = -4$, $w_1 = 0 + 2 = 2$. To‘liq gradiyent $-3$ edi.</li>
+      <li>$g_1 = 2 - 1 = 1$, $w_2 = 2 - 0{,}5 = 1{,}5$. To‘liq gradiyent $-1$: qadam noto‘g‘ri tomonga qo‘yildi.</li>
+      <li>$g_2 = 1{,}5 - 5 = -3{,}5$, $w_3 = 1{,}5 + 1{,}75 = 3{,}25$.</li>
+    </ul>
+    <p>Ikkinchi qadam yo‘qotishni oshirdi: $f(w) - f^*$ $0{,}5$ edi, $1{,}125$ bo‘ldi. SGD uchun bu odatiy hol, tushish lemmasi kamayishni faqat to‘liq gradiyent uchun va’da qiladi.</p>
+  </div>
+</section>
+
+<section id="batch">
+  <h2>To‘plamcha gradiyenti qanchalik noaniq</h2>
+  <p>Alohida obyektlar gradiyentlarining $x$ nuqtadagi tarqoqligini shu son o‘lchaydi:</p>
+  <div class="eq" id="eq-var">$$\sigma^2(x) = \frac1n\sum_{i=1}^n \|\nabla f_i(x) - \nabla f(x)\|^2.$$</div>
+  <p>Misolda istalgan $w$ da $\nabla f_i - \nabla f = 3 - y_i$, shuning uchun $\sigma^2 = \frac{4 + 4 + 1 + 0 + 0 + 1 + 4 + 4}{8} = 2{,}25$ — bu shunchaki javoblar dispersiyasi.</p>
+  <div class="env thm" data-name="to‘plamcha gradiyentining o‘rtachasi va dispersiyasi">
+    <p>$g$ — $x$ nuqtadagi $B$ ta obyektli tasodifiy to‘plamcha gradiyenti bo‘lsin. U holda $\mathbb{E}[g] = \nabla f(x)$, xatoning o‘rtacha kvadrati esa</p>
+    <div class="eq" id="eq-batch">$$\mathbb{E}\|g - \nabla f\|^2 = \begin{cases} \frac{\sigma^2}{B}, &amp; \text{qaytarib tanlash,}\\[8pt] \frac{\sigma^2}{B}\cdot\frac{n - B}{n - 1}, &amp; \text{qaytarmasdan tanlash.}\end{cases}$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$\xi_k$ — to‘plamchaning $k$-o‘rniga tushgan obyekt uchun $\nabla f_i(x) - \nabla f(x)$ chetlanish bo‘lsin. Har bir o‘rinda $n$ ta obyektning istalgani teng ehtimolli, shuning uchun $\mathbb{E}[\xi_k] = 0$ va $\mathbb{E}\|\xi_k\|^2 = \sigma^2(x)$. Bundan $\mathbb{E}[g] - \nabla f(x) = \frac1B\sum_k \mathbb{E}[\xi_k] = 0$. Buning uchun mustaqillik kerak emas.</p>
+      <p>Xato kvadratini ochamiz: $\mathbb{E}\|g - \nabla f(x)\|^2 = \frac{1}{B^2}\Big(\sum_k \mathbb{E}\|\xi_k\|^2 + \sum_{k \ne l}\mathbb{E}[\xi_k\cdot\xi_l]\Big)$.</p>
+      <p><b>Qaytarib.</b> O‘rinlar mustaqil to‘ldiriladi, $\mathbb{E}[\xi_k\cdot\xi_l] = \mathbb{E}[\xi_k]\cdot\mathbb{E}[\xi_l] = 0$. $\frac{1}{B^2}\cdot B\sigma^2 = \frac{\sigma^2}{B}$ qoladi.</p>
+      <p><b>Qaytarmasdan.</b> Barcha o‘rinlar juftlari teng huquqli, $c = \mathbb{E}[\xi_k\cdot\xi_l]$ deb belgilaymiz. Barcha $n$ ta obyektdan iborat to‘plamchani olamiz: chetlanishlar yig‘indisi nol, demak, $0 = \mathbb{E}\big\|\sum_k \xi_k\big\|^2 = n\sigma^2 + n(n - 1)c$ va $c = -\frac{\sigma^2}{n - 1}$. $B$ hajmli to‘plamcha uchun $\frac{1}{B^2}\big(B\sigma^2 + B(B - 1)c\big) = \frac{\sigma^2}{B}\Big(1 - \frac{B - 1}{n - 1}\Big) = \frac{\sigma^2}{B}\cdot\frac{n - B}{n - 1}$ hosil bo‘ladi.</p>
+    </div>
+  </details>
+  <p>Birinchi tasdiq <span class="term">siljimaganlik</span> (unbiased estimate) deyiladi: to‘plamcha o‘rtacha to‘g‘ri ko‘rsatadi. Ikkinchisi — tasodifiy miqdorlar darsidagi (<a data-lesson="5.2" data-case="gen"></a>) o‘rtacha uchun $\sigma^2/n$ qoidasi. Standart chetlanish $\frac{1}{\sqrt B}$ kabi kamayadi: xato $10$ marta kichrayishi uchun $100$ marta katta to‘plamcha kerak. Aniqlik obyektlar soni $n$ ga deyarli bog‘liq emas.</p>
+  <div data-widget="sgd-batch">
+    <p class="figcaption">Sakkizta yetkazib berish uchun to‘plamchaning barcha mumkin gradiyentlari va ularning aniq ehtimollari. Ko‘k chiziq — to‘liq gradiyent, yashil yo‘lak — o‘rtacha atrofida bitta standart chetlanish, to‘q sariq ustunlar — minimumdan olib ketadigan yoki $w$ ni joyida qoldiradigan to‘plamchalar. $B = 2$ da $w = 1{,}5$ nuqtada ular $12{,}5\,\%$. $w$ ni $3$ ga suring: ulush o‘sadi. $B = 8$ va «qaytarmasdan» ni qo‘ying: bitta ustun qoladi.</p>
+  </div>
+</section>
+
+<section id="constant">
+  <h2>O‘zgarmas qadam: shovqin sathigacha, undan nariga emas</h2>
+  <p>Shartlarni yig‘amiz. $f$ funksiya $L$-silliq va $\mu$-kuchli qavariq, bular yaqinlashish tezligi darsining ta’riflari (<a data-lesson="6.3" data-case="gen"></a>). $g_t$ gradiyent haqida ikki xossani faraz qilamiz: $x_t$ ma’lum bo‘lganda uning to‘plamcha tanlovi bo‘yicha o‘rtachasi $\nabla f(x_t)$ ga teng, xatoning o‘rtacha kvadrati esa hamma nuqtalar uchun bir xil $\sigma^2$ sondan katta emas:</p>
+  <div class="eq" id="eq-noise">$$\mathbb{E}[g_t \mid x_t] = \nabla f(x_t), \qquad \mathbb{E}\big[\|g_t - \nabla f(x_t)\|^2 \mid x_t\big] \le \sigma^2.$$</div>
+  <p>Agar $\sigma^2$ bitta obyekt uchun baho bo‘lsa, qaytarib olingan to‘plamcha uchun 1-teoremaga ko‘ra quyida hamma joyda $\sigma^2$ o‘rnida $\sigma^2/B$ turadi.</p>
+  <div class="env thm" data-name="o‘zgarmas qadamli SGD">
+    <p>$f$ $L$-silliq va $\mu$-kuchli qavariq bo‘lsin, <a class="eq-ref" href="#eq-noise"></a> bajarilsin va $0 &lt; \eta \le \frac1L$ bo‘lsin. U holda barcha $t$ uchun</p>
+    <div class="eq" id="eq-const">$$\mathbb{E}\big[f(x_t)\big] - f^* \le (1 - \eta\mu)^t\,\big(f(x_0) - f^*\big) + \frac{\eta L\sigma^2}{2\mu}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><b>Bitta qadam.</b> 6.3-darsdagi tushish lemmasi $-\eta g_t$ siljish uchun shuni beradi:</p>
+      <div class="eq nonum">$$f(x_{t+1}) \le f(x_t) - \eta\,\nabla f(x_t)\cdot g_t + \frac{L\eta^2}{2}\|g_t\|^2.$$</div>
+      <p>$x_t$ ma’lum bo‘lganda to‘plamcha tanlovi bo‘yicha o‘rtalaymiz. <a class="eq-ref" href="#eq-noise"></a> dan $\mathbb{E}[\nabla f(x_t)\cdot g_t] = \|\nabla f(x_t)\|^2$ va $\mathbb{E}\|g_t\|^2 = \|\nabla f(x_t)\|^2 + \mathbb{E}\|g_t - \nabla f(x_t)\|^2 \le \|\nabla f(x_t)\|^2 + \sigma^2$ kelib chiqadi: xatoning o‘rtachasi nol bo‘lgani uchun aralash had nolga teng. Shuning uchun</p>
+      <div class="eq" id="eq-step">$$\mathbb{E}\big[f(x_{t+1}) \mid x_t\big] \le f(x_t) - \eta\Big(1 - \frac{L\eta}{2}\Big)\|\nabla f(x_t)\|^2 + \frac{L\eta^2\sigma^2}{2}.$$</div>
+      <p>$\eta \le \frac1L$ da qavs $\frac12$ dan kichik emas. $\mu$-kuchli qavariq funksiya uchun $\|\nabla f(x)\|^2 \ge 2\mu\big(f(x) - f^*\big)$ — bu 6.3-darsdagi Polyak — Loyasevich tengsizligi. Uni qo‘yamiz, $f^*$ ni ayiramiz va barcha oldingi qadamlar bo‘yicha o‘rtalaymiz. $\Delta_t = \mathbb{E}[f(x_t)] - f^*$ uchun</p>
+      <div class="eq" id="eq-rec">$$\Delta_{t+1} \le (1 - \eta\mu)\,\Delta_t + \frac{L\eta^2\sigma^2}{2}.$$</div>
+      <p><b>Barcha qadamlar.</b> <a class="eq-ref" href="#eq-rec"></a> ni $t$ dan nolgacha ochamiz: $\Delta_t \le (1 - \eta\mu)^t\Delta_0 + \frac{L\eta^2\sigma^2}{2}\sum_{k=0}^{t-1}(1 - \eta\mu)^k$. $\mu \le L$ bo‘lgani uchun $1 - \eta\mu$ soni $[0;\, 1)$ da yotadi va progressiya yig‘indisi $\frac{1}{\eta\mu}$ dan katta emas. Ikkinchi qo‘shiluvchi $\frac{L\eta\sigma^2}{2\mu}$ dan katta emas.</p>
+    </div>
+  </details>
+  <p>Bahoning ikki qismi bor. Birinchisi — boshlanish xotirasi, u to‘liq tushishdagidek chiziqli kamayadi. Ikkinchisi $t$ ga bog‘liq emas: bu qadamga proporsional <span class="term">shovqin sathi</span>. Katta qadam boshlanishni tez unutadi, lekin balandroqda to‘xtaydi. Kuchli qavariqlik bahoni masofaga aylantiradi: $\mathbb{E}\|x_t - x^*\|^2 \le \frac2\mu\Delta_t$, ya’ni SGD minimum atrofidagi radiusi kvadrati $\frac{\eta L\sigma^2}{\mu^2}$ tartibidagi sharda daydib yuradi.</p>
+  <div class="env example" data-name="sakkizta yetkazib berish uchun aniq sath">
+    <p>Misolda hammasi tengsizliklarsiz hisoblanadi. Qadam $w_{t+1} - 3 = (1 - \eta)(w_t - 3) + \eta\,\xi_t$, bu yerda $\xi_t$ — to‘plamcha javoblarining o‘rtacha chetlanishi, $\mathbb{E}[\xi_t] = 0$, $\mathbb{E}[\xi_t^2] = \frac{2{,}25}{B}$. Kvadratga ko‘tarib, o‘rtalaymiz:</p>
+    <div class="eq" id="eq-toyrec">$$\mathbb{E}(w_{t+1} - 3)^2 = (1 - \eta)^2\,\mathbb{E}(w_t - 3)^2 + \frac{2{,}25\,\eta^2}{B}.$$</div>
+    <p>$t \to \infty$ dagi $E$ limit $E = (1 - \eta)^2E + \frac{2{,}25\eta^2}{B}$ dan topiladi va $E = \frac{2{,}25\,\eta}{B(2 - \eta)}$ ga teng.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>$\eta$ qadam, $B = 1$</th><th class="num">$0{,}5$</th><th class="num">$0{,}1$</th><th class="num">$0{,}01$</th></tr></thead>
+      <tbody>
+        <tr><td>$\mathbb{E}(w_t - 3)^2$ ning aniq limiti</td><td class="num">$0{,}75$</td><td class="num">$0{,}1184$</td><td class="num">$0{,}0113$</td></tr>
+        <tr><td>2-teorema bahosi, $2\Delta_t$</td><td class="num">$1{,}125$</td><td class="num">$0{,}225$</td><td class="num">$0{,}0225$</td></tr>
+        <tr><td>boshlanish hissasi $100$ marta kamayishi uchun qadamlar</td><td class="num">$4$</td><td class="num">$22$</td><td class="num">$230$</td></tr>
+      </tbody>
+    </table></div>
+    <p>Teorema bahosi ko‘pi bilan ikki marta ortiq. $0{,}01$ qadam $0{,}5$ qadamga qaraganda $66$ marta past sath beradi, lekin unga o‘nlab marta uzoqroq boradi.</p>
+  </div>
+  <div class="env warn" data-label="Shovqin sharti — soddalashtirish">
+    <p>Hamma nuqtalar uchun bitta $\sigma^2$ soni — kuchli talab. Chiziqli regressiyada gradiyentlar tarqoqligi minimumdan uzoqda o‘sadi, shart faqat chegaralangan sohada to‘g‘ri. Kuchsizroq $\mathbb{E}\|g_t - \nabla f(x_t)\|^2 \le \sigma^2 + M\|\nabla f(x_t)\|^2$ shartli teoremalar bor; xulosa o‘sha, lekin ruxsat etilgan qadam kichikroq.</p>
+  </div>
+</section>
+
+<section id="decreasing">
+  <h2>Kamayuvchi qadam: minimumga yetish</h2>
+  <p>Shovqin sathi $\eta$ ga proporsional, shuning uchun qadamni kichraytirish kerak. Lekin juda tez kichraytirilsa, tushish yetib bormasdan to‘xtaydi.</p>
+  <div class="env thm" data-name="shovqin qachon yo‘qoladi">
+    <p>2-teorema shartlari bajarilsin, lekin qadamlar turlicha bo‘lsin: $0 &lt; \eta_t \le \frac1L$. Agar</p>
+    <div class="eq" id="eq-rm">$$\eta_t \to 0 \quad\text{va}\quad \sum_{t=0}^\infty \eta_t = \infty$$</div>
+    <p>bo‘lsa, $\mathbb{E}[f(x_t)] \to f^*$.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><a class="eq-ref" href="#eq-rec"></a> tengsizlik bitta qadam uchun isbotlangan, shuning uchun $\eta_t$ bilan $\eta$ o‘rnida ham to‘g‘ri. Istalgan $\varepsilon &gt; 0$ ni olamiz. $\eta_t \to 0$ bo‘lgani uchun biror $T$ nomerdan boshlab $\frac{L\eta_t\sigma^2}{2} \le \mu\varepsilon$. U holda $t \ge T$ da</p>
+      <div class="eq nonum">$$\Delta_{t+1} - \varepsilon \le (1 - \eta_t\mu)\Delta_t + \eta_t\mu\varepsilon - \varepsilon = (1 - \eta_t\mu)(\Delta_t - \varepsilon).$$</div>
+      <p>Ko‘paytuvchi manfiy emas, demak, $\Delta_t - \varepsilon \le \prod_{k=T}^{t-1}(1 - \eta_k\mu)\cdot\max(\Delta_T - \varepsilon,\, 0)$. $1 - s \le e^{-s}$ tengsizligiga ko‘ra ko‘paytma $\exp\big(-\mu\sum_{k=T}^{t-1}\eta_k\big)$ dan katta emas va nolga intiladi: qadamlar yig‘indisi cheksiz. Shuning uchun biror paytdan boshlab $\Delta_t \le 2\varepsilon$. $\varepsilon$ soni istalgan, $\Delta_t \ge 0$ esa doim.</p>
+    </div>
+  </details>
+  <p><span class="term">Robbins — Monro</span> shartlari (1951) — $\sum\eta_t = \infty$ va $\sum\eta_t^2 &lt; \infty$. Ikkinchisi $\eta_t \to 0$ dan kuchliroq va kuchliroq xulosa uchun kerak: faqat o‘rtachalar emas, deyarli har bir alohida trayektoriya ham yaqinlashadi. Bu faktni bu yerda isbotlamaymiz. Shartlarga $\frac{c}{t + 1}$ ko‘rinishidagi qadamlar mos keladi: $\sum\frac1t$ qatori uzoqlashadi, $\sum\frac{1}{t^2}$ qatori yaqinlashadi.</p>
+  <div class="env thm" data-name="1/t tartibidagi qadamda tezlik">
+    <p>2-teorema shartlarida $\eta_t = \frac{2}{\mu(t + 2\kappa)}$ ni olamiz, bu yerda $\kappa = \frac L\mu$. U holda barcha $t$ uchun</p>
+    <div class="eq" id="eq-rate">$$\begin{gathered} \mathbb{E}\big[f(x_t)\big] - f^* \le \frac{\nu}{t + 2\kappa}, \\[4pt] \nu = \max\Big(\frac{2L\sigma^2}{\mu^2},\; 2\kappa\big(f(x_0) - f^*\big)\Big). \end{gathered}$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Qadamlar ruxsat etilgan: $\eta_t \le \eta_0 = \frac{2}{2\kappa\mu} = \frac1L$. $t$ bo‘yicha induksiya. $t = 0$ da tengsizlik $\nu$ ning tanlanishiga ko‘ra to‘g‘ri. $s = t + 2\kappa \ge 2$ va $\Delta_t \le \frac\nu s$ bo‘lsin. $\eta_t\mu = \frac2s$ ni <a class="eq-ref" href="#eq-rec"></a> ga qo‘yamiz:</p>
+      <div class="eq nonum">$$\begin{aligned} \Delta_{t+1} &amp;\le \Big(1 - \frac2s\Big)\frac\nu s + \frac{L\sigma^2}{2}\cdot\frac{4}{\mu^2s^2} \\ &amp;\le \Big(1 - \frac2s\Big)\frac\nu s + \frac{\nu}{s^2} = \nu\,\frac{s - 1}{s^2} \le \frac{\nu}{s + 1}. \end{aligned}$$</div>
+      <p>Ikkinchi tengsizlikda $\frac{2L\sigma^2}{\mu^2} \le \nu$, oxirgisida $(s - 1)(s + 1) = s^2 - 1 &lt; s^2$ ishlatildi.</p>
+    </div>
+  </details>
+  <p>$\frac1t$ tezlik yaqinlashish tezligi darsidagi (<a data-lesson="6.3" data-case="gen"></a>) chiziqli $(1 - \frac1\kappa)^t$ dan ancha yomon. Bu isbotning zaifligi emas, sakkizta yetkazib berish buni ko‘rsatadi.</p>
+  <div class="env example" data-name="1/(t + 1) qadam — bu o‘rtacha">
+    <p>$B = 1$ va $\eta_t = \frac{1}{t + 1}$ ni olamiz. U holda $w_{t+1} = \frac{t\,w_t + y_{(t)}}{t + 1}$, bu yerda $y_{(t)}$ — $t$-qadamda chiqqan javob. Birinchi qadam boshlanishni o‘chiradi, keyin $w_t$ — birinchi $t$ ta javobning o‘rtachasi. $4$, $1$, $5$ javoblar uchun: $4$; $2{,}5$; $3{,}33$. Shuning uchun aniq $\mathbb{E}(w_t - 3)^2 = \frac{2{,}25}{t}$.</p>
+    <p>$t$ ta tasodifiy kuzatuv o‘rtachasining aniqligi — $\frac{\sigma^2}{t}$, bu yerda $\frac1t$ tartibni algoritm emas, ma’lumotlar belgilaydi.</p>
+  </div>
+  <div data-widget="sgd-ball">
+    <p class="figcaption">Sakkizta yetkazib berish, boshlanish $w_0 = 0$, $400$ qadam. Vertikal bo‘yicha — minimumgacha masofa kvadratining o‘nli logarifmi: bir bo‘linma pastga — $10$ marta yaqinroq. Ko‘k egri chiziq — barcha yugurishlar bo‘yicha aniq o‘rtacha, kulrang — bitta yugurish, firuza punktir — oxirgi qadam uchun shovqin sathi. O‘zgarmas qadamda o‘rtacha punktirga yotadi. Qadamni kichraytiring yoki $16$ talik to‘plamchani oling: punktir pasayadi. «Boshqa yugurish» kulrang egri chiziqni o‘zgartiradi.</p>
+  </div>
+</section>
+
+<section id="cost">
+  <h2>Aniqlik qancha turadi</h2>
+  <p>Narxni alohida obyektlar gradiyentlarida o‘lchaymiz. $\eta = \frac1L$ qadamli to‘liq tushish $\varepsilon$ aniqlikka ko‘pi bilan $\frac{\ln(\Delta_0/\varepsilon)}{-\ln(1 - 1/\kappa)}$ qadamda yetadi, har biri $n$ ta gradiyent turadi. $B = 1$ li SGD 4-teoremaga ko‘ra taxminan $\frac\nu\varepsilon$ ta gradiyent talab qiladi va bu formulada obyektlar soni yo‘q.</p>
+  <div class="env example" data-name="million obyekt">
+    <p>$n = 10^6$, $L = 1$, $\mu = 0{,}01$, $\sigma^2 = 1$, $f(x_0) - f^* = 1$ bo‘lsin. U holda $\kappa = 100$, $\nu = 20\,000$.</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>$\varepsilon$ aniqlik</th><th class="num">$10^{-2}$</th><th class="num">$10^{-4}$</th><th class="num">$10^{-6}$</th></tr></thead>
+      <tbody>
+        <tr><td>to‘liq tushish, qadamlar</td><td class="num">$459$</td><td class="num">$917$</td><td class="num">$1375$</td></tr>
+        <tr><td>to‘liq tushish, gradiyentlar</td><td class="num">$4{,}6\cdot 10^8$</td><td class="num">$9{,}2\cdot 10^8$</td><td class="num">$1{,}4\cdot 10^9$</td></tr>
+        <tr><td>SGD, gradiyentlar</td><td class="num">$2\cdot 10^6$</td><td class="num">$2\cdot 10^8$</td><td class="num">$2\cdot 10^{10}$</td></tr>
+      </tbody>
+    </table></div>
+    <p>Taxminiy aniqlikni SGD ikki epoxada, to‘liq tushish esa $459$ epoxada oladi. $\varepsilon = 10^{-6}$ da tartib teskari.</p>
+  </div>
+  <p>Modellarni o‘qitish uchun bu yaxshi savdo. O‘qitish ma’lumotlaridagi yo‘qotishning o‘zi yangi ma’lumotlardagi yo‘qotishdan farq qiladi, birinchisini $10^{-6}$ gacha olib borish odatda keraksiz.</p>
+  <p><strong>To‘plamcha hajmi.</strong> Sathning $\frac{\eta\sigma^2}{B}$ formulasiga ko‘ra to‘plamchani va qadamni ikki marta oshirish taxminan bir xil narsa, epoxadagi qadamlar esa ikki marta kamayadi. Bundan qoida: $B$ ni $k$ marta oshirdingizmi — $\eta$ ni ham $k$ marta oshiring. U $\eta$ $\frac1L$ tartibidagi silliqlik chegarasiga taqalguncha ishlaydi. Undan keyin katta to‘plamcha faqat obyektlarni sarflaydi: yo‘nalish aniqroq, qadamni esa uzaytirib bo‘lmaydi. Boshqa tomondan, videokarta $64$ obyektli to‘plamchani bitta obyekt bilan deyarli bir vaqtda hisoblaydi, shuning uchun amalda $B = 1$ foydasiz.</p>
+</section>
+
+<section id="momentum">
+  <h2>Inersiya va Adam</h2>
+  <p>Yaqinlashish tezligi darsida (<a data-lesson="6.3" data-case="prep"></a>) inersiya qadamlar sonini $\kappa$ tartibidan $\sqrt\kappa$ tartibiga tushirgan edi. U teoremalar aniq gradiyent uchun isbotlangan. Shovqin bilan og‘ir sharcha gradiyentlarni ham, ularning xatolarini ham to‘playdi.</p>
+  <div class="eq" id="eq-mom">$$x_{t+1} = x_t - \eta\,g_t + \beta\,(x_t - x_{t-1}).$$</div>
+  <p>Gradiyent deyarli o‘zgarmasa, bir qadamdagi siljish $-\frac{\eta}{1 - \beta}g$ ga intiladi: $d = -\eta g + \beta d$ dan $d = -\frac{\eta}{1-\beta}g$ kelib chiqadi. $\beta = 0{,}9$ da bu oddiy qadamdan $10$ marta katta. Sakkizta yetkazib berishda $\eta = 0{,}01$, $\beta = 0{,}9$ bilan barqarorlashgan $\mathbb{E}(w - 3)^2$ $0{,}1128$ ga teng — bu $0{,}1$ qadamli inersiyasiz SGD dagi $0{,}1184$ ga yaqin. Inersiya shovqin sathini yo‘qotmaydi. U jarliklarda yordam beradi: ko‘ndalang tebranishlar so‘nadi, bo‘ylama siljishlar esa qo‘shiladi.</p>
+  <p><strong>Adam</strong> (Kingma, Ba, 2015) har bir koordinata bo‘yicha alohida ikkita sirpanuvchi o‘rtachani yuritadi — gradiyentniki va uning kvadratiniki:</p>
+  <div class="eq" id="eq-adam">$$\begin{aligned} m_t &amp;= \beta_1 m_{t-1} + (1 - \beta_1)g_t, &amp; v_t &amp;= \beta_2 v_{t-1} + (1 - \beta_2)g_t^2, \\[4pt] \hat m_t &amp;= \frac{m_t}{1 - \beta_1^t}, &amp; \hat v_t &amp;= \frac{v_t}{1 - \beta_2^t}, \\[4pt] x_t &amp;= x_{t-1} - \eta\,\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon}. \end{aligned}$$</div>
+  <p>Bu yerda qadamlar $t = 1$ dan raqamlanadi, $m_0 = v_0 = 0$, odatiy qiymatlar — $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$, $\epsilon = 10^{-8}$; kvadrat va bo‘lish — koordinatalar bo‘yicha. $1 - \beta^t$ ga bo‘lish noldan boshlashni tuzatadi: gradiyent o‘zgarmas va $g$ ga teng bo‘lsa, $m_t = (1 - \beta_1^t)g$ va aniq $\hat m_t = g$ (6-masala).</p>
+  <div class="env example" data-name="Adam ning birinchi qadami">
+    <p>Ikki koordinata bo‘yicha gradiyent $(100;\, 0{,}01)$, $\eta = 0{,}001$ bo‘lsin. SGD ularni $-0{,}1$ ga va $-0{,}00001$ ga suradi, farq $10\,000$ marta. Adam da $\hat m_1 = g$, $\sqrt{\hat v_1} = |g|$ va ikkala koordinata deyarli $-\eta = -0{,}001$ ga siljiydi. Gradiyent masshtabi qisqardi, ishora qoldi.</p>
+  </div>
+  <p>Shuning uchun Adam parametrlar gradiyentlarining masshtablari juda har xil bo‘lganda qulay va omadli $\eta$ ga kamroq bog‘liq. Buning evaziga kafolatlar kamayadi: o‘zgarmas $\beta_1$, $\beta_2$ li Adam minimumga yaqinlashmaydigan qavariq masalalar ma’lum (Reddi, Kale, Kumar, 2018). Uning ham shovqin sathi bor, demak, bu yerda ham qadam kichraytiriladi.</p>
+</section>
+
+<section id="shuffle">
+  <h2>Aralashtirish</h2>
+  <p>Teoremalarda to‘plamcha har qadamda mustaqil tanlanadi. Amalda epoxa boshida ma’lumotlar aralashtiriladi va ketma-ket o‘tiladi. 1-teorema epoxaning birinchi to‘plamchasini tasvirlaydi. Keyingilariga u to‘g‘ri kelmaydi: ular allaqachon ishlatilgan obyektlarga bog‘liq va siljimaganlik sharti <a class="eq-ref" href="#eq-noise"></a> buzilgan. Bunday tartib uchun alohida teoremalar bor (random reshuffling), ularni isbotlamaymiz. Ma’nosi misolda ko‘rinadi: $\frac{1}{t+1}$ qadam bilan takrorsiz bir epoxadan keyin $w_8$ — barcha sakkiz javobning o‘rtachasi, ya’ni aniq $3$. Qaytarib tanlashda o‘rtacha kvadratik xato $\frac{2{,}25}{8} \approx 0{,}28$ qolardi.</p>
+  <div class="env example" data-name="aralashtirmasa nima bo‘ladi">
+    <p>Javoblar o‘sish tartibida turibdi: $1, 1, 2, 3, 3, 4, 5, 5$. Minimumning o‘zidan, $w = 3$ dan boshlab, $\eta = 0{,}5$ va $B = 1$ bilan epoxani o‘tamiz. Oxirida $w \approx 4{,}59$. O‘sha ma’lumotlarni teskari tartibda o‘tsak, $w \approx 1{,}41$. Oxirgi obyektlarning vazni birinchilarnikidan katta: $w$ ga oxirgisi $\frac12$, undan oldingisi $\frac14$ vazn bilan kiradi va hokazo.</p>
+  </div>
+  <p>Saralangan ma’lumotlar tez-tez uchraydi: avval butun $0$ sinf, keyin butun $1$ sinf yoki vaqt bo‘yicha yozuvlar. Aralashtirish arzon turadi va bu muammoni yo‘qotadi.</p>
+</section>
+
+<section id="code">
+  <h2>Kodda</h2>
+  <p>Chiziqli regressiya, $10\,000$ obyekt, beshta parametr. Byudjet bir xil — bitta epoxa.</p>
+  <pre><code class="language-python">import numpy as np
+
+rng = np.random.default_rng(0)
+n = 10_000
+X = np.c_[np.ones(n), rng.normal(size=(n, 4))]      # birlar ustuni — siljish
+y = X @ np.array([1, 2, -1, 0.5, 0]) + rng.normal(size=n)
+f = lambda w: 0.5 * np.mean((X @ w - y) ** 2)
+best = f(np.linalg.lstsq(X, y, rcond=None)[0])      # eng kichik yo‘qotish
+
+def sgd(B, eta, epochs):
+    w = np.zeros(5)
+    for _ in range(epochs):
+        order = rng.permutation(n)                  # har epoxada yangi o‘rin almashtirish
+        for i in range(0, n, B):
+            j = order[i:i + B]
+            w -= eta * X[j].T @ (X[j] @ w - y[j]) / B
+    return f(w) - best
+
+print(f"{f(np.zeros(5)) - best:.4f}")   # 3.1733 — o‘qitishgacha
+print(f"{sgd(n, 0.1, 1):.4f}")          # 2.5601 — to‘liq tushish: bitta qadam
+print(f"{sgd(10, 0.1, 1):.4f}")         # 0.0077 — 1000 qadam, shovqin sathiga yetdi
+print(f"{sgd(100, 0.1, 1):.4f}")        # 0.0016 — 100 qadam, shovqin kuchsizroq
+print(f"{sgd(1000, 0.1, 1):.4f}")       # 0.3713 — 10 qadam, yetib ulgurmadi
+print(f"{sgd(10, 0.01, 1):.4f}")        # 0.0002 — qadam 10 marta kichik, sath pastroq</code></pre>
+  <p>Darsdagi uchala hodisa ham joyida: to‘liq tushish yagona qadamini qo‘ydi, kichik to‘plamcha shovqinga taqaldi, kattasi yetib ulgurmadi. O‘ng ustundagi sonlar — $0$ urug‘li bitta yugurish natijasi; boshqa urug‘da ular o‘zgaradi, kattalik tartibi saqlanadi.</p>
+</section>
+
+<section id="curve">
+  <h2>O‘qitish egri chizig‘ini qanday o‘qish kerak</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Nima ko‘rinadi</th><th>Ehtimoliy sabab</th><th>Nima qilish kerak</th></tr></thead>
+    <tbody>
+      <tr><td>To‘plamchalardagi yo‘qotish titraydi, lekin silliqlangan egri chiziq pasayadi</td><td>to‘plamchaning odatiy shovqini</td><td>hech narsa; xulosa uchun ko‘p qadam bo‘yicha o‘rtalash</td></tr>
+      <tr><td>Silliqlangan egri chiziq tokchada to‘xtadi</td><td>shu $\eta$ uchun shovqin sathi</td><td>$\eta$ ni $3$–$10$ marta kichraytirish: tokcha shovqin tufayli bo‘lsa, yo‘qotish yana pasaya boshlaydi</td></tr>
+      <tr><td>Qadam kichraygandan keyin ham tokcha qoldi</td><td>minimum, egar yoki model bundan ortig‘iga qodir emas</td><td>qadamni emas, modelni yoki belgilarni o‘zgartirish</td></tr>
+      <tr><td>Yo‘qotish o‘syapti yoki NaN bo‘ldi</td><td>$\eta$ silliqlik chegarasidan yuqori</td><td>$\eta$ ni kichraytirish; birinchi yuzlab qadamni kichik qadam bilan boshlash (warmup)</td></tr>
+      <tr><td>Juda sekin va deyarli titramasdan pasayadi</td><td>$\eta$ juda kichik</td><td>$\eta$ ni oshirish</td></tr>
+      <tr><td>O‘qitish ma’lumotlarida pasayadi, tekshiruvda o‘sadi</td><td>ortiqcha moslashish, qadamning aybi yo‘q</td><td>regulyarizatsiya, erta to‘xtatish, ko‘proq ma’lumot</td></tr>
+    </tbody>
+  </table></div>
+  <p>Qadam kichraytirilgandan keyingi pasayishni 3-rasm ham «yarmidan 10 marta kichik» rejimida ko‘rsatadi: boshlanish xotirasi allaqachon yo‘qolgan, o‘rtacha esa yangi, pastroq sathga tushadi. Chuqur tarmoqlar qavariq emas, 2–4-teoremalar ularga to‘g‘ridan to‘g‘ri tegishli emas. Silliq qavariq bo‘lmagan funksiyalar uchun kuchsizroq natija to‘g‘ri: qadamlar bo‘yicha o‘rtacha gradiyent kichik bo‘ladi, yana $\eta L\sigma^2$ sathigacha (7-masala).</p>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="«Siljimagan — demak, aniq»">
+    <p>Siljimaganlik barcha to‘plamchalar bo‘yicha o‘rtacha haqida gapiradi. Alohida gradiyent teskari tomonga qarashi mumkin: misolda $w = 1{,}5$ va $B = 1$ da obyektlarning choragi shunday qiladi.</p>
+  </div>
+  <div class="env warn" data-label="O‘rtacha o‘rniga yig‘indi">
+    <p>To‘plamcha gradiyenti $B$ ga bo‘linmasa, haqiqiy qadam $\eta B$ ga teng. $B = 32$ dan $B = 256$ ga o‘tganda o‘qitish birdan uzoqlashadi, garchi $\eta$ ga tegilmagan bo‘lsa ham.</p>
+  </div>
+  <div class="env warn" data-label="Qadamni juda erta yoki juda tez kichraytirish">
+    <p>Qadamlar yig‘indisi chekli bo‘lsa, tushish hatto shovqinsiz ham minimumga yetmasligi mumkin (4-masala). Boshlanishdan keyin darhol kichraytirish yutuqdek ko‘rinadi: egri chiziq silliq bo‘ladi. U shunchaki deyarli harakatdan to‘xtagan.</p>
+  </div>
+  <div class="env warn" data-label="Usullarni qadamlar soni bo‘yicha solishtirish">
+    <p>$B = 1024$ li qadam va $B = 16$ li qadam har xil turadi. Ko‘rilgan obyektlar yoki vaqt bo‘yicha solishtiring.</p>
+  </div>
+  <div class="env warn" data-label="Bitta to‘plamcha yo‘qotishiga qarab hukm chiqarish">
+    <p>To‘plamchadagi yo‘qotish — tasodifiy miqdor. Uning bir qadamda o‘sishi hech narsani isbotlamaydi, pasayishi ham. Epoxa bo‘yicha o‘rtachaga yoki tekshiruv ma’lumotlariga qarang.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="sonlarda epoxa">
+    <p>Ma’lumotlarda $50\,000$ obyekt, to‘plamcha $B = 100$. Epoxada necha qadam bor? To‘plamcha gradiyentining standart chetlanishi bitta obyektnikidan necha marta kichik (qaytarib tanlash)? Uni yana ikki marta kichraytirish uchun $B$ qancha bo‘lishi kerak?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Qadamlar $50\,000/100 = 500$. Xatoning o‘rtacha kvadrati $B = 100$ marta, standart chetlanish $\sqrt{100} = 10$ marta kichik. Uni ikki marta kichraytirish uchun $4$ marta katta to‘plamcha kerak: $B = 400$, epoxada $125$ qadam bo‘ladi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="uch qadam">
+    <p>Sakkizta yetkazib berish, $w_0 = 1$, $\eta = 0{,}5$, $5$, $1$, $3$ javoblari chiqdi. $w_1$, $w_2$, $w_3$ ni toping. Qaysi qadamlarda $f(w) - f^*$ kamaymadi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$w_1 = 1 - 0{,}5(1 - 5) = 3$; $w_2 = 3 - 0{,}5(3 - 1) = 2$; $w_3 = 2 - 0{,}5(2 - 3) = 2{,}5$.</p>
+      <p>$\frac12(w - 3)^2$ qiymatlari: $2$; $0$; $0{,}5$; $0{,}125$. Ikkinchi qadam minimumning o‘zidan olib ketdi: $f'(3) = 0$, lekin javobi $1$ bo‘lgan obyekt gradiyenti $2$ ga teng. Yig‘indining minimumida alohida obyektlar gradiyentlari nol bo‘lishi shart emas.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="kerakli aniqlik uchun qadam">
+    <p>Sakkizta yetkazib berish. $B = 1$ bo‘lsa, qanday eng katta o‘zgarmas qadamda $\mathbb{E}(w_t - 3)^2$ limiti $0{,}01$ dan katta emas? Qaytarib olingan $B = 32$ da-chi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Limit $\frac{s\eta}{2 - \eta}$ ga teng, bu yerda $s = \frac{2{,}25}{B}$. $s\eta \le 0{,}01(2 - \eta)$ dan $\eta \le \frac{0{,}02}{s + 0{,}01}$.</p>
+      <p>$B = 1$ da: $\eta \le \frac{0{,}02}{2{,}26} \approx 0{,}00885$. $B = 32$ da: $s \approx 0{,}0703$, $\eta \le 0{,}249$. Qadam $28$ marta o‘sdi, deyarli to‘plamchadek.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="juda tez kamayish">
+    <p>Sakkizta yetkazib berish, qadam $\eta_t = \frac{1}{(t + 2)^2}$, $t = 0, 1, 2, \ldots$ $w_0 = 0$ bo‘lsa, $\mathbb{E}[w_t] - 3$ nimaga intiladi? 3-teoremaning qaysi sharti buzilgan?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Qadamni o‘rtalaymiz: $\mathbb{E}[w_{t+1}] - 3 = (1 - \eta_t)(\mathbb{E}[w_t] - 3)$. Shuning uchun $\mathbb{E}[w_t] - 3 = -3\prod_{k=2}^{t+1}\big(1 - \frac{1}{k^2}\big)$.</p>
+      <p>Ko‘paytuvchi $1 - \frac{1}{k^2} = \frac{(k - 1)(k + 1)}{k^2}$, ko‘paytma qisqaradi: $\prod_{k=2}^{K}\frac{(k-1)(k+1)}{k^2} = \frac1K\cdot\frac{K + 1}{2} \to \frac12$. Demak, $\mathbb{E}[w_t] \to 3 - 1{,}5 = 1{,}5$: yo‘lning yarmi. Qadamlar nolga intiladi, lekin yig‘indisi chekli, <a class="eq-ref" href="#eq-rm"></a> dagi ikkinchi shart buzilgan.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="shovqin sathi bo‘lmaganda">
+    <p>Model $\hat y = wx$, obyektlar $x = 1$, $y = 2$ va $x = 2$, $y = 4$, yo‘qotishlar $f_i(w) = \frac12(wx_i - y_i)^2$, $B = 1$, qadam o‘zgarmas. $0 &lt; \eta &lt; \frac12$ da SGD obyektlar qanday tanlanmasin minimumga yaqinlashishini isbotlang. Bu nega <a class="eq-ref" href="#eq-toyrec"></a> ga zid emas?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Ikkala nuqta $y = 2x$ to‘g‘ri chiziqda yotadi, obyekt gradiyenti $x_i(wx_i - 2x_i) = x_i^2(w - 2)$. Qadam: $w_{t+1} - 2 = (1 - \eta x_i^2)(w_t - 2)$, ko‘paytuvchi $1 - \eta$ yoki $1 - 4\eta$. $0 &lt; \eta &lt; \frac12$ da ikkalasining moduli $1$ dan kichik, shuning uchun $|w_t - 2| \le q^t|w_0 - 2|$, bu yerda $q = \max(1 - \eta,\, |1 - 4\eta|) &lt; 1$.</p>
+      <p>$w^* = 2$ nuqtada barcha obyektlar gradiyentlari nol, u yerda <a class="eq-ref" href="#eq-var"></a> tarqoqlik ham nol. Model hamma obyektlarda aniq javob bera olganda shunday bo‘ladi; katta tarmoqlar ko‘pincha shu holatda. Sakkizta yetkazib berishda bitta bashoratga javoblar har xil, shovqin hech qayerda yo‘qolmaydi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="Adam tuzatmasi">
+    <p>Gradiyent o‘zgarmas: $g_t = g \ne 0$. $m_t = (1 - \beta_1^t)g$ ekanini isbotlang va $\epsilon = 0$ da Adam ning har qadamdagi siljishini toping. $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$ da $1 - \beta^t$ ga bo‘lmasdan birinchi siljish qanday bo‘lardi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>Induksiya: $m_0 = 0$ mos keladi. $m_{t-1} = (1 - \beta_1^{t-1})g$ bo‘lsa, $m_t = \beta_1(1 - \beta_1^{t-1})g + (1 - \beta_1)g = (1 - \beta_1^t)g$. Xuddi shunday $v_t = (1 - \beta_2^t)g^2$. Shuning uchun $\hat m_t = g$, $\hat v_t = g^2$, siljish $-\eta\frac{g}{|g|}$: uzunligi doim $\eta$, yo‘nalishi gradiyent ishorasiga qarshi.</p>
+      <p>Tuzatmasiz $m_1 = 0{,}1g$, $\sqrt{v_1} = \sqrt{0{,}001}\,|g| \approx 0{,}0316|g|$, siljish moduli $\approx 3{,}16\,\eta$. Birinchi qadamlar mo‘ljaldagidan uch marta uzun bo‘lardi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="qavariq bo‘lmagan funksiya">
+    <p>$f$ $L$-silliq va quyidan chegaralangan bo‘lsin: $f(x) \ge f_{\inf}$. Qavariqlik yo‘q. <a class="eq-ref" href="#eq-noise"></a> va $0 &lt; \eta \le \frac1L$ da shuni isbotlang:</p>
+    <div class="eq nonum">$$\frac1T\sum_{t=0}^{T-1}\mathbb{E}\|\nabla f(x_t)\|^2 \le \frac{2\big(f(x_0) - f_{\inf}\big)}{\eta T} + \eta L\sigma^2.$$</div>
+    <p>Qaysi qadam eng kichik o‘ng tomonni beradi va uning $T$ bo‘yicha tartibi qanday?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p><a class="eq-ref" href="#eq-step"></a> tengsizlik qavariqliksiz chiqarilgan. $\eta \le \frac1L$ da undan $\frac\eta2\mathbb{E}\|\nabla f(x_t)\|^2 \le \mathbb{E}[f(x_t)] - \mathbb{E}[f(x_{t+1})] + \frac{L\eta^2\sigma^2}{2}$ kelib chiqadi. $t = 0, \ldots, T - 1$ bo‘yicha qo‘shamiz: ayirmalar qisqaradi, ko‘pi bilan $f(x_0) - f_{\inf}$ qoladi. $\frac{2}{\eta T}$ ga ko‘paytiramiz.</p>
+      <p>O‘ng tomon $a = \frac{2(f(x_0) - f_{\inf})}{T}$, $b = L\sigma^2$ bilan $\frac{a}{\eta} + b\eta$ ko‘rinishida. Uning minimumi $2\sqrt{ab}$, u $\eta = \sqrt{a/b}$ da; katta $T$ larda bu qadam $\frac1L$ dan kichik. Tartib $\frac{1}{\sqrt T}$: gradiyentning o‘rtacha kvadrati $10$ marta kamayishi uchun $100$ marta ko‘p qadam kerak. Minimum haqida teorema hech narsa demaydi: faqat gradiyent kichik.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>SGD <a class="eq-ref" href="#eq-sgd"></a> to‘liq gradiyentni $B$ ta tasodifiy obyektli to‘plamcha bo‘yicha o‘rtacha bilan almashtiradi. Epoxa — $n/B$ qadam.</li>
+      <li>To‘plamcha gradiyenti siljimagan, xatosining o‘rtacha kvadrati — $\frac{\sigma^2}{B}$; qaytarmasdan tanlashda yana $\frac{n - B}{n - 1}$ ko‘paytuvchi bor.</li>
+      <li>O‘zgarmas $\eta \le \frac1L$ qadamda boshlanish hissasi $(1 - \eta\mu)^t$ kabi kamayadi, xato esa $\frac{\eta L\sigma^2}{2\mu}$ dan yuqori bo‘lmagan sathda to‘xtaydi.</li>
+      <li>Nolga intiluvchi, yig‘indisi cheksiz qadam minimumga olib boradi; $\eta_t \sim \frac1t$ da tezlik $O(\frac1t)$.</li>
+      <li>SGD da aniqlik narxi obyektlar soniga bog‘liq emas. Taxminiy javobni u to‘liq tushishdan ancha arzon, juda aniq javobni esa qimmatroq beradi.</li>
+      <li>Inersiya amaldagi qadamni $\frac{1}{1 - \beta}$ ga ko‘paytiradi, Adam koordinatalar masshtabini tenglashtiradi. Shovqin sathi qoladi, oxiriga borib qadam kichraytiriladi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "To‘plamcha $B = 25$ dan $B = 100$ ga oshirildi (qaytarib tanlash). To‘plamcha gradiyentining standart chetlanishi nima bo‘ldi?", "options": ["$4$ marta kamaydi", "$2$ marta kamaydi", "o‘zgarmadi: baho baribir siljimagan", "$16$ marta kamaydi"], "answer": 1, "explain": "Xatoning o‘rtacha kvadrati $\\sigma^2/B$ $4$ marta, standart chetlanish $\\sqrt4 = 2$ marta kamaydi."},
+  {"q": "O‘zgarmas qadamli SGD shovqin tufayli tokchaga chiqdi. Shunchaki $10$ marta uzoqroq o‘qitilsa, nima bo‘ladi?", "options": ["xato taxminan $10$ marta kamayadi", "xato $\\sqrt{10}$ marta kamayadi", "xato o‘sa boshlaydi", "xato o‘rtacha o‘sha sathda qoladi"], "answer": 3, "explain": "$\\frac{\\eta L\\sigma^2}{2\\mu}$ sath qadamlar soniga bog‘liq emas. Uni kichikroq qadam yoki kattaroq to‘plamcha pasaytiradi."},
+  {"q": "Qaysi qadam jadvali «$\\eta_t \\to 0$ va $\\sum\\eta_t = \\infty$» shartini qanoatlantiradi?", "options": ["$\\eta_t = \\frac{0{,}1}{\\sqrt{t + 1}}$", "$\\eta_t = 0{,}1$", "$\\eta_t = 0{,}1\\cdot 0{,}99^t$", "$\\eta_t = \\frac{0{,}1}{(t + 1)^2}$"], "answer": 0, "explain": "$\\sum\\frac{1}{\\sqrt{t+1}}$ yig‘indi cheksiz. Geometrik progressiya va $\\frac{1}{(t+1)^2}$ ning yig‘indisi chekli, o‘zgarmas qadam esa nolga intilmaydi."},
+  {"q": "SGD ning bir qadamida barcha ma’lumotlar bo‘yicha yo‘qotish o‘sdi. Bu nimani bildiradi?", "options": ["$\\eta$ qadam $\\frac2L$ dan katta", "kodda ishora adashgan", "o‘z-o‘zicha hech narsani: to‘plamcha gradiyenti tasodifiy", "tushish minimumdan o‘tib ketdi"], "answer": 2, "explain": "Minimumdan uzoqda kichik qadam bilan yo‘qotish o‘rtacha kamayadi, lekin alohida to‘plamcha chetga olib ketishi mumkin. Sabablar ko‘p qadam bo‘yicha baholanadi."},
+  {"q": "To‘plamcha $4$ marta oshirildi, avvalgi shovqin sathini saqlash kerak. Qadamni qanday o‘zgartirish kerak?", "options": ["$4$ marta kamaytirish", "$\\eta \\le \\frac1L$ bo‘lguncha $4$ marta oshirish", "$2$ marta oshirish", "o‘zgarishsiz qoldirish"], "answer": 1, "explain": "Sath $\\eta\\sigma^2/B$ ga proporsional, $\\eta/B$ nisbat saqlanishi kerak. Silliqlik chegarasi to‘plamchaga bog‘liq emas."},
+  {"q": "Nega har epoxadan oldin ma’lumotlar aralashtiriladi?", "options": ["aks holda epoxaning oxirgi obyektlari parametrlarga kuchliroq ta’sir qiladi, tartib esa javob bilan bog‘liq bo‘lishi mumkin", "aks holda gradiyent dispersiyasi cheksiz", "epoxada qadamlar ko‘proq bo‘lishi uchun", "har bir obyekt epoxada bir necha marta uchrashi uchun"], "answer": 0, "explain": "Misolda o‘sish tartibida o‘tish $w$ ni $3$ minimumdan $4{,}59$ ga olib ketdi. Qadamlar soni va dispersiya tartibga bog‘liq emas."},
+  {"q": "Gradiyent birinchi koordinatada $50$, ikkinchisida $0{,}5$. Adam ning birinchi siljishlari qanday bo‘ladi ($\\epsilon \\approx 0$ da)?", "options": ["$100$ marta farq qiladi", "$10$ marta farq qiladi", "ikkalasi nol: o‘rtachalar hali to‘planmagan", "moduli bo‘yicha teng va $\\eta$ ga teng"], "answer": 3, "explain": "$\\hat m_1 = g$, $\\sqrt{\\hat v_1} = |g|$, har bir koordinata bo‘yicha siljish $-\\eta\\,\\mathrm{sign}(g)$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

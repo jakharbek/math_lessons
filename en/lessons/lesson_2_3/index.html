@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en" data-lesson="2.3">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2.3 Differentiation rules — Math, bone by bone</title>
+  <meta name="description" content="Differentiation rules bone by bone: derivatives of sums, products and quotients with proofs, the derivative of an inverse function, the theorems of Fermat, Rolle and Lagrange, monotonicity, extrema and the second derivative.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_2_3/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+<p class="lead">The table holds a dozen derivatives, while there are infinitely many formulas. Yet every formula is built from simple functions by a few operations: addition, multiplication, division, nesting. Once we know what each operation does to the derivative, differentiation becomes mechanical assembly.</p>
+<p>In <a data-lesson="2.2"></a> we computed derivatives from the definition and obtained a table. Here we derive the rules for the first three operations (nesting is the subject of <a data-lesson="2.4"></a>), and then ask what the derivative says about the function itself: where it increases, where it decreases, where its peaks and valleys are.</p>
+<p>One function will accompany us through the whole lesson:</p>
+<div class="eq" id="eq-run">$$f(x) = \frac{x}{x^2 + 1}.$$</div>
+<p>Its formula uses all three operations. Its values at $0$, $1$, $2$ are $0$, $0.5$, $0.4$: it first increases, then decreases. Where exactly does it turn, and what is its greatest value? Trying points one by one cannot prove anything, whereas the derivative gives the answer in two lines.</p>
+</section>
+
+<section id="linear">
+  <h2>Constants and sums</h2>
+<p>Throughout the lesson $u$ and $v$ are functions of $x$, and $\Delta u = u(x+h) - u(x)$ and $\Delta v = v(x+h) - v(x)$ are their increments for a step $h \ne 0$. The definition of the derivative then takes a short form: $u' = \lim_{h \to 0} \frac{\Delta u}{h}$.</p>
+<div class="env intuition">
+<p>Two workers are painting a fence: one paints $3$ metres per hour, the other $5$. Together they paint $8$ metres per hour: rates add up. If the first starts working twice as fast, his contribution doubles. A derivative is a rate, and it behaves in the same way.</p>
+</div>
+<div class="env thm" data-name="linearity of the derivative">
+<p>Let $u$ and $v$ be differentiable at a point $x$ and let $c$ be a number. Then $c\,u$ and $u \pm v$ are differentiable at this point, and</p>
+<div class="eq" id="eq-lin">$$(c\,u)' = c\,u', \qquad (u \pm v)' = u' \pm v'.$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>The increment of $c\,u$ is $c\,u(x+h) - c\,u(x) = c\,\Delta u$, and the increment of $u \pm v$ is $\Delta u \pm \Delta v$. Divide by $h$ and pass to the limit:</p>
+<div class="eq nonum">$$\frac{c\,\Delta u}{h} = c \cdot \frac{\Delta u}{h} \to c\,u', \qquad \frac{\Delta u \pm \Delta v}{h} = \frac{\Delta u}{h} \pm \frac{\Delta v}{h} \to u' \pm v'.$$</div>
+<p>We used the properties of limits from <a data-lesson="2.1"></a>: a constant factor can be taken out of the limit, and the limit of a sum is the sum of the limits, provided the limits of the terms exist. They exist by assumption.</p>
+</div>
+</details>
+<p>Applying the theorem several times, we get the rule for any number of terms: each is differentiated separately, and numerical factors stay in place. A constant behaves differently in its two roles: as a <strong>term</strong> it disappears, $(u + 5)' = u'$; as a <strong>factor</strong> it stays, $(5u)' = 5u'$.</p>
+<div class="env example" data-name="training a model with one equation">
+<p>A model without a bias, $\hat y = wx$, and two objects: $(x, y) = (1, 2)$ and $(3, 3)$. The sum of squared errors is</p>
+<div class="eq nonum">$$L(w) = (w - 2)^2 + (3w - 3)^2 = 10w^2 - 22w + 13.$$</div>
+<p>Differentiate term by term: $L'(w) = 10 \cdot 2w - 22 \cdot 1 + 0 = 20w - 22$. The derivative is negative for $w &lt; 1.1$ and positive for $w &gt; 1.1$: the loss first decreases, then increases, and is smallest at $w = 1.1$, where $L(1.1) = 0.9$. Why the sign of the derivative implies decrease and increase will be proved below; for now we can see it on the parabola.</p>
+</div>
+</section>
+
+<section id="product">
+  <h2>The product</h2>
+<p>It is tempting to write $(uv)' = u'v'$. Let us test it on something we already know: $x^2 \cdot x^3 = x^5$, and the derivative is $5x^4$. The “product of derivatives” is $2x \cdot 3x^2 = 6x^3$. At $x = 1$ this is $5$ against $6$. The rule is false, and a picture shows why.</p>
+<div class="env intuition">
+<p>The product $u \cdot v$ is the area of a rectangle with sides $u$ and $v$. When both sides get slightly longer, the area gains two strips, $v \cdot \Delta u$ on the side and $u \cdot \Delta v$ on top, and a small corner $\Delta u \cdot \Delta v$. Each strip is thin in one direction, the corner is thin in both, so for a small step it weighs nothing.</p>
+</div>
+<p>Divide each piece of the area by the step $h$. For $u = x^2$, $v = x^3$ at the point $x = 1$:</p>
+<div class="table-wrap">
+<table class="data">
+<thead><tr><th>$h$</th><th class="num">$v \cdot \Delta u / h$</th><th class="num">$u \cdot \Delta v / h$</th><th class="num">$\Delta u \cdot \Delta v / h$</th><th class="num">sum $\Delta(uv)/h$</th></tr></thead>
+<tbody>
+<tr><td>$0.1$</td><td class="num">$2.1$</td><td class="num">$3.31$</td><td class="num">$0.6951$</td><td class="num">$6.1051$</td></tr>
+<tr><td>$0.01$</td><td class="num">$2.01$</td><td class="num">$3.0301$</td><td class="num">$0.0609$</td><td class="num">$5.1010$</td></tr>
+<tr><td>$0.001$</td><td class="num">$2.001$</td><td class="num">$3.0030$</td><td class="num">$0.0060$</td><td class="num">$5.0100$</td></tr>
+<tr class="hl"><td>$h \to 0$</td><td class="num">$u'v = 2$</td><td class="num">$uv' = 3$</td><td class="num">$0$</td><td class="num">$5$</td></tr>
+</tbody>
+</table>
+</div>
+<div data-widget="product">
+<p class="figcaption">A rectangle with sides $u(x)$ and $v(x)$ and its increment: the blue strip is $v\,\Delta u$, the orange one is $u\,\Delta v$, the grey corner is $\Delta u\,\Delta v$. Decrease $h$ or press “$h \to 0$” and watch the readout: the corner divided by $h$ vanishes, the strips do not. In the pair “$x \cdot \frac{1}{x^2+1}$” the second side decreases: its strip is cut off, and the contribution is negative.</p>
+</div>
+<div class="env thm" data-name="the product rule">
+<p>If $u$ and $v$ are differentiable at a point $x$, then their product is differentiable at this point and</p>
+<div class="eq" id="eq-prod">$$(u\,v)' = u'\,v + u\,v'.$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>The new sides are $u + \Delta u$ and $v + \Delta v$. Expanding the brackets is exactly cutting the rectangle into pieces:</p>
+<div class="eq nonum">$$\Delta(uv) = (u + \Delta u)(v + \Delta v) - uv = v\,\Delta u + u\,\Delta v + \Delta u\,\Delta v.$$</div>
+<p>Divide by $h \ne 0$ and write the last term so that it contains one limit that is a derivative and one quantity that tends to zero:</p>
+<div class="eq nonum">$$\frac{\Delta(uv)}{h} = v \cdot \frac{\Delta u}{h} + u \cdot \frac{\Delta v}{h} + \frac{\Delta u}{h} \cdot \Delta v.$$</div>
+<p>The numbers $u$ and $v$ do not depend on $h$. As $h \to 0$ the fractions tend to $u'$ and $v'$, and $\Delta v \to 0$ because a differentiable function is continuous (<a data-lesson="2.2"></a>). The limit of the last term is $u' \cdot 0 = 0$, and the limit of the sum is $v u' + u v'$.</p>
+</div>
+</details>
+<p>For three factors we apply the rule twice: $(uvw)' = (uv)'w + (uv)w' = u'vw + uv'w + uvw'$. The factors are differentiated in turn while the others stay put. This also yields the power line of the table.</p>
+<div class="env thm" data-name="the power rule">
+<p>For every natural $n$ and every $x$ we have $(x^n)' = n\,x^{n-1}$ (for $n = 1$ the right-hand side is $1$).</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Induction on $n$. For $n = 1$: $\frac{(x+h) - x}{h} = 1$. Suppose the formula holds for $n$. Then by the product rule</p>
+<div class="eq nonum">$$(x^{n+1})' = (x^n \cdot x)' = n\,x^{n-1} \cdot x + x^n \cdot 1 = (n + 1)\,x^n,$$</div>
+<p>which is the same formula for $n + 1$.</p>
+</div>
+</details>
+</section>
+
+<section id="quotient">
+  <h2>The quotient</h2>
+<p>Dividing by $v$ is multiplying by $\frac{1}{v}$. So we first find the derivative of $\frac{1}{v}$ and then assemble the quotient with the product rule.</p>
+<div class="env thm" data-name="the quotient rule">
+<p>Let $u$ and $v$ be differentiable at a point $x$ with $v(x) \ne 0$. Then at this point</p>
+<div class="eq" id="eq-quot">$$\left(\frac{1}{v}\right)' = -\frac{v'}{v^2}, \qquad \left(\frac{u}{v}\right)' = \frac{u'\,v - u\,v'}{v^2}.$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>The function $v$ is continuous at $x$ and $v(x) \ne 0$, so $v(x + h) \ne 0$ for all sufficiently small $h$: the fraction is defined near the point. Bring to a common denominator:</p>
+<div class="eq nonum">$$\begin{aligned} \frac{1}{h}\left(\frac{1}{v(x+h)} - \frac{1}{v(x)}\right) &amp;= \frac{v(x) - v(x+h)}{h\,v(x+h)\,v(x)} \\ &amp;= -\frac{\Delta v}{h} \cdot \frac{1}{v(x+h)\,v(x)} \to -\frac{v'}{v^2}. \end{aligned}$$</div>
+<p>In the last step $v(x + h) \to v(x)$ by continuity. Now the product rule for $u \cdot \frac{1}{v}$:</p>
+<div class="eq nonum">$$\left(u \cdot \frac{1}{v}\right)' = u' \cdot \frac{1}{v} + u \cdot \left(-\frac{v'}{v^2}\right) = \frac{u'v - uv'}{v^2}.$$</div>
+</div>
+</details>
+<p>The minus in the numerator goes with the derivative of the denominator, which agrees with common sense: when the denominator grows, a fraction with a positive numerator shrinks. The rule gives several new lines of the table at once.</p>
+<div class="env example" data-name="negative powers and the tangent">
+<p>For natural $n$ and $x \ne 0$:</p>
+<div class="eq nonum">$$(x^{-n})' = \left(\frac{1}{x^n}\right)' = -\frac{n\,x^{n-1}}{x^{2n}} = -n\,x^{-n-1}.$$</div>
+<p>So the formula $(x^k)' = k\,x^{k-1}$ holds for all integers $k$. For the tangent, $\tan x = \frac{\sin x}{\cos x}$, wherever $\cos x \ne 0$:</p>
+<div class="eq" id="eq-tan">$$\begin{aligned} (\tan x)' &amp;= \frac{\cos x \cdot \cos x - \sin x \cdot (-\sin x)}{\cos^2 x} = \frac{\cos^2 x + \sin^2 x}{\cos^2 x} \\ &amp;= \frac{1}{\cos^2 x} = 1 + \tan^2 x. \end{aligned}$$</div>
+</div>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: where to start</h2>
+<p>A long formula contains several operations at once. Which rule comes first? The one that matches the <strong>last operation</strong>, the one performed last when we compute the value from numbers. Let us take apart our function <a class="eq-ref" href="#eq-run"></a>.</p>
+<div class="bones">
+<details class="bone">
+<summary>The last operation is division</summary>
+<div class="bone-body">
+<p>To find $f(2)$ we take $2$, then $2^2 + 1 = 5$, and finally divide: $2 : 5 = 0.4$. Division came last, so the first rule is the quotient rule <a class="eq-ref" href="#eq-quot"></a> with $u = x$ and $v = x^2 + 1$.</p>
+</div>
+</details>
+<details class="bone">
+<summary>The parts, by the same rules</summary>
+<div class="bone-body">
+<p>The numerator: $u' = 1$. The denominator is a sum; the last operation in it is addition.</p>
+<details class="bone">
+<summary>The derivative of the denominator</summary>
+<div class="bone-body">
+<p>$v' = (x^2)' + (1)' = 2x + 0 = 2x$. The one is a term, so it disappeared.</p>
+</div>
+</details>
+</div>
+</details>
+<details class="bone">
+<summary>Assembling and simplifying</summary>
+<div class="bone-body">
+<p>Substitute the four pieces into the rule and collect like terms:</p>
+<div class="eq" id="eq-df">$$f'(x) = \frac{1 \cdot (x^2 + 1) - x \cdot 2x}{(x^2 + 1)^2} = \frac{1 - x^2}{(x^2 + 1)^2}.$$</div>
+</div>
+</details>
+<details class="bone">
+<summary>Checking with a number</summary>
+<div class="bone-body">
+<p>At $x = 2$ the formula gives $f'(2) = \frac{1 - 4}{25} = -0.12$. The difference quotient with step $h = 0.001$ is $\frac{f(2.001) - f(2)}{0.001} \approx -0.11998$. They agree up to the size of the step. Such a check takes half a minute and catches almost any sign mistake.</p>
+</div>
+</details>
+</div>
+<p>If the formula contains nesting, as in $\sin(x^2)$ or $e^{-3x}$, one more rule is needed: the chain rule. It is derived in <a data-lesson="2.4"></a>, and all the rules together can be practised in the <a href="../../trainers/chain-rule/index.html">derivatives trainer</a>.</p>
+</section>
+
+<section id="inverse">
+  <h2>Inverse functions, the logarithm and the exponential</h2>
+<p>In the table of lesson 2.2 we took the derivatives of $e^x$ and $\ln x$ on trust. Now we can prove them. Start with the logarithm: the number $e$ is defined in <a data-lesson="1.4"></a> as the limit of $\left(1 + \frac1n\right)^n$, and it is precisely what appears in the difference quotient.</p>
+<div class="env thm" data-name="the derivative of the logarithm">
+<p>For all $x &gt; 0$ we have $(\ln x)' = \dfrac{1}{x}$.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>A difference of logarithms is the logarithm of a quotient. Let $t = \frac{h}{x}$; as $h \to 0$ we also have $t \to 0$:</p>
+<div class="eq nonum">$$\frac{\ln(x + h) - \ln x}{h} = \frac{1}{h}\ln\left(1 + \frac{h}{x}\right) = \frac{1}{x} \cdot \frac{\ln(1 + t)}{t} = \frac{1}{x}\,\ln (1 + t)^{1/t}.$$</div>
+<p>It remains to show that $(1 + t)^{1/t} \to e$ as $t \to 0$; then, by continuity of the logarithm, the limit equals $\frac{1}{x}\ln e = \frac{1}{x}$. We know the limit only along integers $n = \frac1t$, so we squeeze the expression. For $0 &lt; t \le 1$ take the integer $n$ with $n \le \frac{1}{t} &lt; n + 1$. Then $\frac{1}{n+1} &lt; t \le \frac1n$ and</p>
+<div class="eq nonum">$$\left(1 + \frac{1}{n+1}\right)^{n} &lt; (1 + t)^{1/t} &lt; \left(1 + \frac{1}{n}\right)^{n+1}.$$</div>
+<p>The left-hand side is $\left(1 + \frac{1}{n+1}\right)^{n+1}$ divided by $1 + \frac{1}{n+1}$, the right-hand side is $\left(1 + \frac1n\right)^n$ multiplied by $1 + \frac1n$; both tend to $e$ as $n \to \infty$, that is, as $t \to 0$ from the right. By the squeeze theorem (<a data-lesson="2.1"></a>) the middle tends to $e$ too. For $t &lt; 0$ put $s = -t$ and $r = \frac{s}{1 - s} &gt; 0$; then $\frac{1}{1 - s} = 1 + r$, $\frac1s = \frac1r + 1$ and</p>
+<div class="eq nonum">$$(1 + t)^{1/t} = (1 - s)^{-1/s} = (1 + r)^{1/s} = (1 + r)^{1/r}\,(1 + r) \to e \cdot 1 = e.$$</div>
+</div>
+</details>
+<p>The exponential is the inverse of the logarithm. The graph of the inverse function is a reflection in the line $y = x$: the axes swap places, and the slope “rise over run” becomes “run over rise”. Hence the rule: at corresponding points the slopes of mutually inverse functions are reciprocal numbers.</p>
+<div class="env thm" data-name="the derivative of an inverse function">
+<p>Let $f$ be continuous and strictly monotonic on an interval, differentiable at a point $x_0$ of it, with $f'(x_0) \ne 0$. Then the inverse function $g = f^{-1}$ is differentiable at $y_0 = f(x_0)$ and</p>
+<div class="eq" id="eq-inv">$$g'(y_0) = \frac{1}{f'(x_0)}.$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Let $f$ be increasing (the argument for a decreasing one is the same). <strong>The inverse function is continuous at $y_0$.</strong> For a small $\varepsilon &gt; 0$ we have $f(x_0 - \varepsilon) &lt; y_0 &lt; f(x_0 + \varepsilon)$. By the intermediate value theorem (<a data-lesson="2.1"></a>) every $y$ between the outer numbers is attained at some point between $x_0 - \varepsilon$ and $x_0 + \varepsilon$, that is, $|g(y) - x_0| &lt; \varepsilon$. This is continuity; we also see that $g$ is defined in a neighbourhood of $y_0$.</p>
+<p><strong>The derivative.</strong> For $k \ne 0$ put $h = g(y_0 + k) - g(y_0)$. The function $g$ takes different values at different points, so $h \ne 0$, and by continuity $h \to 0$ as $k \to 0$. Moreover $f(x_0 + h) = y_0 + k$, that is, $k = f(x_0 + h) - f(x_0)$, and</p>
+<div class="eq nonum">$$\begin{aligned} \frac{g(y_0 + k) - g(y_0)}{k} &amp;= \frac{h}{f(x_0 + h) - f(x_0)} \\ &amp;= 1 : \frac{f(x_0 + h) - f(x_0)}{h} \to \frac{1}{f'(x_0)}. \end{aligned}$$</div>
+<p>Dividing by the limit is allowed because $f'(x_0) \ne 0$.</p>
+</div>
+</details>
+<div class="env example" data-name="the exponential, the root and the arctangent">
+<p><strong>The exponential.</strong> $g(y) = e^y$ is the inverse of $f(x) = \ln x$, $f'(x) = \frac1x$. Hence $g'(y) = 1 : \frac{1}{x} = x = e^y$. The exponential does grow at a rate equal to itself.</p>
+<p><strong>The root.</strong> $\sqrt y$ is the inverse of $x^2$ for $x &gt; 0$: $(\sqrt y)' = \frac{1}{2x} = \frac{1}{2\sqrt y}$ for $y &gt; 0$. At zero the condition $f'(x_0) \ne 0$ fails, and the root has a vertical tangent there: no derivative exists.</p>
+<p><strong>The arctangent.</strong> It is the inverse of the tangent on $\left(-\frac\pi2, \frac\pi2\right)$, and $(\tan x)' = 1 + \tan^2 x$ by <a class="eq-ref" href="#eq-tan"></a>. Therefore $(\arctan y)' = \frac{1}{1 + \tan^2 x} = \frac{1}{1 + y^2}$.</p>
+</div>
+<details class="deeper">
+<summary>Sine and cosine: a proof of the last two lines of the table</summary>
+<div class="deeper-body">
+<p>By the formula for a difference of sines, $\sin(x + h) - \sin x = 2\cos\left(x + \frac h2\right)\sin\frac h2$. Divide by $h$:</p>
+<div class="eq nonum">$$\frac{\sin(x + h) - \sin x}{h} = \cos\left(x + \frac h2\right) \cdot \frac{\sin\frac h2}{\frac h2} \to \cos x \cdot 1 = \cos x.$$</div>
+<p>We used the continuity of the cosine and the limit $\frac{\sin t}{t} \to 1$ from <a data-lesson="2.1"></a>. For the cosine, $\cos(x + h) - \cos x = -2\sin\left(x + \frac h2\right)\sin\frac h2$, and the same steps give $-\sin x$. The angle is measured in radians: in degrees the limit of $\frac{\sin t}{t}$ would be $\frac{\pi}{180}$, and this factor would enter all the derivatives.</p>
+</div>
+</details>
+</section>
+
+<section id="mean">
+  <h2>What the derivative knows about the function: Fermat, Rolle, Lagrange</h2>
+<p>We can now compute derivatives. The reverse question: given $f'$, what can we say about $f$? A derivative is information about a single point, while being increasing is a property of a whole interval. The bridge between them is Lagrange’s mean value theorem. Two steps lead to it.</p>
+<div class="env def" data-name="local extremum">
+<p>A point $x_0$ is called a <strong>local maximum</strong> of $f$ if $f(x) \le f(x_0)$ for all $x$ in some neighbourhood of $x_0$, and a <strong>local minimum</strong> if $f(x) \ge f(x_0)$ there. Maxima and minima together are called <strong>extrema</strong>.</p>
+</div>
+<div class="env thm" data-name="Fermat">
+<p>If $x_0$ is a local extremum and $f$ is differentiable at $x_0$, then $f'(x_0) = 0$.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Let $x_0$ be a maximum (for a minimum the signs flip). For small $h$ the numerator satisfies $f(x_0 + h) - f(x_0) \le 0$. For $h &gt; 0$ the difference quotient is at most zero, so its limit is too: $f'(x_0) \le 0$. For $h &lt; 0$ the quotient is at least zero, and $f'(x_0) \ge 0$. The derivative is the same limit from both sides, so $f'(x_0) = 0$.</p>
+</div>
+</details>
+<p>The theorem gives a <strong>necessary</strong> condition. The converse is false: $x^3$ has zero derivative at zero but no extremum there. Differentiability matters too: $|x|$ has its minimum at zero, where there is no derivative. That is why candidates are sought among the <span class="term">critical points</span>: interior points of the domain where $f' = 0$ or $f'$ does not exist.</p>
+<div class="env thm" data-name="Rolle">
+<p>Let $f$ be continuous on the closed interval $[a, b]$, differentiable on the open interval $(a, b)$, and $f(a) = f(b)$. Then there is a point $c \in (a, b)$ with $f'(c) = 0$.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>By the Weierstrass theorem a function continuous on a closed interval attains its greatest value $M$ and its least value $m$ on it. (We accept this theorem without proof: it rests on the completeness of the real numbers from <a data-lesson="1.1"></a>.) If $M = m$, the function is constant and $f' = 0$ everywhere. If $M &gt; m$, then at least one of these values differs from $f(a) = f(b)$ and is therefore attained inside the interval. This is a local extremum, and by Fermat’s theorem the derivative there is zero.</p>
+</div>
+</details>
+<p>The mean value theorem is the same picture, tilted: the endpoints of the graph need not be at the same height.</p>
+<div class="env thm" data-name="Lagrange, the mean value theorem">
+<p>Let $f$ be continuous on the closed interval $[a, b]$ and differentiable on the open interval $(a, b)$. Then there is a point $c \in (a, b)$ with</p>
+<div class="eq" id="eq-mvt">$$f'(c) = \frac{f(b) - f(a)}{b - a}, \quad \text{that is} \quad f(b) - f(a) = f'(c)\,(b - a).$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Let $k = \frac{f(b) - f(a)}{b - a}$ be the slope of the secant, and subtract the secant from the function:</p>
+<div class="eq nonum">$$\varphi(x) = f(x) - f(a) - k\,(x - a).$$</div>
+<p>The function $\varphi$ is continuous on $[a, b]$ and differentiable on $(a, b)$ as a difference of such functions, $\varphi(a) = 0$ and $\varphi(b) = f(b) - f(a) - k(b - a) = 0$. By Rolle’s theorem there is $c$ with $\varphi'(c) = f'(c) - k = 0$, that is, $f'(c) = k$.</p>
+</div>
+</details>
+<div data-widget="mvt">
+<p class="figcaption">The secant (orange) joins the endpoints of the graph; the blue tangents are parallel to it, and their points $c$ are the ones promised by the mean value theorem. Move the endpoints $a$ and $b$. For $|x|$ on an interval containing zero the point $c$ disappears: there is no derivative at zero, so the condition of the theorem fails.</p>
+</div>
+<p>In terms of speed: if a car covered $80$ km in an hour, then at some moment its speed was exactly $80$ km/h. The theorem says that such a moment exists but not where it is. For $f(x) = x^3$ on $[0, 2]$ we can find it: the average slope is $\frac{8 - 0}{2} = 4$, and the equation $3c^2 = 4$ gives $c = \frac{2}{\sqrt3} \approx 1.155$.</p>
+</section>
+
+<section id="monotone">
+  <h2>Increase, decrease and extrema</h2>
+<div class="env thm" data-name="the sign of the derivative and monotonicity">
+<p>Let $f$ be differentiable on an open interval $I$.</p>
+<ul>
+<li>If $f' &gt; 0$ on $I$, then $f$ is strictly increasing on $I$; if $f' &lt; 0$, it is strictly decreasing.</li>
+<li>If $f' = 0$ on $I$, then $f$ is constant on $I$.</li>
+<li>If $f$ is non-decreasing on $I$, then $f' \ge 0$ on $I$.</li>
+</ul>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Take any $x_1 &lt; x_2$ in $I$. On $[x_1, x_2]$ the conditions of the mean value theorem hold, and $f(x_2) - f(x_1) = f'(c)\,(x_2 - x_1)$. The factor $x_2 - x_1$ is positive, so the difference of values has the sign of $f'(c)$. If $f' &gt; 0$, then always $f(x_2) &gt; f(x_1)$; if $f' &lt; 0$, then $f(x_2) &lt; f(x_1)$; if $f' = 0$, then $f(x_2) = f(x_1)$. For the third item: for a non-decreasing function the numerator and denominator of the difference quotient have the same sign (or the numerator is zero), so the quotient is at least zero, and so is its limit.</p>
+</div>
+</details>
+<div class="env note">
+<p>The condition $f' &gt; 0$ is sufficient for strict increase but not necessary: $x^3$ is strictly increasing although $f'(0) = 0$. It also matters that $I$ is a single interval. The derivative of $\frac1x$, equal to $-\frac{1}{x^2}$, is negative wherever the function is defined, yet we cannot say that $\frac1x$ decreases on its whole domain: $f(-1) = -1 &lt; f(1) = 1$. It decreases on $(-\infty, 0)$ and, separately, on $(0, +\infty)$.</p>
+</div>
+<div class="env thm" data-name="the first derivative test">
+<p>Let $f$ be continuous at $x_0$ and differentiable to the left and to the right of it in some neighbourhood (at $x_0$ itself the derivative need not exist). If, passing through $x_0$ from left to right, the sign of $f'$ changes from “$+$” to “$-$”, then $x_0$ is a local maximum; if from “$-$” to “$+$”, a local minimum; if the sign does not change, there is no extremum.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Let the sign change from “$+$” to “$-$”. For $x$ to the left of $x_0$ apply the mean value theorem on $[x, x_0]$ (only continuity is needed at the endpoints): $f(x_0) - f(x) = f'(c)(x_0 - x) &gt; 0$. For $x$ to the right: $f(x) - f(x_0) = f'(c)(x - x_0) &lt; 0$. In both cases $f(x) &lt; f(x_0)$. The second case is the same with other signs. If the sign is the same on both sides, say “$+$”, then $f(x) &lt; f(x_0)$ on the left and $f(x) &gt; f(x_0)$ on the right, so there is no extremum.</p>
+</div>
+</details>
+<div class="env example" data-name="where $\frac{x}{x^2+1}$ turns">
+<p>Back to the question from the beginning of the lesson. In formula <a class="eq-ref" href="#eq-df"></a> the denominator $(x^2 + 1)^2$ is always positive, so the sign of $f'$ is the sign of $1 - x^2$:</p>
+<div class="table-wrap">
+<table class="data">
+<thead><tr><th>$x$</th><th>$(-\infty, -1)$</th><th>$-1$</th><th>$(-1, 1)$</th><th>$1$</th><th>$(1, +\infty)$</th></tr></thead>
+<tbody>
+<tr><td>$f'(x)$</td><td>$-$</td><td>$0$</td><td>$+$</td><td>$0$</td><td>$-$</td></tr>
+<tr><td>$f(x)$</td><td>decreases</td><td>minimum $-0.5$</td><td>increases</td><td>maximum $0.5$</td><td>decreases</td></tr>
+</tbody>
+</table>
+</div>
+<p>The function turns exactly at $x = 1$. The value $0.5$ is the greatest on the whole line: on $(-1, +\infty)$ it is the greatest by the table, and for $x \le -1$ the function is negative.</p>
+</div>
+<p>A local maximum need not be the greatest value. To find the greatest and least values of a continuous function on a <em>closed interval</em> $[a, b]$, compare the values at all critical points inside and at both endpoints: by the Weierstrass theorem the greatest value is attained, and by Fermat’s theorem it can only be attained at one of these points.</p>
+</section>
+
+<section id="second">
+  <h2>The second derivative</h2>
+<p>The derivative $f'$ is a function too, and it can be differentiated.</p>
+<div class="env def" data-name="second derivative">
+<p>The <strong>second derivative</strong> of $f$ at $x_0$ is the derivative of $f'$ at this point: $f''(x_0) = (f')'(x_0)$, provided $f'$ exists in a neighbourhood of $x_0$ and is differentiable at $x_0$.</p>
+</div>
+<p>If $f$ is distance, then $f'$ is velocity and $f''$ is acceleration. On the graph $f'' &gt; 0$ means that the slope grows: the tangent turns upwards, and the curve bends like a cup. When $f'' &lt; 0$ the slope decreases, and the curve bends like a dome. A point where the direction of bending changes is called an <span class="term">inflection point</span>. A rigorous discussion of convexity is in <a data-lesson="6.2"></a>.</p>
+<div class="env thm" data-name="the second derivative test">
+<p>Let $f'(x_0) = 0$ and let $f''(x_0)$ exist. If $f''(x_0) &gt; 0$, then $x_0$ is a local minimum; if $f''(x_0) &lt; 0$, a local maximum. If $f''(x_0) = 0$, the test gives no answer.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Let $f''(x_0) &gt; 0$. By definition, using $f'(x_0) = 0$,</p>
+<div class="eq nonum">$$f''(x_0) = \lim_{h \to 0} \frac{f'(x_0 + h) - f'(x_0)}{h} = \lim_{h \to 0} \frac{f'(x_0 + h)}{h} &gt; 0.$$</div>
+<p>The limit is positive, so for all sufficiently small $h \ne 0$ the fraction itself is positive: $f'(x_0 + h)$ and $h$ have the same sign. To the left of $x_0$ the derivative is negative, to the right it is positive, and by the previous test this is a minimum. The case $f''(x_0) &lt; 0$ is similar. That anything is possible when $f''(x_0) = 0$ is shown by $x^4$ (a minimum at zero), $-x^4$ (a maximum) and $x^3$ (no extremum).</p>
+</div>
+</details>
+<div class="env example" data-name="the second derivative of $\frac{x}{x^2+1}$">
+<p>Differentiate <a class="eq-ref" href="#eq-df"></a> by the quotient rule. The denominator is the product $(x^2+1)(x^2+1)$, and its derivative is $2x(x^2+1) + (x^2+1)2x = 4x(x^2+1)$. Cancelling $x^2 + 1$, we get</p>
+<div class="eq" id="eq-ddf">$$f''(x) = \frac{-2x\,(x^2 + 1)^2 - (1 - x^2)\cdot 4x\,(x^2 + 1)}{(x^2 + 1)^4} = \frac{2x\,(x^2 - 3)}{(x^2 + 1)^3}.$$</div>
+<p>At the critical points: $f''(1) = \frac{2 \cdot (-2)}{8} = -0.5 &lt; 0$, a maximum; $f''(-1) = 0.5 &gt; 0$, a minimum, just as in the table. The bending changes where $f''$ changes sign: at $0$ and $\pm\sqrt3 \approx \pm 1.732$.</p>
+</div>
+<div data-widget="signs">
+<p class="figcaption">On top is the function: orange where it increases ($f' &gt; 0$), blue where it decreases. Below are the graphs of $f'$ and $f''$. Drag the point along the curve and compare: $f'$ crosses zero under a peak or a valley, $f''$ crosses zero under an inflection point. For $x^3$ both derivatives vanish at zero, yet there is no extremum.</p>
+</div>
+<p>A detailed tour of all kinds of points (kinks, flat spots, endpoints, higher derivatives) is in the article <a href="../../articles/critical-points/index.html">“Critical points”</a>.</p>
+<details class="deeper">
+<summary>L’Hôpital’s rule</summary>
+<div class="deeper-body">
+<p>Rolle’s theorem yields a way to resolve the indeterminate form $\frac00$. <strong>Theorem.</strong> Let $f$ and $g$ be differentiable on $(a, b)$, $g' \ne 0$ on this interval, and $f(x) \to 0$, $g(x) \to 0$ as $x \to a$ from the right. If $\frac{f'(x)}{g'(x)} \to A$ as $x \to a$ from the right, then $\frac{f(x)}{g(x)} \to A$ as well.</p>
+<p><strong>Proof.</strong> Put $f(a) = g(a) = 0$: the functions become continuous on $[a, x]$ for any $x \in (a, b)$. First, $g(x) \ne 0$: otherwise $g(a) = g(x) = 0$, and by Rolle’s theorem $g'$ would vanish somewhere. Now, with $x$ fixed, consider $H(t) = f(x)\,g(t) - g(x)\,f(t)$. Then $H(a) = 0$ and $H(x) = 0$, and by Rolle’s theorem there is $c \in (a, x)$ with $H'(c) = f(x)\,g'(c) - g(x)\,f'(c) = 0$. Hence $\frac{f(x)}{g(x)} = \frac{f'(c)}{g'(c)}$. As $x \to a$, the point $c$, squeezed between $a$ and $x$, also tends to $a$, and the right-hand side tends to $A$. For the left-hand and two-sided limits the argument is the same.</p>
+<p>An example where the rule is applied twice:</p>
+<div class="eq nonum">$$\lim_{x \to 0} \frac{e^x - 1 - x}{x^2} = \lim_{x \to 0} \frac{e^x - 1}{2x} = \lim_{x \to 0} \frac{e^x}{2} = \frac12.$$</div>
+<p>A numerical check: at $x = 0.1$ the fraction equals $0.5171$. Before each application check that the form really is $\frac00$: $\lim_{x \to 0}\frac{x + 1}{x + 2} = \frac12$, while “by L’Hôpital” it would come out as $1$. You can practise in the <a href="../../trainers/limit/lhopital/index.html">L’Hôpital’s rule trainer</a>.</p>
+</div>
+</details>
+</section>
+
+<section id="ml">
+  <h2>The rules in machine learning: the sigmoid and automatic differentiation</h2>
+<p>The sigmoid $\sigma(x) = \frac{1}{1 + e^{-x}}$ from <a data-lesson="1.4"></a> turns any number into a probability. Multiply the numerator and denominator by $e^x$ to avoid a nested function, and apply the quotient rule:</p>
+<div class="eq nonum">$$\begin{aligned} \sigma(x) &amp;= \frac{e^x}{e^x + 1}, \\ \sigma'(x) &amp;= \frac{e^x (e^x + 1) - e^x \cdot e^x}{(e^x + 1)^2} = \frac{e^x}{(e^x + 1)^2} = \frac{e^x}{e^x + 1} \cdot \frac{1}{e^x + 1}. \end{aligned}$$</div>
+<p>The second factor equals $1 - \sigma(x)$, and we arrive at one of the most used formulas of machine learning:</p>
+<div class="eq" id="eq-sig">$$\sigma'(x) = \sigma(x)\,\big(1 - \sigma(x)\big).$$</div>
+<p>It is convenient because the derivative is computed from the value already found: no second exponential is needed.</p>
+<div class="table-wrap">
+<table class="data">
+<thead><tr><th>$x$</th><th class="num">$0$</th><th class="num">$1$</th><th class="num">$2$</th><th class="num">$5$</th><th class="num">$10$</th></tr></thead>
+<tbody>
+<tr><td>$\sigma(x)$</td><td class="num">$0.5$</td><td class="num">$0.7311$</td><td class="num">$0.8808$</td><td class="num">$0.9933$</td><td class="num">$0.99995$</td></tr>
+<tr><td>$\sigma'(x)$</td><td class="num">$0.25$</td><td class="num">$0.1966$</td><td class="num">$0.1050$</td><td class="num">$0.0066$</td><td class="num">$0.00005$</td></tr>
+</tbody>
+</table>
+</div>
+<p>The greatest slope is $\frac14$, at zero: the product $s(1 - s)$ for $s \in (0, 1)$ is greatest at $s = \frac12$, because its derivative $1 - 2s$ changes sign from “$+$” to “$-$” exactly there. Far from zero the sigmoid is almost flat, and a neuron stops learning: shifting its input does not change the output. This is called <span class="term">saturation</span>.</p>
+<h3>The rules as a program</h3>
+<p>The rules <a class="eq-ref" href="#eq-lin"></a>, <a class="eq-ref" href="#eq-prod"></a>, <a class="eq-ref" href="#eq-quot"></a> share one design: to get the derivative of the result, the <em>values</em> and the <em>derivatives</em> of the parts are enough. So they can be carried out on numbers, without formulas. Let us store a pair “value, derivative” and teach it to add, multiply and divide:</p>
+<pre><code class="language-python">class Dual:
+    """A number together with its derivative."""
+    def __init__(self, val, der=0.0):
+        self.val, self.der = val, der
+
+    def __add__(self, o):
+        return Dual(self.val + o.val, self.der + o.der)
+
+    def __mul__(self, o):
+        return Dual(self.val * o.val, self.der * o.val + self.val * o.der)
+
+    def __truediv__(self, o):
+        return Dual(self.val / o.val,
+                    (self.der * o.val - self.val * o.der) / o.val ** 2)
+
+def f(x):
+    return x / (x * x + Dual(1.0))
+
+for a in (0.0, 1.0, 2.0):
+    y = f(Dual(a, 1.0))      # x' = 1
+    print(a, y.val, y.der)
+# 0.0 0.0 1.0
+# 1.0 0.5 0.0
+# 2.0 0.4 -0.12</code></pre>
+<p>The program does not know formula <a class="eq-ref" href="#eq-df"></a>, yet it prints the correct $f'(0) = 1$, $f'(1) = 0$, $f'(2) = -0.12$. This is automatic differentiation in forward mode. Libraries such as PyTorch apply the same rules in the reverse order; see <a data-lesson="8.1"></a>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+<div class="env warn" data-label="Multiplying the derivatives">
+<p>$(x \cdot e^x)' \ne 1 \cdot e^x$. Correct: $1 \cdot e^x + x \cdot e^x = (1 + x)\,e^x$. Differentiate the factors in turn and add.</p>
+</div>
+<div class="env warn" data-label="Mixing up the order in the numerator">
+<p>In $\frac{u'v - uv'}{v^2}$ the derivative of the numerator comes first. Swapping the terms flips the sign of the answer. A quick check: for $\frac{x}{1}$ the result must be $1$, not $-1$.</p>
+</div>
+<div class="env warn" data-label="Using the power rule on an exponential">
+<p>$(x^3)' = 3x^2$, but $(3^x)' \ne x \cdot 3^{x-1}$. In a power function the variable is in the base, in an exponential it is in the exponent; $(a^x)' = a^x \ln a$, which follows from the chain rule (<a data-lesson="2.4"></a>).</p>
+</div>
+<div class="env warn" data-label="Taking $f' = 0$ for a sign of an extremum">
+<p>For a differentiable function $f'(x_0) = 0$ is necessary for an extremum but not sufficient. Check that $f'$ changes sign, or look at the sign of $f''$. And do not forget the points with no derivative and the endpoints.</p>
+</div>
+<div class="env warn" data-label="Using the mean value theorem without checking its conditions">
+<p>For $|x|$ on $[-1, 1]$ the average slope is $0$, but no point has slope $0$: the function is not differentiable at zero. A single missing point is enough for the theorem to stop working.</p>
+</div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+<div class="exercise" data-stars="1" data-name="a sum of powers">
+<p>Find the derivative of $f(x) = 4x^3 - 5x^2 + 7 - \dfrac{2}{x}$ and its value at $x = 1$.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>Term by term: $f'(x) = 12x^2 - 10x + 0 + \frac{2}{x^2}$. The last term: $\left(-2x^{-1}\right)' = 2x^{-2}$. At $x = 1$ this is $12 - 10 + 2 = 4$.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="1" data-name="a product and its minimum">
+<p>Find the derivative of $f(x) = x^2 \ln x$ for $x &gt; 0$ and the point where the function has its minimum.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>$f'(x) = 2x \ln x + x^2 \cdot \frac1x = x\,(2\ln x + 1)$. The factor $x$ is positive, so the sign of the derivative is the sign of $2\ln x + 1$: minus for $x &lt; e^{-1/2}$ and plus for $x &gt; e^{-1/2}$. The minimum is at $x = e^{-1/2} \approx 0.607$, with value $e^{-1} \cdot \left(-\frac12\right) \approx -0.184$.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="the hyperbolic tangent">
+<p>The activation function $\tanh x = \dfrac{e^x - e^{-x}}{e^x + e^{-x}}$. Find the derivative of $e^{-x} = \frac{1}{e^x}$ by the quotient rule and prove that $(\tanh x)' = 1 - \tanh^2 x$. What is the greatest slope?</p>
+<details><summary>Solution</summary><div class="sol">
+<p>$\left(\frac{1}{e^x}\right)' = -\frac{e^x}{e^{2x}} = -e^{-x}$. Denote the numerator by $u$ and the denominator by $v$. Then $u' = e^x + e^{-x} = v$ and $v' = e^x - e^{-x} = u$. By the quotient rule</p>
+<div class="eq nonum">$$(\tanh x)' = \frac{v \cdot v - u \cdot u}{v^2} = 1 - \frac{u^2}{v^2} = 1 - \tanh^2 x.$$</div>
+<p>The greatest value is $1$, at $\tanh x = 0$, that is, at $x = 0$. This is four times larger than for the sigmoid.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="an inequality for the exponential">
+<p>Prove that $e^x \ge 1 + x$ for all $x$, with equality only at $x = 0$.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>Let $g(x) = e^x - 1 - x$. Then $g'(x) = e^x - 1$ is negative for $x &lt; 0$ and positive for $x &gt; 0$. So $g$ strictly decreases up to zero and strictly increases after it, and $g(x) &gt; g(0) = 0$ for all $x \ne 0$. Geometrically: the graph of the exponential lies above its tangent at zero.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="the F-score: what to improve">
+<p>The quality of a classifier is measured by the F-score $F = \dfrac{2pr}{p + r}$, where $p$ is precision and $r$ is recall. Now $p = 0.9$, $r = 0.3$. To which does $F$ respond more strongly: a small increase of $p$ (with $r$ fixed) or of $r$ (with $p$ fixed)?</p>
+<details><summary>Solution</summary><div class="sol">
+<p>Treat $r$ as a number and differentiate in $p$ by the quotient rule: $\frac{2r(p + r) - 2pr \cdot 1}{(p + r)^2} = \frac{2r^2}{(p + r)^2}$. By symmetry the derivative in $r$ is $\frac{2p^2}{(p + r)^2}$. Substitute: $\frac{0.18}{1.44} = 0.125$ and $\frac{1.62}{1.44} = 1.125$. $F$ responds to recall $9$ times more strongly: it pays to pull up the weaker of the two. At the moment $F = \frac{0.54}{1.2} = 0.45$.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="a full investigation">
+<p>Investigate $f(x) = \dfrac{x^2}{e^x}$: intervals of increase, extrema, inflection points.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>$f'(x) = \frac{2x e^x - x^2 e^x}{e^{2x}} = \frac{x(2 - x)}{e^x}$. The sign is that of $x(2 - x)$: the function increases on $(0, 2)$ and decreases on $(-\infty, 0)$ and $(2, +\infty)$. At zero there is a minimum $f(0) = 0$ (also the least value, since the function is non-negative), at $2$ a local maximum $f(2) = \frac{4}{e^2} \approx 0.541$. There is no greatest value: as $x \to -\infty$ the function grows without bound.</p>
+<p>$f''(x) = \frac{(2 - 2x)e^x - (2x - x^2)e^x}{e^{2x}} = \frac{x^2 - 4x + 2}{e^x}$. The roots are $2 \pm \sqrt2$, approximately $0.586$ and $3.414$; at each of them $f''$ changes sign, so these are inflection points.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="the sigmoid does not amplify differences">
+<p>Prove that $|\sigma(a) - \sigma(b)| \le \frac14\,|a - b|$ for any $a$ and $b$. Can $\frac14$ be replaced by a smaller number?</p>
+<details><summary>Solution</summary><div class="sol">
+<p>If $a = b$, both sides are zero. Otherwise by the mean value theorem $\sigma(a) - \sigma(b) = \sigma'(c)(a - b)$ for some $c$ between $a$ and $b$, and $0 &lt; \sigma'(c) \le \frac14$. Taking absolute values proves the inequality.</p>
+<p>The constant cannot be reduced: for $b = 0$ and $a \to 0$ the ratio $\frac{\sigma(a) - \sigma(0)}{a}$ tends to $\sigma'(0) = \frac14$ and exceeds any smaller number. It follows that a sigmoid does not amplify the error travelling back through a network: each such activation multiplies it by a number not exceeding $\frac14$ (the weights of the layer are a separate factor).</p>
+</div></details>
+</div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+<div class="takeaway">
+<ul>
+<li>Linearity: $(cu)' = cu'$, $(u \pm v)' = u' \pm v'$. A constant term disappears, a constant factor stays.</li>
+<li>Product: $(uv)' = u'v + uv'$, the two strips of the rectangle. Quotient: $\left(\frac uv\right)' = \frac{u'v - uv'}{v^2}$ for $v \ne 0$.</li>
+<li>Order of work: the rule of the last operation is applied first.</li>
+<li>Inverse function: $g'(y_0) = \frac{1}{f'(x_0)}$. This is how $(\ln x)' = \frac1x$ gives $(e^x)' = e^x$.</li>
+<li>Lagrange: $f(b) - f(a) = f'(c)(b - a)$ if $f$ is continuous on $[a, b]$ and differentiable on $(a, b)$. Hence $f' &gt; 0$ on an interval means the function increases, $f' &lt; 0$ that it decreases.</li>
+<li>Extrema are sought among the critical points; the type is determined by the sign change of $f'$ or by the sign of $f''$. For $\frac{x}{x^2+1}$ the maximum is $0.5$ at $1$.</li>
+<li>The sigmoid: $\sigma' = \sigma(1 - \sigma) \le \frac14$.</li>
+</ul>
+</div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+<div class="quiz"><script type="application/json">
+[
+{"q": "What is the derivative of $x^2 e^x$?", "options": ["$2x\\,e^x$", "$(x^2 + 2x)\\,e^x$", "$x^2 e^x$", "$2x + e^x$"], "answer": 1, "explain": "$(uv)' = u'v + uv' = 2x\\,e^x + x^2 e^x$. The option $2x\\,e^x$ is the product of the derivatives: the second contribution is lost."},
+{"q": "What is the derivative of $\\frac{x}{x + 1}$ for $x \\ne -1$?", "options": ["$1$", "$-\\frac{1}{(x+1)^2}$", "$\\frac{2x + 1}{(x+1)^2}$", "$\\frac{1}{(x+1)^2}$"], "answer": 3, "explain": "$\\frac{1 \\cdot (x + 1) - x \\cdot 1}{(x+1)^2} = \\frac{1}{(x+1)^2}$. A plus in the numerator would give $2x + 1$; the reversed order would give a minus."},
+{"q": "At $x = 3$ we know $u = 2$, $u' = 5$, $v = 4$, $v' = -1$. What is $(uv)'$ at this point?", "options": ["$18$", "$-5$", "$22$", "$4$"], "answer": 0, "explain": "$u'v + uv' = 5 \\cdot 4 + 2 \\cdot (-1) = 18$. The number $-5$ is $u'v'$, and $22$ comes from losing the sign of $v'$."},
+{"q": "At some point the sigmoid equals $0.9$. What is its derivative there?", "options": ["$0.9$", "$0.25$", "$0.09$", "We need to know $x$"], "answer": 2, "explain": "$\\sigma' = \\sigma(1 - \\sigma) = 0.9 \\cdot 0.1 = 0.09$. The argument itself is not needed; $0.25$ is the slope at zero only."},
+{"q": "A function $f$ is strictly increasing and differentiable, $f(2) = 5$, $f'(2) = 4$, and $g$ is the inverse of $f$. What is $g'(5)$?", "options": ["$4$", "$\\frac14$", "$-\\frac14$", "$\\frac15$"], "answer": 1, "explain": "$g'(y_0) = 1 / f'(x_0)$ where $y_0 = f(x_0)$: the point $5$ corresponds to $x_0 = 2$, and $g'(5) = \\frac14$."},
+{"q": "A differentiable function has $f'(x_0) = 0$. What follows?", "options": ["$x_0$ is an extremum", "The tangent is horizontal; an extremum is possible but not guaranteed", "$f$ is constant near $x_0$", "$f''(x_0) = 0$"], "answer": 1, "explain": "Fermat’s theorem works one way: extremum ⇒ $f' = 0$. For $x^3$ at zero $f' = 0$, yet there is no extremum."},
+{"q": "For which function on $[-1, 1]$ does the mean value theorem <em>not</em> apply?", "options": ["$x^3$", "$e^x$", "$|x|$", "$\\frac{x}{x^2 + 1}$"], "answer": 2, "explain": "$|x|$ is not differentiable at $0 \\in (-1, 1)$. The others are differentiable on the whole line."},
+{"q": "We know that $f'(4) = 0$ and $f''(4) = -3$. What happens at $4$?", "options": ["a local maximum", "a local minimum", "an inflection point", "nothing definite can be said"], "answer": 0, "explain": "$f'' &lt; 0$: the slope decreases through zero, changing from plus to minus. This is a peak. The test is inconclusive only when $f'' = 0$."}
+]
+</script></div>
+</section>
+
+</main>
+</body>
+</html>

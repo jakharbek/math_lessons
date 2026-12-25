@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" data-lesson="1.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>1.1 Numbers and sets — Math, bone by bone</title>
+  <meta name="description" content="Numbers and sets bone by bone: set operations, why fractions are repeating decimals, the irrationality of √2, absolute value as distance, intervals and neighborhoods, the supremum and completeness of the real line, floating-point numbers.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_1_1/kit.js,../../../lessons/lesson_1_1/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">Everything that follows in the course is a statement about numbers and sets of numbers. A derivative asks what happens “near a point”, a loss compares answers “by distance”, and a computer stores approximations of numbers, not the numbers themselves. In this lesson each of these words gets an exact meaning.</p>
+  <p>One question will run through the whole lesson. Draw a square with side $1$. By the Pythagorean theorem the square of its diagonal $d$ equals $1^2 + 1^2$, that is,</p>
+  <div class="eq" id="eq-diag">$$d^2 = 2.$$</div>
+  <p>The diagonal is there: you can measure it with a ruler. But what number is it? Let us search for it with one, two, three decimal places:</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>places</th><th>$a$ — smaller</th><th>$a^2$</th><th>$b$ — larger</th><th>$b^2$</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>$1.4$</td><td>$1.96$</td><td>$1.5$</td><td>$2.25$</td></tr>
+      <tr><td>2</td><td>$1.41$</td><td>$1.9881$</td><td>$1.42$</td><td>$2.0164$</td></tr>
+      <tr><td>3</td><td>$1.414$</td><td>$1.999396$</td><td>$1.415$</td><td>$2.002225$</td></tr>
+      <tr><td>4</td><td>$1.4142$</td><td>$1.99996164$</td><td>$1.4143$</td><td>$2.00024449$</td></tr>
+    </tbody>
+  </table></div>
+  <p>We get closer and closer to two but never hit it. There are two possible explanations: we have not yet reached the right digit, or the right fraction does not exist at all. The second one is true, and we will prove it. Then we will have to explain what a number is if it cannot be written as a fraction, and why there is room for it on the line.</p>
+</section>
+
+<section id="sets">
+  <h2>Sets</h2>
+  <div class="env intuition">
+    <p>A set is a box to which you can put a single question: is this object inside? The box does not remember order or repetitions.</p>
+  </div>
+  <div class="env def" data-name="set and element">
+    <p>A <strong>set</strong> is a collection of objects such that for every object it is determined whether it belongs to the collection or not. The objects that belong are called <strong>elements</strong>. The notation $a \in A$ reads “$a$ belongs to $A$”, and $a \notin A$ reads “$a$ does not belong to $A$”. The set with no elements is called the <strong>empty set</strong> and is denoted by $\varnothing$.</p>
+  </div>
+  <p>This is a description rather than a rigorous definition: the word “collection” is not reduced to simpler words here. It is enough for this course; the axioms of set theory belong to mathematical logic.</p>
+  <p>A set can be given in two ways: list the elements, $\{0, 1\}$, or state a condition, $\{x \in A : \text{condition on } x\}$ — “all $x$ in $A$ for which the condition holds”. Since only membership matters, $\{0, 1\} = \{1, 0\} = \{0, 1, 1\}$.</p>
+  <div class="env def" data-name="subset and operations">
+    <p>$A \subset B$ (“$A$ is a <strong>subset</strong> of $B$”) means that every element of $A$ is an element of $B$. Sets are equal if $A \subset B$ and $B \subset A$. Furthermore,</p>
+    <ul>
+      <li>the <strong>intersection</strong> $A \cap B$ consists of the elements that lie in both $A$ and $B$;</li>
+      <li>the <strong>union</strong> $A \cup B$ consists of the elements that lie in at least one of them;</li>
+      <li>the <strong>difference</strong> $A \setminus B$ consists of the elements of $A$ that are not in $B$.</li>
+    </ul>
+  </div>
+  <p>Do not confuse $\in$ and $\subset$: an element stands to the left of $\in$, a set stands to the left of $\subset$. It is true that $1 \in \{0, 1\}$ and $\{1\} \subset \{0, 1\}$, but the notation $1 \subset \{0, 1\}$ makes no sense.</p>
+  <div class="env example" data-name="training and test sets">
+    <p>Let $D$ be a set of $1000$ labeled objects. It is split into a training part $T$ and a test part $E$. The two requirements for the split are two equalities: $T \cup E = D$ (nothing is lost) and $T \cap E = \varnothing$ (the model does not see the test in advance). If the second one is violated, we speak of data leakage: the quality on the test will look better than it is.</p>
+  </div>
+</section>
+
+<section id="systems">
+  <h2>Number sets: why each of them was needed</h2>
+  <p>New numbers were introduced when the old ones were not enough to solve a simple equation.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>set</th><th>what is in it</th><th>what became solvable</th></tr></thead>
+    <tbody>
+      <tr><td>$\mathbb{N} = \{1, 2, 3, \ldots\}$</td><td>natural numbers: the numbers for counting</td><td>$x + 2 = 5$, $x = 3$</td></tr>
+      <tr><td>$\mathbb{Z} = \{\ldots, -1, 0, 1, \ldots\}$</td><td>integers: zero and negatives are added</td><td>$x + 5 = 3$, $x = -2$</td></tr>
+      <tr><td>$\mathbb{Q} = \left\{\frac{p}{q} : p \in \mathbb{Z},\ q \in \mathbb{N}\right\}$</td><td>rational numbers: fractions are added</td><td>$3x = 2$, $x = \frac23$</td></tr>
+      <tr><td>$\mathbb{R}$</td><td>real numbers: the whole number line</td><td>$x^2 = 2$, $x = \pm\sqrt2$</td></tr>
+    </tbody>
+  </table></div>
+  <div class="eq" id="eq-chain">$$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}.$$</div>
+  <p>In this course zero is not a natural number; in programming and in many books $\mathbb{N}$ starts from zero, so the convention is always worth checking. The first three sets are fully defined. About $\mathbb{R}$ we have only said “the whole line” so far — the exact meaning will appear in the section on completeness.</p>
+</section>
+
+<section id="rational">
+  <h2>How to recognize a fraction by its decimal expansion</h2>
+  <p>Divide $1$ by $7$ by hand. At each step the remainder is multiplied by $10$ and divided by $7$ again: the remainders go $1, 3, 2, 6, 4, 5, 1$ — and the one is back. From here the division must follow the same path, so $\frac17 = 0.(142857)$; the parentheses hold the <span class="term">period</span>, the repeating group of digits.</p>
+
+  <div data-widget="period">
+    <p class="figcaption">The horizontal axis is the division step, the vertical axis is the remainder, and below the axis is the digit obtained at that step. The teal points mark the first repetition of a remainder. Change the numerator and the denominator: for $\frac{1}{4}$ the remainder reaches zero, for $\frac{1}{6}$ the period does not start at once, and for $\frac{1}{29}$ it has length $28$ — the longest possible for the denominator $29$.</p>
+  </div>
+
+  <div class="env thm" data-name="rational numbers and repeating decimals">
+    <p>A number is rational if and only if it can be written as a terminating or repeating decimal. If $x = \frac{p}{q}$, the length of the period is at most $q - 1$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><strong>Fraction → period.</strong> The sign and the integer part change nothing, so let $0 \le p &lt; q$. Put $r_0 = p$ and keep dividing: $10\, r_{i-1} = c_i q + r_i$, where $0 \le r_i &lt; q$. Since $r_{i-1} &lt; q$, the number $c_i$ is a digit from $0$ to $9$. Substituting these equalities into one another, we get</p>
+      <div class="eq nonum">$$\frac{p}{q} = 0.c_1 c_2 \ldots c_n + \frac{r_n}{q \cdot 10^n}, \qquad 0 \le \frac{r_n}{q \cdot 10^n} &lt; \frac{1}{10^n},$$</div>
+      <p>so $c_1, c_2, \ldots$ are the decimal digits of $\frac pq$. If some remainder is zero, the decimal terminates. If not, the remainders $r_0, r_1, \ldots, r_{q-1}$ are $q$ numbers, while there are only $q - 1$ possible non-zero values. Hence two of them coincide: $r_i = r_j$, $i &lt; j \le q - 1$. The next digit and the next remainder depend only on the current remainder, so after step $j$ everything that happened after step $i$ repeats. We have a period of length $j - i \le q - 1$.</p>
+      <p><strong>Period → fraction.</strong> A terminating decimal with $n$ places is an integer divided by $10^n$. Now let $x$ have $m$ places before the period, and let the period have length $k$. The numbers $10^{m+k} x$ and $10^m x$ have the same infinite tail after the point, so their difference is an integer $M$. Hence $x = \dfrac{M}{10^{m+k} - 10^m}$ is a fraction.</p>
+    </div>
+  </details>
+  <div class="env example" data-name="from a period to a fraction">
+    <p>$x = 0.272727\ldots$: the period has two digits, so we multiply by $100$. Then $100x - x = 27$, which gives $x = \frac{27}{99} = \frac{3}{11}$. In the same way $y = 0.999\ldots$ gives $10y - y = 9$, that is, $y = 1$: the notations $0.(9)$ and $1$ stand for one number. Only terminating decimals other than zero have a second notation: $0.25 = 0.24(9)$.</p>
+  </div>
+  <details class="deeper">
+    <summary>When the decimal terminates</summary>
+    <div class="deeper-body">
+      <p>A fraction $\frac{p}{q}$ in lowest terms terminates in the decimal system exactly when $q$ has no prime divisors other than $2$ and $5$. If $x = \frac{M}{10^n}$, then after reduction the denominator divides $10^n = 2^n 5^n$. Conversely, if $q = 2^s 5^t$, multiply the numerator and the denominator to reach $10^{\max(s, t)}$.</p>
+      <p>In the binary system the base is $2$, and only fractions whose denominator is a power of two terminate. The number $\frac{1}{10}$ is not one of them: $0.1 = 0.0(0011)_2$. This will explain the odd behavior of the computer at the end of the lesson.</p>
+    </div>
+  </details>
+</section>
+
+<section id="root">
+  <h2>The diagonal of a square is not a fraction</h2>
+  <p>Back to the number $d$ with $d^2 = 2$. Trying digits proves nothing: however many fractions we test, infinitely many remain untested. We need an argument about all fractions at once.</p>
+  <div class="env thm" data-name="irrationality of √2">
+    <p>There is no rational number whose square equals $2$.</p>
+  </div>
+  <details class="proof" open>
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>First note: if $p$ is an integer and $p^2$ is even, then $p$ is even too. Indeed, the square of an odd number is odd: $(2k + 1)^2 = 2(2k^2 + 2k) + 1$.</p>
+      <p>Suppose that $\left(\frac{p}{q}\right)^2 = 2$. We may assume the fraction is in lowest terms: common factors can be cancelled in advance. Then</p>
+      <div class="eq" id="eq-parity">$$p^2 = 2q^2.$$</div>
+      <p>The right-hand side is even, so $p$ is even: $p = 2k$. Substitute: $4k^2 = 2q^2$, that is, $q^2 = 2k^2$. Hence $q$ is even as well. But then $\frac pq$ can be reduced by $2$ — contrary to our choice. The assumption is false.</p>
+    </div>
+  </details>
+  <p>The numbers of the line that are not fractions are called <span class="term">irrational</span>. By the previous theorem their decimal expansion is infinite and non-repeating: $\sqrt2 = 1.41421356\ldots$ will never start going in circles.</p>
+  <details class="deeper">
+    <summary>The root of any natural number</summary>
+    <div class="deeper-body">
+      <p>If $n \in \mathbb{N}$ is not a perfect square, then $\sqrt n$ is irrational. Let $\sqrt n = \frac pq$, and let $q$ be the <em>smallest</em> natural number for which $q\sqrt n$ is an integer. Take the integer $k$ with $k &lt; \sqrt n &lt; k + 1$ and consider $q' = q(\sqrt n - k) = q\sqrt n - qk$. This is an integer, and $0 &lt; q' &lt; q$. Moreover, $q'\sqrt n = qn - k \cdot q\sqrt n$ is an integer too. We have found a smaller natural number with the same property — a contradiction.</p>
+      <p>So $\sqrt3$, $\sqrt5$, $\sqrt{12}$ are irrational, while $\sqrt4 = 2$ and $\sqrt{49} = 7$ are not: the root sign itself decides nothing.</p>
+    </div>
+  </details>
+
+  <div data-widget="zoom-root">
+    <p class="figcaption">The upper line is the segment $[a_n,\, b_n]$ with $n$ decimal places; the lower one is its teal tenth, magnified $10$ times. The “× 10” button reveals the next digit. The tick marks are rational numbers, and the blue bar never lands on any of them.</p>
+  </div>
+</section>
+
+<section id="modulus">
+  <h2>Absolute value and distance</h2>
+  <p>To say “$1.414$ is close to $\sqrt2$” we must be able to measure the distance between numbers.</p>
+  <div class="env def" data-name="absolute value">
+    <p>The <strong>absolute value</strong> (modulus) of a number $x$ is</p>
+    <div class="eq nonum">$$|x| = \begin{cases} x, &amp; x \ge 0, \\ -x, &amp; x &lt; 0. \end{cases}$$</div>
+    <p>The <strong>distance</strong> between the points $a$ and $b$ of the number line is the number $|a - b|$.</p>
+  </div>
+  <p>The absolute value is never negative: for $x &lt; 0$ the number $-x$ is positive. If there is a sum under the modulus, it helps to see a difference in it: $|x + 1| = |x - (-1)|$ is the distance to the point $-1$, not to $1$.</p>
+  <div class="env thm" data-name="properties of the absolute value">
+    <p>For any real $x$, $y$, $a$ and any $r &gt; 0$:</p>
+    <ol>
+      <li>$|x - a| &lt; r$ if and only if $a - r &lt; x &lt; a + r$;</li>
+      <li>$|x + y| \le |x| + |y|$ — the triangle inequality.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>1. Let $t = x - a$. The number $|t|$ is the larger of the two numbers $t$ and $-t$. So $|t| &lt; r$ is equivalent to the pair of inequalities $t &lt; r$ and $-t &lt; r$, that is, $-r &lt; t &lt; r$. Add $a$ to all parts.</p>
+      <p>2. For any number, $-|x| \le x \le |x|$ and $-|y| \le y \le |y|$. Add them up: $-(|x| + |y|) \le x + y \le |x| + |y|$. Hence both numbers $x + y$ and $-(x + y)$ are at most $|x| + |y|$, and $|x + y|$ is one of them.</p>
+    </div>
+  </details>
+  <p>Substituting $x = a - c$ and $y = c - b$, we get $|a - b| \le |a - c| + |c - b|$: a route through a third point is no shorter than the direct one. In exactly this form the inequality will work in proofs about limits (<a data-lesson="2.1"></a>).</p>
+</section>
+
+<section id="intervals">
+  <h2>Intervals and operations on them</h2>
+  <p>Most often we need sets of the form “all numbers from here to there”. A square bracket means the endpoint is included, a parenthesis means it is not.</p>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>notation</th><th>condition</th><th>name</th></tr></thead>
+    <tbody>
+      <tr><td>$[a, b]$</td><td>$a \le x \le b$</td><td>closed interval (segment)</td></tr>
+      <tr><td>$(a, b)$</td><td>$a &lt; x &lt; b$</td><td>open interval</td></tr>
+      <tr><td>$[a, b)$, $(a, b]$</td><td>$a \le x &lt; b$, $a &lt; x \le b$</td><td>half-open intervals</td></tr>
+      <tr><td>$[a, +\infty)$, $(-\infty, b)$</td><td>$x \ge a$, $x &lt; b$</td><td>rays</td></tr>
+    </tbody>
+  </table></div>
+  <p>The symbol $\infty$ is not a number but a way to say “without bound”, so it always comes with a parenthesis. A probability is a number in $[0, 1]$; the output of a sigmoid (<a data-lesson="1.4"></a>) is a number in $(0, 1)$: the endpoints are never reached.</p>
+  <div class="env example" data-name="absolute value and intersection">
+    <p>The inequality $|x - 3| \le 2$ says that the distance to the point $3$ is at most $2$, that is, $x \in [1, 5]$. Let $A = [1, 5]$, $B = (4, 7)$. The point $4$ lies in $A$ but not in $B$; the point $5$ lies in both. So $A \cap B = (4, 5]$, $A \cup B = [1, 7)$, $A \setminus B = [1, 4]$.</p>
+  </div>
+
+  <div data-widget="set-ops">
+    <p class="figcaption">The blue interval is $A$, the orange one is $B$, the teal one is the result. A filled circle means the endpoint is included, an empty one means it is not. Drag the ends or move them with the arrow keys, and see how the ends of the result change when you tick or untick the “endpoints included” boxes.</p>
+  </div>
+
+  <div class="env example" data-name="IoU — how well two sets match">
+    <p>A model found an event in a recording from second $4$ to second $7$, while the annotation says from $1$ to $5$. How well do they match? Take the ratio of the size of the intersection to the size of the union (intersection over union):</p>
+    <div class="eq" id="eq-iou">$$\mathrm{IoU}(A, B) = \frac{\text{size of } A \cap B}{\text{size of } A \cup B} = \frac{5 - 4}{7 - 1} = \frac16 \approx 0.167.$$</div>
+    <p>For intervals the size is the length, for boxes in an image it is the area, for finite sets it is the number of elements (then this is the Jaccard index). IoU lies in $[0, 1]$: zero means nothing in common, one means a complete match.</p>
+  </div>
+</section>
+
+<section id="neighborhood">
+  <h2>A neighborhood: the exact meaning of “near”</h2>
+  <div class="env def" data-name="ε-neighborhood">
+    <p>Let $\varepsilon &gt; 0$. The <strong>$\varepsilon$-neighborhood</strong> of a point $a$ is the interval</p>
+    <div class="eq" id="eq-nbhd">$$U_\varepsilon(a) = (a - \varepsilon,\, a + \varepsilon) = \{x \in \mathbb{R} : |x - a| &lt; \varepsilon\}.$$</div>
+    <p>The <strong>punctured</strong> neighborhood is the same interval without the point $a$ itself: the condition is $0 &lt; |x - a| &lt; \varepsilon$.</p>
+  </div>
+  <p>Let us read the second notation piece by piece.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>$\{x \in \mathbb{R} : \ldots\}$ — selection by a condition</summary>
+      <div class="bone-body"><p>Go through all real $x$ and keep those for which the statement after the colon is true. The letter $x$ is a temporary name: $\{t \in \mathbb{R} : |t - a| &lt; \varepsilon\}$ is the same set.</p></div>
+    </details>
+    <details class="bone">
+      <summary>$|x - a|$ — the distance from $x$ to the center</summary>
+      <div class="bone-body"><p>The center $a$ is fixed, $x$ varies. The modulus treats both sides equally: the points $a - 0.1$ and $a + 0.1$ are equally far from $a$.</p></div>
+    </details>
+    <details class="bone">
+      <summary>$&lt; \varepsilon$ — strictly less than the tolerance</summary>
+      <div class="bone-body"><p>The sign is strict, so the endpoints $a \pm \varepsilon$ are not included. This gives a useful property: every point of a neighborhood has its own small neighborhood that lies entirely inside. For $x \in U_\varepsilon(a)$ the radius $\varepsilon - |x - a| &gt; 0$ will do.</p></div>
+    </details>
+    <details class="bone">
+      <summary>$0 &lt; |x - a|$ — the extra condition of a punctured neighborhood</summary>
+      <div class="bone-body"><p>The distance is greater than zero, so $x \ne a$. This is how we speak about the behavior of a function near a point without asking what happens at the point itself: the function may even be undefined there.</p></div>
+    </details>
+  </div>
+  <p>By itself “near” means nothing: $1.4$ is near $\sqrt2$ for a carpenter and far from it for an engineer. The number $\varepsilon$ (“epsilon”) is a tolerance fixed in advance. The number $1.414$ lies in $U_{0.001}(\sqrt2)$ because $|1.414 - \sqrt2| \approx 0.00021 &lt; 0.001$, while $1.41$ does not: $|1.41 - \sqrt2| \approx 0.0042$.</p>
+  <div class="env thm" data-name="different points can be separated">
+    <p>If $a \ne b$, then for $\varepsilon = \frac{|a - b|}{2}$ the neighborhoods $U_\varepsilon(a)$ and $U_\varepsilon(b)$ have no points in common. Corollary: if $|a - b| &lt; \varepsilon$ for <em>every</em> $\varepsilon &gt; 0$, then $a = b$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Let a point $x$ lie in both neighborhoods. Then by the triangle inequality $|a - b| \le |a - x| + |x - b| &lt; \varepsilon + \varepsilon = |a - b|$. A number cannot be less than itself, so there is no such point.</p>
+      <p>Corollary: if $a \ne b$, then for $\varepsilon = |a - b| &gt; 0$ the condition would give $|a - b| &lt; |a - b|$, which is impossible.</p>
+    </div>
+  </details>
+
+  <div data-widget="separate">
+    <p class="figcaption">The blue and orange bands are the neighborhoods of the points $a$ and $b$; the empty circles are the endpoints, which do not belong to them. Move the points and the radius $\varepsilon$: the common points disappear exactly when $\varepsilon$ becomes at most half the distance.</p>
+  </div>
+  <p>It is a small theorem, but the uniqueness of a limit rests on it: a number cannot be arbitrarily close to two different points at once. The corollary also gives a technique you will meet again and again: to prove an equality, show that the difference is smaller than any tolerance.</p>
+</section>
+
+<section id="complete">
+  <h2>Completeness: the line has no holes</h2>
+  <p>There is no $\sqrt2$ among the fractions. Why are we sure it is there on the line? Look at the set of approximations from below: $S = \{x \in \mathbb{R} : x \ge 0,\ x^2 &lt; 2\}$. It contains $1.4$, $1.41$, $1.414$, … On the right it is bounded by $1.5$, $1.42$, $1.415$, … We would like to take the leftmost of the right-hand bounds.</p>
+  <div class="env def" data-name="upper bound and supremum">
+    <p>A number $M$ is an <strong>upper bound</strong> of a set $A$ if $x \le M$ for all $x \in A$. The smallest of the upper bounds is called the <strong>least upper bound</strong>, or <strong>supremum</strong>, and is denoted by $\sup A$. The greatest lower bound $\inf A$ is defined in the same way, as the largest of the lower bounds.</p>
+  </div>
+  <p>The supremum does not have to belong to the set: $\sup\,[0, 1] = \sup\,[0, 1) = 1$, although in the second case one is not included and there is no largest element. A single property distinguishes the line from the collection of fractions.</p>
+  <div class="env def" data-name="real numbers">
+    <p>The <strong>real numbers</strong> $\mathbb{R}$ are numbers that obey the usual rules of arithmetic and comparison and the <strong>completeness axiom</strong>: every non-empty set that has an upper bound has a least upper bound in $\mathbb{R}$.</p>
+  </div>
+  <p>That such numbers exist and are determined uniquely by these properties is proved separately; we take it for granted. A convenient model to keep in mind is all infinite decimals.</p>
+  <div class="env thm" data-name="√2 exists in ℝ and does not exist in ℚ">
+    <p>For $S = \{x \in \mathbb{R} : x \ge 0,\ x^2 &lt; 2\}$ the number $s = \sup S$ satisfies $s^2 = 2$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>$S$ is non-empty ($1 \in S$) and bounded above by $2$ (if $x &gt; 2$, then $x^2 &gt; 4$), so $s$ exists, and $s \ge 1$. Let us rule out two cases.</p>
+      <p><strong>Let $s^2 &lt; 2$.</strong> Take $h$ with $0 &lt; h &lt; 1$ and $h &lt; \frac{2 - s^2}{2s + 1}$. Then $(s + h)^2 = s^2 + h(2s + h) &lt; s^2 + h(2s + 1) &lt; 2$, that is, $s + h \in S$. But $s + h &gt; s$, so $s$ is not an upper bound. A contradiction.</p>
+      <p><strong>Let $s^2 &gt; 2$.</strong> Take $h = \frac{s^2 - 2}{2s} &gt; 0$. Then $s - h = \frac{s^2 + 2}{2s} &gt; 0$ and $(s - h)^2 = s^2 - 2sh + h^2 &gt; s^2 - 2sh = 2$. Hence all $x \in S$ are less than $s - h$, and $s - h$ is an upper bound smaller than $s$. Again a contradiction.</p>
+      <p>What remains is $s^2 = 2$. There is no such number in $\mathbb{Q}$, so the same set taken among fractions only has no least upper bound among fractions: the rational line has holes in exactly this sense.</p>
+    </div>
+  </details>
+  <p>There are many holes, yet fractions are everywhere on the line too.</p>
+  <div class="env thm" data-name="density of the rational numbers">
+    <p>1) For every $x \in \mathbb{R}$ there is a natural number $n &gt; x$ (the Archimedean property). 2) Between any two real numbers $a &lt; b$ there is a rational number and there is an irrational one.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>1) If all natural numbers were at most $x$, the set $\mathbb{N}$ would have a supremum $s$. The number $s - 1$ is less than $s$ and therefore is not an upper bound: there is $n &gt; s - 1$. Then $n + 1 &gt; s$ is a natural number greater than the supremum. A contradiction.</p>
+      <p>2) By the first part find a natural $n &gt; \frac{1}{b - a}$, that is, $\frac1n &lt; b - a$: the marks of a ruler with step $\frac1n$ are closer together than the ends of the interval. Let $m$ be the smallest integer greater than $na$. Then $m - 1 \le na$, and $a &lt; \frac mn \le a + \frac1n &lt; b$: the rational number $\frac mn$ is found.</p>
+      <p>For an irrational number, find a fraction $r$ between $a - \sqrt2$ and $b - \sqrt2$. Then $a &lt; r + \sqrt2 &lt; b$. The sum $r + \sqrt2$ is irrational: otherwise $\sqrt2 = (r + \sqrt2) - r$ would be a difference of two fractions, that is, a fraction.</p>
+    </div>
+  </details>
+  <p>A practical conclusion: any real number can be approximated by a fraction to any given accuracy $\varepsilon &gt; 0$. All computations on a computer rest on this.</p>
+</section>
+
+<section id="float">
+  <h2>Numbers in a computer: only fractions, and not all of them</h2>
+  <p>A float64 number is a sign, $53$ significant binary digits and an exponent. So a computer stores a finite set of fractions whose denominators are powers of two, and rounds everything else to the nearest of them. The number $0.1$ repeats in the binary system and is therefore stored inexactly. Let us check.</p>
+  <pre><code class="language-python">import numpy as np
+
+a = 0.1 + 0.2
+print(a, a == 0.3)                             # 0.30000000000000004 False
+print(abs(a - 0.3) &lt; 1e-9, np.isclose(a, 0.3))  # True True
+print(f"{0.1:.20f}")                           # 0.10000000000000000555
+print(np.spacing(1.0), np.spacing(1e16))       # 2.220446049250313e-16 2.0
+print(1e16 + 1 == 1e16)                        # True
+print(np.float32(16777216) + np.float32(1))    # 1.6777216e+07
+</code></pre>
+  <p>What we see here:</p>
+  <ul>
+    <li><strong>Equality is unreliable.</strong> Instead of $x = y$ one checks $|x - y| &lt; \varepsilon$ — membership in a neighborhood. The function <code>np.isclose</code> does exactly this.</li>
+    <li><strong>The grid step grows with the number.</strong> Near $1$ neighboring numbers are $2^{-52} \approx 2.2 \cdot 10^{-16}$ apart, near $10^{16}$ already $2$ apart. What stays constant is the relative accuracy: about $16$ significant decimal digits.</li>
+    <li><strong>A small addend may vanish.</strong> float32 has only $24$ binary digits, and $2^{24} + 1$ is rounded back to $2^{24} = 16\,777\,216$. Neural networks are trained in float32 and even shorter formats, so the order of addition and the scale of numbers matter there.</li>
+  </ul>
+  <p>This is also where the tolerance for comparing gradients in <a data-lesson="8.4" data-case="prep"></a> comes from: two correctly computed numbers almost never agree to the last digit.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="“There is a root, so the number is irrational”">
+    <p>$\sqrt4 = 2$ and $\sqrt{0.25} = 0.5$ are rational. What is irrational is the root of a natural number that is not a perfect square. Conversely, a sum of irrational numbers can be rational: $\sqrt2 + (3 - \sqrt2) = 3$.</p>
+  </div>
+  <div class="env warn" data-label="Taking 1.4142 for the exact value of √2">
+    <p>A calculator shows a terminating decimal, that is, a rational number. It is correct to write $\sqrt2 \approx 1.4142$, not $\sqrt2 = 1.4142$: the square of this decimal is $1.99996164$.</p>
+  </div>
+  <div class="env warn" data-label="Losing the endpoints of intervals">
+    <p>$|x - 3| &lt; 2$ gives $(1, 5)$, while $|x - 3| \le 2$ gives $[1, 5]$. In an intersection an endpoint survives only if it belongs to both sets: $[1, 5] \cap (4, 7) = (4, 5]$. There is no such notation as $[1, +\infty]$ here.</p>
+  </div>
+  <div class="env warn" data-label="Reading |x + 1| as the distance to 1">
+    <p>$|x + 1| = |x - (-1)|$ is the distance to the point $-1$. The solution of $|x + 1| &lt; 3$ is the interval $(-4, 2)$, not $(-2, 4)$.</p>
+  </div>
+  <div class="env warn" data-label="Confusing the supremum with the largest element">
+    <p>The set $[0, 1)$ has no largest element: for every $x &lt; 1$ in it the number $\frac{x + 1}{2}$ is greater than $x$ and still less than $1$. The supremum does exist and equals $1$.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Problems</h2>
+  <div class="exercise" data-stars="1" data-name="sorting numbers">
+    <p>For each number name the smallest of the sets $\mathbb{N}, \mathbb{Z}, \mathbb{Q}, \mathbb{R}$ that contains it: $-\sqrt9$; $\;0.(3)$; $\;\sqrt{16}$; $\;\sqrt8$; $\;0$; $\;\frac{12}{4}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Simplify first. $-\sqrt9 = -3 \in \mathbb{Z}$; $0.(3) = \frac13 \in \mathbb{Q}$; $\sqrt{16} = 4 \in \mathbb{N}$; $\sqrt8$ is irrational ($8$ is not a perfect square), so only $\mathbb{R}$; $0 \in \mathbb{Z}$ (zero is not natural in this course); $\frac{12}{4} = 3 \in \mathbb{N}$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="a delayed period">
+    <p>Write the number $x = 0.3181818\ldots = 0.3(18)$ as a fraction in lowest terms.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>There is one digit before the period and the period has two, so we compare $1000x = 318.1818\ldots$ and $10x = 3.1818\ldots$. The difference is $990x = 315$, which gives $x = \frac{315}{990} = \frac{7}{22}$ (reduced by $45$).</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="inequalities with absolute value">
+    <p>Solve the inequalities $|2x - 1| \le 5$ and $|x + 1| &lt; 3$ and find the intersection, the union and the IoU of the two resulting intervals.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The first: $-5 \le 2x - 1 \le 5$, that is, $-2 \le x \le 3$, $A = [-2, 3]$. The second: the distance to $-1$ is less than $3$, $B = (-4, 2)$.</p>
+      <p>$A \cap B = [-2, 2)$: the point $-2$ lies in both, the point $2$ is not in $B$. $A \cup B = (-4, 3]$. $\mathrm{IoU} = \frac{2 - (-2)}{3 - (-4)} = \frac47 \approx 0.571$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="how many fractions are outside">
+    <p>Consider the numbers $1, \frac12, \frac13, \ldots, \frac1n, \ldots$ How many of them are <em>not</em> in $U_{0.01}(0)$? Prove that for any $\varepsilon &gt; 0$ only finitely many of these fractions are outside $U_\varepsilon(0)$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The condition for being inside: $\left|\frac1n - 0\right| &lt; 0.01$, that is, $n &gt; 100$. The number $\frac{1}{100} = 0.01$ is still outside: the inequality is strict. Exactly $100$ numbers are outside.</p>
+      <p>In general $\frac1n &lt; \varepsilon$ is equivalent to $n &gt; \frac1\varepsilon$. By the Archimedean property there is a natural $N &gt; \frac1\varepsilon$, and all the fractions with numbers $n \ge N$ are inside. Fewer than $N$ numbers are outside. This is the definition of the limit of a sequence in ready-made form — see <a data-lesson="2.1"></a>.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="feature scaling">
+    <p>The feature “age” takes values from $20$ to $70$. The scaling $x' = \frac{x - 20}{70 - 20}$ is applied to every value. a) What interval does $x'$ run through? b) What has the distance between the ages $30$ and $45$ become? c) The age $80$ turned up in the test set. What do we get?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>a) From $20 \le x \le 70$ it follows that $0 \le x - 20 \le 50$ and $0 \le x' \le 1$, that is, $x' \in [0, 1]$; the endpoints are reached.</p>
+      <p>b) $|x'_1 - x'_2| = \frac{|x_1 - x_2|}{50}$: a shift does not change distances, the division reduces them $50$ times. It was $15$, now it is $0.3$.</p>
+      <p>c) $\frac{60}{50} = 1.2 \notin [0, 1]$. The bounds were taken from the training set, and new data may leave the segment. If the model needs numbers from $[0, 1]$, this has to be handled separately.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="difference of sets">
+    <p>Prove that for any sets $A \setminus (B \cup C) = (A \setminus B) \cap (A \setminus C)$. Check it on $A = [0, 10]$, $B = [2, 4)$, $C = (3, 6]$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Equality of sets is two inclusions. Let $x$ lie on the left: $x \in A$, and $x$ is in neither $B$ nor $C$. Then $x \in A \setminus B$ and $x \in A \setminus C$, that is, $x$ lies on the right. Conversely, if $x$ lies on the right, then $x \in A$, $x \notin B$ and $x \notin C$, hence $x \notin B \cup C$ — $x$ lies on the left.</p>
+      <p>The example: $B \cup C = [2, 6]$, the left-hand side is $[0, 2) \cup (6, 10]$. On the right $A \setminus B = [0, 2) \cup [4, 10]$ and $A \setminus C = [0, 3] \cup (6, 10]$, and their intersection is $[0, 2) \cup (6, 10]$. They agree.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a better approximation from an old one">
+    <p>Let $x$ be a positive rational number with $x^2 &gt; 2$. Put $y = \frac12\left(x + \frac2x\right)$. Prove that $y$ is rational, $y &lt; x$ and $y^2 &gt; 2$. Start from $x = \frac32$ and take two steps.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The sum, the quotient and the half of rational numbers are rational. Next, $x - y = \frac{x^2 - 2}{2x} &gt; 0$, that is, $y &lt; x$. Finally, $y^2 - 2 = \frac{(x^2 + 2)^2}{4x^2} - 2 = \frac{(x^2 - 2)^2}{4x^2} &gt; 0$.</p>
+      <p>So there is no smallest one among the rational upper bounds of the set $S$: each of them yields a smaller one. From $\frac32$ we get $\frac12\left(\frac32 + \frac43\right) = \frac{17}{12} \approx 1.41667$, then $\frac{577}{408} \approx 1.4142157$ — already five correct decimal places. This is Newton’s method for the equation $x^2 = 2$; it is covered in <a data-lesson="6.5" data-case="prep"></a>.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>A set is determined by what belongs to it; $\cap$ is “and”, $\cup$ is “or”, $\setminus$ is “without”.</li>
+      <li>$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$. The rational numbers are exactly the terminating and repeating decimals.</li>
+      <li>$\sqrt2$ is not a fraction: $p^2 = 2q^2$ forces both numbers to be even.</li>
+      <li>$|a - b|$ is a distance; $|x - a| &lt; r$ means $a - r &lt; x &lt; a + r$; $|x + y| \le |x| + |y|$.</li>
+      <li>$U_\varepsilon(a) = (a - \varepsilon,\, a + \varepsilon)$ is the exact meaning of the word “near”. Different points are separated by neighborhoods of radius $\frac{|a - b|}{2}$.</li>
+      <li>The completeness axiom: a non-empty set bounded above has a supremum in $\mathbb{R}$. In $\mathbb{Q}$ this fails, although fractions are dense on the line.</li>
+      <li>A computer stores rounded fractions, so numbers are compared with a tolerance.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Which notation is correct for $A = \\{1, 2, 3\\}$?", "options": ["$2 \\subset A$", "$\\{2\\} \\in A$", "$\\{2\\} \\subset A$", "$A \\in \\{1, 2, 3, 4\\}$"], "answer": 2, "explain": "$\\{2\\}$ is a set, and each of its elements lies in $A$. For an element we use $\\in$: $2 \\in A$."},
+  {"q": "Which of these numbers is irrational?", "options": ["$0.(142857)$", "$\\sqrt{12}$", "$\\sqrt{2.25}$", "$3.1416$"], "answer": 1, "explain": "$12$ is not a perfect square. The others are rational: $0.(142857) = \\frac17$, $\\sqrt{2.25} = 1.5$, and $3.1416$ is a terminating decimal that is merely close to $\\pi$."},
+  {"q": "What can the period of the fraction $\\frac{p}{13}$ be, if it is not an integer?", "options": ["anything", "at most $12$ digits long", "exactly $13$ digits long", "there may be no period, the decimal terminates"], "answer": 1, "explain": "There are only $12$ non-zero remainders when dividing by $13$, so a repetition occurs within $12$ steps. The decimal cannot terminate: $13$ is divisible by neither $2$ nor $5$. In fact the period is $6$: $\\frac{1}{13} = 0.(076923)$."},
+  {"q": "The solution of the inequality $|x + 2| &lt; 1$ is", "options": ["$(-3, -1)$", "$(1, 3)$", "$[-3, -1]$", "$(-1, 1)$"], "answer": 0, "explain": "$|x + 2|$ is the distance to the point $-2$. Less than one means the interval from $-3$ to $-1$ without the endpoints."},
+  {"q": "What is $[0, 3] \\cap (3, 5)$?", "options": ["$\\{3\\}$", "$[0, 5)$", "$3$", "$\\varnothing$"], "answer": 3, "explain": "The point $3$ belongs to the first interval and not to the second. There are no common points."},
+  {"q": "For the set $A = [0, 1)$ it is true that", "options": ["$\\sup A = 1$, and there is no largest element", "$\\sup A$ does not exist because $1 \\notin A$", "the largest element is $0.(9)$", "$\\sup A = 0.999$"], "answer": 0, "explain": "One is the smallest of the upper bounds; it does not have to belong to the set. The number $0.(9)$ equals $1$ and is not in $A$."},
+  {"q": "The numbers $a$ and $b$ are such that $|a - b| &lt; \\varepsilon$ for every $\\varepsilon &gt; 0$. What follows?", "options": ["$a$ and $b$ differ by an infinitely small number", "nothing: one can take an even smaller tolerance", "$a = b$", "$a$ and $b$ are rational"], "answer": 2, "explain": "If $a \\ne b$, the condition would fail for $\\varepsilon = |a - b|$. Among the real numbers there is no positive number smaller than all other positive ones."},
+  {"q": "Why does <code>0.1 + 0.2 == 0.3</code> give False in Python?", "options": ["addition of fractions in Python has a bug", "the number $0.3$ is irrational", "one should have written <code>0,1 + 0,2</code>", "$0.1$, $0.2$ and $0.3$ are infinite in binary and are stored rounded"], "answer": 3, "explain": "Each of the three numbers is replaced by the nearest fraction whose denominator is a power of two, and the rounding errors did not match. Compare with a tolerance: $|a - b| &lt; \\varepsilon$."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

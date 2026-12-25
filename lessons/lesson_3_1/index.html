@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ru" data-lesson="3.1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3.1 Векторы — Математика по косточкам</title>
+  <meta name="description" content="Векторы по косточкам: сложение и умножение на число, длина и расстояние, скалярное произведение и угол, проекция, неравенства Коши — Буняковского и треугольника с доказательствами, косинусное сходство эмбеддингов, базис, прямая w·x + b = 0 и расстояние до неё.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../assets/css/course.css">
+  <script src="../../assets/js/boot.js" data-root="../../" data-scripts="lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Зачем это нужно</h2>
+  <p class="lead">Модель машинного обучения не видит ни человека, ни картинку, ни слово. Она видит список чисел. Чтобы сказать «эти два объекта похожи», нужно уметь сравнивать списки: складывать их, измерять длину и угол между ними. Список чисел с такими действиями — вектор.</p>
+  <p>Возьмём задачу, к которой урок будет возвращаться. Сервис знает, сколько часов в месяц каждый зритель смотрел боевики и комедии:</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>зритель</th><th class="num">боевики, ч</th><th class="num">комедии, ч</th><th>вектор</th></tr></thead>
+      <tbody>
+        <tr><td>Анна</td><td class="num">$4$</td><td class="num">$3$</td><td>$\mathbf{a} = (4; 3)$</td></tr>
+        <tr><td>Борис</td><td class="num">$3$</td><td class="num">$4$</td><td>$\mathbf{b} = (3; 4)$</td></tr>
+        <tr><td>Вера</td><td class="num">$8$</td><td class="num">$6$</td><td>$\mathbf{c} = (8; 6)$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Чьи фильмы советовать Анне: Бориса или Веры? По часам Анна ближе к Борису: цифры отличаются на единицу. Но вкус у неё как у Веры: обе тратят на боевики $4$ часа из каждых $7$, просто Вера смотрит вдвое больше. Два разумных ответа — две разные меры близости: <em>расстояние</em> и <em>угол</em>. К концу урока мы посчитаем обе, докажем, что угол находится по координатам без транспортира, и увидим, что линейная модель $\hat y = \mathbf{w} \cdot \mathbf{x} + b$ пользуется тем же действием.</p>
+</section>
+
+<section id="what">
+  <h2>Что такое вектор</h2>
+  <div class="env intuition">
+    <p>Один и тот же вектор $(4; 3)$ можно понимать тремя способами. <strong>Список</strong>: $4$ часа боевиков, $3$ часа комедий. <strong>Точка</strong> на плоскости с координатами $4$ и $3$. <strong>Стрелка</strong>: перемещение «на $4$ вправо и на $3$ вверх». Список удобен компьютеру, точка — чтобы видеть данные, стрелка — чтобы складывать.</p>
+  </div>
+  <div class="env def" data-name="вектор">
+    <p><strong>Вектором</strong> (vector) размерности $n$ называется упорядоченный набор из $n$ действительных чисел</p>
+    <div class="eq nonum">$$\mathbf{x} = (x_1;\; x_2;\; \ldots;\; x_n).$$</div>
+    <p>Числа $x_1, \ldots, x_n$ — <strong>координаты</strong> вектора, множество всех таких наборов обозначают $\mathbb{R}^n$. Два вектора равны, если у них одинаковая размерность и совпадают все соответствующие координаты.</p>
+  </div>
+  <p>Векторы пишут полужирным, $\mathbf{x}$, а их координаты и обычные числа — светлым, $x_1$. Число рядом с вектором называют ещё <span class="term">скаляром</span> (scalar). Вектор из одних нулей — <span class="term">нулевой вектор</span> $\mathbf{0}$. В тексте координаты стоят в строку, а при умножении на матрицу (<a data-lesson="3.2"></a>) тот же вектор записывают столбцом; это тот же набор чисел.</p>
+  <p>Стрелку вектора можно начинать где угодно: перемещение «на $4$ вправо и на $3$ вверх» одинаково из любой точки. Если стрелка ведёт из точки $A = (a_1; a_2)$ в точку $B = (b_1; b_2)$, её координаты — «конец минус начало»: $\overrightarrow{AB} = (b_1 - a_1;\; b_2 - a_2)$. Стрелка из начала координат заканчивается в точке с теми же координатами, что у вектора, — поэтому вектор и точка легко меняются ролями.</p>
+  <p>На плоскости рисовать удобно, но данные в машинном обучении почти никогда не двумерны: чёрно-белая картинка $28 \times 28$ — вектор из $784$ яркостей, слово в языковой модели — вектор из сотен или тысяч чисел. Поэтому все определения мы дадим для любого $n$, а рисовать будем при $n = 2$.</p>
+</section>
+
+<section id="ops">
+  <h2>Сложение и умножение на число</h2>
+  <p>Если в первую неделю Анна посмотрела $3$ часа боевиков и $1$ час комедий, а во вторую — $1$ и $2$, то за две недели вышло $4$ и $3$. Мы сложили векторы.</p>
+  <div class="env def" data-name="действия с векторами">
+    <p>Для векторов $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ и числа $c$ <strong>сумма</strong> и <strong>произведение на число</strong> вычисляются по координатам:</p>
+    <div class="eq" id="eq-ops">$$\mathbf{a} + \mathbf{b} = (a_1 + b_1;\; \ldots;\; a_n + b_n), \qquad c\,\mathbf{a} = (c\,a_1;\; \ldots;\; c\,a_n).$$</div>
+    <p><strong>Разность</strong>: $\mathbf{a} - \mathbf{b} = \mathbf{a} + (-1)\,\mathbf{b} = (a_1 - b_1;\; \ldots;\; a_n - b_n)$.</p>
+  </div>
+  <p>Складывать можно только векторы одной размерности. У каждого действия есть картинка.</p>
+  <ul>
+    <li><strong>Сумма</strong> — два перемещения подряд. Приложим начало $\mathbf{b}$ к концу $\mathbf{a}$: стрелка от начала первого к концу второго и есть $\mathbf{a} + \mathbf{b}$. От перемены порядка результат не меняется, оба пути образуют параллелограмм.</li>
+    <li><strong>Умножение на число</strong> — растяжение: при $c &gt; 0$ направление сохраняется, при $c &lt; 0$ меняется на противоположное, при $c = 0$ получается $\mathbf{0}$.</li>
+    <li><strong>Разность</strong> $\mathbf{a} - \mathbf{b}$ — то, что надо прибавить к $\mathbf{b}$, чтобы получить $\mathbf{a}$. Поэтому она ведёт <em>из конца</em> $\mathbf{b}$ <em>в конец</em> $\mathbf{a}$.</li>
+  </ul>
+
+  <div data-widget="vec-ops">
+    <p class="figcaption">Синяя стрелка $\mathbf{a}$ — первая неделя Анны, оранжевая $\mathbf{b}$ — вторая, третья, цвета текста, — результат. Тяните концы стрелок и переключайте действие. В «Сумме» проверьте, что два пути приводят в одну точку; в «Разности» — куда смотрит стрелка результата; в «Умножении на число» — что происходит при переходе $c$ через ноль.</p>
+  </div>
+
+  <div class="env thm" data-name="законы действий">
+    <p>Для любых $\mathbf{a}, \mathbf{b}, \mathbf{c} \in \mathbb{R}^n$ и любых чисел $s, t$:</p>
+    <div class="eq nonum">$$\mathbf{a} + \mathbf{b} = \mathbf{b} + \mathbf{a}, \qquad (\mathbf{a} + \mathbf{b}) + \mathbf{c} = \mathbf{a} + (\mathbf{b} + \mathbf{c}), \qquad \mathbf{a} + \mathbf{0} = \mathbf{a}, \qquad \mathbf{a} + (-1)\,\mathbf{a} = \mathbf{0},$$</div>
+    <div class="eq nonum">$$s\,(\mathbf{a} + \mathbf{b}) = s\,\mathbf{a} + s\,\mathbf{b}, \qquad (s + t)\,\mathbf{a} = s\,\mathbf{a} + t\,\mathbf{a}, \qquad s\,(t\,\mathbf{a}) = (st)\,\mathbf{a}, \qquad 1\,\mathbf{a} = \mathbf{a}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Оба действия выполняются в каждой координате отдельно, поэтому каждое равенство распадается на $n$ равенств между числами. Например, $i$-я координата вектора $s\,(\mathbf{a} + \mathbf{b})$ равна $s(a_i + b_i)$, а у $s\,\mathbf{a} + s\,\mathbf{b}$ она равна $sa_i + sb_i$; это одно и то же число по распределительному закону. Остальные семь равенств сводятся к законам сложения и умножения чисел так же.</p>
+    </div>
+  </details>
+  <p>Эти восемь равенств разрешают раскрывать скобки и переносить слагаемые в формулах с векторами так же, как с числами. Одного действия пока нет: мы не умеем умножать вектор на вектор.</p>
+</section>
+
+<section id="length">
+  <h2>Длина и расстояние</h2>
+  <p>Стрелка $(4; 3)$ — гипотенуза прямоугольного треугольника с катетами $4$ и $3$. По теореме Пифагора её длина $\sqrt{16 + 9} = 5$. В пространстве теорема применяется дважды: диагональ пола прямоугольной комнаты со сторонами $x_1, x_2$ равна $\sqrt{x_1^2 + x_2^2}$, она вместе с высотой $x_3$ образует новый прямой угол, и диагональ комнаты равна $\sqrt{x_1^2 + x_2^2 + x_3^2}$. В $\mathbb{R}^n$ эту формулу берут за определение.</p>
+  <div class="env def" data-name="длина и расстояние">
+    <p><strong>Длиной</strong> (нормой, norm) вектора $\mathbf{a} \in \mathbb{R}^n$ называется число</p>
+    <div class="eq" id="eq-len">$$|\mathbf{a}| = \sqrt{a_1^2 + a_2^2 + \ldots + a_n^2}.$$</div>
+    <p><strong>Расстоянием</strong> между точками $\mathbf{a}$ и $\mathbf{b}$ называется длина их разности $|\mathbf{a} - \mathbf{b}|$.</p>
+  </div>
+  <p>В книгах длину часто пишут с двойной чертой, $\|\mathbf{a}\|$; в этом курсе так сделано в <a data-lesson="6.3" data-case="prep"></a>. Сразу видны два свойства. Длина равна нулю только у нулевого вектора: сумма квадратов равна нулю, лишь если каждый квадрат нулевой. И при растяжении длина умножается на модуль числа: $|c\,\mathbf{a}| = \sqrt{c^2 a_1^2 + \ldots + c^2 a_n^2} = |c|\,|\mathbf{a}|$.</p>
+  <p>Отсюда способ оставить от вектора одно направление: разделить его на длину. Вектор длины $1$ называют <span class="term">единичным</span> (unit vector), а деление $\mathbf{a}/|\mathbf{a}|$ при $\mathbf{a} \ne \mathbf{0}$ — <span class="term">нормированием</span> (normalization).</p>
+  <div class="env example" data-name="зрители по расстоянию">
+    <p>Все три длины находятся сразу: $|\mathbf{a}| = 5$, $|\mathbf{b}| = \sqrt{9 + 16} = 5$, $|\mathbf{c}| = \sqrt{64 + 36} = 10$. Расстояния от Анны:</p>
+    <div class="eq nonum">$$|\mathbf{a} - \mathbf{b}| = |(1; -1)| = \sqrt2 \approx 1{,}414, \qquad |\mathbf{a} - \mathbf{c}| = |(-4; -3)| = 5.$$</div>
+    <p>По расстоянию ближе Борис. После нормирования картина другая: $\mathbf{a}/5 = (0{,}8; 0{,}6)$ и $\mathbf{c}/10 = (0{,}8; 0{,}6)$ — один и тот же вектор, а $\mathbf{b}/5 = (0{,}6; 0{,}8)$. Направления у Анны и Веры совпадают.</p>
+  </div>
+</section>
+
+<section id="dot">
+  <h2>Скалярное произведение</h2>
+  <p>Нужна мера того, насколько два вектора смотрят в одну сторону. Подскажет её длина разности: если два вектора заданной длины смотрят в одну сторону, их концы близко, если в разные — далеко. Раскроем квадрат расстояния на плоскости:</p>
+  <div class="eq nonum">$$|\mathbf{a} - \mathbf{b}|^2 = (a_1 - b_1)^2 + (a_2 - b_2)^2 = \underbrace{a_1^2 + a_2^2}_{|\mathbf{a}|^2} + \underbrace{b_1^2 + b_2^2}_{|\mathbf{b}|^2} - 2\,(a_1 b_1 + a_2 b_2).$$</div>
+  <p>Длины от взаимного расположения не зависят. Вся информация о нём — в скобке $a_1 b_1 + a_2 b_2$. Она и получает имя.</p>
+  <div class="env def" data-name="скалярное произведение">
+    <p><strong>Скалярным произведением</strong> (dot product) векторов $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ называется число</p>
+    <div class="eq" id="eq-dot">$$\mathbf{a} \cdot \mathbf{b} = a_1 b_1 + a_2 b_2 + \ldots + a_n b_n = \sum_{i=1}^{n} a_i b_i.$$</div>
+  </div>
+  <div class="env thm" data-name="свойства скалярного произведения">
+    <p>Для любых $\mathbf{a}, \mathbf{b}, \mathbf{c} \in \mathbb{R}^n$ и любого числа $s$:</p>
+    <ol>
+      <li>$\mathbf{a} \cdot \mathbf{b} = \mathbf{b} \cdot \mathbf{a}$;</li>
+      <li>$\mathbf{a} \cdot (\mathbf{b} + \mathbf{c}) = \mathbf{a} \cdot \mathbf{b} + \mathbf{a} \cdot \mathbf{c}$ и $(s\,\mathbf{a}) \cdot \mathbf{b} = s\,(\mathbf{a} \cdot \mathbf{b})$;</li>
+      <li>$\mathbf{a} \cdot \mathbf{a} = |\mathbf{a}|^2 \ge 0$, причём равенство нулю — только при $\mathbf{a} = \mathbf{0}$;</li>
+      <li>$|\mathbf{a} \pm \mathbf{b}|^2 = |\mathbf{a}|^2 \pm 2\,\mathbf{a} \cdot \mathbf{b} + |\mathbf{b}|^2$.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>1. $\sum a_i b_i = \sum b_i a_i$: множители в каждом слагаемом переставлены.</p>
+      <p>2. $\sum a_i (b_i + c_i) = \sum a_i b_i + \sum a_i c_i$ и $\sum (s a_i) b_i = s \sum a_i b_i$.</p>
+      <p>3. $\sum a_i a_i = \sum a_i^2$ — квадрат длины <a class="eq-ref" href="#eq-len"></a>. Сумма квадратов равна нулю, только если все $a_i = 0$.</p>
+      <p>4. По свойству 3 левая часть — это $(\mathbf{a} \pm \mathbf{b}) \cdot (\mathbf{a} \pm \mathbf{b})$. Раскрываем скобки по свойству 2: $\mathbf{a} \cdot \mathbf{a} \pm \mathbf{a} \cdot \mathbf{b} \pm \mathbf{b} \cdot \mathbf{a} + \mathbf{b} \cdot \mathbf{b}$. По свойству 1 два средних слагаемых равны.</p>
+    </div>
+  </details>
+  <p>Для Анны и Бориса $\mathbf{a} \cdot \mathbf{b} = 4 \cdot 3 + 3 \cdot 4 = 24$. Проверим свойство 4: $|\mathbf{a} - \mathbf{b}|^2 = 25 - 48 + 25 = 2$, как и раньше.</p>
+
+  <h3>Геометрический смысл</h3>
+  <p>Теперь свяжем число $24$ с углом. <span class="term">Угол между ненулевыми векторами</span> — это угол $\theta$ между их стрелками, отложенными из одной точки, $0^\circ \le \theta \le 180^\circ$.</p>
+  <div class="env thm" data-name="скалярное произведение и угол">
+    <p>Для любых ненулевых векторов плоскости или трёхмерного пространства с углом $\theta$ между ними</p>
+    <div class="eq" id="eq-cos">$$\mathbf{a} \cdot \mathbf{b} = |\mathbf{a}|\,|\mathbf{b}|\cos\theta.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Посчитаем расстояние между концами стрелок двумя способами. Через координаты — это свойство 4:</p>
+      <div class="eq nonum">$$|\mathbf{a} - \mathbf{b}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,\mathbf{a} \cdot \mathbf{b}.$$</div>
+      <p>Теперь через угол. Расстояние между двумя точками не зависит от того, какие оси мы проведём, поэтому в плоскости, где лежат обе стрелки, выберем новые: начало — в общем начале стрелок, ось абсцисс — вдоль $\mathbf{b}$. В этих осях конец $\mathbf{b}$ имеет координаты $(|\mathbf{b}|; 0)$, а конец $\mathbf{a}$ — координаты $(|\mathbf{a}|\cos\theta;\; |\mathbf{a}|\sin\theta)$ (ось ординат направим в ту сторону, где лежит $\mathbf{a}$). Значит,</p>
+      <div class="eq nonum">$$|\mathbf{a} - \mathbf{b}|^2 = \big(|\mathbf{a}|\cos\theta - |\mathbf{b}|\big)^2 + |\mathbf{a}|^2\sin^2\theta = |\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,|\mathbf{a}|\,|\mathbf{b}|\cos\theta.$$</div>
+      <p>Это теорема косинусов. Левые части двух формул — одно и то же число, поэтому $\mathbf{a} \cdot \mathbf{b} = |\mathbf{a}|\,|\mathbf{b}|\cos\theta$.</p>
+    </div>
+  </details>
+  <p>В формуле <a class="eq-ref" href="#eq-cos"></a> слева — арифметика координат, справа — геометрия. Знак скалярного произведения сразу говорит об угле:</p>
+  <ul>
+    <li>$\mathbf{a} \cdot \mathbf{b} &gt; 0$ — угол острый, векторы смотрят примерно в одну сторону;</li>
+    <li>$\mathbf{a} \cdot \mathbf{b} = 0$ — угол прямой;</li>
+    <li>$\mathbf{a} \cdot \mathbf{b} &lt; 0$ — угол тупой.</li>
+  </ul>
+  <div class="env def" data-name="ортогональные векторы">
+    <p>Векторы $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ называются <strong>ортогональными</strong> (orthogonal), или перпендикулярными, если $\mathbf{a} \cdot \mathbf{b} = 0$. Пишут $\mathbf{a} \perp \mathbf{b}$. Нулевой вектор ортогонален любому.</p>
+  </div>
+  <p>На плоскости перпендикуляр к вектору $(p; q)$ виден без вычислений: это $(-q; p)$, ведь $-pq + qp = 0$. Для Анны $(4; 3)$ это $(-3; 4)$. А свойство 4 при $\mathbf{a} \perp \mathbf{b}$ превращается в теорему Пифагора: $|\mathbf{a} + \mathbf{b}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2$ — теперь в любом $\mathbb{R}^n$.</p>
+</section>
+
+<section id="projection">
+  <h2>Проекция: какая часть одного вектора идёт вдоль другого</h2>
+  <p>Осветим вектор $\mathbf{a}$ лампой, лучи которой перпендикулярны прямой вектора $\mathbf{b}$. Тень на этой прямой — часть $\mathbf{a}$, идущая вдоль $\mathbf{b}$. Её длина со знаком равна $|\mathbf{a}|\cos\theta$, поэтому формулу <a class="eq-ref" href="#eq-cos"></a> можно прочитать так: <em>скалярное произведение — это тень $\mathbf{a}$ на $\mathbf{b}$, умноженная на длину $\mathbf{b}$</em>.</p>
+  <div class="env def" data-name="проекция">
+    <p><strong>Проекцией</strong> (orthogonal projection) вектора $\mathbf{a}$ на прямую ненулевого вектора $\mathbf{b}$ называется такой вектор $\mathbf{p} = t\,\mathbf{b}$, что остаток $\mathbf{a} - \mathbf{p}$ перпендикулярен $\mathbf{b}$.</p>
+  </div>
+  <p>Определение задаёт условие, но не говорит, как искать $t$. Найдём.</p>
+  <div class="bones">
+    <details class="bone" open>
+      <summary>Записать условие перпендикулярности</summary>
+      <div class="bone-body">
+        <p>Остаток $\mathbf{a} - t\,\mathbf{b}$ перпендикулярен $\mathbf{b}$: $(\mathbf{a} - t\,\mathbf{b}) \cdot \mathbf{b} = 0$.</p>
+        <details class="bone">
+          <summary>Раскрыть скобки</summary>
+          <div class="bone-body">
+            <p>По свойству 2: $\mathbf{a} \cdot \mathbf{b} - t\,(\mathbf{b} \cdot \mathbf{b}) = 0$. Неизвестное $t$ — обычное число, уравнение линейное.</p>
+          </div>
+        </details>
+        <details class="bone">
+          <summary>Почему можно делить</summary>
+          <div class="bone-body">
+            <p>$\mathbf{b} \cdot \mathbf{b} = |\mathbf{b}|^2 &gt; 0$, потому что $\mathbf{b} \ne \mathbf{0}$. Значит, $t$ существует и единственно:</p>
+            <div class="eq" id="eq-proj">$$t = \frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}}, \qquad \mathbf{p} = \frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}}\;\mathbf{b}.$$</div>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Подставить Анну и Бориса</summary>
+      <div class="bone-body">
+        <p>$t = \frac{24}{25} = 0{,}96$, проекция $\mathbf{p} = 0{,}96 \cdot (3; 4) = (2{,}88; 3{,}84)$, остаток $\mathbf{r} = \mathbf{a} - \mathbf{p} = (1{,}12; -0{,}84)$.</p>
+        <p>Проверка: $\mathbf{r} \cdot \mathbf{b} = 1{,}12 \cdot 3 - 0{,}84 \cdot 4 = 3{,}36 - 3{,}36 = 0$. Длины $|\mathbf{p}| = 4{,}8$ и $|\mathbf{r}| = 1{,}4$ — катеты, $|\mathbf{a}| = 5$ — гипотенуза: $4{,}8^2 + 1{,}4^2 = 23{,}04 + 1{,}96 = 25$.</p>
+      </div>
+    </details>
+    <details class="bone">
+      <summary>Частный случай: единичный вектор</summary>
+      <div class="bone-body">
+        <p>Если $|\mathbf{u}| = 1$, знаменатель в <a class="eq-ref" href="#eq-proj"></a> равен $1$ и $\mathbf{p} = (\mathbf{a} \cdot \mathbf{u})\,\mathbf{u}$. Скалярное произведение с единичным вектором — это и есть длина тени со знаком. Именно так в <a data-lesson="2.5" data-case="prep"></a> градиент превращался в наклон по направлению: $D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u}$.</p>
+      </div>
+    </details>
+  </div>
+
+  <div data-widget="vec-dot">
+    <p class="figcaption">Бирюзовая полоса — тень вектора $\mathbf{a}$ на прямую вектора $\mathbf{b}$. Тяните концы стрелок или выберите готовое положение. Проверьте: пока угол острый, тень и $\mathbf{a} \cdot \mathbf{b}$ положительны; в «Прямом угле» обе равны нулю; в «Тупом угле» отрицательны. Укоротите $\mathbf{b}$ вдвое, до $(1{,}5; 2)$: $\mathbf{a} \cdot \mathbf{b}$ тоже уменьшится вдвое, а тень и угол останутся прежними.</p>
+  </div>
+
+  <div class="env thm" data-name="проекция — ближайшая точка">
+    <p>Пусть $\mathbf{b} \ne \mathbf{0}$ и $\mathbf{p}$ — проекция $\mathbf{a}$ на прямую вектора $\mathbf{b}$. Среди всех точек $s\,\mathbf{b}$ этой прямой ближе всех к $\mathbf{a}$ точка $\mathbf{p}$, и она единственная такая.</p>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Для любого $s$ запишем $\mathbf{a} - s\,\mathbf{b} = (\mathbf{a} - \mathbf{p}) + (\mathbf{p} - s\,\mathbf{b}) = \mathbf{r} + (t - s)\,\mathbf{b}$. Остаток $\mathbf{r}$ перпендикулярен $\mathbf{b}$, поэтому по теореме Пифагора</p>
+      <div class="eq nonum">$$|\mathbf{a} - s\,\mathbf{b}|^2 = |\mathbf{r}|^2 + (t - s)^2\,|\mathbf{b}|^2 \ge |\mathbf{r}|^2.$$</div>
+      <p>Равенство — только при $s = t$, то есть в точке $\mathbf{p}$.</p>
+    </div>
+  </details>
+  <p>«Ближайшая точка» — это уже обучение модели. Пусть предсказание имеет вид $\hat{\mathbf{y}} = w\,\mathbf{x}$, где $\mathbf{x}$ — вектор значений признака по всем объектам, а $\mathbf{y}$ — вектор ответов. Сумма квадратов ошибок равна $|\mathbf{y} - w\,\mathbf{x}|^2$, и лучший вес $w = \frac{\mathbf{x} \cdot \mathbf{y}}{\mathbf{x} \cdot \mathbf{x}}$ даёт формула проекции <a class="eq-ref" href="#eq-proj"></a> — без единой производной.</p>
+</section>
+
+<section id="cauchy">
+  <h2>Два главных неравенства</h2>
+  <p>В $\mathbb{R}^{784}$ транспортир приложить не к чему, и формулу $\cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{|\mathbf{a}||\mathbf{b}|}$ хочется взять за определение угла. Но косинус не бывает больше $1$. Окажется ли дробь всегда между $-1$ и $1$? Да, и доказательство не использует углов.</p>
+  <div class="env thm" data-name="неравенство Коши — Буняковского">
+    <p>Для любых $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$</p>
+    <div class="eq" id="eq-cs">$$|\mathbf{a} \cdot \mathbf{b}| \le |\mathbf{a}|\,|\mathbf{b}|.$$</div>
+    <p>Равенство выполняется тогда и только тогда, когда один из векторов получается из другого умножением на число.</p>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Если $\mathbf{b} = \mathbf{0}$, обе части равны нулю и $\mathbf{b} = 0 \cdot \mathbf{a}$. Пусть $\mathbf{b} \ne \mathbf{0}$, $\mathbf{p} = t\,\mathbf{b}$ — проекция $\mathbf{a}$ с коэффициентом <a class="eq-ref" href="#eq-proj"></a>, $\mathbf{r} = \mathbf{a} - \mathbf{p}$. По теореме Пифагора</p>
+      <div class="eq nonum">$$|\mathbf{a}|^2 = |\mathbf{p}|^2 + |\mathbf{r}|^2 \ge |\mathbf{p}|^2 = t^2\,|\mathbf{b}|^2 = \frac{(\mathbf{a} \cdot \mathbf{b})^2}{|\mathbf{b}|^4}\,|\mathbf{b}|^2 = \frac{(\mathbf{a} \cdot \mathbf{b})^2}{|\mathbf{b}|^2}.$$</div>
+      <p>Умножим на $|\mathbf{b}|^2$ и извлечём корень: $|\mathbf{a}|\,|\mathbf{b}| \ge |\mathbf{a} \cdot \mathbf{b}|$. Равенство здесь — то же самое, что $|\mathbf{r}| = 0$, то есть $\mathbf{a} = t\,\mathbf{b}$. Обратно, если $\mathbf{a} = t\,\mathbf{b}$, то $|\mathbf{a} \cdot \mathbf{b}| = |t|\,|\mathbf{b}|^2 = |\mathbf{a}|\,|\mathbf{b}|$. Если же $\mathbf{b} = s\,\mathbf{a}$ с $s \ne 0$, то $\mathbf{a} = \frac1s\,\mathbf{b}$, и это тот же случай; при $s = 0$ вектор $\mathbf{b}$ нулевой.</p>
+      <p>Смысл доказательства в одной фразе: тень не длиннее самого вектора.</p>
+    </div>
+  </details>
+  <p>Теперь определение угла законно в любой размерности.</p>
+  <div class="env def" data-name="угол в $\mathbb{R}^n$">
+    <p><strong>Углом</strong> между ненулевыми векторами $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$ называется число $\theta$ из отрезка $[0^\circ; 180^\circ]$, для которого</p>
+    <div class="eq" id="eq-angle">$$\cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{|\mathbf{a}|\,|\mathbf{b}|}.$$</div>
+  </div>
+  <p>Такое $\theta$ есть и единственно: дробь лежит на $[-1; 1]$, а косинус на $[0^\circ; 180^\circ]$ строго убывает от $1$ до $-1$ и принимает каждое промежуточное значение один раз. При $n = 2$ и $n = 3$ это обычный угол — так говорит формула <a class="eq-ref" href="#eq-cos"></a>.</p>
+  <div class="env thm" data-name="неравенство треугольника">
+    <p>Для любых $\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$</p>
+    <div class="eq" id="eq-tri">$$|\mathbf{a} + \mathbf{b}| \le |\mathbf{a}| + |\mathbf{b}|.$$</div>
+    <p>Следствие: для любых точек $|\mathbf{x} - \mathbf{z}| \le |\mathbf{x} - \mathbf{y}| + |\mathbf{y} - \mathbf{z}|$ — путь через промежуточную точку не короче прямого.</p>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>Раскроем квадрат по свойству 4 и оценим среднее слагаемое неравенством <a class="eq-ref" href="#eq-cs"></a>:</p>
+      <div class="eq nonum">$$|\mathbf{a} + \mathbf{b}|^2 = |\mathbf{a}|^2 + 2\,\mathbf{a} \cdot \mathbf{b} + |\mathbf{b}|^2 \le |\mathbf{a}|^2 + 2\,|\mathbf{a}|\,|\mathbf{b}| + |\mathbf{b}|^2 = \big(|\mathbf{a}| + |\mathbf{b}|\big)^2.$$</div>
+      <p>Обе части неотрицательны, поэтому можно извлечь корень. Следствие получается при $\mathbf{a} = \mathbf{x} - \mathbf{y}$ и $\mathbf{b} = \mathbf{y} - \mathbf{z}$: их сумма равна $\mathbf{x} - \mathbf{z}$.</p>
+    </div>
+  </details>
+  <p>На рисунке 1 это видно по табло: $|\mathbf{a} + \mathbf{b}| = 5$, а $|\mathbf{a}| + |\mathbf{b}| = \sqrt{10} + \sqrt5 \approx 5{,}398$.</p>
+</section>
+
+<section id="cosine">
+  <h2>Косинусное сходство и эмбеддинги</h2>
+  <p>Величину $\cos\theta$ из формулы <a class="eq-ref" href="#eq-angle"></a> в машинном обучении называют <span class="term">косинусным сходством</span> (cosine similarity). Она не меняется, если любой из векторов умножить на положительное число, и потому сравнивает направления, забывая о длинах. Вернёмся к зрителям и добавим Глеба, который смотрит только комедии: $\mathbf{g} = (0; 5)$.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Анна $(4; 3)$ и…</th><th class="num">скалярное произведение</th><th class="num">$\cos\theta$</th><th class="num">угол</th><th class="num">расстояние</th></tr></thead>
+      <tbody>
+        <tr><td>Борис $(3; 4)$</td><td class="num">$24$</td><td class="num">$24/25 = 0{,}96$</td><td class="num">$16{,}26^\circ$</td><td class="num">$1{,}414$</td></tr>
+        <tr><td>Вера $(8; 6)$</td><td class="num">$50$</td><td class="num">$50/50 = 1$</td><td class="num">$0^\circ$</td><td class="num">$5$</td></tr>
+        <tr><td>Глеб $(0; 5)$</td><td class="num">$15$</td><td class="num">$15/25 = 0{,}6$</td><td class="num">$53{,}13^\circ$</td><td class="num">$4{,}472$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>По расстоянию порядок такой: Борис, Глеб, Вера. По углу: Вера, Борис, Глеб. Если важен вкус, а не количество часов, верен второй порядок. Если важны и часы (скажем, подбираем тариф) — первый.</p>
+  <p>На единичных векторах спор исчезает: при $|\mathbf{a}| = |\mathbf{b}| = 1$ свойство 4 даёт</p>
+  <div class="eq" id="eq-unit">$$|\mathbf{a} - \mathbf{b}|^2 = 2 - 2\cos\theta.$$</div>
+  <p>Чем больше косинус, тем меньше расстояние, и оба способа выстраивают соседей в одном порядке. Поэтому базы для поиска похожих текстов часто заранее нормируют векторы и дальше считают одни скалярные произведения.</p>
+  <p>Сами векторы для слов, текстов и картинок делает нейросеть; их называют <span class="term">эмбеддингами</span> (embeddings). Обучение устроено так, чтобы у близких по смыслу объектов векторы смотрели в близкие стороны. Как именно их обучают — в <a href="../../trainers/embedder/index.html">тренажёре «Embedder»</a>. А посчитать сходства — несколько строк:</p>
+  <pre><code class="language-python">import numpy as np
+
+def cos_sim(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+anna, boris, vera = np.array([4., 3.]), np.array([3., 4.]), np.array([8., 6.])
+for name, v in [("Борис", boris), ("Вера", vera)]:
+    print(name, round(np.linalg.norm(anna - v), 3), round(cos_sim(anna, v), 3))
+# Борис 1.414 0.96
+# Вера 5.0 1.0
+
+# эмбеддинги: по строке на слово; числа придуманы для примера
+E = np.array([[0.9, 0.8, 0.1],    # кошка
+              [0.8, 0.9, 0.2],    # собака
+              [0.1, 0.2, 0.9]])   # автомобиль
+E = E / np.linalg.norm(E, axis=1, keepdims=True)   # единичные векторы
+print(np.round(E @ E.T, 2))                        # все косинусы сразу
+# [[1.   0.99 0.3 ]
+#  [0.99 1.   0.39]
+#  [0.3  0.39 1.  ]]</code></pre>
+  <p>«Кошка» и «собака» смотрят почти в одну сторону ($0{,}99$), «автомобиль» — в другую ($0{,}3$ и $0{,}39$). Запись <code>E @ E.T</code> — умножение матриц, в нём все попарные скалярные произведения считаются разом; о нём <a data-lesson="3.3"></a>.</p>
+  <details class="deeper">
+    <summary>Глубже: в большой размерности случайные векторы почти перпендикулярны</summary>
+    <div class="deeper-body">
+      <p>Косинус $0{,}3$ — это много или мало? Зависит от размерности. Возьмём вектор $\mathbf{x} \in \mathbb{R}^n$ со случайным направлением, все направления равноправны. Повернём оси так, чтобы второй вектор пары был первым базисным $\mathbf{e}_1 = (1; 0; \ldots; 0)$; тогда $\cos\theta = x_1/|\mathbf{x}|$.</p>
+      <p>Косинусы углов $\mathbf{x}$ со всеми $n$ осями связаны равенством $\frac{x_1^2 + \ldots + x_n^2}{|\mathbf{x}|^2} = 1$. Оси равноправны, поэтому средние значения всех $n$ слагаемых одинаковы, а их сумма — $1$. Значит, среднее значение $\cos^2\theta$ равно $\frac1n$, а типичная величина косинуса — около $\frac{1}{\sqrt n}$.</p>
+      <p>При $n = 2$ это $0{,}71$, при $n = 768$ (частый размер эмбеддинга) — $0{,}036$. Для случайной пары в $\mathbb{R}^{768}$ косинус $0{,}3$ был бы в восемь раз больше типичного. У настоящих эмбеддингов направления не равноправны, поэтому порог «похоже — не похоже» подбирают на данных, а не берут из этой оценки.</p>
+    </div>
+  </details>
+</section>
+
+<section id="basis">
+  <h2>Линейная комбинация, зависимость, базис</h2>
+  <p>Имея несколько векторов, можно растягивать их и складывать. Всё, что так получится, — их комбинации.</p>
+  <div class="env def" data-name="линейная комбинация">
+    <p><strong>Линейной комбинацией</strong> (linear combination) векторов $\mathbf{a}_1, \ldots, \mathbf{a}_k \in \mathbb{R}^n$ с коэффициентами $s_1, \ldots, s_k$ называется вектор $s_1\mathbf{a}_1 + \ldots + s_k\mathbf{a}_k$.</p>
+  </div>
+  <p>Любой вектор плоскости — комбинация стрелок $\mathbf{e}_1 = (1; 0)$ и $\mathbf{e}_2 = (0; 1)$: $(4; -1) = 4\,\mathbf{e}_1 - 1\,\mathbf{e}_2$. Можно ли заменить их другой парой? Возьмём $\mathbf{a} = (2; 1)$ и $\mathbf{b} = (-1; 1)$ и попробуем собрать $\mathbf{v} = (4; -1)$.</p>
+
+  <div data-widget="vec-comb">
+    <p class="figcaption">Подберите $s$ и $t$, чтобы пунктирный путь $s\,\mathbf{a}$, затем $t\,\mathbf{b}$ закончился в точке $\mathbf{v}$; точку можно перетаскивать. Кнопка «Найти коэффициенты» покажет ответ. Переключите на «Зависимые»: $\mathbf{b} = -\mathbf{a}$, сетка схлопнулась в прямую, и до $\mathbf{v}$ вне этой прямой добраться нельзя.</p>
+  </div>
+
+  <p>Пара «Зависимые» плоха тем, что второй вектор ничего не добавляет к первому. Дадим этому точное имя.</p>
+  <div class="env def" data-name="линейная зависимость">
+    <p>Векторы $\mathbf{a}_1, \ldots, \mathbf{a}_k$ называются <strong>линейно зависимыми</strong> (linearly dependent), если найдутся коэффициенты $s_1, \ldots, s_k$, <em>не все равные нулю</em>, для которых $s_1\mathbf{a}_1 + \ldots + s_k\mathbf{a}_k = \mathbf{0}$. Если нулевая комбинация возможна только при всех нулевых коэффициентах, векторы <strong>линейно независимы</strong>.</p>
+  </div>
+  <p>При $k \ge 2$ зависимость означает, что какой-то из векторов — комбинация остальных. Если, например, $s_1 \ne 0$, делим на него: $\mathbf{a}_1 = -\frac{s_2}{s_1}\mathbf{a}_2 - \ldots - \frac{s_k}{s_1}\mathbf{a}_k$. Обратно, из $\mathbf{a}_1 = c_2\mathbf{a}_2 + \ldots + c_k\mathbf{a}_k$ следует нулевая комбинация с коэффициентом $-1$ при $\mathbf{a}_1$. Для двух векторов это значит «лежат на одной прямой».</p>
+  <div class="env def" data-name="базис">
+    <p><strong>Базисом</strong> (basis) пространства $\mathbb{R}^n$ называется набор векторов, через который каждый вектор $\mathbf{v} \in \mathbb{R}^n$ выражается линейной комбинацией, и притом единственным способом. Коэффициенты этой комбинации — <strong>координаты</strong> $\mathbf{v}$ в данном базисе.</p>
+  </div>
+  <div class="env thm" data-name="когда два вектора — базис плоскости">
+    <p>Для векторов $\mathbf{a} = (a_1; a_2)$ и $\mathbf{b} = (b_1; b_2)$ равносильны три утверждения: (а) $\mathbf{a}$ и $\mathbf{b}$ линейно независимы; (б) $D = a_1 b_2 - a_2 b_1 \ne 0$; (в) $\mathbf{a}, \mathbf{b}$ — базис $\mathbb{R}^2$. При этом для $\mathbf{v} = s\,\mathbf{a} + t\,\mathbf{b}$</p>
+    <div class="eq" id="eq-st">$$s = \frac{v_1 b_2 - v_2 b_1}{D}, \qquad t = \frac{a_1 v_2 - a_2 v_1}{D}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p><strong>Из (б) следует (в).</strong> Равенство $\mathbf{v} = s\,\mathbf{a} + t\,\mathbf{b}$ — это система $s a_1 + t b_1 = v_1$, $\;s a_2 + t b_2 = v_2$. Умножим первое уравнение на $b_2$, второе на $b_1$ и вычтем: $sD = v_1 b_2 - v_2 b_1$. Умножим второе на $a_1$, первое на $a_2$ и вычтем: $tD = a_1 v_2 - a_2 v_1$. При $D \ne 0$ коэффициенты могут быть только такими, как в <a class="eq-ref" href="#eq-st"></a>, — это единственность. Подстановка показывает, что они подходят:</p>
+      <div class="eq nonum">$$s a_1 + t b_1 = \frac{v_1 a_1 b_2 - v_2 a_1 b_1 + a_1 b_1 v_2 - a_2 b_1 v_1}{D} = \frac{v_1 (a_1 b_2 - a_2 b_1)}{D} = v_1,$$</div>
+      <p>и так же $s a_2 + t b_2 = v_2$.</p>
+      <p><strong>Из (в) следует (а).</strong> Нулевой вектор выражается комбинацией $0\,\mathbf{a} + 0\,\mathbf{b}$, а способ единственный. Значит, других нулевых комбинаций нет.</p>
+      <p><strong>Из (а) следует (б).</strong> Пусть, наоборот, $D = 0$. Прямой подсчёт даёт $b_2\,\mathbf{a} - a_2\,\mathbf{b} = (D; 0) = \mathbf{0}$ и $b_1\,\mathbf{a} - a_1\,\mathbf{b} = (0; -D) = \mathbf{0}$. Если среди чисел $a_1, a_2, b_1, b_2$ есть ненулевое, одна из этих комбинаций имеет ненулевой коэффициент, и векторы зависимы. Если все четыре нули, зависимость очевидна. В обоих случаях (а) нарушено.</p>
+    </div>
+  </details>
+  <p>Для нашей пары $D = 2 \cdot 1 - 1 \cdot (-1) = 3$, и для $\mathbf{v} = (4; -1)$ получаем $s = \frac{4 \cdot 1 - (-1)(-1)}{3} = 1$, $t = \frac{2 \cdot (-1) - 1 \cdot 4}{3} = -2$. Проверка: $(2; 1) - 2\,(-1; 1) = (4; -1)$. Один и тот же вектор имеет координаты $(4; -1)$ в стандартном базисе и $(1; -2)$ в косом. Число $D$ — это определитель из <a data-lesson="3.2" data-case="gen"></a>.</p>
+  <p>В $\mathbb{R}^n$ верно то же самое: любые $n$ линейно независимых векторов образуют базис, в каждом базисе ровно $n$ векторов, а любые $n + 1$ векторов зависимы. Здесь мы это не доказываем; строгое доказательство — в <a data-lesson="7.37" data-case="prep"></a> по учебнику Куликова.</p>
+  <p>Удобнее всего базис из взаимно перпендикулярных единичных векторов $\mathbf{u}_1, \ldots, \mathbf{u}_n$ — <span class="term">ортонормированный</span> (orthonormal). В нём координаты не нужно искать из системы. Умножим $\mathbf{v} = s_1\mathbf{u}_1 + \ldots + s_n\mathbf{u}_n$ скалярно на $\mathbf{u}_i$: все слагаемые, кроме $i$-го, исчезнут, и $s_i = \mathbf{v} \cdot \mathbf{u}_i$. Каждая координата — тень на свою ось.</p>
+  <div class="env note">
+    <p>Линейная зависимость признаков — практическая неприятность. Если в таблице есть «рост в метрах» и «рост в сантиметрах», второй столбец — первый, умноженный на $100$. Одно и то же предсказание дают бесконечно много наборов весов: вес можно переложить с одного столбца на другой, как в «Зависимых» на рисунке 3. Веса такой модели нельзя толковать поодиночке.</p>
+  </div>
+</section>
+
+<section id="line">
+  <h2>Модель как прямая: $\mathbf{w} \cdot \mathbf{x} + b = 0$</h2>
+  <p>Линейная модель умножает каждый признак на свой вес, складывает и прибавляет сдвиг. Это скалярное произведение:</p>
+  <div class="eq" id="eq-model">$$\hat y = w_1 x_1 + w_2 x_2 + \ldots + w_n x_n + b = \mathbf{w} \cdot \mathbf{x} + b.$$</div>
+  <dl class="legend">
+    <dt>$\mathbf{x}$</dt><dd>вектор признаков объекта</dd>
+    <dt>$\mathbf{w}$</dt><dd>вектор весов (weights) — параметры модели</dd>
+    <dt>$b$</dt><dd>сдвиг (bias) — число; не путайте со вектором $\mathbf{b}$ из предыдущих разделов</dd>
+  </dl>
+  <p>Если модель решает «да или нет», она смотрит на знак этого числа. Граница между ответами — множество точек, где $\mathbf{w} \cdot \mathbf{x} + b = 0$. На плоскости это прямая, в $\mathbb{R}^3$ — плоскость, в $\mathbb{R}^n$ — <span class="term">гиперплоскость</span> (hyperplane). Как она расположена относительно вектора $\mathbf{w}$ и далеко ли от неё точка?</p>
+  <div class="env thm" data-name="нормаль и расстояние до гиперплоскости">
+    <p>Пусть $\mathbf{w} \in \mathbb{R}^n$, $\mathbf{w} \ne \mathbf{0}$, и $H = \{\mathbf{x} : \mathbf{w} \cdot \mathbf{x} + b = 0\}$. Тогда:</p>
+    <ol>
+      <li>вектор $\mathbf{w}$ перпендикулярен $H$: $\mathbf{w} \cdot (\mathbf{x} - \mathbf{z}) = 0$ для любых $\mathbf{x}, \mathbf{z} \in H$;</li>
+      <li>расстояние от точки $\mathbf{x}_0$ до ближайшей точки $H$ равно</li>
+    </ol>
+    <div class="eq" id="eq-dist">$$d = \frac{|\mathbf{w} \cdot \mathbf{x}_0 + b|}{|\mathbf{w}|}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Доказательство</summary>
+    <div class="proof-body">
+      <p>1. Вычтем $\mathbf{w} \cdot \mathbf{z} + b = 0$ из $\mathbf{w} \cdot \mathbf{x} + b = 0$: останется $\mathbf{w} \cdot (\mathbf{x} - \mathbf{z}) = 0$.</p>
+      <p>2. Обозначим $m = \mathbf{w} \cdot \mathbf{x}_0 + b$ и пойдём от $\mathbf{x}_0$ вдоль $\mathbf{w}$ до встречи с $H$: точка $\mathbf{h} = \mathbf{x}_0 - \frac{m}{|\mathbf{w}|^2}\,\mathbf{w}$ лежит на $H$, потому что $\mathbf{w} \cdot \mathbf{h} + b = m - \frac{m}{|\mathbf{w}|^2}|\mathbf{w}|^2 = 0$. Расстояние до неё $|\mathbf{x}_0 - \mathbf{h}| = \frac{|m|}{|\mathbf{w}|^2}|\mathbf{w}| = \frac{|m|}{|\mathbf{w}|}$.</p>
+      <p>Осталось проверить, что ближе точек нет. Для любой $\mathbf{z} \in H$ имеем $\mathbf{w} \cdot (\mathbf{x}_0 - \mathbf{z}) = \mathbf{w} \cdot \mathbf{x}_0 + b = m$, и по неравенству Коши — Буняковского $|m| \le |\mathbf{w}|\,|\mathbf{x}_0 - \mathbf{z}|$. Значит, $|\mathbf{x}_0 - \mathbf{z}| \ge \frac{|m|}{|\mathbf{w}|}$.</p>
+    </div>
+  </details>
+  <p>Знак $\mathbf{w} \cdot \mathbf{x}_0 + b$ говорит, с какой стороны точка: плюс — с той, куда смотрит $\mathbf{w}$.</p>
+  <div class="env example" data-name="Анна и граница модели">
+    <p>Модель «предложить подписку» с весами $\mathbf{w} = (3; 4)$ и сдвигом $b = -10$. Для Анны $\mathbf{x}_0 = (4; 3)$: $\mathbf{w} \cdot \mathbf{x}_0 + b = 12 + 12 - 10 = 14 &gt; 0$ — ответ «да». Длина $|\mathbf{w}| = 5$, расстояние до границы $\frac{14}{5} = 2{,}8$. Ближайшая точка границы: $(4; 3) - \frac{14}{25}(3; 4) = (2{,}32; 0{,}76)$; подставим: $3 \cdot 2{,}32 + 4 \cdot 0{,}76 = 6{,}96 + 3{,}04 = 10$.</p>
+    <p>Само число $14$ ни о чём не говорит без $|\mathbf{w}|$: модель с $\mathbf{w} = (1{,}5; 2)$ и $b = -5$ имеет ту же границу и даёт $7$, а расстояние прежнее, $7 / 2{,}5 = 2{,}8$.</p>
+  </div>
+
+  <div data-widget="vec-line">
+    <p class="figcaption">Закрашено всё, где $\mathbf{w} \cdot \mathbf{x} + b &gt; 0$; оранжевая стрелка $\mathbf{w}$ нарисована от прямой. Поворачивайте прямую ползунками $w_1$, $w_2$ — стрелка остаётся перпендикулярной. Меняйте $b$ — прямая едет параллельно себе. Поставьте $w_1 = 1{,}5$, $w_2 = 2$, $b = -5$: значение уменьшится вдвое, а прямая и расстояние не изменятся.</p>
+  </div>
+
+  <p>Нейрон делает то же самое и затем пропускает число через функцию активации: $\varphi(\mathbf{w} \cdot \mathbf{x} + b)$ (<a data-lesson="8.1"></a>). Скалярное произведение здесь работает как детектор: при фиксированной длине входа значение наибольшее, когда $\mathbf{x}$ смотрит туда же, куда $\mathbf{w}$, — это неравенство Коши — Буняковского.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Частые ошибки</h2>
+  <div class="env warn" data-label="Ждать от скалярного произведения вектор">
+    <p>$(4; 3) \cdot (3; 4) = 24$ — число. Вектор попарных произведений $(12; 12)$ — другое действие, поэлементное; в NumPy это <code>a * b</code>, а скалярное произведение — <code>a @ b</code>.</p>
+  </div>
+  <div class="env warn" data-label="Перепутать направление разности">
+    <p>$\mathbf{a} - \mathbf{b}$ ведёт из конца $\mathbf{b}$ в конец $\mathbf{a}$, а не наоборот. Проверка: $\mathbf{b} + (\mathbf{a} - \mathbf{b}) = \mathbf{a}$ — вышли из $\mathbf{b}$, пришли в $\mathbf{a}$.</p>
+  </div>
+  <div class="env warn" data-label="Складывать длины вместо векторов">
+    <p>$|\mathbf{a} + \mathbf{b}|$ равно $|\mathbf{a}| + |\mathbf{b}|$, только если векторы смотрят в одну сторону или один из них нулевой. Для $(4; 0)$ и $(0; 3)$ длина суммы $5$, а не $7$.</p>
+  </div>
+  <div class="env warn" data-label="Считать большое скалярное произведение большим сходством">
+    <p>$\mathbf{a} \cdot \mathbf{b}$ растёт и от длины. Анна с собой: $\mathbf{a} \cdot \mathbf{a} = 25$, Анна с $(20; 1)$: $83$, хотя второй вектор направлен иначе, $\cos\theta \approx 0{,}829$. Для сходства направлений делите на длины.</p>
+  </div>
+  <div class="env warn" data-label="Мерить расстояние в разных единицах">
+    <p>Клиенты «возраст; доход»: $(25; 60\,000)$, $(65; 60\,100)$ и $(25; 61\,000)$. Расстояние от первого до второго $\approx 108$, до третьего — $1000$: «ближе» оказался человек на сорок лет старше, потому что рубли задавили годы. Признаки сначала приводят к одному масштабу (<a data-lesson="1.3"></a>).</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Задачи</h2>
+  <div class="exercise" data-stars="1" data-name="разминка">
+    <p>Даны $\mathbf{a} = (2; -1)$ и $\mathbf{b} = (-3; 4)$. Найдите $2\mathbf{a} - \mathbf{b}$, $|\mathbf{b}|$, расстояние между точками $\mathbf{a}$ и $\mathbf{b}$ и $\mathbf{a} \cdot \mathbf{b}$. Острый или тупой угол между векторами?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$2\mathbf{a} - \mathbf{b} = (4; -2) - (-3; 4) = (7; -6)$. $|\mathbf{b}| = \sqrt{9 + 16} = 5$. $\mathbf{a} - \mathbf{b} = (5; -5)$, расстояние $5\sqrt2 \approx 7{,}071$.</p>
+      <p>$\mathbf{a} \cdot \mathbf{b} = 2 \cdot (-3) + (-1) \cdot 4 = -10 &lt; 0$, угол тупой.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="перпендикуляр">
+    <p>При каком $k$ векторы $(k; 2)$ и $(3; -6)$ перпендикулярны? При каком $k$ они линейно зависимы?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>Перпендикулярность: $3k - 12 = 0$, $k = 4$.</p>
+      <p>Зависимость: $D = k \cdot (-6) - 2 \cdot 3 = 0$, $k = -1$. Действительно, $(3; -6) = -3 \cdot (-1; 2)$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="треугольник по координатам">
+    <p>Вершины треугольника: $A = (1; 1)$, $B = (4; 5)$, $C = (-3; 4)$. Докажите, что он прямоугольный и равнобедренный, и найдите $BC$.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$\overrightarrow{AB} = (3; 4)$, $\overrightarrow{AC} = (-4; 3)$. Скалярное произведение $-12 + 12 = 0$ — угол $A$ прямой. $|\overrightarrow{AB}| = |\overrightarrow{AC}| = 5$ — катеты равны.</p>
+      <p>$\overrightarrow{BC} = (-7; -1)$, $BC = \sqrt{49 + 1} = 5\sqrt2 \approx 7{,}071$, как и должно быть по теореме Пифагора: $\sqrt{25 + 25}$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="разложить на две части">
+    <p>Представьте $\mathbf{a} = (5; 5)$ в виде суммы вектора вдоль $\mathbf{b} = (3; 4)$ и вектора, перпендикулярного $\mathbf{b}$. Чему равно расстояние от точки $(5; 5)$ до прямой, проходящей через начало координат вдоль $\mathbf{b}$?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$t = \frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}} = \frac{35}{25} = 1{,}4$. Проекция $\mathbf{p} = 1{,}4 \cdot (3; 4) = (4{,}2; 5{,}6)$, остаток $\mathbf{r} = (0{,}8; -0{,}6)$. Проверка: $\mathbf{r} \cdot \mathbf{b} = 2{,}4 - 2{,}4 = 0$.</p>
+      <p>Проекция — ближайшая точка прямой, поэтому расстояние равно $|\mathbf{r}| = \sqrt{0{,}64 + 0{,}36} = 1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="запас классификатора">
+    <p>Модель в $\mathbb{R}^3$: $\mathbf{w} = (2; -1; 2)$, $b = -3$. Найдите её значение на объекте $\mathbf{x}_0 = (3; 1; 2)$, расстояние от объекта до границы решений и ближайшую точку границы. Как изменить $\mathbf{w}$ и $b$, чтобы граница осталась той же, а значение модели сразу равнялось расстоянию со знаком?</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>$\mathbf{w} \cdot \mathbf{x}_0 + b = 6 - 1 + 4 - 3 = 6$; $|\mathbf{w}| = \sqrt{4 + 1 + 4} = 3$; расстояние $\frac63 = 2$.</p>
+      <p>Ближайшая точка: $\mathbf{x}_0 - \frac{6}{9}\,\mathbf{w} = \left(3 - \frac43;\; 1 + \frac23;\; 2 - \frac43\right) = \left(\frac53;\; \frac53;\; \frac23\right)$. Проверка: $\frac{10}{3} - \frac53 + \frac43 - 3 = 0$.</p>
+      <p>Разделить $\mathbf{w}$ и $b$ на $|\mathbf{w}| = 3$: $\mathbf{w}' = \left(\frac23; -\frac13; \frac23\right)$, $b' = -1$. Точки, где значение равно нулю, те же, а $|\mathbf{w}'| = 1$, и знаменатель в формуле расстояния исчезает.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="центр кластера">
+    <p>Алгоритм k-средних (k-means) заменяет группу точек $\mathbf{x}_1, \ldots, \mathbf{x}_m \in \mathbb{R}^n$ одним центром $\mathbf{c}$ так, чтобы сумма $S(\mathbf{c}) = \sum_{i=1}^{m} |\mathbf{x}_i - \mathbf{c}|^2$ была наименьшей. Докажите, что лучший центр — среднее $\bar{\mathbf{x}} = \frac1m\sum \mathbf{x}_i$. Проверьте на точках $(0; 0)$, $(4; 0)$, $(2; 3)$, сравнив $S(\bar{\mathbf{x}})$ и $S(\mathbf{0})$.</p>
+    <details><summary>Решение</summary><div class="sol">
+      <p>Запишем $\mathbf{x}_i - \mathbf{c} = (\mathbf{x}_i - \bar{\mathbf{x}}) + (\bar{\mathbf{x}} - \mathbf{c})$ и раскроем квадрат по свойству 4:</p>
+      <div class="eq nonum">$$S(\mathbf{c}) = \sum_{i=1}^{m} |\mathbf{x}_i - \bar{\mathbf{x}}|^2 + 2\,(\bar{\mathbf{x}} - \mathbf{c}) \cdot \sum_{i=1}^{m} (\mathbf{x}_i - \bar{\mathbf{x}}) + m\,|\bar{\mathbf{x}} - \mathbf{c}|^2.$$</div>
+      <p>Сумма отклонений от среднего $\sum (\mathbf{x}_i - \bar{\mathbf{x}}) = m\bar{\mathbf{x}} - m\bar{\mathbf{x}} = \mathbf{0}$, среднее слагаемое исчезает. Остаётся $S(\mathbf{c}) = S(\bar{\mathbf{x}}) + m\,|\bar{\mathbf{x}} - \mathbf{c}|^2 \ge S(\bar{\mathbf{x}})$, равенство — только при $\mathbf{c} = \bar{\mathbf{x}}$.</p>
+      <p>Числа: $\bar{\mathbf{x}} = (2; 1)$, $S(\bar{\mathbf{x}}) = 5 + 5 + 4 = 14$, $S(\mathbf{0}) = 0 + 16 + 13 = 29$. Формула даёт то же: $14 + 3 \cdot |(2; 1)|^2 = 14 + 15 = 29$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Итоги</h2>
+  <div class="takeaway">
+    <ul>
+      <li>Вектор — список чисел, точка и стрелка одновременно. Складывают векторы и умножают на число по координатам; $\mathbf{a} - \mathbf{b}$ ведёт из конца $\mathbf{b}$ в конец $\mathbf{a}$.</li>
+      <li>Длина $|\mathbf{a}| = \sqrt{\mathbf{a} \cdot \mathbf{a}}$, расстояние $|\mathbf{a} - \mathbf{b}|$, и $|\mathbf{a} - \mathbf{b}|^2 = |\mathbf{a}|^2 - 2\,\mathbf{a} \cdot \mathbf{b} + |\mathbf{b}|^2$.</li>
+      <li>Скалярное произведение $\sum a_i b_i = |\mathbf{a}|\,|\mathbf{b}|\cos\theta$: ноль — перпендикулярны, знак — острый угол или тупой.</li>
+      <li>Проекция $\frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}}\,\mathbf{b}$ — ближайшая к $\mathbf{a}$ точка прямой; отсюда $|\mathbf{a} \cdot \mathbf{b}| \le |\mathbf{a}|\,|\mathbf{b}|$ и неравенство треугольника.</li>
+      <li>Косинусное сходство сравнивает направления, расстояние — ещё и длины; на единичных векторах порядок соседей одинаков.</li>
+      <li>Два вектора — базис плоскости ровно тогда, когда $a_1 b_2 - a_2 b_1 \ne 0$: каждый вектор собирается из них единственным способом.</li>
+      <li>Граница линейной модели $\mathbf{w} \cdot \mathbf{x} + b = 0$ перпендикулярна $\mathbf{w}$, расстояние до неё — $\frac{|\mathbf{w} \cdot \mathbf{x}_0 + b|}{|\mathbf{w}|}$.</li>
+    </ul>
+  </div>
+  <p>Векторы научились складываться и сравниваться. Дальше они начнут двигаться все сразу: <a data-lesson="3.2"></a>.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Проверь себя</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "Чему равно $(1; -2; 3) \\cdot (4; 1; 0)$?", "options": ["$(4; -2; 0)$", "$2$", "$6$", "$7$"], "answer": 1, "explain": "$1 \\cdot 4 + (-2) \\cdot 1 + 3 \\cdot 0 = 2$. Набор $(4; -2; 0)$ — поэлементное произведение: его ещё нужно сложить."},
+  {"q": "Куда ведёт вектор $\\mathbf{a} - \\mathbf{b}$, если стрелки $\\mathbf{a}$ и $\\mathbf{b}$ выходят из одной точки?", "options": ["Из конца $\\mathbf{a}$ в конец $\\mathbf{b}$", "По диагонали параллелограмма из общего начала", "Из конца $\\mathbf{b}$ в конец $\\mathbf{a}$", "Перпендикулярно обоим векторам"], "answer": 2, "explain": "$\\mathbf{b} + (\\mathbf{a} - \\mathbf{b}) = \\mathbf{a}$: вышли из конца $\\mathbf{b}$, попали в конец $\\mathbf{a}$. Диагональ из общего начала — это сумма."},
+  {"q": "Известно, что $|\\mathbf{a}| = 2$, $|\\mathbf{b}| = 5$. Какое значение $\\mathbf{a} \\cdot \\mathbf{b}$ невозможно?", "options": ["$12$", "$-10$", "$0$", "$7$"], "answer": 0, "explain": "По неравенству Коши — Буняковского $|\\mathbf{a} \\cdot \\mathbf{b}| \\le 2 \\cdot 5 = 10$. Значение $-10$ достигается у противоположно направленных векторов."},
+  {"q": "Вектор $\\mathbf{b}$ умножили на $3$. Как изменилось косинусное сходство $\\mathbf{a}$ и $\\mathbf{b}$?", "options": ["Выросло в $3$ раза", "Выросло в $9$ раз", "Уменьшилось в $3$ раза", "Не изменилось"], "answer": 3, "explain": "И числитель $\\mathbf{a} \\cdot \\mathbf{b}$, и длина $|\\mathbf{b}|$ в знаменателе выросли в $3$ раза. Направление прежнее — угол тот же."},
+  {"q": "Какая из этих точек прямой вектора $\\mathbf{b} = (1; 1)$ ближе всего к $\\mathbf{a} = (3; 1)$?", "options": ["$(3; 3)$", "$(2; 2)$", "$(1; 1)$", "$(4; 4)$"], "answer": 1, "explain": "$t = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{\\mathbf{b} \\cdot \\mathbf{b}} = \\frac{4}{2} = 2$, проекция $(2; 2)$. Ответ $(4; 4)$ получится, если забыть разделить на $\\mathbf{b} \\cdot \\mathbf{b}$."},
+  {"q": "Какая пара векторов — базис плоскости?", "options": ["$(1; 2)$ и $(2; 4)$", "$(0; 0)$ и $(1; 5)$", "$(3; -1)$ и $(-3; 1)$", "$(1; 1)$ и $(1; 2)$"], "answer": 3, "explain": "$D = 1 \\cdot 2 - 1 \\cdot 1 = 1 \\ne 0$. В остальных парах $D = 0$: один вектор — другой, умноженный на число."},
+  {"q": "У модели $\\mathbf{w} = (6; 8)$, $b = -20$. Чему равно расстояние от точки $(4; 3)$ до границы решений?", "options": ["$2{,}8$", "$28$", "$5$", "$0{,}28$"], "answer": 0, "explain": "$\\mathbf{w} \\cdot \\mathbf{x} + b = 24 + 24 - 20 = 28$, $|\\mathbf{w}| = 10$, расстояние $2{,}8$. Это модель из урока, у которой $\\mathbf{w}$ и $b$ удвоены: граница та же."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en" data-lesson="2.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2.4 The chain rule — Math, bone by bone</title>
+  <meta name="description" content="The chain rule bone by bone: the derivative of a composite function with a rigorous proof that never divides by zero, long chains, the total derivative over several paths, and the backward pass on a small graph and a sigmoid neuron.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_8_1/backprop.js,../../../lessons/lesson_2_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+<p class="lead">A neural network is a function inside a function inside a function. To train it we must know how the loss at the very end responds to a weight at the very beginning. One rule answers this question, and it is short: along a chain, derivatives multiply.</p>
+<p>In <a data-lesson="2.3"></a> we learned to differentiate sums, products and quotients. One operation remains, nesting: $\sin(x^2)$, $e^{-3x}$, $\sigma(wx + b)$. We begin with the simplest case, one we shall meet many times. The model is $\hat y = 3w - 1$ and the loss is $L = \hat y^2$, that is,</p>
+<div class="eq" id="eq-run">$$L(w) = (3w - 1)^2.$$</div>
+<p>Here the old rules suffice: expand the square, $L = 9w^2 - 6w + 1$, and get $L' = 18w - 6 = 6(3w - 1)$. At $w = 1$ this is $12$. But for $(3w - 1)^{100}$ or $\sigma(3w - 1)$ expanding will not help. We need a method that works with the nesting directly, and the answer $12$ will be its first test.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: a step passes through the links</h2>
+<p>Let us name the inner part: $u = 3w - 1$. Then $L = u^2$, and instead of one complicated function we have a chain of two simple ones:</p>
+<div class="eq nonum">$$w \;\longrightarrow\; u = 3w - 1 \;\longrightarrow\; L = u^2.$$</div>
+<p>Shift $w$ by a small step. The first link magnifies it three times, the second another $2u$ times. The total magnification is the product of the magnifications.</p>
+<div class="env intuition">
+<p>Three gears: the first turns the second $3$ times faster than itself, the second turns the third $4$ times faster than itself. The third spins $12$ times faster than the first: the rates were multiplied, not added.</p>
+</div>
+<p>Let us check with numbers. At $w = 1$ we have $u = 2$ and $L = 4$. Shift $w$ by $h$ and follow the increments $\Delta u$ and $\Delta L$:</p>
+<div class="table-wrap">
+<table class="data">
+<thead><tr><th>$h$</th><th class="num">$\Delta u$</th><th class="num">$\Delta L$</th><th class="num">$\Delta u / h$</th><th class="num">$\Delta L / \Delta u$</th><th class="num">$\Delta L / h$</th></tr></thead>
+<tbody>
+<tr><td>$0.1$</td><td class="num">$0.3$</td><td class="num">$1.29$</td><td class="num">$3$</td><td class="num">$4.3$</td><td class="num">$12.9$</td></tr>
+<tr><td>$0.01$</td><td class="num">$0.03$</td><td class="num">$0.1209$</td><td class="num">$3$</td><td class="num">$4.03$</td><td class="num">$12.09$</td></tr>
+<tr><td>$0.001$</td><td class="num">$0.003$</td><td class="num">$0.012009$</td><td class="num">$3$</td><td class="num">$4.003$</td><td class="num">$12.009$</td></tr>
+<tr class="hl"><td>$h \to 0$</td><td class="num">$0$</td><td class="num">$0$</td><td class="num">$3$</td><td class="num">$4$</td><td class="num">$12$</td></tr>
+</tbody>
+</table>
+</div>
+<p>The ratio $\Delta L / \Delta u$ tends to the derivative of the second link, $2u$ at $u = 2$, that is, to $4$. And $3 \cdot 4 = 12$ is exactly the answer above.</p>
+<div data-widget="relay">
+<p class="figcaption">Three number lines: the input $x$, the intermediate quantity $u = g(x)$ and the output $y = f(u)$. The blue segment is the step $h$, the orange one is what it becomes after the first link, the teal one after the second. Move the point and the step: the stretchings of the two links multiply. For the function $\sin(x^2)$ find the point where the first link squeezes the step almost to zero.</p>
+</div>
+</section>
+
+<section id="theorem">
+  <h2>The rule and its proof</h2>
+<div class="env def" data-name="composite function">
+<p>The <strong>composite function</strong> (composition) of $g$ and $f$ is the function $y(x) = f(g(x))$: first $u = g(x)$ is computed, then $f(u)$. The function $g$ is called the inner one, $f$ the outer one.</p>
+</div>
+<div class="env thm" data-name="the chain rule">
+<p>Let $g$ be differentiable at a point $x_0$, and let $f$ be differentiable at the point $u_0 = g(x_0)$. Then the composite function $f(g(x))$ is differentiable at $x_0$ and</p>
+<div class="eq" id="eq-chain">$$\big(f(g(x))\big)'\Big|_{x = x_0} = f'(g(x_0)) \cdot g'(x_0).$$</div>
+<p>In Leibniz’s notation: $\dfrac{dy}{dx} = \dfrac{dy}{du} \cdot \dfrac{du}{dx}$.</p>
+</div>
+<p>Leibniz’s notation suggests a “proof”: $du$ cancels. For increments one is tempted to write $\frac{\Delta y}{h} = \frac{\Delta y}{\Delta u} \cdot \frac{\Delta u}{h}$. But $\Delta u$ may turn out to be zero for arbitrarily small $h \ne 0$. A constant $g$ behaves this way, and there are subtler examples: for $g(x) = x^2 \sin\frac1x$, $g(0) = 0$, the increment at zero vanishes at every $h = \frac{1}{\pi n}$, although $g$ is differentiable. Dividing by such a $\Delta u$ is not allowed. The proof goes around this spot.</p>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Replace the ratio $\frac{\Delta y}{\Delta u}$ by a function that is defined for $\Delta u = 0$ as well. Put</p>
+<div class="eq nonum">$$\varphi(u) = \begin{cases} \dfrac{f(u) - f(u_0)}{u - u_0}, &amp; u \ne u_0, \\[2mm] f'(u_0), &amp; u = u_0. \end{cases}$$</div>
+<p>The function $\varphi$ is continuous at $u_0$: the limit of the fraction as $u \to u_0$ is $f'(u_0)$ by the definition of the derivative, and this is exactly $\varphi(u_0)$. Moreover, for <em>all</em> $u$ in the domain of $f$</p>
+<div class="eq nonum">$$f(u) - f(u_0) = \varphi(u)\,(u - u_0).$$</div>
+<p>For $u \ne u_0$ this is the definition of $\varphi$, and for $u = u_0$ both sides are zero. There is no need to divide by $u - u_0$ any more. Substitute $u = g(x_0 + h)$ and divide by $h \ne 0$:</p>
+<div class="eq nonum">$$\frac{f(g(x_0 + h)) - f(g(x_0))}{h} = \varphi\big(g(x_0 + h)\big) \cdot \frac{g(x_0 + h) - g(x_0)}{h}.$$</div>
+<p>As $h \to 0$, the second factor tends to $g'(x_0)$. The function $g$ is differentiable and hence continuous at $x_0$ (<a data-lesson="2.2"></a>), so $g(x_0 + h) \to u_0$; by the continuity of $\varphi$ the first factor tends to $\varphi(u_0) = f'(u_0)$. The limit of the product is $f'(u_0)\,g'(x_0)$.</p>
+</div>
+</details>
+<p>What matters most in formula <a class="eq-ref" href="#eq-chain"></a> is the point. The outer derivative is taken at $g(x_0)$, the inner one at $x_0$. Each link knows only its own input number.</p>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone</h2>
+<p>Let us differentiate $y = e^{-x^2/2}$; up to a factor it is the density of the normal distribution from <a data-lesson="5.3"></a>.</p>
+<div class="bones">
+<details class="bone">
+<summary>Which operation comes last</summary>
+<div class="bone-body">
+<p>Substitute the number $x = 1$: first $1^2$, then $-\frac12$, then the exponential. The exponential comes last, so it is the outer function: $f(u) = e^u$ with $u = -\frac{x^2}{2}$.</p>
+</div>
+</details>
+<details class="bone">
+<summary>The derivative of each link with respect to its own input</summary>
+<div class="bone-body">
+<p>$\frac{dy}{du} = e^u$ and $\frac{du}{dx} = -x$. So far each link is a separate line of the table.</p>
+</div>
+</details>
+<details class="bone">
+<summary>Multiply</summary>
+<div class="bone-body">
+<p>$\frac{dy}{dx} = e^u \cdot (-x)$.</p>
+</div>
+</details>
+<details class="bone">
+<summary>Put $x$ back in place of $u$</summary>
+<div class="bone-body">
+<p>$\frac{dy}{dx} = -x\,e^{-x^2/2}$. The letter $u$ was ours; it must not remain in the answer.</p>
+</div>
+</details>
+<details class="bone">
+<summary>Check</summary>
+<div class="bone-body">
+<p>At $x = 1$ the formula gives $-e^{-1/2} \approx -0.6065$. The sign makes sense: to the right of zero the “bell” goes down. At zero the derivative is $0$, the peak.</p>
+</div>
+</details>
+</div>
+</section>
+
+<section id="table">
+  <h2>New lines of the table</h2>
+<p>The chain rule at once fills the gaps left after <a data-lesson="2.3"></a>.</p>
+<div class="env thm" data-name="exponential and power functions">
+<p>For $a &gt; 0$ and any $x$, and also for $x &gt; 0$ and any real $\alpha$,</p>
+<div class="eq" id="eq-pow">$$(a^x)' = a^x \ln a, \qquad (x^\alpha)' = \alpha\,x^{\alpha - 1}.$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Write both functions through the exponential: $a^x = e^{x \ln a}$ and $x^\alpha = e^{\alpha \ln x}$. In the first the inner link $u = x \ln a$ has derivative $\ln a$, in the second $u = \alpha \ln x$ has derivative $\frac{\alpha}{x}$. By the chain rule</p>
+<div class="eq nonum">$$\begin{aligned} (a^x)' &amp;= e^{x \ln a} \cdot \ln a = a^x \ln a, \\ (x^\alpha)' &amp;= e^{\alpha \ln x} \cdot \frac{\alpha}{x} = x^\alpha \cdot \frac{\alpha}{x} = \alpha\,x^{\alpha - 1}. \end{aligned}$$</div>
+</div>
+</details>
+<div class="env example" data-name="the sigmoid and softplus">
+<p><strong>The sigmoid.</strong> $\sigma(x) = (1 + e^{-x})^{-1}$: outside is $u^{-1}$, inside is $u = 1 + e^{-x}$, which contains one more nesting, $e^{-x}$, with derivative $-e^{-x}$. We obtain</p>
+<div class="eq nonum">$$\sigma'(x) = -\frac{1}{(1 + e^{-x})^2} \cdot (-e^{-x}) = \frac{1}{1 + e^{-x}} \cdot \frac{e^{-x}}{1 + e^{-x}} = \sigma(x)\,\big(1 - \sigma(x)\big).$$</div>
+<p>This is the same answer as in lesson 2.3, where we used the quotient rule: different routes must lead to the same derivative.</p>
+<p><strong>Softplus.</strong> $s(x) = \ln(1 + e^x)$ is a smoothed version of ReLU. The logarithm is outside, $1 + e^x$ is inside:</p>
+<div class="eq" id="eq-soft">$$s'(x) = \frac{1}{1 + e^x} \cdot e^x = \sigma(x).$$</div>
+</div>
+<p>One more ready-made formula: $(\ln g(x))' = \frac{g'(x)}{g(x)}$ for $g(x) &gt; 0$. This is the <span class="term">logarithmic derivative</span>, the growth rate as a fraction of the value itself.</p>
+</section>
+
+<section id="long">
+  <h2>Long chains</h2>
+<p>If there are more than two links, the rule is applied several times.</p>
+<div class="env thm" data-name="a chain of $n$ links">
+<p>Let $u_0 = x$, $u_k = f_k(u_{k-1})$ for $k = 1, \dots, n$, and let every $f_k$ be differentiable at the point $u_{k-1}$ obtained in the forward computation. Then</p>
+<div class="eq" id="eq-long">$$\frac{du_n}{dx} = f_n'(u_{n-1}) \cdot f_{n-1}'(u_{n-2}) \cdots f_1'(u_0).$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Induction on $n$. For $n = 1$ the claim is obvious. Suppose it holds for $n - 1$ links: $u_{n-1}$ is differentiable as a function of $x$, and its derivative is the product of the first $n - 1$ factors. The function $u_n = f_n(u_{n-1}(x))$ is composite, and by <a class="eq-ref" href="#eq-chain"></a> its derivative equals $f_n'(u_{n-1}) \cdot \frac{du_{n-1}}{dx}$. This is the formula for $n$.</p>
+</div>
+</details>
+<div class="env example" data-name="a neuron with a sigmoid">
+<p>A neuron receives an input $x$, computes $z = wx + b$ and then $a = \sigma(z)$. The answer should be $y$, and the loss is $L = \frac12(a - y)^2$. Take $x = 2$, $y = 1$, $w = 0.6$, $b = -0.2$. We ask how $L$ depends on the weight $w$; the other numbers are frozen.</p>
+<p><strong>The forward pass</strong> computes values from left to right: $z = 0.6 \cdot 2 - 0.2 = 1$, $a = \sigma(1) \approx 0.7311$, $L = \frac12 \cdot (-0.2689)^2 \approx 0.0362$.</p>
+<p><strong>Local derivatives</strong>, one per link, with respect to its own input:</p>
+<div class="eq nonum">$$\frac{dL}{da} = a - y \approx -0.2689, \quad \frac{da}{dz} = a(1 - a) \approx 0.1966, \quad \frac{\partial z}{\partial w} = x = 2.$$</div>
+<p><strong>The product:</strong></p>
+<div class="eq" id="eq-neuron">$$\frac{\partial L}{\partial w} = (a - y) \cdot a(1 - a) \cdot x \approx -0.2689 \cdot 0.1966 \cdot 2 \approx -0.1058.$$</div>
+<p>For the bias only the last link differs, $\frac{\partial z}{\partial b} = 1$, so $\frac{\partial L}{\partial b} \approx -0.0529$. Both derivatives are negative: to reduce the loss, $w$ and $b$ must be increased. A descent step with learning rate $\eta = 1$ gives $w \approx 0.7058$, $b \approx -0.1471$, and the loss drops from $0.0362$ to $0.0242$.</p>
+</div>
+<p>The sign $\partial$ instead of $d$ in formula <a class="eq-ref" href="#eq-neuron"></a> is there for a reason: $z$ has several variables, $w$, $b$ and $x$. Let us deal with that now.</p>
+</section>
+
+<section id="paths">
+  <h2>Several paths: contributions add up</h2>
+<div class="env def" data-name="partial derivative">
+<p>Let $F(w, b)$ be a function of two variables. Its <strong>partial derivative</strong> with respect to $w$ at the point $(w_0, b_0)$ is the ordinary derivative of the one-variable function $w \mapsto F(w, b_0)$ at $w_0$: the second variable is frozen. Notation: $\frac{\partial F}{\partial w}$. The derivative $\frac{\partial F}{\partial b}$ is defined in the same way.</p>
+</div>
+<p>Partial derivatives are treated in detail in <a data-lesson="2.5"></a>; here the rule “the other letters are numbers” is enough. For the loss $F(w, b) = (3w + b - 2)^2$ we get $\frac{\partial F}{\partial w} = 2(3w + b - 2) \cdot 3$ and $\frac{\partial F}{\partial b} = 2(3w + b - 2) \cdot 1$.</p>
+<p>Now let $w$ and $b$ themselves change with the training time $t$. Then $t$ affects the loss along two paths at once: through $w$ and through $b$.</p>
+<div class="env thm" data-name="the total derivative">
+<p>Let the functions $w(t)$ and $b(t)$ be differentiable at $t_0$, and let $F(w, b)$ have partial derivatives in a neighbourhood of the point $(w(t_0), b(t_0))$ that are continuous at this point. Then $F(w(t), b(t))$ is differentiable at $t_0$ and</p>
+<div class="eq" id="eq-total">$$\frac{dF}{dt} = \frac{\partial F}{\partial w} \cdot \frac{dw}{dt} + \frac{\partial F}{\partial b} \cdot \frac{db}{dt}.$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Write $w_0 = w(t_0)$, $b_0 = b(t_0)$, and let $\Delta w$, $\Delta b$ be the increments over a step $h$ in $t$. Go from the old point to the new one along two sides of a rectangle: change $b$ first, then $w$.</p>
+<div class="eq nonum">$$\begin{aligned} \Delta F &amp;= \big[F(w_0 + \Delta w,\, b_0 + \Delta b) - F(w_0,\, b_0 + \Delta b)\big] \\ &amp;\quad + \big[F(w_0,\, b_0 + \Delta b) - F(w_0,\, b_0)\big]. \end{aligned}$$</div>
+<p>In each bracket only one variable changes, so the mean value theorem from <a data-lesson="2.3"></a> applies: there are $\xi$ between $w_0$ and $w_0 + \Delta w$ and $\zeta$ between $b_0$ and $b_0 + \Delta b$ such that</p>
+<div class="eq nonum">$$\Delta F = \frac{\partial F}{\partial w}(\xi,\, b_0 + \Delta b)\,\Delta w + \frac{\partial F}{\partial b}(w_0,\, \zeta)\,\Delta b.$$</div>
+<p>If $\Delta w = 0$ or $\Delta b = 0$, the corresponding bracket is zero, and the equality holds with $\xi = w_0$ or $\zeta = b_0$. Divide by $h$. As $h \to 0$ the increments tend to zero (differentiable functions are continuous), the points $(\xi, b_0 + \Delta b)$ and $(w_0, \zeta)$ tend to $(w_0, b_0)$, and by the continuity of the partial derivatives the coefficients tend to their values at $(w_0, b_0)$. Also $\frac{\Delta w}{h} \to w'(t_0)$ and $\frac{\Delta b}{h} \to b'(t_0)$. This gives <a class="eq-ref" href="#eq-total"></a>.</p>
+</div>
+</details>
+<p>For $n$ intermediate variables the argument is the same: walk along $n$ edges and obtain $n$ terms.</p>
+<div class="env example" data-name="the loss along a trajectory">
+<p>Let $F = (3w + b - 2)^2$, $w(t) = t^2$, $b(t) = 1 - t$. At $t = 1$: $w = 1$, $b = 0$, $3w + b - 2 = 1$. The partial derivatives are $6$ and $2$, the rates are $w' = 2t = 2$ and $b' = -1$:</p>
+<div class="eq nonum">$$\frac{dF}{dt} = 6 \cdot 2 + 2 \cdot (-1) = 10.$$</div>
+<p>Check by substitution: $F = (3t^2 - t - 1)^2$, and by the ordinary chain rule $F' = 2(3t^2 - t - 1)(6t - 1) = 2 \cdot 1 \cdot 5 = 10$.</p>
+</div>
+<div data-widget="paths">
+<p class="figcaption">At the top is the plane of weights: grey lines are lines of equal loss $F = (3w + b - 2)^2$, the dashed one is the bottom, where $F = 0$, the curve in the text colour is the path $(t^2, 1 - t)$. The blue and orange segments are the rates $w'$ and $b'$. At the bottom is the loss along the path and the tangent with slope $dF/dt$. Drag the point and stop at $t \approx 0.17$: the two contributions cancel, and the path runs along a line of equal loss.</p>
+</div>
+<p>A single variable can take two paths even without any time. The product rule is a special case of <a class="eq-ref" href="#eq-total"></a>: for $F(u, v) = uv$ we have $\frac{\partial F}{\partial u} = v$, $\frac{\partial F}{\partial v} = u$, and $(uv)' = v\,u' + u\,v'$. And in the function $x^x$ the letter $x$ stands both in the base and in the exponent. For $F(p, q) = p^q$ with $p = q = x &gt; 0$ we add the two contributions from <a class="eq-ref" href="#eq-pow"></a>:</p>
+<div class="eq nonum">$$(x^x)' = \underbrace{x \cdot x^{x-1}}_{\text{through the base}} + \underbrace{x^x \ln x}_{\text{through the exponent}} = x^x\,(1 + \ln x).$$</div>
+<p><strong>Multiply along a path, add over different paths.</strong> There is nothing more to the chain rule.</p>
+</section>
+
+<section id="backward">
+  <h2>The backward pass on a small graph</h2>
+<p>Write the computation of a loss as a graph: a node is a quantity, an arrow means “is used in”. Take the model $\hat y = wx$ with a penalty for a large weight (L2 regularisation):</p>
+<div class="eq" id="eq-ridge">$$L = \tfrac12(wx - y)^2 + \lambda w^2, \qquad x = 2,\quad y = 3,\quad \lambda = 0.5,\quad w = 1.$$</div>
+<p>The weight enters $L$ twice, so two paths lead from $w$ to $L$. A bar over a letter denotes the derivative of the final result with respect to that quantity: $\bar p = \frac{\partial L}{\partial p}$. Go from the end to the beginning; each quantity collects contributions from everyone who used it.</p>
+<div class="table-wrap">
+<table class="data">
+<thead><tr><th>Quantity</th><th>Forward pass</th><th>Backward pass</th></tr></thead>
+<tbody>
+<tr><td>$L = A + R$</td><td>$0.5 + 0.5 = 1$</td><td>$\bar L = 1$</td></tr>
+<tr><td>$R = \lambda s$</td><td>$0.5 \cdot 1 = 0.5$</td><td>$\bar R = \bar L \cdot 1 = 1$</td></tr>
+<tr><td>$A = \frac12(p - y)^2$</td><td>$\frac12 \cdot (-1)^2 = 0.5$</td><td>$\bar A = \bar L \cdot 1 = 1$</td></tr>
+<tr><td>$s = w^2$</td><td>$1^2 = 1$</td><td>$\bar s = \bar R \cdot \lambda = 0.5$</td></tr>
+<tr><td>$p = wx$</td><td>$1 \cdot 2 = 2$</td><td>$\bar p = \bar A \cdot (p - y) = -1$</td></tr>
+<tr class="hl"><td>$w$</td><td>$1$</td><td>$\bar w = \bar p \cdot x + \bar s \cdot 2w = -2 + 1 = -1$</td></tr>
+</tbody>
+</table>
+</div>
+<p>The last row shows both parts of the rule: a product along each path, a sum at the fork. Check with the formula: $L'(w) = (wx - y)x + 2\lambda w = -2 + 1 = -1$. The error pulls the weight up, the penalty pulls it down; so far the error is stronger.</p>
+<div data-widget="backward">
+<p class="figcaption">The forward pass fills in the values, then the derivatives travel backwards from $L$ to the inputs. The arrows carry local derivatives; under each value is $\partial L/\partial$ of the node. Step through and change the weight. In the example “with a penalty” two arrows leave $w$, and $\bar w$ is the sum of two contributions; “neuron” is the chain from the example above.</p>
+</div>
+<p>One backward pass yields the derivatives with respect to all inputs at once, and each link did a single multiplication. This is what backpropagation repeats for millions of weights; the full story is in <a data-lesson="8.1"></a>, and the matrix form of the chain rule is in <a data-lesson="8.2"></a>. All the pairs “what by what” on a two-layer network are worked out in the article <a href="../../articles/what-by-what/index.html">“What to differentiate with respect to what”</a>.</p>
+</section>
+
+<section id="ml">
+  <h2>The neuron in code, and vanishing</h2>
+<p>The forward and the backward pass of the neuron take a few lines. The last line compares the derivative with a difference quotient; library authors do not skip this check either.</p>
+<pre><code class="language-python">import numpy as np
+
+def loss(w, b, x=2.0, y=1.0):
+    z = w * x + b                    # forward pass
+    a = 1 / (1 + np.exp(-z))
+    L = 0.5 * (a - y) ** 2
+    dz = (a - y) * a * (1 - a)       # dL/da * da/dz
+    return L, dz * x, dz             # L, dL/dw, dL/db
+
+L, gw, gb = loss(0.6, -0.2)
+print(f"{L:.4f} {gw:.4f} {gb:.4f}")
+# 0.0362 -0.1058 -0.0529
+
+h = 1e-5                             # difference check
+print(f"{(loss(0.6 + h, -0.2)[0] - loss(0.6 - h, -0.2)[0]) / (2 * h):.4f}")
+# -0.1058
+</code></pre>
+<p>The product also explains a weak spot of deep networks. If $n$ sigmoids stand in a row, then by <a class="eq-ref" href="#eq-long"></a> the derivative contains $n$ factors $\sigma'(u) \le \frac14$. Five sigmoids shrink it at least $4^5 = 1024$ times, ten sigmoids at least $4^{10} \approx 10^6$ times, provided the weights between them do not exceed one in absolute value. The first layers almost stop learning: this is the <span class="term">vanishing gradient</span>, one of the reasons why deep networks replaced the sigmoid with ReLU, whose derivative is $1$ on the positive half.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+<div class="env warn" data-label="Forgetting the inner derivative">
+<p>$(e^{-3x})' \ne e^{-3x}$. Inside stands $-3x$, and the factor $-3$ is compulsory: $(e^{-3x})' = -3\,e^{-3x}$. Without it even the sign is lost.</p>
+</div>
+<div class="env warn" data-label="Taking the outer derivative at the wrong point">
+<p>$(\sin(x^2))' = \cos(x^2) \cdot 2x$, not $\cos x \cdot 2x$. The outer function received $x^2$ as its input, and its derivative is evaluated there too.</p>
+</div>
+<div class="env warn" data-label="Confusing $\sin(x^2)$ and $\sin^2 x$">
+<p>In $\sin^2 x = (\sin x)^2$ the last operation is squaring, so $(\sin^2 x)' = 2\sin x \cos x$. The order of the links determines the answer.</p>
+</div>
+<div class="env warn" data-label="Losing a path">
+<p>In <a class="eq-ref" href="#eq-ridge"></a> the weight acts both through the error and through the penalty. Counting the error alone gives $-2$ instead of $-1$. Before computing, find every place in the formula where the variable stands.</p>
+</div>
+<div class="env warn" data-label="Taking “$du$ cancels” for a proof">
+<p>$\frac{dy}{du}$ is a limit, not a fraction. The mnemonic is handy, but with several paths it simply misleads: in $\frac{\partial F}{\partial w}\frac{dw}{dt} + \frac{\partial F}{\partial b}\frac{db}{dt}$ “cancelling” would give $2\frac{dF}{dt}$.</p>
+</div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+<p>For any number of examples with every link checked, use the <a href="../../trainers/chain-rule/index.html">chain rule trainer</a>.</p>
+<div class="exercise" data-stars="1" data-name="four chains">
+<p>Find the derivatives of $(5x - 2)^4$; $e^{-3x}$; $\ln(x^2 + 1)$; $\sqrt{1 + x^2}$.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>$4(5x - 2)^3 \cdot 5 = 20(5x - 2)^3$; $e^{-3x} \cdot (-3) = -3e^{-3x}$; $\frac{1}{x^2 + 1} \cdot 2x = \frac{2x}{x^2 + 1}$; $\frac{1}{2\sqrt{1 + x^2}} \cdot 2x = \frac{x}{\sqrt{1 + x^2}}$. All four formulas hold for every $x$: the expressions under the logarithm and the root are positive.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="1" data-name="a loss on a circle">
+<p>Let $F(w, b) = wb$, $w = \cos t$, $b = \sin t$. Find $\frac{dF}{dt}$ from the total derivative formula and check it by substitution.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>$\frac{\partial F}{\partial w} = b$, $\frac{\partial F}{\partial b} = w$, so $\frac{dF}{dt} = \sin t \cdot (-\sin t) + \cos t \cdot \cos t = \cos^2 t - \sin^2 t = \cos 2t$. Substitution: $F = \cos t \sin t = \frac12 \sin 2t$, and the chain rule gives $\frac12 \cos 2t \cdot 2 = \cos 2t$.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="the steepest slope of the bell">
+<p>Where is the graph of $f(x) = e^{-x^2/2}$ steepest, and what is the absolute value of the slope there?</p>
+<details><summary>Solution</summary><div class="sol">
+<p>$f'(x) = -x e^{-x^2/2}$. The slope is extreme where $f'$ is extreme, so we look for the zeros of $f''$. By the product rule and the chain rule</p>
+<div class="eq nonum">$$f''(x) = -e^{-x^2/2} + x^2 e^{-x^2/2} = (x^2 - 1)\,e^{-x^2/2}.$$</div>
+<p>The zeros are $x = \pm 1$, and $f''$ changes sign at them. On $(-\infty, -1)$ and $(1, +\infty)$ the derivative $f'$ increases, on $(-1, 1)$ it decreases, and as $x \to \pm\infty$ it tends to zero. Hence $f'(-1) = e^{-1/2}$ is the greatest value and $f'(1) = -e^{-1/2}$ the least. The graph is steepest at $\pm 1$, where the absolute slope is $e^{-1/2} \approx 0.6065$. For the normal distribution this is a distance of one standard deviation.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="why classifiers are trained with a logarithm">
+<p>For an object with $y = 1$ the neuron $a = \sigma(z)$, $z = wx + b$ is badly wrong: $z = -5$. Compare $\frac{\partial L}{\partial z}$ for the losses $L_1 = \frac12(a - 1)^2$ and $L_2 = -\ln a$.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>$a = \sigma(-5) \approx 0.0067$. For the squared loss $\frac{\partial L_1}{\partial z} = (a - 1) \cdot a(1 - a) \approx -0.0066$. For the logarithmic loss the outer derivative is $-\frac1a$, and the factor $a$ cancels:</p>
+<div class="eq nonum">$$\frac{\partial L_2}{\partial z} = -\frac{1}{a} \cdot a(1 - a) = -(1 - a) \approx -0.9933.$$</div>
+<p>The signal is more than $150$ times stronger. When the error is gross the sigmoid is saturated, and the squared loss hardly moves the weight, whereas the logarithm compensates for the saturation. This is why classifiers are trained with cross-entropy.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="one weight in two layers">
+<p>A network uses the same weight twice: $h = wx$, $\hat y = wh$, $L = \frac12(\hat y - y)^2$. Recurrent networks are built this way. For $x = 2$, $w = 3$, $y = 10$ find $\frac{dL}{dw}$ along the paths and check it with the direct formula.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>Forward pass: $h = 6$, $\hat y = 18$, $\hat y - y = 8$. Two paths lead from $w$ to $\hat y$. The direct one: $\frac{\partial \hat y}{\partial w} = h = 6$ with $h$ frozen. Through $h$: $\frac{\partial \hat y}{\partial h} \cdot \frac{dh}{dw} = w \cdot x = 6$. The sum is $12$, and $\frac{dL}{dw} = 8 \cdot 12 = 96$.</p>
+<p>Direct formula: $\hat y = w^2 x = 2w^2$, $\frac{d\hat y}{dw} = 4w = 12$, the same. A single path would give $48$, half of it.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="when the gradient vanishes and when it explodes">
+<p>A deep network with one neuron per layer: $u_k = \varphi(w\,u_{k-1})$, $k = 1, \dots, n$. (a) For $\varphi = \sigma$ prove that $\left|\frac{du_n}{du_0}\right| \le \left(\frac{|w|}{4}\right)^n$. (b) Find $\frac{du_n}{du_0}$ for $\varphi = \mathrm{ReLU}$ if $w &gt; 0$ and $u_0 &gt; 0$. What happens for $n = 20$ and $w = 1.5$?</p>
+<details><summary>Solution</summary><div class="sol">
+<p>(a) One link: $\frac{du_k}{du_{k-1}} = \sigma'(w u_{k-1}) \cdot w$, and $0 &lt; \sigma' \le \frac14$ (<a data-lesson="2.3"></a>). In absolute value each factor is at most $\frac{|w|}{4}$, and there are $n$ factors; multiply them.</p>
+<p>(b) All $w u_{k-1}$ are positive, where ReLU is the identity with derivative $1$. Each link contributes a factor $w$, so $\frac{du_n}{du_0} = w^n$. For $w = 1.5$ and $n = 20$ this is $1.5^{20} \approx 3325$: the derivative explodes (exploding gradient). For $w = 0.5$ it would be $0.5^{20} \approx 10^{-6}$. Keeping the product near one is the job of weight initialisation, normalisation and residual connections.</p>
+</div></details>
+</div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+<div class="takeaway">
+<ul>
+<li>A composite function: $\big(f(g(x))\big)' = f'(g(x)) \cdot g'(x)$. The outer derivative is taken at $g(x)$.</li>
+<li>The proof never divides by $\Delta u$: instead of the fraction there is a continuous function $\varphi$ with $\varphi(u_0) = f'(u_0)$.</li>
+<li>A long chain: the derivatives of all links are multiplied, each at its own point.</li>
+<li>Several paths: $\frac{dF}{dt} = \frac{\partial F}{\partial w}\frac{dw}{dt} + \frac{\partial F}{\partial b}\frac{db}{dt}$. Multiply along a path, add over different paths.</li>
+<li>New formulas: $(a^x)' = a^x \ln a$, $(x^\alpha)' = \alpha x^{\alpha - 1}$ for $x &gt; 0$, $(\ln(1 + e^x))' = \sigma(x)$.</li>
+<li>The neuron: $\frac{\partial L}{\partial w} = (a - y) \cdot a(1 - a) \cdot x$. The backward pass collects such products from the end to the beginning and yields all derivatives at once.</li>
+</ul>
+</div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+<div class="quiz"><script type="application/json">
+[
+{"q": "What is the derivative of $(1 - 2x)^3$?", "options": ["$3(1 - 2x)^2$", "$6(1 - 2x)^2$", "$-6(1 - 2x)^2$", "$-2(1 - 2x)^3$"], "answer": 2, "explain": "The outer derivative is $3u^2$, the inner one is $-2$: $3(1 - 2x)^2 \\cdot (-2)$. The first option forgets the inner derivative, the second loses the sign."},
+{"q": "It is known that $g(1) = 4$, $g'(1) = 3$, $f'(1) = 7$, $f'(4) = 2$. What is the derivative of $f(g(x))$ at $1$?", "options": ["$6$", "$21$", "$8$", "$14$"], "answer": 0, "explain": "$f'(g(1)) \\cdot g'(1) = f'(4) \\cdot 3 = 6$. The number $21$ appears if $f'$ is taken at $1$."},
+{"q": "Why does the equality $\\frac{\\Delta y}{h} = \\frac{\\Delta y}{\\Delta u} \\cdot \\frac{\\Delta u}{h}$ not yet prove the chain rule?", "options": ["The limit of a product is not the product of the limits", "The function $f$ may be discontinuous at $u_0$", "$\\Delta y$ may fail to tend to zero", "$\\Delta u$ may be zero for arbitrarily small $h$"], "answer": 3, "explain": "Division by zero is not allowed, and $\\Delta u = 0$ is possible, for instance for a constant $g$ or for $x^2 \\sin\\frac1x$ near zero. Differentiability removes the other three worries."},
+{"q": "What is the derivative of $2^{x}$ at $0$?", "options": ["$0$", "$\\ln 2$", "$1$", "$2$"], "answer": 1, "explain": "$(2^x)' = 2^x \\ln 2$; at $x = 0$ this is $\\ln 2 \\approx 0.693$. Only $e^x$ and its multiples have a derivative equal to the value of the function."},
+{"q": "At some moment $F(w, b)$ has $\\frac{\\partial F}{\\partial w} = 4$, $\\frac{\\partial F}{\\partial b} = -1$, and the weights change at the rates $w' = -2$, $b' = 3$. What is $\\frac{dF}{dt}$?", "options": ["$-5$", "$24$", "$-11$", "$4$"], "answer": 2, "explain": "$4 \\cdot (-2) + (-1) \\cdot 3 = -11$: the loss is falling. $-5$ comes from a wrong sign in the second term, $24$ from multiplying all the numbers."},
+{"q": "A quantity $s$ is used by two nodes of the graph. How is $\\bar s = \\frac{\\partial L}{\\partial s}$ found in the backward pass?", "options": ["Multiply the contributions of both nodes", "Add the contributions of both nodes", "Take the larger contribution", "Take the contribution of the node closest to $L$"], "answer": 1, "explain": "Two paths lead from $s$ to $L$. Along each path the derivatives multiply, and the results of the paths add up."},
+{"q": "The neuron $a = \\sigma(z)$ produced $a = 0.5$ while the correct answer is $y = 1$; the loss is $\\frac12(a - y)^2$, the input is $x = 4$. What is $\\frac{\\partial L}{\\partial w}$?", "options": ["$-0.125$", "$-2$", "$0.5$", "$-0.5$"], "answer": 3, "explain": "$(a - y) \\cdot a(1 - a) \\cdot x = -0.5 \\cdot 0.25 \\cdot 4 = -0.5$. Without the factor $x$ we would get $-0.125$, the derivative with respect to the bias $b$."}
+]
+</script></div>
+</section>
+
+</main>
+</body>
+</html>

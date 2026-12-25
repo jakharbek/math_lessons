@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en" data-lesson="3.4">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3.4 The determinant and the inverse matrix — Math, bone by bone</title>
+  <meta name="description" content="The determinant as signed area with a general proof, its properties and det(AB) = det A · det B, the 3×3 determinant, the inverse matrix, Gaussian elimination, how many solutions a system has, equivalent conditions for invertibility, the normal equations and conditioning.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_3_4/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">A matrix turns an input into an output. When we train a model we know the output and look for the input: which weights would give these answers? This is a question about going backwards. Sometimes it can be done and sometimes it cannot, and a single number, the determinant, tells which case we are in.</p>
+  <p>Take a model without a bias and with two features, $\hat y = w_1 x_1 + w_2 x_2$, and two objects. The first has features $(4, 1)$ and answer $6$, the second has $(2, 3)$ and answer $8$. The weights for which the model answers exactly must satisfy two equations at once:</p>
+  <div class="eq" id="eq-main">$$\begin{cases} 4w_1 + w_2 = 6, \\ 2w_1 + 3w_2 = 8 \end{cases} \qquad\Longleftrightarrow\qquad \underbrace{\begin{pmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{pmatrix}}_{A}\begin{pmatrix} w_1 \\ w_2 \end{pmatrix} = \begin{pmatrix} 6 \\ 8 \end{pmatrix}.$$</div>
+  <p>In <a data-lesson="3.2" data-case="prep"></a> a matrix acted forwards: from a vector of weights it produces the answers. Now we have to recover the weights from the answers $(6, 8)$. We will come back to this matrix $A$ throughout the lesson: find its determinant and its inverse, solve the system in three ways, and see what changes when the features almost repeat each other.</p>
+  <p>On the way we will keep the promise of <a data-lesson="3.2" data-case="gen"></a> and prove for <em>any</em> columns that $ad - bc$ is the area of the parallelogram with a sign.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: what can be undone</h2>
+  <p>An ordinary equation $5x = 10$ is solved by dividing by $5$. The equation $0 \cdot x = 10$ cannot be solved, and in $0 \cdot x = 0$ any $x$ will do. Matrices work the same way, except that a matrix without a single zero entry can also play the part of “zero”.</p>
+  <div class="env intuition">
+    <p>A rotation by $30^\circ$ is undone by a rotation by $30^\circ$ backwards. A stretch by a factor of $3$ is undone by a shrink by a factor of $3$. A projection onto the $x$-axis cannot be undone: the points $(2, 1)$ and $(2, 5)$ both went to $(2, 0)$, and the result $(2, 0)$ alone does not tell where it came from. Only a transformation that does not glue different points together can be undone.</p>
+  </div>
+  <p>In the plane, gluing shows up in the area. If the unit square became a parallelogram of nonzero area, the grid is still a grid, and every point can be returned by its place in that grid. If the area became zero, the plane folded into a line or a point, and the position across the line was lost. So we begin with an exact calculation of the area.</p>
+</section>
+
+<section id="area">
+  <h2>Signed area</h2>
+  <p>An area is never negative, while the expression $ad - bc$ can be. To have an equality between them without an absolute value, we give the area a sign.</p>
+  <div class="env def" data-name="signed area">
+    <p>Let $\mathbf{p}$ and $\mathbf{q}$ be vectors in the plane. The <strong>signed area</strong> $S(\mathbf{p}, \mathbf{q})$ is the area of the parallelogram with sides $\mathbf{p}$ and $\mathbf{q}$, taken with a plus sign if the shortest turn from $\mathbf{p}$ to $\mathbf{q}$ is counterclockwise and with a minus sign if it is clockwise. If the vectors lie on one line (in particular, if one of them is zero), then $S(\mathbf{p}, \mathbf{q}) = 0$.</p>
+  </div>
+  <p>The order of the vectors matters: $S(\mathbf{q}, \mathbf{p}) = -S(\mathbf{p}, \mathbf{q})$, because the turn goes the other way.</p>
+  <div class="env thm" data-name="the determinant is the signed area">
+    <p>For any vectors $\mathbf{p} = (a, c)$ and $\mathbf{q} = (b, d)$</p>
+    <div class="eq" id="eq-area">$$S(\mathbf{p}, \mathbf{q}) = ad - bc = \det\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof <small>for any columns</small></summary>
+    <div class="proof-body">
+    <p>If one of the vectors is zero, both sides are zero. Let both be nonzero. Write them through the length and the angle with the $x$-axis:</p>
+    <div class="eq nonum">$$\begin{aligned}\mathbf{p} &= (r\cos\alpha,\; r\sin\alpha), \\[4pt] \mathbf{q} &= (s\cos\beta,\; s\sin\beta),\end{aligned}\qquad r, s &gt; 0.$$</div>
+    <p>Let $\theta \in [0, \pi]$ be the angle between the vectors. The area of the parallelogram is the base $r$ times the height $s\sin\theta$, that is $rs\sin\theta$. The counterclockwise turn from $\mathbf{p}$ to $\mathbf{q}$ is a rotation by the angle $\beta - \alpha$ up to a full turn.</p>
+    <ul>
+      <li>If the shortest turn is counterclockwise, then $\beta - \alpha = \theta$ up to a full turn, and $S = rs\sin\theta = rs\sin(\beta - \alpha)$.</li>
+      <li>If it is clockwise, then $\beta - \alpha = -\theta$ up to a full turn, and $S = -rs\sin\theta = rs\sin(\beta - \alpha)$.</li>
+      <li>If the vectors lie on one line, then $\beta - \alpha$ equals $0$ or $\pi$ up to a full turn, the sine is zero, and $S = 0 = rs\sin(\beta - \alpha)$.</li>
+    </ul>
+    <p>The formula is the same in all cases. It remains to expand the sine of the difference:</p>
+    <div class="eq nonum">$$\begin{aligned}S &= rs\,(\sin\beta\cos\alpha - \cos\beta\sin\alpha) \\[4pt] &= \underbrace{(r\cos\alpha)}_{a}\underbrace{(s\sin\beta)}_{d} - \underbrace{(s\cos\beta)}_{b}\underbrace{(r\sin\alpha)}_{c} = ad - bc.\end{aligned}$$</div>
+  </div>
+  </details>
+  <p>For the matrix of our example $\det A = 4 \cdot 3 - 1 \cdot 2 = 10$: the unit square becomes a parallelogram of area $10$, and the orientation is preserved.</p>
+
+  <div data-widget="signed-area">
+    <p class="figcaption">The blue vector $\mathbf{p}$ and the orange $\mathbf{q}$ are the columns of the matrix; drag them. The slider “$k$” adds the first column times $k$ to the second one: the dashed parallelogram is the original, the filled one is new. The tip of the orange arrow moves parallel to $\mathbf{p}$, the height does not change, and the area stays the same. Take $\mathbf{q}$ across the line of $\mathbf{p}$: the area passes through zero and changes sign.</p>
+  </div>
+
+  <div class="env note" data-label="The area of any figure">
+    <p>The matrix turns every cell of a square grid with side $h$ into a parallelogram of area $|\det A|\,h^2$. Squeeze a figure between the cells that lie entirely inside it and the cells that touch it. For a disk, a polygon and any figure whose area is defined, these two sums come together as $h \to 0$. After the transformation both are multiplied by $|\det A|$, so the area of the figure is multiplied by $|\det A|$ as well.</p>
+  </div>
+</section>
+
+<section id="props">
+  <h2>Properties of the determinant</h2>
+  <p>The figure shows three rules: stretch a side by a factor of $c$, and the area grows by a factor of $c$; slide a vertex parallel to the base, and the area does not change; swap the sides, and the sign changes. Let us write them down precisely.</p>
+  <div class="env thm" data-name="properties of the determinant">
+    <p>Let $\det(\mathbf{p}, \mathbf{q})$ denote the determinant of the matrix with columns $\mathbf{p}$ and $\mathbf{q}$. Then</p>
+    <ol>
+      <li>$\det(\mathbf{e}_1, \mathbf{e}_2) = 1$, that is $\det I = 1$;</li>
+      <li>$\det(\mathbf{q}, \mathbf{p}) = -\det(\mathbf{p}, \mathbf{q})$: swapping columns changes the sign;</li>
+      <li>the determinant is linear in each column: $\det(t\,\mathbf{p}, \mathbf{q}) = t\det(\mathbf{p}, \mathbf{q})$ and $\det(\mathbf{p} + \mathbf{p}', \mathbf{q}) = \det(\mathbf{p}, \mathbf{q}) + \det(\mathbf{p}', \mathbf{q})$, and the same for $\mathbf{q}$;</li>
+      <li>$\det(\mathbf{p}, \mathbf{q} + k\mathbf{p}) = \det(\mathbf{p}, \mathbf{q})$: adding a multiple of one column to another changes nothing;</li>
+      <li>$\det A^\top = \det A$, so everything said about columns holds for rows too.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof <small>for 2×2 matrices</small></summary>
+    <div class="proof-body">
+    <p>Let $\mathbf{p} = (a, c)$, $\mathbf{q} = (b, d)$, $\mathbf{p}' = (a', c')$.</p>
+    <p>(1) $1 \cdot 1 - 0 \cdot 0 = 1$. (2) $bc - ad = -(ad - bc)$. (3) $(ta)d - b(tc) = t(ad - bc)$ and $(a + a')d - b(c + c') = (ad - bc) + (a'd - bc')$; for the second column apply this together with (2). (4) By linearity $\det(\mathbf{p}, \mathbf{q} + k\mathbf{p}) = \det(\mathbf{p}, \mathbf{q}) + k\det(\mathbf{p}, \mathbf{p})$, and $\det(\mathbf{p}, \mathbf{p}) = ac - ac = 0$. (5) Transposition swaps $b$ and $c$ but not the product $bc$.</p>
+  </div>
+  </details>
+  <p>The most important property is about composition. First $B$ acts and multiplies areas by $\det B$, then $A$ acts and multiplies them by $\det A$. Altogether the areas are multiplied by the product.</p>
+  <div class="env thm" data-name="the determinant of a product">
+    <p>For any $2 \times 2$ matrices $A$ and $B$</p>
+    <div class="eq" id="eq-detab">$$\det(AB) = \det A \cdot \det B.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>Let $\mathbf{a}_1$, $\mathbf{a}_2$ be the columns of $A$, and $B = \begin{pmatrix} b_{11} &amp; b_{12} \\ b_{21} &amp; b_{22} \end{pmatrix}$. The columns of the product are combinations of the columns of $A$ (<a data-lesson="3.3"></a>): $AB = \big(b_{11}\mathbf{a}_1 + b_{21}\mathbf{a}_2,\;\; b_{12}\mathbf{a}_1 + b_{22}\mathbf{a}_2\big)$. Expand the determinant by linearity into four terms:</p>
+    <div class="eq nonum">$$\begin{aligned}\det(AB) &= b_{11}b_{12}\det(\mathbf{a}_1, \mathbf{a}_1) + b_{11}b_{22}\det(\mathbf{a}_1, \mathbf{a}_2) \\[4pt] &+ b_{21}b_{12}\det(\mathbf{a}_2, \mathbf{a}_1) + b_{21}b_{22}\det(\mathbf{a}_2, \mathbf{a}_2).\end{aligned}$$</div>
+    <p>The first and the last are zero (equal columns), and $\det(\mathbf{a}_2, \mathbf{a}_1) = -\det(\mathbf{a}_1, \mathbf{a}_2)$. What remains is $(b_{11}b_{22} - b_{12}b_{21})\det(\mathbf{a}_1, \mathbf{a}_2) = \det B \cdot \det A$.</p>
+  </div>
+  </details>
+  <p>Note that $AB$ and $BA$ are usually different matrices, yet their determinants are equal: numbers may be multiplied in any order.</p>
+</section>
+
+<section id="det3">
+  <h2>The 3 × 3 determinant and beyond</h2>
+  <p>The three columns of a $3 \times 3$ matrix span a parallelepiped in space, and the determinant is its signed volume. It can be computed through $2 \times 2$ determinants: take the entries of the first row in turn, cross out the row and the column of the entry, and alternate the signs.</p>
+  <div class="env def" data-name="determinant of a $3 \times 3$ matrix">
+    <div class="eq" id="eq-det3">$$\begin{vmatrix} a_1 &amp; a_2 &amp; a_3 \\ b_1 &amp; b_2 &amp; b_3 \\ c_1 &amp; c_2 &amp; c_3 \end{vmatrix} = a_1\begin{vmatrix} b_2 &amp; b_3 \\ c_2 &amp; c_3 \end{vmatrix} - a_2\begin{vmatrix} b_1 &amp; b_3 \\ c_1 &amp; c_3 \end{vmatrix} + a_3\begin{vmatrix} b_1 &amp; b_2 \\ c_1 &amp; c_2 \end{vmatrix}.$$</div>
+    <p>Vertical bars are another notation for the determinant.</p>
+  </div>
+  <p>The $n \times n$ determinant is defined in the same manner: it is expressed through $n$ determinants of size $(n-1) \times (n-1)$ with the signs $+, -, +, \ldots$ All five properties and the rule $\det(AB) = \det A\det B$ hold for every $n$, and we use them below. Here they are proved for $n = 2$; the proofs for every $n$ are worked through line by line in <a data-lesson="7.32" data-case="prep"></a> and <a data-lesson="7.33" data-case="prep"></a>.</p>
+  <div class="env example" data-name="expansion along the first row">
+    <div class="eq" id="eq-b">$$\begin{aligned}B &= \begin{pmatrix} 1 &amp; 1 &amp; 0 \\ 1 &amp; 2 &amp; 1 \\ 2 &amp; 3 &amp; 2 \end{pmatrix}, \\[4pt] \det B &= 1\cdot\begin{vmatrix} 2 &amp; 1 \\ 3 &amp; 2 \end{vmatrix} - 1\cdot\begin{vmatrix} 1 &amp; 1 \\ 2 &amp; 2 \end{vmatrix} + 0\cdot\begin{vmatrix} 1 &amp; 2 \\ 2 &amp; 3 \end{vmatrix} = 1 - 0 + 0 = 1.\end{aligned}$$</div>
+    <p>The transformation $B$ does not change the volume of the unit cube, although the cube itself becomes slanted.</p>
+  </div>
+  <p>Why is it a volume? Adding a multiple of one column to another means sliding a face of the parallelepiped parallel to the base. The volume does not change, and neither does the determinant (property 4). With such slides and column swaps a matrix with a nonzero determinant is brought to a diagonal one, whose parallelepiped is a box with sides along the axes and volume $|d_1 d_2 d_3|$. Both quantities changed in the same way at every step, so they were equal from the start.</p>
+  <div class="env note" data-label="Triangular matrices">
+    <p>If all entries below the diagonal (or above it) are zero, the determinant is the product of the diagonal entries: the expansion along the first row (or the first column) leaves a single term, and so on at every step. This is the basis of fast computation. Row expansion for an $n \times n$ matrix takes of the order of $n!$ multiplications: for $n = 20$ that is about $2.4 \cdot 10^{18}$. Gaussian elimination, which we are about to meet, brings the matrix to triangular form in about $n^3/3$ multiplications, fewer than three thousand for $n = 20$.</p>
+  </div>
+</section>
+
+<section id="inverse">
+  <h2>The inverse matrix</h2>
+  <p>The inverse transformation must return every vector to its place. In other words, together with the original one it must give the identity transformation, whose matrix is $I$.</p>
+  <div class="env def" data-name="inverse matrix">
+    <p>Let $A$ be a square matrix. A matrix $A^{-1}$ is called the <strong>inverse</strong> of $A$ if</p>
+    <div class="eq" id="eq-inv-def">$$A^{-1}A = I \quad\text{and}\quad AA^{-1} = I.$$</div>
+    <p>A matrix that has an inverse is called <strong>invertible</strong>, or nonsingular.</p>
+  </div>
+  <p>There is only one inverse: if $B$ and $C$ are both inverses of $A$, then $B = B(AC) = (BA)C = C$. So the notation $A^{-1}$ is unambiguous.</p>
+  <div class="env thm" data-name="invertibility and the $2 \times 2$ formula">
+    <p>The matrix $A = \begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}$ is invertible if and only if $\det A \ne 0$. In that case</p>
+    <div class="eq" id="eq-inv2">$$A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d &amp; -b \\ -c &amp; a \end{pmatrix}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p><strong>Sufficiency.</strong> Multiply in both orders:</p>
+    <div class="eq nonum">$$\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}\begin{pmatrix} d &amp; -b \\ -c &amp; a \end{pmatrix} = (ad - bc)\,I = \begin{pmatrix} d &amp; -b \\ -c &amp; a \end{pmatrix}\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}.$$</div>
+    <p>If $ad - bc \ne 0$, divide by this number and get $I$ on both sides.</p>
+    <p><strong>Necessity.</strong> If $A^{-1}$ exists, then by <a class="eq-ref" href="#eq-detab"></a> $\det A \cdot \det A^{-1} = \det I = 1$, so $\det A$ cannot be zero.</p>
+  </div>
+  </details>
+  <p>A rule to remember: swap the entries of the main diagonal, change the sign of the other two, divide everything by the determinant. The proof also gives the geometric equality $\det A^{-1} = 1/\det A$: if $A$ enlarges areas by a factor of $10$, the inverse shrinks them by a factor of $10$.</p>
+  <div class="env example" data-name="the weights of the model">
+    <p>For the matrix in <a class="eq-ref" href="#eq-main"></a> $\det A = 10$, so</p>
+    <div class="eq" id="eq-ainv">$$\begin{aligned}A^{-1} &= \frac{1}{10}\begin{pmatrix} 3 &amp; -1 \\ -2 &amp; 4 \end{pmatrix} = \begin{pmatrix} 0.3 &amp; -0.1 \\ -0.2 &amp; 0.4 \end{pmatrix}, \\[4pt] \begin{pmatrix} w_1 \\ w_2 \end{pmatrix} &= A^{-1}\begin{pmatrix} 6 \\ 8 \end{pmatrix} = \begin{pmatrix} 1.8-0.8 \\ -1.2+3.2 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}.\end{aligned}$$</div>
+    <p>Check: $4 \cdot 1 + 2 = 6$ and $2 \cdot 1 + 3 \cdot 2 = 8$. The weights $w = (1, 2)$ are recovered.</p>
+  </div>
+  <div class="env thm" data-name="the inverse of a product and of a transpose">
+    <p>If $A$ and $B$ are invertible and have the same size, then $AB$ and $A^\top$ are invertible, and</p>
+    <div class="eq" id="eq-inv-prod">$$(AB)^{-1} = B^{-1}A^{-1}, \qquad (A^\top)^{-1} = (A^{-1})^\top.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>$(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = AA^{-1} = I$, and likewise $(B^{-1}A^{-1})(AB) = I$. For the transpose: by the rule $(AB)^\top = B^\top A^\top$ we have $A^\top(A^{-1})^\top = (A^{-1}A)^\top = I^\top = I$, and the other order is similar.</p>
+  </div>
+  </details>
+  <p>The order is reversed for the same reason that we put on socks first and then shoes, and take them off the other way round.</p>
+
+  <div data-widget="undo">
+    <p class="figcaption">The letter F travels “original → after $A$ → after $A^{-1}$”; the slider “progress” moves it along this route. The gray outline is its original place. Choose “Singular”: the points $P$ and $Q$ come to the same place, and there is no way past the first half. The checkbox “error 0.1 in the image” shifts the image by the vector $(0, 0.1)$; see what this small shift turns into after $A^{-1}$ for “Example” and for “Nearly singular”.</p>
+  </div>
+</section>
+
+<section id="systems">
+  <h2>A system of equations: one solution, none, infinitely many</h2>
+  <p>A system of $n$ linear equations with $n$ unknowns fits in one line: $A\mathbf{x} = \mathbf{b}$. If $A$ is invertible, the solution comes at once: multiply both sides by $A^{-1}$ on the left and get $\mathbf{x} = A^{-1}\mathbf{b}$. This is the only candidate, and it works: $A(A^{-1}\mathbf{b}) = \mathbf{b}$.</p>
+  <p>A system has two pictures. <strong>By rows</strong>: each equation is a line in the plane, and the solution is their common point. <strong>By columns</strong>: $x_1\mathbf{a}_1 + x_2\mathbf{a}_2 = \mathbf{b}$, so we choose how much of the first column and how much of the second to take in order to reach $\mathbf{b}$. For <a class="eq-ref" href="#eq-main"></a>: $1 \cdot (4, 2) + 2 \cdot (1, 3) = (6, 8)$.</p>
+  <p>If $\det A = 0$, the lines are parallel or coincide, and the columns lie on one line. There are exactly three possible outcomes, and this is true for a system of any size.</p>
+  <div class="env thm" data-name="how many solutions there can be">
+    <p>A system of linear equations $A\mathbf{x} = \mathbf{b}$ with real coefficients has either no solutions, or exactly one, or infinitely many. If $\mathbf{x}_0$ is some solution, then all solutions are $\mathbf{x}_0 + \mathbf{v}$, where $A\mathbf{v} = \mathbf{0}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>Let $A\mathbf{x}_0 = \mathbf{b}$. A vector $\mathbf{x}$ is a solution if and only if $A(\mathbf{x} - \mathbf{x}_0) = \mathbf{b} - \mathbf{b} = \mathbf{0}$, that is $\mathbf{x} = \mathbf{x}_0 + \mathbf{v}$ with $A\mathbf{v} = \mathbf{0}$. This is the second claim. If there are at least two solutions, there is $\mathbf{v} \ne \mathbf{0}$ with $A\mathbf{v} = \mathbf{0}$. Then for every number $t$ we have $A(\mathbf{x}_0 + t\mathbf{v}) = \mathbf{b} + t\mathbf{0} = \mathbf{b}$: there are infinitely many solutions.</p>
+  </div>
+  </details>
+  <div class="env example" data-name="a singular system">
+    <p>Let the first object be the same, $(4, 1)$ with answer $6$, and let the second have features $(2, 0.5)$, exactly half of the first. The matrix $\begin{pmatrix} 4 &amp; 1 \\ 2 &amp; 0.5 \end{pmatrix}$ has determinant $4 \cdot 0.5 - 1 \cdot 2 = 0$. The left side of the second equation $2w_1 + 0.5w_2 = b_2$ is half of the first one. With $b_2 = 3$ it adds nothing, and every pair on the line $4w_1 + w_2 = 6$ will do. With any other $b_2$ the equations contradict each other, and there are no solutions.</p>
+  </div>
+
+  <div data-widget="two-lines">
+    <p class="figcaption">The blue line is the first equation $4x + y = 6$, the orange one is the second, $2x + dy = b_2$. For $d = 3$ and $b_2 = 8$ they meet at $(1, 2)$. Move $d$ towards $0.5$: the determinant $4d - 2$ tends to zero, the lines become almost parallel, and the intersection point runs away. The button “Parallel” sets $d = 0.5$, and there are no solutions; the button “Coincide” also sets $b_2 = 3$.</p>
+  </div>
+</section>
+
+<section id="gauss">
+  <h2>Gaussian elimination</h2>
+  <p>Formula <a class="eq-ref" href="#eq-inv2"></a> is good for $2 \times 2$. For large systems there is a method that always works: simplify the equations without changing the set of solutions until the answer can be read off.</p>
+  <div class="env def" data-name="elementary row operations">
+    <p>The following three actions are called <strong>elementary row operations</strong>: add to a row another row times a number; multiply a row by a nonzero number; swap two rows.</p>
+  </div>
+  <p>Each action is undone by an action of the same kind: what was added can be subtracted, a nonzero factor can be divided out, swapped rows can be swapped back. So no solutions are lost and no new ones appear: every solution of the old system satisfies the new one, and vice versa. To avoid copying the letters, we work with the <span class="term">augmented matrix</span>: the coefficients and the right-hand side separated by a bar.</p>
+  <div class="env example" data-name="three equations">
+    <p>Let us solve $B\mathbf{x} = (2, 5, 9)$ with the matrix $B$ from <a class="eq-ref" href="#eq-b"></a>. Clear the first column below the diagonal, then the second:</p>
+    <div class="eq nonum">$$\begin{aligned}&\left(\begin{array}{rrr|r} 1 &amp; 1 &amp; 0 &amp; 2 \\ 1 &amp; 2 &amp; 1 &amp; 5 \\ 2 &amp; 3 &amp; 2 &amp; 9 \end{array}\right) \xrightarrow[R_3 - 2R_1]{R_2 - R_1} \left(\begin{array}{rrr|r} 1 &amp; 1 &amp; 0 &amp; 2 \\ 0 &amp; 1 &amp; 1 &amp; 3 \\ 0 &amp; 1 &amp; 2 &amp; 5 \end{array}\right) \\[4pt] &\xrightarrow{R_3 - R_2} \left(\begin{array}{rrr|r} 1 &amp; 1 &amp; 0 &amp; 2 \\ 0 &amp; 1 &amp; 1 &amp; 3 \\ 0 &amp; 0 &amp; 1 &amp; 2 \end{array}\right).\end{aligned}$$</div>
+    <p>An arrow labelled $R_2 - R_1$ means “the first row was subtracted from the second”. Now go from the bottom up: $x_3 = 2$, then $x_2 = 3 - x_3 = 1$, then $x_1 = 2 - x_2 = 1$. The solution is $(1, 1, 2)$; a check in the third equation: $2 \cdot 1 + 3 \cdot 1 + 2 \cdot 2 = 9$.</p>
+  </div>
+  <p>The diagonal entries used for clearing are called <span class="term">pivots</span>. If the next place holds a zero, swap the row with a lower one that has a nonzero entry in this column. If there is no such row, the column has no pivot, and this is a sign of singularity.</p>
+  <p>The determinant comes as a by-product. Adding rows does not change it, a swap changes the sign, and for a triangular matrix it is the product of the diagonal. For $B$ the pivots are $1, 1, 1$, there were no swaps, and $\det B = 1$, as in the expansion.</p>
+
+  <div data-widget="gauss-lines">
+    <p class="figcaption">Gauss–Jordan elimination for the system <a class="eq-ref" href="#eq-main"></a> in the form of lines. The button “Next step” performs one operation, the slider “step” carries it out smoothly. When we add one row to another, a line turns around the intersection point; multiplying a row by a number does not move the line. At the end the lines are parallel to the axes and read as the answer: $x = 1$, $y = 2$.</p>
+  </div>
+
+  <h3 id="bones">Bone by bone: the inverse matrix by the same method</h3>
+  <p>To find $A^{-1}$ means to solve $AX = I$, that is several systems with the same matrix and different right-hand sides, the columns of $I$. They are solved together: write $(A \mid I)$ and bring the left half to $I$. The right half becomes $A^{-1}$.</p>
+  <div class="bones">
+    <details class="bone" open><summary>Write the matrix next to the identity</summary><div class="bone-body">
+      <p>$\left(\begin{array}{rr|rr} 4 &amp; 1 &amp; 1 &amp; 0 \\ 2 &amp; 3 &amp; 0 &amp; 1 \end{array}\right)$. The left half says what is given, the right half keeps what the operations have accumulated.</p>
+    </div></details>
+    <details class="bone"><summary>Forward pass: zero below the diagonal</summary><div class="bone-body">
+      <p>$R_2 - \tfrac12 R_1$: the first row times $\tfrac12$ is $(2,\; 0.5 \mid 0.5,\; 0)$. Subtract it from the second: $\left(\begin{array}{rr|rr} 4 &amp; 1 &amp; 1 &amp; 0 \\ 0 &amp; 2.5 &amp; -0.5 &amp; 1 \end{array}\right)$.</p>
+      <details class="bone"><summary>Why the factor is $\tfrac12$</summary><div class="bone-body">
+        <p>We need to remove the two below the pivot $4$, so the factor is their ratio $2/4 = \tfrac12$. The determinant is already visible: $4 \cdot 2.5 = 10$.</p>
+      </div></details>
+    </div></details>
+    <details class="bone"><summary>Backward pass: zero above the diagonal</summary><div class="bone-body">
+      <p>Divide the second row by $2.5$ and get $(0,\; 1 \mid -0.2,\; 0.4)$. Subtract it from the first: $\left(\begin{array}{rr|rr} 4 &amp; 0 &amp; 1.2 &amp; -0.4 \\ 0 &amp; 1 &amp; -0.2 &amp; 0.4 \end{array}\right)$.</p>
+    </div></details>
+    <details class="bone"><summary>Ones on the diagonal</summary><div class="bone-body">
+      <p>Divide the first row by $4$: $\left(\begin{array}{rr|rr} 1 &amp; 0 &amp; 0.3 &amp; -0.1 \\ 0 &amp; 1 &amp; -0.2 &amp; 0.4 \end{array}\right)$. On the right is the same matrix $A^{-1}$ as in <a class="eq-ref" href="#eq-ainv"></a>.</p>
+    </div></details>
+    <details class="bone"><summary>Why the right half is the inverse</summary><div class="bone-body">
+      <p>Every row operation is multiplication on the left by some invertible matrix $E_i$. For example, $R_2 - \tfrac12 R_1$ is multiplication by $\begin{pmatrix} 1 &amp; 0 \\ -\tfrac12 &amp; 1 \end{pmatrix}$. Let $E = E_k \cdots E_1$ be the product of all steps. On the left we obtained $EA = I$, on the right $E \cdot I = E$. The matrix $E$ is invertible as a product of invertible ones, so $A = E^{-1}$ and $E = A^{-1}$.</p>
+    </div></details>
+  </div>
+  <p>For the matrix $B$ from <a class="eq-ref" href="#eq-b"></a> the same method gives</p>
+  <div class="eq nonum">$$B^{-1} = \begin{pmatrix} 1 &amp; -2 &amp; 1 \\ 0 &amp; 2 &amp; -1 \\ -1 &amp; -1 &amp; 1 \end{pmatrix}.$$</div>
+  <p>Check it by multiplication: $BB^{-1} = I$.</p>
+</section>
+
+<section id="equiv">
+  <h2>Six faces of invertibility</h2>
+  <p>“The determinant is not zero”, “the solution is unique”, “the columns are independent” are different descriptions of the same thing. Recall that vectors are linearly independent if their linear combination is zero only when all coefficients are zero (<a data-lesson="3.1"></a>). For the columns of $A$ a linear combination is exactly $A\mathbf{x}$.</p>
+  <div class="env thm" data-name="equivalent conditions for invertibility">
+    <p>For an $n \times n$ matrix $A$ the following conditions are equivalent:</p>
+    <ol>
+      <li>$A$ is invertible;</li>
+      <li>the system $A\mathbf{x} = \mathbf{b}$ has exactly one solution for every $\mathbf{b}$;</li>
+      <li>the system $A\mathbf{x} = \mathbf{0}$ has only the zero solution;</li>
+      <li>the columns of $A$ are linearly independent;</li>
+      <li>Gaussian elimination finds a pivot in each of the $n$ columns;</li>
+      <li>$\det A \ne 0$.</li>
+    </ol>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p><strong>1 ⇒ 2.</strong> The solution $\mathbf{x} = A^{-1}\mathbf{b}$ exists and is unique; this was shown above.</p>
+    <p><strong>2 ⇒ 3.</strong> Take $\mathbf{b} = \mathbf{0}$: the zero solution always exists, and it is the only one.</p>
+    <p><strong>3 ⇔ 4.</strong> $A\mathbf{x}$ is the combination of the columns with coefficients $x_1, \ldots, x_n$. Condition 3 is word for word the definition of independence.</p>
+    <p><strong>3 ⇒ 5.</strong> Suppose some column has no pivot; take the first such column, with number $k$. Columns $1, \ldots, k-1$ have pivots. Put $x_k = 1$, $x_{k+1} = \ldots = x_n = 0$ and find $x_{k-1}, \ldots, x_1$ from the first $k - 1$ equations, going from the bottom up. The other rows have zeros in columns $1, \ldots, k$, so they hold too. We have a nonzero solution of $A\mathbf{x} = \mathbf{0}$, a contradiction.</p>
+    <p><strong>5 ⇒ 1.</strong> If all columns have pivots, the backward pass brings $A$ to $I$, and the inverse is built as in the breakdown above.</p>
+    <p><strong>5 ⇔ 6.</strong> Row operations multiply the determinant by nonzero numbers, so $\det A \ne 0$ if and only if the final triangular matrix has a nonzero determinant. The latter is the product of the diagonal, and it is nonzero exactly when all $n$ diagonal entries are pivots. (Here we used the properties of the $n \times n$ determinant proved in <a data-lesson="7.32" data-case="prep"></a>.)</p>
+  </div>
+  </details>
+  <p>A useful corollary: for a <em>square</em> matrix it is enough to check one order. If $BA = I$, then $A\mathbf{x} = \mathbf{0}$ implies $\mathbf{x} = BA\mathbf{x} = \mathbf{0}$, condition 3 holds, $A$ is invertible, and $B = BAA^{-1} = A^{-1}$.</p>
+  <details class="deeper">
+    <summary>Rank: what remains when the matrix is singular</summary>
+    <div class="deeper-body">
+    <p>The number of pivots found by Gaussian elimination is called the <strong>rank</strong> of the matrix. It is the dimension of the image: how many independent directions remain after the transformation. The matrix $\begin{pmatrix} 4 &amp; 1 \\ 2 &amp; 0.5 \end{pmatrix}$ has rank $1$: the plane folded into a line with direction $(4, 2)$. An invertible $n \times n$ matrix has rank $n$.</p>
+    <p>Unknowns without a pivot can be chosen freely, so the solutions of $A\mathbf{x} = \mathbf{0}$ depend on $n - \operatorname{rank} A$ free numbers. The system $A\mathbf{x} = \mathbf{b}$ is solvable exactly when appending the column $\mathbf{b}$ does not increase the rank. The full theory with proofs is in <a data-lesson="7.27" data-case="prep"></a> and <a data-lesson="7.28" data-case="prep"></a>. In machine learning low rank is used on purpose: the LoRA method fine-tunes a large weight matrix by adding to it a product of two narrow matrices.</p>
+  </div>
+  </details>
+</section>
+
+<section id="ml">
+  <h2>The normal equations</h2>
+  <p>Real data have more objects than weights, and there is no exact solution of $X\mathbf{w} = \mathbf{y}$. Here $X$ is the feature table (a row is an object, a column is a feature) and $\mathbf{y}$ is the vector of answers. We look for the weights that make the sum of squared errors $|X\mathbf{w} - \mathbf{y}|^2$ smallest.</p>
+  <div class="env thm" data-name="the normal equations">
+    <p>A vector $\mathbf{w}$ gives the smallest value of $|X\mathbf{w} - \mathbf{y}|^2$ if and only if</p>
+    <div class="eq" id="eq-normal">$$X^\top X\,\mathbf{w} = X^\top\mathbf{y}.$$</div>
+    <p>The matrix $X^\top X$ is invertible if and only if the columns of $X$ are linearly independent. In that case the best vector of weights is unique: $\mathbf{w} = (X^\top X)^{-1}X^\top\mathbf{y}$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>Put $\mathbf{r} = X\mathbf{w} - \mathbf{y}$ and shift the weights by $\mathbf{h}$. Expanding the squared length gives</p>
+    <div class="eq nonum">$$\begin{aligned}|X(\mathbf{w} + \mathbf{h}) - \mathbf{y}|^2 &= |\mathbf{r} + X\mathbf{h}|^2 \\[4pt] &= |\mathbf{r}|^2 + 2\,\mathbf{h} \cdot (X^\top\mathbf{r}) + |X\mathbf{h}|^2,\end{aligned}$$</div>
+    <p>because $\mathbf{r} \cdot (X\mathbf{h}) = \mathbf{r}^\top X\mathbf{h} = (X^\top\mathbf{r}) \cdot \mathbf{h}$. If $X^\top\mathbf{r} = \mathbf{0}$, that is <a class="eq-ref" href="#eq-normal"></a> holds, any shift adds $|X\mathbf{h}|^2 \ge 0$: this is a minimum. If $\mathbf{g} = X^\top\mathbf{r} \ne \mathbf{0}$, shift by $\mathbf{h} = -t\mathbf{g}$ with a small $t &gt; 0$: the addition $-2t|\mathbf{g}|^2 + t^2|X\mathbf{g}|^2$ is negative, and there is no minimum here.</p>
+    <p>Invertibility. Let $X^\top X\mathbf{v} = \mathbf{0}$. Multiply by $\mathbf{v}^\top$ on the left: $\mathbf{v}^\top X^\top X\mathbf{v} = |X\mathbf{v}|^2 = 0$, hence $X\mathbf{v} = \mathbf{0}$. The converse is obvious. So $X^\top X\mathbf{v} = \mathbf{0}$ and $X\mathbf{v} = \mathbf{0}$ have the same solutions. There are no nonzero ones exactly when the columns of $X$ are independent, and by the previous theorem this is equivalent to $X^\top X$ being invertible.</p>
+  </div>
+  </details>
+  <div class="env example" data-name="a line through three points">
+    <p>Let us fit $\hat y = wx + b$ to the points $(1, 2)$, $(2, 3)$, $(3, 7)$. The column of ones in $X$ stands for the bias $b$:</p>
+    <div class="eq nonum">$$\begin{aligned}X &= \begin{pmatrix} 1 &amp; 1 \\ 2 &amp; 1 \\ 3 &amp; 1 \end{pmatrix}, \quad X^\top X = \begin{pmatrix} 14 &amp; 6 \\ 6 &amp; 3 \end{pmatrix}, \\[4pt] X^\top\mathbf{y} &= \begin{pmatrix} 29 \\ 12 \end{pmatrix}, \quad \det(X^\top X) = 14\cdot 3 - 6\cdot 6 = 6.\end{aligned}$$</div>
+    <div class="eq nonum">$$\begin{pmatrix} w \\ b \end{pmatrix} = \frac16\begin{pmatrix} 3 &amp; -6 \\ -6 &amp; 14 \end{pmatrix}\begin{pmatrix} 29 \\ 12 \end{pmatrix} = \frac16\begin{pmatrix} 15 \\ -6 \end{pmatrix} = \begin{pmatrix} 2.5 \\ -1 \end{pmatrix}.$$</div>
+    <p>The model $\hat y = 2.5x - 1$ answers $1.5$; $4$; $6.5$, and the errors are $\mathbf{r} = (-0.5,\; 1,\; -0.5)$. Check $X^\top\mathbf{r} = \mathbf{0}$: the sum of the errors is $0$, and $1\cdot(-0.5) + 2\cdot 1 + 3\cdot(-0.5) = 0$.</p>
+  </div>
+  <div class="env note" data-label="Why regularization helps">
+    <p>If one feature repeats another (a price in rubles and in dollars), the columns of $X$ are dependent and $X^\top X$ is singular. Add $\lambda I$ with $\lambda &gt; 0$: the matrix $X^\top X + \lambda I$ is <em>always</em> invertible. Indeed, if $(X^\top X + \lambda I)\mathbf{v} = \mathbf{0}$, multiplying by $\mathbf{v}^\top$ on the left gives $|X\mathbf{v}|^2 + \lambda|\mathbf{v}|^2 = 0$, which is possible only for $\mathbf{v} = \mathbf{0}$. This is ridge regression. It minimizes $|X\mathbf{w} - \mathbf{y}|^2 + \lambda|\mathbf{w}|^2$.</p>
+  </div>
+</section>
+
+<section id="cond">
+  <h2>Conditioning: why the inverse is rarely computed</h2>
+  <p>The determinant answers “yes or no”. In practice the data are known with some error, and another question matters more: how much an error in $\mathbf{b}$ is blown up in the solution.</p>
+  <div class="env example" data-name="almost identical features">
+    <p>The matrix $\begin{pmatrix} 1 &amp; 1 \\ 1 &amp; 1.01 \end{pmatrix}$ is invertible, its determinant is $0.01$. For $\mathbf{b} = (2, 2.01)$ the solution is $(1, 1)$. Change the second answer by one hundredth, $\mathbf{b} = (2, 2.02)$: the solution becomes $(0, 2)$. The right-hand side changed by about $0.35\,\%$, the solution by $100\,\%$.</p>
+  </div>
+  <div class="env def" data-name="condition number">
+    <p>The <strong>norm</strong> of a matrix is its largest stretch $\|A\| = \max\limits_{\mathbf{v} \ne \mathbf{0}}\dfrac{|A\mathbf{v}|}{|\mathbf{v}|}$. The <strong>condition number</strong> of an invertible matrix is $\kappa(A) = \|A\| \cdot \|A^{-1}\|$.</p>
+  </div>
+  <p>If $\mathbf{u} = A\mathbf{v}$, then $\dfrac{|A^{-1}\mathbf{u}|}{|\mathbf{u}|} = \dfrac{|\mathbf{v}|}{|A\mathbf{v}|}$. So $\|A^{-1}\|$ is one divided by the <em>smallest</em> stretch, and $\kappa(A)$ is the ratio of the largest stretch to the smallest. Geometrically, a circle becomes an ellipse, and $\kappa$ tells how many times longer than wide it is.</p>
+  <div class="env thm" data-name="error bound">
+    <p>Let $A$ be invertible, $A\mathbf{x} = \mathbf{b} \ne \mathbf{0}$ and $A(\mathbf{x} + \Delta\mathbf{x}) = \mathbf{b} + \Delta\mathbf{b}$. Then</p>
+    <div class="eq" id="eq-cond">$$\frac{|\Delta\mathbf{x}|}{|\mathbf{x}|} \le \kappa(A)\,\frac{|\Delta\mathbf{b}|}{|\mathbf{b}|}.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+    <p>Subtract the equalities: $A\,\Delta\mathbf{x} = \Delta\mathbf{b}$, hence $|\Delta\mathbf{x}| = |A^{-1}\Delta\mathbf{b}| \le \|A^{-1}\|\,|\Delta\mathbf{b}|$. On the other hand, $|\mathbf{b}| = |A\mathbf{x}| \le \|A\|\,|\mathbf{x}|$, that is $\dfrac{1}{|\mathbf{x}|} \le \dfrac{\|A\|}{|\mathbf{b}|}$. Multiply these inequalities.</p>
+  </div>
+  </details>
+  <p>For the matrix $A$ of our example $\kappa \approx 2.62$, and the error hardly grows. For the matrix with almost identical features $\kappa \approx 402$: in the example the relative error grew about $284$ times, in agreement with the bound <a class="eq-ref" href="#eq-cond"></a>. How to find $\kappa$ for a symmetric matrix will become clear in <a data-lesson="3.5" data-case="prep"></a>; the number $\kappa = L/\mu$ for functions in <a data-lesson="6.3" data-case="prep"></a> has the same meaning.</p>
+  <p>This is why a system $A\mathbf{x} = \mathbf{b}$ is solved by elimination directly, without building $A^{-1}$. For a large matrix this takes three times fewer multiplications: about $n^3/3$ against $n^3$. The answer is usually more accurate as well. Let us check on the $10 \times 10$ Hilbert matrix with entries $\frac{1}{i + j - 1}$, which is very badly conditioned:</p>
+  <pre><code class="language-python">import numpy as np
+
+n = 10
+i, j = np.indices((n, n))  # the Hilbert matrix, i and j start at 0
+A = 1 / (i + j + 1)
+x = np.ones(n)
+b = A @ x
+
+x_solve = np.linalg.solve(A, b)
+x_inv = np.linalg.inv(A) @ b
+
+print(f"cond  = {np.linalg.cond(A):.1e}")
+for name, v in [("solve", x_solve), ("inv", x_inv)]:
+    err, res = np.linalg.norm(v - x), np.linalg.norm(A @ v - b)
+    print(f"{name:5} |x - x*| = {err:.1e}   |Ax - b| = {res:.1e}")
+
+# cond  = 1.6e+13
+# solve |x - x*| = 4.0e-05   |Ax - b| = 7.4e-16
+# inv   |x - x*| = 7.7e-03   |Ax - b| = 1.6e-04</code></pre>
+  <p>On another computer the last lines may differ a little, but the orders of magnitude stay the same. The function <code>solve</code> gives a vector that satisfies the system to machine precision; with <code>inv</code> the residual is larger by many orders of magnitude.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Inverting a product in the same order">
+    <p>$(AB)^{-1} = B^{-1}A^{-1}$. The expression $A^{-1}B^{-1}$ is $(BA)^{-1}$, usually a different matrix.</p>
+  </div>
+  <div class="env warn" data-label="Taking a number out of the determinant once">
+    <p>$\det(cA) = c^n\det A$, not $c\det A$: the number multiplies each of the $n$ columns. For the matrix $A$ of the lesson $\det(2A) = 4 \cdot 10 = 40$.</p>
+  </div>
+  <div class="env warn" data-label="Dividing by a matrix">
+    <p>From $A\mathbf{x} = \mathbf{b}$ it follows that $\mathbf{x} = A^{-1}\mathbf{b}$, not $\mathbf{b}A^{-1}$: we must multiply on the side where $A$ stands. For the same reason $AB = AC$ implies $B = C$ only for an invertible $A$.</p>
+  </div>
+  <div class="env warn" data-label="Judging closeness to singularity by the size of the determinant">
+    <p>The $10 \times 10$ matrix $0.1 \cdot I$ has determinant $10^{-10}$, yet its conditioning is perfect: $\kappa = 1$, and the inverse is $10 \cdot I$. A small determinant may only mean a small scale. The sensitivity of the solution is measured by $\kappa$.</p>
+  </div>
+  <div class="env warn" data-label="Losing a factor in Gaussian elimination">
+    <p>For a system, rows may be swapped and multiplied freely. For the determinant, every swap changes the sign, and multiplying a row by a number multiplies the determinant by it; this has to be accounted for in the answer.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+  <div class="exercise" data-stars="1" data-name="an inverse matrix and a system">
+    <p>Find the inverse of $\begin{pmatrix} 3 &amp; 1 \\ 5 &amp; 2 \end{pmatrix}$ and use it to solve the system $3x + y = 4$, $5x + 2y = 7$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The determinant is $3 \cdot 2 - 1 \cdot 5 = 1$, so the inverse is $\begin{pmatrix} 2 &amp; -1 \\ -5 &amp; 3 \end{pmatrix}$.</p>
+      <p>$(x, y) = (2 \cdot 4 - 7,\; -5 \cdot 4 + 3 \cdot 7) = (1, 1)$. Check: $3 + 1 = 4$, $5 + 2 = 7$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="properties of the determinant">
+    <p>The matrices $A$ and $B$ have size $3 \times 3$, $\det A = 2$, $\det B = -3$. Find $\det(AB)$, $\det(2A)$, $\det(A^{-1}B^\top)$ and $\det(BAB^{-1})$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\det(AB) = 2 \cdot (-3) = -6$. $\det(2A) = 2^3 \cdot 2 = 16$. $\det(A^{-1}B^\top) = \frac12 \cdot (-3) = -\frac32$. $\det(BAB^{-1}) = \det B \cdot \det A \cdot \frac{1}{\det B} = 2$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="Gaussian elimination">
+    <p>Solve the system by Gaussian elimination and find the determinant of its matrix: $2x + y + z = 3$, $4x + 3y + 3z = 7$, $2x + 2y + 3z = 6$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <div class="eq nonum">$$\begin{aligned}&\left(\begin{array}{rrr|r} 2 &amp; 1 &amp; 1 &amp; 3 \\ 4 &amp; 3 &amp; 3 &amp; 7 \\ 2 &amp; 2 &amp; 3 &amp; 6 \end{array}\right) \xrightarrow[R_3 - R_1]{R_2 - 2R_1} \left(\begin{array}{rrr|r} 2 &amp; 1 &amp; 1 &amp; 3 \\ 0 &amp; 1 &amp; 1 &amp; 1 \\ 0 &amp; 1 &amp; 2 &amp; 3 \end{array}\right) \\[4pt] &\xrightarrow{R_3 - R_2} \left(\begin{array}{rrr|r} 2 &amp; 1 &amp; 1 &amp; 3 \\ 0 &amp; 1 &amp; 1 &amp; 1 \\ 0 &amp; 0 &amp; 1 &amp; 2 \end{array}\right).\end{aligned}$$</div>
+      <p>From the bottom up: $z = 2$, $y = 1 - 2 = -1$, $2x = 3 - y - z = 2$, $x = 1$. No rows were swapped or multiplied, so the determinant is the product of the pivots: $2 \cdot 1 \cdot 1 = 2$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="a system with a parameter">
+    <p>For which $k$ does the system $kx + 2y = 2$, $2x + ky = -2$ have one solution, none, infinitely many?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>The determinant is $k^2 - 4$. For $k \ne \pm 2$ there is one solution. The inverse matrix formula gives $x = \frac{2k + 4}{k^2 - 4} = \frac{2}{k - 2}$, $y = \frac{-2k - 4}{k^2 - 4} = -\frac{2}{k - 2}$.</p>
+      <p>For $k = 2$ the equations $2x + 2y = 2$ and $2x + 2y = -2$ contradict each other, so there are no solutions. For $k = -2$ the second equation $2x - 2y = -2$ is the first one times $-1$; there are infinitely many solutions: all pairs with $y = x + 1$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="an inverse without computation">
+    <p>Let $N^3 = 0$ (the zero matrix). Prove that $I - N$ is invertible and $(I - N)^{-1} = I + N + N^2$. Find the inverse of $\begin{pmatrix} 1 &amp; -1 &amp; -2 \\ 0 &amp; 1 &amp; -3 \\ 0 &amp; 0 &amp; 1 \end{pmatrix}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Expand the brackets: $(I - N)(I + N + N^2) = I + N + N^2 - N - N^2 - N^3 = I - N^3 = I$. The other order gives the same, because all terms are powers of $N$.</p>
+      <p>Here $N = \begin{pmatrix} 0 &amp; 1 &amp; 2 \\ 0 &amp; 0 &amp; 3 \\ 0 &amp; 0 &amp; 0 \end{pmatrix}$, $N^2 = \begin{pmatrix} 0 &amp; 0 &amp; 3 \\ 0 &amp; 0 &amp; 0 \\ 0 &amp; 0 &amp; 0 \end{pmatrix}$, $N^3 = 0$. So the inverse is $I + N + N^2 = \begin{pmatrix} 1 &amp; 1 &amp; 5 \\ 0 &amp; 1 &amp; 3 \\ 0 &amp; 0 &amp; 1 \end{pmatrix}$.</p>
+      <p>This is a matrix analogue of the geometric series $\frac{1}{1 - q} = 1 + q + q^2 + \ldots$, which breaks off here.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a repeated feature and ridge regression">
+    <p>Three objects have features $(1, 2)$, $(2, 4)$, $(3, 6)$ and answers $5$, $10$, $15$; the model is $\hat y = w_1x_1 + w_2x_2$. Write the normal equations and find all their solutions. Then solve $(X^\top X + \lambda I)\mathbf{w} = X^\top\mathbf{y}$ for $\lambda &gt; 0$ and find the limit as $\lambda \to 0$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$X^\top X = \begin{pmatrix} 14 &amp; 28 \\ 28 &amp; 56 \end{pmatrix}$, $X^\top\mathbf{y} = (70, 140)$. The determinant is $14 \cdot 56 - 28^2 = 0$: the second feature is twice the first. Both equations reduce to $w_1 + 2w_2 = 5$; there are infinitely many solutions, and all of them give zero error.</p>
+      <p>For ridge regression note that $X^\top X\,(1, 2) = (70, 140) = 70\,(1, 2)$. Look for $\mathbf{w} = c\,(1, 2)$: $(70 + \lambda)c = 70$, hence $\mathbf{w} = \frac{70}{70 + \lambda}(1, 2)$. The matrix with $\lambda$ is invertible, so there are no other solutions.</p>
+      <p>As $\lambda \to 0$ we get $(1, 2)$. It is the shortest of the points of the line $w_1 + 2w_2 = 5$: the vector $(1, 2)$ is perpendicular to the line. From an infinite set regularization chose the solution with the smallest weights and shared the weight between the repeated features.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>$\det\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix} = ad - bc$ is the signed area of the parallelogram on the columns. For $n \times n$ it is the signed volume.</li>
+      <li>The determinant is linear in each column, changes sign when columns are swapped, and $\det(AB) = \det A\det B$.</li>
+      <li>$A^{-1}$ exists if and only if $\det A \ne 0$. For $2 \times 2$: swap the diagonal, change the sign of the rest, divide by the determinant. $(AB)^{-1} = B^{-1}A^{-1}$.</li>
+      <li>A linear system has zero, one or infinitely many solutions; it has one for every right-hand side exactly when the matrix is invertible.</li>
+      <li>Gaussian elimination solves a system and finds the determinant and the inverse matrix by row operations.</li>
+      <li>Least squares lead to $X^\top X\mathbf{w} = X^\top\mathbf{y}$. The sensitivity of the solution is measured by $\kappa(A)$, and in code we use <code>solve</code> instead of <code>inv</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz">
+    <script type="application/json">[
+      {"q": "The first column of a $2 \\times 2$ matrix, multiplied by $5$, was added to the second. What happened to the determinant?", "options": ["It was multiplied by $5$", "It grew by $5$", "It did not change", "It became zero"], "answer": 2, "explain": "A vertex of the parallelogram slid parallel to the base, and the height is the same. By linearity the addition is $5\\det(\\mathbf{p}, \\mathbf{p}) = 0$."},
+      {"q": "What is the inverse of $\\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$?", "options": ["$\\frac{1}{10}\\begin{pmatrix} 3 & -1 \\\\ -2 & 4 \\end{pmatrix}$", "$\\frac{1}{10}\\begin{pmatrix} 4 & -1 \\\\ -2 & 3 \\end{pmatrix}$", "$\\begin{pmatrix} 3 & -1 \\\\ -2 & 4 \\end{pmatrix}$", "$\\begin{pmatrix} 1/4 & 1 \\\\ 1/2 & 1/3 \\end{pmatrix}$"], "answer": 0, "explain": "The diagonal entries are swapped, the others change sign, and everything is divided by $\\det = 10$. The second option does not swap the diagonal, the third forgets the division, the fourth inverts individual entries."},
+      {"q": "A square matrix $A$ is singular. What can be said about the system $A\\mathbf{x} = \\mathbf{b}$?", "options": ["It has no solutions", "It has infinitely many solutions", "It has one solution, but it is hard to find", "It has no solutions or infinitely many, depending on $\\mathbf{b}$"], "answer": 3, "explain": "If there is a solution, nonzero $\\mathbf{v}$ with $A\\mathbf{v} = \\mathbf{0}$ can be added to it, and there are infinitely many of them. But for $\\mathbf{b}$ outside the image of the matrix there are no solutions."},
+      {"q": "$A$ is a $3 \\times 3$ matrix with $\\det A = 5$. What is $\\det(2A)$?", "options": ["$10$", "$40$", "$30$", "$125$"], "answer": 1, "explain": "Each of the three columns is multiplied by $2$, so the factor is $2^3 = 8$: $8 \\cdot 5 = 40$."},
+      {"q": "$A$, $B$, $C$ are invertible and $ABC = I$. What is $B$?", "options": ["$A^{-1}C^{-1}$", "$C^{-1}A^{-1}$", "$(AC)^{-1}$", "$CA$"], "answer": 0, "explain": "Multiply $ABC = I$ by $A^{-1}$ on the left and by $C^{-1}$ on the right: $B = A^{-1}C^{-1}$. The matrix $(AC)^{-1} = C^{-1}A^{-1}$ is the product in the other order."},
+      {"q": "When is the matrix $X^\\top X$ in the normal equations invertible?", "options": ["Always, because it is symmetric", "When there are more objects than features", "When the columns of $X$ are linearly independent", "When the answers $\\mathbf{y}$ are known without errors"], "answer": 2, "explain": "$X^\\top X\\mathbf{v} = \\mathbf{0}$ is equivalent to $X\\mathbf{v} = \\mathbf{0}$. The number of objects alone is not enough: a repeated feature makes the matrix singular for any number of them."},
+      {"q": "The condition number of a matrix is $1000$. What does this mean?", "options": ["Its determinant is $1000$", "A small relative error in $\\mathbf{b}$ may grow up to $1000$ times in the solution", "There is no inverse matrix", "The solution always contains an error $1000$ times larger than in $\\mathbf{b}$"], "answer": 1, "explain": "The bound $\\frac{|\\Delta\\mathbf{x}|}{|\\mathbf{x}|} \\le \\kappa\\frac{|\\Delta\\mathbf{b}|}{|\\mathbf{b}|}$ is an upper limit: the worst case, which need not occur. $\\kappa$ is not related to the size of the determinant."}
+    ]</script>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

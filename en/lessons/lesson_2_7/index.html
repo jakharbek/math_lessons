@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" data-lesson="2.7">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2.7 Taylor series — Math, bone by bone</title>
+  <meta name="description" content="Taylor series bone by bone: the Taylor polynomial, the Lagrange form of the remainder with a proof, the series of the exponential, sine, cosine and logarithm, the radius of convergence, limits, the Hessian matrix and Newton’s step.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_2_7/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+<p class="lead">A processor can add and multiply. How does it compute $e^{0.5}$ or $\sin 1$? It replaces the function by a polynomial that hardly differs from it near the point in question. This lesson is about finding such a polynomial and knowing its error in advance.</p>
+<p>We have already taken the first step in <a data-lesson="2.2"></a>: the tangent is a polynomial of degree one, $f(x) \approx f(a) + f'(a)(x - a)$. For $f(x) = e^x$ and $a = 0$ it gives $e^x \approx 1 + x$. At $x = 0.5$ this is $1.5$, whereas in fact $e^{0.5} \approx 1.6487$. The tangent knows the value and the slope, but it does not know that the graph bends upwards.</p>
+<p>Training models needs the same thing. Gradient descent sees the loss function through its tangent, Newton’s method through a polynomial of degree two, and the error bound says how far one may step before the model starts to lie.</p>
+</section>
+
+<section id="intuition">
+  <h2>Intuition: pass on more and more information</h2>
+<div class="env intuition">
+<p>You are describing a curve near a point to a friend over the phone. “It passes at height $1$”: the friend draws a horizontal line. “It rises with slope $1$”: a tangent. “The slope itself grows at the rate $1$”: a parabola. Each further derivative refines the picture, and it stays faithful farther and farther from the point.</p>
+</div>
+<p>Let us find the parabola $P(x) = c_0 + c_1 x + c_2 x^2$ that has the same value, slope and second derivative at zero as $e^x$. All derivatives of the exponential are equal to itself, and at zero this is $1$. For the parabola $P(0) = c_0$, $P'(0) = c_1$, $P''(0) = 2c_2$. Hence $c_0 = 1$, $c_1 = 1$, $c_2 = \frac12$. The half appeared because differentiating $x^2$ twice produces the factor $2$. Continuing in this way, we get:</p>
+<div class="table-wrap">
+<table class="data">
+<thead><tr><th>$n$</th><th>Polynomial</th><th class="num">Value at $x = 0.5$</th><th class="num">Error</th></tr></thead>
+<tbody>
+<tr><td>$1$</td><td>$1 + x$</td><td class="num">$1.5$</td><td class="num">$0.1487$</td></tr>
+<tr><td>$2$</td><td>$1 + x + \frac{x^2}{2}$</td><td class="num">$1.625$</td><td class="num">$0.0237$</td></tr>
+<tr><td>$3$</td><td>$1 + x + \frac{x^2}{2} + \frac{x^3}{6}$</td><td class="num">$1.6458$</td><td class="num">$0.0029$</td></tr>
+<tr><td>$4$</td><td>$1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \frac{x^4}{24}$</td><td class="num">$1.6484$</td><td class="num">$0.0003$</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each new term cuts the error by roughly an order of magnitude. It remains to see whether this is always so, and to prove it.</p>
+</section>
+
+<section id="definition">
+  <h2>The Taylor polynomial</h2>
+<p>The derivative of $f''$ is called the third derivative and is written $f'''$; the derivative of order $k$ is written $f^{(k)}$. It is convenient to put $f^{(0)} = f$ and $0! = 1$, where $k! = 1 \cdot 2 \cdots k$ is the factorial.</p>
+<div class="env def" data-name="Taylor polynomial">
+<p>Let $f$ have derivatives up to order $n$ at a point $a$. The <strong>Taylor polynomial</strong> of order $n$ at $a$ is</p>
+<div class="eq" id="eq-poly">$$\begin{aligned} T_n(x) &amp;= f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^2 + \dots \\ &amp;\qquad + \frac{f^{(n)}(a)}{n!}(x - a)^n = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x - a)^k. \end{aligned}$$</div>
+<p>The difference $R_n(x) = f(x) - T_n(x)$ is called the <strong>remainder</strong>.</p>
+</div>
+<div class="env thm" data-name="uniqueness">
+<p>$T_n$ is the only polynomial of degree at most $n$ whose value and derivatives up to order $n$ at $a$ agree with those of $f$.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Any polynomial of degree at most $n$ can be written in powers of $x - a$ (substitute $x = a + (x - a)$ and expand): $P(x) = \sum c_j (x - a)^j$. Differentiate it $k$ times. The terms with $j &lt; k$ disappear, the term $c_k(x - a)^k$ becomes $k(k-1)\cdots 1 \cdot c_k = k!\,c_k$, and the terms with $j &gt; k$ keep a factor $x - a$, which is zero at $x = a$. Therefore</p>
+<div class="eq nonum">$$P^{(k)}(a) = k!\,c_k.$$</div>
+<p>The requirement $P^{(k)}(a) = f^{(k)}(a)$ holds if and only if $c_k = \frac{f^{(k)}(a)}{k!}$. These are the coefficients of <a class="eq-ref" href="#eq-poly"></a>, and there are no others.</p>
+</div>
+</details>
+<p>This also shows that if $f$ is itself a polynomial of degree $n$, then $T_n = f$ for any centre $a$: the approximation is exact.</p>
+</section>
+
+<section id="bones">
+  <h2>Bone by bone: the sine</h2>
+<p>Let us build the Taylor polynomial of $f(x) = \sin x$ at $a = 0$.</p>
+<div class="bones">
+<details class="bone">
+<summary>The derivatives</summary>
+<div class="bone-body">
+<p>$\sin x$, $\cos x$, $-\sin x$, $-\cos x$, and $\sin x$ again: everything repeats every four steps.</p>
+</div>
+</details>
+<details class="bone">
+<summary>Their values at zero</summary>
+<div class="bone-body">
+<p>$0,\ 1,\ 0,\ -1,\ 0,\ 1,\ \dots$: nonzero only for odd orders, with alternating signs.</p>
+</div>
+</details>
+<details class="bone">
+<summary>Divide by the factorials</summary>
+<div class="bone-body">
+<div class="eq nonum">$$T_5(x) = x - \frac{x^3}{3!} + \frac{x^5}{5!} = x - \frac{x^3}{6} + \frac{x^5}{120}.$$</div>
+</div>
+</details>
+<details class="bone">
+<summary>Check with a number</summary>
+<div class="bone-body">
+<p>$T_5(1) = 1 - 0.16667 + 0.00833 = 0.84167$, while $\sin 1 \approx 0.84147$. Three digits from three terms.</p>
+</div>
+</details>
+<details class="bone">
+<summary>See the pattern</summary>
+<div class="bone-body">
+<p>There are no even powers because the sine is an odd function: $\sin(-x) = -\sin x$. For the cosine it is the other way round: $1 - \frac{x^2}{2} + \frac{x^4}{24} - \dots$</p>
+</div>
+</details>
+</div>
+<div data-widget="taylor">
+<p class="figcaption">The main curve is the function, the blue one its Taylor polynomial at zero, the orange segment is the error at the chosen point. The teal band shows where the error is at most $0.01$. Increase the order $n$: for the exponential and the sine the region of agreement grows without limit, for $\ln(1 + x)$ and $\frac{1}{1 + x^2}$ it runs into the dashed boundaries. For $e^{-1/x^2}$ the polynomial does not change at all; see below.</p>
+</div>
+</section>
+
+<section id="remainder">
+  <h2>How large the error is</h2>
+<div class="env thm" data-name="Taylor, the Lagrange form of the remainder">
+<p>Let $f$ have derivatives up to order $n + 1$ on an open interval $I$, and let $a \in I$. Then for every $x \in I$, $x \ne a$, there is a point $\xi$ strictly between $a$ and $x$ such that</p>
+<div class="eq" id="eq-lagr">$$f(x) = T_n(x) + \frac{f^{(n+1)}(\xi)}{(n + 1)!}\,(x - a)^{n+1}.$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Fix $x \ne a$ and choose a number $M$ so that $f(x) = T_n(x) + M(x - a)^{n+1}$. This is possible because $(x - a)^{n+1} \ne 0$. We must prove that $M = \frac{f^{(n+1)}(\xi)}{(n+1)!}$. Consider the function of the variable $t$</p>
+<div class="eq nonum">$$g(t) = f(t) - T_n(t) - M(t - a)^{n+1}.$$</div>
+<p>By the choice of $M$ we have $g(x) = 0$. At $a$ the function $g$ and its derivatives up to order $n$ are zero: those of $f$ and $T_n$ agree, and $(t - a)^{n+1}$ still has a factor $t - a$ after $k \le n$ differentiations. Thus</p>
+<div class="eq nonum">$$g(x) = 0, \qquad g(a) = g'(a) = \dots = g^{(n)}(a) = 0.$$</div>
+<p>Apply Rolle’s theorem (<a data-lesson="2.3"></a>) again and again. From $g(a) = g(x) = 0$ it follows that $g'(\xi_1) = 0$ for some $\xi_1$ between $a$ and $x$. Now $g'(a) = g'(\xi_1) = 0$, hence $g''(\xi_2) = 0$ for some $\xi_2$ between $a$ and $\xi_1$. After $n + 1$ steps we obtain a point $\xi = \xi_{n+1}$ between $a$ and $x$ where $g^{(n+1)}(\xi) = 0$.</p>
+<p>The derivative of order $n + 1$ of $T_n$ is zero (its degree is at most $n$), and that of $M(t - a)^{n+1}$ is the number $(n+1)!\,M$. Hence $0 = g^{(n+1)}(\xi) = f^{(n+1)}(\xi) - (n+1)!\,M$, so $M = \frac{f^{(n+1)}(\xi)}{(n+1)!}$.</p>
+</div>
+</details>
+<p>The remainder looks like the next term of the polynomial, except that the derivative is taken at an unknown point $\xi$. For $n = 0$ this is the mean value theorem. For $n = 1$, writing the step as $h = x - a$, it is the formula the course will use most often:</p>
+<div class="eq" id="eq-second">$$f(a + h) = f(a) + f'(a)\,h + \frac{f''(\xi)}{2}\,h^2.$$</div>
+<p>There is no need to know $\xi$: a bound for the derivative is enough. If $|f^{(n+1)}(t)| \le M$ for all $t$ between $a$ and $x$, then</p>
+<div class="eq" id="eq-bound">$$|R_n(x)| \le \frac{M}{(n + 1)!}\,|x - a|^{n+1}.$$</div>
+<div class="env example" data-name="the number $e$ to six digits">
+<p>How many terms are needed to find $e$ with an error below $10^{-6}$? Take $f = e^x$, $a = 0$, $x = 1$. All derivatives equal $e^t \le e &lt; 3$ on $[0, 1]$, so $0 &lt; R_n(1) &lt; \frac{3}{(n+1)!}$. For $n = 8$ the bound $\frac{3}{9!} \approx 8.3 \cdot 10^{-6}$ is not small enough, for $n = 9$ it is $\frac{3}{10!} \approx 8.3 \cdot 10^{-7}$. Ten terms suffice:</p>
+<div class="eq nonum">$$1 + 1 + \frac{1}{2!} + \dots + \frac{1}{9!} \approx 2.7182815, \qquad e = 2.7182818\ldots$$</div>
+<p>That $e &lt; 3$ is seen from the same expansion: $\frac{1}{k!} \le \frac{1}{2^{k-1}}$ for $k \ge 1$, and the whole sum is less than $1 + 1 + \frac12 + \frac14 + \dots = 3$.</p>
+</div>
+<div data-widget="errors">
+<p class="figcaption">The horizontal axis is the order $n$, the vertical one the error $|R_n(x)|$ on a logarithmic scale: one division is a factor of $100$. The blue points are the true error, the orange line is the bound from the text. Change $x$. For the exponential and the sine the factorial in the denominator wins for every $x$; for the logarithm with $x &gt; 1$ the error only grows from some $n$ on.</p>
+</div>
+</section>
+
+<section id="series">
+  <h2>The Taylor series</h2>
+<p>If the remainder tends to zero as $n \to \infty$, the polynomial can be continued indefinitely.</p>
+<div class="env def" data-name="Taylor series">
+<p>The <strong>sum of a series</strong> $\sum_{k=0}^{\infty} u_k$ is the limit of its partial sums $u_0 + u_1 + \dots + u_n$ as $n \to \infty$; if the limit exists and is finite, the series <strong>converges</strong>, otherwise it <strong>diverges</strong>. The <strong>Taylor series</strong> of $f$ at $a$ is the series $\sum_{k=0}^{\infty} \frac{f^{(k)}(a)}{k!}(x - a)^k$. For $a = 0$ it is called the Maclaurin series.</p>
+</div>
+<p>A partial sum of the series is $T_n(x)$. Hence the series converges <em>to the function itself</em> at $x$ if and only if $R_n(x) \to 0$.</p>
+<div class="env thm" data-name="the exponential, sine and cosine">
+<p>For all real $x$</p>
+<div class="eq" id="eq-three">$$\begin{aligned} e^x &amp;= 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \dots, \\ \sin x &amp;= x - \frac{x^3}{3!} + \frac{x^5}{5!} - \dots, \\ \cos x &amp;= 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \dots \end{aligned}$$</div>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>First we show that $\frac{|x|^n}{n!} \to 0$ for any fixed $x$. Take an integer $N \ge 2|x|$. For $n &gt; N$ each new factor satisfies $\frac{|x|}{n} \le \frac12$, so $\frac{|x|^n}{n!} \le \frac{|x|^N}{N!} \cdot \left(\frac12\right)^{n - N} \to 0$.</p>
+<p>All derivatives of the sine and cosine are at most $1$ in absolute value, and by <a class="eq-ref" href="#eq-bound"></a> $|R_n(x)| \le \frac{|x|^{n+1}}{(n+1)!} \to 0$. For the exponential the derivatives between $0$ and $x$ do not exceed $e^{|x|}$, a number independent of $n$, and $|R_n(x)| \le e^{|x|}\,\frac{|x|^{n+1}}{(n+1)!} \to 0$.</p>
+</div>
+</details>
+<div class="env thm" data-name="the logarithm">
+<p>For $-1 &lt; x \le 1$</p>
+<div class="eq" id="eq-log">$$\ln(1 + x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \dots$$</div>
+<p>For $x &gt; 1$ the series diverges, although the function is defined.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>For $f(x) = \ln(1 + x)$ we have successively $f' = \frac{1}{1 + x}$, $f'' = -\frac{1}{(1 + x)^2}$, $f''' = \frac{2}{(1 + x)^3}$, and in general $f^{(k)}(x) = \frac{(-1)^{k-1}(k-1)!}{(1 + x)^k}$. At zero, after division by $k!$, this gives $\frac{(-1)^{k-1}}{k}$, the coefficients of <a class="eq-ref" href="#eq-log"></a>.</p>
+<p><strong>The case $0 \le x \le 1$.</strong> For $\xi \ge 0$ we have $|f^{(n+1)}(\xi)| \le n!$, and $|R_n(x)| \le \frac{n!}{(n+1)!}\,x^{n+1} \le \frac{1}{n+1} \to 0$.</p>
+<p><strong>The case $-1 &lt; x &lt; 0$.</strong> Here $\frac{1}{1 + \xi}$ may be large, and the Lagrange form does not help. Let us bound the derivative of the remainder itself. The derivative of $T_n$ is a geometric sum: $1 - t + t^2 - \dots + (-t)^{n-1} = \frac{1 - (-t)^n}{1 + t}$. Hence $R_n'(t) = \frac{1}{1 + t} - \frac{1 - (-t)^n}{1 + t} = \frac{(-t)^n}{1 + t}$. For $x \le t \le 0$ we have $|R_n'(t)| \le \frac{|x|^n}{1 - |x|}$. Since $R_n(0) = 0$, the mean value theorem gives $|R_n(x)| \le \frac{|x|^{n+1}}{1 - |x|} \to 0$.</p>
+<p><strong>Divergence.</strong> If a series converges, neighbouring partial sums tend to the same limit, and their difference, the next term, tends to zero. For $x &gt; 1$ the terms $\frac{x^k}{k}$ grow without bound in absolute value, so the series diverges.</p>
+</div>
+</details>
+<p>For $x = 1$ we get a beautiful but slow equality $\ln 2 = 1 - \frac12 + \frac13 - \frac14 + \dots$: the error is of order $\frac1n$, and a hundred terms give $0.6882$ instead of $0.6931$.</p>
+</section>
+
+<section id="radius">
+  <h2>The radius of convergence and an invisible function</h2>
+<p>All $x$ suit the exponential, only $|x| &lt; 1$ and one endpoint suit the logarithm. All power series are built this way: the region of convergence is symmetric about the centre, apart from the endpoints themselves.</p>
+<div class="env thm" data-name="the radius of convergence">
+<p>Let all $c_k \ne 0$ and let the limit $R = \lim_{k \to \infty} \left|\frac{c_k}{c_{k+1}}\right|$ exist, finite or infinite. Then the series $\sum c_k (x - a)^k$ converges for $|x - a| &lt; R$ and diverges for $|x - a| &gt; R$. The number $R$ is called the <strong>radius of convergence</strong>.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>At $x = a$ convergence is obvious. Let $x \ne a$ and $u_k = c_k(x - a)^k$. Then $\left|\frac{u_{k+1}}{u_k}\right| = |x - a| \cdot \left|\frac{c_{k+1}}{c_k}\right| \to \frac{|x - a|}{R}$ (zero if $R = \infty$, infinity if $R = 0$).</p>
+<p>If $|x - a| &lt; R$, the limit is less than one. Take a number $q$ between it and one. From some index $N$ on, each term is in absolute value at most the previous one times $q$, and $|u_{N+j}| \le |u_N| q^j$. The sum of absolute values does not exceed the sum of finitely many terms and the geometric series $\frac{|u_N|}{1 - q}$; it increases but is bounded, and therefore has a limit (<a data-lesson="1.1"></a>). Hence the series itself converges: in the equality $u_k = (u_k + |u_k|) - |u_k|$ both parts on the right are nonnegative, and their sums are bounded.</p>
+<p>If $|x - a| &gt; R$, the ratio exceeds one from some index on, the absolute values of the terms increase and do not tend to zero, so the series diverges.</p>
+</div>
+</details>
+<p>For the exponential $\left|\frac{c_k}{c_{k+1}}\right| = k + 1 \to \infty$, for the logarithm $\frac{k+1}{k} \to 1$. At the endpoints $|x - a| = R$ themselves the theorem is silent; they are checked separately.</p>
+<p>The function $\frac{1}{1 + x^2}$ is smooth on the whole line, yet its series $1 - x^2 + x^4 - \dots$, a geometric series with ratio $-x^2$, converges only for $|x| &lt; 1$. The reason is visible if complex numbers are allowed: the denominator vanishes at the points $\pm i$, whose distance from the centre is exactly $1$.</p>
+<div class="env example" data-name="the series converges, but to the wrong thing">
+<p>Let $f(x) = e^{-1/x^2}$ for $x \ne 0$ and $f(0) = 0$. Near zero this function is pressed to the axis more strongly than any power: $f(0.5) \approx 0.018$, $f(0.2) \approx 1.4 \cdot 10^{-11}$. All its derivatives at zero are zero, so all the coefficients of the series are zeros. The series converges everywhere, its sum is identically zero, and it agrees with the function only at the point $0$ itself.</p>
+</div>
+<details class="deeper">
+<summary>Why all derivatives of $e^{-1/x^2}$ at zero vanish</summary>
+<div class="deeper-body">
+<p>For $x \ne 0$ the derivative of any order has the form $f^{(k)}(x) = P_k\!\left(\frac1x\right) e^{-1/x^2}$, where $P_k$ is a polynomial. For $k = 0$ this holds with $P_0 = 1$. If it holds for $k$, then by the product rule and the chain rule</p>
+<div class="eq nonum">$$f^{(k+1)}(x) = \left[-\frac{1}{x^2}\,P_k'\!\left(\frac1x\right) + \frac{2}{x^3}\,P_k\!\left(\frac1x\right)\right] e^{-1/x^2},$$</div>
+<p>and in the brackets there is again a polynomial in $\frac1x$.</p>
+<p>Now induction: let $f^{(k)}(0) = 0$. Then $f^{(k+1)}(0) = \lim_{x \to 0} \frac{f^{(k)}(x)}{x} = \lim_{x \to 0} \frac1x P_k\!\left(\frac1x\right)e^{-1/x^2}$. Write $s = \frac{1}{|x|} \to \infty$. It suffices to show that $s^m e^{-s^2} \to 0$ for every $m$. The series of the exponential gives $e^{s^2} \ge \frac{s^{2m}}{m!}$ for $m \ge 0$, so $s^m e^{-s^2} \le \frac{m!}{s^m} \to 0$ for $m \ge 1$, and for $m = 0$ it is obvious. Hence $f^{(k+1)}(0) = 0$.</p>
+</div>
+</details>
+</section>
+
+<section id="use">
+  <h2>How to use expansions</h2>
+<p>When only the order of smallness matters, the remainder is written briefly. We say that $r(x) = o((x - a)^n)$ (“little o”) if $\frac{r(x)}{(x - a)^n} \to 0$ as $x \to a$. If $f^{(n+1)}$ is bounded near $a$, then by <a class="eq-ref" href="#eq-bound"></a> $\frac{|R_n(x)|}{|x - a|^n} \le \frac{M}{(n+1)!}|x - a| \to 0$, that is,</p>
+<div class="eq" id="eq-peano">$$f(x) = T_n(x) + o\big((x - a)^n\big), \qquad x \to a.$$</div>
+<div class="env example" data-name="limits without L’Hôpital’s rule">
+<p>Substitute the expansions and look at the first surviving term:</p>
+<div class="eq nonum">$$\begin{aligned} \frac{1 - \cos x}{x^2} &amp;= \frac{\frac{x^2}{2} + o(x^2)}{x^2} \to \frac12, \\ \frac{x - \sin x}{x^3} &amp;= \frac{\frac{x^3}{6} + o(x^3)}{x^3} \to \frac16. \end{aligned}$$</div>
+<p>At $x = 0.1$ the fractions equal $0.49958$ and $0.16658$. The expansion also answers the question “how fast”: the sine differs from its argument by a quantity of order $\frac{x^3}{6}$.</p>
+</div>
+<div class="env example" data-name="softplus and the sigmoid near zero">
+<p>In <a data-lesson="2.4"></a> we found that the derivative of softplus $s(x) = \ln(1 + e^x)$ is the sigmoid: $s' = \sigma$. Further, $s'' = \sigma(1 - \sigma)$ and $s''' = \sigma(1 - \sigma)(1 - 2\sigma)$. At zero $\sigma = \frac12$, so $s(0) = \ln 2$, $s'(0) = \frac12$, $s''(0) = \frac14$, $s'''(0) = 0$, and</p>
+<div class="eq" id="eq-soft">$$\begin{aligned} \ln(1 + e^x) &amp;= \ln 2 + \frac{x}{2} + \frac{x^2}{8} + o(x^3), \\ \sigma(x) &amp;= \frac12 + \frac{x}{4} + o(x^2). \end{aligned}$$</div>
+<p>For $x = 0.5$ the first formula gives $0.97440$ against the exact $0.97408$, the second $0.625$ against the exact $0.62246$. Near zero the sigmoid is almost linear, so a neuron with small weights initially behaves like a linear model.</p>
+</div>
+</section>
+
+<section id="plane">
+  <h2>Two variables: the Hessian matrix</h2>
+<p>A loss function has many variables. Its second order is assembled from second partial derivatives: $\frac{\partial^2 f}{\partial x\,\partial y}$ means that we took the derivative with respect to $y$ and then differentiated the result with respect to $x$. If the second partial derivatives are continuous, the order does not matter (Schwarz’s theorem; we accept it without proof).</p>
+<div class="env def" data-name="Hessian matrix">
+<p>The <strong>Hessian matrix</strong> (Hessian) of a function $f(x, y)$ is the table of its second partial derivatives</p>
+<div class="eq" id="eq-hess">$$H = \begin{pmatrix} \dfrac{\partial^2 f}{\partial x^2} &amp; \dfrac{\partial^2 f}{\partial x\,\partial y} \\[3mm] \dfrac{\partial^2 f}{\partial y\,\partial x} &amp; \dfrac{\partial^2 f}{\partial y^2} \end{pmatrix}.$$</div>
+</div>
+<div class="env thm" data-name="second order in two variables">
+<p>Let the second partial derivatives of $f$ be continuous in a disc around the point $\mathbf{a}$, and let the shift $\mathbf{h} = (h_1, h_2)$ stay inside it. Then for some $\theta \in (0, 1)$</p>
+<div class="eq" id="eq-two">$$\begin{aligned} f(\mathbf{a} + \mathbf{h}) = f(\mathbf{a}) &amp;+ \nabla f(\mathbf{a}) \cdot \mathbf{h} \\ &amp;+ \tfrac12\left(f_{xx} h_1^2 + 2 f_{xy} h_1 h_2 + f_{yy} h_2^2\right), \end{aligned}$$</div>
+<p>where the second derivatives $f_{xx}, f_{xy}, f_{yy}$, the entries of $H$, are taken at the point $\mathbf{a} + \theta\mathbf{h}$. The bracket is written briefly as $\mathbf{h}^\top H \mathbf{h}$.</p>
+</div>
+<details class="proof">
+<summary>Proof</summary>
+<div class="proof-body">
+<p>Reduce the problem to one variable: go from $\mathbf{a}$ to $\mathbf{a} + \mathbf{h}$ along a straight line. Let $\varphi(t) = f(\mathbf{a} + t\mathbf{h})$, $0 \le t \le 1$. By the total derivative formula (<a data-lesson="2.4"></a>) $\varphi'(t) = f_x h_1 + f_y h_2$. Differentiate once more, each term by the same rule:</p>
+<div class="eq nonum">$$\begin{aligned} \varphi''(t) &amp;= (f_{xx} h_1 + f_{xy} h_2)\,h_1 + (f_{xy} h_1 + f_{yy} h_2)\,h_2 \\ &amp;= f_{xx} h_1^2 + 2 f_{xy} h_1 h_2 + f_{yy} h_2^2. \end{aligned}$$</div>
+<p>It remains to apply <a class="eq-ref" href="#eq-second"></a> to $\varphi$ with centre $0$ and step $1$: $\varphi(1) = \varphi(0) + \varphi'(0) + \frac12\varphi''(\theta)$. Since $\varphi'(0) = \nabla f(\mathbf{a}) \cdot \mathbf{h}$, this is <a class="eq-ref" href="#eq-two"></a>.</p>
+</div>
+</details>
+<p>If $H(\mathbf{a} + \theta\mathbf{h})$ is replaced by $H(\mathbf{a})$, the error is $o(|\mathbf{h}|^2)$, because the second derivatives are continuous. Let us check on the loss $L(w, b) = (3w + b - 2)^2$ at the point $(0, 0)$. Here $L = 4$, $\nabla L = (-12, -4)$, and $H = \begin{pmatrix} 18 &amp; 6 \\ 6 &amp; 2 \end{pmatrix}$ is the same everywhere. The second order equals $\frac12(18h_1^2 + 12h_1h_2 + 2h_2^2) = (3h_1 + h_2)^2$, the very square that in <a data-lesson="2.6"></a> separated the exact increment from the differential. There is no third order: $L$ is a polynomial of degree two.</p>
+</section>
+
+<section id="ml">
+  <h2>In training: descent and Newton’s step</h2>
+<p>Take a loss of one variable $L(w)$ and a shift $h$. If only the first order is kept, $L(w + h) \approx L(w) + L'(w)h$, it pays to move against the derivative: this is gradient descent, $h = -\eta L'(w)$. But a tangent has no minimum, so it does not suggest the length of the step. The second order does:</p>
+<div class="eq nonum">$$L(w + h) \approx L(w) + L'(w)\,h + \tfrac12 L''(w)\,h^2.$$</div>
+<p>For $L''(w) &gt; 0$ this is a parabola opening upwards. Its derivative with respect to $h$, equal to $L'(w) + L''(w)h$, vanishes at</p>
+<div class="eq" id="eq-newton">$$h = -\frac{L'(w)}{L''(w)}.$$</div>
+<p>This is <span class="term">Newton’s step</span>, the subject of <a data-lesson="6.5"></a>. Comparing it with $-\eta L'(w)$, we see its meaning: the learning rate equals $\frac{1}{L''(w)}$, so the more sharply the graph bends, the shorter the step.</p>
+<div data-widget="model">
+<p class="figcaption">The main curve is the logistic loss with a penalty, $L(w) = \ln(1 + e^{-w}) + 0.1w^2$. The blue parabola is its second-order model at the current point, the dashed line is the tangent. The button “Newton step” moves the point to the vertex of the parabola, “Descent step” moves it by $-\eta L'(w)$. Start from $w = -2$: four Newton steps are enough to reach the minimum. From $w = -4$ the first step overshoots: so far away the model is no longer valid.</p>
+</div>
+<p>Careful arithmetic matters as well. Below is the partial sum of the exponential series. At $x = 0.5$ nine terms give nine correct digits, while at $x = -20$ a hundred terms give an answer that is wrong by a factor of three. The series converges, but its terms reach $4 \cdot 10^7$ and cancel each other, and all the correct digits of the number $2 \cdot 10^{-9}$ are lost with them. The cure is to find $e^{20}$ first and then take the reciprocal.</p>
+<pre><code class="language-python">import math
+
+def exp_series(x, n):
+    s = term = 1.0
+    for k in range(1, n + 1):
+        term *= x / k                # x^k / k!
+        s += term
+    return s
+
+print(exp_series(0.5, 8), math.exp(0.5))
+# 1.6487212650359622 1.6487212707001282
+print(exp_series(-20, 100), 1 / exp_series(20, 100), math.exp(-20))
+# 6.147561828914626e-09 2.061153622438557e-09 2.061153622438558e-09
+</code></pre>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+<div class="env warn" data-label="Losing the factorial">
+<p>The coefficient of $(x - a)^2$ is $\frac{f''(a)}{2}$, not $f''(a)$. Check: differentiate the term twice and see whether $f''(a)$ comes back.</p>
+</div>
+<div class="env warn" data-label="Using the derivative at $x$">
+<p>All coefficients are computed at the centre $a$ and do not depend on $x$. If $x$ is left inside a derivative, the result is not a polynomial.</p>
+</div>
+<div class="env warn" data-label="Believing that more terms are always better">
+<p>Beyond the radius of convergence new terms sooner or later only spoil the answer. For $\ln 2.5$ with $x = 1.5$ ten terms give $-2.4$ and twenty give $-96.8$, although $\ln 2.5 \approx 0.916$.</p>
+</div>
+<div class="env warn" data-label="Assuming that a convergent series equals the function">
+<p>The series of $e^{-1/x^2}$ converges everywhere, but to zero. Only $R_n(x) \to 0$ proves the equality.</p>
+</div>
+<div class="env warn" data-label="Cutting the expansion too early">
+<p>In $\frac{x - \sin x}{x^3}$ the replacement $\sin x \approx x$ gives $\frac{0}{x^3} = 0$ instead of $\frac16$. Keep as many orders in the numerator as there are in the denominator.</p>
+</div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+<div class="exercise" data-stars="1" data-name="a square root in your head">
+<p>Find $T_2$ for $f(x) = \sqrt{1 + x}$ at $0$ and use it to compute $\sqrt{1.1}$.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>$f' = \frac12(1 + x)^{-1/2}$, $f'' = -\frac14(1 + x)^{-3/2}$, at zero $\frac12$ and $-\frac14$. Hence $T_2 = 1 + \frac{x}{2} - \frac{x^2}{8}$ and $T_2(0.1) = 1 + 0.05 - 0.00125 = 1.04875$. The exact value is $1.048809$, the error is $6 \cdot 10^{-5}$. The bound predicts this: $f''' = \frac38(1 + x)^{-5/2} \le \frac38$ for $x \ge 0$, and $|R_2| \le \frac{3/8}{6} \cdot 0.1^3 = 6.25 \cdot 10^{-5}$.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="1" data-name="a new series from a known one">
+<p>Write the series for $e^{-x^2}$ and find the fourth derivative of this function at zero without differentiating.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>Substitute $-x^2$ for $x$ in the exponential series, which holds for every argument: $e^{-x^2} = 1 - x^2 + \frac{x^4}{2} - \frac{x^6}{6} + \dots$ for all $x$. The coefficients of a convergent power series are necessarily the Taylor coefficients of its sum (we accept this fact), so $\frac{f^{(4)}(0)}{4!} = \frac12$ and $f^{(4)}(0) = 12$.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="a third-order limit">
+<p>Find $\displaystyle\lim_{x \to 0} \frac{x\cos x - \sin x}{x^3}$.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>The denominator has order three, so we keep three orders in the numerator: $x\cos x = x - \frac{x^3}{2} + o(x^3)$, $\sin x = x - \frac{x^3}{6} + o(x^3)$. The difference is $\left(-\frac12 + \frac16\right)x^3 + o(x^3)$, and the limit is $-\frac13$. At $x = 0.1$ the fraction equals $-0.3330$.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="gradient check: why the difference is two-sided">
+<p>The derivative $f'(x)$ is approximated by $A = \frac{f(x + h) - f(x)}{h}$ and $B = \frac{f(x + h) - f(x - h)}{2h}$. Let $f'''$ be continuous. Find the order of the error of each and check on $f = e^x$, $x = 0$, $h = 0.1$.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>By <a class="eq-ref" href="#eq-second"></a> $A - f'(x) = \frac{f''(\xi)}{2}h$, first order. For $B$ expand up to the third order:</p>
+<div class="eq nonum">$$f(x \pm h) = f(x) \pm f'(x)h + \frac{f''(x)}{2}h^2 \pm \frac{f'''(\xi_\pm)}{6}h^3.$$</div>
+<p>On subtraction the even orders vanish: $B - f'(x) = \frac{f'''(\xi_+) + f'''(\xi_-)}{12}h^2$. This is about $\frac{f'''(x)}{6}h^2$, second order. For $e^x$: $A = 1.0517$, error $0.0517$; $B = 1.00167$, error $0.00167$, thirty times smaller. This is why gradients of neural networks are checked with formula $B$ (<a data-lesson="8.4"></a>).</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="which step guarantees descent">
+<p>Let $L''(w) \le K$ for all $w$, with $K &gt; 0$. Prove that the descent step $w_1 = w - \eta L'(w)$ with $\eta = \frac1K$ reduces the loss by at least $\frac{L'(w)^2}{2K}$. For which $\eta$ is a decrease of the loss guaranteed?</p>
+<details><summary>Solution</summary><div class="sol">
+<p>By <a class="eq-ref" href="#eq-second"></a> with $h = -\eta L'(w)$:</p>
+<div class="eq nonum">$$\begin{aligned} L(w_1) &amp;= L(w) - \eta L'(w)^2 + \frac{L''(\xi)}{2}\eta^2 L'(w)^2 \\ &amp;\le L(w) - \eta\left(1 - \frac{K\eta}{2}\right) L'(w)^2. \end{aligned}$$</div>
+<p>For $\eta = \frac1K$ the factor equals $\frac{1}{2K}$, as required. The factor is positive for $0 &lt; \eta &lt; \frac2K$: within these limits the loss decreases, provided $L'(w) \ne 0$. This is the origin of the threshold $\frac{2}{K}$ from <a data-lesson="6.3"></a>.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="2" data-name="the logarithm of almost one">
+<p>A confident classifier gives the loss $\ln(1 + u)$ with $u = e^{-z}$, say $u = 10^{-17}$. The command <code>np.log(1 + 1e-17)</code> prints <code>0.0</code>. Why? Which Taylor polynomial is needed here, and what is its relative error?</p>
+<details><summary>Solution</summary><div class="sol">
+<p>Double precision numbers store about $16$ significant digits, so $1 + 10^{-17}$ is rounded to $1$, and the logarithm is honestly zero. The polynomial $T_1(u) = u$ does not add to one: the answer is $10^{-17}$. By <a class="eq-ref" href="#eq-lagr"></a> for $u &gt; 0$ the error is $|R_1| \le \frac{u^2}{2}$, and the relative error is of order $\frac{u}{2} = 5 \cdot 10^{-18}$, that is, invisible. The function <code>np.log1p(u)</code> works on this idea: for small $u$ it uses an approximation near zero.</p>
+</div></details>
+</div>
+<div class="exercise" data-stars="3" data-name="the number $e$ is irrational">
+<p>In <a data-lesson="1.4"></a> we promised to prove that $e$ cannot be written as a fraction. Prove it by estimating the remainder $R_n(1)$ of the exponential series.</p>
+<details><summary>Solution</summary><div class="sol">
+<p>Suppose $e = \frac pq$ with natural $p$ and $q$. Take $n$ greater than $q$ and greater than $2$. By <a class="eq-ref" href="#eq-lagr"></a> $e = T_n(1) + \frac{e^\xi}{(n+1)!}$, where $0 &lt; \xi &lt; 1$. Multiply by $n!$:</p>
+<div class="eq nonum">$$n!\,e - n!\,T_n(1) = \frac{e^\xi}{n + 1}.$$</div>
+<p>On the left is an integer: $n!\,\frac pq$ is an integer because $q$ is one of the factors of $n!$, and $n!\,T_n(1) = \sum_{k=0}^{n} \frac{n!}{k!}$ is a sum of integers. On the right is a positive number less than $\frac{3}{n+1} &lt; 1$. There are no integers between $0$ and $1$, a contradiction. Hence $e$ is irrational.</p>
+</div></details>
+</div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+<div class="takeaway">
+<ul>
+<li>The Taylor polynomial $T_n(x) = \sum_{k \le n} \frac{f^{(k)}(a)}{k!}(x - a)^k$ is the only polynomial of degree at most $n$ with the same derivatives at $a$.</li>
+<li>The Lagrange form of the remainder: $R_n = \frac{f^{(n+1)}(\xi)}{(n+1)!}(x - a)^{n+1}$. The point $\xi$ is unknown, but a bound for the derivative gives a bound for the error.</li>
+<li>The series of $e^x$, $\sin x$, $\cos x$ hold for all $x$, the series of $\ln(1 + x)$ for $-1 &lt; x \le 1$.</li>
+<li>Convergence of the series does not yet mean equality with the function; an example is $e^{-1/x^2}$.</li>
+<li>For two variables: $f(\mathbf{a} + \mathbf{h}) \approx f(\mathbf{a}) + \nabla f \cdot \mathbf{h} + \frac12\mathbf{h}^\top H\mathbf{h}$ with the Hessian matrix $H$.</li>
+<li>The first order gives the direction of descent, the second the length of the step: $h = -\frac{L'(w)}{L''(w)}$.</li>
+</ul>
+</div>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+<div class="quiz"><script type="application/json">
+[
+{"q": "It is known that $f'''(0) = 12$. What is the coefficient of $x^3$ in the Taylor polynomial at zero?", "options": ["$12$", "$4$", "$2$", "$36$"], "answer": 2, "explain": "$\\frac{f'''(0)}{3!} = \\frac{12}{6} = 2$. The option $4$ comes from dividing by $3$ instead of $3!$."},
+{"q": "For $f(x) = x^3$ the polynomial $T_5$ is built at $a = 2$. What is it equal to?", "options": ["$x^3$, the function itself", "$8 + 12(x - 2)$", "$x^5$", "It depends on $x$: they agree only near the point $2$"], "answer": 0, "explain": "The derivatives above the third are zero, the remainder is zero, and $T_5 = f$ on the whole line. $8 + 12(x - 2)$ is $T_1$."},
+{"q": "$\\sin 0.1$ was replaced by the number $0.1$. Which error bound is correct?", "options": ["At most $10^{-6}$", "At most $\\frac{0.1^3}{6} \\approx 1.7 \\cdot 10^{-4}$", "About $0.05$", "It cannot be bounded without knowing $\\sin 0.1$"], "answer": 1, "explain": "$T_1 = T_2 = x$, so $|R_2| \\le \\frac{0.1^3}{3!}$. The true error is $1.666 \\cdot 10^{-4}$, and the first bound is below it."},
+{"q": "The series $x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\dots$ was taken at $x = 3$ to find $\\ln 4$. What happens as more terms are taken?", "options": ["The sums slowly approach $\\ln 4$", "The sums approach another number", "The sums stop at zero", "The sums swing more and more widely"], "answer": 3, "explain": "The radius of convergence is $1$, and the terms $\\frac{3^k}{k}$ grow. One can take $\\ln 4 = -\\ln\\left(1 - \\frac34\\right)$: the point $-\\frac34$ lies inside."},
+{"q": "What is the sum of the Taylor series of $e^{-1/x^2}$ (with $f(0) = 0$) at $x = 1$ if the centre is zero?", "options": ["$e^{-1}$", "$1$", "$0$", "The series diverges"], "answer": 2, "explain": "All derivatives at zero vanish, so the series consists of zeros and converges to zero, whereas $f(1) = e^{-1} \\approx 0.368$."},
+{"q": "At a point $w$ we know $L'(w) = 6$ and $L''(w) = 3$. Where does Newton’s step lead?", "options": ["$2$ to the left", "$2$ to the right", "$18$ to the left", "$0.5$ to the left"], "answer": 0, "explain": "$h = -\\frac{L'}{L''} = -\\frac63 = -2$. Moving right is wrong: the loss grows there."},
+{"q": "The step $h$ in the formula $f(a + h) \\approx f(a) + f'(a)h$ was made $10$ times smaller. How does the error change if $f''(a) \\ne 0$ and $f''$ is continuous?", "options": ["It becomes $10$ times smaller", "It does not change", "It becomes $1000$ times smaller", "It becomes about $100$ times smaller"], "answer": 3, "explain": "The error equals $\\frac{f''(\\xi)}{2}h^2$: the step enters squared, while $f''(\\xi)$ hardly changes."}
+]
+</script></div>
+</section>
+
+</main>
+</body>
+</html>

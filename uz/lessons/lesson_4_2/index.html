@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="uz" data-lesson="4.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>4.2 Nyuton — Leybnits formulasi — Matematika: mayda detallarigacha</title>
+  <meta name="description" content="Analizning asosiy teoremasi mayda detallarigacha: yuqori chegara funksiyasi, o‘rta qiymat haqidagi teorema, yuzaning hosilasi, boshlang‘ich funksiya va o‘zgarmas C, ikki isbotli Nyuton — Leybnits formulasi, jadval, o‘zgaruvchini almashtirish, bo‘laklab integrallash, xosmas integrallar, softplus sigmoidaning integrali sifatida.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_4_2/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Bu nima uchun kerak</h2>
+  <p class="lead"><a data-lesson="4.1" data-case="prep"></a> darsida parabola ostidagi yuza kvadratlar yig‘indisi va limitni talab qildi. Nyuton — Leybnits formulasi o‘sha javobni bir qatorda beradi, chunki integral va hosila o‘zaro teskari amallar bo‘lib chiqadi.</p>
+  <p>Butun yozuv mana shu:</p>
+  <div class="eq nonum">$$\int_0^1 x^2\,dx = \frac{x^3}{3}\,\bigg|_0^1 = \frac{1^3}{3} - \frac{0^3}{3} = \frac13.$$</div>
+  <p>Faqat hosilasi $x^2$ ga teng funksiya kerak. Yig‘indilar, yo‘laklar va limit biz hozir isbotlaydigan teorema ichiga yashiringan. Uning bir yarmi oldingi darsdagi savolga ham javob beradi: nega $\frac{b^3}{3}$ ning $b$ bo‘yicha hosilasi roppa-rosa $b^2$ ga teng.</p>
+  <p>Mashinaviy o‘qitishda bu bog‘lanish ikki tomonga ishlaydi:</p>
+  <ul>
+    <li>taqsimot zichligi bo‘yicha ehtimollik va o‘rtachalar, taqsimot funksiyasi bo‘yicha esa zichlik topiladi (<a data-lesson="5.2"></a>);</li>
+    <li>vazn siljiganda yo‘qotishning o‘zgarishi yo‘qotish hosilasining integraliga teng, gradiyent tushish esa bu integralning qo‘pol bahosiga tayanadi;</li>
+    <li>softplus faollashtirish funksiyasi — sigmoida ostida to‘plangan yuza, ReLU esa — zinapoya ostida to‘plangan yuza.</li>
+  </ul>
+</section>
+
+<section id="idea">
+  <h2>Intuitsiya: yuza qanday tezlik bilan o‘sadi</h2>
+  <p>Chap chekkani mahkamlab, o‘ngini suramiz. Grafik ostidagi $0$ dan $x$ gacha yuza $x$ ning funksiyasiga aylanadi. $f(t) = t^2$ uchun uni allaqachon bilamiz: $\Phi(x) = \frac{x^3}{3}$.</p>
+  <p>O‘ng chekkani $x$ dan $x + h$ ga suramiz. Yuzaga eni $h$, balandligi taxminan $f(x)$ bo‘lgan tor yo‘lak, ya’ni taxminan $f(x)\,h$ qo‘shiladi. Qo‘shimchani $h$ ga bo‘lsak, taxminan $f(x)$ chiqadi. $f(1) = 1$ bo‘lgan $x = 1$ da tekshiramiz:</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>$h$</th><th>yuza qo‘shimchasi $\Phi(1+h) - \Phi(1)$</th><th>qo‘shimcha $h$ ga bo‘lingan</th></tr></thead>
+      <tbody>
+        <tr><td>$0{,}1$</td><td>$0{,}110333$</td><td>$1{,}10333$</td></tr>
+        <tr><td>$0{,}01$</td><td>$0{,}0101003$</td><td>$1{,}01003$</td></tr>
+        <tr><td>$0{,}001$</td><td>$0{,}001001$</td><td>$1{,}001$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="env intuition">
+    <p>Vanna jo‘mrakdan to‘lyapti. To‘plangan hajm — oqimning integrali. Hajmning ayni damdagi o‘sish tezligi ayni damdagi oqimga teng. Avval qancha suv yig‘ilgani bu tezlik uchun ahamiyatsiz.</p>
+  </div>
+
+  <div data-widget="accum">
+    <p class="figcaption">Yuqorida — $f$ funksiya va uning ostidagi yuza, pastda — to‘plangan yuza $\Phi$. O‘qdagi nuqtani yoki «Yuqori chegara $x$» slayderini suring. Yuqorida to‘q sariq kesma bilan belgilangan $f(x)$ qiymat pastdagi to‘q sariq urinmaning qiyaligiga teng. $x^2 - 4x + 3$ funksiyada $1$ va $3$ nuqtalarni tekshiring: yuza u yerda o‘sishdan yoki kamayishdan to‘xtaydi. «Sigmoida» uchun yuza $-\infty$ dan hisoblanadi (bunday integrallar quyida ko‘riladi), pastda esa softplus hosil bo‘ladi. «Zinapoya»ning sakrash nuqtasida urinmasi yo‘q.</p>
+  </div>
+</section>
+
+<section id="upper-limit">
+  <h2>Yuqori chegara funksiyasi va o‘rta qiymat haqidagi teorema</h2>
+  <div class="env def" data-name="yuqori chegarasi o‘zgaruvchi integral">
+    <p>$f$ funksiya $[a; b]$ da integrallanuvchi bo‘lsin. Quyidagi funksiya</p>
+    <div class="eq" id="eq-phi">$$\Phi(x) = \int_a^x f(t)\,dt, \qquad x \in [a; b],$$</div>
+    <p><strong>yuqori chegarasi o‘zgaruvchi integral</strong> yoki to‘plangan yuza (accumulation function) deyiladi.</p>
+  </div>
+  <p>Integral ichidagi o‘zgaruvchi $x$ chegara bilan adashtirmaslik uchun $t$ deb atalgan: $t$ $a$ dan $x$ gacha butun kesmani bosib o‘tadi, $x$ esa joyida turadi. Additivlikka ko‘ra yuza qo‘shimchasi — qisqa kesma bo‘yicha integral:</p>
+  <div class="eq" id="eq-inc">$$\Phi(x+h) - \Phi(x) = \int_x^{x+h} f(t)\,dt.$$</div>
+  <p>Yo‘lakning o‘rtacha balandligi nimaga tengligini tushunish qoldi. Javobni keyingi teorema beradi.</p>
+  <div class="env thm" data-name="integral uchun o‘rta qiymat haqidagi teorema">
+    <p>Agar $f$ funksiya $[a; b]$, $a &lt; b$, da uzluksiz bo‘lsa, shunday $c \in [a; b]$ nuqta topiladiki,</p>
+    <div class="eq" id="eq-mvt">$$\int_a^b f(x)\,dx = f(c)\,(b - a).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Veyershtrass teoremasiga ko‘ra kesmada uzluksiz funksiya eng kichik $m$ va eng katta $M$ qiymatiga erishadi (bu teoremani isbotsiz qabul qilamiz). $m \le f(x) \le M$ dan integrallarni taqqoslash xossasiga ko‘ra $m(b-a) \le \int_a^b f\,dx \le M(b-a)$. Shuning uchun</p>
+      <div class="eq nonum">$$\bar f = \frac{1}{b-a}\int_a^b f(x)\,dx$$</div>
+      <p>soni $m$ va $M$ orasida yotadi. Uzluksiz funksiya barcha oraliq qiymatlarni qabul qiladi (<a data-lesson="2.1"></a>), demak, kesmaning biror joyida $f(c) = \bar f$.</p>
+    </div>
+  </details>
+  <p>Uzluksiz funksiya o‘zining o‘rtacha qiymatini qayerdadir qabul qiladi. $[0; 1]$ da $x^2$ uchun o‘rtacha $\frac13$ ga teng, $c = \frac{1}{\sqrt3} \approx 0{,}577$. Sakrashli funksiya uchun bu noto‘g‘ri: $0$ va $1$ qiymatli zinapoyaning o‘rtachasi ular orasida bo‘lib, uni hech qayerda qabul qilmaydi.</p>
+</section>
+
+<section id="ftc1">
+  <h2>Yuzaning hosilasi — funksiyaning o‘zi</h2>
+  <div class="env thm" data-name="analizning asosiy teoremasi, 1-qism">
+    <p>$f$ funksiya $[a; b]$ da integrallanuvchi va $\Phi(x) = \int_a^x f(t)\,dt$ bo‘lsin. U holda $\Phi$ $[a; b]$ da uzluksiz, $f$ uzluksiz bo‘lgan har bir $x$ nuqtada esa $\Phi$ differensiallanuvchi va</p>
+    <div class="eq" id="eq-ftc1">$$\Phi'(x) = f(x).$$</div>
+    <p>Kesma uchlarida hosila va uzluksizlik bir tomonlama tushuniladi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p><em>Uzluksizlik.</em> Integrallanuvchi funksiya chegaralangan: $|f| \le K$. <a class="eq-ref" href="#eq-inc"></a> formulaga ko‘ra $|\Phi(x+h) - \Phi(x)| \le K|h|$, va $h \to 0$ da ayirma nolga intiladi.</p>
+      <p><em>Hosila.</em> $f$ funksiya $x$ nuqtada uzluksiz bo‘lsin. $\varepsilon &gt; 0$ ni olib, $|t - x| &lt; \delta$ da $|f(t) - f(x)| \le \varepsilon$ bo‘ladigan $\delta &gt; 0$ ni topamiz. $0 &lt; h &lt; \delta$ bo‘lsin. Butun $[x; x+h]$ kesmada $f(x) - \varepsilon \le f(t) \le f(x) + \varepsilon$ bajariladi. Bu tengsizlikni uzunligi $h$ bo‘lgan kesma bo‘yicha integrallab, $h$ ga bo‘lamiz:</p>
+      <div class="eq nonum">$$f(x) - \varepsilon \;\le\; \frac1h\int_x^{x+h} f(t)\,dt \;\le\; f(x) + \varepsilon.$$</div>
+      <p>$-\delta &lt; h &lt; 0$ da kasr $f$ ning $[x+h; x]$ kesmadagi o‘rtacha qiymatiga teng: minus ishorasi integralda ham, $h$ da ham paydo bo‘ladi. Baho o‘sha. Demak, $0 &lt; |h| &lt; \delta$ da ayirmali nisbat $f(x)$ dan ko‘pi bilan $\varepsilon$ ga farq qiladi. Bu uning limiti $f(x)$ ga tengligini anglatadi.</p>
+    </div>
+  </details>
+  <p>Agar $f$ butun kesmada uzluksiz bo‘lsa, shu narsa o‘rta qiymat haqidagi teoremadan ham ko‘rinadi: yo‘lakning o‘rtacha balandligi $f(c)$ ga teng, bu yerda $c$ nuqta $x$ va $x + h$ orasida yotadi. Yo‘lak torayadi, $c$ $x$ ga qisiladi va $f(c) \to f(x)$.</p>
+
+  <div data-widget="strip">
+    <p class="figcaption">Yo‘lak yuzasi balandliklari $m$ va $M$ bo‘lgan ikki to‘rtburchak yuzalari orasida yotadi. Moviy chiziq — yo‘lakning o‘rtacha balandligi, ya’ni eniga bo‘lingan yuza. «En $|h|$» ni kamaytiring: «uzluksiz» funksiyada $m$, $M$ va o‘rtacha balandlik $f(x)$ ga yaqinlashadi. «Sakrashli»ni tanlab, tomonni almashtiring: o‘ng va chapdagi limitlar har xil.</p>
+  </div>
+  <div class="env example" data-name="zinapoyadan ReLU">
+    <p>$t &lt; 0$ da $f(t) = 0$ va $t \ge 0$ da $f(t) = 1$ bo‘lsin. $x \ge 0$ da $0$ dan $x$ gacha yuza $x$ ga teng, $x &lt; 0$ da esa u nol. To‘plangan yuza — bu $\max(0; x)$, ReLU faollashtirish funksiyasi. U uzluksiz va noldan boshqa hamma joyda hosilasi $f(x)$ ga teng. Nolda $f$ da sakrash, ReLU da esa sinish bor: «$f$ $x$ nuqtada uzluksiz» sharti bu yerda muhim.</p>
+  </div>
+  <p>Teoremadan kelib chiqadiki, <strong>har bir uzluksiz funksiya uchun shunday funksiya borki, uning hosilasi o‘sha funksiyaga teng</strong>. Uni qisqa formula bilan yozib bo‘lmasa ham, u to‘plangan yuza sifatida quriladi.</p>
+</section>
+
+<section id="primitive">
+  <h2>Boshlang‘ich funksiya va o‘zgarmas C</h2>
+  <div class="env def" data-name="boshlang‘ich funksiya">
+    <p>Agar oraliqning har bir nuqtasida $F'(x) = f(x)$ bo‘lsa (oraliq uchlarida — bir tomonlama hosila), $F$ funksiya $f$ ning shu oraliqdagi <strong>boshlang‘ich funksiyasi</strong> (antiderivative) deyiladi.</p>
+  </div>
+  <p>Boshlang‘ich funksiya yagona emas: $\frac{x^3}{3}$ va $\frac{x^3}{3} + 7$ ning hosilasi bir xil, $x^2$. Son qo‘shishdan boshqa variant yo‘q.</p>
+  <div class="env thm" data-name="ikki boshlang‘ich funksiya o‘zgarmasga farq qiladi">
+    <p>Agar $F$ va $G$ — $f$ ning bitta oraliqdagi boshlang‘ich funksiyalari bo‘lsa, $G(x) = F(x) + C$, bu yerda $C$ soni butun oraliq uchun bitta.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$D = G - F$ ayirmaning hosilasi $f - f = 0$. Lagranj teoremasiga ko‘ra (<a data-lesson="2.3"></a>) oraliqning istalgan ikki $x_1 &lt; x_2$ nuqtasi uchun ular orasida shunday $c$ nuqta topiladiki, $D(x_2) - D(x_1) = D'(c)(x_2 - x_1) = 0$. $D$ ning barcha nuqtalardagi qiymatlari bir xil.</p>
+    </div>
+  </details>
+  <p>Barcha boshlang‘ich funksiyalar oilasi <span class="term">aniqmas integral</span> deyiladi va $\int f(x)\,dx = F(x) + C$ deb yoziladi. $\int_a^b f(x)\,dx$ aniq integral — son, aniqmasi — funksiyalar to‘plami. O‘xshash yozuvlarni keyingi bo‘limdagi teorema bog‘laydi.</p>
+  <div class="env note" data-label="«Oraliq» so‘zi nega muhim">
+    <p>$\frac1x$ funksiya ikki alohida oraliqda, $x &lt; 0$ va $x &gt; 0$ da berilgan. Har birida boshlang‘ich funksiya $\ln|x| + C$, lekin o‘zgarmaslar har xil bo‘lishi mumkin: chapda $\ln(-x) + 5$ ga, o‘ngda $\ln x$ ga teng funksiyaning hosilasi ham aniqlangan hamma joyda $\frac1x$ ga teng.</p>
+  </div>
+</section>
+
+<section id="newton-leibniz">
+  <h2>Nyuton — Leybnits formulasi</h2>
+  <div class="env thm" data-name="analizning asosiy teoremasi, 2-qism">
+    <p>$f$ funksiya $[a; b]$ da integrallanuvchi (masalan, uzluksiz), $F$ esa uning $[a; b]$ dagi boshlang‘ich funksiyasi bo‘lsin. U holda</p>
+    <div class="eq" id="eq-nl">$$\int_a^b f(x)\,dx = F(b) - F(a).$$</div>
+    <p>O‘ng tomondagi ayirma qisqacha $F(x)\,\big|_a^b$ deb yoziladi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Istalgan $a = x_0 &lt; x_1 &lt; \ldots &lt; x_n = b$ bo‘linishni olamiz. $F$ ning to‘liq o‘zgarishi yo‘laklardagi o‘zgarishlardan yig‘iladi:</p>
+      <div class="eq nonum">$$F(b) - F(a) = \sum_{i=1}^{n}\big(F(x_i) - F(x_{i-1})\big).$$</div>
+      <p>Lagranj teoremasiga ko‘ra har bir yo‘lakda $F(x_i) - F(x_{i-1}) = F'(\xi_i)\,\Delta x_i = f(\xi_i)\,\Delta x_i$ bo‘ladigan $\xi_i$ nuqta bor. Demak, bu bo‘linish uchun</p>
+      <div class="eq nonum">$$F(b) - F(a) = \sum_{i=1}^{n} f(\xi_i)\,\Delta x_i.$$</div>
+      <p>O‘ngda integral yig‘indi turibdi. $f$ integrallanuvchi bo‘lgani uchun $\lambda \to 0$ da istalgan nuqtali yig‘indilar $\int_a^b f\,dx$ ga intiladi. Lekin bu yig‘indi har bir bo‘linishda bitta songa, $F(b) - F(a)$ ga teng. Shuning uchun limit ham unga teng.</p>
+    </div>
+  </details>
+  <p>Ma’nosi oddiy: kichik o‘zgarishlar yig‘indisi katta o‘zgarishga teng, kichik o‘zgarish esa — «tezlik karra vaqt», $f\,\Delta x$.</p>
+  <details class="deeper">
+    <summary>Ikkinchi isbot — uzluksiz funksiya uchun</summary>
+    <div class="deeper-body">
+      <p>Teoremaning birinchi qismiga ko‘ra $\Phi(x) = \int_a^x f(t)\,dt$ — $f$ ning boshlang‘ich funksiyasi. Ikki boshlang‘ich funksiya o‘zgarmasga farq qiladi: $F(x) = \Phi(x) + C$. Ayirishda o‘zgarmas qisqaradi:</p>
+      <div class="eq nonum">$$F(b) - F(a) = \Phi(b) - \Phi(a) = \int_a^b f(t)\,dt - 0.$$</div>
+      <p>Bu yerda aniq integralda nega $C$ yozilmasligi va nega istalgan boshlang‘ich funksiya yarashi ko‘rinadi.</p>
+    </div>
+  </details>
+  <details class="deeper">
+    <summary>Teoremaga «f integrallanuvchi» sharti nega kerak</summary>
+    <div class="deeper-body">
+      <p>Hosila integrallanmaydigan bo‘lishi ham mumkin. $x \ne 0$ da $F(x) = x^2\sin\frac{1}{x^2}$ va $F(0) = 0$ bo‘lsin. Hosila hamma joyda mavjud, nolda u $\lim_{x\to0} x\sin\frac1{x^2} = 0$ ga teng. $x \ne 0$ da</p>
+      <div class="eq nonum">$$F'(x) = 2x\sin\frac{1}{x^2} - \frac2x\cos\frac{1}{x^2},$$</div>
+      <p>va nol yaqinida bu funksiya chegaralanmagan, chegaralanmagan funksiya esa Riman bo‘yicha integrallanuvchi emas (<a data-lesson="4.1"></a>). Uzluksiz $f$ uchun shart doim bajariladi.</p>
+    </div>
+  </details>
+  <p>Formula $a \ge b$ da ham to‘g‘ri: chegaralar o‘rni almashganda uning ikkala tomoni ham ishorasini almashtiradi.</p>
+  <div class="env example" data-name="har biri bir qatorda uchta integral">
+    <div class="eq nonum">$$\int_0^\pi \sin x\,dx = -\cos x\,\Big|_0^\pi = 1 + 1 = 2, \qquad \int_1^e \frac{dx}{x} = \ln x\,\Big|_1^e = 1,$$</div>
+    <div class="eq nonum">$$\int_0^b x^2\,dx = \frac{x^3}{3}\,\bigg|_0^b = \frac{b^3}{3}.$$</div>
+    <p>Sinusning bitta yoyi ostidagi yuza — roppa-rosa $2$. Yig‘indilarni bevosita hisoblash bundan ancha qiyin.</p>
+  </div>
+  <div class="env example" data-name="tezlik, ko‘chish va yo‘l">
+    <p>Aravacha $3$ s davomida $v(t) = t^2 - 4t + 3$ m/s tezlik bilan harakatlanadi. Koordinata — tezlikning boshlang‘ich funksiyasi: $s(t) = \frac{t^3}{3} - 2t^2 + 3t$. Ko‘chish</p>
+    <div class="eq nonum">$$\int_0^3 v(t)\,dt = s(3) - s(0) = 9 - 18 + 9 = 0:$$</div>
+    <p>aravacha boshlang‘ich nuqtaga qaytdi. Yo‘lni topish uchun $|v|$ integrallanadi. Tezlik $t = 1$ gacha musbat, $1$ va $3$ orasida manfiy, shuning uchun yo‘l $\big(s(1) - s(0)\big) + \big(s(1) - s(3)\big) = \frac43 + \frac43 = \frac83$ m.</p>
+  </div>
+</section>
+
+<section id="table">
+  <h2>Boshlang‘ich funksiyalar jadvali</h2>
+  <p>Har bir satr — o‘ngdan chapga o‘qilgan hosilalar jadvali (<a data-lesson="2.3"></a>). Tekshiruv doim bitta: javobni differensiallash.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>$f(x)$</th><th>boshlang‘ich funksiya $F(x)$</th><th>qayerda</th></tr></thead>
+      <tbody>
+        <tr><td>$x^p$, $p \ne -1$</td><td>$\frac{x^{p+1}}{p+1}$</td><td>$x &gt; 0$; natural $p$ uchun — istalgan $x$</td></tr>
+        <tr><td>$\frac1x$</td><td>$\ln|x|$</td><td>$x &gt; 0$ va $x &lt; 0$ da alohida-alohida</td></tr>
+        <tr><td>$e^{kx}$, $k \ne 0$</td><td>$\frac{e^{kx}}{k}$</td><td>istalgan $x$</td></tr>
+        <tr><td>$a^x$, $a &gt; 0$, $a \ne 1$</td><td>$\frac{a^x}{\ln a}$</td><td>istalgan $x$</td></tr>
+        <tr><td>$\sin x$</td><td>$-\cos x$</td><td>istalgan $x$</td></tr>
+        <tr><td>$\cos x$</td><td>$\sin x$</td><td>istalgan $x$</td></tr>
+        <tr><td>$\frac{1}{1 + x^2}$</td><td>$\operatorname{arctg} x$</td><td>istalgan $x$</td></tr>
+        <tr><td>$\frac{1}{\sqrt{1 - x^2}}$</td><td>$\arcsin x$</td><td>$-1 &lt; x &lt; 1$</td></tr>
+        <tr><td>$\frac{1}{1 + e^{-x}}$ (sigmoida)</td><td>$\ln(1 + e^x)$ (softplus)</td><td>istalgan $x$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Yig‘indining boshlang‘ich funksiyasi — boshlang‘ich funksiyalar yig‘indisi, sonli ko‘paytuvchi tashqariga chiqadi. Ko‘paytma, bo‘linma va murakkab funksiya uchun bunday oddiy qoidalar yo‘q. Ularning o‘rniga ikki usul ishlaydi, har biri — teskari o‘qilgan differensiallash qoidasi.</p>
+</section>
+
+<section id="substitution">
+  <h2>O‘zgaruvchini almashtirish</h2>
+  <p>Zanjir qoidasi: $F' = f$ bo‘lsa, $\big(F(\varphi(x))\big)' = f(\varphi(x))\,\varphi'(x)$. Uni integrallaymiz.</p>
+  <div class="env thm" data-name="o‘zgaruvchini almashtirish">
+    <p>$\varphi$ ning $[a; b]$ da uzluksiz hosilasi bor, $f$ esa $\varphi$ ning barcha qiymatlarini o‘z ichiga olgan oraliqda uzluksiz bo‘lsin. U holda</p>
+    <div class="eq" id="eq-subst">$$\int_a^b f(\varphi(x))\,\varphi'(x)\,dx = \int_{\varphi(a)}^{\varphi(b)} f(u)\,du.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>Uzluksiz $f$ ning $F$ boshlang‘ich funksiyasi bor. Zanjir qoidasiga ko‘ra $F(\varphi(x))$ — uzluksiz, demak, integrallanuvchi $f(\varphi(x))\,\varphi'(x)$ funksiyaning boshlang‘ich funksiyasi. Ikkala tomonga Nyuton — Leybnits formulasini qo‘llaymiz: chapda $F(\varphi(b)) - F(\varphi(a))$, o‘ngda $F(u)\,\big|_{\varphi(a)}^{\varphi(b)}$, ya’ni o‘sha sonning o‘zi chiqadi.</p>
+    </div>
+  </details>
+  <p>Amalda $u = \varphi(x)$, $du = \varphi'(x)\,dx$ deb yoziladi va <strong>chegaralar qayta hisoblanadi</strong>. $\varphi'(x)$ ko‘paytuvchi eni $dx$ bo‘lgan yo‘lak $u$ o‘qida necha marta kengayganini ko‘rsatadi.</p>
+  <div class="env example" data-name="yo‘laklar cho‘ziladi, yuza saqlanadi">
+    <p>$\int_0^{1{,}5} 2x\,e^{-x^2}dx$ ni topamiz. $u = x^2$, $du = 2x\,dx$ olamiz; $0$ va $1{,}5$ chegaralar $0$ va $2{,}25$ ga o‘tadi:</p>
+    <div class="eq nonum">$$\int_0^{1{,}5} 2x\,e^{-x^2}dx = \int_0^{2{,}25} e^{-u}\,du = -e^{-u}\,\Big|_0^{2{,}25} = 1 - e^{-2{,}25} \approx 0{,}8946.$$</div>
+  </div>
+
+  <div data-widget="subst">
+    <p class="figcaption">Birinchi grafik — eni teng yo‘laklarga kesilgan $x$ bo‘yicha yuza. Ikkinchisi — $u = x^2$ bo‘yicha o‘sha yuza. «Yo‘lak raqami» slayderi to‘q sariq yo‘lakni va uning aksini tanlaydi: en taxminan $2x$ ga ko‘payadi, balandlik shuncha marta kamayadi, yuza saqlanadi. Ikkinchi grafikda birinchi yo‘laklar siqilgan, oxirgilari cho‘zilgan. Grafiklar masshtabi bir xil.</p>
+  </div>
+  <p>$\varphi'$ ko‘paytuvchi tayyor holda turishi shart emas. Son yetishmasa, uni qo‘shib olamiz: $u = 1 + x^2$ da $\int_0^1 \frac{x\,dx}{1 + x^2} = \frac12\int_1^2 \frac{du}{u} = \frac{\ln 2}{2} \approx 0{,}3466$. $x$ li ko‘paytuvchi yetishmasa, almashtirish yordam bermaydi: $\int e^{-x^2}dx$ shunday, unga hali qaytamiz.</p>
+</section>
+
+<section id="parts">
+  <h2>Bo‘laklab integrallash</h2>
+  <p>$(uv)' = u'v + uv'$ ko‘paytma qoidasini ham integrallash mumkin.</p>
+  <div class="env thm" data-name="bo‘laklab integrallash">
+    <p>Agar $u$ va $v$ ning $[a; b]$ da uzluksiz hosilalari bo‘lsa,</p>
+    <div class="eq" id="eq-parts">$$\int_a^b u(x)\,v'(x)\,dx = u(x)\,v(x)\,\Big|_a^b - \int_a^b u'(x)\,v(x)\,dx.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$uv$ funksiya — uzluksiz $u'v + uv'$ funksiyaning boshlang‘ich funksiyasi. Nyuton — Leybnits formulasi va chiziqlilikka ko‘ra $u(x)v(x)\,\big|_a^b = \int_a^b u'v\,dx + \int_a^b uv'\,dx$. Birinchi integralni boshqa tomonga o‘tkazamiz.</p>
+    </div>
+  </details>
+  <p>Hosila bir ko‘paytuvchidan ikkinchisiga o‘tadi. $u'$ $u$ dan sodda bo‘lib, $v'$ oson integrallansa, bundan foyda bor.</p>
+  <div class="env example" data-name="x ko‘paytuvchi yo‘qoladi">
+    <p>$\int_0^1 x\,e^x\,dx$ da $u = x$, $v' = e^x$ olamiz. U holda $u' = 1$, $v = e^x$:</p>
+    <div class="eq nonum">$$\int_0^1 x\,e^x\,dx = x\,e^x\,\Big|_0^1 - \int_0^1 e^x\,dx = e - (e - 1) = 1.$$</div>
+  </div>
+  <div class="env example" data-name="logarifmning boshlang‘ich funksiyasi">
+    <p>$\ln x = \ln x \cdot 1$ deb yozib, $u = \ln x$, $v' = 1$ olamiz. U holda $u' = \frac1x$, $v = x$, va $x &gt; 0$ da</p>
+    <div class="eq nonum">$$\int \ln x\,dx = x\ln x - \int \frac1x\cdot x\,dx = x\ln x - x + C.$$</div>
+    <p>Tekshiruv: $(x\ln x - x)' = \ln x + 1 - 1 = \ln x$.</p>
+  </div>
+</section>
+
+<section id="improper">
+  <h2>Xosmas integral</h2>
+  <p>Integral ta’rifi chekli kesma va chegaralangan funksiyani talab qiladi. Ehtimolliklar esa ko‘pincha butun yarim o‘qda hisoblanadi. Yo‘li — chekli $B$ chegarani olib, uni uzoqlashtirish.</p>
+  <div class="env def" data-name="xosmas integral">
+    <p>$f$ funksiya har bir $[a; B]$, $B &gt; a$, kesmada integrallanuvchi bo‘lsin. Nur bo‘yicha <strong>xosmas integral</strong> (improper integral) — quyidagi limit:</p>
+    <div class="eq" id="eq-improper">$$\int_a^{\infty} f(x)\,dx = \lim_{B \to \infty}\int_a^B f(x)\,dx.$$</div>
+    <p>Limit mavjud va chekli bo‘lsa, integral <strong>yaqinlashadi</strong>, aks holda — <strong>uzoqlashadi</strong>. $\int_{-\infty}^b$ ham shunday ta’riflanadi; butun to‘g‘ri chiziq bo‘yicha integral — nurlar bo‘yicha ikki integral yig‘indisi, ikkalasi ham yaqinlashishi kerak. Funksiya kesma uchi yaqinida chegaralanmagan bo‘lsa, limit shu uchga yaqinlashganda olinadi.</p>
+  </div>
+  <div class="env example" data-name="yuzasi 1 bo‘lgan cheksiz shakl">
+    <div class="eq nonum">$$\int_0^{\infty} e^{-x}\,dx = \lim_{B\to\infty}\big(-e^{-x}\big)\Big|_0^B = \lim_{B\to\infty}\big(1 - e^{-B}\big) = 1.$$</div>
+    <p>To‘liq yuza $1$ ga teng, shuning uchun $[0; \infty)$ da $e^{-x}$ ehtimollik zichligi bo‘la oladi. Bu eksponensial taqsimot, u bilan kutish vaqti tasvirlanadi.</p>
+  </div>
+  <div class="env thm" data-name="qanday dum chekli yuza beradi">
+    <p>$\int_1^{\infty} \frac{dx}{x^p}$ integral $p &gt; 1$ da yaqinlashadi va $\frac{1}{p-1}$ ga teng. $p \le 1$ da u uzoqlashadi.</p>
+  </div>
+  <details class="proof">
+    <summary>Isbot</summary>
+    <div class="proof-body">
+      <p>$p \ne 1$ da Nyuton — Leybnits formulasiga ko‘ra $\int_1^B x^{-p}dx = \frac{B^{1-p} - 1}{1 - p}$. $p &gt; 1$ bo‘lsa, $B^{1-p} \to 0$ va limit $\frac{1}{p-1}$ ga teng. $p &lt; 1$ bo‘lsa, $B^{1-p} \to \infty$. $p = 1$ da integral $\ln B \to \infty$ ga teng.</p>
+    </div>
+  </details>
+
+  <div data-widget="tail">
+    <p class="figcaption">Gorizontal bo‘yicha — logarifmik shkaladagi $B$ chegara, vertikal bo‘yicha — $1$ dan $B$ gacha $x^{-p}$ ostidagi yuza. Punktir chiziq — $p = 1$ holi. «Ko‘rsatkich $p$» ni bir orqali suring: $p &gt; 1$ da egri chiziq gorizontal sathga chiqadi, $p \le 1$ da sath yo‘q. $p = 1{,}05$ da limit $20$ ga teng, lekin grafikda unga hali uzoq: yaqinlashish juda sekin bo‘lishi mumkin.</p>
+  </div>
+  <p>Yaqinlashish uchun $f$ ning nolga intilishi kamlik qiladi: $\frac1x \to 0$, yuza esa cheksiz. Chegaralanmagan funksiyada aksi ham bo‘ladi: $\int_0^1\frac{dx}{\sqrt x} = \lim_{r\to0+} 2\sqrt x\,\big|_r^1 = 2$, garchi nol yonida grafik cheksiz yuqoriga ketsa-da.</p>
+  <div class="env example" data-name="o‘rtacha kutish vaqti">
+    <p>Zichligi $e^{-x}$ bo‘lgan miqdorning o‘rtacha qiymati $\int_0^{\infty} x\,e^{-x}dx$ ga teng (<a data-lesson="5.2"></a>). $u = x$, $v' = e^{-x}$ bilan bo‘laklab:</p>
+    <div class="eq nonum">$$\int_0^B x\,e^{-x}dx = -x\,e^{-x}\,\Big|_0^B + \int_0^B e^{-x}dx = 1 - (B + 1)\,e^{-B} \to 1.$$</div>
+    <p>Bu yerda $B\,e^{-B} \to 0$ ekanidan foydalanildi. Bu $B &gt; 0$ dagi $e^B &gt; \frac{B^2}{2}$ tengsizlikdan ko‘rinadi. $e^t \ge 1$ ni $0$ dan $B$ gacha integrallang — $e^B \ge 1 + B$ chiqadi. Yana bir marta integrallang — $e^B \ge 1 + B + \frac{B^2}{2}$.</p>
+  </div>
+</section>
+
+<section id="no-formula">
+  <h2>Boshlang‘ich funksiyaning formulasi bo‘lmasa</h2>
+  <p>$e^{-x^2}$ funksiya uzluksiz, demak, uning boshlang‘ich funksiyasi bor: $\Phi(x) = \int_0^x e^{-t^2}dt$. Liuvill XIX asrda bu boshlang‘ich funksiyani arifmetik amallar, darajalar, ildizlar, ko‘rsatkichli, logarifmik, trigonometrik va ularga teskari funksiyalarning chekli kombinatsiyasi bilan yozib bo‘lmasligini isbotladi. Isbot kurs doirasidan tashqarida, natijani fakt sifatida qabul qilamiz.</p>
+  <p>Shunda ham integral son bo‘lib qolaveradi. <a data-lesson="4.1" data-case="gen"></a> darsidagi o‘rta nuqtalar qoidasi $n = 100$ da $\int_0^1 e^{-x^2}dx \approx 0{,}74683$ ni beradi, aniq qiymat $0{,}746824\ldots$ Bunday to‘plangan yuzalar uchun jadvallar va kutubxona funksiyalari tuziladi, formulalarda esa ularga nom beriladi. Masalan, xatolar funksiyasi — bu $\operatorname{erf}(x) = \frac{2}{\sqrt\pi}\int_0^x e^{-t^2}dt$. Normal taqsimot ehtimolliklari u orqali hisoblanadi (<a data-lesson="5.3"></a>).</p>
+</section>
+
+<section id="ml">
+  <h2>Mashinaviy o‘qitish bilan bog‘lanish</h2>
+  <h3>Softplus — to‘plangan sigmoida</h3>
+  <p>$\sigma(x) = \frac{1}{1 + e^{-x}} = \frac{e^x}{1 + e^x}$ sigmoida — silliqlangan zinapoya. Ikkinchi yozuvning suratida maxrajning hosilasi turibdi, shuning uchun $u = 1 + e^t$, $du = e^t\,dt$ almashtirish to‘g‘ri keladi:</p>
+  <div class="eq" id="eq-softplus">$$\int_{-\infty}^{x}\sigma(t)\,dt = \lim_{A\to-\infty}\ln(1 + e^t)\,\Big|_A^x = \ln(1 + e^x) = \operatorname{softplus}(x).$$</div>
+  <p>Zinapoya ostidagi yuza — ReLU, silliqlangan zinapoya ostidagi yuza — silliqlangan ReLU. Asosiy teoremaning birinchi qismiga ko‘ra $\operatorname{softplus}'(x) = \sigma(x)$, va xatoning orqaga tarqalishida softplus gradiyentni sigmoidaga ko‘paytiradi. Sonli tekshiramiz: yuzani trapetsiyalar bilan to‘playmiz, keyin ayirmali hosilani olamiz.</p>
+  <pre><code class="language-python">import numpy as np
+
+t = np.linspace(-20, 4, 24001)             # −∞ o‘rniga −20: undan chapdagi yuza 3e-9 dan kichik
+h = t[1] - t[0]                            # 0.001
+sigma = 1 / (1 + np.exp(-t))
+
+area = np.cumsum(sigma[:-1] + sigma[1:]) * h / 2      # to‘plangan yuza: trapetsiyalar yig‘indisi
+softplus = np.log1p(np.exp(t[1:]))
+print(f"{np.abs(area - softplus).max():.1e}")         # sigmoidaning integrali — softplus
+
+slope = np.diff(area) / h                  # to‘plangan yuzaning ayirmali hosilasi
+print(f"{np.abs(slope - sigma[1:-1]).max():.1e}")     # sigmoida qaytdi
+
+# 1.9e-08
+# 1.2e-04</code></pre>
+  <h3>Tushish qadami va yo‘qotish hosilasi ostidagi yuza</h3>
+  <p>$L(w)$ yo‘qotish — o‘z hosilasining boshlang‘ich funksiyasi, shuning uchun vaznning istalgan siljishida yo‘qotishning o‘zgarishi — integral:</p>
+  <div class="eq" id="eq-loss">$$L(w_1) - L(w_0) = \int_{w_0}^{w_1} L'(w)\,dw.$$</div>
+  <div class="env example" data-name="yo‘qotishning va’da qilingan va haqiqiy kamayishi">
+    <p>$L(w) = (w - 3)^2$, $w_0 = 0$, o‘rganish tezligi (learning rate) $\eta = 0{,}1$ bo‘lsin. Hosila $L'(w) = 2(w-3)$, $L'(0) = -6$, yangi vazn $w_1 = 0 + 0{,}1\cdot 6 = 0{,}6$.</p>
+    <p>Tushish hosilani faqat boshlang‘ich nuqtada biladi va integralni chap to‘rtburchak bilan almashtiradi: $L'(0)\cdot 0{,}6 = -3{,}6$. Haqiqiy o‘zgarish $\int_0^{0{,}6} 2(w-3)\,dw = (w-3)^2\,\big|_0^{0{,}6} = 5{,}76 - 9 = -3{,}24$ ga teng. $0{,}36$ farq — to‘rtburchak va $L'$ to‘g‘ri chizig‘i orasidagi yuza. Qadam ikki marta qisqa bo‘lsa, u to‘rt marta kichrayadi.</p>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="env warn" data-label="Quyi chegaradagi qiymatni unutish">
+    <p>$\int_0^1 e^x\,dx = e - 1$, $e$ emas. $0$ quyi chegarada boshlang‘ich funksiya ko‘pincha nolga teng emas: $e^0 = 1$, $\cos 0 = 1$.</p>
+  </div>
+  <div class="env warn" data-label="Almashtirish qilib, eski chegaralarni qoldirish">
+    <p>$u = x^2$ da $\int_0^{1{,}5} 2x\,e^{-x^2}dx$ integral $\int_0^{2{,}25} e^{-u}du$ ga aylanadi. Eski $1{,}5$ chegara bilan $0{,}895$ o‘rniga $1 - e^{-1{,}5} \approx 0{,}777$ chiqqan bo‘lardi.</p>
+  </div>
+  <div class="env warn" data-label="Formulani funksiya cheksiz bo‘lgan nuqta orqali qo‘llash">
+    <p>$\int_{-1}^1 \frac{dx}{x^2} = -\frac1x\,\Big|_{-1}^{1} = -2$ yozuvi musbat funksiyaga manfiy yuza beradi. Nolda funksiya chegaralanmagan, butun $[-1; 1]$ kesmada boshlang‘ich funksiya yo‘q. To‘g‘ri javob: integral uzoqlashadi.</p>
+  </div>
+  <div class="env warn" data-label="Ko‘paytmani integrallar ko‘paytmasi kabi integrallash">
+    <p>$\int_0^1 x\cdot x\,dx = \frac13$, $\int_0^1 x\,dx \cdot \int_0^1 x\,dx = \frac14$ esa boshqa son. Ko‘paytma uchun bo‘laklab integrallash va almashtirish bor.</p>
+  </div>
+  <div class="env warn" data-label="Nolga kamayish yaqinlashishni kafolatlaydi deb hisoblash">
+    <p>$x \to \infty$ da $\frac{1}{\sqrt x} \to 0$, lekin $\int_1^B\frac{dx}{\sqrt x} = 2\sqrt B - 2 \to \infty$. Kamayish tezligi muhim: $\frac{1}{x^p}$ darajada $p &gt; 1$ bo‘lishi kerak.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Masalalar</h2>
+  <div class="exercise" data-stars="1" data-name="jadval bo‘yicha">
+    <p>$\int_1^3 (3x^2 - 2x)\,dx$, $\int_0^{\pi/2}\cos x\,dx$ va $\int_1^4 \frac{dx}{\sqrt x}$ ni hisoblang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$(x^3 - x^2)\,\big|_1^3 = (27 - 9) - (1 - 1) = 18$.</p>
+      <p>$\sin x\,\big|_0^{\pi/2} = 1 - 0 = 1$.</p>
+      <p>$\frac{1}{\sqrt x} = x^{-1/2}$, boshlang‘ich funksiya $2\sqrt x$, va $2\sqrt x\,\big|_1^4 = 4 - 2 = 2$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="ko‘chish va yo‘l">
+    <p>Robot tezligi $v(t) = 6 - 2t$ m/s, $0 \le t \le 5$. Ko‘chishni va bosib o‘tilgan yo‘lni toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$s(t) = 6t - t^2$, ko‘chish $s(5) - s(0) = 30 - 25 = 5$ m.</p>
+      <p>Tezlik $t = 3$ da ishorasini almashtiradi. Shu paytgacha $s(3) = 9$ m o‘tilgan, keyin robot $s(3) - s(5) = 4$ m orqaga qaytgan. Yo‘l $9 + 4 = 13$ m.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="integralning hosilasi">
+    <p>Integrallarni hisoblamay, $G(x) = \int_0^{x^2} e^{-t^2}dt$ va $H(x) = \int_x^1 e^{-t^2}dt$ funksiyalarning hosilalarini toping.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$\Phi(u) = \int_0^u e^{-t^2}dt$ bo‘lsin, u holda $\Phi'(u) = e^{-u^2}$.</p>
+      <p>$G(x) = \Phi(x^2)$ — murakkab funksiya: $G'(x) = \Phi'(x^2)\cdot 2x = 2x\,e^{-x^4}$. $2x$ ko‘paytuvchi ko‘pincha unutiladi.</p>
+      <p>$H(x) = \Phi(1) - \Phi(x)$, shuning uchun $H'(x) = -e^{-x^2}$: quyi chegara o‘sganda yuza kamayadi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="o‘zgaruvchini almashtirish">
+    <p>$\int_0^2 x\,e^{-x^2}dx$ va $\int_e^{e^2} \frac{dx}{x\ln x}$ ni hisoblang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$u = x^2$, $x\,dx = \frac{du}{2}$, chegaralar $0$ va $4$: $\frac12\int_0^4 e^{-u}du = \frac{1 - e^{-4}}{2} \approx 0{,}4908$.</p>
+      <p>$u = \ln x$, $du = \frac{dx}{x}$, chegaralar $1$ va $2$: $\int_1^2\frac{du}{u} = \ln 2 \approx 0{,}6931$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="bo‘laklab">
+    <p>$\int_0^\pi x\sin x\,dx$ va $\int_1^e x\ln x\,dx$ ni hisoblang.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$u = x$, $v = -\cos x$: $-x\cos x\,\big|_0^\pi + \int_0^\pi\cos x\,dx = \pi + 0 = \pi$.</p>
+      <p>Bu yerda logarifmni differensiallash osonroq: $u = \ln x$, $v = \frac{x^2}{2}$. $\frac{x^2\ln x}{2}\,\Big|_1^e - \int_1^e\frac x2\,dx = \frac{e^2}{2} - \frac{e^2 - 1}{4} = \frac{e^2 + 1}{4} \approx 2{,}097$ chiqadi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="kutish vaqti zichligi">
+    <p>Model serveriga so‘rovlar orasidagi vaqt $x \ge 0$ da $p(x) = \lambda e^{-\lambda x}$ zichlikka ega, bu yerda $\lambda &gt; 0$. To‘liq yuza $1$ ga tengligini tekshiring. $t$ dan uzoq kutish ehtimolligini va $\int_0^\infty x\,p(x)\,dx$ o‘rtacha vaqtni toping. $\lambda = 0{,}5$ va $t = 2$ da qanday sonlar chiqadi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$B \to \infty$ da $\int_t^B \lambda e^{-\lambda x}dx = e^{-\lambda t} - e^{-\lambda B} \to e^{-\lambda t}$. $t = 0$ da bu $1$: yuza to‘liq. $t$ dan uzoq kutish ehtimolligi $e^{-\lambda t}$ ga teng.</p>
+      <p>O‘rtacha: $u = \lambda x$ almashtirish $\int_0^\infty x\,\lambda e^{-\lambda x}dx = \frac1\lambda\int_0^\infty u\,e^{-u}du = \frac1\lambda$ ni beradi.</p>
+      <p>$\lambda = 0{,}5$ va $t = 2$ da ehtimollik $e^{-1} \approx 0{,}368$, o‘rtacha vaqt $2$. O‘rtachadan uzoq kutish faqat $37$ % hollarda bo‘ladi.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="simmetrik kesmadagi sigmoida">
+    <p>Istalgan $a &gt; 0$ da $\int_{-a}^{a}\sigma(x)\,dx = a$ ekanini ikki usulda isbotlang: softplus orqali va sigmoida simmetriyasi orqali.</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p><em>Softplus orqali.</em> $\ln(1 + e^a) - \ln(1 + e^{-a}) = \ln\frac{1 + e^a}{1 + e^{-a}}$. Suratda $e^a$ ni qavsdan chiqaramiz: $1 + e^a = e^a(1 + e^{-a})$. Kasr $e^a$ ga, logarifm $a$ ga teng.</p>
+      <p><em>Simmetriya orqali.</em> $\sigma(x) + \sigma(-x) = \frac{e^x}{1 + e^x} + \frac{1}{1 + e^x} = 1$. $u = -x$ almashtirish $\int_{-a}^a\sigma(-x)\,dx = \int_{-a}^a\sigma(u)\,du$ ekanini ko‘rsatadi. Shuning uchun ikkilangan integral $\int_{-a}^a 1\,dx = 2a$ ga teng.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="noldagi maxsuslik">
+    <p>Qanday $p &gt; 0$ da $\int_0^1 \frac{dx}{x^p}$ yaqinlashadi? $\int_0^\infty \frac{dx}{x^p}$ yaqinlashadigan $p$ bormi?</p>
+    <details><summary>Yechim</summary><div class="sol">
+      <p>$p \ne 1$ da $\int_r^1 x^{-p}dx = \frac{1 - r^{1-p}}{1-p}$. $p &lt; 1$ va $r \to 0+$ da $r^{1-p} \to 0$ daraja, limit $\frac{1}{1-p}$ ga teng. $p &gt; 1$ da u cheksizlikka ketadi. $p = 1$ da integral $-\ln r \to \infty$ ga teng. Yaqinlashish faqat $p &lt; 1$ da.</p>
+      <p>Dum uchun $p &gt; 1$, nol uchun $p &lt; 1$ kerak. Ikkalasi birga mumkin emas: butun nur bo‘yicha integral istalgan $p$ da uzoqlashadi.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Xulosa</h2>
+  <div class="takeaway">
+    <ul>
+      <li>To‘plangan yuza $\Phi(x) = \int_a^x f(t)\,dt$ $f(x)$ tezlik bilan o‘sadi: $f$ uzluksiz bo‘lgan nuqtalarda $\Phi'(x) = f(x)$. Sakrash nuqtasida $\Phi$ sinadi.</li>
+      <li>Bitta oraliqdagi ikki boshlang‘ich funksiya $C$ o‘zgarmasga farq qiladi.</li>
+      <li>$f$ integrallanuvchi va butun $[a; b]$ kesmada $F' = f$ bo‘lsa, $\int_a^b f(x)\,dx = F(b) - F(a)$.</li>
+      <li>O‘zgaruvchini almashtirish — teskari zanjir qoidasi; o‘zgaruvchi bilan birga chegaralar ham almashadi. Bo‘laklab integrallash — teskari ko‘paytma qoidasi.</li>
+      <li>Xosmas integral — oddiy integrallarning limiti. $\int_0^\infty e^{-x}dx = 1$; $\int_1^\infty x^{-p}dx$ faqat $p &gt; 1$ da yaqinlashadi.</li>
+      <li>$e^{-x^2}$ ning boshlang‘ich funksiyasi bor, lekin uning elementar formulasi yo‘q; bunday integrallar sonli hisoblanadi.</li>
+      <li>Softplus — sigmoidaning integrali, ReLU — zinapoyaning integrali, yo‘qotish o‘zgarishi — uning hosilasining integrali.</li>
+    </ul>
+  </div>
+  <p>Integral ehtimolliklar bilan ishlashga tayyor: <a data-lesson="5.2" data-case="prep"></a> darsida zichlik ostidagi yuza ehtimollikka, taqsimot funksiyasi esa o‘sha to‘plangan yuza $\Phi$ ga aylanadi.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>O‘zingizni tekshiring</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "$\\int_1^2 3x^2\\,dx$ nimaga teng?", "options": ["$8$", "$9$", "$7$", "$1$"], "answer": 2, "explain": "Boshlang‘ich funksiya $x^3$: $8 - 1 = 7$. $8$ javobi quyi chegarani unutadi, $9$ esa chegaralar $3x^2$ funksiyaning o‘ziga qo‘yilganda chiqadi."},
+  {"q": "$\\Phi(x) = \\int_0^x \\cos(t^2)\\,dt$. $\\Phi'(x)$ nimaga teng?", "options": ["$\\cos(x^2)$", "$-2x\\sin(x^2)$", "$\\cos(x^2) - 1$", "$2x\\cos(x^2)$"], "answer": 0, "explain": "Yuzaning o‘sish tezligi — funksiyaning o‘ng chekkadagi qiymati. Zanjir qoidasi kerak emas: yuqori chegara $x$ ning o‘zi. $2x$ ko‘paytuvchi yuqori chegara $x^2$ bo‘lganda paydo bo‘lardi."},
+  {"q": "$x_0$ nuqtada $f$ funksiyada sakrash bor (chap va o‘ng limitlar chekli va har xil). U yerda $\\Phi(x) = \\int_a^x f\\,dt$ bilan nima bo‘ladi?", "options": ["$\\Phi$ da ham sakrash bo‘ladi", "$\\Phi$ bu nuqtada aniqlanmagan", "$\\Phi'(x_0) = f(x_0)$", "$\\Phi$ uzluksiz, lekin u sinadi"], "answer": 3, "explain": "Tor yo‘lak chekli qo‘shimcha bera olmaydi, shuning uchun $\\Phi$ uzluksiz. Chap va o‘ngdagi qiyaliklar $f$ ning bir tomonlama limitlariga teng, ular esa har xil."},
+  {"q": "$\\int_0^1 2x\\,(1 + x^2)^3\\,dx$ da $u = 1 + x^2$ almashtirish qilindi. Nima chiqdi?", "options": ["$\\int_0^1 u^3\\,du$", "$\\int_1^2 u^3\\,du$", "$\\int_1^2 2u^3\\,du$", "$\\int_0^2 u^3\\,du$"], "answer": 1, "explain": "$du = 2x\\,dx$ butun ko‘paytuvchini oladi, $x = 0$ va $x = 1$ chegaralar $u = 1$ va $u = 2$ ga o‘tadi. Qiymati $\\frac{16 - 1}{4} = \\frac{15}{4}$."},
+  {"q": "$F$ va $G$ — bitta funksiyaning butun to‘g‘ri chiziqdagi boshlang‘ich funksiyalari. $F(0) = 2$, $G(0) = 5$, $F(3) = 4$. $G(3)$ nimaga teng?", "options": ["$4$", "$5$", "$10$", "$7$"], "answer": 3, "explain": "$G - F$ o‘zgarmas va $5 - 2 = 3$ ga teng, shuning uchun $G(3) = 4 + 3 = 7$. $0$ dan $3$ gacha integral ikkala holda ham $2$ ga teng."},
+  {"q": "Qaysi integral yaqinlashadi?", "options": ["$\\int_1^\\infty \\frac{dx}{\\sqrt x}$", "$\\int_1^\\infty \\frac{dx}{x}$", "$\\int_1^\\infty \\frac{dx}{x\\sqrt x}$", "$\\int_0^1 \\frac{dx}{x}$"], "answer": 2, "explain": "$x\\sqrt x = x^{1{,}5}$, ko‘rsatkich $1$ dan katta, integral $\\frac{1}{0{,}5} = 2$ ga teng. Birinchi ikkitasida ko‘rsatkichlar $0{,}5$ va $1$, $\\int_0^1\\frac{dx}{x}$ esa nolda uzoqlashadi."},
+  {"q": "$\\int_0^\\infty 2e^{-2x}\\,dx$ nimaga teng?", "options": ["$2$", "$1$", "$\\frac12$", "u uzoqlashadi"], "answer": 1, "explain": "Boshlang‘ich funksiya $-e^{-2x}$, $1 - e^{-2B}$ ning limiti $1$ ga teng. Bu $\\lambda = 2$ li eksponensial taqsimot zichligi."},
+  {"q": "Jism tezligining $3$ sekunddagi integrali nolga teng. Bundan nima kelib chiqadi?", "options": ["jism boshlang‘ich nuqtaga qaytgan", "jism joyida turgan", "yo‘l nolga teng", "oxirdagi tezlik nolga teng"], "answer": 0, "explain": "Tezlikning integrali — ko‘chish. Yo‘l — tezlik modulining integrali, darsdagi aravacha uchun u $\\frac83$ m ga teng."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en" data-lesson="4.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>4.2 The Newton–Leibniz formula — Math, bone by bone</title>
+  <meta name="description" content="The fundamental theorem of calculus bone by bone: the accumulation function, the mean value theorem for integrals, the derivative of an area, antiderivatives and the constant C, the Newton–Leibniz formula with two proofs, a table, substitution, integration by parts, improper integrals, softplus as the integral of the sigmoid.">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/course.css">
+  <script src="../../../assets/js/boot.js" data-root="../../../" data-scripts="../../../lessons/lesson_4_2/lesson.js"></script>
+</head>
+<body>
+<main class="lesson" id="lesson">
+
+<section id="why">
+  <h2>Why it matters</h2>
+  <p class="lead">In <a data-lesson="4.1" data-case="prep"></a> the area under a parabola took a sum of squares and a limit. The Newton–Leibniz formula gives the same answer in one line, because the integral and the derivative turn out to be inverse operations.</p>
+  <p>Here is the whole calculation:</p>
+  <div class="eq nonum">$$\int_0^1 x^2\,dx = \frac{x^3}{3}\,\bigg|_0^1 = \frac{1^3}{3} - \frac{0^3}{3} = \frac13.$$</div>
+  <p>All we need is a function whose derivative is $x^2$. Sums, strips and the limit are hidden inside a theorem that we are about to prove. One of its halves also answers the question from the previous lesson: why the derivative of $\frac{b^3}{3}$ with respect to $b$ is exactly $b^2$.</p>
+  <p>In machine learning this connection works in both directions:</p>
+  <ul>
+    <li>probabilities and means are found from a density, and the density is found from the distribution function (<a data-lesson="5.2"></a>);</li>
+    <li>the change of the loss when a weight moves equals the integral of the derivative of the loss, and gradient descent relies on a rough estimate of that integral;</li>
+    <li>the softplus activation is the accumulated area under the sigmoid, and ReLU is the accumulated area under a step.</li>
+  </ul>
+</section>
+
+<section id="idea">
+  <h2>Intuition: how fast the area grows</h2>
+  <p>Fix the left edge and move the right one. The area under the graph from $0$ to $x$ becomes a function of $x$. For $f(t) = t^2$ we already know it: $\Phi(x) = \frac{x^3}{3}$.</p>
+  <p>Move the right edge from $x$ to $x + h$. The area gains a narrow strip of width $h$ and height about $f(x)$, that is, about $f(x)\,h$. Divide the gain by $h$ and you get about $f(x)$. Let us check at $x = 1$, where $f(1) = 1$:</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>$h$</th><th>gain in area $\Phi(1+h) - \Phi(1)$</th><th>gain divided by $h$</th></tr></thead>
+      <tbody>
+        <tr><td>$0.1$</td><td>$0.110333$</td><td>$1.10333$</td></tr>
+        <tr><td>$0.01$</td><td>$0.0101003$</td><td>$1.01003$</td></tr>
+        <tr><td>$0.001$</td><td>$0.001001$</td><td>$1.001$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="env intuition">
+    <p>A bath fills from a tap. The accumulated volume is the integral of the flow. The rate at which the volume grows right now equals the flow right now. How much water was collected earlier does not matter for this rate.</p>
+  </div>
+
+  <div data-widget="accum">
+    <p class="figcaption">On top is the function $f$ and the area under it, below is the accumulated area $\Phi$. Move the point on the axis or the slider “Upper limit $x$”. The value $f(x)$ marked by the orange segment on top equals the slope of the orange tangent below. For the function $x^2 - 4x + 3$ check the points $1$ and $3$: there the area stops growing or shrinking. For the “sigmoid” the area is counted from $-\infty$ (such integrals are discussed below), and the lower graph is softplus. The “step” has no tangent at the jump.</p>
+  </div>
+</section>
+
+<section id="upper-limit">
+  <h2>The accumulation function and the mean value theorem</h2>
+  <div class="env def" data-name="integral with a variable upper limit">
+    <p>Let $f$ be integrable on $[a, b]$. The function</p>
+    <div class="eq" id="eq-phi">$$\Phi(x) = \int_a^x f(t)\,dt, \qquad x \in [a, b],$$</div>
+    <p>is called the <strong>integral with a variable upper limit</strong>, or the accumulated area (accumulation function).</p>
+  </div>
+  <p>The variable inside the integral is named $t$ so that it is not confused with the bound $x$: $t$ runs through the whole interval from $a$ to $x$ while $x$ stays put. By additivity the gain in area is an integral over a short interval:</p>
+  <div class="eq" id="eq-inc">$$\Phi(x+h) - \Phi(x) = \int_x^{x+h} f(t)\,dt.$$</div>
+  <p>It remains to find the mean height of the strip. The next theorem gives the answer.</p>
+  <div class="env thm" data-name="mean value theorem for integrals">
+    <p>If $f$ is continuous on $[a, b]$, $a &lt; b$, then there is a point $c \in [a, b]$ for which</p>
+    <div class="eq" id="eq-mvt">$$\int_a^b f(x)\,dx = f(c)\,(b - a).$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>By the Weierstrass theorem a function continuous on a closed interval attains its smallest value $m$ and its largest value $M$ (we accept this theorem without proof). From $m \le f(x) \le M$ and the comparison property of integrals, $m(b-a) \le \int_a^b f\,dx \le M(b-a)$. Therefore the number</p>
+      <div class="eq nonum">$$\bar f = \frac{1}{b-a}\int_a^b f(x)\,dx$$</div>
+      <p>lies between $m$ and $M$. A continuous function takes all intermediate values (<a data-lesson="2.1"></a>), so somewhere on the interval $f(c) = \bar f$.</p>
+    </div>
+  </details>
+  <p>A continuous function takes its mean value somewhere. For $x^2$ on $[0, 1]$ the mean is $\frac13$, and $c = \frac{1}{\sqrt3} \approx 0.577$. For a function with a jump this is false: a step with the values $0$ and $1$ has a mean between them and never takes it.</p>
+</section>
+
+<section id="ftc1">
+  <h2>The derivative of the area is the function itself</h2>
+  <div class="env thm" data-name="fundamental theorem of calculus, part 1">
+    <p>Let $f$ be integrable on $[a, b]$ and $\Phi(x) = \int_a^x f(t)\,dt$. Then $\Phi$ is continuous on $[a, b]$, and at every point $x$ where $f$ is continuous the function $\Phi$ is differentiable and</p>
+    <div class="eq" id="eq-ftc1">$$\Phi'(x) = f(x).$$</div>
+    <p>At the ends of the interval the derivative and continuity are understood as one-sided.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p><em>Continuity.</em> An integrable function is bounded: $|f| \le K$. By formula <a class="eq-ref" href="#eq-inc"></a> $|\Phi(x+h) - \Phi(x)| \le K|h|$, and as $h \to 0$ the difference tends to zero.</p>
+      <p><em>The derivative.</em> Let $f$ be continuous at $x$. Take $\varepsilon &gt; 0$ and find $\delta &gt; 0$ such that $|f(t) - f(x)| \le \varepsilon$ whenever $|t - x| &lt; \delta$. Let $0 &lt; h &lt; \delta$. On the whole interval $[x, x+h]$ we have $f(x) - \varepsilon \le f(t) \le f(x) + \varepsilon$. Integrate this inequality over an interval of length $h$ and divide by $h$:</p>
+      <div class="eq nonum">$$f(x) - \varepsilon \;\le\; \frac1h\int_x^{x+h} f(t)\,dt \;\le\; f(x) + \varepsilon.$$</div>
+      <p>For $-\delta &lt; h &lt; 0$ the fraction is the mean value of $f$ on the interval $[x+h, x]$: a minus sign appears both in the integral and in $h$. The estimate is the same. So for $0 &lt; |h| &lt; \delta$ the difference quotient differs from $f(x)$ by at most $\varepsilon$. This means precisely that its limit equals $f(x)$.</p>
+    </div>
+  </details>
+  <p>If $f$ is continuous on the whole interval, the same follows from the mean value theorem: the mean height of the strip is $f(c)$, where the point $c$ lies between $x$ and $x + h$. The strip narrows, $c$ is pressed to $x$, and $f(c) \to f(x)$.</p>
+
+  <div data-widget="strip">
+    <p class="figcaption">The area of the strip lies between the areas of two rectangles of heights $m$ and $M$. The teal line is the mean height of the strip, that is, its area divided by its width. Decrease the “Width $|h|$”: for the “continuous” function $m$, $M$ and the mean height converge to $f(x)$. Choose “with a jump” and switch the side: the limits on the right and on the left differ.</p>
+  </div>
+  <div class="env example" data-name="ReLU from a step">
+    <p>Let $f(t) = 0$ for $t &lt; 0$ and $f(t) = 1$ for $t \ge 0$. For $x \ge 0$ the area from $0$ to $x$ equals $x$, and for $x &lt; 0$ it is zero. The accumulated area is $\max(0, x)$, the ReLU activation. It is continuous and everywhere except zero has the derivative $f(x)$. At zero $f$ has a jump and ReLU has a corner: the condition “$f$ is continuous at $x$” matters here.</p>
+  </div>
+  <p>The theorem implies that <strong>every continuous function has a function whose derivative it is</strong>. Such a function is built as an accumulated area, even if it cannot be written as a short formula.</p>
+</section>
+
+<section id="primitive">
+  <h2>Antiderivatives and the constant C</h2>
+  <div class="env def" data-name="antiderivative">
+    <p>A function $F$ is called an <strong>antiderivative</strong> of $f$ on an interval if $F'(x) = f(x)$ at every point of it (a one-sided derivative at the ends of the interval).</p>
+  </div>
+  <p>An antiderivative is not unique: $\frac{x^3}{3}$ and $\frac{x^3}{3} + 7$ have the same derivative $x^2$. There are no variants other than adding a number.</p>
+  <div class="env thm" data-name="two antiderivatives differ by a constant">
+    <p>If $F$ and $G$ are antiderivatives of $f$ on the same interval, then $G(x) = F(x) + C$, where the number $C$ is one and the same for the whole interval.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The difference $D = G - F$ has the derivative $f - f = 0$. By Lagrange’s mean value theorem (<a data-lesson="2.3"></a>), for any two points $x_1 &lt; x_2$ of the interval there is a point $c$ between them for which $D(x_2) - D(x_1) = D'(c)(x_2 - x_1) = 0$. The values of $D$ at all points are the same.</p>
+    </div>
+  </details>
+  <p>The family of all antiderivatives is called the <span class="term">indefinite integral</span> and is written $\int f(x)\,dx = F(x) + C$. The definite integral $\int_a^b f(x)\,dx$ is a number, the indefinite one is a set of functions. The theorem of the next section connects the two similar notations.</p>
+  <div class="env note" data-label="Why the word “interval” matters">
+    <p>The function $\frac1x$ is defined on two separate intervals, $x &lt; 0$ and $x &gt; 0$. On each the antiderivative is $\ln|x| + C$, but the constants may differ: the function equal to $\ln(-x) + 5$ on the left and $\ln x$ on the right also has the derivative $\frac1x$ wherever the latter is defined.</p>
+  </div>
+</section>
+
+<section id="newton-leibniz">
+  <h2>The Newton–Leibniz formula</h2>
+  <div class="env thm" data-name="fundamental theorem of calculus, part 2">
+    <p>Let $f$ be integrable on $[a, b]$ (for example, continuous) and let $F$ be its antiderivative on $[a, b]$. Then</p>
+    <div class="eq" id="eq-nl">$$\int_a^b f(x)\,dx = F(b) - F(a).$$</div>
+    <p>The difference on the right is written briefly as $F(x)\,\big|_a^b$.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>Take any partition $a = x_0 &lt; x_1 &lt; \ldots &lt; x_n = b$. The total change of $F$ is the sum of its changes over the strips:</p>
+      <div class="eq nonum">$$F(b) - F(a) = \sum_{i=1}^{n}\big(F(x_i) - F(x_{i-1})\big).$$</div>
+      <p>By Lagrange’s theorem each strip has a point $\xi_i$ where $F(x_i) - F(x_{i-1}) = F'(\xi_i)\,\Delta x_i = f(\xi_i)\,\Delta x_i$. So for this partition</p>
+      <div class="eq nonum">$$F(b) - F(a) = \sum_{i=1}^{n} f(\xi_i)\,\Delta x_i.$$</div>
+      <p>On the right is a Riemann sum. Since $f$ is integrable, as $\lambda \to 0$ the sums with any points tend to $\int_a^b f\,dx$. But for every partition this sum equals one and the same number $F(b) - F(a)$. Hence the limit equals it too.</p>
+    </div>
+  </details>
+  <p>The meaning is simple: the sum of small changes equals the large change, and a small change is “rate times time”, $f\,\Delta x$.</p>
+  <details class="deeper">
+    <summary>A second proof, for a continuous function</summary>
+    <div class="deeper-body">
+      <p>By the first part of the theorem $\Phi(x) = \int_a^x f(t)\,dt$ is an antiderivative of $f$. Two antiderivatives differ by a constant: $F(x) = \Phi(x) + C$. In the subtraction the constant cancels:</p>
+      <div class="eq nonum">$$F(b) - F(a) = \Phi(b) - \Phi(a) = \int_a^b f(t)\,dt - 0.$$</div>
+      <p>This shows why $C$ is not written in a definite integral and why any antiderivative will do.</p>
+    </div>
+  </details>
+  <details class="deeper">
+    <summary>Why the theorem requires “f is integrable”</summary>
+    <div class="deeper-body">
+      <p>A derivative may fail to be integrable. Let $F(x) = x^2\sin\frac{1}{x^2}$ for $x \ne 0$ and $F(0) = 0$. The derivative exists everywhere, at zero it equals $\lim_{x\to0} x\sin\frac1{x^2} = 0$. For $x \ne 0$</p>
+      <div class="eq nonum">$$F'(x) = 2x\sin\frac{1}{x^2} - \frac2x\cos\frac{1}{x^2},$$</div>
+      <p>and near zero this function is unbounded, while an unbounded function is not Riemann integrable (<a data-lesson="4.1"></a>). For a continuous $f$ the condition always holds.</p>
+    </div>
+  </details>
+  <p>The formula also holds for $a \ge b$: both of its sides change sign when the limits are swapped.</p>
+  <div class="env example" data-name="three integrals in one line each">
+    <div class="eq nonum">$$\int_0^\pi \sin x\,dx = -\cos x\,\Big|_0^\pi = 1 + 1 = 2, \qquad \int_1^e \frac{dx}{x} = \ln x\,\Big|_1^e = 1,$$</div>
+    <div class="eq nonum">$$\int_0^b x^2\,dx = \frac{x^3}{3}\,\bigg|_0^b = \frac{b^3}{3}.$$</div>
+    <p>The area under one arch of the sine is exactly $2$. A direct calculation of the sums is much harder.</p>
+  </div>
+  <div class="env example" data-name="velocity, displacement and path">
+    <p>A cart moves with velocity $v(t) = t^2 - 4t + 3$ m/s for $3$ s. The coordinate is an antiderivative of the velocity: $s(t) = \frac{t^3}{3} - 2t^2 + 3t$. The displacement is</p>
+    <div class="eq nonum">$$\int_0^3 v(t)\,dt = s(3) - s(0) = 9 - 18 + 9 = 0:$$</div>
+    <p>the cart returned to the starting point. To find the length of the path, integrate $|v|$. The velocity is positive before $t = 1$ and negative between $1$ and $3$, so the path is $\big(s(1) - s(0)\big) + \big(s(1) - s(3)\big) = \frac43 + \frac43 = \frac83$ m.</p>
+  </div>
+</section>
+
+<section id="table">
+  <h2>A table of antiderivatives</h2>
+  <p>Each row is the table of derivatives (<a data-lesson="2.3"></a>) read from right to left. The check is always the same: differentiate the answer.</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>$f(x)$</th><th>antiderivative $F(x)$</th><th>where</th></tr></thead>
+      <tbody>
+        <tr><td>$x^p$, $p \ne -1$</td><td>$\frac{x^{p+1}}{p+1}$</td><td>$x &gt; 0$; for natural $p$ any $x$</td></tr>
+        <tr><td>$\frac1x$</td><td>$\ln|x|$</td><td>on $x &gt; 0$ and on $x &lt; 0$ separately</td></tr>
+        <tr><td>$e^{kx}$, $k \ne 0$</td><td>$\frac{e^{kx}}{k}$</td><td>any $x$</td></tr>
+        <tr><td>$a^x$, $a &gt; 0$, $a \ne 1$</td><td>$\frac{a^x}{\ln a}$</td><td>any $x$</td></tr>
+        <tr><td>$\sin x$</td><td>$-\cos x$</td><td>any $x$</td></tr>
+        <tr><td>$\cos x$</td><td>$\sin x$</td><td>any $x$</td></tr>
+        <tr><td>$\frac{1}{1 + x^2}$</td><td>$\arctan x$</td><td>any $x$</td></tr>
+        <tr><td>$\frac{1}{\sqrt{1 - x^2}}$</td><td>$\arcsin x$</td><td>$-1 &lt; x &lt; 1$</td></tr>
+        <tr><td>$\frac{1}{1 + e^{-x}}$ (sigmoid)</td><td>$\ln(1 + e^x)$ (softplus)</td><td>any $x$</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>An antiderivative of a sum is the sum of antiderivatives, and a numerical factor can be taken out. There are no such simple rules for a product, a quotient and a composite function. Two techniques work instead, and each is a differentiation rule read backwards.</p>
+</section>
+
+<section id="substitution">
+  <h2>Substitution</h2>
+  <p>The chain rule: $\big(F(\varphi(x))\big)' = f(\varphi(x))\,\varphi'(x)$ if $F' = f$. Let us integrate it.</p>
+  <div class="env thm" data-name="substitution">
+    <p>Let $\varphi$ have a continuous derivative on $[a, b]$ and let $f$ be continuous on an interval that contains all values of $\varphi$. Then</p>
+    <div class="eq" id="eq-subst">$$\int_a^b f(\varphi(x))\,\varphi'(x)\,dx = \int_{\varphi(a)}^{\varphi(b)} f(u)\,du.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The continuous $f$ has an antiderivative $F$. By the chain rule $F(\varphi(x))$ is an antiderivative of $f(\varphi(x))\,\varphi'(x)$, which is continuous and therefore integrable. Apply the Newton–Leibniz formula to both sides: on the left we get $F(\varphi(b)) - F(\varphi(a))$, on the right $F(u)\,\big|_{\varphi(a)}^{\varphi(b)}$, which is the same number.</p>
+    </div>
+  </details>
+  <p>In practice one writes $u = \varphi(x)$, $du = \varphi'(x)\,dx$ and <strong>recalculates the limits</strong>. The factor $\varphi'(x)$ shows how many times wider a strip of width $dx$ became on the $u$ axis.</p>
+  <div class="env example" data-name="strips stretch, the area is preserved">
+    <p>Let us find $\int_0^{1.5} 2x\,e^{-x^2}dx$. Take $u = x^2$, $du = 2x\,dx$; the limits $0$ and $1.5$ become $0$ and $2.25$:</p>
+    <div class="eq nonum">$$\int_0^{1.5} 2x\,e^{-x^2}dx = \int_0^{2.25} e^{-u}\,du = -e^{-u}\,\Big|_0^{2.25} = 1 - e^{-2.25} \approx 0.8946.$$</div>
+  </div>
+
+  <div data-widget="subst">
+    <p class="figcaption">The first graph is the area in $x$, cut into strips of equal width. The second is the same area in $u = x^2$. The slider “Strip number” picks the orange strip and its image: the width is multiplied by about $2x$, the height decreases by the same factor, the area is preserved. On the second graph the first strips are compressed and the last ones are stretched. The scale of the graphs is the same.</p>
+  </div>
+  <p>The factor $\varphi'$ need not be there ready-made. If a number is missing, it is added: $\int_0^1 \frac{x\,dx}{1 + x^2} = \frac12\int_1^2 \frac{du}{u} = \frac{\ln 2}{2} \approx 0.3466$ with $u = 1 + x^2$. If a factor containing $x$ is missing, the substitution does not help: $\int e^{-x^2}dx$ is of this kind, and we will return to it.</p>
+</section>
+
+<section id="parts">
+  <h2>Integration by parts</h2>
+  <p>The product rule $(uv)' = u'v + uv'$ can be integrated as well.</p>
+  <div class="env thm" data-name="integration by parts">
+    <p>If $u$ and $v$ have continuous derivatives on $[a, b]$, then</p>
+    <div class="eq" id="eq-parts">$$\int_a^b u(x)\,v'(x)\,dx = u(x)\,v(x)\,\Big|_a^b - \int_a^b u'(x)\,v(x)\,dx.$$</div>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>The function $uv$ is an antiderivative of the continuous function $u'v + uv'$. By the Newton–Leibniz formula and linearity $u(x)v(x)\,\big|_a^b = \int_a^b u'v\,dx + \int_a^b uv'\,dx$. Move the first integral to the other side.</p>
+    </div>
+  </details>
+  <p>The derivative moves from one factor to the other. This pays off when $u'$ is simpler than $u$ and $v'$ is easy to integrate.</p>
+  <div class="env example" data-name="the factor x disappears">
+    <p>In $\int_0^1 x\,e^x\,dx$ take $u = x$, $v' = e^x$. Then $u' = 1$, $v = e^x$:</p>
+    <div class="eq nonum">$$\int_0^1 x\,e^x\,dx = x\,e^x\,\Big|_0^1 - \int_0^1 e^x\,dx = e - (e - 1) = 1.$$</div>
+  </div>
+  <div class="env example" data-name="an antiderivative of the logarithm">
+    <p>Write $\ln x = \ln x \cdot 1$ and take $u = \ln x$, $v' = 1$. Then $u' = \frac1x$, $v = x$, and for $x &gt; 0$</p>
+    <div class="eq nonum">$$\int \ln x\,dx = x\ln x - \int \frac1x\cdot x\,dx = x\ln x - x + C.$$</div>
+    <p>Check: $(x\ln x - x)' = \ln x + 1 - 1 = \ln x$.</p>
+  </div>
+</section>
+
+<section id="improper">
+  <h2>Improper integrals</h2>
+  <p>The definition of the integral requires a finite interval and a bounded function. Probabilities, however, are often computed over a whole half-line. The way out is to take a finite bound $B$ and push it away.</p>
+  <div class="env def" data-name="improper integral">
+    <p>Let $f$ be integrable on every interval $[a, B]$, $B &gt; a$. The <strong>improper integral</strong> over a half-line is the limit</p>
+    <div class="eq" id="eq-improper">$$\int_a^{\infty} f(x)\,dx = \lim_{B \to \infty}\int_a^B f(x)\,dx.$$</div>
+    <p>If the limit exists and is finite, the integral <strong>converges</strong>, otherwise it <strong>diverges</strong>. $\int_{-\infty}^b$ is defined in the same way; an integral over the whole line is the sum of two integrals over half-lines, and both must converge. If a function is unbounded near an end of the interval, the limit is taken as that end is approached.</p>
+  </div>
+  <div class="env example" data-name="an infinite figure of area 1">
+    <div class="eq nonum">$$\int_0^{\infty} e^{-x}\,dx = \lim_{B\to\infty}\big(-e^{-x}\big)\Big|_0^B = \lim_{B\to\infty}\big(1 - e^{-B}\big) = 1.$$</div>
+    <p>The total area is $1$, so $e^{-x}$ on $[0, \infty)$ can be a probability density. This is the exponential distribution, used to describe waiting times.</p>
+  </div>
+  <div class="env thm" data-name="which tail gives a finite area">
+    <p>The integral $\int_1^{\infty} \frac{dx}{x^p}$ converges for $p &gt; 1$ and equals $\frac{1}{p-1}$. For $p \le 1$ it diverges.</p>
+  </div>
+  <details class="proof">
+    <summary>Proof</summary>
+    <div class="proof-body">
+      <p>For $p \ne 1$, by the Newton–Leibniz formula, $\int_1^B x^{-p}dx = \frac{B^{1-p} - 1}{1 - p}$. If $p &gt; 1$, then $B^{1-p} \to 0$ and the limit is $\frac{1}{p-1}$. If $p &lt; 1$, then $B^{1-p} \to \infty$. For $p = 1$ the integral equals $\ln B \to \infty$.</p>
+    </div>
+  </details>
+
+  <div data-widget="tail">
+    <p class="figcaption">Horizontally is the bound $B$ on a logarithmic scale, vertically the area under $x^{-p}$ from $1$ to $B$. The dashed line is the case $p = 1$. Move the “Exponent $p$” across one: for $p &gt; 1$ the curve approaches a horizontal level, for $p \le 1$ there is no level. For $p = 1.05$ the limit is $20$, but the graph is far from it: convergence can be very slow.</p>
+  </div>
+  <p>It is not enough for convergence that $f$ tends to zero: $\frac1x \to 0$, yet the area is infinite. With an unbounded function the opposite may happen: $\int_0^1\frac{dx}{\sqrt x} = \lim_{r\to0+} 2\sqrt x\,\big|_r^1 = 2$, although near zero the graph goes up without bound.</p>
+  <div class="env example" data-name="mean waiting time">
+    <p>The mean of a quantity with density $e^{-x}$ equals $\int_0^{\infty} x\,e^{-x}dx$ (<a data-lesson="5.2"></a>). By parts with $u = x$, $v' = e^{-x}$:</p>
+    <div class="eq nonum">$$\int_0^B x\,e^{-x}dx = -x\,e^{-x}\,\Big|_0^B + \int_0^B e^{-x}dx = 1 - (B + 1)\,e^{-B} \to 1.$$</div>
+    <p>Here we used that $B\,e^{-B} \to 0$. This follows from the inequality $e^B &gt; \frac{B^2}{2}$ for $B &gt; 0$. Integrate $e^t \ge 1$ from $0$ to $B$ and you get $e^B \ge 1 + B$. Integrate once more: $e^B \ge 1 + B + \frac{B^2}{2}$.</p>
+  </div>
+</section>
+
+<section id="no-formula">
+  <h2>When there is no formula for the antiderivative</h2>
+  <p>The function $e^{-x^2}$ is continuous, so it has an antiderivative: $\Phi(x) = \int_0^x e^{-t^2}dt$. In the 19th century Liouville proved that this antiderivative cannot be written as a finite combination of arithmetic operations, powers, roots, exponential, logarithmic, trigonometric and inverse trigonometric functions. The proof is beyond this course; we accept the result as a fact.</p>
+  <p>The integral remains a number all the same. The midpoint rule from <a data-lesson="4.1" data-case="gen"></a> with $n = 100$ gives $\int_0^1 e^{-x^2}dx \approx 0.74683$, the exact value being $0.746824\ldots$ For such accumulated areas people make tables and library functions, and in formulas they give them a name. The error function, for instance, is $\operatorname{erf}(x) = \frac{2}{\sqrt\pi}\int_0^x e^{-t^2}dt$. Probabilities of the normal distribution are computed through it (<a data-lesson="5.3"></a>).</p>
+</section>
+
+<section id="ml">
+  <h2>The link to machine learning</h2>
+  <h3>Softplus is the accumulated sigmoid</h3>
+  <p>The sigmoid $\sigma(x) = \frac{1}{1 + e^{-x}} = \frac{e^x}{1 + e^x}$ is a smoothed step. In the second form the numerator is the derivative of the denominator, so the substitution $u = 1 + e^t$, $du = e^t\,dt$ fits:</p>
+  <div class="eq" id="eq-softplus">$$\int_{-\infty}^{x}\sigma(t)\,dt = \lim_{A\to-\infty}\ln(1 + e^t)\,\Big|_A^x = \ln(1 + e^x) = \operatorname{softplus}(x).$$</div>
+  <p>The area under a step is ReLU, the area under a smoothed step is a smoothed ReLU. By the first part of the fundamental theorem $\operatorname{softplus}'(x) = \sigma(x)$, and in backpropagation softplus multiplies the gradient by the sigmoid. Let us check numerically: accumulate the area with trapezoids, then take the difference quotient.</p>
+  <pre><code class="language-python">import numpy as np
+
+t = np.linspace(-20, 4, 24001)             # −20 instead of −∞: the area to the left is below 3e-9
+h = t[1] - t[0]                            # 0.001
+sigma = 1 / (1 + np.exp(-t))
+
+area = np.cumsum(sigma[:-1] + sigma[1:]) * h / 2      # accumulated area: a sum of trapezoids
+softplus = np.log1p(np.exp(t[1:]))
+print(f"{np.abs(area - softplus).max():.1e}")         # the integral of the sigmoid is softplus
+
+slope = np.diff(area) / h                  # difference quotient of the accumulated area
+print(f"{np.abs(slope - sigma[1:-1]).max():.1e}")     # the sigmoid is back
+
+# 1.9e-08
+# 1.2e-04</code></pre>
+  <h3>A descent step and the area under the derivative of the loss</h3>
+  <p>The loss $L(w)$ is an antiderivative of its own derivative, so the change of the loss under any shift of the weight is an integral:</p>
+  <div class="eq" id="eq-loss">$$L(w_1) - L(w_0) = \int_{w_0}^{w_1} L'(w)\,dw.$$</div>
+  <div class="env example" data-name="the promised and the real decrease of the loss">
+    <p>Let $L(w) = (w - 3)^2$, $w_0 = 0$, learning rate $\eta = 0.1$. The derivative is $L'(w) = 2(w-3)$, $L'(0) = -6$, the new weight is $w_1 = 0 + 0.1\cdot 6 = 0.6$.</p>
+    <p>Descent knows the derivative only at the starting point and replaces the integral with a left rectangle: $L'(0)\cdot 0.6 = -3.6$. The real change is $\int_0^{0.6} 2(w-3)\,dw = (w-3)^2\,\big|_0^{0.6} = 5.76 - 9 = -3.24$. The difference $0.36$ is the area between the rectangle and the line $L'$. With half the step it becomes four times smaller.</p>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <div class="env warn" data-label="Forgetting the value at the lower limit">
+    <p>$\int_0^1 e^x\,dx = e - 1$ and not $e$. At the lower limit $0$ an antiderivative is often nonzero: $e^0 = 1$, $\cos 0 = 1$.</p>
+  </div>
+  <div class="env warn" data-label="Substituting and keeping the old limits">
+    <p>With $u = x^2$ the integral $\int_0^{1.5} 2x\,e^{-x^2}dx$ turns into $\int_0^{2.25} e^{-u}du$. With the old limit $1.5$ you would get $1 - e^{-1.5} \approx 0.777$ instead of $0.895$.</p>
+  </div>
+  <div class="env warn" data-label="Applying the formula across a point where the function is infinite">
+    <p>The line $\int_{-1}^1 \frac{dx}{x^2} = -\frac1x\,\Big|_{-1}^{1} = -2$ gives a negative area for a positive function. At zero the function is unbounded, and there is no antiderivative on the whole interval $[-1, 1]$. The correct answer: the integral diverges.</p>
+  </div>
+  <div class="env warn" data-label="Integrating a product as a product of integrals">
+    <p>$\int_0^1 x\cdot x\,dx = \frac13$, whereas $\int_0^1 x\,dx \cdot \int_0^1 x\,dx = \frac14$. For a product there is integration by parts and substitution.</p>
+  </div>
+  <div class="env warn" data-label="Thinking that decay to zero guarantees convergence">
+    <p>$\frac{1}{\sqrt x} \to 0$ as $x \to \infty$, but $\int_1^B\frac{dx}{\sqrt x} = 2\sqrt B - 2 \to \infty$. The speed of decay matters: a power $\frac{1}{x^p}$ needs $p &gt; 1$.</p>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Exercises</h2>
+  <div class="exercise" data-stars="1" data-name="from the table">
+    <p>Compute $\int_1^3 (3x^2 - 2x)\,dx$, $\int_0^{\pi/2}\cos x\,dx$ and $\int_1^4 \frac{dx}{\sqrt x}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$(x^3 - x^2)\,\big|_1^3 = (27 - 9) - (1 - 1) = 18$.</p>
+      <p>$\sin x\,\big|_0^{\pi/2} = 1 - 0 = 1$.</p>
+      <p>$\frac{1}{\sqrt x} = x^{-1/2}$, an antiderivative is $2\sqrt x$, and $2\sqrt x\,\big|_1^4 = 4 - 2 = 2$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="1" data-name="displacement and path">
+    <p>The velocity of a robot is $v(t) = 6 - 2t$ m/s, $0 \le t \le 5$. Find the displacement and the length of the path.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$s(t) = 6t - t^2$, the displacement is $s(5) - s(0) = 30 - 25 = 5$ m.</p>
+      <p>The velocity changes sign at $t = 3$. Before this moment the robot covered $s(3) = 9$ m, then it went back by $s(3) - s(5) = 4$ m. The path is $9 + 4 = 13$ m.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the derivative of an integral">
+    <p>Find the derivatives of $G(x) = \int_0^{x^2} e^{-t^2}dt$ and $H(x) = \int_x^1 e^{-t^2}dt$ without computing the integrals.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>Let $\Phi(u) = \int_0^u e^{-t^2}dt$, then $\Phi'(u) = e^{-u^2}$.</p>
+      <p>$G(x) = \Phi(x^2)$ is a composite function: $G'(x) = \Phi'(x^2)\cdot 2x = 2x\,e^{-x^4}$. The factor $2x$ is often lost.</p>
+      <p>$H(x) = \Phi(1) - \Phi(x)$, so $H'(x) = -e^{-x^2}$: as the lower limit grows, the area decreases.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="substitution">
+    <p>Compute $\int_0^2 x\,e^{-x^2}dx$ and $\int_e^{e^2} \frac{dx}{x\ln x}$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$u = x^2$, $x\,dx = \frac{du}{2}$, the limits are $0$ and $4$: $\frac12\int_0^4 e^{-u}du = \frac{1 - e^{-4}}{2} \approx 0.4908$.</p>
+      <p>$u = \ln x$, $du = \frac{dx}{x}$, the limits are $1$ and $2$: $\int_1^2\frac{du}{u} = \ln 2 \approx 0.6931$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="by parts">
+    <p>Compute $\int_0^\pi x\sin x\,dx$ and $\int_1^e x\ln x\,dx$.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$u = x$, $v = -\cos x$: $-x\cos x\,\big|_0^\pi + \int_0^\pi\cos x\,dx = \pi + 0 = \pi$.</p>
+      <p>Here it is easier to differentiate the logarithm: $u = \ln x$, $v = \frac{x^2}{2}$. We get $\frac{x^2\ln x}{2}\,\Big|_1^e - \int_1^e\frac x2\,dx = \frac{e^2}{2} - \frac{e^2 - 1}{4} = \frac{e^2 + 1}{4} \approx 2.097$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="2" data-name="the density of a waiting time">
+    <p>The time between requests to a model server has the density $p(x) = \lambda e^{-\lambda x}$ for $x \ge 0$, where $\lambda &gt; 0$. Check that the total area is $1$. Find the probability of waiting longer than $t$ and the mean time $\int_0^\infty x\,p(x)\,dx$. What numbers result for $\lambda = 0.5$ and $t = 2$?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>$\int_t^B \lambda e^{-\lambda x}dx = e^{-\lambda t} - e^{-\lambda B} \to e^{-\lambda t}$ as $B \to \infty$. For $t = 0$ this is $1$: the total area. The probability of waiting longer than $t$ is $e^{-\lambda t}$.</p>
+      <p>The mean: the substitution $u = \lambda x$ gives $\int_0^\infty x\,\lambda e^{-\lambda x}dx = \frac1\lambda\int_0^\infty u\,e^{-u}du = \frac1\lambda$.</p>
+      <p>For $\lambda = 0.5$ and $t = 2$ the probability is $e^{-1} \approx 0.368$ and the mean time is $2$. Only $37$ % of waits are longer than the mean.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="the sigmoid on a symmetric interval">
+    <p>Prove in two ways that $\int_{-a}^{a}\sigma(x)\,dx = a$ for every $a &gt; 0$: through softplus and through the symmetry of the sigmoid.</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p><em>Through softplus.</em> $\ln(1 + e^a) - \ln(1 + e^{-a}) = \ln\frac{1 + e^a}{1 + e^{-a}}$. Take $e^a$ out of the numerator: $1 + e^a = e^a(1 + e^{-a})$. The fraction equals $e^a$, its logarithm equals $a$.</p>
+      <p><em>Through symmetry.</em> $\sigma(x) + \sigma(-x) = \frac{e^x}{1 + e^x} + \frac{1}{1 + e^x} = 1$. The substitution $u = -x$ shows that $\int_{-a}^a\sigma(-x)\,dx = \int_{-a}^a\sigma(u)\,du$. Hence twice the integral equals $\int_{-a}^a 1\,dx = 2a$.</p>
+    </div></details>
+  </div>
+  <div class="exercise" data-stars="3" data-name="a singularity at zero">
+    <p>For which $p &gt; 0$ does $\int_0^1 \frac{dx}{x^p}$ converge? Is there a $p$ for which $\int_0^\infty \frac{dx}{x^p}$ converges?</p>
+    <details><summary>Solution</summary><div class="sol">
+      <p>For $p \ne 1$ we have $\int_r^1 x^{-p}dx = \frac{1 - r^{1-p}}{1-p}$. If $p &lt; 1$ and $r \to 0+$, the power $r^{1-p} \to 0$ and the limit is $\frac{1}{1-p}$. If $p &gt; 1$, it goes to infinity. For $p = 1$ the integral equals $-\ln r \to \infty$. It converges only for $p &lt; 1$.</p>
+      <p>The tail needs $p &gt; 1$, zero needs $p &lt; 1$. Both at once are impossible: the integral over the whole half-line diverges for every $p$.</p>
+    </div></details>
+  </div>
+</section>
+
+<section id="summary" class="unnumbered">
+  <h2>Summary</h2>
+  <div class="takeaway">
+    <ul>
+      <li>The accumulated area $\Phi(x) = \int_a^x f(t)\,dt$ grows at the rate $f(x)$: at points where $f$ is continuous, $\Phi'(x) = f(x)$. At a jump $\Phi$ has a corner.</li>
+      <li>Two antiderivatives on the same interval differ by a constant $C$.</li>
+      <li>$\int_a^b f(x)\,dx = F(b) - F(a)$ if $f$ is integrable and $F' = f$ on the whole interval $[a, b]$.</li>
+      <li>Substitution is the chain rule backwards; the limits change together with the variable. Integration by parts is the product rule backwards.</li>
+      <li>An improper integral is a limit of ordinary ones. $\int_0^\infty e^{-x}dx = 1$; $\int_1^\infty x^{-p}dx$ converges only for $p &gt; 1$.</li>
+      <li>$e^{-x^2}$ has an antiderivative but no elementary formula for it; such integrals are computed numerically.</li>
+      <li>Softplus is the integral of the sigmoid, ReLU is the integral of a step, the change of the loss is the integral of its derivative.</li>
+    </ul>
+  </div>
+  <p>The integral is ready to work with probabilities: in <a data-lesson="5.2" data-case="prep"></a> the area under a density becomes a probability, and the distribution function is that very accumulated area $\Phi$.</p>
+</section>
+
+<section id="quiz" class="unnumbered">
+  <h2>Check yourself</h2>
+  <div class="quiz"><script type="application/json">
+[
+  {"q": "What is $\\int_1^2 3x^2\\,dx$?", "options": ["$8$", "$9$", "$7$", "$1$"], "answer": 2, "explain": "An antiderivative is $x^3$: $8 - 1 = 7$. The answer $8$ forgets the lower limit, $9$ results from substituting the limits into the function $3x^2$ itself."},
+  {"q": "$\\Phi(x) = \\int_0^x \\cos(t^2)\\,dt$. What is $\\Phi'(x)$?", "options": ["$\\cos(x^2)$", "$-2x\\sin(x^2)$", "$\\cos(x^2) - 1$", "$2x\\cos(x^2)$"], "answer": 0, "explain": "The rate of growth of the area is the value of the function at the right edge. The chain rule is not needed: the upper limit is $x$ itself. The factor $2x$ would appear with the upper limit $x^2$."},
+  {"q": "At a point $x_0$ the function $f$ has a jump (the left and right limits are finite and different). What happens there to $\\Phi(x) = \\int_a^x f\\,dt$?", "options": ["$\\Phi$ has a jump too", "$\\Phi$ is undefined at this point", "$\\Phi'(x_0) = f(x_0)$", "$\\Phi$ is continuous but has a corner"], "answer": 3, "explain": "A narrow strip cannot give a finite gain, so $\\Phi$ is continuous. The slopes on the left and on the right equal the one-sided limits of $f$, and these differ."},
+  {"q": "In $\\int_0^1 2x\\,(1 + x^2)^3\\,dx$ the substitution $u = 1 + x^2$ was made. What is the result?", "options": ["$\\int_0^1 u^3\\,du$", "$\\int_1^2 u^3\\,du$", "$\\int_1^2 2u^3\\,du$", "$\\int_0^2 u^3\\,du$"], "answer": 1, "explain": "$du = 2x\\,dx$ takes the whole factor, the limits $x = 0$ and $x = 1$ become $u = 1$ and $u = 2$. The value is $\\frac{16 - 1}{4} = \\frac{15}{4}$."},
+  {"q": "$F$ and $G$ are antiderivatives of the same function on the whole line. $F(0) = 2$, $G(0) = 5$, $F(3) = 4$. What is $G(3)$?", "options": ["$4$", "$5$", "$10$", "$7$"], "answer": 3, "explain": "$G - F$ is constant and equals $5 - 2 = 3$, so $G(3) = 4 + 3 = 7$. The integral from $0$ to $3$ is $2$ in both cases."},
+  {"q": "Which integral converges?", "options": ["$\\int_1^\\infty \\frac{dx}{\\sqrt x}$", "$\\int_1^\\infty \\frac{dx}{x}$", "$\\int_1^\\infty \\frac{dx}{x\\sqrt x}$", "$\\int_0^1 \\frac{dx}{x}$"], "answer": 2, "explain": "$x\\sqrt x = x^{1.5}$, the exponent is greater than $1$, and the integral equals $\\frac{1}{0.5} = 2$. The first two have the exponents $0.5$ and $1$, and $\\int_0^1\\frac{dx}{x}$ diverges at zero."},
+  {"q": "What is $\\int_0^\\infty 2e^{-2x}\\,dx$?", "options": ["$2$", "$1$", "$\\frac12$", "it diverges"], "answer": 1, "explain": "An antiderivative is $-e^{-2x}$, and the limit of $1 - e^{-2B}$ is $1$. This is the density of the exponential distribution with $\\lambda = 2$."},
+  {"q": "The integral of a body’s velocity over $3$ seconds is zero. What follows from this?", "options": ["the body returned to its starting point", "the body stood still", "the path is zero", "the final velocity is zero"], "answer": 0, "explain": "The integral of velocity is the displacement. The path is the integral of the absolute value of velocity; for the cart in the lesson it is $\\frac83$ m."}
+]
+  </script></div>
+</section>
+
+</main>
+</body>
+</html>
