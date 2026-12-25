@@ -60,7 +60,7 @@
       sk: (k, q, r, c) => '$f_{' + (k - 2) + '}$ ni $f_{' + (k - 1) + '}$ ga bo‘lamiz: bo‘linma $' + q + '$, qoldiq $' + r + '$. U holda $f_{' + k + '}$ — teskari ishorali qoldiq' + (c ? ', $' + c + '$ ga ko‘paytirilgan' : '') + '.',
       done: (m, n) => '$f_{' + (m - 1) + '}$ ni $f_{' + m + '}$ ga bo‘lishdagi qoldiq nol — sistema qurildi. Jadvaldan: $w(-\\infty) - w(+\\infty) = ' + n + '$ ta haqiqiy ildiz; qo‘shni nuqtalar orasida $w$ ning kamayishi — ular orasidagi ildizlar soni.',
       sep: (wa, wb, k) => 'Ishora almashinuvlari: $w(a) = ' + wa + '$, $w(b) = ' + wb + '$. Shturm teoremasiga ko‘ra $(a, b)$ da roppa-rosa $' + k + '$ ta ildiz bor — bo‘yalgan sohadagi ko‘k nuqtalar ham shuncha.',
-      sepRoot: 'Oraliq uchi $f$ ning ildiziga tushdi — Shturm teoremasi bunday $a$, $b$ ga yo‘l qo‘ymaydi; surgichni suring.',
+      sepRoot: 'Oraliq uchi $f$ ning ildiziga tushdi — Shturm teoremasi bunday $a$, $b$ ga yo‘l qo‘ymaydi; slayderni suring.',
     },
   });
 
